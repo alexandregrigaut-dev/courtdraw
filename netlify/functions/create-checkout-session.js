@@ -98,7 +98,15 @@ exports.handler = async (event) => {
   let session;
   try {
     session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      // Was `payment_method_types`, which Stripe removed from Checkout Session
+      // creation in API version 2026-09-30.endive (stripe-node 23.0.0). The
+      // dependency is declared as ^23.0.0, so the first Netlify build after
+      // that range was adopted started sending the removed parameter and every
+      // checkout failed with a 500 — with no change to this file. Stripe's
+      // replacement is `allowed_payment_method_types`; card-only is preserved
+      // deliberately rather than falling back to the Dashboard defaults, so
+      // this fix changes nothing a customer sees except that it works.
+      allowed_payment_method_types: ['card'],
       mode: 'subscription',
       customer_email: decoded.email,
       line_items: [{ price: priceId, quantity: 1 }],
