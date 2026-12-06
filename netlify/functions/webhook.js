@@ -1,4 +1,6 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+// Pinned on purpose — see the note in create-checkout-session.js. An SDK
+// upgrade must not be able to change the API version we speak.
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2026-09-30.endive' });
 const admin = require('firebase-admin');
 const { sendGa4Event } = require('./_ga4');
 
