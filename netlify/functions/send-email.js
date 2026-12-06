@@ -328,6 +328,29 @@ const templates = {
     return buildEmail(email, `Your CourtDraw ${planName} has paused — how to restore it`, data);
   },
 
+  // One-off apology for the checkout outage of 13 Oct - 6 Dec 2026, when
+  // Stripe's removal of `payment_method_types` made every upgrade return a
+  // 500. Sent to free-plan accounts only: paying customers were never blocked.
+  //
+  // Takes no templateData. send-email spreads templateData positionally, and a
+  // one-off broadcast is exactly where a key-order slip would ship the word
+  // "undefined" to the whole user base before anyone noticed.
+  checkoutOutageApology: (email) => {
+    const data = {
+      label: 'Apology',
+      labelColor: '#f59e0b',
+      title: 'Our checkout was broken for eight weeks',
+      body: `If you tried to start a free trial or subscribe to CourtDraw between 13 October and today, it did not work. You would have seen an error and been sent back to the board.<br><br>
+             That was a bug on our side. Our payment provider removed something our code still relied on, checkout stopped opening, and the failure left no trace in our own analytics &mdash; so nothing flagged it. We only found out because one user took the trouble to read his browser console and email us.<br><br>
+             It is fixed and tested. The 7-day free trial works again if you want it.<br><br>
+             If you are happily on the free plan and never tried to upgrade, nothing has changed for you and there is nothing to do. This note is for anyone who tried to pay and could not.`,
+      ctaText: 'See the Pro plans',
+      ctaUrl: `${APP_URL}/#pricing`,
+      footerNote: "You're receiving this because you have a CourtDraw account."
+    };
+    return buildEmail(email, 'CourtDraw — our checkout was broken, and it\'s now fixed', data);
+  },
+
   cancellation: (email) => {
     const data = {
       label: 'Subscription cancelled',
