@@ -36,6 +36,7 @@ process.env.FIREBASE_PRIVATE_KEY        = 'x';
 
 // ── Captured side effects ─────────────────────────────────────────────────────
 let lastParams = null;
+let stripeInit = null;
 let verifyToken = async () => ({ uid: 'uid_1', email: 'coach@example.com' });
 let stripeFailsWith = null;
 
@@ -57,7 +58,7 @@ const Module = require('module');
 const realLoad = Module._load;
 Module._load = function (request) {
   if (request === 'stripe') {
-    return () => ({
+    return (key, opts) => { stripeInit = { key, opts }; return ({
       checkout: { sessions: { create: async (params) => {
         for (const dead of REMOVED_ON_CHECKOUT_CREATE) {
           if (dead in params) {
@@ -74,7 +75,7 @@ Module._load = function (request) {
         lastParams = params;
         return { url: 'https://checkout.stripe.com/c/pay/cs_test_123' };
       } } },
-    });
+    }); };
   }
   if (request === 'firebase-admin') {
     return {
@@ -192,6 +193,51 @@ test('a missing priceId is a bad request', async () => {
   resetWorld();
   const res = await post({});
   assert(res.statusCode === 400, `expected 400, got ${res.statusCode}`);
+});
+
+// ── Every Stripe client speaks a pinned API version ───────────────────────────
+// The October outage was not caused by a code change. package.json had no
+// lockfile and declared no stripe version, so a deploy that touched only the
+// test script resolved `stripe` to a new major whose default API version had
+// removed a parameter this code still sent. Pinning the version in code means
+// the SDK the build installs can no longer decide what we speak.
+
+test('the checkout client pins the API version', async () => {
+  resetWorld();
+  await post({ priceId: 'price_pro_m' });
+  assert(stripeInit && stripeInit.opts && stripeInit.opts.apiVersion,
+    'the Stripe client must be constructed with an explicit apiVersion');
+  assert(stripeInit.opts.apiVersion === '2026-09-30.endive',
+    `unexpected pin: ${stripeInit.opts.apiVersion}. Changing it is a deliberate act — re-test a live checkout first.`);
+});
+
+test('every function that talks to Stripe pins it, and they all agree', async () => {
+  // The guard that matters for the future: a fifth function added later must
+  // not quietly inherit whatever the installed SDK happens to default to. A
+  // disagreement between two of them would be worse still — the webhook
+  // interpreting events under a different API version than the one that
+  // created them.
+  const fs = await import('fs');
+  const dir = path.join(ROOT, 'netlify/functions');
+  const pins = {};
+
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    const at = src.indexOf("require('stripe')(");
+    if (at === -1) continue;
+    const call = src.slice(at, src.indexOf(');', at) + 2);
+    const m = call.match(/apiVersion:\s*(?:'([^']+)'|([A-Z_]+))/);
+    assert(m, `${f} constructs a Stripe client without pinning apiVersion`);
+    // A named constant is resolved from its declaration in the same file.
+    pins[f] = m[1] || (src.match(new RegExp(m[2] + "\\s*=\\s*'([^']+)'")) || [])[1];
+    assert(pins[f], `${f} pins apiVersion to something this test cannot resolve`);
+  }
+
+  const files = Object.keys(pins);
+  assert(files.length >= 4, `expected at least 4 Stripe clients, found ${files.length}`);
+  const distinct = new Set(Object.values(pins));
+  assert(distinct.size === 1,
+    `all Stripe clients must pin the same API version, got ${JSON.stringify(pins)}`);
 });
 
 // ── Runner ────────────────────────────────────────────────────────────────────

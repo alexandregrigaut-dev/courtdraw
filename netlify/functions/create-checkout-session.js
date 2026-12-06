@@ -1,4 +1,17 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+// The API version is pinned deliberately. On 13 October 2026 a deploy that
+// touched only the test script in package.json invalidated Netlify's
+// dependency cache; there was no lockfile, so `stripe` resolved to the newest
+// release, 23.0.0, whose default API version had dropped `payment_method_types`
+// from Checkout Sessions. Every upgrade returned a 500 for 54 days and nothing
+// flagged it. Pinning here decouples what we send from whichever SDK the build
+// happens to install, so the same class of failure cannot recur silently.
+//
+// 2026-09-30.endive is the default of stripe 23.0.0, the version in
+// package-lock.json, and the version verified working in production on
+// 6 December 2026. Change it only on purpose, and re-test checkout end to end
+// against a live session afterwards.
+const STRIPE_API_VERSION = '2026-09-30.endive';
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: STRIPE_API_VERSION });
 const { isValidClientId } = require('./_ga4');
 const admin = require('firebase-admin');
 
