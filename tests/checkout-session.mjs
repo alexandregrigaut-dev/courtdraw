@@ -39,10 +39,18 @@ let lastParams = null;
 let stripeInit = null;
 let verifyToken = async () => ({ uid: 'uid_1', email: 'coach@example.com' });
 let stripeFailsWith = null;
+let createCalls = [];          // every attempt, so a retry is visible
+let rejectCustomerId = null;   // a customer id Stripe claims not to know
+let userDoc = null;            // the caller's Firestore user doc, or null
+let firestoreThrows = false;
 
 function resetWorld() {
   lastParams = null;
   stripeFailsWith = null;
+  createCalls = [];
+  rejectCustomerId = null;
+  userDoc = null;
+  firestoreThrows = false;
   verifyToken = async () => ({ uid: 'uid_1', email: 'coach@example.com' });
 }
 
@@ -71,6 +79,15 @@ Module._load = function (request) {
             throw e;
           }
         }
+        createCalls.push(params);
+        // Stripe rejects both together; a stub that tolerated it would hide
+        // the one mistake this parameter pairing can produce.
+        if ('customer' in params && 'customer_email' in params) {
+          throw new Error('You may only specify one of these parameters: customer, customer_email.');
+        }
+        if (rejectCustomerId && params.customer === rejectCustomerId) {
+          throw new Error(`No such customer: '${params.customer}'`);
+        }
         if (stripeFailsWith) throw new Error(stripeFailsWith);
         lastParams = params;
         return { url: 'https://checkout.stripe.com/c/pay/cs_test_123' };
@@ -83,6 +100,16 @@ Module._load = function (request) {
       initializeApp() {},
       credential: { cert: () => ({}) },
       auth: () => ({ verifyIdToken: (t) => verifyToken(t) }),
+      firestore: () => ({
+        collection: () => ({
+          doc: () => ({
+            async get() {
+              if (firestoreThrows) throw new Error('Firestore unavailable');
+              return { exists: !!userDoc, data: () => ({ ...userDoc }) };
+            },
+          }),
+        }),
+      }),
     };
   }
   return realLoad.apply(this, arguments);
@@ -193,6 +220,85 @@ test('a missing priceId is a bad request', async () => {
   resetWorld();
   const res = await post({});
   assert(res.statusCode === 400, `expected 400, got ${res.statusCode}`);
+});
+
+// ── One account, one Stripe customer ─────────────────────────────────────────
+// Checkout mints a new Customer for every session opened with customer_email.
+// On 27 July 2026 a coach went through checkout twice and got two Customers.
+// The account was linked to whichever finished last — a trial cancelled on
+// 3 August, which downgraded them to free — while the other Customer billed
+// EUR 6 a month. They paid EUR 30 over five months with no Pro access.
+
+test('an account that already has a Stripe customer reuses it', async () => {
+  resetWorld();
+  userDoc = { plan: 'free', stripeCustomerId: 'cus_existing' };
+  const res = await post({ priceId: 'price_pro_m' });
+  assert(res.statusCode === 200, `expected 200, got ${res.statusCode}: ${res.body}`);
+  assert(lastParams.customer === 'cus_existing',
+    `expected the stored customer, got ${lastParams.customer}`);
+  assert(!('customer_email' in lastParams),
+    'customer_email must not be sent as well — Stripe rejects both together');
+});
+
+test('a first-time buyer is still identified by email', async () => {
+  resetWorld();
+  userDoc = { plan: 'free' };                 // no stripeCustomerId yet
+  const res = await post({ priceId: 'price_pro_m' });
+  assert(res.statusCode === 200, `expected 200, got ${res.statusCode}`);
+  assert(lastParams.customer_email === 'coach@example.com',
+    `expected the email, got ${lastParams.customer_email}`);
+  assert(!('customer' in lastParams), 'there is no customer to reuse yet');
+});
+
+test('a stored value that is not a customer id is ignored', async () => {
+  // null is the default written at signup, and a half-written field should
+  // never be handed to Stripe as an id.
+  for (const stored of [null, '', 'free', 'sub_1234', 42, {}]) {
+    resetWorld();
+    userDoc = { plan: 'free', stripeCustomerId: stored };
+    const res = await post({ priceId: 'price_pro_m' });
+    assert(res.statusCode === 200, `${JSON.stringify(stored)}: expected 200, got ${res.statusCode}`);
+    assert(!('customer' in lastParams),
+      `${JSON.stringify(stored)} must not be sent as a customer id`);
+    assert(lastParams.customer_email === 'coach@example.com',
+      `${JSON.stringify(stored)} should fall back to the email`);
+  }
+});
+
+test('a Firestore failure never blocks a sale', async () => {
+  // Reading the customer id is an optimisation. The money path must not
+  // acquire a new way to fail.
+  resetWorld();
+  firestoreThrows = true;
+  const res = await post({ priceId: 'price_pro_m' });
+  assert(res.statusCode === 200, `a Firestore outage must not stop checkout, got ${res.statusCode}`);
+  assert(lastParams.customer_email === 'coach@example.com', 'it falls back to the email');
+});
+
+test('a stored customer Stripe no longer knows is retried by email', async () => {
+  // Otherwise this change would turn a stale id into a permanently dead
+  // checkout for that account — worse than the bug it fixes.
+  resetWorld();
+  userDoc = { plan: 'free', stripeCustomerId: 'cus_deleted' };
+  rejectCustomerId = 'cus_deleted';
+  const res = await post({ priceId: 'price_pro_m' });
+  assert(res.statusCode === 200, `expected a successful retry, got ${res.statusCode}: ${res.body}`);
+  assert(createCalls.length === 2, `expected exactly one retry, got ${createCalls.length} attempts`);
+  assert(createCalls[0].customer === 'cus_deleted', 'the first attempt uses the stored id');
+  assert(lastParams.customer_email === 'coach@example.com', 'the retry uses the email');
+  assert(!('customer' in lastParams), 'and drops the dead id');
+});
+
+test('any other Stripe error is reported, not retried', async () => {
+  // Retrying everything would mask a real failure behind a second identical
+  // one, and bill the latency twice.
+  resetWorld();
+  userDoc = { plan: 'free', stripeCustomerId: 'cus_existing' };
+  stripeFailsWith = 'Your card was declined';
+  const res = await post({ priceId: 'price_pro_m' });
+  assert(res.statusCode === 500, `expected 500, got ${res.statusCode}`);
+  assert(createCalls.length === 1, `must not retry, got ${createCalls.length} attempts`);
+  assert(JSON.parse(res.body).error === 'Your card was declined', 'the real message must survive');
 });
 
 // ── Every Stripe client speaks a pinned API version ───────────────────────────

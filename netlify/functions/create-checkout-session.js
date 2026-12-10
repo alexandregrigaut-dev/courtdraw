@@ -25,6 +25,8 @@ if (!admin.apps.length) {
   });
 }
 
+const db = admin.firestore();
+
 // Map price IDs to plan names (mirrors webhook.js)
 const PLAN_BY_PRICE = {
   [process.env.STRIPE_PRICE_ID_PRO_MONTHLY]: 'pro',
@@ -108,30 +110,79 @@ exports.handler = async (event) => {
   const interval   = INTERVAL_BY_PRICE[priceId] || 'month';
   const successUrl = `${process.env.PUBLIC_URL}/success.html?session_id={CHECKOUT_SESSION_ID}&plan=${planParam}&value=${value}&interval=${interval}${isTrial ? '&trial=true' : ''}`;
 
+  // Reuse the Stripe customer this account already has, instead of letting
+  // Checkout mint a new one on every attempt.
+  //
+  // Stripe creates a fresh Customer for each session opened with
+  // `customer_email`. On 27 July 2026 one coach went through checkout twice
+  // and got two Customers with two subscriptions. The webhook linked the
+  // account to whichever completed last — a trial that was cancelled on
+  // 3 August, which downgraded them to free — while the other Customer went
+  // on billing €6 a month. They paid €30 over five months with no Pro access,
+  // and nothing surfaced it until a reconciliation report was written in
+  // December. Passing `customer` when it is known keeps one account to one
+  // Stripe Customer.
+  //
+  // Stripe rejects `customer` and `customer_email` together, so it is one or
+  // the other, never both.
+  let existingCustomerId = null;
+  try {
+    const snap = await db.collection('users').doc(decoded.uid).get();
+    const stored = snap.exists ? snap.data().stripeCustomerId : null;
+    if (typeof stored === 'string' && stored.startsWith('cus_')) existingCustomerId = stored;
+  } catch (e) {
+    // A Firestore hiccup must never block a sale. Falling through with no id
+    // is exactly the behaviour this function had before.
+    console.warn('[checkout] could not read stripeCustomerId:', e.message);
+  }
+
+  const sessionParams = {
+    // Was `payment_method_types`, which Stripe removed from Checkout Session
+    // creation in API version 2026-09-30.endive (stripe-node 23.0.0). The
+    // dependency is declared as ^23.0.0, so the first Netlify build after
+    // that range was adopted started sending the removed parameter and every
+    // checkout failed with a 500 — with no change to this file. Stripe's
+    // replacement is `allowed_payment_method_types`; card-only is preserved
+    // deliberately rather than falling back to the Dashboard defaults, so
+    // this fix changes nothing a customer sees except that it works.
+    allowed_payment_method_types: ['card'],
+    mode: 'subscription',
+    line_items: [{ price: priceId, quantity: 1 }],
+    success_url: successUrl,
+    cancel_url:  `${process.env.PUBLIC_URL}/#pricing`,
+    metadata: { userId: decoded.uid, priceId, gaClientId: safeGaClientId },
+    // All plans: free trial. Card required upfront; no charge until trial ends.
+    ...(trialDays > 0 ? { subscription_data: { trial_period_days: trialDays } } : {})
+  };
+
   let session;
   try {
     session = await stripe.checkout.sessions.create({
-      // Was `payment_method_types`, which Stripe removed from Checkout Session
-      // creation in API version 2026-09-30.endive (stripe-node 23.0.0). The
-      // dependency is declared as ^23.0.0, so the first Netlify build after
-      // that range was adopted started sending the removed parameter and every
-      // checkout failed with a 500 — with no change to this file. Stripe's
-      // replacement is `allowed_payment_method_types`; card-only is preserved
-      // deliberately rather than falling back to the Dashboard defaults, so
-      // this fix changes nothing a customer sees except that it works.
-      allowed_payment_method_types: ['card'],
-      mode: 'subscription',
-      customer_email: decoded.email,
-      line_items: [{ price: priceId, quantity: 1 }],
-      success_url: successUrl,
-      cancel_url:  `${process.env.PUBLIC_URL}/#pricing`,
-      metadata: { userId: decoded.uid, priceId, gaClientId: safeGaClientId },
-      // All plans: free trial. Card required upfront; no charge until trial ends.
-      ...(trialDays > 0 ? { subscription_data: { trial_period_days: trialDays } } : {})
+      ...sessionParams,
+      ...(existingCustomerId ? { customer: existingCustomerId } : { customer_email: decoded.email }),
     });
   } catch (err) {
-    console.error('Stripe error:', err.message);
-    return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
+    // A stored id Stripe no longer recognises must not turn into a dead
+    // checkout — that is a worse bug than the duplicate customers this
+    // change exists to prevent. Retry once as if we had never known it, and
+    // let the webhook write the new id. Only this one error is retried; any
+    // other failure is reported, so a real problem is never masked by a
+    // second attempt that fails the same way.
+    const unknownCustomer = existingCustomerId && /no such customer/i.test(err.message || '');
+    if (!unknownCustomer) {
+      console.error('Stripe error:', err.message);
+      return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
+    }
+    console.warn(`[checkout] Stripe does not recognise stored customer ${existingCustomerId}, retrying by email`);
+    try {
+      session = await stripe.checkout.sessions.create({
+        ...sessionParams,
+        customer_email: decoded.email,
+      });
+    } catch (retryErr) {
+      console.error('Stripe error:', retryErr.message);
+      return { statusCode: 500, body: JSON.stringify({ error: retryErr.message }) };
+    }
   }
 
   return {
