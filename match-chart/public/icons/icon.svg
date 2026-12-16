@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1D4FA6"/>
+  <g fill="none" stroke="#ffffff" stroke-width="14" opacity="0.9">
+    <rect x="96" y="64" width="320" height="384"/>
+    <line x1="96" y1="256" x2="416" y2="256"/>
+    <line x1="256" y1="152" x2="256" y2="360"/>
+    <line x1="96" y1="152" x2="416" y2="152"/>
+    <line x1="96" y1="360" x2="416" y2="360"/>
+  </g>
+  <circle cx="330" cy="196" r="70" fill="#E6F24B"/>
+  <clipPath id="b"><circle cx="330" cy="196" r="70"/></clipPath>
+  <g clip-path="url(#b)" fill="none" stroke="#0E2350" stroke-width="10">
+    <path d="M268 136Q318 196 268 256"/>
+    <path d="M392 136Q342 196 392 256"/>
+  </g>
+</svg>

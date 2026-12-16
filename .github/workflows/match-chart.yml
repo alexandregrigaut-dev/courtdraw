@@ -1,0 +1,27 @@
+# Unit tests + production build for the Match Chart PWA (match-chart/).
+name: Match Chart
+
+on:
+  pull_request:
+    paths: ['match-chart/**', '.github/workflows/match-chart.yml']
+  push:
+    branches: [main]
+    paths: ['match-chart/**', '.github/workflows/match-chart.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: match-chart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: match-chart/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
