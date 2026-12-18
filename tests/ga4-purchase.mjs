@@ -32,6 +32,9 @@ let debugHits = [];         // calls to the validating debug endpoint
 let failDebug = false;
 let validationMessages = [];  // what the debug endpoint reports back
 let logLines = [];          // console output, which is the whole product here
+let emailStatus = 200;      // what send-email answers with
+let failEmail = false;      // make the send-email call throw outright
+let budgetDocs = {};        // the emailBudget collection, where failures land
 
 function resetWorld(userData = {}) {
   ga4Hits = [];
@@ -43,6 +46,9 @@ function resetWorld(userData = {}) {
   failDebug = false;
   validationMessages = [];
   logLines = [];
+  emailStatus = 200;
+  failEmail = false;
+  budgetDocs = {};
   delete process.env.GA4_DEBUG;
   userDocs = {
     u1: {
@@ -83,7 +89,13 @@ Module._load = function (request) {
       credential: { cert: () => ({}) },
       auth: () => ({ verifyIdToken: async () => ({ uid: 'u1', email: 'coach@example.com' }) }),
       firestore: Object.assign(() => ({
-        collection: () => ({
+        collection: (name) => (name === 'emailBudget' ? {
+          doc: (id) => ({
+            async get() { return { exists: !!budgetDocs[id], data: () => ({ ...budgetDocs[id] }) }; },
+            async set(patch) { Object.assign(budgetDocs[id] ||= {}, patch); },
+            async update(patch) { Object.assign(budgetDocs[id] ||= {}, patch); },
+          }),
+        } : {
           doc: docRef,
           where: () => ({
             limit: () => ({
@@ -118,7 +130,11 @@ globalThis.fetch = async (url, opts) => {
     return { ok: true, status: 204, async text() { return ''; } };
   }
   sentEmails.push(JSON.parse(opts.body));
-  return { ok: true, status: 200, async text() { return ''; } };
+  if (failEmail) throw new Error('simulated email network failure');
+  if (emailStatus >= 400) {
+    return { ok: false, status: emailStatus, async text() { return 'rejected by Resend'; } };
+  }
+  return { ok: true, status: emailStatus, async text() { return ''; } };
 };
 
 process.env.PUBLIC_URL = 'https://courtdraw.app';
@@ -583,6 +599,80 @@ test('a tampered client id never reaches the wire', async () => {
   resetWorld({ gaClientId: '123.456&api_secret=leak' });
   await fire(trialConverted());
   assert(purchases().length === 0, 'a malformed id must be dropped, not sent');
+});
+
+// ── A refused email must not vanish, and must not cost the sale ──────────────
+// webhook.js awaited the send-email fetch and ignored the result, so a payment
+// confirmation or trial notice could be refused with no trace anywhere. The
+// same shape as the October outage: a thing that stops working and reports
+// nothing.
+
+test('a refused email is recorded rather than vanishing', async () => {
+  resetWorld({ plan: 'pro' });   // so the template name is unambiguous
+  emailStatus = 500;
+  await fire(trialConverted());
+
+  const day = Object.values(budgetDocs)[0];
+  assert(day && day.failures, `the refusal must be recorded, got ${JSON.stringify(budgetDocs)}`);
+  assert(day.failures.total === 1, `expected one failure, got ${day.failures.total}`);
+  assert(day.failures.status_500 === 1, `the status must be recorded, got ${JSON.stringify(day.failures)}`);
+  assert(day.failures.template_proTrialConverted === 1,
+    `the template must be recorded, got ${JSON.stringify(day.failures)}`);
+});
+
+test('a refused email does not cost the sale its GA4 report', async () => {
+  // The reason sendEmail returns false instead of throwing. This branch mails
+  // the customer and THEN reports the purchase, and it is guarded by
+  // trialConverted so a Stripe redelivery does nothing. Throwing on a failed
+  // email would skip the revenue report and make the retry a no-op — losing
+  // the record of a sale because an email bounced.
+  resetWorld();
+  emailStatus = 500;
+  const res = await fire(trialConverted({ unit_amount: 4900, currency: 'eur' }));
+
+  assert(ga4Hits.length === 1, `the purchase must still be reported, got ${ga4Hits.length}`);
+  const ev = ga4Hits[0].body.events[0];
+  assert(ev.name === 'purchase', `expected a purchase, got ${ev.name}`);
+  assert(ev.params.value === 49, `the amount must survive, got ${ev.params.value}`);
+  assert(res.statusCode === 200, `Stripe must still be acknowledged, got ${res.statusCode}`);
+  assert(userDocs.u1.trialConverted === true, 'and the conversion must still be recorded');
+});
+
+test('an email that cannot be sent at all is recorded too', async () => {
+  // Resend unreachable, DNS gone, the function cold-starting badly — a thrown
+  // fetch is as silent as a rejected one if nobody catches it.
+  resetWorld();
+  failEmail = true;
+  const res = await fire(trialConverted());
+
+  const day = Object.values(budgetDocs)[0];
+  assert(day && day.failures && day.failures.total === 1,
+    `a thrown send must be recorded, got ${JSON.stringify(budgetDocs)}`);
+  assert(day.failures.status_network === 1,
+    `expected a network failure, got ${JSON.stringify(day.failures)}`);
+  assert(ga4Hits.length === 1, 'and the sale must still reach GA4');
+  assert(res.statusCode === 200, 'and Stripe must still be acknowledged');
+});
+
+test('a successful email records no failure', async () => {
+  // The counter is only useful if it stays at zero when nothing is wrong.
+  resetWorld();
+  await fire(trialConverted());
+  assert(Object.keys(budgetDocs).length === 0,
+    `a clean send must write nothing, got ${JSON.stringify(budgetDocs)}`);
+  assert(sentEmails.length === 1, 'the mail still goes out');
+});
+
+test('the refusal is logged with its template and status', async () => {
+  // Firestore is the durable record; the log is what you actually read while
+  // something is on fire.
+  resetWorld({ plan: 'pro' });
+  emailStatus = 429;
+  await fire(trialConverted());
+  const line = logLines.find(l => l.includes('[email]'));
+  assert(line, `expected an [email] log line, got ${JSON.stringify(logLines)}`);
+  assert(line.includes('proTrialConverted'), `the template must be named: ${line}`);
+  assert(line.includes('429'), `the status must be named: ${line}`);
 });
 
 // ── Runner ────────────────────────────────────────────────────────────────────

@@ -11,6 +11,7 @@ if (!admin.apps.length) {
 }
 
 const db = admin.firestore();
+const { recordEmailFailure } = require('./_email-budget');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
@@ -41,11 +42,25 @@ exports.handler = async (event) => {
     const headers = { 'Content-Type': 'application/json' };
     if (process.env.INTERNAL_SECRET) headers['x-internal-secret'] = process.env.INTERNAL_SECRET;
 
-    await fetch(`${process.env.PUBLIC_URL}/.netlify/functions/send-email`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ template: 'anonWelcome', email })
-    });
+    // The address is already saved by this point, so a refused welcome mail
+    // must not fail the capture — the visitor did everything right. But it
+    // must not disappear either: this used to ignore the response entirely.
+    try {
+      const res = await fetch(`${process.env.PUBLIC_URL}/.netlify/functions/send-email`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ template: 'anonWelcome', email })
+      });
+      if (!res.ok) {
+        let detail = '';
+        try { detail = (await res.text()).slice(0, 200); } catch { /* body is optional */ }
+        console.error(`[email] anonWelcome rejected with ${res.status}: ${detail}`);
+        await recordEmailFailure(db, 'anonWelcome', res.status);
+      }
+    } catch (e) {
+      console.error(`[email] anonWelcome could not be sent: ${e.message}`);
+      await recordEmailFailure(db, 'anonWelcome', 'network');
+    }
 
     return { statusCode: 200, body: JSON.stringify({ ok: true }) };
   } catch (err) {

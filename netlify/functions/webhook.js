@@ -3,6 +3,7 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2026-09-30.endive' });
 const admin = require('firebase-admin');
 const { sendGa4Event } = require('./_ga4');
+const { recordEmailFailure } = require('./_email-budget');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -45,14 +46,42 @@ function generateClubCode() {
   ).join('');
 }
 
+// Returns true when send-email accepted the mail, false otherwise. It never
+// throws, and that is deliberate rather than lazy.
+//
+// This used to await the fetch and ignore the result, so a rejected payment
+// confirmation or trial notice vanished without trace. But throwing is the
+// wrong correction here: the trial-conversion branch sends the mail and then
+// reports the purchase to GA4, and it is guarded by `trialConverted` so a
+// Stripe redelivery does nothing. Throwing on a failed email would therefore
+// skip the revenue report AND make the retry a no-op — losing the record of a
+// sale because an email bounced. The send is reported and recorded instead,
+// and the caller carries on.
 async function sendEmail(template, email, templateData) {
   const headers = { 'Content-Type': 'application/json' };
   if (process.env.INTERNAL_SECRET) headers['x-internal-secret'] = process.env.INTERNAL_SECRET;
-  await fetch(`${process.env.PUBLIC_URL}/.netlify/functions/send-email`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ template, email, ...(templateData ? { templateData } : {}) })
-  });
+
+  let res;
+  try {
+    res = await fetch(`${process.env.PUBLIC_URL}/.netlify/functions/send-email`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ template, email, ...(templateData ? { templateData } : {}) })
+    });
+  } catch (e) {
+    console.error(`[email] ${template} could not be sent: ${e.message}`);
+    await recordEmailFailure(db, template, 'network');
+    return false;
+  }
+
+  if (!res.ok) {
+    let detail = '';
+    try { detail = (await res.text()).slice(0, 200); } catch { /* body is optional */ }
+    console.error(`[email] ${template} rejected with ${res.status}: ${detail}`);
+    await recordEmailFailure(db, template, res.status);
+    return false;
+  }
+  return true;
 }
 
 // ─── Shared formatting ────────────────────────────────────────────────────────
