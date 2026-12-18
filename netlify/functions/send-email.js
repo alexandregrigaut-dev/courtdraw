@@ -525,7 +525,7 @@ const templates = {
     return buildEmail(email, 'Your 7-day CourtDraw Club trial has started', data);
   },
 
-  // ── Weekly digest: Pro/Club user who saved plays last week ───────────────────
+  // ── Monthly digest: Pro/Club user who saved plays since the last one ─────────
   weeklyDigestActive: (email, opts = {}) => {
     const { count = 1, spotlightName = 'Your latest play', spotlightSport = '', suggestionSport = null } = opts;
     const sportIcon = { Football: '⚽', Basketball: '🏀', Tennis: '🎾', Volleyball: '🏐', Handball: '🤾', Rugby: '🏉', 'American Football': '🏈', 'Ice Hockey': '🏒', Baseball: '⚾', Padel: '🏓', Pickleball: '🏓', Badminton: '🏸', Futsal: '⚽', Hockey: '🏑' };
@@ -547,18 +547,18 @@ const templates = {
         </tr>
       </table>`;
     const data = {
-      label: 'Your week in CourtDraw',
+      label: 'Your month in CourtDraw',
       labelColor: '#3b82f6',
-      title: `You saved ${count} ${count === 1 ? 'play' : 'plays'} this week`,
+      title: `You saved ${count} ${count === 1 ? 'play' : 'plays'} this month`,
       body: `Good work. Here's your latest:${spotlight}Keep building — consistent prep is what separates good coaches from great ones.${suggestionLine}`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      footerNote: "You're receiving this weekly digest because you have an active CourtDraw Pro subscription."
+      footerNote: "You're receiving this monthly digest because you have an active CourtDraw Pro subscription."
     };
-    return buildEmail(email, `You saved ${count} ${count === 1 ? 'play' : 'plays'} this week — keep it up`, data);
+    return buildEmail(email, `You saved ${count} ${count === 1 ? 'play' : 'plays'} this month — keep it up`, data);
   },
 
-  // ── Weekly digest: Pro/Club user who saved nothing last week ─────────────────
+  // ── Monthly digest: Pro/Club user who saved nothing since the last one ───────
   weeklyDigestLapsed: (email, opts = {}) => {
     const { lastPlayName = null, lastPlaySport = '', daysSince = null, suggestionSport = null } = opts;
     const sportIcon = { Football: '⚽', Basketball: '🏀', Tennis: '🎾', Volleyball: '🏐', Handball: '🤾', Rugby: '🏉', 'American Football': '🏈', 'Ice Hockey': '🏒', Baseball: '⚾', Padel: '🏓', Pickleball: '🏓', Badminton: '🏸', Futsal: '⚽', Hockey: '🏑' };
@@ -569,18 +569,18 @@ const templates = {
       ? `<br><br>💡 <em>You haven't drawn a ${suggestionSport} play in a while — if a session is coming up, now's a good time to prep.</em>`
       : '';
     const data = {
-      label: 'Weekly check-in',
+      label: 'Monthly check-in',
       labelColor: '#f59e0b',
-      title: "Quiet week — what's on the schedule?",
-      body: `No new plays saved last week.${recapLine}${suggestionLine}<br><br>Jump back in whenever you're ready — your library is waiting.`,
+      title: "Quiet month — what's on the schedule?",
+      body: `No new plays saved this month.${recapLine}${suggestionLine}<br><br>Jump back in whenever you're ready — your library is waiting.`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      footerNote: "You're receiving this weekly digest because you have an active CourtDraw Pro subscription."
+      footerNote: "You're receiving this monthly digest because you have an active CourtDraw Pro subscription."
     };
-    return buildEmail(email, "Your CourtDraw plays are waiting — what's on this week?", data);
+    return buildEmail(email, "Your CourtDraw plays are waiting — what's on this month?", data);
   },
 
-  // ── Weekly digest: Free user re-engagement ───────────────────────────────────
+  // ── Monthly digest: Free user re-engagement ──────────────────────────────────
   weeklyDigestFree: (email) => {
     const data = {
       label: 'Your saved plays',
