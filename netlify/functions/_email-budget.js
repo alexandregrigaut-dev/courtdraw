@@ -77,4 +77,34 @@ async function recordBulkSend(db, n = 1) {
   }
 }
 
-module.exports = { BULK_DAILY_BUDGET, DIGEST_PER_RUN, remainingBulkBudget, recordBulkSend, todayKey };
+// Record a transactional send that send-email rejected.
+//
+// The bulk jobs have always checked their own responses. The transactional
+// path did not: webhook.js and capture-anonymous-email.js awaited the fetch
+// and ignored the result, so a payment confirmation, a trial notice or a
+// failed-payment warning could be refused and leave no trace anywhere. That is
+// the same shape as the October checkout outage — a thing that stops working
+// and reports nothing.
+//
+// Failures land in the same date-keyed document as the bulk count, because the
+// likeliest cause of a rejected transactional send is the account's daily cap
+// being spent, and that count is the number that explains it. Reading one
+// document tells you both what was sent and what was refused.
+//
+// Never throws. A failed send is already a degraded path; losing the record of
+// it must not also break the handler that was only trying to send mail.
+async function recordEmailFailure(db, template, status) {
+  try {
+    await budgetRef(db).set({
+      failures: {
+        total:                        admin.firestore.FieldValue.increment(1),
+        [`template_${template}`]:     admin.firestore.FieldValue.increment(1),
+        [`status_${status}`]:         admin.firestore.FieldValue.increment(1),
+      },
+    }, { merge: true });
+  } catch (e) {
+    console.error('[email-budget] could not record the email failure:', e.message);
+  }
+}
+
+module.exports = { BULK_DAILY_BUDGET, DIGEST_PER_RUN, remainingBulkBudget, recordBulkSend, recordEmailFailure, todayKey };
