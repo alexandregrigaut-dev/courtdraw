@@ -1582,6 +1582,108 @@ test('embed: a plain line is left headless', async (page) => {
   assert(!holder.includes('marker-end'), 'a plain line was given an arrowhead');
 });
 
+// ── Match Chart card ─────────────────────────────────────────────────────────
+// Match Chart is a separate free app with no backend and no analytics, because
+// the players it records are often children. CourtDraw may promote it, but may
+// not instrument it: the measurement all has to happen on this side, and the
+// outbound link has to stay clean.
+
+async function openCourt(page, courtId) {
+  await page.goto(url('courtdraw-app.html') + '?court=' + courtId, { waitUntil: 'domcontentloaded' });
+  // The welcome overlay is first-visit only, so on the second and later
+  // navigations in one test it is simply not there. Waiting for it
+  // unconditionally is what makes a loop over several courts time out.
+  try { await page.waitForSelector('#modal-welcome.open', { timeout: 5000 }); } catch { /* seen it already */ }
+  for (const sel of ['#modal-welcome.open .modal-close', '#modal-court-picker.open .modal-close']) {
+    const el = page.locator(sel).first();
+    if (await el.count() && await el.isVisible().catch(() => false)) {
+      await el.click();
+      await page.waitForTimeout(500);
+    }
+  }
+  await page.waitForTimeout(400);
+}
+
+test('match chart: the card appears on the racket courts', async (page) => {
+  for (const court of ['tennis_singles', 'padel', 'pickleball', 'table_tennis', 'beach_tennis']) {
+    await openCourt(page, court);
+    assert(await page.locator('#mc-card.show').count() === 1,
+      `expected the card on ${court}`);
+  }
+});
+
+test('match chart: the card stays away from every other sport', async (page) => {
+  // A handball coach has no use for a tennis match charter.
+  for (const court of ['basketball_full', 'futsal_mini', 'handball']) {
+    await openCourt(page, court);
+    assert(await page.locator('#mc-card.show').count() === 0,
+      `the card must not show on ${court}`);
+  }
+});
+
+test('match chart: dismissing it is permanent', async (page) => {
+  // Unlike the trial banner, which returns daily. This is a suggestion, and
+  // someone who has said no has said no.
+  await openCourt(page, 'tennis_singles');
+  await page.locator('#mc-card .mc-x').click();
+  await page.waitForTimeout(300);
+  assert(await page.locator('#mc-card.show').count() === 0, 'it should hide on ✕');
+  assertIncludes(await firedEvents(page), 'match_chart_dismissed', 'the dismissal must report itself');
+
+  await openCourt(page, 'tennis_singles');
+  assert(await page.locator('#mc-card.show').count() === 0,
+    'it must stay dismissed across a reload');
+});
+
+test('match chart: the link is clean and carries no tracking', async (page) => {
+  // Nothing CourtDraw does for promotion may push tracking into an app used to
+  // record children. No query string, and no referrer either.
+  await openCourt(page, 'tennis_singles');
+  const link = await page.evaluate(() => {
+    const a = document.getElementById('mc-link');
+    return { href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target') };
+  });
+  assertEq(link.href, 'https://match-chart.vercel.app', 'the href must be bare');
+  assert(!link.href.includes('?') && !link.href.includes('utm'),
+    `no parameters may ride along: ${link.href}`);
+  assert((link.rel || '').includes('noreferrer'), `rel must include noreferrer, got ${link.rel}`);
+  assert((link.rel || '').includes('noopener'), `rel must include noopener, got ${link.rel}`);
+  assertEq(link.target, '_blank', 'it should open away from the board');
+});
+
+test('match chart: the impression is counted once, not per court switch', async (page) => {
+  // Flipping tennis → padel → tennis is one pair of eyes, not three.
+  await openCourt(page, 'tennis_singles');
+  await page.evaluate(() => {
+    maybeShowMatchChartCard('padel');
+    maybeShowMatchChartCard('tennis_singles');
+    maybeShowMatchChartCard('pickleball');
+  });
+  const shown = (await firedEvents(page)).filter(e => e === 'match_chart_shown');
+  assertEq(shown.length, 1, `expected one impression, got ${shown.length}`);
+});
+
+test('match chart: it stays off a shared board', async (page) => {
+  // A shared play opened by a stranger is somebody else's board.
+  await openCourt(page, 'tennis_singles');
+  await page.evaluate(() => {
+    document.body.classList.add('share-view');
+    maybeShowMatchChartCard('tennis_singles');
+  });
+  assert(await page.locator('#mc-card.show').count() === 0,
+    'the card must not appear on a shared board');
+});
+
+test('match chart: the tennis-family landing pages link to it', async (page) => {
+  for (const slug of ['tennis', 'padel', 'pickleball', 'table-tennis', 'beach-tennis']) {
+    await page.goto(url(`${slug}-tactics-board/index.html`), { waitUntil: 'domcontentloaded' });
+    const links = await page.locator('a[href="https://match-chart.vercel.app"]').count();
+    assert(links >= 1, `${slug}-tactics-board should link to Match Chart`);
+    const rel = await page.locator('a[href="https://match-chart.vercel.app"]').first().getAttribute('rel');
+    assert((rel || '').includes('noreferrer'), `${slug}: rel must include noreferrer, got ${rel}`);
+  }
+});
+
 // ── Runner ───────────────────────────────────────────────────────────────
 
 const filter = process.argv[2];
