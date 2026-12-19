@@ -77,6 +77,13 @@ async function sendDigest(email, template, opts) {
 exports.handler = async () => {
   const now        = Date.now();
   const thisMonth  = monthKey();
+
+  // One-off: the January 2027 digest carries a Match Chart announcement. An
+  // exact month rather than a "from" comparison, so it expires on its own and
+  // nobody has to remember to take it out. December is explicitly excluded —
+  // that batch was already going out when this was written, and changing a
+  // send in flight is how people get two different emails about one thing.
+  const showMatchChart = thisMonth === '2027-01';
   const lookback   = now - LOOKBACK_MS;
   const staleBefore = now - STALE_MS;
 
@@ -140,6 +147,7 @@ exports.handler = async () => {
             const spotlight = recentPlays[0];
             template = 'weeklyDigestActive';
             opts = {
+              showMatchChart,
               count:         recentPlays.length,
               spotlightName: spotlight.name,
               spotlightSport: spotlight.sport,
@@ -153,6 +161,7 @@ exports.handler = async () => {
             if (last) daysSince = Math.round((now - last.savedAt) / DAY_MS);
             template = 'weeklyDigestLapsed';
             opts = {
+              showMatchChart,
               lastPlayName:  last ? last.name : null,
               lastPlaySport: last ? last.sport : '',
               daysSince,
