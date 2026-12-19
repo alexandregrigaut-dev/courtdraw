@@ -173,6 +173,32 @@ function buildEmail(email, subject, data) {
   };
 }
 
+// One-off announcement for the January 2027 digest, shown in the two paid
+// digests only. The free one already asks the reader to upgrade, and two asks
+// in one email weaken each other.
+//
+// The link is deliberately bare. Match Chart has no backend, no accounts and no
+// analytics because the players it records are often children, and a tracking
+// parameter on a link into it would be the first crack in that. The cost is
+// real and accepted: clicks from this email cannot be attributed.
+//
+// Gated by the caller rather than by a date in here, so the templates stay
+// dumb and the test suite can render both states.
+function matchChartBlock(show) {
+  if (!show) return '';
+  return `<table width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-radius:10px;background:#132238;border:1px solid #1e3a5f;">
+        <tr><td style="padding:16px 20px;">
+          <div style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:6px;">Also new — Match Chart</div>
+          <div style="font-size:13px;line-height:1.6;color:#94a3b8;">
+            A parent or assistant charts the match from the stands; you get the stats as a link or a PDF, and bring what matters back to the board. Free, no account, works offline, and everything stays on the phone that recorded it.
+          </div>
+          <div style="margin-top:12px;">
+            <a href="https://match-chart.vercel.app" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#3b82f6;text-decoration:none;">Open Match Chart &rarr;</a>
+          </div>
+        </td></tr>
+      </table>`;
+}
+
 // ─── Templates ────────────────────────────────────────────────────────────────
 
 const templates = {
@@ -526,8 +552,9 @@ const templates = {
   },
 
   // ── Monthly digest: Pro/Club user who saved plays since the last one ─────────
+  // (matchChartBlock is defined above the templates object.)
   weeklyDigestActive: (email, opts = {}) => {
-    const { count = 1, spotlightName = 'Your latest play', spotlightSport = '', suggestionSport = null } = opts;
+    const { count = 1, spotlightName = 'Your latest play', spotlightSport = '', suggestionSport = null, showMatchChart = false } = opts;
     const sportIcon = { Football: '⚽', Basketball: '🏀', Tennis: '🎾', Volleyball: '🏐', Handball: '🤾', Rugby: '🏉', 'American Football': '🏈', 'Ice Hockey': '🏒', Baseball: '⚾', Padel: '🏓', Pickleball: '🏓', Badminton: '🏸', Futsal: '⚽', Hockey: '🏑' };
     const icon = sportIcon[spotlightSport] || '📋';
     const suggestionLine = suggestionSport
@@ -550,7 +577,7 @@ const templates = {
       label: 'Your month in CourtDraw',
       labelColor: '#3b82f6',
       title: `You saved ${count} ${count === 1 ? 'play' : 'plays'} this month`,
-      body: `Good work. Here's your latest:${spotlight}Keep building — consistent prep is what separates good coaches from great ones.${suggestionLine}`,
+      body: `Good work. Here's your latest:${spotlight}Keep building — consistent prep is what separates good coaches from great ones.${suggestionLine}${matchChartBlock(showMatchChart)}`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       footerNote: "You're receiving this monthly digest because you have an active CourtDraw Pro subscription."
@@ -560,7 +587,7 @@ const templates = {
 
   // ── Monthly digest: Pro/Club user who saved nothing since the last one ───────
   weeklyDigestLapsed: (email, opts = {}) => {
-    const { lastPlayName = null, lastPlaySport = '', daysSince = null, suggestionSport = null } = opts;
+    const { lastPlayName = null, lastPlaySport = '', daysSince = null, suggestionSport = null, showMatchChart = false } = opts;
     const sportIcon = { Football: '⚽', Basketball: '🏀', Tennis: '🎾', Volleyball: '🏐', Handball: '🤾', Rugby: '🏉', 'American Football': '🏈', 'Ice Hockey': '🏒', Baseball: '⚾', Padel: '🏓', Pickleball: '🏓', Badminton: '🏸', Futsal: '⚽', Hockey: '🏑' };
     const recapLine = lastPlayName
       ? `<br><br>Your last play was <strong>${lastPlayName}</strong>${lastPlaySport ? ` (${lastPlaySport})` : ''}${daysSince ? ` — ${daysSince} days ago` : ''}.`
@@ -572,7 +599,7 @@ const templates = {
       label: 'Monthly check-in',
       labelColor: '#f59e0b',
       title: "Quiet month — what's on the schedule?",
-      body: `No new plays saved this month.${recapLine}${suggestionLine}<br><br>Jump back in whenever you're ready — your library is waiting.`,
+      body: `No new plays saved this month.${recapLine}${suggestionLine}<br><br>Jump back in whenever you're ready — your library is waiting.${matchChartBlock(showMatchChart)}`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       footerNote: "You're receiving this monthly digest because you have an active CourtDraw Pro subscription."

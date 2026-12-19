@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+function assertEqDigest(a, b) { assert(a === b, `expected ${b}, got ${a}`); }
 
 process.env.PUBLIC_URL           = 'https://courtdraw.app';
 process.env.INTERNAL_SECRET      = 'test-secret';
@@ -221,6 +222,123 @@ test('a failed send leaves them unmarked, so they are retried', async () => {
   await run();
   assert(userDocs.u1.digestSentMonth === undefined,
     `a refused send must not be marked, got ${userDocs.u1.digestSentMonth}`);
+});
+
+// ── The January Match Chart announcement ─────────────────────────────────────
+// Both cases pin the clock. Asserting "no block today" against the real date
+// would pass in December and start failing on 1 January, which is the one
+// moment anybody would be relying on it.
+
+function atMonth(iso, fn) {
+  const Real = Date;
+  const fixed = new Real(iso).getTime();
+  class Fake extends Real {
+    constructor(...args) { super(...(args.length ? args : [fixed])); }
+    static now() { return fixed; }
+  }
+  globalThis.Date = Fake;
+  return fn().finally(() => { globalThis.Date = Real; });
+}
+
+test('the January digest carries the Match Chart block', async () => {
+  await atMonth('2027-01-12T09:00:00Z', async () => {
+    world({ u1: { plan: 'pro', recentActivity: [{ name: 'Press break', sport: 'Basketball', savedAt: Date.now() - 2 * DAY }] } });
+    await run();
+    assert(sent[0].templateData._opts.showMatchChart === true,
+      'an active Pro digest in January should carry it');
+  });
+});
+
+test('the lapsed January digest carries it too', async () => {
+  await atMonth('2027-01-12T09:00:00Z', async () => {
+    world({ u1: { plan: 'pro', recentActivity: [] } });
+    await run();
+    assert(sent[0].templateData._opts.showMatchChart === true,
+      'a lapsed Pro digest in January should carry it');
+  });
+});
+
+test('December carries nothing — that batch was already in flight', async () => {
+  await atMonth('2026-12-19T09:00:00Z', async () => {
+    world({ u1: { plan: 'pro', recentActivity: [] } });
+    await run();
+    assert(sent[0].templateData._opts.showMatchChart === false,
+      'changing a send already going out gives people two different emails');
+  });
+});
+
+test('it expires on its own after January', async () => {
+  // An exact month, not a "from" comparison, so nobody has to remember to
+  // take it out.
+  for (const when of ['2027-02-03T09:00:00Z', '2027-06-03T09:00:00Z']) {
+    await atMonth(when, async () => {
+      world({ u1: { plan: 'pro', recentActivity: [] } });
+      await run();
+      assert(sent[0].templateData._opts.showMatchChart === false,
+        `${when}: the announcement should be over`);
+    });
+  }
+});
+
+test('the free digest never carries it', async () => {
+  // That one already asks the reader to upgrade. Two asks weaken each other.
+  await atMonth('2027-01-12T09:00:00Z', async () => {
+    world({ u1: { plan: 'free' } });
+    await run();
+    assertEqDigest(templates()[0], 'weeklyDigestFree');
+    assert(!sent[0].templateData, 'the free digest takes no options at all');
+  });
+});
+
+// ── What the block actually renders ──────────────────────────────────────────
+
+let lastPayload = null;
+const sendEmailHandler = (() => {
+  const prevLoad = Module._load;
+  Module._load = function (request) {
+    if (request === 'resend') {
+      return { Resend: class {
+        constructor() { this.emails = { send: async (p) => { lastPayload = p; return {}; } }; }
+      } };
+    }
+    return prevLoad.apply(this, arguments);
+  };
+  process.env.APP_URL = 'https://courtdraw.app';
+  try { return require(path.join(ROOT, 'netlify/functions/send-email.js')).handler; }
+  finally { Module._load = prevLoad; }
+})();
+
+async function render(template, opts) {
+  lastPayload = null;
+  const res = await sendEmailHandler({
+    httpMethod: 'POST',
+    headers: { 'x-internal-secret': 'test-secret' },
+    body: JSON.stringify({ template, email: 'coach@example.com', templateData: { _opts: opts } }),
+  });
+  assert(res.statusCode === 200, `send-email rejected ${template}: ${res.statusCode} ${res.body}`);
+  return lastPayload;
+}
+
+test('the block renders only when the flag is set', async () => {
+  for (const template of ['weeklyDigestActive', 'weeklyDigestLapsed']) {
+    const off = await render(template, { showMatchChart: false });
+    assert(!off.html.includes('Match Chart'), `${template} must be clean when off`);
+
+    const on = await render(template, { showMatchChart: true });
+    assert(on.html.includes('Match Chart'), `${template} must carry it when on`);
+    assert(on.html.includes('match-chart.vercel.app'), `${template} must link to it`);
+  }
+});
+
+test('the digest link to Match Chart carries no tracking', async () => {
+  // Nothing CourtDraw sends may push tracking into an app that records
+  // children. The cost is accepted: clicks from this email are unattributable.
+  const out = await render('weeklyDigestActive', { showMatchChart: true });
+  assert(out.html.includes('href="https://match-chart.vercel.app"'),
+    'the href must be bare, with no query string');
+  assert(!/match-chart\.vercel\.app[^"]*[?&]/.test(out.html),
+    `no parameters may ride along: ${(out.html.match(/match-chart[^"]*/) || [])[0]}`);
+  assert(!out.html.includes('undefined'), 'nothing may render as undefined');
 });
 
 // ── Runner ────────────────────────────────────────────────────────────────────
