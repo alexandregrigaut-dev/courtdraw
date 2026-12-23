@@ -296,6 +296,52 @@ const templates = {
   // Both also name the real amount. "Your €99 Club renewal did not go
   // through" is a sentence someone acts on; "your payment failed" is not.
 
+  // First failure, ordinary renewal. Deliberately the gentlest mail in the
+  // sequence: at this point nothing is lost, Stripe will try again, and the
+  // likeliest cause is a reissued card rather than anything the customer did.
+  // Before 23 Dec 2026 nothing was sent until the second failure, which with
+  // Stripe's own emails switched off meant days of silence after a decline.
+  paymentFailedFirst: (email, planName = 'Pro', amountText = '', retryDate = '') => {
+    const amount = amountText ? `${amountText} ` : '';
+    const nextTry = retryDate
+      ? `We'll try the card again automatically on <strong>${retryDate}</strong>.`
+      : `We'll try the card again automatically in a few days.`;
+    const data = {
+      label: 'Payment issue',
+      labelColor: '#f59e0b',
+      title: `Your ${planName} payment did not go through`,
+      body: `Your ${amount}${planName} payment was declined. That is almost always a reissued card or a bank limit rather than anything you did.<br><br>
+             ${nextTry} There is nothing you need to do if the card is still good. If it has changed, updating it now saves the trouble later.`,
+      ctaText: 'Check your card',
+      ctaUrl: `${APP_URL}/courtdraw-app.html?billing=1`,
+      footerNote: "You're receiving this because of a billing issue on your CourtDraw account."
+    };
+    return buildEmail(email, `CourtDraw — your ${planName} payment did not go through`, data);
+  },
+
+  // First failure on the first real charge, right after a trial ends. A
+  // separate mail because the situation is different: this person has not
+  // paid anything yet, may not have registered that the trial was over, and
+  // deciding to stop is a legitimate outcome rather than a failure. Saying so
+  // plainly is better than a dunning notice that reads like a debt collector.
+  trialPaymentFailedFirst: (email, planName = 'Pro', amountText = '', retryDate = '') => {
+    const amount = amountText ? `${amountText} ` : '';
+    const nextTry = retryDate
+      ? `We'll try again on <strong>${retryDate}</strong>.`
+      : `We'll try again in a few days.`;
+    const data = {
+      label: 'Trial ended',
+      labelColor: '#f59e0b',
+      title: `Your ${planName} trial has ended`,
+      body: `Your free trial is over and the first ${amount}payment did not go through.<br><br>
+             ${nextTry} To keep ${planName}, check or change your card. If you would rather not continue, you can cancel in the same place and nothing will be charged.`,
+      ctaText: 'Check your card',
+      ctaUrl: `${APP_URL}/courtdraw-app.html?billing=1`,
+      footerNote: "You're receiving this because your CourtDraw trial has ended."
+    };
+    return buildEmail(email, `Your CourtDraw ${planName} trial has ended`, data);
+  },
+
   paymentFailed: (email, planName = 'Pro', amountText = '', retryDate = '') => {
     const amount = amountText ? `${amountText} ` : '';
     const nextTry = retryDate
