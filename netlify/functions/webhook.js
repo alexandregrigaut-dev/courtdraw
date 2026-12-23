@@ -69,10 +69,22 @@ function generateClubCode() {
 // ordinary renewal?
 //
 // It cannot be read off billing_reason: Stripe marks both 'subscription_cycle'.
-// The distinguishing fact is that the invoice's period begins exactly where
-// the trial ended. Verified against live data on 23 Dec 2026 — a post-trial
-// first charge had period_start === trial_end to the second, while a third
-// monthly renewal did not.
+//
+// The fact to use is that on a subscription_cycle invoice the TOP-LEVEL period
+// describes the period that has just ENDED — not the one being paid for, which
+// is on the line item. So the first charge after a trial has
+// period_END === trial_end.
+//
+// This was written the other way round and shipped in #78, comparing
+// period_start. That is wrong twice over, and the live data says so:
+//   in_1UNowN  A's 1st charge  period_end === trial_end   → missed
+//   in_1UZ3iX  A's 2nd charge  period_start === trial_end → false positive
+//   in_1UpUpJ  B's 1st charge  period_end === trial_end   → missed
+// Every genuine post-trial charge was classified as a renewal, and every
+// SECOND payment — whose period starts exactly where the trial ended — was
+// classified as a trial ending. Across 38 live subscription_cycle invoices on
+// subscriptions that had a trial: 22 of 22 first charges match on period_end
+// and none on period_start; 9 of 16 later renewals match on period_start.
 //
 // Only called for a first attempt, so the extra API call never lands on the
 // common path. Any failure falls back to the ordinary renewal wording, which
@@ -86,7 +98,7 @@ async function isFirstChargeAfterTrial(invoice) {
   if (!subId || typeof subId !== 'string') return false;
   try {
     const sub = await stripe.subscriptions.retrieve(subId);
-    return Boolean(sub && sub.trial_end) && sub.trial_end === invoice.period_start;
+    return Boolean(sub && sub.trial_end) && sub.trial_end === invoice.period_end;
   } catch (e) {
     console.warn(`[dunning] could not read ${subId} to classify the failure: ${e.message}`);
     return false;

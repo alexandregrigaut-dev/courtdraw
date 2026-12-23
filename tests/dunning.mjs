@@ -47,7 +47,7 @@ Module._load = function (request) {
       subscriptions: {
         retrieve: async () => {
           if (subRetrieveThrows) throw new Error('simulated Stripe outage');
-          return subTrialEnd === null ? {} : { trial_end: subTrialEnd };
+          return { trial_end: subTrialEnd };   // null when there was no trial, as Stripe sends it
         },
       },
     });
@@ -105,17 +105,34 @@ const SOON = Math.floor(Date.now() / 1000) + 2 * DAY;
 
 // attempt_count defaults to 1: since 23 Dec 2026 that is the first attempt
 // that mails, so it is the one most tests want.
-const PERIOD_START = 1797952680;
+//
+// The period values are the real ones from live invoice in_1UpUpJ and its
+// successor, because the shape is the whole point. On a subscription_cycle
+// invoice the TOP-LEVEL period is the period that just ENDED; the period being
+// paid for is on the line item. Fixtures that ignored that let a wrong
+// comparison pass a green suite — see the comment in webhook.js.
+const TRIAL_START      = 1797347880;   // 15 Dec 2026 — subscription created
+const TRIAL_END        = 1797952680;   // 22 Dec 2026 — trial over, first charge
+const SECOND_CHARGE_END = 1800631080;  // 22 Jan 2027 — second charge
+
+// The first charge after a trial: the period that just ended IS the trial.
+const firstChargeAfterTrial = (over = {}) =>
+  failedInvoice({ period_start: TRIAL_START, period_end: TRIAL_END, ...over });
+
+// The month after that: its period STARTS where the trial ended, which is
+// exactly the coincidence that made the original comparison look right.
+const secondCharge = (over = {}) =>
+  failedInvoice({ period_start: TRIAL_END, period_end: SECOND_CHARGE_END, ...over });
 
 function failedInvoice({ attempt_count = 1, next_payment_attempt = SOON, amount_due = 9900,
                          currency = 'eur', billing_reason = 'subscription_cycle',
                          id = 'in_1', customer_email = 'invoice@example.com',
-                         period_start = PERIOD_START } = {}) {
+                         period_start = TRIAL_END, period_end = SECOND_CHARGE_END } = {}) {
   return {
     type: 'invoice.payment_failed',
     data: { object: { id, customer: 'cus_1', customer_email, attempt_count,
                       next_payment_attempt, amount_due, currency, billing_reason,
-                      period_start,
+                      period_start, period_end,
                       parent: { subscription_details: { subscription: 'sub_1' } } } },
   };
 }
@@ -337,23 +354,68 @@ test('attempt 2 now says nothing, so no two mails in one week', async () => {
   assert(sentEmails.length === 0, `attempt 2 must be quiet, got ${JSON.stringify(templatesSent())}`);
 });
 
-test('a first charge after a trial gets its own wording', async () => {
+test('a first charge after a trial gets trialPaymentFailedFirst', async () => {
   // Stripe marks both an ordinary renewal and the first post-trial charge as
-  // billing_reason 'subscription_cycle', so the only signal is that the
-  // invoice period begins exactly where the trial ended.
+  // billing_reason 'subscription_cycle'. The signal is that the period which
+  // just ENDED is the trial, so period_end === trial_end.
+  // Shape taken from live invoice in_1UpUpJ.
   resetWorld();
-  subTrialEnd = PERIOD_START;
-  await fire(failedInvoice({ attempt_count: 1 }));
+  subTrialEnd = TRIAL_END;
+  await fire(firstChargeAfterTrial());
   assert(templatesSent()[0] === 'trialPaymentFailedFirst',
     `expected the trial opener, got ${JSON.stringify(templatesSent())}`);
 });
 
-test('an ordinary renewal is not mistaken for a trial ending', async () => {
+test('the SECOND monthly payment gets paymentFailedFirst, not the trial mail', async () => {
+  // The regression that shipped in #78. This invoice's period STARTS exactly
+  // where the trial ended, so comparing period_start called every second
+  // payment a trial ending — telling a customer who has already paid once
+  // that their trial is over. Live example: in_1UZ3iX.
   resetWorld();
-  subTrialEnd = PERIOD_START - 30 * DAY;    // trialled months ago
-  await fire(failedInvoice({ attempt_count: 1 }));
+  subTrialEnd = TRIAL_END;
+  await fire(secondCharge());
+  assert(templatesSent()[0] === 'paymentFailedFirst',
+    `a second payment is not a trial ending, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('a renewal months after the trial is not mistaken for one either', async () => {
+  resetWorld();
+  subTrialEnd = TRIAL_END;
+  await fire(failedInvoice({ period_start: SECOND_CHARGE_END,
+                             period_end: SECOND_CHARGE_END + 31 * DAY }));
   assert(templatesSent()[0] === 'paymentFailedFirst',
     `expected the renewal opener, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('a subscription that never had a trial is never called one', async () => {
+  resetWorld();
+  subTrialEnd = null;                       // retrieve returns {}
+  await fire(firstChargeAfterTrial());
+  assert(templatesSent()[0] === 'paymentFailedFirst',
+    `no trial_end means no trial, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('a null trial_end does not match a null period into a trial mail', async () => {
+  // No trial (trial_end null) and a malformed invoice (period_end null) must
+  // not compare equal into a "your trial is over" mail. This is exactly what
+  // the Boolean(sub && sub.trial_end) guard is for.
+  // Note: period_end must be null, not undefined — undefined would trigger the
+  // parameter default and quietly test nothing.
+  resetWorld();
+  subTrialEnd = null;
+  await fire(failedInvoice({ period_start: null, period_end: null }));
+  assert(templatesSent()[0] === 'paymentFailedFirst',
+    `null is not a trial ending, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('an invoice whose period ended before the trial did is not one either', async () => {
+  // Can arise from a proration raised during a trial. The comparison has to be
+  // exact equality: anything looser calls these a trial ending too.
+  resetWorld();
+  subTrialEnd = TRIAL_END;
+  await fire(failedInvoice({ period_start: TRIAL_START, period_end: TRIAL_END - DAY }));
+  assert(templatesSent()[0] === 'paymentFailedFirst',
+    `a period ending inside the trial is not the trial ending, got ${JSON.stringify(templatesSent())}`);
 });
 
 test('a subscription that cannot be read still gets a mail', async () => {
@@ -361,7 +423,7 @@ test('a subscription that cannot be read still gets a mail', async () => {
   // the tone is wrong; nobody may be left unmailed.
   resetWorld();
   subRetrieveThrows = true;
-  await fire(failedInvoice({ attempt_count: 1 }));
+  await fire(firstChargeAfterTrial());      // genuinely a trial ending
   assert(templatesSent()[0] === 'paymentFailedFirst',
     `expected the renewal opener as a fallback, got ${JSON.stringify(templatesSent())}`);
 });
@@ -377,8 +439,8 @@ test('a brand new subscription is still never dunned on attempt 1', async () => 
 
 test('the trial opener says they can stop, and promises the retry date', async () => {
   resetWorld({ plan: 'pro' });
-  subTrialEnd = PERIOD_START;
-  await fire(failedInvoice({ attempt_count: 1 }));
+  subTrialEnd = TRIAL_END;
+  await fire(firstChargeAfterTrial());
   const mail = await render('trialPaymentFailedFirst', 'coach@example.com', sentEmails[0].templateData);
   assert(/cancel/i.test(mail.html), 'deciding to stop is a legitimate outcome and must be said');
   assert(mail.html.includes(sentEmails[0].templateData.retryDate), 'it must name the retry date');
