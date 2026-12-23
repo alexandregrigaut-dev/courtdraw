@@ -31,12 +31,20 @@ const PLAN_BY_PRICE = {
 // them. Two notices plus the final warning carry the same information across
 // the same window.
 //
+// Attempt 1 replaced attempt 2 on 23 December 2026. Before that nobody heard
+// anything until the second failure, and with Stripe's own failed-payment
+// emails switched off that meant days of silence after a card declined —
+// exactly when it is easiest to fix. Attempt 2 was dropped rather than added
+// to: under Smart Retries the first two attempts fall within a few days of
+// each other, so keeping both would put two near-identical mails in one week
+// and carry no information the first did not.
+//
 // The final warning is deliberately not listed here: it is keyed on Stripe
 // having stopped retrying, not on a number in this file, so shortening the
 // schedule in the dashboard cannot silence it. If the schedule is ever cut
 // below 5 attempts, the attempt that falls outside this set simply never
 // happens and the sequence degrades to one notice plus the final.
-const DUNNING_NOTICE_ATTEMPTS = new Set([2, 5]);
+const DUNNING_NOTICE_ATTEMPTS = new Set([1, 5]);
 
 // Generate a 6-char alphanumeric club join code (no ambiguous chars)
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -57,6 +65,34 @@ function generateClubCode() {
 // skip the revenue report AND make the retry a no-op — losing the record of a
 // sale because an email bounced. The send is reported and recorded instead,
 // and the caller carries on.
+// Is this invoice the first real charge after a trial, rather than an
+// ordinary renewal?
+//
+// It cannot be read off billing_reason: Stripe marks both 'subscription_cycle'.
+// The distinguishing fact is that the invoice's period begins exactly where
+// the trial ended. Verified against live data on 23 Dec 2026 — a post-trial
+// first charge had period_start === trial_end to the second, while a third
+// monthly renewal did not.
+//
+// Only called for a first attempt, so the extra API call never lands on the
+// common path. Any failure falls back to the ordinary renewal wording, which
+// is wrong only in tone and never leaves someone unmailed.
+async function isFirstChargeAfterTrial(invoice) {
+  const subId = (invoice.parent
+                 && invoice.parent.subscription_details
+                 && invoice.parent.subscription_details.subscription)
+             || invoice.subscription
+             || null;
+  if (!subId || typeof subId !== 'string') return false;
+  try {
+    const sub = await stripe.subscriptions.retrieve(subId);
+    return Boolean(sub && sub.trial_end) && sub.trial_end === invoice.period_start;
+  } catch (e) {
+    console.warn(`[dunning] could not read ${subId} to classify the failure: ${e.message}`);
+    return false;
+  }
+}
+
 async function sendEmail(template, email, templateData) {
   const headers = { 'Content-Type': 'application/json' };
   if (process.env.INTERNAL_SECRET) headers['x-internal-secret'] = process.env.INTERNAL_SECRET;
@@ -431,11 +467,13 @@ exports.handler = async (event) => {
   // before checkout.session.completed confirms the payment succeeded.
   // Sending an alert here would give a false "payment failed" email even
   // when checkout completed successfully — which is exactly what happened.
-  // Only alert for recurring billing failures, and only after Stripe has
-  // already auto-retried at least once (attempt_count >= 2).
-  // This also covers the trial → paid conversion failure: the first post-trial
-  // invoice has billing_reason 'subscription_cycle' (not 'subscription_create'),
-  // so it passes the isFirstInvoice check and follows the retry/alert path.
+  // Only alert for recurring billing failures — but from the FIRST one, not
+  // the second. This also covers the trial → paid conversion failure: the
+  // first post-trial invoice has billing_reason 'subscription_cycle' (not
+  // 'subscription_create'), so it passes the isFirstInvoice check and follows
+  // the retry/alert path. That shared billing_reason is also why the trial
+  // case cannot be told apart by billing_reason alone — see
+  // isFirstChargeAfterTrial below.
   //
   // Smart Retries makes up to 8 attempts over 60 days. Every one of them used
   // to fire the identical mail, so the final notice — the one before the
@@ -447,13 +485,25 @@ exports.handler = async (event) => {
     const isFirstInvoice = invoice.billing_reason === 'subscription_create';
     const attemptCount   = invoice.attempt_count || 1;
 
-    if (!isFirstInvoice && attemptCount >= 2) {
+    if (!isFirstInvoice) {
       // Stripe states whether it intends to try again. Keying the final notice
       // on next_payment_attempt being empty, rather than on a hardcoded attempt
       // number, means the retry schedule can be changed in the dashboard
       // without this sending "last attempt" too early or never sending it.
       const retryTs = invoice.next_payment_attempt || null;
-      const stage   = retryTs ? 'notice' : 'final';
+
+      // 'final' outranks everything: Stripe has stopped trying and that is the
+      // mail that matters most. Otherwise a first failure gets the friendly
+      // opener, in one of two flavours, and later attempts get the escalating
+      // notice that already existed.
+      let stage;
+      if (!retryTs) {
+        stage = 'final';
+      } else if (attemptCount === 1) {
+        stage = (await isFirstChargeAfterTrial(invoice)) ? 'firstTrial' : 'first';
+      } else {
+        stage = 'notice';
+      }
 
       const snap = await db.collection('users')
         .where('stripeCustomerId', '==', invoice.customer)
@@ -484,10 +534,16 @@ exports.handler = async (event) => {
         const amountText = formatMoney(invoice.amount_due, invoice.currency);
 
         // Key order matters: send-email spreads templateData positionally.
+        const TEMPLATE_BY_STAGE = {
+          final:      'paymentFailedFinal',
+          first:      'paymentFailedFirst',
+          firstTrial: 'trialPaymentFailedFirst',
+          notice:     'paymentFailed',
+        };
         if (stage === 'final') {
           await sendEmail('paymentFailedFinal', email, { planName, amountText });
         } else {
-          await sendEmail('paymentFailed', email, { planName, amountText, retryDate: formatDate(retryTs) });
+          await sendEmail(TEMPLATE_BY_STAGE[stage], email, { planName, amountText, retryDate: formatDate(retryTs) });
         }
         if (userDoc) await userDoc.ref.update({ dunningSentFor: sentKey });
       }

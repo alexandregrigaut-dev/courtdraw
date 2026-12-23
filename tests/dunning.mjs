@@ -24,9 +24,13 @@ function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed
 // ── Captured side effects ─────────────────────────────────────────────────────
 let sentEmails = [];
 let userDocs = {};
+let subTrialEnd = null;        // set it to an invoice's period_start for a post-trial charge
+let subRetrieveThrows = false;
 
 function resetWorld(userData = {}) {
   sentEmails = [];
+  subTrialEnd = null;
+  subRetrieveThrows = false;
   userDocs = { u1: { email: 'coach@example.com', plan: 'club', stripeCustomerId: 'cus_1', ...userData } };
 }
 
@@ -40,7 +44,12 @@ Module._load = function (request) {
   if (request === 'stripe') {
     return () => ({
       webhooks: { constructEvent: (body) => JSON.parse(body) },
-      subscriptions: { retrieve: async () => ({}) },
+      subscriptions: {
+        retrieve: async () => {
+          if (subRetrieveThrows) throw new Error('simulated Stripe outage');
+          return subTrialEnd === null ? {} : { trial_end: subTrialEnd };
+        },
+      },
     });
   }
   if (request === 'firebase-admin') {
@@ -94,13 +103,20 @@ const { handler } = require(path.join(ROOT, 'netlify/functions/webhook.js'));
 const DAY = 86400;
 const SOON = Math.floor(Date.now() / 1000) + 2 * DAY;
 
-function failedInvoice({ attempt_count = 2, next_payment_attempt = SOON, amount_due = 9900,
+// attempt_count defaults to 1: since 23 Dec 2026 that is the first attempt
+// that mails, so it is the one most tests want.
+const PERIOD_START = 1797952680;
+
+function failedInvoice({ attempt_count = 1, next_payment_attempt = SOON, amount_due = 9900,
                          currency = 'eur', billing_reason = 'subscription_cycle',
-                         id = 'in_1', customer_email = 'invoice@example.com' } = {}) {
+                         id = 'in_1', customer_email = 'invoice@example.com',
+                         period_start = PERIOD_START } = {}) {
   return {
     type: 'invoice.payment_failed',
     data: { object: { id, customer: 'cus_1', customer_email, attempt_count,
-                      next_payment_attempt, amount_due, currency, billing_reason } },
+                      next_payment_attempt, amount_due, currency, billing_reason,
+                      period_start,
+                      parent: { subscription_details: { subscription: 'sub_1' } } } },
   };
 }
 
@@ -151,8 +167,8 @@ test('the 60-day schedule sends three mails, not one per attempt', async () => {
   resetWorld();
   await runSchedule(8);
   assert(JSON.stringify(templatesSent())
-    === JSON.stringify(['paymentFailed', 'paymentFailed', 'paymentFailedFinal']),
-    `expected two notices then the final, got ${JSON.stringify(templatesSent())}`);
+    === JSON.stringify(['paymentFailedFirst', 'paymentFailed', 'paymentFailedFinal']),
+    `expected the opener, a notice and the final, got ${JSON.stringify(templatesSent())}`);
 });
 
 test('the quiet middle attempts say nothing at all', async () => {
@@ -185,8 +201,8 @@ test('a schedule shortened in the dashboard still warns twice', async () => {
   resetWorld();
   await runSchedule(4);
   assert(JSON.stringify(templatesSent())
-    === JSON.stringify(['paymentFailed', 'paymentFailedFinal']),
-    `expected a notice then the final, got ${JSON.stringify(templatesSent())}`);
+    === JSON.stringify(['paymentFailedFirst', 'paymentFailedFinal']),
+    `expected the opener then the final, got ${JSON.stringify(templatesSent())}`);
 });
 
 test('the final notice follows Stripe, not a hardcoded attempt number', async () => {
@@ -268,16 +284,16 @@ test('templateData key order matches both template signatures', async () => {
 
 test('a re-delivered event does not mail the customer twice', async () => {
   resetWorld();
-  await fire(failedInvoice({ attempt_count: 2 }));
-  await fire(failedInvoice({ attempt_count: 2 }));
+  await fire(failedInvoice({ attempt_count: 1 }));
+  await fire(failedInvoice({ attempt_count: 1 }));
   assert(sentEmails.length === 1, `re-delivery must not resend, got ${sentEmails.length}`);
 });
 
 test('a second invoice later is dunned on its own merits', async () => {
   // The dedupe key must not silence a genuinely new failure months later.
   resetWorld();
-  await fire(failedInvoice({ id: 'in_1', attempt_count: 2 }));
-  await fire(failedInvoice({ id: 'in_2', attempt_count: 2 }));
+  await fire(failedInvoice({ id: 'in_1', attempt_count: 1 }));
+  await fire(failedInvoice({ id: 'in_2', attempt_count: 1 }));
   assert(sentEmails.length === 2, `a new invoice must warn again, got ${sentEmails.length}`);
 });
 
@@ -303,10 +319,71 @@ test('the first invoice of a new subscription is never dunned', async () => {
   assert(sentEmails.length === 0, `new-subscription failures must stay quiet, got ${templatesSent()}`);
 });
 
-test('the very first attempt is not dunned', async () => {
+test('the very first attempt IS dunned, gently', async () => {
+  // Reversed on 23 Dec 2026. Waiting for the second failure meant days of
+  // silence after a decline, with Stripe's own emails switched off — exactly
+  // the window in which a card is easiest to fix.
   resetWorld();
   await fire(failedInvoice({ attempt_count: 1 }));
-  assert(sentEmails.length === 0, 'Stripe retries once before we say anything');
+  assert(templatesSent()[0] === 'paymentFailedFirst',
+    `a first failure must be heard about, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('attempt 2 now says nothing, so no two mails in one week', async () => {
+  // Under Smart Retries attempts 1 and 2 fall days apart. Keeping both would
+  // send two near-identical mails carrying no new information.
+  resetWorld();
+  await fire(failedInvoice({ attempt_count: 2 }));
+  assert(sentEmails.length === 0, `attempt 2 must be quiet, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('a first charge after a trial gets its own wording', async () => {
+  // Stripe marks both an ordinary renewal and the first post-trial charge as
+  // billing_reason 'subscription_cycle', so the only signal is that the
+  // invoice period begins exactly where the trial ended.
+  resetWorld();
+  subTrialEnd = PERIOD_START;
+  await fire(failedInvoice({ attempt_count: 1 }));
+  assert(templatesSent()[0] === 'trialPaymentFailedFirst',
+    `expected the trial opener, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('an ordinary renewal is not mistaken for a trial ending', async () => {
+  resetWorld();
+  subTrialEnd = PERIOD_START - 30 * DAY;    // trialled months ago
+  await fire(failedInvoice({ attempt_count: 1 }));
+  assert(templatesSent()[0] === 'paymentFailedFirst',
+    `expected the renewal opener, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('a subscription that cannot be read still gets a mail', async () => {
+  // The classification is an extra API call on the money path. If it fails
+  // the tone is wrong; nobody may be left unmailed.
+  resetWorld();
+  subRetrieveThrows = true;
+  await fire(failedInvoice({ attempt_count: 1 }));
+  assert(templatesSent()[0] === 'paymentFailedFirst',
+    `expected the renewal opener as a fallback, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('a brand new subscription is still never dunned on attempt 1', async () => {
+  // checkout.session.completed is the authority there, and Stripe fires a
+  // transient failure during 3D Secure. This guard is why that is not a false
+  // alarm, and lowering the threshold must not have opened it up.
+  resetWorld();
+  await fire(failedInvoice({ attempt_count: 1, billing_reason: 'subscription_create' }));
+  assert(sentEmails.length === 0, `3D Secure must not trigger a warning, got ${JSON.stringify(templatesSent())}`);
+});
+
+test('the trial opener says they can stop, and promises the retry date', async () => {
+  resetWorld({ plan: 'pro' });
+  subTrialEnd = PERIOD_START;
+  await fire(failedInvoice({ attempt_count: 1 }));
+  const mail = await render('trialPaymentFailedFirst', 'coach@example.com', sentEmails[0].templateData);
+  assert(/cancel/i.test(mail.html), 'deciding to stop is a legitimate outcome and must be said');
+  assert(mail.html.includes(sentEmails[0].templateData.retryDate), 'it must name the retry date');
+  assert(mail.html.includes('?billing=1'), 'the CTA must deep-link to billing');
+  assert(!/undefined/.test(mail.html), 'nothing may render as undefined');
 });
 
 // ── Tests: the two ways a subscription ends ───────────────────────────────────
@@ -392,7 +469,7 @@ async function render(template, email, templateData) {
 
 test('the dunning templates render the values they are handed', async () => {
   resetWorld({ plan: 'club' });
-  await fire(failedInvoice({ attempt_count: 2, next_payment_attempt: SOON, amount_due: 9900, currency: 'eur' }));
+  await fire(failedInvoice({ attempt_count: 5, next_payment_attempt: SOON, amount_due: 9900, currency: 'eur' }));
   const notice = await render('paymentFailed', 'coach@example.com', sentEmails[0].templateData);
 
   assert(notice.html.includes('Club'), 'the notice must name the plan');
