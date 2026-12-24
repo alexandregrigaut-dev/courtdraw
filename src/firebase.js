@@ -15,4 +15,14 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+
+// Resolves once Firebase has finished starting. On iPhone, on other phones and
+// in Safari, start-up includes loading the helper that signInWithPopup needs
+// before it can open Google's window. A tap made before that has to wait for
+// it, and Safari blocks a window that opens after a wait. Every page with a
+// Google button holds it until this resolves.
+//
+// Other desktop browsers load that helper on the first tap instead. They allow
+// a few seconds between the tap and the window, so it does not matter there.
+export const authReady = auth.authStateReady();
 export const db = getFirestore(app);

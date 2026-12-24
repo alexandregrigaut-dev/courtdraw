@@ -146,6 +146,10 @@
       content: ''; flex: 1; height: 1px; background: var(--border2);
     }
 
+    /* The hidden attribute loses to any rule that sets display, and .btn-google
+       sets it, so hiding the button by attribute alone did nothing. */
+    [hidden] { display: none !important; }
+    .inapp-note { text-align: center; font-size: 12px; opacity: .7; margin-top: 12px; line-height: 1.5; }
     .btn-google {
       width: 100%; padding: 12px;
       background: #fff; border: 1.5px solid var(--border2);
@@ -290,7 +294,7 @@
       <button type="submit" class="btn-submit" id="signup-btn">Create account</button>
     </form>
 
-    <div class="divider">or</div>
+    <div class="divider" id="google-divider">or</div>
     <button class="btn-google" id="google-btn" onclick="handleGoogleSignin()">
       <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
         <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
@@ -300,6 +304,50 @@
       </svg>
       Continue with Google
     </button>
+    <div class="inapp-note" id="inapp-note" hidden>
+      Prefer Google? Open courtdraw.app in Safari or Chrome.
+    </div>
+    <script>
+    // Runs with the page, before Firebase has been downloaded. The button used
+    // to look ready from the first paint while its handler was still on the
+    // way, so on a slow connection an early tap did nothing at all.
+    (function () {
+      var btn = document.getElementById('google-btn');
+
+      // Google's popup cannot open inside the Facebook and Instagram browsers,
+      // so the button is not offered there: it would only fail. The "or" line
+      // above it goes too, since there is no longer a choice to make. The
+      // second divider stays, because it separates the form from "Continue
+      // without account", which still works.
+      if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent || '')) {
+        btn.hidden = true;
+        document.getElementById('google-divider').hidden = true;
+        document.getElementById('inapp-note').hidden = false;
+      }
+
+      var label = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Preparing Google\u2026';
+      var done = false;
+      window.__googleBtnReady = function () {
+        if (done) return;
+        done = true;
+        btn.innerHTML = label;
+        btn.disabled = false;
+      };
+      // Five seconds at most: a slow connection should delay the button, never
+      // strand someone on it.
+      setTimeout(window.__googleBtnReady, 5000);
+
+      // Replaced as soon as the real one loads. Until then a tap says
+      // something true instead of failing silently.
+      window.handleGoogleSignin = function () {
+        var el = document.getElementById('error-msg');
+        el.textContent = 'Google did not open. Tap again, or use your email.';
+        el.classList.add('visible');
+      };
+    })();
+    </script>
     <div class="divider">or</div>
     <a href="/courtdraw-app.html" class="btn-guest" onclick="localStorage.removeItem('courtdraw_pending_checkout')">Continue without account</a>
 
@@ -322,8 +370,9 @@
   }
   </script>
   <script type="module">
-    import { loginUser, registerUser } from '/src/auth.js';
-    import { auth, db } from '/src/firebase.js';
+    import { loginUser, registerUser,
+             ensureUserRecord, sendWelcomeEmail } from '/src/auth.js';
+    import { auth, db, authReady } from '/src/firebase.js';
     import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo,
              setPersistence, browserLocalPersistence, browserSessionPersistence } from 'firebase/auth';
     import { trackSignUp } from '/src/signup-analytics.js';
@@ -428,6 +477,34 @@
       return document.getElementById('remember-me')?.checked !== false;
     }
 
+    // Persistence is applied on load and whenever the box changes, never
+    // between the tap and signInWithPopup.
+    //
+    // It used to be awaited inside the handler. That await moved window.open
+    // out of the tap that asked for it, and Safari blocks a window it does not
+    // believe the person requested: the first tap died with
+    // auth/popup-blocked, and the second worked only because the promise had
+    // already settled.
+    function applyPersistence() {
+      return setPersistence(auth,
+        rememberMe() ? browserLocalPersistence : browserSessionPersistence)
+        .catch(e => console.warn('Could not set persistence:', e && e.code));
+    }
+    document.getElementById('remember-me')?.addEventListener('change', applyPersistence);
+
+    // Release the Google button once Firebase has started and the persistence
+    // is set. The script beside the button holds it, and lets go by itself
+    // after 5 seconds.
+    //
+    // Only when nobody is signed in: setPersistence moves an existing session
+    // to the new store, and the box is ticked by default. Doing it regardless
+    // turned "this session only" into "stay signed in" for anyone who merely
+    // opened this page again.
+    authReady
+      .then(() => auth.currentUser ? null : applyPersistence())
+      .catch(() => {})
+      .then(window.__googleBtnReady);
+
     window.handleSignin = async (e) => {
       e.preventDefault();
       const btn = document.getElementById('signin-btn');
@@ -501,7 +578,8 @@
       clearMessages();
       handlingAuth = true;
       try {
-        await setPersistence(auth, rememberMe() ? browserLocalPersistence : browserSessionPersistence);
+        // Nothing awaited above this line: the popup has to open in the same
+        // task as the tap, or the browser blocks it.
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
         // Same call for a brand new account and for a daily returning coach,
@@ -512,12 +590,34 @@
           uid: result.user.uid,
           source: 'login_page',
         });
+        // Before resolveRedirect, which leaves the page: ?checkout= resumes
+        // the plan on arrival, and a customer who pays must already have an
+        // email on file or every later notice goes nowhere.
+        try {
+          const { created } = await ensureUserRecord(result.user);
+          if (created) await sendWelcomeEmail(result.user);
+        } catch (e) {
+          console.warn('Could not complete the account record:', e);
+        }
         await resolveRedirect(result.user);
       } catch (err) {
         handlingAuth = false;
+        const code = (err && err.code) || 'unknown';
+        // The real code, so a first-tap failure can be told apart from a
+        // closed window in GA4. It used to be reported as popup_blocked
+        // whatever had actually happened. Code, method and page only: no
+        // email, no uid, no message text.
+        try {
+          gtag('event', 'signin_error', {
+            event_category: 'engagement',
+            method: 'google',
+            page: 'login',
+            error: code,
+          });
+        } catch {}
         // Ignore popup-closed — user just dismissed it
-        if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
-          showError(friendlyError(err.code));
+        if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+          showError(friendlyError(code));
         }
         btn.disabled = false;
         btn.innerHTML = googleBtnInner;
@@ -552,9 +652,12 @@
         'auth/network-request-failed': 'Network error. Check your connection.',
         'auth/wrong-provider': 'This account uses Google sign-in. Please use "Continue with Google" instead.',
         'auth/account-exists-with-different-credential': 'This email is linked to a different sign-in method. Please sign in with Google.',
-        'auth/popup-closed-by-user': 'Sign-in popup was closed. Please try again.',
-        'auth/cancelled-popup-request': 'Sign-in popup was closed. Please try again.',
-        'auth/popup-blocked': 'Pop-up was blocked by your browser. Please allow pop-ups and try again.'
+        // Never "allow pop-ups": on a phone that setting is buried, often
+        // absent, and almost never the real cause. Tapping again usually
+        // works, and the email form always does.
+        'auth/popup-closed-by-user': 'Google did not open. Tap again, or use your email.',
+        'auth/cancelled-popup-request': 'Google did not open. Tap again, or use your email.',
+        'auth/popup-blocked': 'Google did not open. Tap again, or use your email.'
       };
       console.debug('[auth error code]', code);
       return map[code] || 'Something went wrong. Please try again.';

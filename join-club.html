@@ -61,6 +61,10 @@ header {
 .status.success { color: #4ade80; }
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 6px; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* The hidden attribute loses to any rule that sets display, and .btn does
+   set it, so hiding a button by attribute alone did nothing here. */
+[hidden] { display: none !important; }
+.inapp-note { text-align: center; font-size: 12px; opacity: .7; margin-top: 12px; line-height: 1.5; }
 .divider { margin: 20px 0; font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 10px; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 </style>
@@ -90,6 +94,9 @@ header {
   <div class="club-name-display" id="club-name-display">Loading club…</div>
   <button class="btn btn-accent" id="join-btn" onclick="handleJoin()">Join with Google</button>
   <a id="email-signin-link" href="" class="btn btn-ghost" style="margin-top:8px;font-size:13px;opacity:0.8;">Sign in with email instead</a>
+  <div class="inapp-note" id="join-inapp-note" hidden>
+    Prefer Google? Open courtdraw.app in Safari or Chrome.
+  </div>
   <div class="divider">or</div>
   <a href="courtdraw-app.html" class="btn btn-ghost">Maybe Later</a>
   <div class="status" id="join-status"></div>
@@ -107,7 +114,11 @@ header {
            color:var(--text);font-size:22px;font-weight:700;text-align:center;
            letter-spacing:.2em;font-family:inherit;text-transform:uppercase;
            outline:none;margin-bottom:16px;">
+  <div class="inapp-note" id="code-inapp-note" hidden>
+    Prefer Google? Open courtdraw.app in Safari or Chrome.
+  </div>
   <button class="btn btn-accent" onclick="handleCodeJoin()">Join Club →</button>
+  <a id="code-email-link" href="/login.html?next=%2Fjoin-club.html" class="btn btn-ghost" style="margin-top:8px;font-size:13px;opacity:0.8;">Sign in with email instead</a>
   <div class="status" id="code-status"></div>
 </div>
 
@@ -128,9 +139,10 @@ header {
 }
 </script>
 <script type="module">
-  import { auth, db } from '/src/firebase.js';
+  import { auth, db, authReady } from '/src/firebase.js';
   import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from 'firebase/auth';
   import { trackSignUp } from '/src/signup-analytics.js';
+  import { ensureUserRecord, sendWelcomeEmail } from '/src/auth.js';
   import { doc, getDoc } from 'firebase/firestore';
 
   const params = new URLSearchParams(location.search);
@@ -183,11 +195,69 @@ header {
       .catch(() => show('invalid-card'));
   }
 
+  // Google's popup cannot open inside the Facebook and Instagram browsers.
+  // On the invite card the Google button is not offered there, because the
+  // email link beside it already does the job. The code card keeps its button:
+  // it is the only way to use a code, and the note says what to do instead if
+  // the sign-in it needs will not open. The "or" line stays on both, because
+  // it separates them from "Maybe Later", not from Google.
+  (function hideGoogleInAppBrowser() {
+    const ua = navigator.userAgent || '';
+    if (!/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(ua)) return;
+    const btn = document.getElementById('join-btn');
+    if (btn) btn.hidden = true;
+    for (const id of ['join-inapp-note', 'code-inapp-note']) {
+      const n = document.getElementById(id);
+      if (n) n.hidden = false;
+    }
+  })();
+
+  // Both handlers open Google's popup directly from the tap, with nothing
+  // awaited in between, so the browser sees a window the person asked for.
+  // Until Firebase has started, the buttons say so instead of failing. Five
+  // seconds at most, so a slow connection never strands anyone. Both cards are
+  // hidden until this module runs, so there is no earlier moment to cover.
+  (async function readyJoinButtons() {
+    const btns = [document.getElementById('join-btn'),
+                  document.querySelector('[onclick="handleCodeJoin()"]')].filter(Boolean);
+    const labels = btns.map(b => b.innerHTML);
+    btns.forEach(b => { b.disabled = true; b.textContent = 'Preparing\u2026'; });
+    try {
+      await Promise.race([authReady, new Promise(r => setTimeout(r, 5000))]);
+    } catch {}
+    btns.forEach((b, i) => { b.innerHTML = labels[i]; b.disabled = false; });
+  })();
+
+  // Someone who closed Google's window did it on purpose: say nothing, as
+  // login.html does.
+  const closedByUser = err =>
+    /popup-closed-by-user|cancelled-popup-request/.test((err && err.code) || '');
+  const signInMessage = err => closedByUser(err) ? ''
+    // Never "allow pop-ups": on a phone that setting is buried, often absent,
+    // and almost never the real cause. Tapping again usually works.
+    : 'Google did not open. Tap again, or use your email.';
+
+  // The real error code, with the method and the page. No email, uid or
+  // message text.
+  function reportSignInError(err) {
+    try {
+      gtag('event', 'signin_error', {
+        event_category: 'engagement',
+        method: 'google',
+        page: 'join_club',
+        error: (err && err.code) || 'unknown',
+      });
+    } catch {}
+  }
+
   window.handleJoin = async () => {
     const btn = document.getElementById('join-btn');
     const status = document.getElementById('join-status');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>Joining…';
+    // Only a failure of Google's window is a sign-in error. A club that could
+    // not be joined is not, and must not be reported as one.
+    let signingIn = false;
 
     try {
       let user = auth.currentUser;
@@ -196,13 +266,23 @@ header {
         status.textContent = 'Opening sign-in…';
         status.className = 'status';
         const provider = new GoogleAuthProvider();
+        signingIn = true;
         const result = await signInWithPopup(auth, provider);
+        signingIn = false;
         trackSignUp({
           method: 'google',
           isNewUser: getAdditionalUserInfo(result)?.isNewUser,
           uid: result.user.uid,
           source: 'club_invite',
         });
+        // Joining a club creates the account for most of these coaches, and it
+        // was the one path that left them with a username and nothing else.
+        try {
+          const { created } = await ensureUserRecord(result.user);
+          if (created) await sendWelcomeEmail(result.user);
+        } catch (e) {
+          console.warn('Could not complete the account record:', e);
+        }
         user = result.user;
       }
 
@@ -220,9 +300,11 @@ header {
 
       show('success-card');
     } catch(e) {
+      if (signingIn) reportSignInError(e);
       btn.disabled = false;
       btn.textContent = 'Join Club Library';
-      status.textContent = e.message || 'Something went wrong. Please try again.';
+      status.textContent = signingIn ? signInMessage(e)
+        : (e.message || 'Something went wrong. Please try again.');
       status.className = 'status error';
     }
   };
@@ -241,6 +323,7 @@ header {
     input.disabled = true;
     status.textContent = '';
     status.className   = 'status';
+    let signingIn = false;   // see handleJoin
 
     try {
       // Ensure the user is signed in
@@ -248,13 +331,23 @@ header {
       if (!user) {
         status.textContent = 'Opening sign-in…';
         const provider = new GoogleAuthProvider();
+        signingIn = true;
         const result   = await signInWithPopup(auth, provider);
+        signingIn = false;
         trackSignUp({
           method: 'google',
           isNewUser: getAdditionalUserInfo(result)?.isNewUser,
           uid: result.user.uid,
           source: 'club_code',
         });
+        // Joining a club creates the account for most of these coaches, and it
+        // was the one path that left them with a username and nothing else.
+        try {
+          const { created } = await ensureUserRecord(result.user);
+          if (created) await sendWelcomeEmail(result.user);
+        } catch (e) {
+          console.warn('Could not complete the account record:', e);
+        }
         user = result.user;
       }
 
@@ -276,8 +369,10 @@ header {
         `You've joined ${clubName}. Open the app to browse and save plays.`;
       show('success-card');
     } catch(e) {
+      if (signingIn) reportSignInError(e);
       input.disabled     = false;
-      status.textContent = e.message || 'Something went wrong. Try again.';
+      status.textContent = signingIn ? signInMessage(e)
+        : (e.message || 'Something went wrong. Try again.');
       status.className   = 'status error';
     }
   };
