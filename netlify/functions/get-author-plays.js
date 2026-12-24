@@ -22,6 +22,7 @@
  */
 
 const admin = require('firebase-admin');
+const { realLoadCount } = require('./_play-count');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -74,7 +75,7 @@ exports.handler = async (event) => {
         category:     data.category     || '',
         tacticType:   data.tacticType   || '',
         ageGroup:     data.ageGroup     || '',
-        saveCount:    data.saveCount    || 0,
+        saveCount:    realLoadCount(data),
         publishedAt,
         currentPhase: data.currentPhase || 0,
         objects:      safeJsonParse(data.objectsJson, []),

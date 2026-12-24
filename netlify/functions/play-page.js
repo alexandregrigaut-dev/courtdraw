@@ -18,6 +18,7 @@
 
 const admin = require('firebase-admin');
 const { playToSvg, playHasContent, esc } = require('./_play-render');
+const { realLoadCount } = require('./_play-count');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -130,7 +131,7 @@ exports.handler = async (event) => {
   const tactic     = TACTIC_LABEL[d.tacticType] || TACTIC_LABEL.other;
   const ageGroup   = d.ageGroup ? titleCase(d.ageGroup) : '';
   const author     = (d.authorName && !String(d.authorName).includes('@')) ? d.authorName : 'CourtDraw';
-  const saves      = typeof d.saveCount === 'number' ? d.saveCount : 0;
+  const loads      = realLoadCount(d);
   const indexable  = playHasContent(play);
 
   const title = `${name} — ${sport} ${tactic.toLowerCase()} diagram | CourtDraw`;
@@ -163,7 +164,7 @@ exports.handler = async (event) => {
     phases:       safeParse(d.phasesJson, []),
     currentPhase: typeof d.currentPhase === 'number' ? d.currentPhase : 0,
     authorName:   author,
-    saveCount:    saves,
+    saveCount:    loads,
     _source:      'published',
   })
     // Inside a <script> block, these two sequences would end it early.
@@ -191,7 +192,7 @@ exports.handler = async (event) => {
     ['Type', tactic],
     ageGroup ? ['Age group', ageGroup] : null,
     ['Shared by', author],
-    saves > 0 ? ['Saved by coaches', String(saves)] : null,
+    loads > 0 ? ['Loaded', `${loads} time${loads === 1 ? '' : 's'}`] : null,
   ].filter(Boolean);
 
   const body = `<!doctype html>

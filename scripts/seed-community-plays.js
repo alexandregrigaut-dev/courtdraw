@@ -59,11 +59,6 @@ const CAT_TO_TYPE = {
   '':           'other',
 };
 
-// Seed saveCount: free-tier plays get slightly more to surface them first on the public page
-function seedSaveCount(tier) {
-  return tier === 'free' ? 12 : 8;
-}
-
 // Fixed past publishedAt so user-published plays (newer) naturally appear first
 const SEED_DATE = new Date('2026-01-01T00:00:00Z');
 
@@ -100,7 +95,7 @@ async function seed() {
         publishedAt:  admin.firestore.Timestamp.fromDate(SEED_DATE),
         isClubOnly:   false,
         plan:         t.tier === 'free' ? 'free' : 'pro',
-        saveCount:    seedSaveCount(t.tier),
+        saveCount:    0,
         objectsJson:  JSON.stringify(t.objects  || []),
         tokensJson:   JSON.stringify(t.tokens   || []),
         phasesJson:   JSON.stringify(t.phases   || []),
