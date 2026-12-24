@@ -88,8 +88,21 @@ export const arrayUnion = ()=>({});
 
 let server, base, browser;
 
+// The in-app browsers are identified by user agent, and the sign-in panel's
+// alignment only shows up at a phone width, so both are context options.
+const UA = {
+  safari:    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15'
+           + ' (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+  instagram: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15'
+           + ' (KHTML, like Gecko) Mobile/15E148 Instagram 302.0.0.23.113',
+  facebook:  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15'
+           + ' (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/452.0.0.38.108]',
+};
+
 async function open(query = '', opts = {}) {
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext(Object.assign({},
+    opts.ua ? { userAgent: opts.ua } : null,
+    opts.width ? { viewport: { width: opts.width, height: 844 } } : null));
   await ctx.route('**://www.gstatic.com/firebasejs/**', r => {
     const u = r.request().url();
     r.fulfill({ status:200, contentType:'text/javascript',
@@ -807,6 +820,321 @@ test('a recovered read still refuses an existing subscriber', async () => {
     'and should be told their plan is active');
   await ctx.close();
 });
+
+// ---------------------------------------------------------------------------
+// The paywall sign-in screen on phones. Every assertion here is about what is
+// really on screen: the bug was an element with hidden="" that a display rule
+// kept visible, so checking the hidden property would have passed throughout.
+// ---------------------------------------------------------------------------
+
+// Open the paywall and get to the sign-in step, signed out.
+//
+// The plan list is scrolled to the bottom first, because that is how someone
+// reaches the yearly plans: the panel then replaced the list without resetting
+// the scroll, and opened part-way down. Opening it on an untouched list proves
+// nothing about that.
+async function openSignIn(page) {
+  await page.evaluate(() => {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    openPaywall('pro');
+  });
+  await page.waitForTimeout(250);
+  await page.evaluate(() => {
+    const b = document.querySelector('#modal-paywall .modal-body');
+    if (b) b.scrollTop = b.scrollHeight;
+  });
+  await page.waitForTimeout(150);
+  await page.evaluate(() => startCheckout('proMonthly'));
+  await page.waitForTimeout(600);
+}
+
+const shown = (page, sel) => page.locator(sel).isVisible();
+
+test('a normal browser is offered Google, the or line and the email form', async () => {
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await openSignIn(page);
+  assert(await shown(page, '#paywall-google-btn'), 'the Google button should be there');
+  assert(await shown(page, '#paywall-signin-or'), 'and the or line');
+  assert(await shown(page, '#paywall-email-form'), 'and the email form');
+  assert(!await shown(page, '#paywall-inapp-note'), 'with no in-app note');
+  await ctx.close();
+});
+
+test('and is never shown the dead "Open in your browser" link again', async () => {
+  // It was a same-origin link to /login.html, so in Safari it was a visible
+  // button that did not reliably do anything at all.
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await openSignIn(page);
+  const txt = await bodyText(page);
+  assert(!/Open in your browser/i.test(txt), 'the link text must be gone');
+  assert(await page.locator('.pw-open-browser').count() === 0, 'and the element with it');
+  await ctx.close();
+});
+
+for (const name of ['instagram', 'facebook']) {
+  test(`the ${name} browser is not offered a Google button that cannot work`, async () => {
+    const { ctx, page } = await open('', { ua: UA[name], width: 390 });
+    await openSignIn(page);
+    assert(!await shown(page, '#paywall-google-btn'),
+      'the Google button must not be visible: its popup cannot open here');
+    assert(!await shown(page, '#paywall-signin-or'),
+      'and the or line goes with it, there being nothing to choose');
+    assert(await shown(page, '#paywall-email-form'), 'the email form is the way in');
+    assert(await shown(page, '#paywall-inapp-note'), 'and one line says what to do instead');
+    assert(/Open courtdraw\.app in Safari or Chrome/i.test(await bodyText(page)),
+      'with the app named, since a link cannot reliably leave this browser');
+    await ctx.close();
+  });
+
+  test(`and the ${name} browser sees the email form first`, async () => {
+    const { ctx, page } = await open('', { ua: UA[name], width: 390 });
+    await openSignIn(page);
+    const formFirst = await page.evaluate(() => {
+      const f = document.getElementById('paywall-email-form');
+      const g = document.getElementById('paywall-google-btn');
+      return !!(f && g && (f.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING));
+    });
+    assert(formFirst, 'the form should come before the hidden Google button');
+    await ctx.close();
+  });
+}
+
+for (const width of [320, 390, 430]) {
+  test(`the sign-in panel lines up on one edge at ${width}px`, async () => {
+    const { ctx, page } = await open('', { ua: UA.safari, width });
+    await openSignIn(page);
+    const edges = await page.evaluate(() => {
+      const x = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return r.width ? Math.round(r.left) : null;
+      };
+      return {
+        google: x('#paywall-google-btn'),
+        email:  x('#paywall-email'),
+        submit: x('#paywall-email-btn'),
+        or:     x('#paywall-signin-or'),
+        sub:    x('#paywall-signin-sub'),
+      };
+    });
+    for (const [k, v] of Object.entries(edges)) assert(v !== null, `${k} was not measured`);
+    // The Google button carries its own 16px inset and everything else used to
+    // sit 16px inside it. They share one edge now.
+    for (const k of ['email', 'submit', 'or', 'sub']) {
+      assert(Math.abs(edges[k] - edges.google) <= 1,
+        `${k} is at ${edges[k]} but the Google button is at ${edges.google}`
+        + ` (all: ${JSON.stringify(edges)})`);
+    }
+    await ctx.close();
+  });
+}
+
+test('the sign-in panel opens at the top on a short, wide screen', async () => {
+  // 765x470 is an iPhone on its side. The panel is taller than the sheet
+  // there, and it opened part-way down: "One step first" was cut off above
+  // and the sign-in link cut off below, with nothing to say there was more.
+  const { ctx, page } = await open('', { ua: UA.safari });
+  await page.setViewportSize({ width: 765, height: 470 });
+  await openSignIn(page);
+  const view = await page.evaluate(() => {
+    const body  = document.querySelector('#modal-paywall .modal-body');
+    const title = document.querySelector('#paywall-signin .pw-signin-title');
+    const tb = title.getBoundingClientRect(), bb = body.getBoundingClientRect();
+    return {
+      scrollTop: body.scrollTop,
+      titleFullyInside: tb.top >= bb.top - 1 && tb.bottom <= bb.bottom + 1,
+      overflows: body.scrollHeight - body.clientHeight > 8,
+      hint: document.querySelector('#modal-paywall .modal-sheet').classList.contains('has-more'),
+    };
+  });
+  assert(view.scrollTop === 0, `the panel must open at the top, not at ${view.scrollTop}`);
+  assert(view.titleFullyInside, '"One step first" must be fully visible');
+  // The point of the hint is that it appears exactly when something is hidden.
+  assert(view.hint === view.overflows,
+    `the scroll hint should be ${view.overflows ? 'shown' : 'hidden'} here`);
+  await ctx.close();
+});
+
+test('a sign-in message is on screen, not below the fold', async () => {
+  // 390x600 is what Safari leaves of an iPhone screen between its own bars.
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await page.setViewportSize({ width: 390, height: 600 });
+  await openSignIn(page);
+  await page.evaluate(() => paywallSetError('Google did not open. Tap again, or use your email.'));
+  await page.waitForTimeout(300);
+  const v = await page.evaluate(() => {
+    const r = document.getElementById('paywall-signin-error').getBoundingClientRect();
+    const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    const sheet = document.querySelector('#modal-paywall .modal-sheet').getBoundingClientRect();
+    return { inside: r.top >= sheet.top && r.bottom <= Math.min(sheet.bottom, innerHeight),
+             onTop: !!el && el.id === 'paywall-signin-error', r: [r.top, r.bottom] };
+  });
+  assert(v.inside && v.onTop, `the message must be visible: ${JSON.stringify(v)}`);
+  await ctx.close();
+});
+
+test('the sign that there is more is words, over the sheet\u2019s own colour', async () => {
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await page.setViewportSize({ width: 765, height: 470 });
+  await openSignIn(page);
+  await page.waitForTimeout(400);
+  const c = await page.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector('#modal-paywall .modal-sheet'), '::after');
+    return { content: cs.content, opacity: cs.opacity };
+  });
+  assert(/More below/.test(c.content) && c.opacity === '1', `got ${JSON.stringify(c)}`);
+  await ctx.close();
+});
+
+test('and everything below the fold can be reached', async () => {
+  const { ctx, page } = await open('', { ua: UA.safari });
+  await page.setViewportSize({ width: 765, height: 470 });
+  await openSignIn(page);
+  await page.evaluate(() => {
+    const b = document.querySelector('#modal-paywall .modal-body');
+    b.scrollTop = b.scrollHeight;
+  });
+  await page.waitForTimeout(250);
+  assert(await shown(page, '#paywall-mode-toggle'),
+    '"Already have an account? Sign in" must be reachable');
+  const gone = await page.evaluate(() =>
+    !document.querySelector('#modal-paywall .modal-sheet').classList.contains('has-more'));
+  assert(gone, 'and the fade goes once there is nothing more below');
+  await ctx.close();
+});
+
+test('the trial terms name the plan and its price separately', async () => {
+  // "7-day free Pro, monthly trial" came from pasting the plan label into the
+  // sentence, and read as though the trial were monthly.
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await openSignIn(page);
+  const sub = await page.locator('#paywall-signin-sub').innerText();
+  assert(/7-day free Pro trial/.test(sub), `expected "7-day free Pro trial", got: ${sub}`);
+  assert(/then \u20ac6\/month/.test(sub), `expected the monthly price, got: ${sub}`);
+  assert(!/Pro, monthly trial/.test(sub), 'the old wording must be gone');
+  await ctx.close();
+});
+
+for (const [plan, want] of [['proYearly', '\u20ac49/year'], ['club', '\u20ac99/year']]) {
+  test(`and ${plan} is quoted at ${want}`, async () => {
+    const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+    await page.evaluate((p) => {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      openPaywall('pro');
+      startCheckout(p);
+    }, plan);
+    await page.waitForTimeout(700);
+    const sub = await page.locator('#paywall-signin-sub').innerText();
+    const name = plan === 'club' ? 'Club' : 'Pro';
+    assert(new RegExp(`7-day free ${name} trial`).test(sub), `expected the ${name} trial, got: ${sub}`);
+    assert(sub.includes(`then ${want}`), `expected "then ${want}", got: ${sub}`);
+    await ctx.close();
+  });
+}
+
+test('the Terms and Privacy links are readable on the sheet', async () => {
+  // They were the browser's default link blue on navy, dimmed further by the
+  // parent's opacity. Measured, not eyeballed: 4.5:1 is the normal-text bar.
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await openSignIn(page);
+  const ratio = await page.evaluate(() => {
+    const a = document.querySelector('.pw-signin-legal a');
+    const lum = (c) => {
+      const [r, g, b] = c.map(v => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const parse = (s) => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+    // The sheet's own background, walking up past transparent ancestors.
+    let bgEl = a, bg = null;
+    while (bgEl) {
+      const c = getComputedStyle(bgEl).backgroundColor;
+      if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { bg = parse(c); break; }
+      bgEl = bgEl.parentElement;
+    }
+    const fg = parse(getComputedStyle(a).color);
+    // Opacity anywhere above the link blends it toward the background.
+    let op = 1, el = a;
+    while (el) { op *= parseFloat(getComputedStyle(el).opacity || '1'); el = el.parentElement; }
+    const blended = fg.map((v, i) => v * op + bg[i] * (1 - op));
+    const L1 = lum(blended), L2 = lum(bg);
+    return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+  });
+  assert(ratio >= 4.5, `the Terms link is at ${ratio.toFixed(2)}:1, below 4.5:1`);
+  await ctx.close();
+});
+
+test('a failed Google sign-in keeps the board, the plan and the page', async () => {
+  // The old fallback navigated to /login.html to offer the same popup that had
+  // just failed, destroying the drawing — the one thing this panel exists for.
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await drawReal(page);
+  const urlBefore = page.url();
+  await page.evaluate(() => { window.__signInWithGoogleInline = async () => 'failed'; });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(2000);   // longer than the old 1200ms redirect timer
+
+  assert(page.url() === urlBefore, `it must not navigate, went to ${page.url()}`);
+  assert(await objectCount(page) === 1, 'the drawing must still be on the board');
+  assert(await page.evaluate(() => localStorage.getItem('courtdraw_pending_checkout'))
+    === 'proMonthly', 'and the chosen plan must survive');
+  assert(await shown(page, '#paywall-email-form'), 'the email form is still offered');
+  const txt = await bodyText(page);
+  assert(/use your email/i.test(txt), `and they are pointed at it: ${txt.slice(0, 160)}`);
+  assert(!/sign-in page/i.test(txt), 'with no promise of a page it will not open');
+  await ctx.close();
+});
+
+test('login.html offers Google in a normal browser', async () => {
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await page.goto(`${base}/login.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(700);
+  assert(await shown(page, '#google-btn'), 'the Google button should be there');
+  assert(!await shown(page, '#inapp-note'), 'with no in-app note');
+  await ctx.close();
+});
+
+for (const name of ['instagram', 'facebook']) {
+  test(`login.html hides Google in the ${name} browser`, async () => {
+    const { ctx, page } = await open('', { ua: UA[name], width: 390 });
+    await page.goto(`${base}/login.html`, { waitUntil: 'load' });
+    await page.waitForTimeout(700);
+    assert(!await shown(page, '#google-btn'), 'the Google button must not be visible');
+    assert(!await shown(page, '#google-divider'), 'nor the or line above it');
+    assert(await shown(page, '#inapp-note'), 'and the same line is shown');
+    // The second divider separates the form from "Continue without account",
+    // which still works, so it must survive.
+    assert(/Continue without account/i.test(await bodyText(page)),
+      'the guest route stays offered');
+    await ctx.close();
+  });
+
+  test(`join-club.html hides Google in the ${name} browser`, async () => {
+    const { ctx, page } = await open('', { ua: UA[name], width: 390 });
+    await page.goto(`${base}/join-club.html?c=ABC123`, { waitUntil: 'load' });
+    await page.waitForTimeout(700);
+    // The invite card stays display:none until the club lookup resolves, which
+    // needs Firestore. Reveal it as the real page does, then judge the button
+    // and the note the way a person would: by what is on screen.
+    await page.evaluate(() => {
+      const c = document.getElementById('join-card');
+      if (c) c.style.display = '';
+    });
+    await page.waitForTimeout(200);
+    assert(!await shown(page, '#join-btn'),
+      'the "Join with Google" button must not be visible: its popup cannot open here');
+    assert(await shown(page, '#join-inapp-note'), 'and the same line is shown');
+    assert(/Open courtdraw\.app in Safari or Chrome/i.test(await bodyText(page)),
+      'with the app named');
+    // The email route beside it is what they use instead, so it has to stay.
+    assert(await shown(page, '#email-signin-link'), 'the email route stays offered');
+    await ctx.close();
+  });
+}
 
 // ── Run ──────────────────────────────────────────────────────────────────────
 server = http.createServer((req, res) => {

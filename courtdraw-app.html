@@ -357,7 +357,21 @@ body.portrait-mode #mc-card {
   display: flex; flex-direction: column;
   box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
   overflow: hidden;
+  position: relative;
 }
+/* A fade at the bottom edge while there is more below. On a short, wide phone
+   the sign-in panel is taller than the sheet and ended mid-sentence with no
+   sign that anything followed, so "Already have an account? Sign in" was
+   simply invisible. Pinned to the sheet, not the scrolling body, so it stays
+   at the edge; pointer-events none so it never eats a tap on what is under it. */
+#modal-paywall .modal-sheet::after {
+  content: 'More below \2193'; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 44px; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 8px; font-size: 12px; font-weight: 600; color: #cbd5e1;
+  background: linear-gradient(to bottom, rgba(10,26,53,0), #0a1a35 60%);
+  opacity: 0; transition: opacity .15s; pointer-events: none;
+}
+#modal-paywall .modal-sheet.has-more::after { opacity: 1; }
 @media (min-width: 600px) {
   .modal-sheet { border-radius: 20px; max-height: 80vh; max-height: 80dvh; }
 }
@@ -369,6 +383,17 @@ body.portrait-mode #mc-card {
 .modal-title { font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 18px; }
 .modal-close { width: 44px; height: 44px; border-radius: 8px; font-size: 18px; color: var(--text2); display: flex; align-items: center; justify-content: center; }
 .modal-close:hover { background: var(--surface2); color: var(--text); }
+/* The hidden attribute loses to any rule that sets display, which is how the
+   paywall shipped a "Continue with Google" button inside the Instagram and
+   Facebook browsers, where its popup cannot open at all: .pw-cta-primary sets
+   display:block, so paywallApplyEnv() set hidden and nothing happened.
+   Audited before adding this: exactly five elements in the app carry the
+   hidden attribute, all in the paywall sign-in panel (the panel itself, the
+   error line, the reset row, and the two open-browser elements this commit
+   deletes). The ls-*-hint pair uses aria-hidden with inline display:none and
+   is untouched. Nothing that should be visible disappears. */
+[hidden] { display: none !important; }
+
 .modal-body { overflow-y: auto; flex: 1; padding: 16px 20px; -webkit-overflow-scrolling: touch; }
 .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); flex-shrink: 0; }
 /* Court picker */
@@ -714,11 +739,23 @@ body.portrait-mode #mc-card {
 .pw-email-submit{width:100%;padding:13px 14px;border:0;border-radius:10px;font-size:15px;font-weight:600;
   cursor:pointer;background:#1f6feb;color:#fff;margin-top:2px}
 .pw-email-submit:disabled{opacity:.6;cursor:default}
-.pw-open-browser{display:block;text-align:center;padding:12px;border-radius:10px;margin-bottom:6px;
-  border:1px solid rgba(128,128,128,.35);text-decoration:none;font-weight:600}
-.pw-open-browser-note{text-align:center;font-size:12px;opacity:.75;margin-bottom:4px}
-.pw-signin-legal{text-align:center;font-size:11px;opacity:.7;margin-top:10px;line-height:1.5}
+/* .pw-cta-primary carries its own 16px inset, so the Google button sat 16px
+   further in than the heading, inputs, "or" line and Create account button
+   below it. The panel takes that inset instead and the button drops it, so
+   everything lines up on one edge. */
+#paywall-signin{padding:0 16px 20px}
+#paywall-signin .pw-cta-primary{width:100%;margin:0 0 8px}
+.pw-inapp-note{text-align:center;font-size:12px;opacity:.7;margin-top:12px;line-height:1.5}
+/* Terms and Privacy were the browser's default link blue on a navy sheet, and
+   the .7 opacity on the parent dimmed them further: dark blue on dark blue,
+   effectively unreadable. The opacity moves to a dimmer text colour so it no
+   longer washes out the links, and the links get a light blue of their own
+   with an underline, so they read as links without relying on colour alone. */
+.pw-signin-legal{text-align:center;font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.5}
+.pw-signin-legal a{color:#93c5fd;text-decoration:underline}
+.pw-signin-legal a:hover{color:#bfdbfe}
 .pw-signin-error {
+  scroll-margin: 16px 0 52px;   /* clear of the "More below" strip */
   margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
   background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5;
 }
@@ -2485,20 +2522,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <div class="pw-cta-sub">Then straight to checkout</div>
         </button>
 
-        <!-- Shown only inside an in-app browser. Deliberately a link the
-             person chooses, never an automatic redirect: the board lives in
-             memory and a redirect would throw it away. The link carries the
-             plan to /login.html, which resumes checkout after sign-in; the
-             drawing cannot follow it into another browser at all. -->
-        <a class="pw-open-browser" id="paywall-open-browser" href="#" hidden>
-          Open in your browser to use Google →
-        </a>
-        <div class="pw-open-browser-note" id="paywall-open-browser-note" hidden>
-          Your drawing stays in this window — signing up with email below keeps it.
-          Opening your browser starts a fresh board.
-        </div>
-
-        <div class="pw-signin-or"><span>or</span></div>
+        <div class="pw-signin-or" id="paywall-signin-or"><span>or</span></div>
 
         <form id="paywall-email-form" onsubmit="return paywallEmailSubmit(event)" novalidate>
           <input type="email" id="paywall-email" autocomplete="email" required
@@ -2508,6 +2532,14 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
                  aria-label="Password">
           <button type="submit" class="pw-email-submit" id="paywall-email-btn">Create account</button>
         </form>
+
+        <!-- Shown only inside the Facebook and Instagram browsers, in place of
+             a Google button that cannot work there. A sentence, not a link:
+             a same-origin link does not reliably leave an in-app browser, and
+             the drawing cannot follow them into another browser anyway. -->
+        <div class="pw-inapp-note" id="paywall-inapp-note" hidden>
+          Prefer Google? Open courtdraw.app in Safari or Chrome.
+        </div>
 
         <div class="pw-signin-alt">
           <a href="#" id="paywall-mode-toggle" onclick="return paywallToggleMode()">Already have an account? Sign in</a>
@@ -6319,15 +6351,42 @@ function showPaywallSignIn(planKey, source) {
   // and "One step first" alone does not say what they are agreeing to.
   const sub = document.getElementById('paywall-signin-sub');
   if (sub) {
-    const label = PLAN_LABELS[_paywallPlan] || 'Pro';
-    sub.innerHTML = `Creating your account starts a <strong>7-day free ${label} trial</strong> — `
-      + 'no charge until day 8, cancel anytime. Your board is still here; you won\u2019t lose it.';
+    const terms = PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro;
+    sub.innerHTML = `Creating your account starts a <strong>7-day free ${terms.name} trial</strong>`
+      + `, then ${terms.then}. No charge until day 8, cancel anytime.`
+      + ' Your board is still here; you won\u2019t lose it.';
   }
+  // The panel replaces a list that may have been scrolled, and it is taller
+  // than a short wide screen. Left where it was, it opened part-way down: the
+  // title was cut off above and the sign-in link cut off below, with nothing
+  // to say there was more. Start at the top, every time.
+  body.scrollTop = 0;
   // New visitors are the ones who get stuck, so the panel opens on Create
   // account, not Sign in.
   paywallSetMode('signup');
   paywallApplyEnv();
+  // After the layout settles: paywallApplyEnv() moves the form and hides the
+  // Google button, so the height before it ran is not the height on screen.
+  requestAnimationFrame(paywallUpdateScrollHint);
+  const pwBody = document.querySelector('#modal-paywall .modal-body');
+  if (pwBody && !pwBody.__scrollHintBound) {
+    pwBody.__scrollHintBound = true;
+    pwBody.addEventListener('scroll', paywallUpdateScrollHint, { passive: true });
+  }
   paywallGa('signin_shown', { plan: _paywallPlan || 'unknown' });
+}
+
+// Show the bottom fade while there is more of the panel below the fold.
+//
+// Checked on open and on every scroll: the sign-in panel is taller than the
+// plan list it replaces, and on a short wide screen it overflows where the
+// list did not.
+function paywallUpdateScrollHint() {
+  const body  = document.querySelector('#modal-paywall .modal-body');
+  const sheet = document.querySelector('#modal-paywall .modal-sheet');
+  if (!body || !sheet) return;
+  const more = body.scrollHeight - body.scrollTop - body.clientHeight > 8;
+  sheet.classList.toggle('has-more', more);
 }
 
 // Put the paywall back to its plan list.
@@ -6406,16 +6465,12 @@ async function paywallGoogleSignIn() {
     return;
   }
 
-  // Popup blocked or sign-in broken — the old full-page route still works,
-  // and the pending plan in localStorage means it resumes checkout there.
-  if (err) {
-    err.textContent = 'That window did not open. Taking you to the sign-in page…';
-    err.hidden = false;
-  }
-  setTimeout(() => {
-    saveBoardDraft();
-    window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname);
-  }, 1200);
+  // Google did not open. Staying here is the whole point of this panel: the
+  // drawing lives in memory, so navigating to /login.html threw away the very
+  // thing they were trying to keep, in order to offer the same popup that had
+  // just failed. The chosen plan is untouched, the board is untouched, and the
+  // email form below is a route that cannot be blocked by a popup setting.
+  paywallSetError('Google did not open. Use your email below instead.');
 }
 
 // ══════════════════════════════════════════════
@@ -6435,6 +6490,18 @@ const PLAN_LABELS = {
   proYearly:  'Pro, yearly',
   pro:        'Pro',
   club:       'Club',
+};
+
+// What the trial is, and what it costs when it ends, for the plan they chose.
+//
+// "7-day free Pro, monthly trial" came from pasting the plan label into the
+// sentence, and read as though the trial were monthly. The name of the plan
+// and its price are two separate facts, so they are two separate phrases.
+const PLAN_TRIAL_TERMS = {
+  proMonthly: { name: 'Pro',  then: '\u20ac6/month' },
+  proYearly:  { name: 'Pro',  then: '\u20ac49/year' },
+  pro:        { name: 'Pro',  then: '\u20ac6/month' },
+  club:       { name: 'Club', then: '\u20ac99/year' },
 };
 
 // Facebook and Instagram render pages in a webview where Google's OAuth popup
@@ -6464,38 +6531,39 @@ function paywallSetError(msg) {
   if (!msg) { err.hidden = true; err.textContent = ''; return; }
   err.textContent = msg;
   err.hidden = false;
+  // It sits under the form, which on a phone is below the fold: a message
+  // nobody can see is the same as a button that does nothing.
+  err.scrollIntoView({ block: 'nearest' });
+  paywallUpdateScrollHint();
 }
 
 // Reorders the panel for an in-app browser and wires the escape hatch.
 function paywallApplyEnv() {
   const inApp  = paywallInAppBrowser();
   const google = document.getElementById('paywall-google-btn');
-  const open   = document.getElementById('paywall-open-browser');
-  const note   = document.getElementById('paywall-open-browser-note');
+  const or     = document.getElementById('paywall-signin-or');
+  const note   = document.getElementById('paywall-inapp-note');
   const form   = document.getElementById('paywall-email-form');
   if (!google || !form) return;
 
   if (inApp) {
     // Google cannot work here, so it is not offered as a button that would
-    // simply fail. The link goes to /login.html rather than back to the app,
-    // because that page already reads ?checkout=, opens on Create account with
-    // the trial terms, and hands back to the app afterwards, where the pending
-    // plan resumes checkout. Pointing it at the app instead would drop the
-    // plan on the floor: nothing there reads the parameter.
+    // simply fail, and the "or" line goes with it: there is nothing left to
+    // choose between. The email form is the only way in, so it comes first.
+    //
+    // There used to be an "Open in your browser to use Google" link here. It
+    // pointed at /login.html on the same origin, which an in-app browser
+    // follows in its own window as often as not, so it promised an escape it
+    // could not deliver. A sentence naming the app is honest about what the
+    // person has to do, and the drawing cannot follow them out of this window
+    // in any case.
     google.hidden = true;
-    if (open) {
-      open.hidden = false;
-      const url = new URL(location.origin + '/login.html');
-      if (_paywallPlan) url.searchParams.set('checkout', _paywallPlan);
-      url.searchParams.set('next', '/courtdraw-app.html');
-      open.href = url.toString();
-      open.onclick = () => { paywallGa('signin_method_click', { method: 'open_browser' }); return true; };
-    }
+    if (or) or.hidden = true;
     if (note) note.hidden = false;
     form.parentNode.insertBefore(form, google);
   } else {
     google.hidden = false;
-    if (open) open.hidden = true;
+    if (or) or.hidden = false;
     if (note) note.hidden = true;
   }
 }

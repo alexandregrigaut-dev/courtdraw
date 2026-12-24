@@ -495,29 +495,15 @@ for (const env of ['facebook', 'instagram']) {
   test(`${env}: email is offered first and Google is not shown as a dead button`, async () => {
     const { ctx, page } = await open(env);
     await openPanel(page);
-    const r = await page.evaluate(() => {
-      const form = document.getElementById('paywall-email-form');
-      const g    = document.getElementById('paywall-google-btn');
-      const open = document.getElementById('paywall-open-browser');
-      const kids = [...form.parentNode.children];
-      return {
-        googleHidden: g.hidden,
-        openShown: !open.hidden,
-        openHref: open.getAttribute('href'),
-        noteShown: !document.getElementById('paywall-open-browser-note').hidden,
-        emailBeforeGoogle: kids.indexOf(form) < kids.indexOf(g),
-      };
-    });
-    assert(r.googleHidden, 'Google cannot work here and must not be offered as a button');
-    assert(r.emailBeforeGoogle, 'email must come first');
-    assert(r.openShown && r.noteShown, 'the escape hatch and its warning must be shown');
-    assert(/checkout=proYearly/.test(r.openHref), `the plan must ride along: ${r.openHref}`);
-    // It has to point somewhere that actually reads the parameter. The app
-    // does not, so a link back to the app would silently drop the plan.
-    assert(/\/login\.html\?/.test(r.openHref),
-      `the link must go to a page that reads ?checkout=, got ${r.openHref}`);
-    assert(/next=%2Fcourtdraw-app\.html/.test(r.openHref),
-      `and must hand back to the app afterwards, got ${r.openHref}`);
+    // What is really on screen, not what the attribute says: `hidden` was set
+    // here for weeks while a display rule kept the button visible.
+    assert(!await page.isVisible('#paywall-google-btn'),
+      'Google cannot work here and must not be offered as a button');
+    assert(!await page.isVisible('#paywall-signin-or'), 'nor an "or" with nothing beside it');
+    assert(await page.isVisible('#paywall-email-form'), 'the email form must be there');
+    assert(await page.isVisible('#paywall-inapp-note'), 'with one line about Google');
+    assert(await page.locator('#paywall-open-browser').count() === 0,
+      'the "Open in your browser" button is gone for good');
     assert(page.url().includes('courtdraw-app.html'), 'it must never auto-redirect');
     await ctx.close();
   });
@@ -538,13 +524,21 @@ for (const env of ['facebook', 'instagram']) {
   });
 }
 
-test('outside an in-app browser a blocked popup still falls back to login.html', async () => {
-  // The fallback is correct there: the popup is the problem, not the page.
+test('a blocked popup in a normal browser keeps the board, the plan and the page', async () => {
+  // It used to go to /login.html, which destroyed the drawing in order to
+  // offer the same popup again.
   const { ctx, page } = await open('desktop', { popupMode: 'blocked' });
+  // A real click, so the first-visit welcome window must be out of the way: a
+  // visitor has to close it before they can reach the paywall at all.
+  await page.addInitScript(() => localStorage.setItem('cd_welcomed', '1'));
   await openPanel(page);
-  await page.evaluate(() => paywallGoogleSignIn());
-  await page.waitForTimeout(1800);
-  assert(page.url().includes('/login.html'), `expected the fallback, got ${page.url()}`);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(1200);
+  assert(page.url().includes('courtdraw-app.html'), `must stay here, got ${page.url()}`);
+  assert(await page.isVisible('#paywall-signin-error'), 'the message must be on screen');
+  assert(await page.isVisible('#paywall-email-form'), 'with the email form under it');
+  assert(await page.evaluate(() => localStorage.getItem('courtdraw_pending_checkout')) === 'proYearly',
+    'and the plan kept');
   await ctx.close();
 });
 
