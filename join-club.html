@@ -129,7 +129,8 @@ header {
 </script>
 <script type="module">
   import { auth, db } from '/src/firebase.js';
-  import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+  import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from 'firebase/auth';
+  import { trackSignUp } from '/src/signup-analytics.js';
   import { doc, getDoc } from 'firebase/firestore';
 
   const params = new URLSearchParams(location.search);
@@ -196,6 +197,12 @@ header {
         status.className = 'status';
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
+        trackSignUp({
+          method: 'google',
+          isNewUser: getAdditionalUserInfo(result)?.isNewUser,
+          uid: result.user.uid,
+          source: 'club_invite',
+        });
         user = result.user;
       }
 
@@ -242,6 +249,12 @@ header {
         status.textContent = 'Opening sign-in…';
         const provider = new GoogleAuthProvider();
         const result   = await signInWithPopup(auth, provider);
+        trackSignUp({
+          method: 'google',
+          isNewUser: getAdditionalUserInfo(result)?.isNewUser,
+          uid: result.user.uid,
+          source: 'club_code',
+        });
         user = result.user;
       }
 

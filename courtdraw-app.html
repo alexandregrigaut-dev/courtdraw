@@ -9287,7 +9287,8 @@ document.addEventListener('DOMContentLoaded', init);
 </script>
 <script type="module">
   import { auth, db } from '/src/firebase.js';
-  import { onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+  import { onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from 'firebase/auth';
+  import { trackSignUp } from '/src/signup-analytics.js';
   import { doc, collection, getDocs, getDoc, setDoc, deleteDoc, arrayUnion } from 'firebase/firestore';
 
   // Sign in from inside the paywall, so someone who came to buy never leaves
@@ -9300,7 +9301,13 @@ document.addEventListener('DOMContentLoaded', init);
   // to stay reachable.
   window.__signInWithGoogleInline = async () => {
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      trackSignUp({
+        method: 'google',
+        isNewUser: getAdditionalUserInfo(result)?.isNewUser,
+        uid: result.user.uid,
+        source: 'paywall_inline',
+      });
       return 'ok';
     } catch (err) {
       const code = err && err.code;
