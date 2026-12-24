@@ -276,17 +276,6 @@
     <!-- Sign up form -->
     <form id="form-signup" style="display:none" onsubmit="handleSignup(event)">
       <div class="form-group">
-        <label for="signup-username">Username</label>
-        <div class="username-wrap">
-          <input type="text" id="signup-username" name="username" placeholder="e.g. coach_alex"
-                 required minlength="3" maxlength="30" autocomplete="username"
-                 style="text-transform: lowercase"
-                 oninput="onUsernameInput(this.value)">
-          <span class="username-status" id="username-status"></span>
-        </div>
-        <div class="username-hint">3–30 characters · letters, numbers, underscores</div>
-      </div>
-      <div class="form-group">
         <label for="signup-email">Email</label>
         <input type="email" id="signup-email" name="email" placeholder="coach@example.com" required autocomplete="email">
       </div>
@@ -345,6 +334,11 @@
     const pendingPlan = params.get('checkout');
     if (pendingPlan) localStorage.setItem('courtdraw_pending_checkout', pendingPlan);
 
+    // Set when a plan is pending, so the tabs cannot overwrite the trial terms.
+    // Declared before the block that assigns it: `let` hoists into a temporal
+    // dead zone, so assigning it first throws and takes the whole script down.
+    let _trialCopy = null;
+
     // Show trial-specific heading when arriving from a pricing CTA
     if (pendingPlan === 'pro' || pendingPlan === 'proMonthly' || pendingPlan === 'proYearly' || pendingPlan === 'club') {
       const isClub = pendingPlan === 'club';
@@ -354,6 +348,11 @@
       if (sub) sub.innerHTML = isClub
         ? 'Create an account or sign in to activate your <strong>7-day Club trial</strong> — no charge until day 8, cancel anytime.'
         : 'Create an account or sign in to activate your <strong>7-day Pro trial</strong> — no charge until day 8, cancel anytime.';
+      // switchTab rewrites this heading, and its sign-up copy says "Free to
+      // start — no credit card required". For someone starting a trial that is
+      // the wrong promise: a card IS needed, and it is charged on day 8 unless
+      // they cancel. Holding the trial copy here lets switchTab keep it.
+      _trialCopy = { h1: h1 ? h1.textContent : null, sub: sub ? sub.innerHTML : null };
     }
 
     let handlingAuth = false;
@@ -405,6 +404,13 @@
       document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
       const h1 = document.querySelector('.card-header h1');
       const sub = document.querySelector('.card-header p');
+      // A pending trial keeps its own copy on both tabs. Replacing it with
+      // "no credit card required" would be untrue for a trial checkout.
+      if (_trialCopy) {
+        if (h1 && _trialCopy.h1) h1.textContent = _trialCopy.h1;
+        if (sub && _trialCopy.sub) sub.innerHTML = _trialCopy.sub;
+        return;
+      }
       if (tab === 'signin') {
         h1.textContent = 'Welcome back';
         sub.textContent = 'Sign in to access your tactics library and Pro features.';
@@ -413,8 +419,10 @@
         sub.textContent = 'Free to start — no credit card required.';
       }
     };
-    // Auto-switch to signup tab when linked from the save-play prompt (?mode=signup)
-    if (params.get('mode') === 'signup') switchTab('signup');
+    // Open on Create account when linked from the save-play prompt
+    // (?mode=signup) and whenever a plan is waiting: someone arriving from a
+    // paywall almost never has an account yet.
+    if (params.get('mode') === 'signup' || pendingPlan) switchTab('signup');
 
     function rememberMe() {
       return document.getElementById('remember-me')?.checked !== false;
@@ -440,76 +448,19 @@
       }
     };
 
-    const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
-    let _usernameCheckTimer = null;
-    let _usernameValid = false;  // tracks whether the current username passed availability check
-
-    function setUsernameStatus(state, msg) {
-      const el = document.getElementById('username-status');
-      if (!el) return;
-      el.className = 'username-status' + (state ? ' ' + state : '');
-      el.textContent = msg || '';
-    }
-
-    window.onUsernameInput = (raw) => {
-      const val = raw.toLowerCase().trim();
-      _usernameValid = false;
-      clearTimeout(_usernameCheckTimer);
-      if (!val) { setUsernameStatus('', ''); return; }
-      if (!USERNAME_RE.test(val)) {
-        setUsernameStatus('error', '✗ letters, numbers, underscores only');
-        return;
-      }
-      setUsernameStatus('checking', '…');
-      _usernameCheckTimer = setTimeout(async () => {
-        try {
-          const res = await fetch('/.netlify/functions/check-username?username=' + encodeURIComponent(val));
-          const data = await res.json();
-          if (data.available) {
-            setUsernameStatus('ok', '✓ available');
-            _usernameValid = true;
-          } else {
-            setUsernameStatus('error', '✗ taken');
-            _usernameValid = false;
-          }
-        } catch {
-          setUsernameStatus('', '');
-        }
-      }, 400);
-    };
-
+    // The username field was removed on 24 Dec 2026. It was a third required
+    // input before an account could exist, with a live availability check that
+    // could reject a chosen name at the last moment — on the one screen where
+    // people were already dropping out. Nothing needed it: Google sign-ups
+    // never set one, and autoSetUsername in the app generates one on first
+    // load. See courtdraw-app.html for the generator.
     window.handleSignup = async (e) => {
       e.preventDefault();
       const btn = document.getElementById('signup-btn');
-      const usernameInput = document.getElementById('signup-username');
-      const username = (usernameInput.value || '').toLowerCase().trim();
 
-      if (!USERNAME_RE.test(username)) {
-        showError('Username must be 3–30 characters: letters, numbers, and underscores only.');
-        return;
-      }
-
-      // Disable immediately to prevent double-submission during async checks
-      btn.disabled = true; btn.textContent = 'Checking…';
+      // Disable immediately to prevent double-submission
+      btn.disabled = true; btn.textContent = 'Creating account…';
       clearMessages();
-
-      // If the live check hasn't confirmed availability yet, do a blocking re-check
-      if (!_usernameValid) {
-        try {
-          const res = await fetch('/.netlify/functions/check-username?username=' + encodeURIComponent(username));
-          const data = await res.json();
-          if (!data.available) {
-            showError('That username is already taken. Please choose another.');
-            btn.disabled = false; btn.textContent = 'Create account';
-            return;
-          }
-          _usernameValid = true;
-        } catch {
-          // Network error — proceed anyway; set-username will reject atomically if taken
-        }
-      }
-
-      btn.textContent = 'Creating account…';
       clearMessages();
       handlingAuth = true;
       try {
@@ -522,16 +473,6 @@
         // This path only ever creates an account, so it is a sign-up by
         // construction. Fired before resolveRedirect, which leaves the page.
         trackSignUp({ method: 'password', isNewUser: true, uid: newUser.uid, source: 'login_page' });
-
-        // Reserve username — fire-and-forget; auto-migration handles rare race-condition failures
-        try {
-          const idToken = await newUser.getIdToken();
-          await fetch('/.netlify/functions/set-username', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
-            body: JSON.stringify({ username })
-          });
-        } catch {}
 
         // Welcome email — errors silently ignored
         try {

@@ -120,10 +120,11 @@ test('it does not throw when called with nothing', () => {
 
 // ── Every account-creating surface is actually wired ────────────────────────
 
+// page -> [expected sources, number of email/password sign-up forms on it]
 const PAGES = {
-  'login.html':         ['login_page'],
-  'join-club.html':     ['club_invite', 'club_code'],
-  'courtdraw-app.html': ['paywall_inline'],
+  'login.html':         [['login_page'], 1],
+  'join-club.html':     [['club_invite', 'club_code'], 0],
+  'courtdraw-app.html': [['paywall_inline', 'paywall_email'], 1],
 };
 
 test('every page that creates an account imports the helper', () => {
@@ -137,13 +138,14 @@ test('every page that creates an account imports the helper', () => {
 test('every sign-in call site reports a sign-up', () => {
   // The count that matters: a popup call with no trackSignUp after it is a
   // surface whose accounts are invisible in GA4.
-  for (const [page, sources] of Object.entries(PAGES)) {
+  for (const [page, [sources, emailForms]] of Object.entries(PAGES)) {
     const src = fs.readFileSync(path.join(ROOT, page), 'utf8');
     const popups = (src.match(/signInWithPopup\(/g) || []).length;
     const calls  = (src.match(/trackSignUp\(\{/g) || []).length;
-    const expected = page === 'login.html' ? popups + 1 : popups;  // + the password form
+    const expected = popups + emailForms;
     assert(calls === expected,
-      `${page}: ${popups} signInWithPopup call(s) but ${calls} trackSignUp call(s)`);
+      `${page}: ${popups} popup + ${emailForms} email form(s) = ${expected} expected, `
+      + `but ${calls} trackSignUp call(s)`);
     for (const s of sources) {
       assert(src.includes(`'${s}'`), `${page} is missing the ${s} source`);
     }

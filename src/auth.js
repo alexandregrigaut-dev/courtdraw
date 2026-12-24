@@ -11,12 +11,18 @@ export async function registerUser(email, password) {
   const userCredential = await createUserWithEmailAndPassword(auth, email, password);
   const user = userCredential.user;
 
+  // merge:true is load-bearing, not defensive. createUserWithEmailAndPassword
+  // fires onAuthStateChanged immediately, which starts autoSetUsername, which
+  // writes users/{uid} through set-username. Without merge this setDoc lands
+  // afterwards and erases that username — the account then has none, and the
+  // public author page for it 404s. On a genuinely new document merge:true is
+  // identical to a plain write, so this costs nothing and closes the race.
   await setDoc(doc(db, 'users', user.uid), {
     email: user.email,
     plan: 'free',
     stripeCustomerId: null,
     createdAt: new Date().toISOString()
-  });
+  }, { merge: true });
 
   return user;
 }
