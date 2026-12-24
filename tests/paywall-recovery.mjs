@@ -469,6 +469,47 @@ test('a drawing that disappears before the offer appears is not offered', async 
   await ctx.close();
 });
 
+test('cancelling checkout returns the board they were drawing on', async () => {
+  // The return URL carries no court, so state.courtId is the free court. The
+  // court-first rule then handed back the older tennis board to someone who
+  // had drawn on padel and gone to checkout. When the checkout was cancelled
+  // the newest drawing wins and the court is not consulted.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);                        // tennis, older
+  await goTo(page, '?court=padel');
+  await drawReal(page);                        // padel, newer — the board they left
+  await goTo(page, '?checkout_cancelled=1');   // the real return URL: no court
+  assert(await courtNow(page) === 'padel',
+    `they were on padel, got ${await courtNow(page)}`);
+  assert(await objectCount(page) === 1, 'with its drawing');
+  assert(/No charge was made/i.test(await bodyText(page)), 'and are told nothing was taken');
+  await ctx.close();
+});
+
+test('and the other drawing is held through that load, not spent', async () => {
+  // Suppressing the offer over the no-charge message also suppressed the
+  // protection, so the autosave took the unprotected slot on the way out:
+  // the drawing was gone and had never been offered.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);                        // tennis
+  await goTo(page, '?court=padel');
+  await drawReal(page);                        // padel
+  await goTo(page, '?court=padel&checkout_cancelled=1');
+  await page.waitForTimeout(OFFER_DELAY);
+  assert(!/Your last drawing is still here/i.test(await bodyText(page)),
+    'still nothing on top of the no-charge message');
+
+  // On the plain app the free court is tennis, so the held drawing is not
+  // merely still there: it is the one restored. Under the bug the autosave
+  // had already written padel over it, and this landed on padel instead.
+  await goTo(page, '');
+  assert(await courtNow(page) === 'tennis_singles',
+    `the tennis drawing must survive and come back, got ${await courtNow(page)}`
+    + ` (slots: ${JSON.stringify(await slots(page))})`);
+  assert(await objectCount(page) === 1, 'with its drawing');
+  await ctx.close();
+});
+
 test('a drawing for this court wins even when it is not the newest', async () => {
   // Both slots are searched. Picking the newest alone is what left this
   // court's own work stored and unoffered.

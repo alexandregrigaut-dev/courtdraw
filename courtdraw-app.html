@@ -8773,23 +8773,26 @@ function applyBoardDraft(found, toastMsg, offerOther) {
   clearBoardDraft(found.key);
   if (_draftOnOffer === found.key) _draftOnOffer = null;
   gtag('event', 'board_draft_restored', { event_category: 'engagement' });
-  if (offerOther !== false) offerOtherBoardDraft(found.key);
+  holdOtherBoardDraft(found.key, offerOther);
   return true;
 }
 
-// The slot we did not just use may still hold a drawing. Offering it is what
-// makes "you can bring it back the same way" true, and protecting it is what
-// stops the next navigation from spending it.
+// The slot we did not just use may still hold a drawing. Protecting it stops
+// the next navigation from spending it; offering it is what makes "you can
+// bring it back the same way" true.
 //
-// Without this, a second drawing was kept and then never offered again: the
-// autosave took the unprotected slot on the way out and overwrote it, so the
-// promise the Replace message made was broken by the next reload.
-function offerOtherBoardDraft(justUsedKey) {
+// Those are two things, and tying them together lost a drawing. Suppressing
+// the offer over the no-charge message also suppressed the protection, so the
+// autosave took the unprotected slot on the way out — the drawing was gone
+// and had never been offered. The hold is unconditional now; only the toast
+// is held back, and the next load offers the drawing then.
+function holdOtherBoardDraft(justUsedKey, announce) {
   const other = justUsedKey === BOARD_DRAFT_KEY ? BOARD_DRAFT_HELD_KEY : BOARD_DRAFT_KEY;
   if (!readBoardDraft(other)) return false;
   // Protected now, shown in a moment: if the page is left before the toast
   // appears the drawing still survives, and the next load offers it again.
   _draftOnOffer = other;
+  if (announce === false) return true;
   setTimeout(function () {
     // Still there, and still not spent by anything in between.
     if (_draftOnOffer === other && readBoardDraft(other)) offerBoardDraft(other);
@@ -8938,6 +8941,26 @@ function init() {
         const cancelled = params.get('checkout_cancelled') === '1';
         const drafts    = readBoardDrafts();
 
+        // Coming back from a cancelled checkout is about the board they were
+        // on, not about a sport, so the newest drawing wins and the court is
+        // not consulted at all.
+        //
+        // The return URL carries no court, so state.courtId is whatever the
+        // app opens with — the free court. Choosing by court here handed
+        // someone who had drawn on padel and gone to checkout their older
+        // tennis board instead.
+        //
+        // No offer is put on top of the message saying no money was taken,
+        // but the other slot is still protected: the next load offers it.
+        if (cancelled) {
+          const newest  = drafts[0];
+          const restored = restoreBoardDraft(
+            'No charge was made — your board is where you left it.', newest, false);
+          if (!restored) showToast('No charge was made.', 3500);
+          history.replaceState(null, '', location.pathname);
+          return;
+        }
+
         // A drawing for the court already on screen belongs to this court,
         // however the court was chosen — ?court=, the free court, or the
         // default. It is preferred over a newer one for another sport: both
@@ -8949,18 +8972,6 @@ function init() {
         // ?court= value falls back to a real court and never won anything.
         const onThisCourt = drafts.find(e => e.draft.courtId === state.courtId);
         const found = onThisCourt || drafts[0];
-
-        // Coming back from a cancelled checkout is not a request for a sport,
-        // whatever else is on the URL. The board is the point, and nothing
-        // else is offered over the message saying no money was taken: the
-        // other slot keeps its drawing either way, and the next load offers it.
-        if (cancelled) {
-          const restored = restoreBoardDraft(
-            'No charge was made — your board is where you left it.', found, false);
-          if (!restored) showToast('No charge was made.', 3500);
-          history.replaceState(null, '', location.pathname);
-          return;
-        }
         if (!found) return;
 
         if (onThisCourt) {
