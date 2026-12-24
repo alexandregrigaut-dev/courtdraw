@@ -6250,6 +6250,7 @@ function openPaywall(reason, source) {
   document.getElementById('paywall-hero-icon').textContent  = '⚡';
   document.getElementById('paywall-hero-title').textContent = 'Unlock Everything';
   document.getElementById('paywall-reason').textContent     = reason || 'Upgrade to Pro to unlock all 38+ sport courts and unlimited saves.';
+  paywallShowPlans();
   openModal('modal-paywall');
 }
 
@@ -6270,6 +6271,7 @@ function openCourtPaywall(freeName) {
   document.getElementById('paywall-hero-icon').textContent  = '🏟';
   document.getElementById('paywall-hero-title').textContent = `You're on your free ${sport} court`;
   document.getElementById('paywall-reason').textContent     = 'Want all 38 sports? Try 7 days free — no charge until day 8, cancel anytime.';
+  paywallShowPlans();
   openModal('modal-paywall');
 }
 
@@ -6326,6 +6328,33 @@ function showPaywallSignIn(planKey, source) {
   paywallSetMode('signup');
   paywallApplyEnv();
   paywallGa('signin_shown', { plan: _paywallPlan || 'unknown' });
+}
+
+// Put the paywall back to its plan list.
+//
+// This is the whole fix for a signed-in coach being shown a sign-in form.
+// showPaywallSignIn deliberately has no guard of its own: startCheckout is its
+// only caller and reaches it only when signed out, so a guard there is
+// unreachable — a mutation test proved it, and dead code that looks protective
+// is worse than none.
+//
+// signin-mode is a class on the modal body and panel.hidden is a flag, and
+// neither was ever cleared on the way back in. So once anyone had seen the
+// sign-in step — a signed-out visitor picking a plan, say — the paywall stayed
+// in that state: every later opening showed a sign-in form, to people who were
+// already signed in, instead of the plans they came to buy.
+function paywallShowPlans() {
+  const panel = document.getElementById('paywall-signin');
+  if (!panel) return;
+  const body = panel.closest('.modal-body');
+  if (body) body.classList.remove('signin-mode');
+  panel.hidden = true;
+  const err = document.getElementById('paywall-signin-error');
+  if (err) { err.hidden = true; err.textContent = ''; }
+  const btn = document.getElementById('paywall-email-btn');
+  if (btn) btn.disabled = false;
+  const g = document.getElementById('paywall-google-btn');
+  if (g) g.disabled = false;
 }
 
 function hidePaywallSignIn() {
@@ -6607,11 +6636,18 @@ async function paywallEmailSubmit(e) {
 
   paywallSetError('');
 
-  // Already signed in means this is the retry offered when the plan could not
-  // be read. There is nothing left to sign in to: creating or signing into an
-  // account again would only produce "You already have an account".
+  // Already signed in means this is a retry — of a plan read that failed, or of
+  // a checkout that did. There is nothing left to sign in to: creating or
+  // signing into an account again would only produce "You already have an
+  // account", which is where this used to end up.
   if (window.__currentUser) {
     if (btn) { btn.disabled = true; btn.textContent = 'Checking your plan…'; }
+    // The plan is re-read, not re-examined. Without this the stored answer is
+    // whatever it was — including { error: true } — so the retry returned the
+    // same failure however many times it was tapped.
+    if (typeof window.__refreshPlanState === 'function') {
+      try { await window.__refreshPlanState(); } catch (e) { /* handled below */ }
+    }
     return paywallAfterSignIn(btn);
   }
 
@@ -8624,17 +8660,29 @@ function saveBoardDraft() {
   }
 }
 
-function restoreBoardDraft(toastMsg) {
+// Is there a draft worth offering, without touching it?
+//
+// restoreBoardDraft consumes what it finds, which is right when it is about to
+// put the board back on screen. An explicit court link needs the other thing:
+// to know a draft exists so it can be offered, and to leave it alone until the
+// person says yes.
+function readBoardDraft() {
   let d = null;
   try {
     const raw = localStorage.getItem(BOARD_DRAFT_KEY);
     d = raw ? JSON.parse(raw) : null;
   } catch { d = null; }
-  if (!d || d.v !== 1) { clearBoardDraft(); return false; }
+  if (!d || d.v !== 1) { clearBoardDraft(); return null; }
   if (!Number.isFinite(d.ts) || Date.now() - d.ts > BOARD_DRAFT_MAX_AGE_MS) {
     clearBoardDraft();
-    return false;
+    return null;
   }
+  return d;
+}
+
+function restoreBoardDraft(toastMsg) {
+  const d = readBoardDraft();
+  if (!d) return false;
   // Newer work wins, and the draft is left where it is rather than destroyed:
   // it is still the only copy of something.
   if (!boardIsUntouched()) return false;
@@ -8746,7 +8794,31 @@ function init() {
   if (!sharedBoard && !_wantsQueuedPlay) {
     window.addEventListener('load', function() {
       setTimeout(function() {
-        const cancelled = new URLSearchParams(location.search).get('checkout_cancelled') === '1';
+        const params    = new URLSearchParams(location.search);
+        const cancelled = params.get('checkout_cancelled') === '1';
+
+        // ?court= asked for a sport, and asking is explicit. The draft restore
+        // runs here, after init() has already set the court, and it carries its
+        // own courtId — so drawing on tennis_singles and then opening
+        // ?court=padel landed on tennis_singles, silently ignoring the link.
+        // The link wins now, and the draft is offered rather than imposed: it
+        // is still the only copy of that work, so it is not thrown away.
+        const wantsCourt = !!params.get('court');
+        if (wantsCourt && !cancelled) {
+          const draft = readBoardDraft();
+          if (draft && boardIsUntouched()) {
+            gtag('event', 'board_draft_offered', { event_category: 'engagement' });
+            showUpgradeToast(
+              'Your last drawing is still here.',
+              'Restore your last drawing',
+              function () {
+                restoreBoardDraft('Your board is back — nothing was lost.');
+              },
+              12000);
+          }
+          return;
+        }
+
         const restored = restoreBoardDraft(
           cancelled ? 'No charge was made — your board is where you left it.' : undefined);
         if (cancelled) {
@@ -8762,6 +8834,22 @@ function init() {
   // switching apps. Both are registered because neither covers every browser.
   window.addEventListener('pagehide', saveBoardDraft);
   window.addEventListener('beforeunload', saveBoardDraft);
+
+  // Coming back from Stripe with the browser's back button.
+  //
+  // startCheckout sets _checkoutInFlight and only clears it on failure: on
+  // success the page is navigating away, and holding the latch covers the gap
+  // while it unloads. Safari does not always unload it. It can restore the
+  // page from its back/forward cache exactly as it was, latch still set, and
+  // from then on every plan button does nothing at all — no error, no toast,
+  // nothing. event.persisted is true only for such a restore, which is the one
+  // case where the latch is protecting a navigation that is over.
+  window.addEventListener('pageshow', function (e) {
+    if (e && e.persisted) {
+      _checkoutInFlight = false;
+      paywallClearCheckoutWatchdog();
+    }
+  });
 
   const _urlCourt = new URLSearchParams(location.search).get('court');
   const startCourtId = sharedBoard ? state.courtId : (_urlCourt || state.freeCourt || 'tennis_singles');
@@ -10128,7 +10216,45 @@ document.addEventListener('DOMContentLoaded', init);
   // This prevents a stale "Club" Firestore response from overwriting a clean logout.
   let _authGen = 0;
 
-  onAuthStateChanged(auth, async user => {
+  // Read users/{uid} again and republish the plan state.
+//
+// The gate in paywallAfterSignIn refuses to start checkout while the plan is
+// unknown, which is right — an existing subscriber whose plan cannot be read
+// looks exactly like a new visitor, and the difference is a duplicate charge.
+// But an unknown plan stayed unknown: __planState held { error: true }, that
+// value satisfies the uid check in planStateForUid, and nothing ever read
+// Firestore again. One failed read, then Firestore working perfectly, and
+// every retry returned the same stale failure. The retry has to actually
+// retry, which means re-reading.
+//
+// Deliberately does NOT call __updatePro. That function's pending-checkout
+// branch starts a checkout of its own, so calling it here would race the
+// caller's own resume and try to send one person to Stripe twice. The UI
+// catches up on the next auth event; this exists for the gate.
+window.__refreshPlanState = async function () {
+  const user = auth.currentUser || window.__currentUser;
+  if (!user) return null;
+  // Cleared first so a caller polling planStateForUid waits for the new answer
+  // instead of being handed the stale one it is trying to get past.
+  window.__planState = null;
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    const data = snap.exists() ? snap.data() : {};
+    const plan        = data.plan || 'free';
+    const isPro       = plan === 'pro' || plan === 'club';
+    const isClubOwner = plan === 'club';
+    const isClub      = isClubOwner || (data.clubMember === true && !!data.clubId);
+    window.__planState = {
+      uid: user.uid, plan, isPro, isClub,
+      clubMember: data.clubMember === true,
+    };
+  } catch (e) {
+    window.__planState = { uid: user.uid, error: true };
+  }
+  return window.__planState;
+};
+
+onAuthStateChanged(auth, async user => {
     const myGen = ++_authGen;
     window.__currentUser = user;
     // Drives the shared-play footer, which must not pitch a free sign-up to
