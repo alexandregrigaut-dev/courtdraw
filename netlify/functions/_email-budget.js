@@ -80,7 +80,7 @@ async function recordBulkSend(db, n = 1) {
 // Record a transactional send that send-email rejected.
 //
 // The bulk jobs have always checked their own responses. The transactional
-// path did not: webhook.js and capture-anonymous-email.js awaited the fetch
+// path did not: webhook.js (and an email-capture endpoint, since removed) awaited the fetch
 // and ignored the result, so a payment confirmation, a trial notice or a
 // failed-payment warning could be refused and leave no trace anywhere. That is
 // the same shape as the October checkout outage — a thing that stops working
