@@ -13,6 +13,7 @@
 const STRIPE_API_VERSION = '2026-09-30.endive';
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: STRIPE_API_VERSION });
 const { isValidClientId } = require('./_ga4');
+const { cancelPathFor } = require('./_checkout-return');
 const admin = require('firebase-admin');
 
 if (!admin.apps.length) {
@@ -73,9 +74,13 @@ exports.handler = async (event) => {
     return { statusCode: 401, body: 'Invalid token' };
   }
 
-  let priceId, gaClientId;
-  try { ({ priceId, gaClientId } = JSON.parse(event.body || '{}')); } catch { return { statusCode: 400, body: 'Bad JSON' }; }
+  let priceId, gaClientId, returnTo;
+  try { ({ priceId, gaClientId, returnTo } = JSON.parse(event.body || '{}')); } catch { return { statusCode: 400, body: 'Bad JSON' }; }
   if (!priceId) return { statusCode: 400, body: 'Missing priceId' };
+
+  // Where Stripe sends someone who backs out: an enum, never a caller path.
+  // See _checkout-return.js for why that distinction matters.
+  const cancelPath = cancelPathFor(returnTo);
 
   // The caller's GA4 client id, so the sale can be attributed to the visit
   // that produced it when it is reported server-side at trial conversion.
@@ -149,7 +154,7 @@ exports.handler = async (event) => {
     mode: 'subscription',
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: successUrl,
-    cancel_url:  `${process.env.PUBLIC_URL}/#pricing`,
+    cancel_url:  `${process.env.PUBLIC_URL}${cancelPath}`,
     metadata: { userId: decoded.uid, priceId, gaClientId: safeGaClientId },
     // All plans: free trial. Card required upfront; no charge until trial ends.
     ...(trialDays > 0 ? { subscription_data: { trial_period_days: trialDays } } : {})
