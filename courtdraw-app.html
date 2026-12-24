@@ -6250,6 +6250,7 @@ function openPaywall(reason, source) {
   document.getElementById('paywall-hero-icon').textContent  = '⚡';
   document.getElementById('paywall-hero-title').textContent = 'Unlock Everything';
   document.getElementById('paywall-reason').textContent     = reason || 'Upgrade to Pro to unlock all 38+ sport courts and unlimited saves.';
+  paywallShowPlans();
   openModal('modal-paywall');
 }
 
@@ -6270,6 +6271,7 @@ function openCourtPaywall(freeName) {
   document.getElementById('paywall-hero-icon').textContent  = '🏟';
   document.getElementById('paywall-hero-title').textContent = `You're on your free ${sport} court`;
   document.getElementById('paywall-reason').textContent     = 'Want all 38 sports? Try 7 days free — no charge until day 8, cancel anytime.';
+  paywallShowPlans();
   openModal('modal-paywall');
 }
 
@@ -6326,6 +6328,33 @@ function showPaywallSignIn(planKey, source) {
   paywallSetMode('signup');
   paywallApplyEnv();
   paywallGa('signin_shown', { plan: _paywallPlan || 'unknown' });
+}
+
+// Put the paywall back to its plan list.
+//
+// This is the whole fix for a signed-in coach being shown a sign-in form.
+// showPaywallSignIn deliberately has no guard of its own: startCheckout is its
+// only caller and reaches it only when signed out, so a guard there is
+// unreachable — a mutation test proved it, and dead code that looks protective
+// is worse than none.
+//
+// signin-mode is a class on the modal body and panel.hidden is a flag, and
+// neither was ever cleared on the way back in. So once anyone had seen the
+// sign-in step — a signed-out visitor picking a plan, say — the paywall stayed
+// in that state: every later opening showed a sign-in form, to people who were
+// already signed in, instead of the plans they came to buy.
+function paywallShowPlans() {
+  const panel = document.getElementById('paywall-signin');
+  if (!panel) return;
+  const body = panel.closest('.modal-body');
+  if (body) body.classList.remove('signin-mode');
+  panel.hidden = true;
+  const err = document.getElementById('paywall-signin-error');
+  if (err) { err.hidden = true; err.textContent = ''; }
+  const btn = document.getElementById('paywall-email-btn');
+  if (btn) btn.disabled = false;
+  const g = document.getElementById('paywall-google-btn');
+  if (g) g.disabled = false;
 }
 
 function hidePaywallSignIn() {
@@ -6607,11 +6636,18 @@ async function paywallEmailSubmit(e) {
 
   paywallSetError('');
 
-  // Already signed in means this is the retry offered when the plan could not
-  // be read. There is nothing left to sign in to: creating or signing into an
-  // account again would only produce "You already have an account".
+  // Already signed in means this is a retry — of a plan read that failed, or of
+  // a checkout that did. There is nothing left to sign in to: creating or
+  // signing into an account again would only produce "You already have an
+  // account", which is where this used to end up.
   if (window.__currentUser) {
     if (btn) { btn.disabled = true; btn.textContent = 'Checking your plan…'; }
+    // The plan is re-read, not re-examined. Without this the stored answer is
+    // whatever it was — including { error: true } — so the retry returned the
+    // same failure however many times it was tapped.
+    if (typeof window.__refreshPlanState === 'function') {
+      try { await window.__refreshPlanState(); } catch (e) { /* handled below */ }
+    }
     return paywallAfterSignIn(btn);
   }
 
@@ -8568,7 +8604,21 @@ function migrateGuestTactics() {
 // it only ever lands on an untouched board: anything already drawn is newer
 // than the draft by definition, and wins.
 const BOARD_DRAFT_KEY = 'courtdraw_board_draft';
+// A second slot, used only while an offer is open on the first one.
+//
+// With one slot, drawing on the new court while "Restore your last drawing"
+// was still showing wrote straight over the drawing being offered, and the
+// autosave's own clear-when-untouched destroyed an offer nobody had answered.
+// Two slots mean both drawings are kept and neither can overwrite the other.
+const BOARD_DRAFT_HELD_KEY = 'courtdraw_board_draft_held';
 const BOARD_DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+// Which slot, if any, is being offered rather than restored.
+//
+// Nothing may overwrite or clear it for the rest of this page's life. An
+// offer nobody answered is not a refusal, and the drawing behind it is still
+// the only copy of something: leaving the page must not spend it.
+let _draftOnOffer = null;
 
 // Whether anyone has done anything to this board yet.
 //
@@ -8596,8 +8646,21 @@ function boardIsUntouched() {
   return true;
 }
 
-function clearBoardDraft() {
-  try { localStorage.removeItem(BOARD_DRAFT_KEY); } catch {}
+function clearBoardDraft(key) {
+  try { localStorage.removeItem(key || BOARD_DRAFT_KEY); } catch {}
+}
+
+// The board as it stands, in the shape both slots store.
+function boardDraftPayload() {
+  return {
+    v: 1,
+    courtId: state.courtId,
+    objects: state.objects,
+    tokens: state.tokenPositions,
+    phases: state.phases,
+    currentPhase: state.currentPhase,
+    ts: Date.now(),
+  };
 }
 
 function saveBoardDraft() {
@@ -8606,16 +8669,20 @@ function saveBoardDraft() {
     // visitor's draft would hand them someone else's work on their next visit.
     if (document.body.classList.contains('share-view')) return false;
     saveCurrentPhase();
-    if (boardIsUntouched()) { clearBoardDraft(); return false; }
-    localStorage.setItem(BOARD_DRAFT_KEY, JSON.stringify({
-      v: 1,
-      courtId: state.courtId,
-      objects: state.objects,
-      tokens: state.tokenPositions,
-      phases: state.phases,
-      currentPhase: state.currentPhase,
-      ts: Date.now(),
-    }));
+    // Never the slot being offered: that drawing is not this board's to spend.
+    const key = _draftOnOffer === BOARD_DRAFT_KEY
+      ? BOARD_DRAFT_HELD_KEY
+      : BOARD_DRAFT_KEY;
+    if (boardIsUntouched()) {
+      // Nothing here worth keeping, so the slot this board owns is cleared.
+      // Choosing the key above is what protects an open offer: the offered
+      // slot is never this board's, so it is never the one cleared. Clearing
+      // it here is what deleted a drawing on the next reload. A second guard
+      // on _draftOnOffer would read as protective and never once be false.
+      clearBoardDraft(key);
+      return false;
+    }
+    localStorage.setItem(key, JSON.stringify(boardDraftPayload()));
     return true;
   } catch {
     // Storage full or blocked. Losing the draft is bad; throwing on the way
@@ -8624,21 +8691,59 @@ function saveBoardDraft() {
   }
 }
 
-function restoreBoardDraft(toastMsg) {
+// Is there a draft worth offering, without touching it?
+//
+// restoreBoardDraft consumes what it finds, which is right when it is about to
+// put the board back on screen. An explicit court link needs the other thing:
+// to know a draft exists so it can be offered, and to leave it alone until the
+// person says yes.
+function readBoardDraft(key) {
+  const slot = key || BOARD_DRAFT_KEY;
+  let raw = null;
+  try { raw = localStorage.getItem(slot); } catch { return null; }
+  // Nothing stored is not the same as something unusable. An empty slot is
+  // the normal case for the second one and there is nothing to tidy; a slot
+  // holding something we cannot read has to be cleared, or it is parsed and
+  // thrown away again on every load from now on.
+  if (!raw) return null;
   let d = null;
-  try {
-    const raw = localStorage.getItem(BOARD_DRAFT_KEY);
-    d = raw ? JSON.parse(raw) : null;
-  } catch { d = null; }
-  if (!d || d.v !== 1) { clearBoardDraft(); return false; }
+  try { d = JSON.parse(raw); } catch { d = null; }
+  if (!d || d.v !== 1) { clearBoardDraft(slot); return null; }
   if (!Number.isFinite(d.ts) || Date.now() - d.ts > BOARD_DRAFT_MAX_AGE_MS) {
-    clearBoardDraft();
-    return false;
+    clearBoardDraft(slot);
+    return null;
   }
-  // Newer work wins, and the draft is left where it is rather than destroyed:
-  // it is still the only copy of something.
-  if (!boardIsUntouched()) return false;
+  return d;
+}
 
+// Everything we are holding, newest first, with expired slots cleared out.
+function readBoardDrafts() {
+  const out = [];
+  for (const key of [BOARD_DRAFT_KEY, BOARD_DRAFT_HELD_KEY]) {
+    const draft = readBoardDraft(key);
+    if (draft) out.push({ key, draft });
+  }
+  out.sort((a, b) => b.draft.ts - a.draft.ts);
+  return out;
+}
+
+// Keep what is on the board now, before a restore replaces it.
+//
+// It goes to whichever slot the incoming draft is not using, so someone who
+// taps Replace and then wants the other drawing back can take the offer that
+// appears next time instead of having lost it.
+function stashCurrentBoardAside(incomingKey) {
+  const key = incomingKey === BOARD_DRAFT_KEY ? BOARD_DRAFT_HELD_KEY : BOARD_DRAFT_KEY;
+  try {
+    saveCurrentPhase();
+    localStorage.setItem(key, JSON.stringify(boardDraftPayload()));
+    return true;
+  } catch { return false; }
+}
+
+// Put a draft on screen. The caller has already decided that it may.
+function applyBoardDraft(found, toastMsg) {
+  const d = found.draft;
   // A draft is our own data, but it has been through localStorage, where
   // anything can happen to it. Rendering is where a malformed token would
   // throw, and a draft must never be able to take the board down with it.
@@ -8651,7 +8756,9 @@ function restoreBoardDraft(toastMsg) {
       name: 'your board',
     }, toastMsg || 'Your board is back — nothing was lost.');
   } catch (e) {
-    clearBoardDraft();
+    clearBoardDraft(found.key);
+    if (_draftOnOffer === found.key) _draftOnOffer = null;
+    showToast('That drawing could not be opened.', 3500);
     return false;
   }
 
@@ -8663,9 +8770,65 @@ function restoreBoardDraft(toastMsg) {
 
   // Once it is on screen it is live state again, and a second restore would
   // be a duplicate of work the person may since have changed or saved.
-  clearBoardDraft();
+  clearBoardDraft(found.key);
+  if (_draftOnOffer === found.key) _draftOnOffer = null;
   gtag('event', 'board_draft_restored', { event_category: 'engagement' });
   return true;
+}
+
+function restoreBoardDraft(toastMsg, entry) {
+  const found = entry || readBoardDrafts()[0];
+  if (!found) return false;
+  // Newer work wins, and the draft is left where it is rather than destroyed:
+  // it is still the only copy of something. Replacing a board that has been
+  // drawn on happens only when someone asks, through replaceBoardWithDraft.
+  if (!boardIsUntouched()) return false;
+  return applyBoardDraft(found, toastMsg);
+}
+
+// Offer a drawing instead of imposing it, and protect it while the offer is up.
+function offerBoardDraft(key) {
+  _draftOnOffer = key;
+  gtag('event', 'board_draft_offered', { event_category: 'engagement' });
+  showUpgradeToast(
+    'Your last drawing is still here.',
+    'Restore your last drawing',
+    function () { takeBoardDraftOffer(key); },
+    12000);
+}
+
+// Tapping the offer always does something the person can see.
+//
+// It used to call restoreBoardDraft, which returns false on a board that has
+// been drawn on — so anyone who drew first and then tapped got silence.
+function takeBoardDraftOffer(key) {
+  const draft = readBoardDraft(key);
+  if (!draft) {
+    showToast('That drawing is no longer available.', 3500);
+    return;
+  }
+  if (boardIsUntouched()) {
+    restoreBoardDraft('Your board is back — nothing was lost.', { key, draft });
+    return;
+  }
+  // There is new work on this board. Ask before replacing it.
+  showUpgradeToast(
+    'Replace what you have drawn? This board is kept, and you can bring it back the same way.',
+    'Replace it',
+    function () { replaceBoardWithDraft(key); },
+    12000);
+}
+
+// Only ever reached from an explicit Replace tap.
+function replaceBoardWithDraft(key) {
+  const draft = readBoardDraft(key);
+  if (!draft) {
+    showToast('That drawing is no longer available.', 3500);
+    return false;
+  }
+  stashCurrentBoardAside(key);
+  return applyBoardDraft({ key, draft },
+    'Your earlier drawing is back — the other board is kept.');
 }
 
 function saveToStorage() {
@@ -8746,13 +8909,45 @@ function init() {
   if (!sharedBoard && !_wantsQueuedPlay) {
     window.addEventListener('load', function() {
       setTimeout(function() {
-        const cancelled = new URLSearchParams(location.search).get('checkout_cancelled') === '1';
-        const restored = restoreBoardDraft(
-          cancelled ? 'No charge was made — your board is where you left it.' : undefined);
+        const params    = new URLSearchParams(location.search);
+        const cancelled = params.get('checkout_cancelled') === '1';
+        const found     = readBoardDrafts()[0];
+
+        // Coming back from a cancelled checkout is not a request for a sport,
+        // whatever else is on the URL. The board is the point.
         if (cancelled) {
+          const restored = restoreBoardDraft(
+            'No charge was made — your board is where you left it.', found);
           if (!restored) showToast('No charge was made.', 3500);
           history.replaceState(null, '', location.pathname);
+          return;
         }
+        if (!found) return;
+
+        // A drawing for the court already on screen belongs to this court,
+        // however the court was chosen — ?court=, the free court, or the
+        // default. Restoring it is what the app has always done and what the
+        // person expects: offering it instead meant that opening ?court=padel,
+        // drawing, and reloading showed an empty padel court.
+        //
+        // state.courtId rather than the raw parameter, because an unknown
+        // ?court= value falls back to a real court and never won anything.
+        if (found.draft.courtId === state.courtId) {
+          restoreBoardDraft(undefined, found);
+          return;
+        }
+
+        // Different court. ?court= asked for this one explicitly and asking is
+        // explicit, so the link keeps the court and the drawing is offered
+        // rather than imposed. Until that offer is answered nothing may spend
+        // it: see _draftOnOffer.
+        if (params.get('court')) {
+          if (boardIsUntouched()) offerBoardDraft(found.key);
+          return;
+        }
+
+        // Nobody asked for a court, so the drawing decides, as it always has.
+        restoreBoardDraft(undefined, found);
       }, 250);
     });
   }
@@ -8762,6 +8957,22 @@ function init() {
   // switching apps. Both are registered because neither covers every browser.
   window.addEventListener('pagehide', saveBoardDraft);
   window.addEventListener('beforeunload', saveBoardDraft);
+
+  // Coming back from Stripe with the browser's back button.
+  //
+  // startCheckout sets _checkoutInFlight and only clears it on failure: on
+  // success the page is navigating away, and holding the latch covers the gap
+  // while it unloads. Safari does not always unload it. It can restore the
+  // page from its back/forward cache exactly as it was, latch still set, and
+  // from then on every plan button does nothing at all — no error, no toast,
+  // nothing. event.persisted is true only for such a restore, which is the one
+  // case where the latch is protecting a navigation that is over.
+  window.addEventListener('pageshow', function (e) {
+    if (e && e.persisted) {
+      _checkoutInFlight = false;
+      paywallClearCheckoutWatchdog();
+    }
+  });
 
   const _urlCourt = new URLSearchParams(location.search).get('court');
   const startCourtId = sharedBoard ? state.courtId : (_urlCourt || state.freeCourt || 'tennis_singles');
@@ -10128,7 +10339,45 @@ document.addEventListener('DOMContentLoaded', init);
   // This prevents a stale "Club" Firestore response from overwriting a clean logout.
   let _authGen = 0;
 
-  onAuthStateChanged(auth, async user => {
+  // Read users/{uid} again and republish the plan state.
+//
+// The gate in paywallAfterSignIn refuses to start checkout while the plan is
+// unknown, which is right — an existing subscriber whose plan cannot be read
+// looks exactly like a new visitor, and the difference is a duplicate charge.
+// But an unknown plan stayed unknown: __planState held { error: true }, that
+// value satisfies the uid check in planStateForUid, and nothing ever read
+// Firestore again. One failed read, then Firestore working perfectly, and
+// every retry returned the same stale failure. The retry has to actually
+// retry, which means re-reading.
+//
+// Deliberately does NOT call __updatePro. That function's pending-checkout
+// branch starts a checkout of its own, so calling it here would race the
+// caller's own resume and try to send one person to Stripe twice. The UI
+// catches up on the next auth event; this exists for the gate.
+window.__refreshPlanState = async function () {
+  const user = auth.currentUser || window.__currentUser;
+  if (!user) return null;
+  // Cleared first so a caller polling planStateForUid waits for the new answer
+  // instead of being handed the stale one it is trying to get past.
+  window.__planState = null;
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    const data = snap.exists() ? snap.data() : {};
+    const plan        = data.plan || 'free';
+    const isPro       = plan === 'pro' || plan === 'club';
+    const isClubOwner = plan === 'club';
+    const isClub      = isClubOwner || (data.clubMember === true && !!data.clubId);
+    window.__planState = {
+      uid: user.uid, plan, isPro, isClub,
+      clubMember: data.clubMember === true,
+    };
+  } catch (e) {
+    window.__planState = { uid: user.uid, error: true };
+  }
+  return window.__planState;
+};
+
+onAuthStateChanged(auth, async user => {
     const myGen = ++_authGen;
     window.__currentUser = user;
     // Drives the shared-play footer, which must not pitch a free sign-up to
