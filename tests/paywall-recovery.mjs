@@ -47,7 +47,7 @@ export function signInWithPopup(){
   globalThis.__probe.fireAuth(u);
   return Promise.resolve({ user: u, _tokenResponse:{} });
 }
-export function getAdditionalUserInfo(){ return { isNewUser: false }; }
+export function getAdditionalUserInfo(){ return { isNewUser: !!globalThis.__probe.isNewUser }; }
 export function GoogleAuthProvider(){}
 export function signOut(){ return Promise.resolve(); }
 export function setPersistence(){ return Promise.resolve(); }
@@ -82,7 +82,15 @@ export async function getDoc(ref){
   return { exists: () => !!d, data: () => d || {} };
 }
 export async function getDocs(){ return { forEach(){}, docs:[], empty:true }; }
-export async function setDoc(){} export async function deleteDoc(){}
+export async function setDoc(ref, data, opts){
+  const p = globalThis.__probe;
+  if (p.writeMs) await new Promise(r => setTimeout(r, p.writeMs));
+  if (ref && ref.col === 'users' && 'plan' in data) console.log('ORDER:recordWritten');
+  (p.writes = p.writes || []).push({ col: ref && ref.col, data, merge: !!(opts && opts.merge) });
+  // What a real write does: later reads see it.
+  if (ref && ref.col === 'users') p.account = Object.assign({}, p.account || {}, data);
+}
+export async function deleteDoc(){}
 export const arrayUnion = ()=>({});
 `;
 
@@ -100,6 +108,7 @@ const UA = {
 };
 
 async function open(query = '', opts = {}) {
+  const mails = [];
   const ctx = await browser.newContext(Object.assign({},
     opts.ua ? { userAgent: opts.ua } : null,
     opts.width ? { viewport: { width: opts.width, height: 844 } } : null));
@@ -113,8 +122,29 @@ async function open(query = '', opts = {}) {
   for (const g of ['**://www.googletagmanager.com/**','**://connect.facebook.net/**','**://fonts.bunny.net/**'])
     await ctx.route(g, r => r.fulfill({ status:200, contentType:'text/javascript', body:'' }));
   await ctx.route('**/.netlify/functions/**', r => r.fulfill({ status:200, contentType:'application/json', body:'{}' }));
+  // As the real function does: it creates users/{uid} when there is none.
+  await ctx.route('**/.netlify/functions/set-username', async r => {
+    const { username } = JSON.parse(r.request().postData() || '{}');
+    await r.request().frame().evaluate(u => {
+      const p = globalThis.__probe;
+      p.usernameSetWithoutRecord = !p.account;
+      p.account = Object.assign({}, p.account || {}, { username: u });
+    }, username);
+    r.fulfill({ status:200, contentType:'application/json', body:'{}' });
+  });
   // Catch-all first: Playwright prefers the handler registered last.
   await ctx.route('**/api/**', r => r.fulfill({ status:200, contentType:'application/json', body:'{}' }));
+  // After the catch-all: Playwright prefers the handler registered last.
+  await ctx.route('**/api/send-email', async r => {
+    let body = {};
+    try { body = JSON.parse(r.request().postData() || '{}'); } catch {}
+    mails.push(body);
+    // A real function takes a while to answer. Instant replies here hid a bug:
+    // the sign-up finished before the app had read the plan, which never
+    // happens in production.
+    if (opts.slowApiMs) await new Promise(ok => setTimeout(ok, opts.slowApiMs));
+    r.fulfill({ status:200, contentType:'application/json', body:'{"sent":true}' });
+  });
   await ctx.route('**/api/create-checkout-session', r => {
     // A hash, not a real URL: the handler assigns it to location.href, and a
     // hash keeps the page and its state alive so the latch can be inspected.
@@ -131,13 +161,18 @@ async function open(query = '', opts = {}) {
     else if (t.startsWith('GA:')) { try { page.__ga.push(JSON.parse(t.slice(3))); } catch {} }
   });
   page.on('pageerror', e => page.__errs.push(String(e).slice(0, 160)));
-  page.on('request', r => { if (r.url().includes('create-checkout-session')) page.__reqs.push(r.url()); });
+  page.on('request', r => { if (r.url().includes('create-checkout-session')) { page.__reqs.push(r.url()); page.__order.push('checkout'); } });
 
   await page.addInitScript(([o, key]) => {
     globalThis.__probe = {
-      account: o.account || { plan: 'free', username: 'coach_free' },
+      // noAccount models a uid with no users/{uid} document at all, which is
+      // what a first Google sign-in used to leave behind.
+      account: o.noAccount ? null : (o.account || { plan: 'free', username: 'coach_free' }),
+      isNewUser: !!o.isNewUser,
+      writes: [],
       authCb: null, reads: 0,
       failReads: o.failReads || 0,
+      writeMs: o.writeMs || 0,
       user: o.signedIn ? { uid: 'u-test', email: 'coach@example.com', getIdToken: async () => 'tok' } : null,
       mkUser: () => ({ uid: 'u-test', email: 'coach@example.com', displayName: null,
                        getIdToken: async () => 'tok' }),
@@ -160,7 +195,7 @@ async function open(query = '', opts = {}) {
 
   await page.goto(`${base}/courtdraw-app.html${query}`, { waitUntil: 'load' });
   await page.waitForTimeout(900);
-  return { ctx, page };
+  return { ctx, page, mails };
 }
 
 // A draft as saveBoardDraft writes it, on a court of its own.
@@ -1132,6 +1167,172 @@ for (const name of ['instagram', 'facebook']) {
       'with the app named');
     // The email route beside it is what they use instead, so it has to stay.
     assert(await shown(page, '#email-signin-link'), 'the email route stays offered');
+    await ctx.close();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// A first Google sign-in used to leave users/{uid} holding a username and
+// nothing else: no email, so webhook.js skipped every notice about the
+// subscription, silently, and no welcome mail was ever sent.
+// ---------------------------------------------------------------------------
+
+const userWrites = (p) => p.evaluate(() =>
+  (globalThis.__probe.writes || []).filter(w => w.col === 'users').map(w => w.data));
+
+test('a first Google sign-in gets the same record an email account gets', async () => {
+  const { ctx, page, mails } = await open('', { noAccount: true, isNewUser: true });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(1500);
+
+  const writes = await userWrites(page);
+  const full = writes.find(w => 'plan' in w && 'email' in w);
+  assert(full, `expected a complete record, got ${JSON.stringify(writes)}`);
+  assert(full.email === 'coach@example.com', 'with the address Google gave');
+  assert(full.plan === 'free', 'on the free plan');
+  assert(full.stripeCustomerId === null, 'with no Stripe customer yet');
+  assert(typeof full.createdAt === 'string' && full.createdAt, 'and a creation time');
+  assert(mails.filter(m => m.template === 'welcome').length === 1,
+    `exactly one welcome mail, got ${mails.length}`);
+  await ctx.close();
+});
+
+test('and the record is written before checkout can start', async () => {
+  // Stripe must not create a customer for an account with no address on file:
+  // every later notice about that subscription would go nowhere. The write is
+  // slower here than the app's own plan read, so anything that starts checkout
+  // on its own would get there first.
+  const { ctx, page } = await open('', { noAccount: true, isNewUser: true, writeMs: 1200 });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(3500);
+  const wrote = page.__order.indexOf('recordWritten');
+  const paid  = page.__order.indexOf('checkout');
+  assert(wrote >= 0 && paid >= 0, `both must happen: ${page.__order.join(' → ')}`);
+  assert(wrote < paid, `record first, then checkout: ${page.__order.join(' → ')}`);
+  await ctx.close();
+});
+
+test('and the username is added to that record, not written before it', async () => {
+  // set-username creates the document when there is none. Landing first, it
+  // made a new account look like an existing one: no plan, no creation date
+  // and no welcome mail.
+  const { ctx, page, mails } = await open('', { noAccount: true, isNewUser: true, writeMs: 1200 });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(3500);
+  const p = await page.evaluate(() => ({ a: globalThis.__probe.account,
+    early: globalThis.__probe.usernameSetWithoutRecord }));
+  assert(p.a.username, `a username must be generated, got ${JSON.stringify(p.a)}`);
+  assert(p.early === false, 'and only once the record exists');
+  assert(p.a.email && p.a.plan === 'free' && p.a.createdAt, `complete record, got ${JSON.stringify(p.a)}`);
+  assert(mails.filter(m => m.template === 'welcome').length === 1, 'one welcome mail');
+  await ctx.close();
+});
+
+test('an existing account keeps its plan and everything else', async () => {
+  // Writing plan:'free' here would take Pro away from a paying customer who
+  // happened to sign in with Google.
+  const { ctx, page, mails } = await open('', {
+    account: { email: 'coach@example.com', plan: 'club', stripeCustomerId: 'cus_9',
+               clubId: 'club_1', username: 'coach_x', createdAt: '2020-01-01T00:00:00.000Z' },
+  });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(1500);
+
+  const writes = await userWrites(page);
+  for (const w of writes) {
+    for (const k of ['plan', 'stripeCustomerId', 'clubId', 'username', 'createdAt']) {
+      assert(!(k in w), `${k} must never be rewritten, saw ${JSON.stringify(w)}`);
+    }
+  }
+  assert(mails.filter(m => m.template === 'welcome').length === 0,
+    'and no welcome mail for an account that already existed');
+  await ctx.close();
+});
+
+test('an existing account with no email gets only the email added', async () => {
+  const { ctx, page, mails } = await open('', {
+    account: { plan: 'pro', stripeCustomerId: 'cus_7', username: 'coach_y' },
+  });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(1500);
+
+  const writes = await userWrites(page);
+  const patch = writes.find(w => 'email' in w);
+  assert(patch, `the email should be filled in, got ${JSON.stringify(writes)}`);
+  assert(Object.keys(patch).length === 1,
+    `and only the email, got ${JSON.stringify(patch)}`);
+  assert(mails.filter(m => m.template === 'welcome').length === 0,
+    'this is not a new account, so no welcome mail');
+  await ctx.close();
+});
+
+test('sign_up fires exactly once on a Google sign-up', async () => {
+  const { ctx, page } = await open('', { noAccount: true, isNewUser: true });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(1500);
+  // The capture is {name, params}, not a positional array: filtering on e[1]
+  // matched nothing and made the companion test below pass for no reason.
+  const signUps = page.__ga.filter(e => e.name === 'sign_up');
+  assert(signUps.length === 1,
+    `expected 1 sign_up, got ${signUps.length}: ${JSON.stringify(signUps)}`);
+  assert(signUps[0].params.method === 'google', 'reported as a Google sign-up');
+  await ctx.close();
+});
+
+test('and not at all when an existing account signs in', async () => {
+  const { ctx, page } = await open('', { account: { email: 'coach@example.com', plan: 'pro' } });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(1500);
+  const signUps = page.__ga.filter(e => e.name === 'sign_up');
+  assert(signUps.length === 0, `expected no sign_up, got ${signUps.length}`);
+  await ctx.close();
+});
+
+// Both ways of creating an account, taken all the way to Stripe and back.
+//
+// The record tests above stop at the record, which is how commit 3 first went
+// in with a Google sign-up that wrote a perfect record and never opened
+// checkout.
+async function signUpAtPaywall(page, method) {
+  if (method === 'google') return page.click('#paywall-google-btn');
+  await page.fill('#paywall-email', 'coach@example.com');
+  await page.fill('#paywall-password', 'password123');
+  return page.click('#paywall-email-btn');
+}
+
+for (const method of ['google', 'email']) {
+  test(`${method}: a new account reaches checkout, once`, async () => {
+    const { ctx, page } = await open('', { noAccount: true, isNewUser: true, slowApiMs: 600 });
+    await openSignIn(page);
+    await signUpAtPaywall(page, method);
+    await page.waitForTimeout(3000);
+    assert(page.__reqs.length === 1, `expected 1 checkout, got ${page.__reqs.length}`);
+    await ctx.close();
+  });
+
+  test(`${method}: coming back from Cancel does not reopen checkout`, async () => {
+    const { ctx, page } = await open('', { noAccount: true, isNewUser: true, slowApiMs: 600 });
+    await openSignIn(page);
+    await signUpAtPaywall(page, method);
+    await page.waitForTimeout(2500);
+    const before = page.__reqs.length;
+    assert(before === 1, `checkout must have opened first, got ${before}`);
+    // Signed in now, and back from Stripe on a fresh page.
+    await page.addInitScript(() => {
+      globalThis.__probe.account = { email: 'coach@example.com', plan: 'free', username: 'coach_n' };
+      globalThis.__probe.user = globalThis.__probe.mkUser();
+    });
+    await page.goto(`${base}/courtdraw-app.html?checkout_cancelled=1`, { waitUntil: 'load' });
+    await page.waitForTimeout(3000);
+    assert(page.__reqs.length === before,
+      `Cancel must not send them back to Stripe, saw ${page.__reqs.length - before} more`);
     await ctx.close();
   });
 }

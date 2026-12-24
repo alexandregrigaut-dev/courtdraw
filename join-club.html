@@ -141,6 +141,7 @@ header {
   import { auth, db } from '/src/firebase.js';
   import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from 'firebase/auth';
   import { trackSignUp } from '/src/signup-analytics.js';
+  import { ensureUserRecord, sendWelcomeEmail } from '/src/auth.js';
   import { doc, getDoc } from 'firebase/firestore';
 
   const params = new URLSearchParams(location.search);
@@ -230,6 +231,14 @@ header {
           uid: result.user.uid,
           source: 'club_invite',
         });
+        // Joining a club creates the account for most of these coaches, and it
+        // was the one path that left them with a username and nothing else.
+        try {
+          const { created } = await ensureUserRecord(result.user);
+          if (created) await sendWelcomeEmail(result.user);
+        } catch (e) {
+          console.warn('Could not complete the account record:', e);
+        }
         user = result.user;
       }
 
@@ -282,6 +291,14 @@ header {
           uid: result.user.uid,
           source: 'club_code',
         });
+        // Joining a club creates the account for most of these coaches, and it
+        // was the one path that left them with a username and nothing else.
+        try {
+          const { created } = await ensureUserRecord(result.user);
+          if (created) await sendWelcomeEmail(result.user);
+        } catch (e) {
+          console.warn('Could not complete the account record:', e);
+        }
         user = result.user;
       }
 

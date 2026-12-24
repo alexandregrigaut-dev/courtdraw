@@ -6428,11 +6428,27 @@ function hidePaywallSignIn() {
   localStorage.removeItem('courtdraw_pending_checkout_source');
 }
 
+function paywallRestoreGoogleButton() {
+  const g = document.getElementById('paywall-google-btn');
+  if (g) g.disabled = false;
+}
+
 async function paywallGoogleSignIn() {
   const btn = document.getElementById('paywall-google-btn');
   const err = document.getElementById('paywall-signin-error');
   if (btn) btn.disabled = true;
   if (err) { err.hidden = true; err.textContent = ''; }
+
+  // Already signed in means this is a retry, exactly as in paywallEmailSubmit:
+  // re-read the plan, and do not open Google a second time.
+  if (window.__currentUser) {
+    if (typeof window.__refreshPlanState === 'function') {
+      try { await window.__refreshPlanState(); } catch (e) { /* handled below */ }
+    }
+    await paywallAfterSignIn(null, 'google');
+    paywallRestoreGoogleButton();
+    return;
+  }
 
   paywallGa('signin_method_click', { method: 'google' });
 
@@ -6442,11 +6458,12 @@ async function paywallGoogleSignIn() {
 
   if (outcome === 'ok') {
     paywallGa('signin_success', { method: 'google' });
-    paywallArmCheckoutWatchdog();
-    // Deliberately nothing further: onAuthStateChanged → __updatePro → the
-    // pending-checkout branch starts Stripe. Racing it from here would be the
-    // double-session bug that startCheckout already guards against.
-    if (btn) btn.textContent = 'Opening checkout…';
+    // Checkout starts here, the same way it does for email. It used to be left
+    // to __updatePro, but __updatePro skips the pending plan while the account
+    // record is being written and nothing runs it again afterwards: a new
+    // Google user signed in and never reached Stripe.
+    await paywallAfterSignIn(null, 'google');
+    paywallRestoreGoogleButton();
     return;
   }
   if (btn) btn.disabled = false;
@@ -6635,17 +6652,23 @@ function paywallClearCheckoutWatchdog() {
 // users/{uid} has been read — which happens after sign-in resolves. Going
 // straight to checkout, as #81 did, bought them a second subscription for a
 // plan they already had.
-async function paywallAfterSignIn(btn) {
+async function paywallAfterSignIn(btn, method = 'password') {
   const uid = window.__currentUser && window.__currentUser.uid;
   const planState = await planStateForUid(uid, 8000);
   const decision = checkoutDecisionFor(planState, _paywallPlan);
 
+  if (decision !== 'unknown') {
+    // Decided either way, so the stored plan has done its job. __updatePro
+    // does not clear it while an account record is being written, and left
+    // behind it reopened Stripe for anyone who came back from Cancel.
+    // A retry after a failure uses _paywallPlan, which stays.
+    localStorage.removeItem('courtdraw_pending_checkout');
+    localStorage.removeItem('courtdraw_pending_checkout_source');
+  }
+
   if (decision === 'already') {
-    // Nothing to buy. The pending plan is already gone: __updatePro clears it
-    // on the same decision, just before this runs. Clearing it again here was
-    // dead code and a mutation test proved it, so it is not here.
     paywallClearCheckoutWatchdog();
-    paywallGa('signin_success', { method: 'password', already_subscribed: true });
+    paywallGa('signin_success', { method, already_subscribed: true });
     closeModal('modal-paywall');
     showToast(PLAN_ACTIVE_MESSAGE[(planState && planState.isClub) ? 'club' : 'pro'], 5000);
     if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; }
@@ -6658,9 +6681,10 @@ async function paywallAfterSignIn(btn) {
     // button again re-runs this check rather than the sign-in: see the top of
     // paywallEmailSubmit.
     paywallClearCheckoutWatchdog();
-    paywallGa('signin_error', { method: 'password', error: 'plan_unknown' });
+    paywallGa('signin_error', { method, error: 'plan_unknown' });
     paywallSetError('Signed in, but your current plan could not be checked. '
-      + 'Tap Try again — this is to make sure you are not charged twice.');
+      + (method === 'google' ? 'Tap Continue with Google again' : 'Tap Try again')
+      + ' — this is to make sure you are not charged twice.');
     if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
     return false;
   }
@@ -10203,7 +10227,8 @@ document.addEventListener('DOMContentLoaded', init);
 </script>
 <script type="module">
   import { auth, db } from '/src/firebase.js';
-  import { registerUser, loginUser, resetPassword } from '/src/auth.js';
+  import { registerUser, loginUser, resetPassword,
+           ensureUserRecord, sendWelcomeEmail } from '/src/auth.js';
   import { onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from 'firebase/auth';
   import { trackSignUp } from '/src/signup-analytics.js';
   import { doc, collection, getDocs, getDoc, setDoc, deleteDoc, arrayUnion } from 'firebase/firestore';
@@ -10287,8 +10312,32 @@ document.addEventListener('DOMContentLoaded', init);
   };
 
   window.__signInWithGoogleInline = async () => {
+    // Set before the popup, not after it: Firebase announces the new user
+    // before signInWithPopup resolves, and that announcement is what starts
+    // __updatePro and autoSetUsername. The first would open checkout before
+    // the record exists; the second would create users/{uid} with only a
+    // username, and the record would then look as if it already existed.
+    // A token rather than `true`, so that a popup abandoned here cannot
+    // release the latch an email sign-up has since taken.
+    const latch = window.__signupInProgress = { google: true };
     try {
       const result = await signInWithPopup(auth, new GoogleAuthProvider());
+
+      // The record has to exist before checkout can start, or Stripe creates a
+      // customer for an account with no email on file and every later notice
+      // about the subscription goes nowhere. The caller starts checkout, once
+      // this resolves.
+      try {
+        const { created, username } = await ensureUserRecord(result.user);
+        // The latch held back the app's own autoSetUsername, so do it here.
+        if (!username) await autoSetUsername(result.user);
+        if (created) await sendWelcomeEmail(result.user);
+      } catch (e) {
+        console.warn('Could not complete the account record:', e);
+      }
+
+      // Once, from here: ensureUserRecord does not report sign-ups, and a
+      // second call for the same account would double-count it.
       trackSignUp({
         method: 'google',
         isNewUser: getAdditionalUserInfo(result)?.isNewUser,
@@ -10303,6 +10352,8 @@ document.addEventListener('DOMContentLoaded', init);
       }
       console.warn('Inline Google sign-in failed:', code || err);
       return 'failed';
+    } finally {
+      if (window.__signupInProgress === latch) window.__signupInProgress = false;
     }
   };
 

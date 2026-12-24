@@ -160,6 +160,28 @@ async function sendEmail(template, email, templateData) {
 // the customer will never be charged. These return '' rather than guessing, and
 // every template that takes an amount or a date omits it when handed ''.
 
+// The address to write to, for an account that may not have one.
+//
+// Only registerUser ever wrote users/{uid}.email, so accounts created by a
+// first Google sign-in had none: every notice below was skipped for them,
+// silently, because there was nothing to send to. Stripe knows the address
+// that paid, so fall back to it. It is used, not stored: people pay with a
+// different address than they sign in with, and the account's own is filled in
+// at their next Google sign-in.
+async function resolveUserEmail(userData, customerId) {
+  if (userData && userData.email) return userData.email;
+  if (!customerId) return null;
+  try {
+    const customer = await stripe.customers.retrieve(customerId);
+    // A deleted customer still resolves, with no address on it.
+    const email = (customer && !customer.deleted && customer.email) || null;
+    return email;
+  } catch (e) {
+    console.warn('Could not read the customer email from Stripe:', e.message);
+    return null;
+  }
+}
+
 function formatMoney(unitAmount, currency) {
   if (typeof unitAmount !== 'number' || !currency) return '';
   try {
@@ -335,7 +357,7 @@ exports.handler = async (event) => {
 
     if (!snap.empty && sub.trial_end) {
       const userData = snap.docs[0].data();
-      const userEmail = userData.email;
+      const userEmail = await resolveUserEmail(userData, sub.customer);
 
       // Stripe explicitly re-delivers events on retry. Keying the guard on this
       // trial's end date rather than a bare boolean means a re-delivery is
@@ -376,7 +398,7 @@ exports.handler = async (event) => {
       if (!snap.empty) {
         const userData  = snap.docs[0].data();
         const userPlan  = userData.plan || 'pro';
-        const userEmail = userData.email;
+        const userEmail = await resolveUserEmail(userData, customerId);
 
         // Stripe re-delivers events on retry. Without this guard a redelivery
         // sends the "your trial converted" email a second time and counts the
@@ -472,8 +494,11 @@ exports.handler = async (event) => {
 
             await userDoc.ref.update(update);
 
-            if (userData.email && newPlan === 'club') {
-              await sendEmail(sub.status === 'trialing' ? 'clubTrialStarted' : 'clubWelcome', userData.email);
+            const clubEmail = newPlan === 'club'
+              ? await resolveUserEmail(userData, sub.customer)
+              : null;
+            if (clubEmail) {
+              await sendEmail(sub.status === 'trialing' ? 'clubTrialStarted' : 'clubWelcome', clubEmail);
             }
           }
         }
@@ -490,7 +515,7 @@ exports.handler = async (event) => {
         .get();
       if (!snap.empty) {
         const userData  = snap.docs[0].data();
-        const userEmail = userData.email;
+        const userEmail = await resolveUserEmail(userData, customerId);
         if (userEmail) {
           const endTs   = sub.cancel_at || sub.current_period_end || sub.trial_end;
           const endDate = endTs
@@ -568,7 +593,7 @@ exports.handler = async (event) => {
         isTrialing:  false,
         cancelledAt: new Date().toISOString()
       });
-      const userEmail = userData.email;
+      const userEmail = await resolveUserEmail(userData, sub.customer);
       if (userEmail) {
         // A subscription Stripe ended itself because the card kept failing is
         // not a goodbye. That coach most likely still wants the product and

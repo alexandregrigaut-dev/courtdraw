@@ -329,7 +329,8 @@
   }
   </script>
   <script type="module">
-    import { loginUser, registerUser } from '/src/auth.js';
+    import { loginUser, registerUser,
+             ensureUserRecord, sendWelcomeEmail } from '/src/auth.js';
     import { auth, db } from '/src/firebase.js';
     import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo,
              setPersistence, browserLocalPersistence, browserSessionPersistence } from 'firebase/auth';
@@ -535,6 +536,15 @@
           uid: result.user.uid,
           source: 'login_page',
         });
+        // Before resolveRedirect, which leaves the page: ?checkout= resumes
+        // the plan on arrival, and a customer who pays must already have an
+        // email on file or every later notice goes nowhere.
+        try {
+          const { created } = await ensureUserRecord(result.user);
+          if (created) await sendWelcomeEmail(result.user);
+        } catch (e) {
+          console.warn('Could not complete the account record:', e);
+        }
         await resolveRedirect(result.user);
       } catch (err) {
         handlingAuth = false;
