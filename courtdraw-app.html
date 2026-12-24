@@ -8742,7 +8742,7 @@ function stashCurrentBoardAside(incomingKey) {
 }
 
 // Put a draft on screen. The caller has already decided that it may.
-function applyBoardDraft(found, toastMsg) {
+function applyBoardDraft(found, toastMsg, offerOther) {
   const d = found.draft;
   // A draft is our own data, but it has been through localStorage, where
   // anything can happen to it. Rendering is where a malformed token would
@@ -8773,17 +8773,38 @@ function applyBoardDraft(found, toastMsg) {
   clearBoardDraft(found.key);
   if (_draftOnOffer === found.key) _draftOnOffer = null;
   gtag('event', 'board_draft_restored', { event_category: 'engagement' });
+  if (offerOther !== false) offerOtherBoardDraft(found.key);
   return true;
 }
 
-function restoreBoardDraft(toastMsg, entry) {
+// The slot we did not just use may still hold a drawing. Offering it is what
+// makes "you can bring it back the same way" true, and protecting it is what
+// stops the next navigation from spending it.
+//
+// Without this, a second drawing was kept and then never offered again: the
+// autosave took the unprotected slot on the way out and overwrote it, so the
+// promise the Replace message made was broken by the next reload.
+function offerOtherBoardDraft(justUsedKey) {
+  const other = justUsedKey === BOARD_DRAFT_KEY ? BOARD_DRAFT_HELD_KEY : BOARD_DRAFT_KEY;
+  if (!readBoardDraft(other)) return false;
+  // Protected now, shown in a moment: if the page is left before the toast
+  // appears the drawing still survives, and the next load offers it again.
+  _draftOnOffer = other;
+  setTimeout(function () {
+    // Still there, and still not spent by anything in between.
+    if (_draftOnOffer === other && readBoardDraft(other)) offerBoardDraft(other);
+  }, 2000);
+  return true;
+}
+
+function restoreBoardDraft(toastMsg, entry, offerOther) {
   const found = entry || readBoardDrafts()[0];
   if (!found) return false;
   // Newer work wins, and the draft is left where it is rather than destroyed:
   // it is still the only copy of something. Replacing a board that has been
   // drawn on happens only when someone asks, through replaceBoardWithDraft.
   if (!boardIsUntouched()) return false;
-  return applyBoardDraft(found, toastMsg);
+  return applyBoardDraft(found, toastMsg, offerOther);
 }
 
 // Offer a drawing instead of imposing it, and protect it while the offer is up.
@@ -8826,9 +8847,13 @@ function replaceBoardWithDraft(key) {
     showToast('That drawing is no longer available.', 3500);
     return false;
   }
-  stashCurrentBoardAside(key);
-  return applyBoardDraft({ key, draft },
-    'Your earlier drawing is back — the other board is kept.');
+  // Whether this board can be brought back decides what we are allowed to
+  // say about it. Storage can be full or blocked, and a message that promises
+  // a drawing is kept when it is not is worse than no message at all.
+  const kept = stashCurrentBoardAside(key);
+  return applyBoardDraft({ key, draft }, kept
+    ? 'Your earlier drawing is back — the other board is kept.'
+    : 'Your earlier drawing is back. The board it replaced could not be saved.');
 }
 
 function saveToStorage() {
@@ -8911,36 +8936,42 @@ function init() {
       setTimeout(function() {
         const params    = new URLSearchParams(location.search);
         const cancelled = params.get('checkout_cancelled') === '1';
-        const found     = readBoardDrafts()[0];
+        const drafts    = readBoardDrafts();
+
+        // A drawing for the court already on screen belongs to this court,
+        // however the court was chosen — ?court=, the free court, or the
+        // default. It is preferred over a newer one for another sport: both
+        // slots are searched, not just the newest, because the newest can be
+        // the drawing from the other court and picking it left this court's
+        // own work stored and never offered.
+        //
+        // state.courtId rather than the raw parameter, because an unknown
+        // ?court= value falls back to a real court and never won anything.
+        const onThisCourt = drafts.find(e => e.draft.courtId === state.courtId);
+        const found = onThisCourt || drafts[0];
 
         // Coming back from a cancelled checkout is not a request for a sport,
-        // whatever else is on the URL. The board is the point.
+        // whatever else is on the URL. The board is the point, and nothing
+        // else is offered over the message saying no money was taken: the
+        // other slot keeps its drawing either way, and the next load offers it.
         if (cancelled) {
           const restored = restoreBoardDraft(
-            'No charge was made — your board is where you left it.', found);
+            'No charge was made — your board is where you left it.', found, false);
           if (!restored) showToast('No charge was made.', 3500);
           history.replaceState(null, '', location.pathname);
           return;
         }
         if (!found) return;
 
-        // A drawing for the court already on screen belongs to this court,
-        // however the court was chosen — ?court=, the free court, or the
-        // default. Restoring it is what the app has always done and what the
-        // person expects: offering it instead meant that opening ?court=padel,
-        // drawing, and reloading showed an empty padel court.
-        //
-        // state.courtId rather than the raw parameter, because an unknown
-        // ?court= value falls back to a real court and never won anything.
-        if (found.draft.courtId === state.courtId) {
+        if (onThisCourt) {
           restoreBoardDraft(undefined, found);
           return;
         }
 
-        // Different court. ?court= asked for this one explicitly and asking is
-        // explicit, so the link keeps the court and the drawing is offered
-        // rather than imposed. Until that offer is answered nothing may spend
-        // it: see _draftOnOffer.
+        // Nothing here is for this court. ?court= asked for it explicitly and
+        // asking is explicit, so the link keeps the court and the drawing is
+        // offered rather than imposed. Until that offer is answered nothing
+        // may spend it: see _draftOnOffer.
         if (params.get('court')) {
           if (boardIsUntouched()) offerBoardDraft(found.key);
           return;

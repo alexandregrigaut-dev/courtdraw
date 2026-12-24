@@ -320,6 +320,185 @@ test('drawing while an offer is open does not overwrite the offered drawing',
     await ctx.close();
   });
 
+// The offer is shown 2s after a restore, so the message about the board that
+// just landed is read first rather than replaced a frame later.
+const OFFER_DELAY = 2600;
+
+// Tap the offer, and answer the confirm step if the board has been drawn on.
+async function takeOffer(page) {
+  await page.click('#toast-cta-btn');
+  await page.waitForTimeout(500);
+  if (/Replace what you have drawn/i.test(await bodyText(page))) {
+    await page.click('#toast-cta-btn');
+    await page.waitForTimeout(700);
+  }
+}
+
+test('the second drawing is offered after a restore, not just stored', async () => {
+  // Reported: draw on tennis, open ?court=padel, draw on padel, reload. Padel
+  // came back and tennis was still stored, but nothing offered it and nothing
+  // protected it — so the next reload overwrote it.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);                       // tennis
+  await goTo(page, '?court=padel');
+  await drawReal(page);                       // padel
+  await goTo(page, '?court=padel');
+
+  assert(await courtNow(page) === 'padel', `padel is restored, got ${await courtNow(page)}`);
+  assert(await objectCount(page) === 1, 'with its drawing');
+  await page.waitForTimeout(OFFER_DELAY);
+  assert(/Your last drawing is still here/i.test(await bodyText(page)),
+    'and the tennis drawing is offered rather than silently held');
+  await ctx.close();
+});
+
+test('and it survives the reload that used to overwrite it', async () => {
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await page.waitForTimeout(OFFER_DELAY);
+  await goTo(page, '?court=padel');            // the reload that lost it
+  const kept = await slots(page);
+  assert([kept.main, kept.held].includes('tennis_singles'),
+    `tennis must still be stored, slots: ${JSON.stringify(kept)}`);
+  await ctx.close();
+});
+
+test('and the second drawing really opens again', async () => {
+  // Stored is not enough: the point is being able to get back to it.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await page.waitForTimeout(OFFER_DELAY);
+  await takeOffer(page);
+  assert(await courtNow(page) === 'tennis_singles',
+    `the tennis drawing opens, got ${await courtNow(page)}`);
+  assert(await objectCount(page) === 1, 'with its drawing on it');
+  await ctx.close();
+});
+
+test('after Replace, the board it replaced is offered as promised', async () => {
+  // Reported: the message says the board is kept and can be brought back the
+  // same way, and then nothing ever offered it.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);
+  await page.click('#toast-cta-btn');          // the offer
+  await page.waitForTimeout(600);
+  await page.click('#toast-cta-btn');          // Replace it
+  await page.waitForTimeout(700);
+  assert(await courtNow(page) === 'tennis_singles', 'the earlier drawing is back');
+  await page.waitForTimeout(OFFER_DELAY);
+  assert(/Your last drawing is still here/i.test(await bodyText(page)),
+    'and the padel board is offered, which is what the message promised');
+  await ctx.close();
+});
+
+test('and that board really opens, instead of being deleted unseen', async () => {
+  // Reported: open the plain app afterwards and the padel drawing is gone,
+  // having never been offered.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);
+  await page.click('#toast-cta-btn');
+  await page.waitForTimeout(600);
+  await page.click('#toast-cta-btn');          // Replace it
+  await page.waitForTimeout(700);
+  await page.waitForTimeout(OFFER_DELAY);
+  await goTo(page, '');                        // the plain app
+  const kept = await slots(page);
+  assert([kept.main, kept.held].includes('padel'),
+    `the padel drawing must still exist, slots: ${JSON.stringify(kept)}`);
+  await page.waitForTimeout(OFFER_DELAY);
+  await takeOffer(page);
+  assert(await courtNow(page) === 'padel',
+    `and open, got ${await courtNow(page)}`);
+  assert(await objectCount(page) === 1, 'with its drawing');
+  await ctx.close();
+});
+
+test('a board that could not be saved is not said to be kept', async () => {
+  // "This board is kept, and you can bring it back the same way" is a promise.
+  // If storage is full or blocked the stash fails, and the message has to say
+  // so instead of telling someone their work is safe when it is gone.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);
+  await page.evaluate(() => {
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (String(k).startsWith('courtdraw_board_draft')) throw new Error('quota exceeded');
+      return real.call(this, k, v);
+    };
+  });
+  await page.click('#toast-cta-btn');          // the offer
+  await page.waitForTimeout(600);
+  await page.click('#toast-cta-btn');          // Replace it
+  await page.waitForTimeout(800);
+  const txt = await bodyText(page);
+  assert(!/the other board is kept/i.test(txt),
+    `it must not promise what did not happen: ${txt.slice(0, 200)}`);
+  assert(/could not be saved/i.test(txt), `and should say so: ${txt.slice(0, 200)}`);
+  await ctx.close();
+});
+
+test('a drawing that disappears before the offer appears is not offered', async () => {
+  // The offer is shown on a timer. If the drawing goes in between — another
+  // tab, storage cleared — showing it anyway is an offer that cannot be kept.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);
+  await goTo(page, '?court=padel');            // restores padel, schedules the offer
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    localStorage.removeItem('courtdraw_board_draft');
+    localStorage.removeItem('courtdraw_board_draft_held');
+  });
+  await page.waitForTimeout(OFFER_DELAY);
+  const txt = await bodyText(page);
+  assert(!/Your last drawing is still here/i.test(txt),
+    `nothing should be offered: ${txt.slice(0, 200)}`);
+  await ctx.close();
+});
+
+test('a drawing for this court wins even when it is not the newest', async () => {
+  // Both slots are searched. Picking the newest alone is what left this
+  // court's own work stored and unoffered.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);                        // tennis, older
+  await goTo(page, '?court=padel');
+  await drawReal(page);                        // padel, newer
+  await goTo(page, '');                        // plain app: the free court is tennis
+  assert(await courtNow(page) === 'tennis_singles',
+    `the tennis drawing wins on the tennis court, got ${await courtNow(page)}`);
+  assert(await objectCount(page) === 1, 'with its drawing');
+  await ctx.close();
+});
+
+test('no offer is put on top of the no-charge message', async () => {
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);
+  await goTo(page, '?checkout_cancelled=1');
+  await page.waitForTimeout(OFFER_DELAY);
+  const txt = await bodyText(page);
+  assert(!/Your last drawing is still here/i.test(txt),
+    `the no-charge message must stand alone: ${txt.slice(0, 200)}`);
+  // And the other drawing is not lost for having gone unoffered.
+  const kept = await slots(page);
+  assert(kept.main || kept.held, `the other drawing is still held: ${JSON.stringify(kept)}`);
+  await ctx.close();
+});
+
 test('without a court link the drawing decides, as it always has', async () => {
   const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
   await drawReal(page);
