@@ -14,6 +14,7 @@ const STRIPE_API_VERSION = '2026-09-30.endive';
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: STRIPE_API_VERSION });
 const { isValidClientId } = require('./_ga4');
 const { cancelPathFor } = require('./_checkout-return');
+const { highestLivePlan, coversRequested } = require('./_subscription-state');
 const admin = require('firebase-admin');
 
 if (!admin.apps.length) {
@@ -140,6 +141,57 @@ exports.handler = async (event) => {
     // is exactly the behaviour this function had before.
     console.warn('[checkout] could not read stripeCustomerId:', e.message);
   }
+
+  // ── Does this customer already have what they are trying to buy? ────────
+  //
+  // The client checks this too, but a client check is advice: this one is the
+  // one that holds. Until #83 the email sign-in path skipped the client guard
+  // entirely and an existing subscriber could create a second Checkout
+  // session for a plan they were already paying for. Nobody was charged twice
+  // — no customer has ever held two subscriptions — but nothing stopped it.
+  //
+  // Same plan or higher is refused. Pro wanting Club is allowed, because that
+  // is the upgrade. See the note below on what that leaves behind.
+  const requestedPlan = PLAN_BY_PRICE[priceId];
+  if (existingCustomerId && requestedPlan) {
+    try {
+      const subs = await stripe.subscriptions.list({
+        customer: existingCustomerId,
+        status: 'all',
+        limit: 100,
+      });
+      const held = highestLivePlan(subs.data, PLAN_BY_PRICE);
+      if (held && coversRequested(held.plan, requestedPlan)) {
+        // past_due is separated out because the answer is different: the card
+        // needs fixing in the billing portal, not a second subscription.
+        return {
+          statusCode: 409,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            error: held.status === 'past_due' ? 'subscription_past_due' : 'already_subscribed',
+            plan: held.plan,
+            status: held.status,
+          }),
+        };
+      }
+    } catch (e) {
+      // Stripe unreachable. Refusing here would block a genuine new customer
+      // from paying, which is the worse failure: the client-side check and the
+      // _checkoutInFlight lock still stand, and a duplicate subscription is
+      // recoverable where a lost sale is not.
+      console.warn('[checkout] could not list subscriptions:', e.message);
+    }
+  }
+
+  // NOTE ON PRO → CLUB, deliberately left as it is.
+  // Nothing in this codebase cancels or modifies an existing subscription, so
+  // a Pro who upgrades to Club ends up with two live subscriptions and is
+  // billed for both (€6/mo or €49/yr, plus €99/yr). No customer has ever done
+  // it — no account has ever held two different price IDs — so no one has
+  // been overcharged. Fixing it means either cancelling the old subscription
+  // in the checkout.session.completed handler or switching the existing
+  // subscription's price instead of opening a new Checkout, and both change
+  // what customers are billed. Not changed here without being asked.
 
   const sessionParams = {
     // Was `payment_method_types`, which Stripe removed from Checkout Session
