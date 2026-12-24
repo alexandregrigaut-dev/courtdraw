@@ -3601,6 +3601,32 @@ const STRIPE_PRICES = {
   club:       'price_1TXcWHPJqd0y6tXmf0AclVdB'
 };
 
+// ── The plan someone picked while signed out ────────────────────────────────
+// Kept so checkout can start once they have an account. Three rules, because a
+// plan left behind here once opened Stripe for someone creating a free account:
+//   - closing the paywall forgets it (paywallClosed)
+//   - it is ignored after 30 minutes, or if it has no time on it
+//   - login.html only honours one from its own ?checkout= link
+const PENDING_CHECKOUT_MAX_MS = 30 * 60 * 1000;
+function rememberPendingCheckout(plan, source) {
+  localStorage.setItem('courtdraw_pending_checkout', plan);
+  localStorage.setItem('courtdraw_pending_checkout_source', source);
+  localStorage.setItem('courtdraw_pending_checkout_at', String(Date.now()));
+}
+function forgetPendingCheckout() {
+  localStorage.removeItem('courtdraw_pending_checkout');
+  localStorage.removeItem('courtdraw_pending_checkout_source');
+  localStorage.removeItem('courtdraw_pending_checkout_at');
+}
+function pendingCheckout() {
+  const plan = localStorage.getItem('courtdraw_pending_checkout');
+  if (!plan) return null;
+  const age = Date.now() - Number(localStorage.getItem('courtdraw_pending_checkout_at') || NaN);
+  if (age >= 0 && age < PENDING_CHECKOUT_MAX_MS) return plan;
+  forgetPendingCheckout();
+  return null;
+}
+
 // Called by the Firebase module script once auth state resolves
 window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, clubLogoUrl, teamColorA, teamColorB) {
   state.isPro = isPro;
@@ -3681,7 +3707,7 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   // Also allow Pro → Club upgrade: if user is Pro (not Club) and pending is 'club', still proceed.
   // Guard: only fire when the user is actually logged in — without this guard, a free/anonymous
   // user who previously clicked Upgrade ends up in an infinite login redirect loop.
-  const pending = localStorage.getItem('courtdraw_pending_checkout');
+  const pending = pendingCheckout();
   // While __createAccountWithEmail is mid-sequence this must not touch the
   // pending plan. __updatePro can run before __currentUser is populated, and
   // the branch below would then read the plan as stale and clear it — losing
@@ -3689,10 +3715,7 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   if (pending && !window.__signupInProgress) {
     // Which wall started this, saved before the sign-in redirect reloaded the page.
     const pendingSource = localStorage.getItem('courtdraw_pending_checkout_source') || 'direct';
-    const clearPending = () => {
-      localStorage.removeItem('courtdraw_pending_checkout');
-      localStorage.removeItem('courtdraw_pending_checkout_source');
-    };
+    const clearPending = forgetPendingCheckout;
     if (!window.__currentUser) {
       // Not logged in — clear the stale intent silently. The user chose to continue without
       // an account, so there is nothing to auto-trigger.
@@ -6331,7 +6354,7 @@ let _checkoutInFlight = false;
 // branch takes over the instant auth resolves, with no reload.
 
 function showPaywallSignIn(planKey, source) {
-  _paywallPlan = planKey || localStorage.getItem('courtdraw_pending_checkout') || null;
+  _paywallPlan = planKey || pendingCheckout();
   _paywallSource = source || 'direct';
   const panel = document.getElementById('paywall-signin');
   const body  = panel && panel.closest('.modal-body');
@@ -6339,7 +6362,8 @@ function showPaywallSignIn(planKey, source) {
   // rather than leaving someone staring at a dead button.
   if (!panel || !body) {
     saveBoardDraft();
-    window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname);
+    window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname)
+      + (_paywallPlan ? '&checkout=' + encodeURIComponent(_paywallPlan) : '');
     return;
   }
   const err = document.getElementById('paywall-signin-error');
@@ -6459,8 +6483,7 @@ function hidePaywallSignIn() {
   panel.hidden = true;
   // They backed out of signing in, so the stored intent is stale. Leaving it
   // would fire a checkout at them the next time they happen to sign in.
-  localStorage.removeItem('courtdraw_pending_checkout');
-  localStorage.removeItem('courtdraw_pending_checkout_source');
+  forgetPendingCheckout();
 }
 
 function paywallRestoreGoogleButton() {
@@ -6696,6 +6719,13 @@ function paywallClearCheckoutWatchdog() {
 async function paywallAfterSignIn(btn, method = 'password') {
   const uid = window.__currentUser && window.__currentUser.uid;
   const planState = await planStateForUid(uid, 8000);
+  // They closed the paywall while their account was being made. They have the
+  // account; opening Stripe now would be the surprise this is here to prevent.
+  if (!_paywallPlan) {
+    if (btn) { btn.disabled = false; btn.textContent = _paywallMode === 'signup' ? 'Create account' : 'Sign in'; }
+    showToast('You are signed in.');
+    return false;
+  }
   const decision = checkoutDecisionFor(planState, _paywallPlan);
 
   if (decision !== 'unknown') {
@@ -6703,8 +6733,7 @@ async function paywallAfterSignIn(btn, method = 'password') {
     // does not clear it while an account record is being written, and left
     // behind it reopened Stripe for anyone who came back from Cancel.
     // A retry after a failure uses _paywallPlan, which stays.
-    localStorage.removeItem('courtdraw_pending_checkout');
-    localStorage.removeItem('courtdraw_pending_checkout_source');
+    forgetPendingCheckout();
   }
 
   if (decision === 'already') {
@@ -6735,7 +6764,7 @@ async function paywallAfterSignIn(btn, method = 'password') {
 }
 
 function paywallResumeCheckout() {
-  const plan = _paywallPlan || localStorage.getItem('courtdraw_pending_checkout');
+  const plan = _paywallPlan || pendingCheckout();
   if (!plan) return;
   paywallArmCheckoutWatchdog();
   startCheckout(plan, _paywallSource);
@@ -6816,6 +6845,14 @@ async function paywallEmailSubmit(e) {
   return false;
 }
 
+// Every way out of the paywall ends here: the X, a tap outside, Escape. The
+// plan goes with it. startCheckout also closes the paywall, but by then it is
+// carrying the plan itself.
+function paywallClosed() {
+  forgetPendingCheckout();
+  _paywallPlan = null;
+}
+
 async function startCheckout(planKey, sourceOverride) {
   // GA4 — top-of-funnel signal: fires the moment any upgrade/trial CTA is
   // clicked, regardless of auth state. This function is also re-entered by
@@ -6834,8 +6871,7 @@ async function startCheckout(planKey, sourceOverride) {
     // Save the intended plan so checkout can be resumed the moment auth
     // resolves. __updatePro reads these; they outlive a page load, which the
     // fallback path below still needs.
-    localStorage.setItem('courtdraw_pending_checkout', planKey);
-    localStorage.setItem('courtdraw_pending_checkout_source', source);
+    rememberPendingCheckout(planKey, source);
     // This used to navigate to /login.html. GA4 recorded 83 people clicking
     // Upgrade against 7 reaching a checkout, and the ones who were signed out
     // lost their drawing to the page change — the board is held under a guest
@@ -6882,8 +6918,7 @@ async function startCheckout(planKey, sourceOverride) {
       const info = await res.json().catch(() => ({}));
       _checkoutInFlight = false;
       paywallClearCheckoutWatchdog();
-      localStorage.removeItem('courtdraw_pending_checkout');
-      localStorage.removeItem('courtdraw_pending_checkout_source');
+      forgetPendingCheckout();
       closeModal('modal-paywall');
       gtag('event', 'checkout_refused', {
         event_category: 'ecommerce', plan: planKey, reason: info.error || 'unknown',
@@ -8436,13 +8471,16 @@ function openModal(id) {
   document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
   document.getElementById(id).classList.add('open');
 }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'modal-paywall') paywallClosed();
+}
 document.querySelectorAll('.modal-backdrop').forEach(m => {
   m.addEventListener('click', e => {
     if (e.target !== m) return;
     // Welcome modal: must go through dismissWelcome() so the localStorage flag is set
     if (m.id === 'modal-welcome') { dismissWelcome(); return; }
-    m.classList.remove('open');
+    closeModal(m.id);
   });
 });
 
@@ -9887,7 +9925,7 @@ document.addEventListener('keydown', e => {
     if (commLib?.classList.contains('open')) { closeCommunityLibrary(); return; }
     const acctMenu = document.getElementById('account-menu');
     if (acctMenu?.classList.contains('open')) { closeAccountMenu(); return; }
-    if (anyModal) anyModal.classList.remove('open');
+    if (anyModal) closeModal(anyModal.id);
     return;
   }
 

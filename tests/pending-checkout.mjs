@@ -1,0 +1,309 @@
+// A free sign-up must never open Stripe.
+//
+// Reproduced live on 24 Dec 2026: signed out, tap a trial button, close the
+// paywall with X, create a free account on login.html, and Stripe opened. The
+// chosen plan stayed in storage because nothing cleared it.
+//
+// These tests go from page to page the way a person does: real taps, typing and
+// navigation, with an account that survives the page change. Only Firebase and
+// our own server are replaced.
+//
+// Run: node tests/pending-checkout.mjs
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+function loadPlaywright() {
+  const require = createRequire(import.meta.url);
+  for (const id of ['playwright', 'playwright-core',
+                    '/opt/node-tools/node_modules/playwright/index.js',
+                    '/opt/node22/lib/node_modules/playwright/index.js']) {
+    try { return require(id); } catch { /* try next */ }
+  }
+  throw new Error('Playwright not found. Install it:  npm i -g playwright');
+}
+const pw = loadPlaywright();
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const MIME = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json',
+               '.svg':'image/svg+xml', '.png':'image/png' };
+
+// The session and the account record live in localStorage, so they carry over
+// from page to page as real ones do.
+const AUTH = `
+const user = () => { const u = JSON.parse(localStorage.getItem('__user') || 'null');
+  return u && { ...u, providerData: [], getIdToken: async () => 'tok' }; };
+const cbs = [];
+const signIn = async (uid, isNew) => {
+  await new Promise(r => setTimeout(r, Number(localStorage.getItem('__slow') || 60)));
+  localStorage.setItem('__user', JSON.stringify({ uid, email: 'coach@example.com' }));
+  cbs.forEach(cb => cb(user()));
+  return { user: user(), isNew };
+};
+export const getAuth = () => ({ get currentUser() { return user(); }, authStateReady: async () => {} });
+export const onAuthStateChanged = (a, cb) => { cbs.push(cb); setTimeout(() => cb(user()), 0); return () => {}; };
+export const createUserWithEmailAndPassword = () => signIn('u1', true);
+export const signInWithEmailAndPassword = () => signIn('u1', false);
+export const signInWithPopup = () => signIn('u1', true);
+export const getAdditionalUserInfo = r => ({ isNewUser: r.isNew });
+export const signOut = async () => localStorage.removeItem('__user');
+export const setPersistence = async () => {}, sendPasswordResetEmail = async () => {}, updateProfile = async () => {};
+export const browserLocalPersistence = {}, browserSessionPersistence = {};
+export class GoogleAuthProvider { setCustomParameters() {} }
+`;
+const STORE = `
+const read = k => JSON.parse(localStorage.getItem('__doc_' + k) || 'null');
+export const getFirestore = () => ({}), collection = () => ({}), onSnapshot = () => () => {}, arrayUnion = () => ({});
+export const doc = (db, col, id) => col + '/' + id;
+export const getDoc = async k => { await new Promise(r => setTimeout(r, 60)); const d = read(k); return { exists: () => !!d, data: () => d || {} }; };
+export const getDocs = async () => ({ forEach() {}, docs: [], empty: true });
+export const setDoc = async (k, d, o) => localStorage.setItem('__doc_' + k, JSON.stringify(o && o.merge ? { ...read(k), ...d } : d));
+export const deleteDoc = async () => {};
+`;
+const PRICE = { proMonthly: 'price_1TXcRlPJqd0y6tXmlReqKxZ5', proYearly: 'price_1TXcTWPJqd0y6tXmY0aJr80k',
+                club: 'price_1TXcWHPJqd0y6tXmf0AclVdB' };
+
+let browser, base;
+async function visitor(o = {}) {
+  const ctx = await browser.newContext({ viewport: o.desktop ? { width: 1280, height: 800 } : { width: 390, height: 844 },
+    hasTouch: !o.desktop, serviceWorkers: 'block' });
+  const checkouts = [];
+  const js = (r, body) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body });
+  const json = (r, body) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+  await ctx.route(u => u.origin !== base, r => r.abort());
+  await ctx.route('**://www.gstatic.com/firebasejs/**', r => {
+    const u = r.request().url();
+    js(r, u.includes('auth') ? AUTH : u.includes('firestore') ? STORE : 'export const initializeApp = () => ({});');
+  });
+  await ctx.route('**/api/**', r => {
+    if (r.request().url().includes('create-checkout-session')) {
+      checkouts.push(JSON.parse(r.request().postData() || '{}').priceId || '(no price)');
+      return json(r, { url: 'https://stripe.test/pay' });
+    }
+    return json(r, {});
+  });
+  await ctx.route('**/.netlify/functions/**', r => json(r, {}));
+  await ctx.route('https://stripe.test/**', r => r.fulfill({ contentType: 'text/html', body: '<h1>STRIPE</h1>' }));
+  await ctx.addInitScript(() => {
+    if (localStorage.getItem('cd_welcomed')) return;
+    localStorage.setItem('cd_welcomed', '1');
+    localStorage.setItem('cd_visit_count', '3');
+    localStorage.setItem('courtdraw_free_court', 'tennis_singles');
+    localStorage.setItem('pwa_banner_dismissed', '1');
+  });
+  const page = await ctx.newPage();
+  return { ctx, page, checkouts };
+}
+const app = async page => {
+  await page.goto(`${base}/courtdraw-app.html`);
+  await page.waitForFunction(() => typeof window.__signInWithGoogleInline === 'function');
+};
+/** Open the paywall and tap a trial button on it, as a signed-out visitor. */
+async function pickPlan(page, label = 'proMonthly') {
+  await page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap'));
+  await page.locator(`#modal-paywall [onclick*="startCheckout('${label}')"]`).first().click();
+  await page.locator('#paywall-signin').waitFor({ state: 'visible' });
+}
+const CLOSE = {
+  'the X':        p => p.locator('#modal-paywall .modal-close').click(),
+  'a tap outside': p => p.mouse.click(8, 8),
+  'Escape':       p => p.evaluate(() => document.activeElement?.blur()).then(() => p.keyboard.press('Escape')),
+};
+const closed = page => page.locator('#modal-paywall').waitFor({ state: 'hidden' });
+const headline = page => page.locator('.card-header p').innerText();
+
+/** Make an account on login.html, by typing or with Google. */
+async function signUp(page, how) {
+  if (how === 'Google') return page.locator('#google-btn:not([disabled])').click();
+  if (!await page.locator('#form-signup').isVisible()) await page.locator('#tab-signup').click();
+  await page.fill('#signup-email', 'coach@example.com');
+  await page.fill('#signup-password', 'a-long-password');
+  await page.check('#terms-accepted');
+  await page.locator('#signup-btn').click();
+}
+const signedUp = page => page.waitForURL(u => !u.pathname.includes('login.html'), { timeout: 8000 });
+/** Nothing may open Stripe, on the page they land on or the next time they open the board. */
+async function staysFree(page, checkouts) {
+  await wait(1300);                       // a resumed checkout starts after 800 ms
+  await app(page);
+  await wait(1300);
+  assert(!checkouts.length, `a checkout was started for ${checkouts}`);
+  assert(!page.url().includes('stripe'), 'Stripe opened');
+  assert(await page.evaluate(() => !!window.__currentUser), 'the account was not signed in, so this proves nothing');
+}
+
+for (const how of ['email', 'Google']) for (const way of Object.keys(CLOSE)) {
+  test(`paywall closed with ${way}, then a free account by ${how}: Stripe never opens`, async () => {
+    const { page, checkouts } = await visitor();
+    await app(page);
+    await pickPlan(page);
+    await CLOSE[way](page);
+    await closed(page);
+    await page.goto(`${base}/login.html?mode=signup`);
+    assert(/no credit card required/i.test(await headline(page)), 'the free wording should be here');
+    await signUp(page, how);
+    await signedUp(page);
+    await staysFree(page, checkouts);
+  });
+}
+
+test('leaving the paywall open and walking to login.html does not resume the plan', async () => {
+  const { page, checkouts } = await visitor();
+  await app(page); await pickPlan(page, 'club');
+  await page.goto(`${base}/login.html`);
+  await signUp(page, 'email'); await signedUp(page);
+  await staysFree(page, checkouts);
+});
+
+test('a paywall opened in another tab does not turn a free sign-up into a checkout', async () => {
+  const { ctx, page, checkouts } = await visitor();
+  await page.goto(`${base}/login.html?mode=signup`);
+  const other = await ctx.newPage();
+  await app(other); await pickPlan(other);
+  await signUp(page, 'email'); await signedUp(page);
+  await wait(1300);
+  assert(!checkouts.length, 'the other tab\'s plan was used');
+  await other.close();
+  await staysFree(page, checkouts);
+});
+
+test('joining a club is free too', async () => {
+  const { page, checkouts } = await visitor();
+  await app(page); await pickPlan(page);
+  await page.goto(`${base}/join-club.html`);
+  await wait(300);
+  await page.evaluate(() => localStorage.setItem('__user', JSON.stringify({ uid: 'u1', email: 'coach@example.com' })));
+  await staysFree(page, checkouts);
+});
+
+test('closing the paywall while the account is being made does not open Stripe', async () => {
+  const { page, checkouts } = await visitor();
+  await app(page); await pickPlan(page);
+  await page.evaluate(() => localStorage.setItem('__slow', '1200'));
+  await page.fill('#paywall-email', 'coach@example.com');
+  await page.fill('#paywall-password', 'a-long-password');
+  await page.locator('#paywall-email-btn').click();
+  await wait(200);
+  await CLOSE['the X'](page);
+  await wait(3000);
+  assert(await page.evaluate(() => !!window.__currentUser), 'the account was not made');
+  await staysFree(page, checkouts);
+});
+
+// ── What must keep working ───────────────────────────────────────────────────
+for (const how of ['email', 'Google']) for (const [asked, plan] of
+  [['proMonthly', 'proMonthly'], ['proYearly', 'proYearly'], ['club', 'club'], ['pro', 'proMonthly']]) {
+  test(`login.html?checkout=${asked} by ${how} opens the right checkout, and says a trial starts`, async () => {
+    const { page, checkouts } = await visitor();
+    await page.goto(`${base}/login.html?checkout=${asked}`);
+    const said = await headline(page);
+    assert(!/no credit card/i.test(said) && /no charge until day 8/i.test(said), `the page says: ${said}`);
+    await page.locator('#tab-signin').click(); await page.locator('#tab-signup').click();
+    assert(!/no credit card/i.test(await headline(page)), 'switching tabs brought back "no credit card required"');
+    await signUp(page, how);
+    await page.waitForURL('https://stripe.test/**', { timeout: 10000 });
+    assert(checkouts.length === 1 && checkouts[0] === PRICE[plan], `asked for ${checkouts}`);
+  });
+}
+
+test('the homepage button "Publish Your Plays" leads to a checkout that works', async () => {
+  const { page, checkouts } = await visitor({ desktop: true });
+  await page.goto(`${base}/index.html`);
+  await page.locator('a[href="login.html?checkout=pro"]').click();
+  await page.waitForURL(/login\.html\?checkout=pro/);
+  await signUp(page, 'email');
+  await page.waitForURL('https://stripe.test/**', { timeout: 10000 });
+  assert(checkouts[0] === PRICE.proMonthly, `asked for ${checkouts}`);
+});
+
+test('an unknown ?checkout= is a free sign-up, and says so', async () => {
+  const { page, checkouts } = await visitor();
+  await page.goto(`${base}/login.html?mode=signup&checkout=constructor`);
+  assert(/no credit card required/i.test(await headline(page)), 'it should read as a free sign-up');
+  await signUp(page, 'email'); await signedUp(page);
+  await staysFree(page, checkouts);
+});
+
+for (const how of ['email', 'Google']) {
+  test(`picking a plan on the paywall and signing up by ${how} still opens Stripe`, async () => {
+    const { page, checkouts } = await visitor();
+    await app(page);
+    // Closed once first: changing their mind must not break the second try.
+    await pickPlan(page, 'club'); await CLOSE['the X'](page); await closed(page);
+    await pickPlan(page, 'proMonthly');
+    if (how === 'Google') await page.locator('#paywall-google-btn:not([disabled])').click();
+    else {
+      await page.fill('#paywall-email', 'coach@example.com');
+      await page.fill('#paywall-password', 'a-long-password');
+      await page.locator('#paywall-email-btn').click();
+    }
+    await page.waitForURL('https://stripe.test/**', { timeout: 10000 });
+    assert(checkouts.length === 1 && checkouts[0] === PRICE.proMonthly, `asked for ${checkouts}`);
+  });
+}
+
+for (const [mins, opens] of [[29, true], [31, false], [null, false], [-5, false]]) {
+  test(`a plan stored ${mins === null ? 'without a time' : mins < 0 ? 'in the future' : mins + ' minutes ago'} ${opens ? 'still opens' : 'is ignored'}`, async () => {
+    const { page, checkouts } = await visitor();
+    await page.goto(`${base}/robots.txt`);
+    await page.evaluate(m => {
+      localStorage.setItem('__user', JSON.stringify({ uid: 'u1', email: 'coach@example.com' }));
+      localStorage.setItem('__doc_users/u1', JSON.stringify({ email: 'coach@example.com', plan: 'free', username: 'c' }));
+      localStorage.setItem('courtdraw_pending_checkout', 'club');
+      if (m !== null) localStorage.setItem('courtdraw_pending_checkout_at', String(Date.now() - m * 60000));
+    }, mins);
+    await page.goto(`${base}/courtdraw-app.html`);
+    if (opens) { await page.waitForURL('https://stripe.test/**', { timeout: 8000 }); return; }
+    await wait(2500);
+    assert(!checkouts.length, 'an old plan opened Stripe');
+    assert(await page.evaluate(() => localStorage.getItem('courtdraw_pending_checkout')) === null, 'it was left in storage');
+  });
+}
+
+test('taking 40 minutes over the sign-up form does not lose a real ?checkout= link', async () => {
+  const { page, checkouts } = await visitor();
+  await page.goto(`${base}/login.html?checkout=club`);
+  await page.evaluate(() => localStorage.setItem('courtdraw_pending_checkout_at', String(Date.now() - 40 * 60000)));
+  await signUp(page, 'email');
+  await page.waitForURL('https://stripe.test/**', { timeout: 10000 });
+  assert(checkouts[0] === PRICE.club, `asked for ${checkouts}`);
+});
+
+// ── Run ──────────────────────────────────────────────────────────────────────
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p === '/') p = '/index.html';
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'text/plain' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+base = `http://127.0.0.1:${server.address().port}`;
+
+let passed = 0, failed = 0;
+for (const engine of ['chromium', 'webkit']) {
+  try { browser = await pw[engine].launch(); }
+  catch (e) {
+    if (process.env.CI || engine === 'chromium') throw e;
+    console.log(`  – WebKit is not installed here: its ${tests.length} tests did NOT run`);
+    continue;
+  }
+  // Independent visitors, so a few at a time.
+  const queue = [...tests];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let t; (t = queue.shift());) {
+      try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
+      catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+    }
+  }));
+  await browser.close();
+}
+server.close();
+console.log(`${passed}/${passed + failed} passed`);
+process.exit(failed ? 1 : 0);
