@@ -148,6 +148,10 @@ header {
   const params = new URLSearchParams(location.search);
   const clubId = params.get('c');
 
+  // Joining a club is free. A plan picked on a paywall earlier must not turn
+  // into a checkout the next time the app opens.
+  ['', '_source', '_at'].forEach(k => localStorage.removeItem('courtdraw_pending_checkout' + k));
+
   const ALL_CARDS = ['loading-card','invalid-card','join-card','code-card','success-card'];
   function show(id) {
     ALL_CARDS.forEach(c => {
