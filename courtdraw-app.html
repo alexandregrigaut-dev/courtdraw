@@ -3664,13 +3664,23 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
       // an account, so there is nothing to auto-trigger.
       clearPending();
     } else {
-      const isClubUpgrade = isPro && !isClub && pending === 'club';
-      if (!isPro && !isClub || isClubUpgrade) {
+      // The same rule the paywall's email path uses: see checkoutDecisionFor.
+      if (checkoutDecisionFor({ isPro, isClub }, pending) === 'allow') {
         clearPending();
         setTimeout(() => startCheckout(pending, pendingSource), 800);
       } else {
         // Already on the target plan or higher — clear stale pending checkout
         clearPending();
+        // A Google sign-in at the paywall arms a watchdog and then waits for
+        // this function to start checkout. When the answer is "you already
+        // have this", nothing starts — and the watchdog would go on to say
+        // checkout failed, which is alarming and untrue. Scoped to the armed
+        // watchdog so an ordinary plan refresh says nothing at all.
+        if (_checkoutWatchdog) {
+          paywallClearCheckoutWatchdog();
+          closeModal('modal-paywall');
+          showToast(PLAN_ACTIVE_MESSAGE[isClub ? 'club' : 'pro'], 5000);
+        }
       }
     }
   }
@@ -3692,6 +3702,58 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   }
 };
 window.__currentUser = null;
+
+// ── May this person be sent to pay, and do we even know yet? ───────────────
+//
+// This rule used to live only inside __updatePro, which is the path a Google
+// sign-in takes. Email sign-in, added in #81, called startCheckout directly
+// and never consulted it — so signing in with email as an existing Pro or
+// Club subscriber created a second Stripe Checkout session for a plan they
+// were already paying for. Nobody was double-charged (no customer has ever
+// held two subscriptions), but only because nobody happened to do it.
+//
+// The rule now lives here and both paths call it:
+//   free                            allowed
+//   Pro wanting Club                allowed, that is the upgrade
+//   on that plan already, or higher refused
+// An invited club member (clubMember:true with a clubId) has isClub true and
+// usually plan 'free': they get Club through their club and must never be
+// asked to pay for it.
+function checkoutDecisionFor(planState, wantedPlanKey) {
+  // Not knowing is not the same as free. Until users/{uid} has loaded, an
+  // existing subscriber is indistinguishable from a new visitor, and the
+  // difference between those two is a duplicate charge.
+  if (!planState || planState.error) return 'unknown';
+  const wantsClub = wantedPlanKey === 'club';
+  if (!planState.isPro && !planState.isClub) return 'allow';
+  if (planState.isPro && !planState.isClub && wantsClub) return 'allow';
+  return 'already';
+}
+
+// Set by the auth handler once users/{uid} has been read, or marked failed if
+// it could not be. Keyed by uid, so a stale answer left over from a previous
+// account can never be mistaken for this one's.
+window.__planState = null;
+
+// Polled rather than awaited on a promise: a promise would have to be replaced
+// on every auth change, and anything still waiting on the old one would hang —
+// holding someone on "Opening checkout…" for good.
+async function planStateForUid(uid, timeoutMs) {
+  if (!uid) return null;
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const s = window.__planState;
+    if (s && s.uid === uid) return s;
+    if (Date.now() >= deadline) return null;
+    await new Promise(r => setTimeout(r, 100));
+  }
+}
+
+// What to say to someone who already has what they just tried to buy.
+const PLAN_ACTIVE_MESSAGE = {
+  pro:  'You are already on CourtDraw Pro — there is nothing more to pay.',
+  club: 'Your club plan is already active — there is nothing more to pay.',
+};
 
 // ══════════════════════════════════════════════
 // CANVAS & DRAWING
@@ -6453,6 +6515,7 @@ async function paywallSendReset() {
 function paywallArmCheckoutWatchdog() {
   clearTimeout(_checkoutWatchdog);
   _checkoutWatchdog = setTimeout(() => {
+    _checkoutWatchdog = null;
     const btn = document.getElementById('paywall-email-btn');
     const g   = document.getElementById('paywall-google-btn');
     if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
@@ -6461,10 +6524,54 @@ function paywallArmCheckoutWatchdog() {
     paywallGa('signin_error', { method: 'checkout', error: 'checkout_timeout' });
   }, 9000);
 }
-function paywallClearCheckoutWatchdog() { clearTimeout(_checkoutWatchdog); }
+function paywallClearCheckoutWatchdog() {
+  clearTimeout(_checkoutWatchdog);
+  _checkoutWatchdog = null;   // so callers can tell whether it is still armed
+}
 
 // Starts checkout for the plan they picked, in a known order, after the
 // account and its record exist.
+// What happens between a successful sign-in and Stripe.
+//
+// Signing in is not permission to charge. Someone signing in at the paywall
+// may already be a Pro or Club subscriber, and their plan is not known until
+// users/{uid} has been read — which happens after sign-in resolves. Going
+// straight to checkout, as #81 did, bought them a second subscription for a
+// plan they already had.
+async function paywallAfterSignIn(btn) {
+  const uid = window.__currentUser && window.__currentUser.uid;
+  const planState = await planStateForUid(uid, 8000);
+  const decision = checkoutDecisionFor(planState, _paywallPlan);
+
+  if (decision === 'already') {
+    // Nothing to buy. The pending plan is already gone: __updatePro clears it
+    // on the same decision, just before this runs. Clearing it again here was
+    // dead code and a mutation test proved it, so it is not here.
+    paywallClearCheckoutWatchdog();
+    paywallGa('signin_success', { method: 'password', already_subscribed: true });
+    closeModal('modal-paywall');
+    showToast(PLAN_ACTIVE_MESSAGE[(planState && planState.isClub) ? 'club' : 'pro'], 5000);
+    if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; }
+    return false;
+  }
+
+  if (decision === 'unknown') {
+    // Their plan could not be read. Starting checkout now risks charging an
+    // existing subscriber a second time, so it does not start. Tapping the
+    // button again re-runs this check rather than the sign-in: see the top of
+    // paywallEmailSubmit.
+    paywallClearCheckoutWatchdog();
+    paywallGa('signin_error', { method: 'password', error: 'plan_unknown' });
+    paywallSetError('Signed in, but your current plan could not be checked. '
+      + 'Tap Try again — this is to make sure you are not charged twice.');
+    if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
+    return false;
+  }
+
+  paywallResumeCheckout();
+  return false;
+}
+
 function paywallResumeCheckout() {
   const plan = _paywallPlan || localStorage.getItem('courtdraw_pending_checkout');
   if (!plan) return;
@@ -6499,6 +6606,15 @@ async function paywallEmailSubmit(e) {
   }
 
   paywallSetError('');
+
+  // Already signed in means this is the retry offered when the plan could not
+  // be read. There is nothing left to sign in to: creating or signing into an
+  // account again would only produce "You already have an account".
+  if (window.__currentUser) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking your plan…'; }
+    return paywallAfterSignIn(btn);
+  }
+
   if (btn) { btn.disabled = true; btn.textContent = _paywallMode === 'signup' ? 'Creating account…' : 'Signing in…'; }
   paywallGa('signin_method_click', { method: 'password' });
 
@@ -6508,8 +6624,7 @@ async function paywallEmailSubmit(e) {
   if (res.ok) {
     paywallGa('signin_success', { method: 'password' });
     if (btn) btn.textContent = 'Opening checkout…';
-    paywallResumeCheckout();
-    return false;
+    return paywallAfterSignIn(btn);
   }
 
   if (btn) { btn.disabled = false; btn.textContent = _paywallMode === 'signup' ? 'Create account' : 'Sign in'; }
@@ -6590,6 +6705,29 @@ async function startCheckout(planKey, sourceOverride) {
         returnTo: 'app',
       })
     });
+    // 409 means the server refused deliberately, with a reason worth
+    // repeating. Throwing here would reduce "you already pay for this" to
+    // "could not start checkout — please try again", which invites exactly
+    // the retry the refusal exists to prevent.
+    if (res.status === 409) {
+      const info = await res.json().catch(() => ({}));
+      _checkoutInFlight = false;
+      paywallClearCheckoutWatchdog();
+      localStorage.removeItem('courtdraw_pending_checkout');
+      localStorage.removeItem('courtdraw_pending_checkout_source');
+      closeModal('modal-paywall');
+      gtag('event', 'checkout_refused', {
+        event_category: 'ecommerce', plan: planKey, reason: info.error || 'unknown',
+      });
+      if (info.error === 'subscription_past_due') {
+        // A second subscription would not fix a declined card; the portal will.
+        showToast('Your subscription needs a new payment method — opening billing…', 5000);
+        setTimeout(() => { if (typeof openBillingPortal === 'function') openBillingPortal(); }, 1400);
+      } else {
+        showToast(PLAN_ACTIVE_MESSAGE[info.plan === 'club' ? 'club' : 'pro'], 5000);
+      }
+      return;
+    }
     if (!res.ok) throw new Error('server error');
     const { url } = await res.json();
     // GA4 — mark 'begin_checkout' as a Key Event in GA4 → Admin → Events.
@@ -9994,6 +10132,7 @@ document.addEventListener('DOMContentLoaded', init);
       localStorage.removeItem('courtdraw_pro');
       localStorage.removeItem('courtdraw_club_name');
       localStorage.removeItem('courtdraw_open_club_tactic'); // clean up any stale deep-link
+      window.__planState = null;
       if (typeof window.__updatePro === 'function')
         window.__updatePro(false, false, null, '', false, null, null, null);
       return;
@@ -10030,6 +10169,12 @@ document.addEventListener('DOMContentLoaded', init);
         } catch {}
       }
       if (myGen !== _authGen) return; // guard again after inner club fetch
+      // Published for anything that might take money. Keyed by uid so it
+      // cannot be read as an answer about a different account.
+      window.__planState = {
+        uid: user.uid, plan, isPro, isClub,
+        clubMember: data.clubMember === true,
+      };
       if (typeof window.__updatePro === 'function')
         window.__updatePro(isPro, isClub, data.clubId || null, data.clubName || data.clubId || '', isClubOwner, clubLogoUrl, teamColorA, teamColorB);
 
@@ -10064,6 +10209,9 @@ document.addEventListener('DOMContentLoaded', init);
       if (typeof updateAccountUI === 'function') {
         updateAccountUI(user, false, false, false);
       }
+      // Recorded as unreadable rather than left null: a subscriber whose plan
+      // cannot be read must not be treated as free and sent to pay again.
+      if (myGen === _authGen) window.__planState = { uid: user.uid, error: true };
     }
   });
 
