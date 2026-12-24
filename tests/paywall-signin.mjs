@@ -512,6 +512,12 @@ for (const env of ['facebook', 'instagram']) {
     assert(r.emailBeforeGoogle, 'email must come first');
     assert(r.openShown && r.noteShown, 'the escape hatch and its warning must be shown');
     assert(/checkout=proYearly/.test(r.openHref), `the plan must ride along: ${r.openHref}`);
+    // It has to point somewhere that actually reads the parameter. The app
+    // does not, so a link back to the app would silently drop the plan.
+    assert(/\/login\.html\?/.test(r.openHref),
+      `the link must go to a page that reads ?checkout=, got ${r.openHref}`);
+    assert(/next=%2Fcourtdraw-app\.html/.test(r.openHref),
+      `and must hand back to the app afterwards, got ${r.openHref}`);
     assert(page.url().includes('courtdraw-app.html'), 'it must never auto-redirect');
     await ctx.close();
   });

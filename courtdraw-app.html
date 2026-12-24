@@ -2487,13 +2487,15 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
         <!-- Shown only inside an in-app browser. Deliberately a link the
              person chooses, never an automatic redirect: the board lives in
-             memory and a redirect would throw it away. The plan rides along
-             in the URL so the new tab can pick checkout back up. -->
+             memory and a redirect would throw it away. The link carries the
+             plan to /login.html, which resumes checkout after sign-in; the
+             drawing cannot follow it into another browser at all. -->
         <a class="pw-open-browser" id="paywall-open-browser" href="#" hidden>
           Open in your browser to use Google →
         </a>
         <div class="pw-open-browser-note" id="paywall-open-browser-note" hidden>
           Your drawing stays in this window — signing up with email below keeps it.
+          Opening your browser starts a fresh board.
         </div>
 
         <div class="pw-signin-or"><span>or</span></div>
@@ -6382,13 +6384,17 @@ function paywallApplyEnv() {
 
   if (inApp) {
     // Google cannot work here, so it is not offered as a button that would
-    // simply fail. The link carries the plan so a browser that opens it can
-    // resume checkout; the drawing cannot travel, which the note says plainly.
+    // simply fail. The link goes to /login.html rather than back to the app,
+    // because that page already reads ?checkout=, opens on Create account with
+    // the trial terms, and hands back to the app afterwards, where the pending
+    // plan resumes checkout. Pointing it at the app instead would drop the
+    // plan on the floor: nothing there reads the parameter.
     google.hidden = true;
     if (open) {
       open.hidden = false;
-      const url = new URL(location.origin + location.pathname);
+      const url = new URL(location.origin + '/login.html');
       if (_paywallPlan) url.searchParams.set('checkout', _paywallPlan);
+      url.searchParams.set('next', '/courtdraw-app.html');
       open.href = url.toString();
       open.onclick = () => { paywallGa('signin_method_click', { method: 'open_browser' }); return true; };
     }
