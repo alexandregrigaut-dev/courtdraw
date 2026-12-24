@@ -10,7 +10,15 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The suite is 540 tests and takes about 10.5 minutes locally, and this cap
+    # covers the Playwright install as well as the run. At 10 it was already
+    # within a minute of the limit, and adding one file took the job to 10m15s
+    # — which GitHub reports as "cancelled", not a failure, so it reads like a
+    # flake rather than the budget being too small.
+    #
+    # Most of the time is tests/smoke.mjs, which is 436s on its own and worth
+    # splitting out so the fast files can fail early. That is its own change.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
