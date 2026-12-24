@@ -136,6 +136,7 @@ async function open(query = '', opts = {}) {
     // modal would not be up. Left in, it covers the restore offer's button.
     localStorage.setItem('cd_welcomed', '1');
     localStorage.setItem('cd_visit_count', '3');
+    localStorage.setItem('courtdraw_free_court', 'tennis_singles');
     const dl = [];
     dl.push = function (...a) {
       for (const x of a) { const e = [...x]; if (e[0] === 'event') console.log('GA:' + JSON.stringify({ name: e[1], params: e[2] || {} })); }
@@ -162,61 +163,212 @@ const courtNow    = (page) => page.evaluate(() => state.courtId);
 const draftExists = (page) => page.evaluate(k => !!localStorage.getItem(k), DRAFT_KEY);
 const bodyText    = (page) => page.evaluate(() => document.body.innerText);
 
-// ── Item 4: an explicit court link wins ──────────────────────────────────────
+// ── Item 4: the court link, the draft, and never losing a drawing ───────
+//
+// These draw with real pointer events and move between pages with real
+// navigations. The first version of this section seeded a draft into
+// localStorage and never reloaded, which is why it passed while three ways of
+// losing a drawing went unnoticed.
 
-test('?court= beats a restored draft', async () => {
-  // Drawn on tennis_singles, then ?court=padel opened. This used to end on
-  // tennis_singles: the draft restore runs after init() has set the court and
-  // carries a courtId of its own, so the link was silently ignored.
-  const { ctx, page } = await open('?court=padel', { draft: draftOn('tennis_singles') });
-  assert(await courtNow(page) === 'padel',
-    `the link must win, got ${await courtNow(page)}`);
-  assert(!page.__errs.length, `page errors: ${page.__errs.join(' | ')}`);
+const CANVAS = '#drawing-canvas';
+const MAIN_KEY = 'courtdraw_board_draft';
+const HELD_KEY = 'courtdraw_board_draft_held';
+
+// Draw one arrow on the board, the way a person does.
+async function drawReal(page) {
+  // Anything modal would swallow the pointer. A returning visitor with a
+  // chosen court has none of these up; closing them keeps the test honest
+  // about what it is measuring.
+  await page.evaluate(() => {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+  });
+  const box = await page.evaluate(sel => {
+    const c = document.querySelector(sel);
+    return c ? c.getBoundingClientRect().toJSON() : null;
+  }, CANVAS);
+  assert(box, 'no drawing canvas');
+  await page.mouse.move(box.x + box.width * 0.30, box.y + box.height * 0.30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.52, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const n = await page.evaluate(() => (state.objects || []).length);
+  assert(n > 0, 'the drawing did not register, so the test proves nothing');
+  return n;
+}
+
+// A real navigation, which is what fires pagehide and runs the save.
+async function goTo(page, query) {
+  await page.goto(`${base}/courtdraw-app.html${query}`, { waitUntil: 'load' });
+  await page.waitForTimeout(900);
+}
+
+const objectCount = (page) => page.evaluate(() => (state.objects || []).length);
+const slots = (page) => page.evaluate(([m, h]) => {
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const a = read(m), b = read(h);
+  return { main: a && a.courtId, held: b && b.courtId };
+}, [MAIN_KEY, HELD_KEY]);
+
+test('a drawing on the court in the link comes back on reload', async () => {
+  // Reported: open ?court=padel, draw, reload. Main restores the drawing;
+  // #85 showed an empty padel court with an offer instead, because the court
+  // link was made to win over a draft that was for that very court.
+  const { ctx, page } = await open('?court=padel', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  assert(await courtNow(page) === 'padel', `still padel, got ${await courtNow(page)}`);
+  assert(await objectCount(page) === 1,
+    `the drawing must be back, got ${await objectCount(page)} objects`);
+  assert(!/Restore your last drawing/i.test(await bodyText(page)),
+    'and restored, not offered: this is the same court');
   await ctx.close();
 });
 
-test('and the draft is kept and offered, not thrown away', async () => {
-  const { ctx, page } = await open('?court=padel', { draft: draftOn('tennis_singles') });
-  // It is still the only copy of that work.
-  assert(await draftExists(page), 'the draft must survive');
-  const txt = await bodyText(page);
-  assert(/Restore your last drawing/i.test(txt),
-    `they need to be offered it: ${txt.slice(0, 300)}`);
-  assert(page.__ga.some(e => e.name === 'board_draft_offered'), 'and it should be reported');
+test('and reloading again does not destroy it', async () => {
+  // Reported: reload a second time without tapping and the draft is gone.
+  // saveBoardDraft saw an untouched board and cleared the slot the offer was
+  // still pointing at.
+  const { ctx, page } = await open('?court=padel', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await goTo(page, '?court=padel');
+  assert(await objectCount(page) === 1,
+    `the drawing must survive a second reload, got ${await objectCount(page)} objects`);
   await ctx.close();
 });
 
-test('taking the offer brings the drawing back on its own court', async () => {
-  // Signed in on Pro so no court picker or locked-court wall sits over the
-  // offer: this test is about the offer itself, not about plan limits.
-  const { ctx, page } = await open('?court=padel',
-    { draft: draftOn('tennis_singles'), signedIn: true, account: { plan: 'pro' } });
+test('a drawing offered on another court survives leaving the page', async () => {
+  // Reported: draw on tennis, open ?court=padel, leave without tapping the
+  // offer, and the drawing is deleted.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  assert(await courtNow(page) === 'padel', `the link wins, got ${await courtNow(page)}`);
+  assert(/Restore your last drawing/i.test(await bodyText(page)),
+    'the drawing is offered, since the courts differ');
+
+  await goTo(page, '?court=padel');          // left without answering the offer
+  const held = await slots(page);
+  assert(held.main === 'tennis_singles' || held.held === 'tennis_singles',
+    `the tennis drawing must still be held, slots: ${JSON.stringify(held)}`);
+  assert(/Restore your last drawing/i.test(await bodyText(page)),
+    'and offered again rather than quietly dropped');
+  await ctx.close();
+});
+
+test('taking the offer on an untouched board restores it', async () => {
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
   await page.click('#toast-cta-btn');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
   assert(await courtNow(page) === 'tennis_singles',
-    `restoring returns to the drawing's court, got ${await courtNow(page)}`);
-  const objs = await page.evaluate(() => (state.objects || []).length);
-  assert(objs === 1, `and the drawing itself, got ${objs} objects`);
+    `back to the drawing's court, got ${await courtNow(page)}`);
+  assert(await objectCount(page) === 1, 'with the drawing on it');
   await ctx.close();
 });
 
-test('without a court link the draft still comes back by itself', async () => {
-  // The behaviour #82 shipped, which must not regress.
-  const { ctx, page } = await open('', { draft: draftOn('tennis_singles') });
-  const objs = await page.evaluate(() => (state.objects || []).length);
-  assert(objs === 1, `expected the board restored, got ${objs} objects`);
-  assert(!(await draftExists(page)), 'and consumed once it is on screen');
+test('tapping the offer after drawing asks instead of doing nothing', async () => {
+  // Reported: draw on the new court, tap "Restore your last drawing", and
+  // nothing happens with no message, because restoreBoardDraft returns false
+  // on a board that has been drawn on.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);                      // new work on the new court
+  await page.click('#toast-cta-btn');
+  await page.waitForTimeout(600);
+  const txt = await bodyText(page);
+  assert(/Replace what you have drawn/i.test(txt),
+    `it must say something: ${txt.slice(0, 200)}`);
+  assert(await courtNow(page) === 'padel', 'and not replace the new work unasked');
+  assert(await objectCount(page) === 1, 'which is still on the board');
   await ctx.close();
 });
 
-test('a cancelled checkout still restores even with a court link', async () => {
-  // Coming back from Stripe is not someone asking for a sport: the court
-  // parameter may still be on the URL, but the board is the point.
-  const { ctx, page } = await open('?court=padel&checkout_cancelled=1',
-    { draft: draftOn('tennis_singles') });
+test('and replacing keeps the board it replaced', async () => {
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await drawReal(page);
+  await page.click('#toast-cta-btn');        // the offer
+  await page.waitForTimeout(600);
+  await page.click('#toast-cta-btn');        // Replace it
+  await page.waitForTimeout(600);
+  assert(await courtNow(page) === 'tennis_singles',
+    `the earlier drawing is back, got ${await courtNow(page)}`);
+  const kept = await slots(page);
+  assert(kept.main === 'padel' || kept.held === 'padel',
+    `and the padel board is kept, slots: ${JSON.stringify(kept)}`);
+  await ctx.close();
+});
+
+test('drawing while an offer is open does not overwrite the offered drawing',
+  async () => {
+    // Two slots exist for this case alone. With one, the padel work wrote
+    // straight over the tennis drawing that was still being offered.
+    const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+    await drawReal(page);
+    await goTo(page, '?court=padel');
+    await drawReal(page);
+    await goTo(page, '?court=padel');
+    const both = await slots(page);
+    const courts = [both.main, both.held].filter(Boolean);
+    assert(courts.includes('tennis_singles'),
+      `the offered tennis drawing must survive, slots: ${JSON.stringify(both)}`);
+    await ctx.close();
+  });
+
+test('without a court link the drawing decides, as it always has', async () => {
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '');
+  assert(await objectCount(page) === 1, 'restored by itself');
+  await ctx.close();
+});
+
+test('a cancelled checkout restores even with a court link', async () => {
+  // Coming back from Stripe is not someone asking for a sport.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel&checkout_cancelled=1');
   assert(await courtNow(page) === 'tennis_singles',
     `the board wins here, got ${await courtNow(page)}`);
   assert(/No charge was made/i.test(await bodyText(page)), 'and they are reassured');
+  await ctx.close();
+});
+
+test('a court link nobody can resolve does not hold a drawing hostage', async () => {
+  // ?court=rounders falls back to a real court, so the link asked for nothing.
+  // The comparison is against the court actually on screen for this reason:
+  // against the raw parameter, a typo would turn a restore into an offer.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=rounders');
+  assert(await objectCount(page) === 1,
+    `the drawing should just come back, got ${await objectCount(page)} objects`);
+  await ctx.close();
+});
+
+test('an expired drawing is not offered', async () => {
+  // The 24-hour limit still applies to both slots.
+  const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
+  await drawReal(page);
+  await goTo(page, '?court=padel');
+  await page.evaluate(([m, h]) => {
+    for (const k of [m, h]) {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const d = JSON.parse(raw);
+      d.ts = Date.now() - 25 * 60 * 60 * 1000;
+      localStorage.setItem(k, JSON.stringify(d));
+    }
+  }, [MAIN_KEY, HELD_KEY]);
+  await goTo(page, '?court=padel');
+  assert(!/Restore your last drawing/i.test(await bodyText(page)),
+    'nothing day-old is offered');
+  assert((await slots(page)).main === null, 'and the stale slot is cleared');
   await ctx.close();
 });
 
@@ -447,8 +599,11 @@ server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise(r => server.listen(8904, r));
-base = 'http://127.0.0.1:8904';
+// Port 0: the OS picks a free one. A fixed port meant a leftover server from
+// an earlier run bound it first, and every test then failed on EADDRINUSE —
+// which reads as "the code is broken" when nothing has been exercised at all.
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+base = `http://127.0.0.1:${server.address().port}`;
 browser = await chromium.launch();
 
 let passed = 0, failed = 0;

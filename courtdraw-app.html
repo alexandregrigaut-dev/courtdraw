@@ -8604,7 +8604,21 @@ function migrateGuestTactics() {
 // it only ever lands on an untouched board: anything already drawn is newer
 // than the draft by definition, and wins.
 const BOARD_DRAFT_KEY = 'courtdraw_board_draft';
+// A second slot, used only while an offer is open on the first one.
+//
+// With one slot, drawing on the new court while "Restore your last drawing"
+// was still showing wrote straight over the drawing being offered, and the
+// autosave's own clear-when-untouched destroyed an offer nobody had answered.
+// Two slots mean both drawings are kept and neither can overwrite the other.
+const BOARD_DRAFT_HELD_KEY = 'courtdraw_board_draft_held';
 const BOARD_DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+// Which slot, if any, is being offered rather than restored.
+//
+// Nothing may overwrite or clear it for the rest of this page's life. An
+// offer nobody answered is not a refusal, and the drawing behind it is still
+// the only copy of something: leaving the page must not spend it.
+let _draftOnOffer = null;
 
 // Whether anyone has done anything to this board yet.
 //
@@ -8632,8 +8646,21 @@ function boardIsUntouched() {
   return true;
 }
 
-function clearBoardDraft() {
-  try { localStorage.removeItem(BOARD_DRAFT_KEY); } catch {}
+function clearBoardDraft(key) {
+  try { localStorage.removeItem(key || BOARD_DRAFT_KEY); } catch {}
+}
+
+// The board as it stands, in the shape both slots store.
+function boardDraftPayload() {
+  return {
+    v: 1,
+    courtId: state.courtId,
+    objects: state.objects,
+    tokens: state.tokenPositions,
+    phases: state.phases,
+    currentPhase: state.currentPhase,
+    ts: Date.now(),
+  };
 }
 
 function saveBoardDraft() {
@@ -8642,16 +8669,20 @@ function saveBoardDraft() {
     // visitor's draft would hand them someone else's work on their next visit.
     if (document.body.classList.contains('share-view')) return false;
     saveCurrentPhase();
-    if (boardIsUntouched()) { clearBoardDraft(); return false; }
-    localStorage.setItem(BOARD_DRAFT_KEY, JSON.stringify({
-      v: 1,
-      courtId: state.courtId,
-      objects: state.objects,
-      tokens: state.tokenPositions,
-      phases: state.phases,
-      currentPhase: state.currentPhase,
-      ts: Date.now(),
-    }));
+    // Never the slot being offered: that drawing is not this board's to spend.
+    const key = _draftOnOffer === BOARD_DRAFT_KEY
+      ? BOARD_DRAFT_HELD_KEY
+      : BOARD_DRAFT_KEY;
+    if (boardIsUntouched()) {
+      // Nothing here worth keeping, so the slot this board owns is cleared.
+      // Choosing the key above is what protects an open offer: the offered
+      // slot is never this board's, so it is never the one cleared. Clearing
+      // it here is what deleted a drawing on the next reload. A second guard
+      // on _draftOnOffer would read as protective and never once be false.
+      clearBoardDraft(key);
+      return false;
+    }
+    localStorage.setItem(key, JSON.stringify(boardDraftPayload()));
     return true;
   } catch {
     // Storage full or blocked. Losing the draft is bad; throwing on the way
@@ -8666,27 +8697,53 @@ function saveBoardDraft() {
 // put the board back on screen. An explicit court link needs the other thing:
 // to know a draft exists so it can be offered, and to leave it alone until the
 // person says yes.
-function readBoardDraft() {
+function readBoardDraft(key) {
+  const slot = key || BOARD_DRAFT_KEY;
+  let raw = null;
+  try { raw = localStorage.getItem(slot); } catch { return null; }
+  // Nothing stored is not the same as something unusable. An empty slot is
+  // the normal case for the second one and there is nothing to tidy; a slot
+  // holding something we cannot read has to be cleared, or it is parsed and
+  // thrown away again on every load from now on.
+  if (!raw) return null;
   let d = null;
-  try {
-    const raw = localStorage.getItem(BOARD_DRAFT_KEY);
-    d = raw ? JSON.parse(raw) : null;
-  } catch { d = null; }
-  if (!d || d.v !== 1) { clearBoardDraft(); return null; }
+  try { d = JSON.parse(raw); } catch { d = null; }
+  if (!d || d.v !== 1) { clearBoardDraft(slot); return null; }
   if (!Number.isFinite(d.ts) || Date.now() - d.ts > BOARD_DRAFT_MAX_AGE_MS) {
-    clearBoardDraft();
+    clearBoardDraft(slot);
     return null;
   }
   return d;
 }
 
-function restoreBoardDraft(toastMsg) {
-  const d = readBoardDraft();
-  if (!d) return false;
-  // Newer work wins, and the draft is left where it is rather than destroyed:
-  // it is still the only copy of something.
-  if (!boardIsUntouched()) return false;
+// Everything we are holding, newest first, with expired slots cleared out.
+function readBoardDrafts() {
+  const out = [];
+  for (const key of [BOARD_DRAFT_KEY, BOARD_DRAFT_HELD_KEY]) {
+    const draft = readBoardDraft(key);
+    if (draft) out.push({ key, draft });
+  }
+  out.sort((a, b) => b.draft.ts - a.draft.ts);
+  return out;
+}
 
+// Keep what is on the board now, before a restore replaces it.
+//
+// It goes to whichever slot the incoming draft is not using, so someone who
+// taps Replace and then wants the other drawing back can take the offer that
+// appears next time instead of having lost it.
+function stashCurrentBoardAside(incomingKey) {
+  const key = incomingKey === BOARD_DRAFT_KEY ? BOARD_DRAFT_HELD_KEY : BOARD_DRAFT_KEY;
+  try {
+    saveCurrentPhase();
+    localStorage.setItem(key, JSON.stringify(boardDraftPayload()));
+    return true;
+  } catch { return false; }
+}
+
+// Put a draft on screen. The caller has already decided that it may.
+function applyBoardDraft(found, toastMsg) {
+  const d = found.draft;
   // A draft is our own data, but it has been through localStorage, where
   // anything can happen to it. Rendering is where a malformed token would
   // throw, and a draft must never be able to take the board down with it.
@@ -8699,7 +8756,9 @@ function restoreBoardDraft(toastMsg) {
       name: 'your board',
     }, toastMsg || 'Your board is back — nothing was lost.');
   } catch (e) {
-    clearBoardDraft();
+    clearBoardDraft(found.key);
+    if (_draftOnOffer === found.key) _draftOnOffer = null;
+    showToast('That drawing could not be opened.', 3500);
     return false;
   }
 
@@ -8711,9 +8770,65 @@ function restoreBoardDraft(toastMsg) {
 
   // Once it is on screen it is live state again, and a second restore would
   // be a duplicate of work the person may since have changed or saved.
-  clearBoardDraft();
+  clearBoardDraft(found.key);
+  if (_draftOnOffer === found.key) _draftOnOffer = null;
   gtag('event', 'board_draft_restored', { event_category: 'engagement' });
   return true;
+}
+
+function restoreBoardDraft(toastMsg, entry) {
+  const found = entry || readBoardDrafts()[0];
+  if (!found) return false;
+  // Newer work wins, and the draft is left where it is rather than destroyed:
+  // it is still the only copy of something. Replacing a board that has been
+  // drawn on happens only when someone asks, through replaceBoardWithDraft.
+  if (!boardIsUntouched()) return false;
+  return applyBoardDraft(found, toastMsg);
+}
+
+// Offer a drawing instead of imposing it, and protect it while the offer is up.
+function offerBoardDraft(key) {
+  _draftOnOffer = key;
+  gtag('event', 'board_draft_offered', { event_category: 'engagement' });
+  showUpgradeToast(
+    'Your last drawing is still here.',
+    'Restore your last drawing',
+    function () { takeBoardDraftOffer(key); },
+    12000);
+}
+
+// Tapping the offer always does something the person can see.
+//
+// It used to call restoreBoardDraft, which returns false on a board that has
+// been drawn on — so anyone who drew first and then tapped got silence.
+function takeBoardDraftOffer(key) {
+  const draft = readBoardDraft(key);
+  if (!draft) {
+    showToast('That drawing is no longer available.', 3500);
+    return;
+  }
+  if (boardIsUntouched()) {
+    restoreBoardDraft('Your board is back — nothing was lost.', { key, draft });
+    return;
+  }
+  // There is new work on this board. Ask before replacing it.
+  showUpgradeToast(
+    'Replace what you have drawn? This board is kept, and you can bring it back the same way.',
+    'Replace it',
+    function () { replaceBoardWithDraft(key); },
+    12000);
+}
+
+// Only ever reached from an explicit Replace tap.
+function replaceBoardWithDraft(key) {
+  const draft = readBoardDraft(key);
+  if (!draft) {
+    showToast('That drawing is no longer available.', 3500);
+    return false;
+  }
+  stashCurrentBoardAside(key);
+  return applyBoardDraft({ key, draft },
+    'Your earlier drawing is back — the other board is kept.');
 }
 
 function saveToStorage() {
@@ -8796,35 +8911,43 @@ function init() {
       setTimeout(function() {
         const params    = new URLSearchParams(location.search);
         const cancelled = params.get('checkout_cancelled') === '1';
+        const found     = readBoardDrafts()[0];
 
-        // ?court= asked for a sport, and asking is explicit. The draft restore
-        // runs here, after init() has already set the court, and it carries its
-        // own courtId — so drawing on tennis_singles and then opening
-        // ?court=padel landed on tennis_singles, silently ignoring the link.
-        // The link wins now, and the draft is offered rather than imposed: it
-        // is still the only copy of that work, so it is not thrown away.
-        const wantsCourt = !!params.get('court');
-        if (wantsCourt && !cancelled) {
-          const draft = readBoardDraft();
-          if (draft && boardIsUntouched()) {
-            gtag('event', 'board_draft_offered', { event_category: 'engagement' });
-            showUpgradeToast(
-              'Your last drawing is still here.',
-              'Restore your last drawing',
-              function () {
-                restoreBoardDraft('Your board is back — nothing was lost.');
-              },
-              12000);
-          }
+        // Coming back from a cancelled checkout is not a request for a sport,
+        // whatever else is on the URL. The board is the point.
+        if (cancelled) {
+          const restored = restoreBoardDraft(
+            'No charge was made — your board is where you left it.', found);
+          if (!restored) showToast('No charge was made.', 3500);
+          history.replaceState(null, '', location.pathname);
+          return;
+        }
+        if (!found) return;
+
+        // A drawing for the court already on screen belongs to this court,
+        // however the court was chosen — ?court=, the free court, or the
+        // default. Restoring it is what the app has always done and what the
+        // person expects: offering it instead meant that opening ?court=padel,
+        // drawing, and reloading showed an empty padel court.
+        //
+        // state.courtId rather than the raw parameter, because an unknown
+        // ?court= value falls back to a real court and never won anything.
+        if (found.draft.courtId === state.courtId) {
+          restoreBoardDraft(undefined, found);
           return;
         }
 
-        const restored = restoreBoardDraft(
-          cancelled ? 'No charge was made — your board is where you left it.' : undefined);
-        if (cancelled) {
-          if (!restored) showToast('No charge was made.', 3500);
-          history.replaceState(null, '', location.pathname);
+        // Different court. ?court= asked for this one explicitly and asking is
+        // explicit, so the link keeps the court and the drawing is offered
+        // rather than imposed. Until that offer is answered nothing may spend
+        // it: see _draftOnOffer.
+        if (params.get('court')) {
+          if (boardIsUntouched()) offerBoardDraft(found.key);
+          return;
         }
+
+        // Nobody asked for a court, so the drawing decides, as it always has.
+        restoreBoardDraft(undefined, found);
       }, 250);
     });
   }
