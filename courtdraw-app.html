@@ -6365,6 +6365,7 @@ function showPaywallSignIn(planKey, source) {
   // account, not Sign in.
   paywallSetMode('signup');
   paywallApplyEnv();
+  paywallGateGoogleButton();
   // After the layout settles: paywallApplyEnv() moves the form and hides the
   // Google button, so the height before it ran is not the height on screen.
   requestAnimationFrame(paywallUpdateScrollHint);
@@ -6374,6 +6375,38 @@ function showPaywallSignIn(planKey, source) {
     pwBody.addEventListener('scroll', paywallUpdateScrollHint, { passive: true });
   }
   paywallGa('signin_shown', { plan: _paywallPlan || 'unknown' });
+}
+
+// Hold the Google button until Firebase can open its popup on the first tap.
+//
+// Until Firebase has started, the tap itself pays for the wait, and the window
+// opens outside the gesture the browser was willing to honour — which is why
+// the first tap failed and the second worked. Five seconds at most: a slow connection should delay the button,
+// never strand someone on it. The email form below is never gated.
+const GOOGLE_BTN_SUB = 'Then straight to checkout';
+let _googleGateTimer = null;
+
+function paywallGateGoogleButton() {
+  const btn = document.getElementById('paywall-google-btn');
+  if (!btn || window.__googleReady) return;
+  btn.disabled = true;
+  const sub = btn.querySelector('.pw-cta-sub');
+  if (sub) sub.textContent = 'Preparing\u2026';
+  window.__paywallGoogleReady = paywallUngateGoogleButton;
+  // If the module never loads at all, the button comes back anyway: a dead
+  // button says less than one that fails with a message.
+  clearTimeout(_googleGateTimer);
+  _googleGateTimer = setTimeout(paywallUngateGoogleButton, 5000);
+}
+
+function paywallUngateGoogleButton() {
+  clearTimeout(_googleGateTimer);
+  window.__paywallGoogleReady = null;
+  const btn = document.getElementById('paywall-google-btn');
+  if (!btn) return;
+  btn.disabled = false;
+  const sub = btn.querySelector('.pw-cta-sub');
+  if (sub) sub.textContent = GOOGLE_BTN_SUB;
 }
 
 // Show the bottom fade while there is more of the panel below the fold.
@@ -6452,9 +6485,13 @@ async function paywallGoogleSignIn() {
 
   paywallGa('signin_method_click', { method: 'google' });
 
-  const outcome = typeof window.__signInWithGoogleInline === 'function'
+  // Called straight from the tap, with nothing awaited before it: the popup
+  // has to open in the same task or the browser blocks it as unrequested.
+  const res = typeof window.__signInWithGoogleInline === 'function'
     ? await window.__signInWithGoogleInline()
-    : 'failed';
+    : { outcome: 'failed', code: 'firebase_not_loaded' };
+  const outcome = res && res.outcome;
+  const code    = (res && res.code) || 'unknown';
 
   if (outcome === 'ok') {
     paywallGa('signin_success', { method: 'google' });
@@ -6467,11 +6504,10 @@ async function paywallGoogleSignIn() {
     return;
   }
   if (btn) btn.disabled = false;
-  if (outcome === 'dismissed') {
-    paywallGa('signin_error', { method: 'google', error: 'popup_closed' });
-    return;                              // they closed the window themselves
-  }
-  paywallGa('signin_error', { method: 'google', error: 'popup_blocked' });
+  // The code Firebase actually gave, not a guess. method and page go with it;
+  // no email, uid or message text ever does.
+  paywallGa('signin_error', { method: 'google', page: 'app', error: code });
+  if (outcome === 'dismissed') return;   // they closed the window themselves
 
   // Inside the Facebook or Instagram webview the old fallback was actively
   // harmful: it navigated to /login.html, destroying the drawing, to offer the
@@ -6487,7 +6523,10 @@ async function paywallGoogleSignIn() {
   // thing they were trying to keep, in order to offer the same popup that had
   // just failed. The chosen plan is untouched, the board is untouched, and the
   // email form below is a route that cannot be blocked by a popup setting.
-  paywallSetError('Google did not open. Use your email below instead.');
+  // Never "allow pop-ups": on a phone that setting is buried, often absent,
+  // and almost never the real cause. Tapping again usually works, and the
+  // email form below always does.
+  paywallSetError('Google did not open. Tap again, or use your email.');
 }
 
 // ══════════════════════════════════════════════
@@ -10229,6 +10268,7 @@ document.addEventListener('DOMContentLoaded', init);
   import { auth, db } from '/src/firebase.js';
   import { registerUser, loginUser, resetPassword,
            ensureUserRecord, sendWelcomeEmail } from '/src/auth.js';
+  import { authReady } from '/src/firebase.js';
   import { onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from 'firebase/auth';
   import { trackSignUp } from '/src/signup-analytics.js';
   import { doc, collection, getDocs, getDoc, setDoc, deleteDoc, arrayUnion } from 'firebase/firestore';
@@ -10311,6 +10351,17 @@ document.addEventListener('DOMContentLoaded', init);
     }
   };
 
+  // Firebase has to have finished starting before the first tap, or the tap
+  // itself pays for the wait and the window opens too late to count as
+  // requested. The panel reads this flag rather than awaiting anything.
+  window.__googleReady = false;
+  Promise.race([authReady, new Promise(r => setTimeout(r, 5000))])
+    .catch(() => {})
+    .then(() => {
+      window.__googleReady = true;
+      if (typeof window.__paywallGoogleReady === 'function') window.__paywallGoogleReady();
+    });
+
   window.__signInWithGoogleInline = async () => {
     // Set before the popup, not after it: Firebase announces the new user
     // before signInWithPopup resolves, and that announcement is what starts
@@ -10344,14 +10395,17 @@ document.addEventListener('DOMContentLoaded', init);
         uid: result.user.uid,
         source: 'paywall_inline',
       });
-      return 'ok';
+      return { outcome: 'ok' };
     } catch (err) {
-      const code = err && err.code;
+      const code = (err && err.code) || 'unknown';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        return 'dismissed';
+        return { outcome: 'dismissed', code };
       }
-      console.warn('Inline Google sign-in failed:', code || err);
-      return 'failed';
+      // The code travels with the outcome. Every failure here used to be
+      // reported to GA4 as popup_blocked, whatever had actually gone wrong,
+      // so a first-tap failure was indistinguishable from a network error.
+      console.warn('Inline Google sign-in failed:', code);
+      return { outcome: 'failed', code };
     } finally {
       if (window.__signupInProgress === latch) window.__signupInProgress = false;
     }

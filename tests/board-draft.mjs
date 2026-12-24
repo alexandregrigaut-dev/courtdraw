@@ -39,7 +39,7 @@ const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
                '.webmanifest':'application/manifest+json', '.ico':'image/x-icon' };
 
 const STUB = `
-export function getAuth(){ return { currentUser:null }; }
+export function getAuth(){ return { currentUser:null, authStateReady(){ return Promise.resolve(); } }; }
 export function onAuthStateChanged(a, cb){ setTimeout(()=>cb(null),0); return ()=>{}; }
 export function signInWithPopup(){ return Promise.reject({ code:'auth/popup-blocked' }); }
 export function getAdditionalUserInfo(){ return { isNewUser:true }; }

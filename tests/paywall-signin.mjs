@@ -54,7 +54,7 @@ const UA = {
 // Enough of the modular SDK for the pages to boot and the signed-out path to
 // run. Behaviour is driven per-test through globalThis.__probe.
 const AUTH_STUB = `
-export function getAuth(){ return { currentUser:null }; }
+export function getAuth(){ return { currentUser:null, authStateReady(){ return Promise.resolve(); } }; }
 export function onAuthStateChanged(a, cb){
   globalThis.__probe.authCbs.push(cb);
   setTimeout(()=>cb(null),0);
@@ -519,7 +519,7 @@ for (const env of ['facebook', 'instagram']) {
       'leaving this page destroys the drawing, which is the whole bug');
     assert(/does not work inside this app/i.test(err), `expected a plain explanation, got: ${err}`);
     const e = await ga(page, 'signin_error');
-    assert(e.some(p => p.error === 'popup_blocked'), 'the failure must be reported');
+    assert(e.some(p => p.error === 'auth/popup-blocked'), 'the failure must be reported');
     await ctx.close();
   });
 }

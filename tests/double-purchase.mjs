@@ -50,7 +50,7 @@ const ACCOUNTS = {
 };
 
 const AUTH_STUB = `
-export function getAuth(){ return { currentUser:null }; }
+export function getAuth(){ return { currentUser:null, authStateReady(){ return Promise.resolve(); } }; }
 export function onAuthStateChanged(a, cb){ globalThis.__probe.authCb = cb; setTimeout(()=>cb(null),0); return ()=>{}; }
 export function signInWithPopup(){
   console.log('ORDER:googlePopup');

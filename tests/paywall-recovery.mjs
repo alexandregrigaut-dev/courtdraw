@@ -40,18 +40,55 @@ const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
 const DRAFT_KEY = 'courtdraw_board_draft';
 
 const AUTH_STUB = `
-export function getAuth(){ return { get currentUser(){ return globalThis.__probe.user || null; } }; }
+export function getAuth(){
+  return {
+    get currentUser(){ return globalThis.__probe.user || null; },
+    // Resolves when Firebase has finished starting, which on a phone includes
+    // loading what the popup needs. slowAuthMs is that time on a bad line.
+    authStateReady(){
+      const p = globalThis.__probe;
+      return new Promise(r => setTimeout(() => { p.started = true; r(); }, p.slowAuthMs || 0));
+    },
+  };
+}
 export function onAuthStateChanged(a, cb){ globalThis.__probe.authCb = cb; setTimeout(()=>cb(globalThis.__probe.user || null),0); return ()=>{}; }
-export function signInWithPopup(){
-  const u = globalThis.__probe.mkUser();
-  globalThis.__probe.fireAuth(u);
-  return Promise.resolve({ user: u, _tokenResponse:{} });
+export async function signInWithPopup(){
+  console.log('ORDER:popup');
+  const p = globalThis.__probe;
+  // Safari blocks a window opened after a wait. That is a tap before Firebase
+  // has started, or anything awaited between the tap and this call.
+  // tests/google-first-tap.mjs checks the same thing against real Firebase.
+  if (!p.started || p.awaitedSinceTap) {
+    const e = new Error('popup blocked'); e.code = 'auth/popup-blocked';
+    throw e;
+  }
+  if (p.popupError) {
+    const e = new Error('failed'); e.code = p.popupError;
+    throw e;
+  }
+  const u = p.mkUser();
+  p.fireAuth(u);
+  // Firebase announces the user before this call returns.
+  if (p.popupReturnMs) await new Promise(r => setTimeout(r, p.popupReturnMs));
+  return { user: u, _tokenResponse:{} };
 }
 export function getAdditionalUserInfo(){ return { isNewUser: !!globalThis.__probe.isNewUser }; }
 export function GoogleAuthProvider(){}
 export function signOut(){ return Promise.resolve(); }
-export function setPersistence(){ return Promise.resolve(); }
-export const browserLocalPersistence = {}, browserSessionPersistence = {};
+export function setPersistence(a, p){
+  console.log('ORDER:setPersistence');
+  const probe = globalThis.__probe;
+  probe.persistenceCalls = (probe.persistenceCalls || 0) + 1;
+  probe.lastPersistence = p === globalThis.__sessionPersistence ? 'session' : 'local';
+  // Awaiting this after the tap is exactly what spent the gesture.
+  return new Promise(r => setTimeout(() => {
+    if (probe.tapOpen) probe.awaitedSinceTap = true;
+    r();
+  }, 20));
+}
+export const browserLocalPersistence = {};
+export const browserSessionPersistence = {};
+globalThis.__sessionPersistence = browserSessionPersistence;
 export function createUserWithEmailAndPassword(){
   console.log('ORDER:createUser');
   const u = globalThis.__probe.mkUser();
@@ -169,10 +206,19 @@ async function open(query = '', opts = {}) {
       // what a first Google sign-in used to leave behind.
       account: o.noAccount ? null : (o.account || { plan: 'free', username: 'coach_free' }),
       isNewUser: !!o.isNewUser,
+      slowAuthMs: o.slowAuthMs || 0,
+      popupError: o.popupError || null,
+      tapOpen: false,
+      awaitedSinceTap: false,
+      persistenceCalls: 0,
+      lastPersistence: null,
+      resolverEager: false,
+      resolverLoaded: false,
       writes: [],
       authCb: null, reads: 0,
       failReads: o.failReads || 0,
       writeMs: o.writeMs || 0,
+      popupReturnMs: o.popupReturnMs || 0,
       user: o.signedIn ? { uid: 'u-test', email: 'coach@example.com', getIdToken: async () => 'tok' } : null,
       mkUser: () => ({ uid: 'u-test', email: 'coach@example.com', displayName: null,
                        getIdToken: async () => 'tok' }),
@@ -1231,6 +1277,19 @@ test('and the username is added to that record, not written before it', async ()
   await ctx.close();
 });
 
+test('and nothing starts early when Firebase announces the user first', async () => {
+  const { ctx, page, mails } = await open('', { noAccount: true, isNewUser: true, popupReturnMs: 1000 });
+  await openSignIn(page);
+  await page.click('#paywall-google-btn');
+  await page.waitForTimeout(3500);
+  const early = await page.evaluate(() => globalThis.__probe.usernameSetWithoutRecord);
+  assert(early === false, 'the username must not create the document');
+  assert(page.__order.indexOf('recordWritten') < page.__order.indexOf('checkout'),
+    `record first: ${page.__order.join(' → ')}`);
+  assert(mails.filter(m => m.template === 'welcome').length === 1, 'one welcome mail');
+  await ctx.close();
+});
+
 test('an existing account keeps its plan and everything else', async () => {
   // Writing plan:'free' here would take Pro away from a paying customer who
   // happened to sign in with Google.
@@ -1336,6 +1395,220 @@ for (const method of ['google', 'email']) {
     await ctx.close();
   });
 }
+
+// ---------------------------------------------------------------------------
+// Google opening only on the second tap.
+//
+// handleGoogleSignin awaited setPersistence before signInWithPopup, so
+// window.open ran in a later task than the tap and Safari refused it as
+// unrequested. A tap before Firebase had finished starting waited as well.
+// The second tap worked because both had settled by then.
+//
+// The stub models the browser's rule directly: the popup is refused if
+// anything was awaited between the tap and the call.
+// ---------------------------------------------------------------------------
+
+// Mark the gesture, click, and see whether the popup was allowed to open.
+async function tapGoogle(page, sel = '#paywall-google-btn') {
+  await page.evaluate(() => {
+    globalThis.__probe.tapOpen = true;
+    globalThis.__probe.awaitedSinceTap = false;
+  });
+  await page.click(sel);
+  await page.waitForTimeout(1200);
+}
+
+test('the first tap opens Google, with nothing awaited in between', async () => {
+  const { ctx, page } = await open('', { noAccount: true, isNewUser: true });
+  await openSignIn(page);
+  await tapGoogle(page);
+  const order = page.__order.join(',');
+  assert(/popup/.test(order), `the popup must be reached: ${order}`);
+  assert(!await page.evaluate(() => globalThis.__probe.awaitedSinceTap),
+    'nothing may be awaited between the tap and the popup');
+  const errs = page.__ga.filter(e => e.name === 'signin_error');
+  assert(errs.length === 0, `the first tap must not fail: ${JSON.stringify(errs)}`);
+  await ctx.close();
+});
+
+test('and still does on a slow connection, because the button waits instead', async () => {
+  // Firebase start-up is what the first tap used to pay for. 4s, because
+  // opening the paywall takes about 2s of its own: at 1.5s the wait would be
+  // over before the panel appeared and the test would prove nothing.
+  const { ctx, page } = await open('', { noAccount: true, isNewUser: true, slowAuthMs: 4000 });
+  await openSignIn(page);
+  const gated = await page.evaluate(() =>
+    document.getElementById('paywall-google-btn').disabled);
+  assert(gated, 'the button must hold while Firebase is still starting');
+  await page.waitForTimeout(3000);
+  assert(!await page.evaluate(() => document.getElementById('paywall-google-btn').disabled),
+    'and come back once it is ready');
+  await tapGoogle(page);
+  assert(/popup/.test(page.__order.join(',')), 'then the first tap opens Google');
+  const errs = page.__ga.filter(e => e.name === 'signin_error');
+  assert(errs.length === 0, `with no error: ${JSON.stringify(errs)}`);
+  await ctx.close();
+});
+
+test('the email form is never held back by that wait', async () => {
+  const { ctx, page } = await open('', { noAccount: true, slowAuthMs: 4000 });
+  await openSignIn(page);
+  assert(await shown(page, '#paywall-email-form'), 'the form is there');
+  assert(!await page.evaluate(() => document.getElementById('paywall-email-btn').disabled),
+    'and usable while Google is still preparing');
+  await ctx.close();
+});
+
+test('a blocked popup reports its real code, not a guess', async () => {
+  // Every failure used to be reported as popup_blocked whatever happened.
+  const { ctx, page } = await open('', { popupError: 'auth/network-request-failed' });
+  await openSignIn(page);
+  await tapGoogle(page);
+  const errs = page.__ga.filter(e => e.name === 'signin_error');
+  assert(errs.length === 1, `expected one signin_error, got ${errs.length}`);
+  assert(errs[0].params.error === 'auth/network-request-failed',
+    `the real code, got ${errs[0].params.error}`);
+  assert(errs[0].params.method === 'google', 'with the method');
+  assert(errs[0].params.page === 'app', 'and the page');
+  for (const k of Object.keys(errs[0].params)) {
+    assert(!/email|uid|message/i.test(k), `${k} must not be reported`);
+  }
+  await ctx.close();
+});
+
+test('and never tells anyone to allow pop-ups', async () => {
+  const { ctx, page } = await open('', { popupError: 'auth/popup-blocked' });
+  await openSignIn(page);
+  await tapGoogle(page);
+  const txt = await bodyText(page);
+  assert(!/allow pop-?ups/i.test(txt), `no pop-up instructions: ${txt.slice(0, 200)}`);
+  assert(/Tap again, or use your email/i.test(txt),
+    `the honest message instead: ${txt.slice(0, 200)}`);
+  await ctx.close();
+});
+
+test('login.html sets persistence on load, not on the tap', async () => {
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await page.goto(`${base}/login.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(900);
+  const before = await page.evaluate(() => globalThis.__probe.persistenceCalls || 0);
+  assert(before >= 1, 'persistence should already be set when the page settles');
+
+  await page.evaluate(() => {
+    globalThis.__probe.tapOpen = true;
+    globalThis.__probe.awaitedSinceTap = false;
+  });
+  await page.click('#google-btn');
+  await page.waitForTimeout(1200);
+  assert(!await page.evaluate(() => globalThis.__probe.awaitedSinceTap),
+    'and nothing may be awaited between the tap and the popup');
+  assert(/popup/.test(page.__order.join(',')), 'so the first tap opens Google');
+  await ctx.close();
+});
+
+test('opening login.html does not make a session-only sign-in permanent', async () => {
+  // setPersistence moves the current session to the new store, and the box is
+  // ticked by default. Applied to someone already signed in for this session
+  // only, it would keep them signed in for good.
+  const { ctx, page } = await open('', { signedIn: true });
+  page.__order.length = 0;
+  await page.goto(`${base}/login.html?next=${encodeURIComponent('/login.html#stay')}`,
+    { waitUntil: 'load' });
+  await page.waitForTimeout(900);
+  assert(!page.__order.includes('setPersistence'),
+    `an existing session must be left alone: ${page.__order.join(',')}`);
+  await ctx.close();
+});
+
+test('and "Stay signed in" still chooses the persistence, both ways', async () => {
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
+  await page.goto(`${base}/login.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(900);
+  assert(await page.evaluate(() => globalThis.__probe.lastPersistence) === 'local',
+    'checked by default means it is remembered');
+
+  await page.uncheck('#remember-me');
+  await page.waitForTimeout(400);
+  assert(await page.evaluate(() => globalThis.__probe.lastPersistence) === 'session',
+    'unchecking it must switch to the session');
+
+  await page.check('#remember-me');
+  await page.waitForTimeout(400);
+  assert(await page.evaluate(() => globalThis.__probe.lastPersistence) === 'local',
+    'and checking it again must switch back');
+  await ctx.close();
+});
+
+test('login.html reports the real code too', async () => {
+  const { ctx, page } = await open('', { ua: UA.safari, width: 390, popupError: 'auth/popup-blocked' });
+  await page.goto(`${base}/login.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(900);
+  await page.click('#google-btn');
+  await page.waitForTimeout(1000);
+  const errs = page.__ga.filter(e => e.name === 'signin_error');
+  assert(errs.length === 1, `expected one signin_error, got ${errs.length}`);
+  assert(errs[0].params.error === 'auth/popup-blocked', 'with the code Firebase gave');
+  assert(errs[0].params.page === 'login', 'and the page it happened on');
+  const txt = await bodyText(page);
+  assert(!/allow pop-?ups/i.test(txt), 'and no pop-up instructions');
+  await ctx.close();
+});
+
+// join-club.html creates accounts too, and has two buttons that do it.
+for (const [card, url, before] of [
+  ['invite', '/join-club.html?c=club_1', null],
+  ['code',   '/join-club.html', p => p.fill('#code-input', 'ABC123')],
+]) {
+  const btn = card === 'invite' ? '#join-btn' : '#code-card .btn-accent';
+
+  test(`join-club ${card}: a new Google account gets its record, one welcome and one sign_up`, async () => {
+    const { ctx, page, mails } = await open('', { noAccount: true, isNewUser: true });
+    await page.goto(base + url, { waitUntil: 'load' });
+    if (before) await before(page);
+    await page.click(btn);
+    await page.waitForTimeout(1200);
+    const full = (await userWrites(page)).find(w => 'plan' in w);
+    assert(full && full.email === 'coach@example.com' && full.plan === 'free' && full.createdAt,
+      `complete record, got ${JSON.stringify(full)}`);
+    assert(mails.filter(m => m.template === 'welcome').length === 1, `one welcome, got ${mails.length}`);
+    assert(page.__ga.filter(e => e.name === 'sign_up').length === 1, 'one sign_up');
+    await ctx.close();
+  });
+
+  test(`join-club ${card}: closing Google's window is not called a failure`, async () => {
+    const { ctx, page } = await open('', { popupError: 'auth/popup-closed-by-user' });
+    await page.goto(base + url, { waitUntil: 'load' });
+    if (before) await before(page);
+    await page.click(btn);
+    await page.waitForTimeout(800);
+    assert(!/did not open/i.test(await bodyText(page)), 'they closed it themselves');
+    assert(await page.isEnabled(btn), 'and can try again');
+    await ctx.close();
+  });
+
+  test(`join-club ${card}: a club that cannot be joined is not reported as a sign-in error`, async () => {
+    const { ctx, page } = await open('', {});
+    await ctx.route('**/.netlify/functions/join-*', r => r.fulfill({ status: 404,
+      contentType: 'application/json', body: '{"error":"No such club"}' }));
+    await page.goto(base + url, { waitUntil: 'load' });
+    if (before) await before(page);
+    await page.click(btn);
+    await page.waitForTimeout(1000);
+    assert(/No such club/.test(await bodyText(page)), 'the real reason is shown');
+    assert(page.__ga.filter(e => e.name === 'signin_error').length === 0, 'and not sent as signin_error');
+    await ctx.close();
+  });
+}
+
+test('the code card has the email route its message points to', async () => {
+  const { ctx, page } = await open('', { ua: UA.instagram, width: 390 });
+  await page.goto(`${base}/join-club.html`, { waitUntil: 'load' });
+  assert(await page.isVisible('#code-email-link'), 'the link must be on screen');
+  await page.click('#code-email-link');
+  await page.waitForURL(u => u.pathname === '/login.html', { timeout: 5000 });
+  assert(new URL(page.url()).searchParams.get('next') === '/join-club.html', 'and come back here');
+  await ctx.close();
+});
 
 // ── Run ──────────────────────────────────────────────────────────────────────
 server = http.createServer((req, res) => {
