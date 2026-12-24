@@ -13,6 +13,7 @@ if (!admin.apps.length) {
 }
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+const { recordEmailFailure } = require('./_email-budget');
 
 const FROM     = 'CourtDraw <hello@courtdraw.app>';
 const REPLY_TO = 'hello@courtdraw.app';
@@ -808,32 +809,93 @@ exports.handler = async (event) => {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
 
-  // Auth: accept either an internal shared secret (server-to-server calls from webhook.js)
-  // or a valid Firebase ID token (client-side calls, restricted to the 'welcome' template only).
+  // Two kinds of caller: our own functions, with the shared secret, may send any
+  // template to anyone; a browser may only ask for its own welcome email.
   const secret = process.env.INTERNAL_SECRET;
   const hasValidSecret = secret && event.headers['x-internal-secret'] === secret;
 
   let body;
   try { body = JSON.parse(event.body || '{}'); } catch { return { statusCode: 400, body: 'Bad JSON' }; }
-  const { template, email, templateData } = body;
-  if (!templates[template]) return { statusCode: 400, body: 'Unknown template' };
+  const { template, templateData } = body;
+  if (!hasValidSecret) return sendOwnWelcome(event, template);
+
+  if (typeof template !== 'string' || !Object.prototype.hasOwnProperty.call(templates, template)) {
+    return { statusCode: 400, body: 'Unknown template' };
+  }
+  const { email } = body;
   if (!email) return { statusCode: 400, body: 'Missing email' };
 
-  if (!hasValidSecret) {
-    // Fallback: require a valid Firebase ID token for client-side calls,
-    // and restrict to the 'welcome' template only to prevent abuse.
-    if (template !== 'welcome') return { statusCode: 401, body: 'Unauthorized' };
-    const authHeader = event.headers.authorization || '';
-    const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-    if (!idToken) return { statusCode: 401, body: 'Unauthorized' };
-    try { await admin.auth().verifyIdToken(idToken); }
-    catch { return { statusCode: 401, body: 'Invalid token' }; }
-  }
-
   try {
-    await resend.emails.send(templates[template](email, ...(templateData ? Object.values(templateData) : [])));
+    const refused = await deliver(templates[template](email, ...(templateData ? Object.values(templateData) : [])));
+    if (refused) return refused;
     return { statusCode: 200, body: JSON.stringify({ sent: true }) };
   } catch (err) {
     return { statusCode: 500, body: `Email error: ${err.message}` };
   }
 };
+
+// Resend does not throw when it refuses a message, for example over the daily
+// limit: it returns the reason in `error`. Returns null when the message was
+// accepted, otherwise the response to give, so no caller records it as sent.
+async function deliver(message) {
+  const { error } = (await resend.emails.send(message)) || {};
+  if (!error) return null;
+  console.error(`[email] refused: ${error.statusCode || ''} ${error.name || ''}`);
+  return {
+    statusCode: error.statusCode === 429 ? 429 : 502,
+    body: `Email refused: ${error.name || 'unknown'}`,
+  };
+}
+
+// The one email a browser may ask for: the welcome, to the address inside the
+// caller's own verified token, once. Whatever address the request names is
+// ignored. "Once" is held per account and per address, and is claimed before
+// sending so two requests at the same moment cannot both go through.
+async function sendOwnWelcome(event, template) {
+  if (template !== 'welcome') return { statusCode: 401, body: 'Unauthorized' };
+  const authHeader = event.headers.authorization || '';
+  const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!idToken) return { statusCode: 401, body: 'Unauthorized' };
+
+  let account;
+  try { account = await admin.auth().verifyIdToken(idToken); }
+  catch { return { statusCode: 401, body: 'Invalid token' }; }
+  const email = String(account.email || '').trim().toLowerCase();
+  if (!email) return { statusCode: 400, body: 'This account has no email address' };
+
+  const db = admin.firestore();
+  const sentTo = db.collection('welcomeEmails');
+  const claims = [
+    sentTo.doc(`account_${account.uid}`),
+    sentTo.doc(`address_${crypto.createHash('sha256').update(email).digest('hex')}`),
+  ];
+  const each = async (action) => {
+    const batch = db.batch();
+    claims.forEach((ref) => action(batch, ref));
+    await batch.commit();
+  };
+
+  try {
+    await each((batch, ref) => batch.create(ref, { at: admin.firestore.FieldValue.serverTimestamp() }));
+  } catch (err) {
+    if (err.code === 6 || err.code === 'already-exists') {   // gRPC ALREADY_EXISTS
+      return { statusCode: 200, body: JSON.stringify({ sent: false, reason: 'already_sent' }) };
+    }
+    console.error('[email] welcome could not be claimed:', err.message);
+    return { statusCode: 500, body: 'Could not send the welcome email' };
+  }
+
+  let failed;
+  try { failed = await deliver(templates.welcome(email)); }
+  catch (err) {
+    console.error('[email] welcome could not be sent:', err.message);
+    failed = { statusCode: 502, body: 'Email refused: network' };
+  }
+  if (!failed) return { statusCode: 200, body: JSON.stringify({ sent: true }) };
+
+  // Not sent, so it must not stay marked as sent.
+  try { await each((batch, ref) => batch.delete(ref)); }
+  catch (err) { console.error('[email] welcome claim could not be released:', err.message); }
+  await recordEmailFailure(db, 'welcome', failed.statusCode);
+  return failed;
+}

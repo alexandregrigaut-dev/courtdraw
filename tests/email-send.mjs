@@ -1,0 +1,184 @@
+// Tests for send-email.js and send-reset-email.js: who may ask for an email,
+// and what happens when the email service refuses one.
+//
+// Run: node tests/email-send.mjs
+
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+
+// ── Stubs ─────────────────────────────────────────────────────────────────────
+let sent = [], refuse = null, broken = false, docs = new Map(), failures = [], account = null;
+const store = () => ({
+  collection: (c) => ({ doc: (id) => ({
+    key: `${c}/${id}`,
+    set: async (d) => { if (c === 'emailBudget') failures.push(d); },
+  }) }),
+  // Like Firestore: the whole batch is applied, or none of it.
+  batch() {
+    const ops = [];
+    return {
+      create: (ref) => ops.push(['create', ref.key]),
+      delete: (ref) => ops.push(['delete', ref.key]),
+      commit: async () => {
+        if (broken) throw new Error('unavailable');
+        if (ops.some(([op, k]) => op === 'create' && docs.has(k))) throw Object.assign(new Error('exists'), { code: 6 });
+        for (const [op, k] of ops) op === 'create' ? docs.set(k, 1) : docs.delete(k);
+      },
+    };
+  },
+});
+store.FieldValue = { serverTimestamp: () => 'now', increment: (n) => n };
+const Module = require('module');
+const realLoad = Module._load;
+Module._load = function (request) {
+  if (request === 'resend') {
+    return { Resend: class {
+      emails = { send: async (m) => {
+        await new Promise(r => setTimeout(r, 5));
+        if (refuse) return { data: null, error: refuse };
+        sent.push(m); return { data: { id: 'e1' }, error: null };
+      } };
+    } };
+  }
+  if (request === 'firebase-admin') {
+    return { apps: [{}], credential: { cert: () => ({}) }, firestore: store, auth: () => ({
+      verifyIdToken: async (t) => { if (t !== 'good') throw new Error('bad token'); return account; },
+      generatePasswordResetLink: async (email) => {
+        if (email.startsWith('nobody')) throw Object.assign(new Error('none'), { code: 'auth/user-not-found' });
+        return 'https://example.com/__/auth/action?mode=resetPassword&oobCode=x';
+      },
+    }) };
+  }
+  return realLoad.apply(this, arguments);
+};
+process.env.INTERNAL_SECRET = 'test-secret';
+const { handler } = require(path.join(ROOT, 'netlify/functions/send-email.js'));
+const { handler: reset } = require(path.join(ROOT, 'netlify/functions/send-reset-email.js'));
+Module._load = realLoad;
+const realError = console.error;
+
+function begin() {
+  sent = []; refuse = null; broken = false; docs = new Map(); failures = [];
+  account = { uid: 'u1', email: 'coach@example.com' };
+}
+const post = (headers, body) => handler({ httpMethod: 'POST', headers, body: JSON.stringify(body) });
+const browser = (body = {}) => post({ authorization: 'Bearer good' }, { template: 'welcome', email: 'coach@example.com', ...body });
+const server  = (body = {}) => post({ 'x-internal-secret': 'test-secret' }, { template: 'welcome', email: 'coach@example.com', ...body });
+
+// ── The welcome email ─────────────────────────────────────────────────────────
+
+test('a new account gets its welcome email', async () => {
+  const res = await browser();
+  assert(res.statusCode === 200 && JSON.parse(res.body).sent === true, res.body);
+  assert(sent.length === 1 && [].concat(sent[0].to)[0] === 'coach@example.com', 'one email, to the account');
+});
+
+test('it goes to the address of the account, whatever the request says', async () => {
+  await browser({ email: 'other@example.com', templateData: { a: 'text' } });
+  assert(sent.length === 1 && [].concat(sent[0].to)[0] === 'coach@example.com', JSON.stringify(sent.map(m => m.to)));
+  assert(!JSON.stringify(sent[0]).includes('other@example.com'), 'the other address appears nowhere');
+});
+
+test('it is sent once per account', async () => {
+  await browser();
+  const again = await browser();
+  assert(again.statusCode === 200 && JSON.parse(again.body).sent === false, again.body);
+  assert(sent.length === 1, `${sent.length} sent`);
+});
+
+test('it is sent once per address, even from a new account', async () => {
+  await browser();
+  account = { uid: 'u2', email: 'Coach@Example.com' };
+  await browser();
+  assert(sent.length === 1, `${sent.length} sent`);
+});
+
+test('five requests at the same moment still send one', async () => {
+  await Promise.all([1, 2, 3, 4, 5].map(() => browser()));
+  assert(sent.length === 1, `${sent.length} sent`);
+});
+
+test('a browser cannot ask for any other email', async () => {
+  for (const template of ['proTrialStarted', 'dripDay5', 'toString', '', null, { a: 1 }]) {
+    const res = await browser({ template });
+    assert(res.statusCode === 401, `${template}: ${res.statusCode}`);
+  }
+  assert(sent.length === 0, 'nothing is sent');
+});
+
+test('without a valid sign-in nothing is sent', async () => {
+  assert((await post({}, { template: 'welcome' })).statusCode === 401, 'no token');
+  assert((await post({ authorization: 'Bearer bad' }, { template: 'welcome' })).statusCode === 401, 'bad token');
+  account = { uid: 'u1' };
+  assert((await browser()).statusCode === 400, 'account without an address');
+  assert(sent.length === 0, 'nothing is sent');
+});
+
+test('a refused welcome is not recorded as sent, and can be sent later', async () => {
+  refuse = { name: 'daily_quota_exceeded', statusCode: 429 };
+  const res = await browser();
+  assert(res.statusCode === 429, `${res.statusCode}`);
+  assert(docs.size === 0, 'still marked as sent');
+  assert(failures.length === 1 && failures[0].failures.template_welcome === 1, 'the failure is counted');
+  refuse = null;
+  assert(JSON.parse((await browser()).body).sent === true && sent.length === 1, 'the retry goes out');
+});
+
+test('when the record cannot be written, nothing is sent', async () => {
+  broken = true;
+  assert((await browser()).statusCode === 500 && sent.length === 0, 'not sent');
+});
+
+// ── Refusals, for the emails our own functions send ───────────────────────────
+
+test('our own functions may still send any email, more than once', async () => {
+  for (const template of ['welcome', 'welcome', 'dripDay5']) {
+    assert((await server({ template })).statusCode === 200, template);
+  }
+  assert(sent.length === 3, `${sent.length} sent`);
+});
+
+test('a refusal is reported to the caller, so nothing is marked as sent', async () => {
+  refuse = { name: 'daily_quota_exceeded', statusCode: 429 };
+  assert((await server()).statusCode === 429, 'over the limit');
+  refuse = { name: 'validation_error', statusCode: 422 };
+  assert((await server()).statusCode === 502, 'any other refusal');
+  refuse = { name: 'application_error', statusCode: null };
+  const res = await server();
+  assert(res.statusCode === 502 && !res.body.includes('coach@'), res.body);
+});
+
+test('an unknown email template is refused', async () => {
+  for (const template of ['nope', 'toString', undefined]) assert((await server({ template })).statusCode === 400, `${template}`);
+});
+
+test('a refused password reset is counted, and the answer reveals nothing', async () => {
+  const ask = (email) => reset({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ email }) });
+  const fine = await ask('coach@example.com');
+  assert(sent.length === 1, 'sent');
+  refuse = { name: 'daily_quota_exceeded', statusCode: 429 };
+  const refused = await ask('coach@example.com');
+  assert(failures.length === 1 && failures[0].failures.template_passwordReset === 1, 'counted');
+  const nobody = await ask('nobody@example.com');
+  assert(fine.body === refused.body && refused.body === nobody.body, 'the same answer each time');
+  assert(!('sent' in JSON.parse(fine.body)), 'it does not claim an email was sent');
+});
+
+// ── Runner ────────────────────────────────────────────────────────────────────
+let passed = 0; const failed = [];
+for (const t of tests) {
+  begin();
+  console.error = () => {};
+  try { await t.fn(); console.log(`  ✓ ${t.name}`); passed++; }
+  catch (e) { console.log(`  ✗ ${t.name}\n      ${e.message}`); failed.push(t.name); }
+  finally { console.error = realError; }
+}
+console.log(`\n${passed}/${tests.length} passed`);
+process.exit(failed.length ? 1 : 0);

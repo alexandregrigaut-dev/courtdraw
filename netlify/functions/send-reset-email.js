@@ -12,6 +12,7 @@ if (!admin.apps.length) {
 }
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+const { recordEmailFailure } = require('./_email-budget');
 const FROM    = 'CourtDraw <hello@courtdraw.app>';
 const APP_URL = process.env.PUBLIC_URL || 'https://courtdraw.app';
 
@@ -35,7 +36,7 @@ exports.handler = async (event) => {
   try {
     const resetLink = await admin.auth().generatePasswordResetLink(email.trim().toLowerCase());
 
-    await resend.emails.send({
+    const { error } = (await resend.emails.send({
       from: FROM,
       to: email,
       subject: 'Reset your CourtDraw password',
@@ -92,7 +93,14 @@ exports.handler = async (event) => {
   </table>
 </body>
 </html>`
-    });
+    })) || {};
+    // Resend returns a refusal instead of throwing it. The caller is told
+    // nothing different, because that would reveal that the account exists,
+    // but the refusal is logged and counted like any other.
+    if (error) {
+      console.error(`send-reset-email refused: ${error.statusCode || ''} ${error.name || ''}`);
+      await recordEmailFailure(admin.firestore(), 'passwordReset', error.statusCode || 'refused');
+    }
   } catch (err) {
     // If the account doesn't exist, Firebase throws — we swallow it silently
     // to avoid leaking which emails are registered.
@@ -101,9 +109,10 @@ exports.handler = async (event) => {
     }
   }
 
-  // Always return success (don't reveal whether the account exists)
+  // The same answer every time (don't reveal whether the account exists), and
+  // it says the request was received, not that an email was sent.
   return {
     statusCode: 200,
-    body: JSON.stringify({ sent: true })
+    body: JSON.stringify({ received: true })
   };
 };
