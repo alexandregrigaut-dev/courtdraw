@@ -935,6 +935,8 @@ body.share-view.is-signed-in #share-footer { display: none; }
 }
 #pwa-banner.ready   { display: flex; }
 #pwa-banner.visible { transform: translateY(0); }
+/* At once, with no slide out: it must never cover a button in the modal. */
+body.dialog-open #pwa-banner { display: none; }
 #pwa-banner-icon {
   width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
   background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center;
@@ -10836,6 +10838,16 @@ onAuthStateChanged(auth, async user => {
     // Mobile/touch devices only. Use (pointer: coarse) — true on touchscreens,
     // false on desktop mice and Mac trackpads (which are fine/precise pointers).
     if (!window.matchMedia('(pointer: coarse)').matches) return;
+
+    // Never on top of a modal: it covered the paywall's plans and the bottom of
+    // its sign-in step. Modals open and close from many places (buttons, a tap
+    // outside, Escape), so this watches the modals themselves.
+    const dialogs = document.querySelectorAll('.modal-backdrop, [role="dialog"]');
+    const syncDialogOpen = () => document.body.classList.toggle('dialog-open',
+      [...dialogs].some(d => d.classList.contains('open') || d.classList.contains('visible')));
+    const dialogWatcher = new MutationObserver(syncDialogOpen);
+    dialogs.forEach(d => dialogWatcher.observe(d, { attributes: true, attributeFilter: ['class'] }));
+    syncDialogOpen();
 
     function showBanner() {
       // Wait for welcome modal to be dismissed before showing, then add a small gap
