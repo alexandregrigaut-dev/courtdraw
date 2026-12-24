@@ -366,43 +366,44 @@ test('upgrade: backing out clears the stored plan', async (page) => {
   assert(!(await page.locator('#paywall-signin').isVisible()), 'the sign-in step stayed open');
 });
 
-test('upgrade: a blocked popup still falls back to the sign-in page', async (page) => {
-  // Popups are blocked often enough on iOS Safari and in the Facebook and
-  // Instagram browsers that the fallback has to work.
-  //
-  // These pages are served over file:// here, where an absolute /login.html
-  // cannot resolve, so the browser lands on chrome-error. That is the test
-  // rig, not the product: what matters is that it tells the person what is
-  // happening and then leaves the page. The destination itself is asserted
-  // from the code's own target below.
+test('upgrade: a failed Google sign-in keeps the page, the drawing and the plan', async (page) => {
+  // It used to send them to /login.html, which destroyed the drawing in order
+  // to offer the same popup that had just failed.
   await openAppPastWelcome(page);
+  await drawStroke(page);
+  const drawn = await page.evaluate(() => JSON.stringify(state.objects));
+  assert(JSON.parse(drawn).length > 0, 'nothing was drawn, so this test proves nothing');
   await page.evaluate(() => { state.isPro = false; state.isClub = false; window.__currentUser = null; });
-  await page.evaluate(() => { window.__signInWithGoogleInline = async () => 'failed'; });
+  await page.evaluate(() => { window.__signInWithGoogleInline = async () =>
+    ({ outcome: 'failed', code: 'auth/popup-blocked' }); });
   await page.evaluate(() => startCheckout('proMonthly'));
   await page.waitForTimeout(400);
   const before = page.url();
 
   await page.evaluate(() => paywallGoogleSignIn());
-  await page.waitForTimeout(500);          // inside the 1200ms grace period
-  const msg = await page.locator('#paywall-signin-error').textContent();
-  assert(/sign-in page/i.test(msg || ''),
-    `the person should be told what is happening; saw: ${JSON.stringify(msg)}`);
-
-  await page.waitForTimeout(1800);         // past the redirect
-  assert(page.url() !== before,
-    'a failed popup left them stranded on the paywall with no way forward');
+  await page.waitForTimeout(2300);         // the old redirect fired after 1200ms
+  assertEq(page.url(), before, 'a failed popup navigated them off their board');
+  assert(await page.locator('#paywall-signin').isVisible(), 'the sign-in step closed');
+  assertEq(await page.evaluate(() => JSON.stringify(state.objects)), drawn, 'the drawing changed');
+  assertEq(await page.evaluate(() => localStorage.getItem('courtdraw_pending_checkout')), 'proMonthly',
+    'the chosen plan was lost');
 });
 
-test('upgrade: the fallback aims at the real sign-in page', async (page) => {
-  // Pins the destination, which the test above cannot observe over file://.
-  const fs = await import('node:fs');
-  const src = fs.readFileSync(path.join(ROOT, 'courtdraw-app.html'), 'utf8');
-  const fn = src.slice(src.indexOf('async function paywallGoogleSignIn'));
-  const body = fn.slice(0, fn.indexOf('\n}'));
-  assertIncludes(body, "/login.html?next=",
-    'the popup fallback no longer points at the sign-in page');
-  assertIncludes(body, 'encodeURIComponent(location.pathname)',
-    'the fallback must carry where to return to');
+test('upgrade: a failed Google sign-in points to the email form', async (page) => {
+  await openAppPastWelcome(page);
+  await page.evaluate(() => { state.isPro = false; state.isClub = false; window.__currentUser = null; });
+  await page.evaluate(() => { window.__signInWithGoogleInline = async () =>
+    ({ outcome: 'failed', code: 'auth/popup-blocked' }); });
+  await page.evaluate(() => startCheckout('proMonthly'));
+  await page.waitForTimeout(400);
+  await page.evaluate(() => paywallGoogleSignIn());
+  await page.waitForTimeout(500);
+  const err = page.locator('#paywall-signin-error');
+  assert(await err.isVisible(), 'the message is not on screen');
+  assertEq((await err.textContent()).trim(), 'Google did not open. Tap again, or use your email.',
+    'the wrong message');
+  assert(await page.locator('#paywall-email-form').isVisible(), 'the email form it points to is missing');
+  assert(await page.locator('#paywall-google-btn').isEnabled(), 'they cannot tap Google again');
 });
 
 test('upgrade: closing the Google window is not treated as a failure', async (page) => {
