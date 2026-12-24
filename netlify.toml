@@ -306,9 +306,12 @@
   [headers.values]
     Content-Security-Policy = "frame-ancestors *"
 
-# Firebase loads /__/auth/iframe inside our own pages. The site-wide DENY above
-# would block that, so our own pages, and nobody else's, may frame this path.
-# frame-ancestors takes precedence over X-Frame-Options, as for the embed.
+# Firebase loads /__/auth/iframe inside our own pages, which the site-wide DENY
+# above would block. Today it does not: Netlify leaves its own headers off pages
+# it passes through (checked on the preview of #88), so neither DENY nor this
+# rule reaches the browser, and the page can be framed by anyone, exactly as on
+# Firebase's own address. This is here so that sign-in keeps working, for our own
+# pages only, if Netlify ever starts adding them.
 [[headers]]
   for = "/__/auth/*"
   [headers.values]

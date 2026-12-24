@@ -188,7 +188,9 @@ test('netlify.toml: nothing else catches Firebase\'s sign-in pages', () => {
   assert(!fs.existsSync(path.join(ROOT, '__')), 'a real /__/ folder would be served instead of the rule');
 });
 
-test('only our own pages can frame /__/auth/, although the site says DENY', async () => {
+// Netlify leaves these headers off passed-through pages today, so this is about
+// what would happen if it stopped doing that.
+test('if Netlify ever adds our headers to /__/auth/, our own pages can still frame it', async () => {
   const csp = blocks('headers').find(h => h.for === '/__/auth/*')?.['Content-Security-Policy'];
   assert(csp, 'there is no header rule for /__/auth/*');
   assert(blocks('headers').filter(h => 'Content-Security-Policy' in h).length === 2, 'framing was opened somewhere else too');
