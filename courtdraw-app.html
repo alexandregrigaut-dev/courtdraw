@@ -706,6 +706,18 @@ body.portrait-mode #mc-card {
 .pw-signin-alt { text-align: center; font-size: 12px; margin-top: 12px; color: var(--muted); }
 .pw-signin-alt a { color: #60a5fa; text-decoration: none; }
 .pw-signin-alt a:hover { text-decoration: underline; }
+.pw-signin-or{display:flex;align-items:center;gap:10px;margin:14px 0 12px;font-size:12px;opacity:.8}
+.pw-signin-or::before,.pw-signin-or::after{content:'';flex:1;height:1px;background:currentColor;opacity:.25}
+#paywall-email-form{display:flex;flex-direction:column;gap:8px}
+#paywall-email-form input{width:100%;padding:12px 14px;border-radius:10px;font-size:16px;
+  border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;box-sizing:border-box}
+.pw-email-submit{width:100%;padding:13px 14px;border:0;border-radius:10px;font-size:15px;font-weight:600;
+  cursor:pointer;background:#1f6feb;color:#fff;margin-top:2px}
+.pw-email-submit:disabled{opacity:.6;cursor:default}
+.pw-open-browser{display:block;text-align:center;padding:12px;border-radius:10px;margin-bottom:6px;
+  border:1px solid rgba(128,128,128,.35);text-decoration:none;font-weight:600}
+.pw-open-browser-note{text-align:center;font-size:12px;opacity:.75;margin-bottom:4px}
+.pw-signin-legal{text-align:center;font-size:11px;opacity:.7;margin-top:10px;line-height:1.5}
 .pw-signin-error {
   margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
   background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5;
@@ -2463,16 +2475,52 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
             Your board is still here — you won't lose it.
           </div>
         </div>
+        <!-- Google is first on a normal browser and second inside the
+             Facebook and Instagram webviews, where its popup cannot open at
+             all. paywallApplyEnv() does the reordering on open. -->
         <button class="pw-cta-primary" id="paywall-google-btn" onclick="paywallGoogleSignIn()">
           <div class="pw-cta-row">
             <span class="pw-cta-text">Continue with Google →</span>
           </div>
           <div class="pw-cta-sub">Then straight to checkout</div>
         </button>
+
+        <!-- Shown only inside an in-app browser. Deliberately a link the
+             person chooses, never an automatic redirect: the board lives in
+             memory and a redirect would throw it away. The link carries the
+             plan to /login.html, which resumes checkout after sign-in; the
+             drawing cannot follow it into another browser at all. -->
+        <a class="pw-open-browser" id="paywall-open-browser" href="#" hidden>
+          Open in your browser to use Google →
+        </a>
+        <div class="pw-open-browser-note" id="paywall-open-browser-note" hidden>
+          Your drawing stays in this window — signing up with email below keeps it.
+          Opening your browser starts a fresh board.
+        </div>
+
+        <div class="pw-signin-or"><span>or</span></div>
+
+        <form id="paywall-email-form" onsubmit="return paywallEmailSubmit(event)" novalidate>
+          <input type="email" id="paywall-email" autocomplete="email" required
+                 placeholder="coach@example.com" aria-label="Email">
+          <input type="password" id="paywall-password" required minlength="8"
+                 autocomplete="new-password" placeholder="Password (8+ characters)"
+                 aria-label="Password">
+          <button type="submit" class="pw-email-submit" id="paywall-email-btn">Create account</button>
+        </form>
+
         <div class="pw-signin-alt">
-          <a href="#" id="paywall-signin-page">Use email instead</a>
-          <span aria-hidden="true"> · </span>
+          <a href="#" id="paywall-mode-toggle" onclick="return paywallToggleMode()">Already have an account? Sign in</a>
+        </div>
+        <div class="pw-signin-alt" id="paywall-reset-row" hidden>
+          <a href="#" onclick="return paywallSendReset()">Forgot your password?</a>
+        </div>
+        <div class="pw-signin-alt">
           <a href="#" onclick="hidePaywallSignIn(); return false;">Back to plans</a>
+        </div>
+        <div class="pw-signin-legal">
+          By continuing you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a>
+          and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.
         </div>
         <div class="pw-signin-error" id="paywall-signin-error" hidden></div>
       </div>
@@ -3600,7 +3648,11 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   // Guard: only fire when the user is actually logged in — without this guard, a free/anonymous
   // user who previously clicked Upgrade ends up in an infinite login redirect loop.
   const pending = localStorage.getItem('courtdraw_pending_checkout');
-  if (pending) {
+  // While __createAccountWithEmail is mid-sequence this must not touch the
+  // pending plan. __updatePro can run before __currentUser is populated, and
+  // the branch below would then read the plan as stale and clear it — losing
+  // the very plan the person picked. The sequence starts checkout itself.
+  if (pending && !window.__signupInProgress) {
     // Which wall started this, saved before the sign-in redirect reloaded the page.
     const pendingSource = localStorage.getItem('courtdraw_pending_checkout_source') || 'direct';
     const clearPending = () => {
@@ -6180,7 +6232,9 @@ let _checkoutInFlight = false;
 // swaps its plan list for a sign-in step, and __updatePro's pending-checkout
 // branch takes over the instant auth resolves, with no reload.
 
-function showPaywallSignIn() {
+function showPaywallSignIn(planKey, source) {
+  _paywallPlan = planKey || localStorage.getItem('courtdraw_pending_checkout') || null;
+  _paywallSource = source || 'direct';
   const panel = document.getElementById('paywall-signin');
   const body  = panel && panel.closest('.modal-body');
   // No panel means an older cached page: fall back to what used to happen
@@ -6196,12 +6250,19 @@ function showPaywallSignIn() {
   openModal('modal-paywall');
   body.classList.add('signin-mode');
   panel.hidden = false;
-  const link = document.getElementById('paywall-signin-page');
-  if (link) {
-    // The pending plan is already in localStorage, so the full page resumes
-    // checkout exactly as before for anyone who wants email instead.
-    link.href = '/login.html?next=' + encodeURIComponent(location.pathname);
+  // Name the plan and the terms here: this panel is now where someone decides,
+  // and "One step first" alone does not say what they are agreeing to.
+  const sub = document.getElementById('paywall-signin-sub');
+  if (sub) {
+    const label = PLAN_LABELS[_paywallPlan] || 'Pro';
+    sub.innerHTML = `Creating your account starts a <strong>7-day free ${label} trial</strong> — `
+      + 'no charge until day 8, cancel anytime. Your board is still here; you won\u2019t lose it.';
   }
+  // New visitors are the ones who get stuck, so the panel opens on Create
+  // account, not Sign in.
+  paywallSetMode('signup');
+  paywallApplyEnv();
+  paywallGa('signin_shown', { plan: _paywallPlan || 'unknown' });
 }
 
 function hidePaywallSignIn() {
@@ -6222,11 +6283,15 @@ async function paywallGoogleSignIn() {
   if (btn) btn.disabled = true;
   if (err) { err.hidden = true; err.textContent = ''; }
 
+  paywallGa('signin_method_click', { method: 'google' });
+
   const outcome = typeof window.__signInWithGoogleInline === 'function'
     ? await window.__signInWithGoogleInline()
     : 'failed';
 
   if (outcome === 'ok') {
+    paywallGa('signin_success', { method: 'google' });
+    paywallArmCheckoutWatchdog();
     // Deliberately nothing further: onAuthStateChanged → __updatePro → the
     // pending-checkout branch starts Stripe. Racing it from here would be the
     // double-session bug that startCheckout already guards against.
@@ -6234,7 +6299,20 @@ async function paywallGoogleSignIn() {
     return;
   }
   if (btn) btn.disabled = false;
-  if (outcome === 'dismissed') return;   // they closed the window themselves
+  if (outcome === 'dismissed') {
+    paywallGa('signin_error', { method: 'google', error: 'popup_closed' });
+    return;                              // they closed the window themselves
+  }
+  paywallGa('signin_error', { method: 'google', error: 'popup_blocked' });
+
+  // Inside the Facebook or Instagram webview the old fallback was actively
+  // harmful: it navigated to /login.html, destroying the drawing, to offer the
+  // same popup that cannot work there. Keep them here and point at email.
+  if (paywallInAppBrowser()) {
+    paywallSetError('Google sign-in does not work inside this app\u2019s browser. '
+      + 'Use your email below, or open CourtDraw in Safari or Chrome.');
+    return;
+  }
 
   // Popup blocked or sign-in broken — the old full-page route still works,
   // and the pending plan in localStorage means it resumes checkout there.
@@ -6245,6 +6323,211 @@ async function paywallGoogleSignIn() {
   setTimeout(() => {
     window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname);
   }, 1200);
+}
+
+// ══════════════════════════════════════════════
+// PAYWALL SIGN-IN PANEL
+// Everything here exists to keep someone on their board. The old route sent
+// them to /login.html, where the drawing — which lives only in memory — was
+// gone before they finished typing.
+// ══════════════════════════════════════════════
+
+let _paywallMode = 'signup';          // 'signup' | 'signin'
+let _paywallPlan = null;              // the plan they picked, for the resume
+let _paywallSource = 'direct';
+let _checkoutWatchdog = null;
+
+const PLAN_LABELS = {
+  proMonthly: 'Pro, monthly',
+  proYearly:  'Pro, yearly',
+  pro:        'Pro',
+  club:       'Club',
+};
+
+// Facebook and Instagram render pages in a webview where Google's OAuth popup
+// cannot open — Google itself refuses to serve its sign-in flow to embedded
+// browsers. Detected so email can be offered first; never used to redirect
+// anyone automatically, because a redirect costs them the board.
+function paywallInAppBrowser() {
+  const ua = navigator.userAgent || '';
+  if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return 'facebook';
+  if (/Instagram/i.test(ua)) return 'instagram';
+  return null;
+}
+
+function paywallGa(event, extra) {
+  // method, mode, in_app_browser and error code only. No email, uid or
+  // username ever reaches GA4 from this panel.
+  gtag('event', event, Object.assign({
+    event_category: 'engagement',
+    mode: _paywallMode,
+    in_app_browser: paywallInAppBrowser() || 'none',
+  }, extra || {}));
+}
+
+function paywallSetError(msg) {
+  const err = document.getElementById('paywall-signin-error');
+  if (!err) return;
+  if (!msg) { err.hidden = true; err.textContent = ''; return; }
+  err.textContent = msg;
+  err.hidden = false;
+}
+
+// Reorders the panel for an in-app browser and wires the escape hatch.
+function paywallApplyEnv() {
+  const inApp  = paywallInAppBrowser();
+  const google = document.getElementById('paywall-google-btn');
+  const open   = document.getElementById('paywall-open-browser');
+  const note   = document.getElementById('paywall-open-browser-note');
+  const form   = document.getElementById('paywall-email-form');
+  if (!google || !form) return;
+
+  if (inApp) {
+    // Google cannot work here, so it is not offered as a button that would
+    // simply fail. The link goes to /login.html rather than back to the app,
+    // because that page already reads ?checkout=, opens on Create account with
+    // the trial terms, and hands back to the app afterwards, where the pending
+    // plan resumes checkout. Pointing it at the app instead would drop the
+    // plan on the floor: nothing there reads the parameter.
+    google.hidden = true;
+    if (open) {
+      open.hidden = false;
+      const url = new URL(location.origin + '/login.html');
+      if (_paywallPlan) url.searchParams.set('checkout', _paywallPlan);
+      url.searchParams.set('next', '/courtdraw-app.html');
+      open.href = url.toString();
+      open.onclick = () => { paywallGa('signin_method_click', { method: 'open_browser' }); return true; };
+    }
+    if (note) note.hidden = false;
+    form.parentNode.insertBefore(form, google);
+  } else {
+    google.hidden = false;
+    if (open) open.hidden = true;
+    if (note) note.hidden = true;
+  }
+}
+
+function paywallSetMode(mode) {
+  _paywallMode = mode;
+  const btn    = document.getElementById('paywall-email-btn');
+  const toggle = document.getElementById('paywall-mode-toggle');
+  const reset  = document.getElementById('paywall-reset-row');
+  const pw     = document.getElementById('paywall-password');
+  if (btn)    btn.textContent = mode === 'signup' ? 'Create account' : 'Sign in';
+  if (toggle) toggle.textContent = mode === 'signup'
+    ? 'Already have an account? Sign in'
+    : 'New here? Create an account';
+  if (reset)  reset.hidden = mode !== 'signin';
+  if (pw) {
+    pw.setAttribute('autocomplete', mode === 'signup' ? 'new-password' : 'current-password');
+    pw.placeholder = mode === 'signup' ? 'Password (8+ characters)' : 'Password';
+  }
+  paywallSetError('');
+}
+
+function paywallToggleMode() {
+  paywallSetMode(_paywallMode === 'signup' ? 'signin' : 'signup');
+  return false;
+}
+
+async function paywallSendReset() {
+  const email = (document.getElementById('paywall-email')?.value || '').trim();
+  if (!email) { paywallSetError('Enter your email address above first.'); return false; }
+  paywallGa('signin_method_click', { method: 'password_reset' });
+  try {
+    await fetch('/api/send-reset-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+  } catch {}
+  // Never reveals whether the account exists.
+  paywallSetError('If an account exists for that email, a reset link is on its way.');
+  return false;
+}
+
+// Item 7: a sign-in that succeeds but never reaches Stripe used to leave
+// "Opening checkout…" on screen for ever. This gives it a deadline.
+function paywallArmCheckoutWatchdog() {
+  clearTimeout(_checkoutWatchdog);
+  _checkoutWatchdog = setTimeout(() => {
+    const btn = document.getElementById('paywall-email-btn');
+    const g   = document.getElementById('paywall-google-btn');
+    if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
+    if (g) g.disabled = false;
+    paywallSetError('Checkout did not open. Your account is ready — tap to try again.');
+    paywallGa('signin_error', { method: 'checkout', error: 'checkout_timeout' });
+  }, 9000);
+}
+function paywallClearCheckoutWatchdog() { clearTimeout(_checkoutWatchdog); }
+
+// Starts checkout for the plan they picked, in a known order, after the
+// account and its record exist.
+function paywallResumeCheckout() {
+  const plan = _paywallPlan || localStorage.getItem('courtdraw_pending_checkout');
+  if (!plan) return;
+  paywallArmCheckoutWatchdog();
+  startCheckout(plan, _paywallSource);
+}
+
+const PAYWALL_AUTH_ERRORS = {
+  'auth/email-already-in-use': null,     // handled separately: switch to sign-in
+  'auth/invalid-credential':   'Incorrect email or password.',
+  'auth/wrong-password':       'Incorrect password.',
+  'auth/user-not-found':       'No account found with that email.',
+  'auth/weak-password':        'Password must be at least 8 characters.',
+  'auth/invalid-email':        'That email address does not look right.',
+  'auth/too-many-requests':    'Too many attempts. Please wait a moment.',
+  'auth/network-request-failed':'Network error — check your connection.',
+};
+
+async function paywallEmailSubmit(e) {
+  if (e) e.preventDefault();
+  const emailEl = document.getElementById('paywall-email');
+  const pwEl    = document.getElementById('paywall-password');
+  const btn     = document.getElementById('paywall-email-btn');
+  const email   = (emailEl?.value || '').trim();
+  const password = pwEl?.value || '';
+
+  if (!email || !password) { paywallSetError('Enter your email and a password.'); return false; }
+  if (_paywallMode === 'signup' && password.length < 8) {
+    paywallSetError('Password must be at least 8 characters.');
+    paywallGa('signin_error', { method: 'password', error: 'weak_password' });
+    return false;
+  }
+
+  paywallSetError('');
+  if (btn) { btn.disabled = true; btn.textContent = _paywallMode === 'signup' ? 'Creating account…' : 'Signing in…'; }
+  paywallGa('signin_method_click', { method: 'password' });
+
+  const fn = _paywallMode === 'signup' ? window.__createAccountWithEmail : window.__signInWithEmail;
+  const res = typeof fn === 'function' ? await fn(email, password) : { ok: false, code: 'unavailable' };
+
+  if (res.ok) {
+    paywallGa('signin_success', { method: 'password' });
+    if (btn) btn.textContent = 'Opening checkout…';
+    paywallResumeCheckout();
+    return false;
+  }
+
+  if (btn) { btn.disabled = false; btn.textContent = _paywallMode === 'signup' ? 'Create account' : 'Sign in'; }
+
+  // An address that already has an account is the single most common failure
+  // here, and it is not an error the person can act on unless the panel moves
+  // them. Switch to sign-in with the address kept, so the next tap is a
+  // password and not a retyped email.
+  if (res.code === 'auth/email-already-in-use') {
+    paywallGa('signin_error', { method: 'password', error: 'email_already_in_use' });
+    paywallSetMode('signin');
+    if (emailEl) emailEl.value = email;
+    if (pwEl) { pwEl.value = ''; pwEl.focus(); }
+    paywallSetError('You already have an account with that email — enter your password to sign in.');
+    return false;
+  }
+
+  paywallGa('signin_error', { method: 'password', error: res.code || 'unknown' });
+  paywallSetError(PAYWALL_AUTH_ERRORS[res.code] || 'Could not continue — please try again.');
+  return false;
 }
 
 async function startCheckout(planKey, sourceOverride) {
@@ -6272,7 +6555,7 @@ async function startCheckout(planKey, sourceOverride) {
     // lost their drawing to the page change — the board is held under a guest
     // key that the signed-in app never reads back. Sign-in happens here now,
     // over the paywall, with the board untouched behind it.
-    showPaywallSignIn();
+    showPaywallSignIn(planKey, source);
     return;
   }
 
@@ -6312,6 +6595,7 @@ async function startCheckout(planKey, sourceOverride) {
     // once more when auto-resumed after login) — inflating this number and
     // making the real checkout→trial drop-off look worse than it is.
     gtag('event', 'begin_checkout', { plan: planKey, source, event_category: 'ecommerce' });
+    paywallClearCheckoutWatchdog();
     window.location.href = url;
   } catch {
     // Released only on failure. On success the line above navigates away, and
@@ -8332,16 +8616,22 @@ window.__currentUsername = null; // set from Firestore on login; used as authorN
 
 // ── Username helpers ──────────────────────────────────────────────────────────
 
-function _generateUsernameBase(displayName, email) {
-  const src = displayName || (email || '').split('@')[0] || 'coach';
+function _generateUsernameBase(displayName) {
+  // A username is public: it is the URL of /c/:username and the author name on
+  // every community play. This used to fall back to the email local part, so
+  // anyone signing up with firstname.lastname@ had their name, and the shape
+  // of their address, published without being asked. Google accounts carry a
+  // displayName the person chose to share; email accounts carry nothing, and
+  // for them a neutral generated handle is the only safe default.
+  const src = (displayName || '').trim();
   let base = src.toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_{2,}/g, '_').replace(/^_+|_+$/g, '');
-  if (base.length < 3) base = 'user_' + base;
+  if (base.length < 3) base = 'coach_' + Math.random().toString(36).slice(2, 8);
   return base.slice(0, 25);
 }
 
-async function autoSetUsername(user, email) {
+async function autoSetUsername(user) {
   try {
-    const base  = _generateUsernameBase(user.displayName, email);
+    const base  = _generateUsernameBase(user.displayName);
     let username = base;
     const token = await user.getIdToken();
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -9287,6 +9577,7 @@ document.addEventListener('DOMContentLoaded', init);
 </script>
 <script type="module">
   import { auth, db } from '/src/firebase.js';
+  import { registerUser, loginUser, resetPassword } from '/src/auth.js';
   import { onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from 'firebase/auth';
   import { trackSignUp } from '/src/signup-analytics.js';
   import { doc, collection, getDocs, getDoc, setDoc, deleteDoc, arrayUnion } from 'firebase/firestore';
@@ -9299,6 +9590,76 @@ document.addEventListener('DOMContentLoaded', init);
   // sign-in page — popups are blocked often enough, on iOS Safari and inside
   // the Facebook and Instagram browsers especially, that the old redirect has
   // to stay reachable.
+  // ── Item 4: make the order certain ────────────────────────────────────────
+  //
+  // createUserWithEmailAndPassword fires onAuthStateChanged the moment the
+  // account exists — before registerUser has written users/{uid}. Three things
+  // then race:
+  //   1. autoSetUsername sees no username and writes one through set-username
+  //   2. registerUser's setDoc lands and (without merge) erases it
+  //   3. the pending-checkout branch starts Stripe against a user record that
+  //      is not there yet, so stripeCustomerId cannot be read and a second
+  //      Stripe customer is created for the same person
+  //
+  // Two changes close it. src/auth.js now merges, so (2) cannot erase (1). And
+  // this flag suspends the two auth-driven side effects while the sequence
+  // runs, so the order is exactly: account, user record, username, checkout —
+  // each step awaited, none of them racing.
+  //
+  // Firestore rules: this needs no new permission. The only client write is
+  // users/{uid} by its owner, which registerUser already did before this
+  // change. The username is written by the set-username function with the
+  // Admin SDK, which bypasses rules entirely. (The project keeps no
+  // firestore.rules in the repo, so this reasons from what the code requires
+  // rather than from the deployed rules — see the report.)
+  window.__signupInProgress = false;
+
+  window.__createAccountWithEmail = async (email, password) => {
+    window.__signupInProgress = true;
+    try {
+      // 1 + 2: the account, then its record (registerUser awaits the setDoc).
+      const user = await registerUser(email, password);
+
+      // 3: the username, explicitly and awaited, so nothing later overwrites
+      // it and community publishing has it from the first action. An email
+      // account has no displayName, so this generates coach_<random> — never
+      // anything derived from the address.
+      try { await autoSetUsername(user); } catch {}
+
+      // Welcome email, unchanged from the /login.html path. Failures are
+      // ignored on purpose: a bounced welcome must not cost someone a trial.
+      try {
+        const idToken = await user.getIdToken();
+        await fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+          body: JSON.stringify({ template: 'welcome', email }),
+        });
+      } catch {}
+
+      // PR #80's event, for the one new account-creation path this adds.
+      try {
+        trackSignUp({ method: 'password', isNewUser: true, uid: user.uid, source: 'paywall_email' });
+      } catch {}
+
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, code: (err && err.code) || 'unknown' };
+    } finally {
+      // 4: checkout is started by the caller, after this resolves.
+      window.__signupInProgress = false;
+    }
+  };
+
+  window.__signInWithEmail = async (email, password) => {
+    try {
+      await loginUser(email, password);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, code: (err && err.code) || 'unknown' };
+    }
+  };
+
   window.__signInWithGoogleInline = async () => {
     try {
       const result = await signInWithPopup(auth, new GoogleAuthProvider());
@@ -9488,9 +9849,11 @@ document.addEventListener('DOMContentLoaded', init);
       const data = snap.exists() ? snap.data() : {};
       // Set username immediately so publish calls have it before any user action
       window.__currentUsername = data.username || null;
-      if (!data.username) {
+      // __createAccountWithEmail sets the username itself, in order. Letting
+      // this fire too would race its own sequence.
+      if (!data.username && !window.__signupInProgress) {
         // Silently auto-generate a username for existing users (fire-and-forget)
-        autoSetUsername(user, data.email || user.email);
+        autoSetUsername(user);
       }
       const plan = data.plan || 'free';
       const isPro = plan === 'pro' || plan === 'club';
