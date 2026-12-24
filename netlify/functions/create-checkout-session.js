@@ -14,7 +14,7 @@ const STRIPE_API_VERSION = '2026-09-30.endive';
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: STRIPE_API_VERSION });
 const { isValidClientId } = require('./_ga4');
 const { cancelPathFor } = require('./_checkout-return');
-const { highestLivePlan, coversRequested } = require('./_subscription-state');
+const { highestLivePlan, coversRequested, findLiveSubscription } = require('./_subscription-state');
 const admin = require('firebase-admin');
 
 if (!admin.apps.length) {
@@ -154,44 +154,106 @@ exports.handler = async (event) => {
   // is the upgrade. See the note below on what that leaves behind.
   const requestedPlan = PLAN_BY_PRICE[priceId];
   if (existingCustomerId && requestedPlan) {
+    let subs = null;
     try {
-      const subs = await stripe.subscriptions.list({
+      subs = await stripe.subscriptions.list({
         customer: existingCustomerId,
         status: 'all',
         limit: 100,
       });
-      const held = highestLivePlan(subs.data, PLAN_BY_PRICE);
-      if (held && coversRequested(held.plan, requestedPlan)) {
-        // past_due is separated out because the answer is different: the card
-        // needs fixing in the billing portal, not a second subscription.
+    } catch (e) {
+      // Stripe unreachable on the read. Let the sale through: refusing would
+      // block a genuine new customer from paying, the client-side check and
+      // the _checkoutInFlight lock still stand, and a duplicate subscription
+      // is recoverable where a lost sale is not.
+      console.warn('[checkout] could not list subscriptions:', e.message);
+    }
+
+    const held = subs ? highestLivePlan(subs.data, PLAN_BY_PRICE) : null;
+    if (held) {
+      // A declined card is not fixed by buying something else. Whatever they
+      // are asking for, the card comes first — otherwise an upgrade would
+      // stack a second unpaid subscription on top of an unpaid one.
+      if (held.status === 'past_due') {
         return {
           statusCode: 409,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            error: held.status === 'past_due' ? 'subscription_past_due' : 'already_subscribed',
-            plan: held.plan,
-            status: held.status,
-          }),
+          body: JSON.stringify({ error: 'subscription_past_due', plan: held.plan, status: held.status }),
         };
       }
-    } catch (e) {
-      // Stripe unreachable. Refusing here would block a genuine new customer
-      // from paying, which is the worse failure: the client-side check and the
-      // _checkoutInFlight lock still stand, and a duplicate subscription is
-      // recoverable where a lost sale is not.
-      console.warn('[checkout] could not list subscriptions:', e.message);
+
+      if (coversRequested(held.plan, requestedPlan)) {
+        return {
+          statusCode: 409,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ error: 'already_subscribed', plan: held.plan, status: held.status }),
+        };
+      }
+
+      // ── Pro → Club: switch the subscription, never open a second one ──────
+      //
+      // A new Checkout here would leave the customer paying for both plans:
+      // nothing in this codebase cancels the old subscription, and cancelling
+      // it afterwards is not an option either, because
+      // customer.subscription.deleted sets the plan by customer, not by
+      // subscription — it would strip Club from someone who had just bought
+      // it. Stripe's hosted confirmation changes the price on the existing
+      // subscription instead, showing the exact prorated amount first.
+      //
+      // Proration and what happens to a running trial are properties of the
+      // portal CONFIGURATION, not of this call. See PRO_TO_CLUB.md.
+      if (held.plan === 'pro' && requestedPlan === 'club') {
+        const current = findLiveSubscription(subs.data, PLAN_BY_PRICE, 'pro');
+        // Nothing below may fall through to creating a Checkout Session. That
+        // fall-through is the double billing this whole branch exists to
+        // prevent, so every failure here refuses instead.
+        if (!current) {
+          console.error('[checkout] holds pro but no single-item live subscription to switch');
+          return {
+            statusCode: 409,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ error: 'upgrade_unavailable', plan: 'pro' }),
+          };
+        }
+        const returnUrl = `${process.env.PUBLIC_URL}/courtdraw-app.html?upgraded=1`;
+        const portalParams = {
+          customer: existingCustomerId,
+          return_url: returnUrl,
+          flow_data: {
+            type: 'subscription_update_confirm',
+            subscription_update_confirm: {
+              subscription: current.id,
+              items: [{ id: current.itemId, price: priceId, quantity: 1 }],
+            },
+            after_completion: { type: 'redirect', redirect: { return_url: returnUrl } },
+          },
+        };
+        // An optional dedicated configuration, so enabling plan switching for
+        // this flow does not also switch it on in the ordinary billing portal
+        // that every customer uses to fix a card or cancel.
+        if (process.env.STRIPE_PORTAL_UPGRADE_CONFIG_ID) {
+          portalParams.configuration = process.env.STRIPE_PORTAL_UPGRADE_CONFIG_ID;
+        }
+        try {
+          const portal = await stripe.billingPortal.sessions.create(portalParams);
+          return {
+            statusCode: 200,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: portal.url, flow: 'subscription_update' }),
+          };
+        } catch (e) {
+          // Most likely the portal configuration does not allow switching to
+          // the Club price yet. Refuse rather than sell a second subscription.
+          console.error('[checkout] upgrade flow unavailable:', e.message);
+          return {
+            statusCode: 409,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ error: 'upgrade_unavailable', plan: 'pro' }),
+          };
+        }
+      }
     }
   }
-
-  // NOTE ON PRO → CLUB, deliberately left as it is.
-  // Nothing in this codebase cancels or modifies an existing subscription, so
-  // a Pro who upgrades to Club ends up with two live subscriptions and is
-  // billed for both (€6/mo or €49/yr, plus €99/yr). No customer has ever done
-  // it — no account has ever held two different price IDs — so no one has
-  // been overcharged. Fixing it means either cancelling the old subscription
-  // in the checkout.session.completed handler or switching the existing
-  // subscription's price instead of opening a new Checkout, and both change
-  // what customers are billed. Not changed here without being asked.
 
   const sessionParams = {
     // Was `payment_method_types`, which Stripe removed from Checkout Session

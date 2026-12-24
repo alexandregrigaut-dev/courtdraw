@@ -62,4 +62,35 @@ function coversRequested(heldPlan, requestedPlan) {
   return PLAN_RANK[heldPlan] >= PLAN_RANK[requestedPlan];
 }
 
-module.exports = { highestLivePlan, coversRequested, PLAN_RANK, LIVE_STATUSES };
+/**
+ * The customer's live subscription for one plan, with what Stripe's hosted
+ * update flow needs: the subscription id and the id of its single item.
+ *
+ * A subscription carrying more than one item is skipped — Stripe's
+ * subscription_update_confirm flow cannot update those ("subscriptions with
+ * multiple items are not updatable"), and CourtDraw has never created one.
+ * Skipping is the safe direction: the caller then refuses the upgrade rather
+ * than opening a second subscription alongside the first.
+ */
+function findLiveSubscription(subscriptions, planByPrice, plan) {
+  for (const sub of subscriptions || []) {
+    if (!sub || !LIVE_STATUSES.has(sub.status)) continue;
+    const items = (sub.items && sub.items.data) || [];
+    if (items.length !== 1) continue;
+    const item = items[0];
+    const priceId = item && item.price && item.price.id;
+    const held = priceId ? planByPrice[priceId] : null;
+    if (held !== plan) continue;
+    return {
+      id: sub.id,
+      itemId: item.id,
+      status: sub.status,
+      trialEnd: sub.trial_end || null,
+    };
+  }
+  return null;
+}
+
+module.exports = {
+  highestLivePlan, coversRequested, findLiveSubscription, PLAN_RANK, LIVE_STATUSES,
+};
