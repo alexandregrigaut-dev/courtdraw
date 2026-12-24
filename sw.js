@@ -1,4 +1,4 @@
-const CACHE_NAME = 'courtdraw-v9';
+const CACHE_NAME = 'courtdraw-v10';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/assets/icons/icon-192.png',
@@ -33,6 +33,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
 
   if (req.method !== 'GET') return;
+
+  // Google sign-in. These pages belong to Firebase and carry one-time answers,
+  // so they always go straight to the network and are never kept.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/__/auth/')) return;
 
   // Network-first for HTML pages and tactics-library.js —
   // ensures users always get the latest content.

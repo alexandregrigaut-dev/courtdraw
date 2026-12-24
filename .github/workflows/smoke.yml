@@ -29,8 +29,8 @@ jobs:
       # The repo has no dependencies of its own — Playwright is installed here
       # rather than in package.json so Netlify never has to install it.
       # Firebase is the SDK the pages load from Google's CDN, installed so that
-      # tests/google-first-tap.mjs can run the real one. That test also runs in
-      # WebKit, the engine family Safari belongs to.
+      # tests/google-first-tap.mjs and tests/auth-domain.mjs can run the real one.
+      # Both also run in WebKit, the engine family Safari belongs to.
       - name: Install Playwright
         run: |
           npm install --no-save playwright@^1.47 firebase@10.12.2

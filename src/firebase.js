@@ -4,9 +4,17 @@ import { getFirestore } from 'firebase/firestore';
 
 // Client-side config — safe to commit. Firebase Security Rules protect your data, not secrecy of these keys.
 // Fill in from: Firebase Console → Project Settings → Your apps → Web app → SDK setup and configuration.
+
+// The address Google shows when someone signs in ("continue to courtdraw.app").
+// It works because netlify.toml passes /__/auth/* on to Firebase. Only the live
+// site may use it: Google accepts no other address of ours, so previews and
+// localhost keep Firebase's own.
+const FIREBASE_AUTH_DOMAIN = 'courtdraw.firebaseapp.com';
+const authDomain = location.hostname === 'courtdraw.app' ? 'courtdraw.app' : FIREBASE_AUTH_DOMAIN;
+
 const firebaseConfig = {
   apiKey:            "AIzaSyD28b3gNOgGT5HGgXttuotbj2eN9TqJI30",
-  authDomain:        "courtdraw.firebaseapp.com",
+  authDomain,
   projectId:         "courtdraw",
   storageBucket:     "courtdraw.firebasestorage.app",
   messagingSenderId: "724578677537",
