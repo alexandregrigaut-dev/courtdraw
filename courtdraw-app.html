@@ -6240,6 +6240,7 @@ function showPaywallSignIn(planKey, source) {
   // No panel means an older cached page: fall back to what used to happen
   // rather than leaving someone staring at a dead button.
   if (!panel || !body) {
+    saveBoardDraft();
     window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname);
     return;
   }
@@ -6321,6 +6322,7 @@ async function paywallGoogleSignIn() {
     err.hidden = false;
   }
   setTimeout(() => {
+    saveBoardDraft();
     window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname);
   }, 1200);
 }
@@ -6581,7 +6583,12 @@ async function startCheckout(planKey, sourceOverride) {
       // can be attributed to the same GA4 user when it fires server-side at
       // trial conversion — the moment money is actually taken, which happens
       // with no browser open and so cannot be reported from this page.
-      body: JSON.stringify({ priceId: STRIPE_PRICES[planKey], gaClientId: ga4ClientId() })
+      body: JSON.stringify({
+        priceId: STRIPE_PRICES[planKey],
+        gaClientId: ga4ClientId(),
+        // Backing out of Stripe should return to the board, not to /#pricing.
+        returnTo: 'app',
+      })
     });
     if (!res.ok) throw new Error('server error');
     const { url } = await res.json();
@@ -6596,6 +6603,10 @@ async function startCheckout(planKey, sourceOverride) {
     // making the real checkout→trial drop-off look worse than it is.
     gtag('event', 'begin_checkout', { plan: planKey, source, event_category: 'ecommerce' });
     paywallClearCheckoutWatchdog();
+    // The board is about to be destroyed by leaving the page. Stripe returns
+    // people to the app on both success and cancel, and the draft is what is
+    // waiting for them when they land.
+    saveBoardDraft();
     window.location.href = url;
   } catch {
     // Released only on failure. On success the line above navigates away, and
@@ -8390,6 +8401,123 @@ function migrateGuestTactics() {
   }
   return guest.length;
 }
+// ── The board someone is in the middle of drawing ───────────────────────────
+//
+// saveToStorage below persists the library and the settings. It has never
+// persisted the board itself, which lives only in `state` and in an in-memory
+// undo stack, so any full-page navigation destroyed whatever was on it. That
+// is why the trip to Stripe, and the old trip to /login.html, cost people the
+// drawing they were upgrading in order to keep.
+//
+// A draft is the same five fields a saved play carries, minus its identity:
+// court, objects, tokens, phases and which phase was open. It is written
+// before anything that leaves the page and read back on the next load.
+//
+// Two rules keep it from doing harm. It never touches state.savedTactics, so
+// restoring a draft cannot overwrite, duplicate or reorder a saved play. And
+// it only ever lands on an untouched board: anything already drawn is newer
+// than the draft by definition, and wins.
+const BOARD_DRAFT_KEY = 'courtdraw_board_draft';
+const BOARD_DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+// Whether anyone has done anything to this board yet.
+//
+// Not "is it empty": a court is never empty. It opens with its own default
+// players already on it — three for tennis singles, more for a team sport —
+// so a test for an empty token list is false on every single load. Written
+// that way, the save below fired on untouched boards and the restore never
+// fired at all, which is a feature that looks finished and does nothing.
+//
+// Untouched means: nothing drawn, on any phase, and every token still exactly
+// where this court puts them.
+function boardIsUntouched() {
+  const defaults = JSON.stringify(getDefaultTokensForCourt(state.courtId) || []);
+  const asFound = (toks) => {
+    const list = toks || [];
+    return list.length === 0 || JSON.stringify(list) === defaults;
+  };
+  if ((state.objects || []).length) return false;
+  if (!asFound(state.tokenPositions)) return false;
+  for (const p of (state.phases || [])) {
+    if (!p) continue;
+    if ((p.objects || []).length) return false;
+    if (!asFound(p.tokens)) return false;
+  }
+  return true;
+}
+
+function clearBoardDraft() {
+  try { localStorage.removeItem(BOARD_DRAFT_KEY); } catch {}
+}
+
+function saveBoardDraft() {
+  try {
+    // A shared board belongs to whoever sent the link. Keeping it as this
+    // visitor's draft would hand them someone else's work on their next visit.
+    if (document.body.classList.contains('share-view')) return false;
+    saveCurrentPhase();
+    if (boardIsUntouched()) { clearBoardDraft(); return false; }
+    localStorage.setItem(BOARD_DRAFT_KEY, JSON.stringify({
+      v: 1,
+      courtId: state.courtId,
+      objects: state.objects,
+      tokens: state.tokenPositions,
+      phases: state.phases,
+      currentPhase: state.currentPhase,
+      ts: Date.now(),
+    }));
+    return true;
+  } catch {
+    // Storage full or blocked. Losing the draft is bad; throwing on the way
+    // to Stripe would be worse.
+    return false;
+  }
+}
+
+function restoreBoardDraft(toastMsg) {
+  let d = null;
+  try {
+    const raw = localStorage.getItem(BOARD_DRAFT_KEY);
+    d = raw ? JSON.parse(raw) : null;
+  } catch { d = null; }
+  if (!d || d.v !== 1) { clearBoardDraft(); return false; }
+  if (!Number.isFinite(d.ts) || Date.now() - d.ts > BOARD_DRAFT_MAX_AGE_MS) {
+    clearBoardDraft();
+    return false;
+  }
+  // Newer work wins, and the draft is left where it is rather than destroyed:
+  // it is still the only copy of something.
+  if (!boardIsUntouched()) return false;
+
+  // A draft is our own data, but it has been through localStorage, where
+  // anything can happen to it. Rendering is where a malformed token would
+  // throw, and a draft must never be able to take the board down with it.
+  try {
+    loadLibTactic({
+      courtId: d.courtId,
+      objects: d.objects,
+      tokens: d.tokens,
+      phases: d.phases,
+      name: 'your board',
+    }, toastMsg || 'Your board is back — nothing was lost.');
+  } catch (e) {
+    clearBoardDraft();
+    return false;
+  }
+
+  // loadLibTactic always opens phase 1; put them back where they were.
+  if (Number.isInteger(d.currentPhase) && d.currentPhase > 0
+      && d.currentPhase < (state.phases || []).length) {
+    loadPhase(d.currentPhase);
+  }
+
+  // Once it is on screen it is live state again, and a second restore would
+  // be a duplicate of work the person may since have changed or saved.
+  clearBoardDraft();
+  gtag('event', 'board_draft_restored', { event_category: 'engagement' });
+  return true;
+}
+
 function saveToStorage() {
   localStorage.setItem(tacticsKey(), JSON.stringify(state.savedTactics));
   localStorage.setItem('courtdraw_pro', state.isPro ? '1' : '0');
@@ -8458,6 +8586,33 @@ function init() {
       }
     } catch(e) {}
   }
+  // Bring back a board that a navigation destroyed — the trip to Stripe, or
+  // the fallback to the sign-in page. Deferred to window load like the
+  // community play above, so the court SVG and tokens exist by the time it
+  // lands. Skipped when this visit is already about a particular board: a
+  // share link or a queued community play are both explicit, both arrive
+  // after this would, and both would otherwise be fighting the draft.
+  const _wantsQueuedPlay = new URLSearchParams(location.search).get('loadplay') === '1';
+  if (!sharedBoard && !_wantsQueuedPlay) {
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        const cancelled = new URLSearchParams(location.search).get('checkout_cancelled') === '1';
+        const restored = restoreBoardDraft(
+          cancelled ? 'No charge was made — your board is where you left it.' : undefined);
+        if (cancelled) {
+          if (!restored) showToast('No charge was made.', 3500);
+          history.replaceState(null, '', location.pathname);
+        }
+      }, 250);
+    });
+  }
+
+  // Last line of defence for every other way of leaving. iOS Safari does not
+  // fire beforeunload reliably; pagehide covers tab close, back/forward and
+  // switching apps. Both are registered because neither covers every browser.
+  window.addEventListener('pagehide', saveBoardDraft);
+  window.addEventListener('beforeunload', saveBoardDraft);
+
   const _urlCourt = new URLSearchParams(location.search).get('court');
   const startCourtId = sharedBoard ? state.courtId : (_urlCourt || state.freeCourt || 'tennis_singles');
   const court = COURTS.find(c => c.id === startCourtId) || COURTS[0];
@@ -9150,7 +9305,7 @@ function objToLibSvg(o) {
   return '';
 }
 
-function loadLibTactic(t) {
+function loadLibTactic(t, toastMsg) {
   const courtEntry = COURTS.find(c => c.id === t.courtId);
   if (courtEntry) {
     state.courtId = t.courtId;
@@ -9173,7 +9328,7 @@ function loadLibTactic(t) {
   updatePhaseUI();
   syncCanvas();
   renderTokensFromState();
-  showToast('Loaded: ' + t.name);
+  showToast(toastMsg || ('Loaded: ' + t.name));
 }
 
 document.addEventListener('DOMContentLoaded', function() {
