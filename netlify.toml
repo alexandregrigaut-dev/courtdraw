@@ -31,6 +31,15 @@
 [build.environment]
   NETLIFY_SKIP_SECRETS_SCANNING = "true"
 
+# Google sign-in on our own address, so Google shows courtdraw.app and not
+# courtdraw.firebaseapp.com. Firebase's sign-in pages stay on Firebase and are
+# passed through. Keep this first: Netlify uses the first rule that matches.
+# src/firebase.js decides which address is used.
+[[redirects]]
+  from = "/__/auth/*"
+  to = "https://courtdraw.firebaseapp.com/__/auth/:splat"
+  status = 200
+
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
@@ -296,3 +305,11 @@
   for = "/embed.html"
   [headers.values]
     Content-Security-Policy = "frame-ancestors *"
+
+# Firebase loads /__/auth/iframe inside our own pages. The site-wide DENY above
+# would block that, so our own pages, and nobody else's, may frame this path.
+# frame-ancestors takes precedence over X-Frame-Options, as for the embed.
+[[headers]]
+  for = "/__/auth/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self'"
