@@ -484,6 +484,23 @@ test('a ball and players coexist on one board', async () => {
   assert(balls === 1, `expected exactly 1 ball, got ${balls}`);
 });
 
+// ── Claims ────────────────────────────────────────────────────────────────────
+
+test('no page or email carries a quote, rating or user count we cannot prove', async () => {
+  const { execFileSync } = require('child_process');
+  const fs = require('fs');
+  const files = execFileSync('git', ['ls-files', '*.html', 'llms.txt', 'manifest.json',
+    'netlify/functions/send-email.js', 'scripts/generate-seo-pages.*'], { cwd: ROOT, encoding: 'utf8' })
+    .trim().split('\n');
+  assert(files.length > 50, `expected every page, got ${files.length} files`);
+  const banned = /coaches worldwide|what coaches say|used by[^.]{0,30}\d+\+? ?(<\/strong>)? ?coaches|\d{2,}\+ (coaches|clubs|countries|users|teams)|aggregateRating|ratingValue|reviewCount|growing (daily|every day)|class="testi/i;
+  const hits = files.flatMap(f => {
+    const m = fs.readFileSync(path.join(ROOT, f), 'utf8').match(banned);
+    return m ? [`${f}: ${m[0]}`] : [];
+  });
+  assert(!hits.length, hits.join('\n      '));
+});
+
 // ── Runner ────────────────────────────────────────────────────────────────────
 let passed = 0; const failures = [];
 for (const t of tests) {

@@ -470,7 +470,7 @@ const SPORTS = [
 </ul>
 
 <h2>7-Metre Throw (Penalty)</h2>
-<p>The 7-metre throw is a guaranteed shooting opportunity and should be rehearsed as a tactical element. Show the shooter's approach angle, the two primary aiming zones (low corner vs high corner), and — for training purposes — the goalkeeper's statistical tendencies for guessing direction. Many coaches use CourtDraw to show the data: if your goalkeeper dives right 70% of the time, aim left.</p>`,
+<p>The 7-metre throw is a guaranteed shooting opportunity and should be rehearsed as a tactical element. Show the shooter's approach angle, the two primary aiming zones (low corner vs high corner), and — for training purposes — the goalkeeper's statistical tendencies for guessing direction. You can use CourtDraw to show the data: if your goalkeeper dives right 70% of the time, aim left.</p>`,
     faqSport: 'handball',
   },
 

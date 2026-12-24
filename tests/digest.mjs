@@ -341,6 +341,13 @@ test('the digest link to Match Chart carries no tracking', async () => {
   assert(!out.html.includes('undefined'), 'nothing may render as undefined');
 });
 
+test('the day-5 email quotes nobody and says only what Pro does', async () => {
+  const out = await render('dripDay5', {});
+  assert(out.subject === "You've got 3 saves — Pro makes them unlimited", `subject: ${out.subject}`);
+  assert(!/coaches (who|with|say)|<em>/i.test(out.subject + out.html), 'no quote and no "coaches say"');
+  assert(out.html.includes('unlimited saves'), 'the fact that replaces it');
+});
+
 // ── Runner ────────────────────────────────────────────────────────────────────
 let passed = 0; const failures = [];
 for (const t of tests) {
