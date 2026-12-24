@@ -335,8 +335,9 @@
   <script type="module">
     import { loginUser, registerUser } from '/src/auth.js';
     import { auth, db } from '/src/firebase.js';
-    import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
+    import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo,
              setPersistence, browserLocalPersistence, browserSessionPersistence } from 'firebase/auth';
+    import { trackSignUp } from '/src/signup-analytics.js';
     import { doc, getDoc } from 'firebase/firestore';
 
     const params = new URLSearchParams(location.search);
@@ -518,6 +519,10 @@
           document.getElementById('signup-password').value
         );
 
+        // This path only ever creates an account, so it is a sign-up by
+        // construction. Fired before resolveRedirect, which leaves the page.
+        trackSignUp({ method: 'password', isNewUser: true, uid: newUser.uid, source: 'login_page' });
+
         // Reserve username — fire-and-forget; auto-migration handles rare race-condition failures
         try {
           const idToken = await newUser.getIdToken();
@@ -558,6 +563,14 @@
         await setPersistence(auth, rememberMe() ? browserLocalPersistence : browserSessionPersistence);
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
+        // Same call for a brand new account and for a daily returning coach,
+        // so ask Firebase which this was.
+        trackSignUp({
+          method: 'google',
+          isNewUser: getAdditionalUserInfo(result)?.isNewUser,
+          uid: result.user.uid,
+          source: 'login_page',
+        });
         await resolveRedirect(result.user);
       } catch (err) {
         handlingAuth = false;
