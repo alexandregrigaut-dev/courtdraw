@@ -10,6 +10,7 @@
  * INTEGRATION NOTES:
  * - Same auth pattern as save-club-tactic.js (Bearer token → verifyIdToken)
  * - Drawing data serialised as JSON strings (same workaround as club tactics)
+ * - What may be published is decided in _play-validate.js
  * - tacticType: 'offensive'|'defensive'|'set_play'|'transition'|'other'
  * - ageGroup: optional string e.g. 'U13-U14', 'Adult', ''
  * - isClubOnly always false here (club-only publishing is the existing auto-share flow)
@@ -26,8 +27,10 @@ if (!admin.apps.length) {
   });
 }
 const db = admin.firestore();
+const { validatePlay, LIMITS } = require('./_play-validate');
 
-const VALID_TACTIC_TYPES = new Set(['offensive', 'defensive', 'set_play', 'transition', 'other', '']);
+// The name usernames are given in set-username.js.
+const validUsername = (v) => typeof v === 'string' && /^[a-z0-9_]{3,30}$/.test(v);
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -51,37 +54,34 @@ exports.handler = async (event) => {
     return { statusCode: 403, body: 'Pro or Club plan required to publish to the community library.' };
   }
 
-  // Parse body
+  if (Buffer.byteLength(event.body || '') > LIMITS.bytes * 2) {
+    return { statusCode: 413, body: 'This play is too large to publish.' };
+  }
   let body;
   try { body = JSON.parse(event.body); }
   catch { return { statusCode: 400, body: 'Bad JSON' }; }
 
-  // Validate required fields
-  const name = (body.name || '').trim();
-  if (!name || name.length > 100) return { statusCode: 400, body: 'Invalid tactic name (1–100 chars)' };
-  if (!Array.isArray(body.objects)) return { statusCode: 400, body: 'objects must be an array' };
-  if (!Array.isArray(body.tokens))  return { statusCode: 400, body: 'tokens must be an array' };
-  const tacticType = (body.tacticType || '').toLowerCase();
-  if (!VALID_TACTIC_TYPES.has(tacticType)) return { statusCode: 400, body: 'Invalid tacticType' };
+  const { play, error } = validatePlay(body);
+  if (error) return { statusCode: 400, body: error };
 
   try {
     const docRef = db.collection('communityPlays').doc();
     await docRef.set({
-      name,
-      courtId:      body.courtId      || '',
-      sport:        body.sport        || '',
-      category:     _tacticTypeToCat(tacticType),
-      tacticType:   tacticType || 'other',
-      ageGroup:     (body.ageGroup    || '').trim().slice(0, 30),
+      name:         play.name,
+      courtId:      play.courtId,
+      sport:        play.sport,
+      category:     _tacticTypeToCat(play.tacticType),
+      tacticType:   play.tacticType,
+      ageGroup:     play.ageGroup,
       authorUid:    uid,
-      authorName:   (userData.username || 'Coach').slice(0, 80),
+      authorName:   validUsername(userData.username) ? userData.username : 'Coach',
       publishedAt:  admin.firestore.FieldValue.serverTimestamp(),
       isClubOnly:   false,
       plan,            // plan tier at publish time
-      objectsJson:  JSON.stringify(body.objects      || []),
-      tokensJson:   JSON.stringify(body.tokens       || []),
-      phasesJson:   JSON.stringify(body.phases       || []),
-      currentPhase: body.currentPhase || 0,
+      objectsJson:  JSON.stringify(play.objects),
+      tokensJson:   JSON.stringify(play.tokens),
+      phasesJson:   JSON.stringify(play.phases),
+      currentPhase: play.currentPhase,
     });
 
     return {
@@ -92,7 +92,7 @@ exports.handler = async (event) => {
 
   } catch (err) {
     console.error('publish-community-play error:', err);
-    return { statusCode: 500, body: 'Internal error: ' + (err.message || String(err)) };
+    return { statusCode: 500, body: 'Something went wrong on our side. Please try again.' };
   }
 };
 

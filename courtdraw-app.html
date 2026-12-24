@@ -5345,7 +5345,7 @@ function renderLibrary() {
     return;
   }
 
-  const e = s => (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const e = escHtml;
 
   body.innerHTML = '';
   let shown = 0;
@@ -5757,7 +5757,7 @@ function showSessionEditView(title) {
 function renderSessionList() {
   const body = document.getElementById('session-list-body');
   const sessions = state.savedSessions;
-  const e = s => (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const e = escHtml;
   if (!sessions.length) {
     body.innerHTML = `<div class="empty-state"><div class="es-icon">📅</div><h3>No sessions yet</h3><p>Chain your saved plays into a training plan.</p></div>`;
     return;
@@ -5809,7 +5809,7 @@ function editSession(i) {
 
 function renderSessionPlaysList() {
   const list = document.getElementById('session-plays-list');
-  const e = s => (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const e = escHtml;
   if (!_sessionDraft.plays.length) {
     list.innerHTML = `<p style="font-size:12px;color:var(--text2);padding:4px 0 8px;">No plays added yet. Pick from your library below.</p>`;
     return;
@@ -5841,7 +5841,7 @@ function renderSessionPlaysList() {
 
 function renderSessionPickList() {
   const list = document.getElementById('session-pick-list');
-  const e = s => (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const e = escHtml;
   const search = (document.getElementById('session-pick-search')?.value || '').toLowerCase().trim();
   const saves = state.savedTactics;
   if (!saves.length) {
@@ -6000,8 +6000,8 @@ async function exportSessionPDF() {
 
   const win = window.open('', '_blank');
   if (!win) { showToast('Allow pop-ups to export session PDF.'); return; }
-  const sessionTitle = (_presentSession.name || 'Session').replace(/</g,'&lt;');
-  const e = s => (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const sessionTitle = escHtml(_presentSession.name || 'Session');
+  const e = escHtml;
   const imgBlocks = dataUrls.map((d, i) => {
     const dur = d.duration ? ` · ${d.duration} min` : '';
     return `<div class="play-page"><div class="play-label">${i+1}. ${e(d.name)}${e(dur)}</div><img src="${d.url}" alt="${e(d.name)}"></div>`;
@@ -7387,7 +7387,7 @@ function exportPDF() {
       const title = (state.isClub && state.clubName)
         ? `${state.clubName} — ${court.name}`
         : `CourtDraw — ${court.name}`;
-      const safeTitle = title.replace(/</g,'&lt;');
+      const safeTitle = escHtml(title);
       const dlFilename = title.replace(/[^a-z0-9]/gi,'-') + '.png';
       win.document.write(`<!DOCTYPE html><html><head><title>${safeTitle}</title>
 <style>
@@ -7696,12 +7696,12 @@ async function loadMyClub() {
       const initials = (m.email || '?').slice(0, 2).toUpperCase();
       const label    = m.role === 'admin' ? '👑 Admin' : '🏀 Coach';
       const display  = m.name || m.email || 'Coach';
-      const safe     = display.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const safe     = escHtml(display);
       const joined   = m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : '';
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:4px 0;';
       row.innerHTML = `
-        <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;">${initials}</div>
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;">${escHtml(initials)}</div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${safe}</div>
           <div style="font-size:10px;color:var(--text2);">${label}${joined ? ' · ' + joined : ''}</div>
@@ -7739,9 +7739,9 @@ async function loadClubLibrary() {
       const row = document.createElement('div');
       row.className = 'tactic-row';
       const court = COURTS.find(c => c.id === t.courtId);
-      const safeName = t.name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      const courtName = court ? court.name : (t.courtId || '—');
-      const authorName = (t.authorName || 'Coach').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const safeName = escHtml(t.name);
+      const courtName = escHtml(court ? court.name : (t.courtId || '—'));
+      const authorName = escHtml(t.authorName || 'Coach');
       const sharedDate = t.sharedAt ? new Date(t.sharedAt).toLocaleDateString() : '—';
       const canDelete = state.isClubOwner || (window.__currentUser && t.authorUid === window.__currentUser.uid);
       row.innerHTML = `
@@ -7781,7 +7781,7 @@ async function loadClubLibrary() {
     renderLibrary(); // rebuild filter pills to include club sports
   } catch (err) {
     const msg = err && err.message ? err.message : 'Check your connection.';
-    body.innerHTML = `<p style="font-size:12px;color:var(--text2);padding:8px 0;">Could not load club tactics — ${msg}</p>`;
+    body.innerHTML = `<p style="font-size:12px;color:var(--text2);padding:8px 0;">Could not load club tactics — ${escHtml(msg)}</p>`;
   }
 }
 
@@ -7859,8 +7859,8 @@ async function refreshTacticComments(tacticId) {
       return;
     }
     listEl.innerHTML = comments.map(c => {
-      const safe = (c.text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      const who  = (c.authorName || 'Coach').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const safe = escHtml(c.text);
+      const who  = escHtml(c.authorName || 'Coach');
       const when = c.addedAt ? new Date(c.addedAt).toLocaleDateString() : '';
       return `<div class="tactic-comment-item"><strong>${who}</strong>${when ? ' · ' + when : ''}: ${safe}</div>`;
     }).join('');
@@ -7893,8 +7893,8 @@ async function postTacticComment(tacticId) {
     if (listEl) {
       // Remove "no notes" placeholder if present
       if (listEl.querySelector('p')) listEl.innerHTML = '';
-      const safe = (data.text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      const who  = (data.authorName || 'Coach').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const safe = escHtml(data.text);
+      const who  = escHtml(data.authorName || 'Coach');
       const today = new Date().toLocaleDateString();
       const item = document.createElement('div');
       item.className = 'tactic-comment-item';
@@ -9453,8 +9453,7 @@ function _renderCommSportTabs() {
   const uniqueSports = [...new Set(plays.map(t => t.sport).filter(Boolean))].sort();
   const sports = ['All', ...uniqueSports];
   el.innerHTML = sports.map(s =>
-    `<button class="lib-sport-tab${commLibState.sport === s ? ' active' : ''}" onclick="commSelectSport('${s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">` +
-    s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</button>'
+    `<button class="lib-sport-tab${commLibState.sport === s ? ' active' : ''}" data-sport="${escHtml(s)}" onclick="commSelectSport(this.dataset.sport)">${escHtml(s)}</button>`
   ).join('');
 }
 
@@ -9481,8 +9480,7 @@ function _renderCommFilterBar() {
     ? `<button class="lib-filter-btn comm-sort-trending${commLibState.sort === 'trending' ? ' active' : ''}" onclick="commSetSort('trending')" title="Sort by most loaded">🔥 Trending</button><span class="comm-filter-sep"></span>`
     : '';
   el.innerHTML = trendBtn + cats.map(c =>
-    `<button class="lib-filter-btn${commLibState.filter === c ? ' active' : ''}" onclick="commSetFilter('${c.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">` +
-    c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</button>'
+    `<button class="lib-filter-btn${commLibState.filter === c ? ' active' : ''}" data-filter="${escHtml(c)}" onclick="commSetFilter(this.dataset.filter)">${escHtml(c)}</button>`
   ).join('');
 }
 
@@ -9600,7 +9598,7 @@ function renderCommunityGrid() {
   window._commCurrentSlice = slice;
 
   const isMobile = window.innerWidth < 600;
-  const e = s => (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const e = escHtml;
 
   const currentUid = window.__currentUser && window.__currentUser.uid;
 
@@ -9614,9 +9612,9 @@ function renderCommunityGrid() {
     const thumbHtml   = isMobile ? '' : `<div class="comm-card-thumb">${renderTacticThumb(t)}</div>`;
     const isMyPlay    = t._source === 'published' && t.id && t.authorUid && t.authorUid === currentUid;
     const unpubBtn    = isMyPlay
-      ? `<button class="comm-unpub-btn" onclick="event.stopPropagation();unpublishCommunityPlay('${t.id}',this)" title="Remove from Community Library">Unpublish</button>`
+      ? `<button class="comm-unpub-btn" onclick="event.stopPropagation();unpublishCommunityPlay(this.dataset.playId,this)" data-play-id="${e(t.id)}" title="Remove from Community Library">Unpublish</button>`
       : '';
-    const sc = t.saveCount || 0;
+    const sc = safeNum(t.saveCount, 0);
     const saveCountBadge = sc > 0
       ? `<div class="comm-save-count">Loaded by ${sc} coach${sc === 1 ? '' : 'es'}</div>`
       : '';
@@ -9810,16 +9808,33 @@ function updatePublishSectionVisibility() {
   if (el) el.style.display = (state.isPro || state.isClub) ? 'block' : 'none';
 }
 
+// ── Showing values that came from someone else ───────────────────────────────
+// A play's name, author, sport, labels, colours and coordinates are typed or
+// drawn by other people. They are written into markup in many places, so all of
+// them go through these three. embed.html and src/play-html.js do the same.
+function escHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeNum(v, fallback) {
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+}
+function safeColor(v, fallback) {
+  return typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : fallback;
+}
+
 function renderTacticThumb(t) {
   const court = COURTS.find(c => c.id === t.courtId);
   const courtSvg = court ? court.svg() : '';
-  const objSvgs = (t.objects || []).map(o => objToLibSvg(o)).join('');
-  const tokenSvgs = (t.tokens || []).map(tk => {
-    const cx = tk.pct[0] * 1000;
-    const cy = tk.pct[1] * 600;
-    const fill = tk.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
+  const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
+  const objSvgs = list(t.objects).map(objToLibSvg).join('');
+  const tokenSvgs = list(t.tokens).filter(tk => Array.isArray(tk.pct)).map(tk => {
+    const cx = safeNum(tk.pct[0], 0) * 1000;
+    const cy = safeNum(tk.pct[1], 0) * 600;
+    const fill = tk.team === 'red' ? safeColor(state.teamColorB, '#dc2626') : safeColor(state.teamColorA, '#60a5fa');
     return `<circle cx="${cx}" cy="${cy}" r="22" fill="${fill}" stroke="#fff" stroke-width="4"/>
-            <text x="${cx}" y="${cy+8}" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">${tk.label}</text>`;
+            <text x="${cx}" y="${cy+8}" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">${escHtml(tk.label)}</text>`;
   }).join('');
   return `<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
     ${courtSvg}
@@ -9829,52 +9844,55 @@ function renderTacticThumb(t) {
 }
 
 function objToLibSvg(o) {
+  const n     = v => safeNum(v, 0);
+  const color = safeColor(o.color, '#fff');
+  const pts   = (Array.isArray(o.points) ? o.points : []).filter(Array.isArray);
+  const width = safeNum(o.lineWidth, 0);
   if (o.type === 'arrow' || o.type === 'dashed-arrow' || o.type === 'line') {
-    // Build points array from either {points} or {x1,y1,x2,y2} format
-    let pts = o.points;
-    if (!pts || pts.length < 2) {
-      if (o.x1 !== undefined) pts = [[o.x1, o.y1], [o.x2, o.y2]];
-      else return '';
+    // Either {points} or {x1,y1,x2,y2}
+    let line = pts;
+    if (line.length < 2) {
+      if (o.x1 === undefined) return '';
+      line = [[o.x1, o.y1], [o.x2, o.y2]];
     }
     const dashAttr = o.type === 'dashed-arrow' ? 'stroke-dasharray="20,12"' : '';
-    let d = `M${pts[0][0]},${pts[0][1]}`;
-    for (let i = 1; i < pts.length; i++) d += ` L${pts[i][0]},${pts[i][1]}`;
+    const d = line.map((p, i) => `${i ? ' L' : 'M'}${n(p[0])},${n(p[1])}`).join('');
     const isArrow = o.type !== 'line';
     const markerId = `ah_${Math.random().toString(36).slice(2,7)}`;
-    const markerDef = isArrow ? `<defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="${o.color||'#fff'}"/></marker></defs>` : '';
+    const markerDef = isArrow ? `<defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="${color}"/></marker></defs>` : '';
     const markerEnd = isArrow ? `marker-end="url(#${markerId})"` : '';
-    return `${markerDef}<path d="${d}" stroke="${o.color||'#fff'}" stroke-width="${o.lineWidth||3}" fill="none" ${dashAttr} ${markerEnd} stroke-linecap="round"/>`;
+    return `${markerDef}<path d="${d}" stroke="${color}" stroke-width="${width||3}" fill="none" ${dashAttr} ${markerEnd} stroke-linecap="round"/>`;
   }
   if (o.type === 'circle') {
-    return `<circle cx="${o.cx}" cy="${o.cy}" r="${o.r}" stroke="${o.color||'#fff'}" stroke-width="${o.lineWidth||2}" fill="none"/>`;
+    return `<circle cx="${n(o.cx)}" cy="${n(o.cy)}" r="${n(o.r)}" stroke="${color}" stroke-width="${width||2}" fill="none"/>`;
   }
   if (o.type === 'rect') {
     // Support both {x,y,w,h} (library) and {x1,y1,x2,y2} (drawn)
-    const rx = o.x !== undefined ? o.x : Math.min(o.x1, o.x2);
-    const ry = o.x !== undefined ? o.y : Math.min(o.y1, o.y2);
-    const rw = o.x !== undefined ? o.w : Math.abs(o.x2 - o.x1);
-    const rh = o.x !== undefined ? o.h : Math.abs(o.y2 - o.y1);
-    return `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" stroke="${o.color||'#fff'}" stroke-width="${o.lineWidth||2}" fill="none"/>`;
+    const rx = o.x !== undefined ? n(o.x) : Math.min(n(o.x1), n(o.x2));
+    const ry = o.x !== undefined ? n(o.y) : Math.min(n(o.y1), n(o.y2));
+    const rw = o.x !== undefined ? n(o.w) : Math.abs(n(o.x2) - n(o.x1));
+    const rh = o.x !== undefined ? n(o.h) : Math.abs(n(o.y2) - n(o.y1));
+    return `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" stroke="${color}" stroke-width="${width||2}" fill="none"/>`;
   }
   if (o.type === 'arc') {
     // Arc uses {points:[3 pts]} or {x1,y1,x2,y2,cpx,cpy}
     let x1, y1, x2, y2, cpx, cpy;
-    if (o.points && o.points.length >= 3) {
-      [x1, y1] = o.points[0];
-      [x2, y2] = o.points[o.points.length - 1];
-      [cpx, cpy] = o.points[Math.floor(o.points.length / 2)];
+    if (pts.length >= 3) {
+      [x1, y1] = pts[0];
+      [x2, y2] = pts[pts.length - 1];
+      [cpx, cpy] = pts[Math.floor(pts.length / 2)];
     } else {
       x1 = o.x1; y1 = o.y1; x2 = o.x2; y2 = o.y2; cpx = o.cpx; cpy = o.cpy;
     }
     const markerId = `arc_${Math.random().toString(36).slice(2,7)}`;
-    return `<defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="${o.color||'#fff'}"/></marker></defs>
-            <path d="M${x1},${y1} Q${cpx},${cpy} ${x2},${y2}" stroke="${o.color||'#fff'}" stroke-width="${o.lineWidth||3}" fill="none" stroke-linecap="round" marker-end="url(#${markerId})"/>`;
+    return `<defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="${color}"/></marker></defs>
+            <path d="M${n(x1)},${n(y1)} Q${n(cpx)},${n(cpy)} ${n(x2)},${n(y2)}" stroke="${color}" stroke-width="${width||3}" fill="none" stroke-linecap="round" marker-end="url(#${markerId})"/>`;
   }
   if (o.type === 'text') {
     // Text objects use {nx, ny} (normalized coords) — library preview uses raw 1000×600 space
-    const tx = o.nx !== undefined ? o.nx : (o.x || 0);
-    const ty = o.ny !== undefined ? o.ny : (o.y || 0);
-    return `<text x="${tx}" y="${ty}" fill="${o.color||'#fff'}" font-size="${o.fontSize||28}" font-weight="700">${(o.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>`;
+    const tx = n(o.nx !== undefined ? o.nx : o.x);
+    const ty = n(o.ny !== undefined ? o.ny : o.y);
+    return `<text x="${tx}" y="${ty}" fill="${color}" font-size="${safeNum(o.fontSize, 0)||28}" font-weight="700">${escHtml(o.text)}</text>`;
   }
   return '';
 }
