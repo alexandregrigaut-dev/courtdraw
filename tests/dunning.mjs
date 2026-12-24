@@ -26,11 +26,17 @@ let sentEmails = [];
 let userDocs = {};
 let subTrialEnd = null;        // set it to an invoice's period_start for a post-trial charge
 let subRetrieveThrows = false;
+// What Stripe still reports for the customer after a subscription ends. Empty
+// is the case every test in this file is about: the subscription that ended
+// was their only one, so access really does go. #84 made the handler read
+// this before revoking, because a customer can hold more than one.
+let remainingSubscriptions = [];
 
 function resetWorld(userData = {}) {
   sentEmails = [];
   subTrialEnd = null;
   subRetrieveThrows = false;
+  remainingSubscriptions = [];
   userDocs = { u1: { email: 'coach@example.com', plan: 'club', stripeCustomerId: 'cus_1', ...userData } };
 }
 
@@ -49,6 +55,7 @@ Module._load = function (request) {
           if (subRetrieveThrows) throw new Error('simulated Stripe outage');
           return { trial_end: subTrialEnd };   // null when there was no trial, as Stripe sends it
         },
+        list: async () => ({ data: remainingSubscriptions }),
       },
     });
   }

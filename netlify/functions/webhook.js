@@ -4,6 +4,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2
 const admin = require('firebase-admin');
 const { sendGa4Event } = require('./_ga4');
 const { recordEmailFailure } = require('./_email-budget');
+const { highestLivePlan } = require('./_subscription-state');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -89,6 +90,28 @@ function generateClubCode() {
 // Only called for a first attempt, so the extra API call never lands on the
 // common path. Any failure falls back to the ordinary renewal wording, which
 // is wrong only in tone and never leaves someone unmailed.
+// Everything a Club account needs in order to exist: a stable club id, the
+// club document and the 6-char join code coaches use.
+//
+// Idempotent, and it has to be. Stripe explicitly re-delivers events on retry,
+// and regenerating the code would invalidate one already shared with a club's
+// coaching staff. Extracted from checkout.session.completed so a Pro who
+// upgrades to Club through the subscription-update flow — where there is no
+// checkout session at all — gets exactly the same thing.
+async function provisionClub(userId) {
+  const clubId   = 'club_' + userId;
+  const clubRef  = db.collection('clubs').doc(clubId);
+  const clubSnap = await clubRef.get();
+  if (!clubSnap.exists) {
+    await clubRef.set({
+      ownerId:   userId,
+      clubCode:  generateClubCode(),
+      createdAt: new Date().toISOString(),
+    });
+  }
+  return clubId;
+}
+
 async function isFirstChargeAfterTrial(invoice) {
   const subId = (invoice.parent
                  && invoice.parent.subscription_details
@@ -276,17 +299,7 @@ exports.handler = async (event) => {
     // allows re-delivery of the same event on retry) can't silently regenerate the
     // code and invalidate one already shared with the club's coaching staff.
     if (plan === 'club') {
-      const clubId  = 'club_' + userId;
-      update.clubId = clubId;
-      const clubRef  = db.collection('clubs').doc(clubId);
-      const clubSnap = await clubRef.get();
-      if (!clubSnap.exists) {
-        await clubRef.set({
-          ownerId:   userId,
-          clubCode:  generateClubCode(),   // 6-char code coaches use to join
-          createdAt: new Date().toISOString()
-        });
-      }
+      update.clubId = await provisionClub(userId);
     }
 
     await db.collection('users').doc(userId).update(update);
@@ -410,6 +423,63 @@ exports.handler = async (event) => {
       }
     }
 
+    // 3. The plan on an existing subscription changed (Pro → Club).
+    //    An upgrade no longer opens a second Checkout — create-checkout-session
+    //    sends a Pro subscriber to Stripe's hosted confirmation for a
+    //    subscription update instead, so there is no checkout.session.completed
+    //    to grant Club. This is that grant, and it has to hand over everything
+    //    a new Club checkout hands over, the club document and join code
+    //    included, or an upgraded club has no code to invite anyone with.
+    if (prev.items) {
+      const item    = sub.items && sub.items.data && sub.items.data[0];
+      const price   = item && item.price;
+      const newPlan = price && PLAN_BY_PRICE[price.id];
+
+      // Only a switch that actually took effect grants anything. Someone who
+      // backs out of the confirmation produces no event at all; someone whose
+      // prorated payment fails leaves the subscription past_due or incomplete,
+      // and must be granted nothing until it clears.
+      const inGoodStanding = sub.status === 'active' || sub.status === 'trialing';
+
+      if (newPlan && inGoodStanding) {
+        const snap = await db.collection('users')
+          .where('stripeCustomerId', '==', sub.customer)
+          .limit(1)
+          .get();
+        if (!snap.empty) {
+          const userDoc  = snap.docs[0];
+          const userData = userDoc.data();
+
+          // Idempotent: a re-delivered event must not re-send the welcome mail
+          // or touch a club code that has already been shared.
+          if (userData.plan !== newPlan) {
+            const update = { plan: newPlan, planChangedAt: new Date().toISOString() };
+            if (newPlan === 'club') update.clubId = await provisionClub(userDoc.id);
+
+            // The in-app trial notice states what is about to be charged. After
+            // a switch the stored figure is the old plan's — it would promise
+            // €49 to someone about to be charged €99. A trial that continues
+            // through the switch keeps its end date; Stripe decides that, and
+            // trial_end here is its answer.
+            if (sub.status === 'trialing' && sub.trial_end) {
+              update.isTrialing  = true;
+              update.trialEndsAt = new Date(sub.trial_end * 1000).toISOString();
+              if (typeof price.unit_amount === 'number') {
+                update.trialAmount   = price.unit_amount;
+                update.trialCurrency = (price.currency || '').toUpperCase();
+              }
+            }
+
+            await userDoc.ref.update(update);
+
+            if (userData.email && newPlan === 'club') {
+              await sendEmail(sub.status === 'trialing' ? 'clubTrialStarted' : 'clubWelcome', userData.email);
+            }
+          }
+        }
+      }
+    }
+
     // 2. User cancelled via billing portal (cancel_at_period_end just flipped to true)
     //    Works for both paying subscribers and trial users (trial will end at trial_end).
     if (sub.cancel_at_period_end === true && prev.cancel_at_period_end === false) {
@@ -447,6 +517,52 @@ exports.handler = async (event) => {
       const userDoc = snap.docs[0];
       // Captured before the update below, which sets plan to 'free'.
       const userData = userDoc.data();
+
+      // One subscription ending is not the same as having none. A customer can
+      // hold more than one, and this handler keys off the CUSTOMER, not the
+      // subscription: it used to set plan 'free' whichever subscription had
+      // ended. A Pro that lapses days after that customer upgraded to Club
+      // would therefore take their Club access away.
+      let remaining = null;
+      try {
+        const subs = await stripe.subscriptions.list({
+          customer: customerId,
+          status: 'all',
+          limit: 100,
+        });
+        // The ended one is excluded by id rather than trusted to have been
+        // reported as dead already: this read can race the deletion.
+        remaining = highestLivePlan(
+          subs.data.filter(s => s && s.id !== sub.id), PLAN_BY_PRICE);
+      } catch (e) {
+        // Stripe could not be read. Every guess available here is wrong in one
+        // direction or the other — strip a paying customer's access, or leave
+        // a cancelled one with it — so make none. A non-2xx makes Stripe
+        // re-deliver this event, which is the only safe outcome.
+        console.error('[webhook] subscription.deleted: could not read subscriptions:', e.message);
+        return {
+          statusCode: 500,
+          body: JSON.stringify({ error: 'subscription_state_unreadable' }),
+        };
+      }
+
+      if (remaining) {
+        // They still pay for something. Keep the best plan they hold, and send
+        // nothing: this is not a goodbye, and a cancellation mail here would
+        // tell a current subscriber their account had ended.
+        if (userData.plan !== remaining.plan) {
+          await userDoc.ref.update({
+            plan:           remaining.plan,
+            planChangedAt:  new Date().toISOString(),
+          });
+        }
+        console.log(`[webhook] ${sub.id} ended; customer keeps ${remaining.plan}`);
+        return {
+          statusCode: 200,
+          body: JSON.stringify({ received: true, kept: remaining.plan }),
+        };
+      }
+
       await userDoc.ref.update({
         plan:        'free',
         isTrialing:  false,

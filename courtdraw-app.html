@@ -6723,13 +6723,22 @@ async function startCheckout(planKey, sourceOverride) {
         // A second subscription would not fix a declined card; the portal will.
         showToast('Your subscription needs a new payment method — opening billing…', 5000);
         setTimeout(() => { if (typeof openBillingPortal === 'function') openBillingPortal(); }, 1400);
+      } else if (info.error === 'upgrade_unavailable') {
+        // The Pro → Club switch could not be offered. The server refuses
+        // rather than open a second subscription, so this is a dead end by
+        // design and saying "try again" would be a lie.
+        showToast('We could not open the upgrade just now. Email courtdraw.info@gmail.com '
+          + 'and we will move you to Club by hand.', 8000);
       } else {
         showToast(PLAN_ACTIVE_MESSAGE[info.plan === 'club' ? 'club' : 'pro'], 5000);
       }
       return;
     }
     if (!res.ok) throw new Error('server error');
-    const { url } = await res.json();
+    // `flow` is 'subscription_update' when the server sent a Pro subscriber to
+    // Stripe's hosted confirmation to switch plans instead of opening a new
+    // Checkout. Both end at Stripe; only one of them is a new sale.
+    const { url, flow } = await res.json();
     // GA4 — mark 'begin_checkout' as a Key Event in GA4 → Admin → Events.
     // Fires only once a real Stripe checkout session has been created (i.e.
     // the user is authenticated and about to be handed off to Stripe), so
@@ -6739,7 +6748,10 @@ async function startCheckout(planKey, sourceOverride) {
     // check, so every logged-out click was double-counted (once on click,
     // once more when auto-resumed after login) — inflating this number and
     // making the real checkout→trial drop-off look worse than it is.
-    gtag('event', 'begin_checkout', { plan: planKey, source, event_category: 'ecommerce' });
+    gtag('event', 'begin_checkout', {
+      plan: planKey, source, event_category: 'ecommerce',
+      flow: flow === 'subscription_update' ? 'subscription_update' : 'checkout',
+    });
     paywallClearCheckoutWatchdog();
     // The board is about to be destroyed by leaving the page. Stripe returns
     // people to the app on both success and cancel, and the draft is what is

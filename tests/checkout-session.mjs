@@ -43,6 +43,10 @@ let createCalls = [];          // every attempt, so a retry is visible
 let rejectCustomerId = null;   // a customer id Stripe claims not to know
 let userDoc = null;            // the caller's Firestore user doc, or null
 let firestoreThrows = false;
+let customerSubscriptions = [];   // what Stripe says this customer already has
+let subscriptionListCalls = [];
+let portalCalls = [];
+let portalFailsWith = null;
 
 function resetWorld() {
   lastParams = null;
@@ -51,6 +55,10 @@ function resetWorld() {
   rejectCustomerId = null;
   userDoc = null;
   firestoreThrows = false;
+  customerSubscriptions = [];
+  subscriptionListCalls = [];
+  portalCalls = [];
+  portalFailsWith = null;
   verifyToken = async () => ({ uid: 'uid_1', email: 'coach@example.com' });
 }
 
@@ -91,6 +99,19 @@ Module._load = function (request) {
         if (stripeFailsWith) throw new Error(stripeFailsWith);
         lastParams = params;
         return { url: 'https://checkout.stripe.com/c/pay/cs_test_123' };
+      } } },
+      // Added when #83 gave the handler a subscription guard. Without these
+      // the guard threw a TypeError on every test that stores a
+      // stripeCustomerId, the handler swallowed it, and five tests below went
+      // on passing through the error path instead of the real one.
+      subscriptions: { list: async (params) => {
+        subscriptionListCalls.push(params);
+        return { data: customerSubscriptions };
+      } },
+      billingPortal: { sessions: { create: async (params) => {
+        portalCalls.push(params);
+        if (portalFailsWith) throw new Error(portalFailsWith);
+        return { url: 'https://billing.stripe.com/p/session/test_123' };
       } } },
     }); };
   }
@@ -134,6 +155,19 @@ test('a signed-in coach can actually reach Stripe', async () => {
   assert(res.statusCode === 200, `expected 200, got ${res.statusCode}: ${res.body}`);
   assert(JSON.parse(res.body).url.startsWith('https://checkout.stripe.com/'),
     `expected a Stripe URL, got ${res.body}`);
+});
+
+test('a stored customer is actually checked against Stripe', async () => {
+  // The guard added in #83 only protects anyone if it runs. It reads the
+  // customer's subscriptions, so seeing that read happen is the test.
+  resetWorld();
+  userDoc = { plan: 'free', stripeCustomerId: 'cus_existing' };
+  const res = await post({ priceId: 'price_pro_m' });
+  assert(res.statusCode === 200, `expected 200, got ${res.statusCode}: ${res.body}`);
+  assert(subscriptionListCalls.length === 1,
+    `expected the guard to read subscriptions once, got ${subscriptionListCalls.length}`);
+  assert(subscriptionListCalls[0].customer === 'cus_existing',
+    `it must ask about this customer, got ${JSON.stringify(subscriptionListCalls[0])}`);
 });
 
 test('every plan on the pricing page can be bought', async () => {
@@ -307,6 +341,144 @@ test('any other Stripe error is reported, not retried', async () => {
 // test script resolved `stripe` to a new major whose default API version had
 // removed a parameter this code still sent. Pinning the version in code means
 // the SDK the build installs can no longer decide what we speak.
+
+// ── Pro → Club: switch the subscription, never sell a second one ─────────────
+// Nothing cancels an old subscription anywhere in this codebase, so a second
+// Checkout here would leave the customer paying for both plans.
+
+const liveSub = (id, status, priceId) => ({
+  id, status,
+  items: { data: [{ id: 'si_' + id, price: { id: priceId } }] },
+});
+
+test('a Pro buying Club is switched, not sold a second subscription', async () => {
+  resetWorld();
+  userDoc = { plan: 'pro', stripeCustomerId: 'cus_pro' };
+  customerSubscriptions = [liveSub('sub_pro', 'active', 'price_pro_y')];
+
+  const res = await post({ priceId: 'price_club' });
+  assert(res.statusCode === 200, `expected 200, got ${res.statusCode}: ${res.body}`);
+  const body = JSON.parse(res.body);
+  assert(body.flow === 'subscription_update',
+    `the app needs to know this was a switch, got ${JSON.stringify(body)}`);
+  assert(body.url.startsWith('https://billing.stripe.com/'),
+    `expected a portal URL, got ${body.url}`);
+  // The one that matters: no Checkout Session was created.
+  assert(createCalls.length === 0,
+    `a second subscription must never be created, got ${JSON.stringify(createCalls)}`);
+});
+
+test('the switch names the right subscription, item and price', async () => {
+  resetWorld();
+  userDoc = { plan: 'pro', stripeCustomerId: 'cus_pro' };
+  customerSubscriptions = [liveSub('sub_pro', 'active', 'price_pro_m')];
+
+  await post({ priceId: 'price_club' });
+  assert(portalCalls.length === 1, `expected one portal session, got ${portalCalls.length}`);
+  const fd = portalCalls[0].flow_data;
+  assert(fd.type === 'subscription_update_confirm',
+    `hosted confirmation shows the amount before anything is charged, got ${fd.type}`);
+  const c = fd.subscription_update_confirm;
+  assert(c.subscription === 'sub_pro', `wrong subscription: ${c.subscription}`);
+  assert(c.items.length === 1 && c.items[0].id === 'si_sub_pro',
+    `wrong item: ${JSON.stringify(c.items)}`);
+  assert(c.items[0].price === 'price_club', `wrong price: ${c.items[0].price}`);
+  assert(portalCalls[0].customer === 'cus_pro', 'and the right customer');
+});
+
+test('a past-due Pro fixes the card before anything else', async () => {
+  // An upgrade on an unpaid subscription would stack a second unpaid one.
+  resetWorld();
+  userDoc = { plan: 'pro', stripeCustomerId: 'cus_pd' };
+  customerSubscriptions = [liveSub('sub_pro', 'past_due', 'price_pro_m')];
+
+  const res = await post({ priceId: 'price_club' });
+  assert(res.statusCode === 409, `expected 409, got ${res.statusCode}: ${res.body}`);
+  assert(JSON.parse(res.body).error === 'subscription_past_due',
+    `expected subscription_past_due, got ${res.body}`);
+  assert(createCalls.length === 0, 'and no Checkout Session');
+  assert(portalCalls.length === 0, 'and no switch either');
+});
+
+test('a trialing Pro can still upgrade', async () => {
+  resetWorld();
+  userDoc = { plan: 'pro', stripeCustomerId: 'cus_pro' };
+  customerSubscriptions = [liveSub('sub_pro', 'trialing', 'price_pro_y')];
+
+  const res = await post({ priceId: 'price_club' });
+  assert(res.statusCode === 200, `expected 200, got ${res.statusCode}: ${res.body}`);
+  assert(JSON.parse(res.body).flow === 'subscription_update', 'as a switch');
+  assert(createCalls.length === 0, 'and no second subscription');
+});
+
+test('an unavailable switch refuses rather than selling a second subscription', async () => {
+  // The likeliest cause is the portal configuration not allowing the Club
+  // price yet. Falling through to Checkout here is the exact double billing
+  // this path exists to prevent, so it must refuse instead.
+  resetWorld();
+  userDoc = { plan: 'pro', stripeCustomerId: 'cus_pro' };
+  customerSubscriptions = [liveSub('sub_pro', 'active', 'price_pro_y')];
+  portalFailsWith = 'No such configuration';
+
+  const res = await post({ priceId: 'price_club' });
+  assert(res.statusCode === 409, `expected 409, got ${res.statusCode}: ${res.body}`);
+  assert(JSON.parse(res.body).error === 'upgrade_unavailable', `got ${res.body}`);
+  assert(createCalls.length === 0,
+    `no Checkout Session may be created, got ${JSON.stringify(createCalls)}`);
+});
+
+test('a Pro with nothing switchable refuses rather than selling a second one', async () => {
+  resetWorld();
+  userDoc = { plan: 'pro', stripeCustomerId: 'cus_pro' };
+  // Holds Pro, but on a multi-item subscription Stripe cannot update.
+  const multi = liveSub('sub_pro', 'active', 'price_pro_y');
+  multi.items.data.push({ id: 'si_extra', price: { id: 'price_other' } });
+  customerSubscriptions = [multi];
+
+  const res = await post({ priceId: 'price_club' });
+  assert(res.statusCode === 409, `expected 409, got ${res.statusCode}: ${res.body}`);
+  assert(JSON.parse(res.body).error === 'upgrade_unavailable', `got ${res.body}`);
+  assert(createCalls.length === 0, 'and no Checkout Session');
+});
+
+test('a dedicated portal configuration is used when one is set', async () => {
+  // So enabling plan switching for this flow does not also switch it on in the
+  // ordinary billing portal every customer uses to fix a card or cancel.
+  resetWorld();
+  userDoc = { plan: 'pro', stripeCustomerId: 'cus_pro' };
+  customerSubscriptions = [liveSub('sub_pro', 'active', 'price_pro_y')];
+  process.env.STRIPE_PORTAL_UPGRADE_CONFIG_ID = 'bpc_upgrade';
+  try {
+    await post({ priceId: 'price_club' });
+    assert(portalCalls[0].configuration === 'bpc_upgrade',
+      `expected the dedicated configuration, got ${portalCalls[0].configuration}`);
+  } finally {
+    delete process.env.STRIPE_PORTAL_UPGRADE_CONFIG_ID;
+  }
+});
+
+test('without one it falls back to the default configuration', async () => {
+  resetWorld();
+  userDoc = { plan: 'pro', stripeCustomerId: 'cus_pro' };
+  customerSubscriptions = [liveSub('sub_pro', 'active', 'price_pro_y')];
+  await post({ priceId: 'price_club' });
+  assert(!('configuration' in portalCalls[0]),
+    'omitted, so Stripe uses the default');
+});
+
+test('a Club customer is still refused outright', async () => {
+  resetWorld();
+  userDoc = { plan: 'club', stripeCustomerId: 'cus_club' };
+  customerSubscriptions = [liveSub('sub_club', 'active', 'price_club')];
+  for (const priceId of ['price_club', 'price_pro_m', 'price_pro_y']) {
+    createCalls = []; portalCalls = [];
+    const res = await post({ priceId });
+    assert(res.statusCode === 409, `${priceId}: expected 409, got ${res.statusCode}`);
+    assert(JSON.parse(res.body).error === 'already_subscribed', `${priceId}: ${res.body}`);
+    assert(createCalls.length === 0 && portalCalls.length === 0,
+      `${priceId}: nothing may be created`);
+  }
+});
 
 test('the checkout client pins the API version', async () => {
   resetWorld();
