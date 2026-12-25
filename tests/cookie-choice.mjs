@@ -189,6 +189,14 @@ test('the privacy page says what the code does, and has nothing left to fill in'
   assert(/share by link is contained in the link/.test(page), 'shared boards');
 });
 
+test('the privacy page says who runs CourtDraw, and only the legal pages do', async () => {
+  const files = execFileSync('git', ['grep', '-l', 'Csíki-hegyek', '--', '.', ':!tests'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n');
+  const legal = ['privacy.html', 'terms.html', 'drafts/terms.html'];
+  assert(files.includes('privacy.html') && files.every(f => legal.includes(f)), files.join(', '));
+  const who = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8').split('1. Who we are')[1].split('<h2>')[0];
+  assert(/Alexandre Grigaut e\.v\., 1118 Budapest, Csíki-hegyek utca, and/.test(who), 'exactly the approved details');
+});
+
 test('running a page generator brings no tracker back', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'generators-'));
   try {
