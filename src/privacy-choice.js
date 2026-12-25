@@ -85,7 +85,9 @@
     + '#pc-bar button{all:unset;box-sizing:border-box;width:112px;height:44px;border:1px solid #f1f5f9;border-radius:8px;'
     + 'background:#f1f5f9;color:#0f172a;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;cursor:pointer}'
     + '#pc-bar button:focus-visible,#pc-bar a:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}'
-    + '@media (max-width:480px){#pc-bar{font-size:13px;padding:8px 12px}#pc-bar div{width:100%}#pc-bar button{flex:1;width:auto}}'
+    // One row on a phone, so that the page keeps its room.
+    + '@media (max-width:480px){#pc-bar{flex-wrap:nowrap;gap:10px;font-size:12.5px;line-height:1.35;padding:6px 10px}'
+    + '#pc-bar p{flex:1}#pc-bar .pc-more{display:none}#pc-bar div{flex:none;gap:6px}#pc-bar button{width:68px;font-size:14px}}'
     + '@media (max-height:480px){#pc-bar{flex-wrap:nowrap;font-size:13px;padding:6px 16px}#pc-bar button{width:96px}}'
     // Pages that center their content on the screen.
     + 'body.pc-centered{justify-content:flex-start;flex-direction:column;padding-top:0}'
@@ -101,8 +103,8 @@
       bar.id = 'pc-bar';
       bar.tabIndex = -1;
       bar.setAttribute('aria-label', 'Cookie choice');
-      bar.innerHTML = '<p>May we use Google Analytics and Meta cookies to see how CourtDraw is used and whether our ads work? '
-        + 'Everything works if you refuse. <a href="/privacy#cookies">Read more</a> <strong id="pc-now"></strong></p>'
+      bar.innerHTML = '<p>May we use Google Analytics and Meta cookies to measure visits and ads? '
+        + '<span class="pc-more">Everything works if you refuse. </span><a href="/privacy#cookies">Read more</a> <strong id="pc-now"></strong></p>'
         + '<div><button type="button" id="pc-no">Refuse</button><button type="button" id="pc-yes">Accept</button></div>';
       bar.querySelector('#pc-no').onclick = function () { answer('no'); };
       bar.querySelector('#pc-yes').onclick = function () { answer('yes'); };

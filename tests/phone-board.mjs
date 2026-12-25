@@ -226,9 +226,10 @@ test('the Match Chart card never covers a player or the ball', async () => {
   }
 });
 
-test('with the card shown, drawing and pinching still land under the finger', async () => {
+for (const above of ['card', 'cookie question']) test(`with the ${above} shown, drawing and pinching still land under the finger`, async () => {
   for (const size of [[390, 760], [844, 390]]) {
     const { ctx, page } = await open(size, { courtdraw_free_court: 'padel', ...LATER });
+    if (above === 'cookie question') { await page.evaluate(() => openCookieSettings()); await page.waitForTimeout(300); }
     await closeAll(page); await setBars(page, false);
     await page.addStyleTag({ content: '.player-token{pointer-events:none!important}' });
     await page.evaluate(() => setTool('arrow'));

@@ -12,7 +12,8 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execSync, execFileSync } from 'node:child_process';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -123,7 +124,7 @@ async function visitor(o = {}) {
   await ctx.route('https://stripe.test/**', r => r.fulfill({ contentType: 'text/html', body: '<h1>STRIPE</h1>' }));
   if (o.block) await ctx.route(o.block, r => r.abort());
   await ctx.addInitScript((s) => { try { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch {} },
-    { cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'tennis_singles', ...o.storage });
+    o.firstVisit ? {} : { cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'tennis_singles', ...o.storage });
   if (o.init) await ctx.addInitScript(o.init);
   if (o.cookies) await ctx.addCookies(o.cookies);
   const page = await ctx.newPage();
@@ -172,9 +173,39 @@ test('all pages: nothing loads before a choice, and the choice is offered', asyn
 });
 
 test('no page and no page template loads a tracker by itself', async () => {
-  const files = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /\.(html|js)$/.test(f) && !f.startsWith('tests/'));
+  const files = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /\.(html|js|py)$/.test(f) && !f.startsWith('tests/'));
   const bad = files.filter(f => f !== 'src/privacy-choice.js' && /googletagmanager\.com|connect\.facebook\.net|facebook\.com\/tr/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   same(bad, [], 'files');
+});
+
+test('the privacy page says what the code does, and has nothing left to fill in', async () => {
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const page = read('privacy.html').replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  assert(!/to be added|\[[^\]]*\]|lawyer/i.test(page), 'a note to ourselves is on the page');
+  assert(read('netlify/functions/weekly-digest.js').includes('digestSentMonth === thisMonth'), 'the digest is no longer monthly');
+  assert(/a monthly email about your plays/.test(page) && !/weekly/i.test(page), 'the digest is monthly');
+  assert(/reminders if you have not drawn a play or planned a session yet/.test(page), 'when reminders are sent');
+  assert(/email:\s+profileData\.email/.test(read('netlify/functions/get-club-members.js')) && /members and their email addresses/.test(page), 'who sees the email address of a club member');
+  assert(/share by link is contained in the link/.test(page), 'shared boards');
+});
+
+test('running a page generator brings no tracker back', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'generators-'));
+  try {
+    fs.cpSync(path.join(ROOT, 'scripts'), path.join(dir, 'scripts'), { recursive: true });
+    for (const [cmd, file] of [['node', 'generate-seo-pages.js'], ['python3', 'generate-seo-pages.py'], ['python3', 'generate-guides.py']]) {
+      if (!fs.existsSync(path.join(dir, 'scripts', file))) continue;
+      for (const f of fs.readdirSync(dir)) if (f !== 'scripts') fs.rmSync(path.join(dir, f), { recursive: true });
+      execFileSync(cmd, [path.join(dir, 'scripts', file)], { cwd: dir, stdio: 'pipe' });
+      const pages = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.html'));
+      assert(pages.length >= 3, `${file} wrote ${pages.length} pages`);
+      for (const p of pages) {
+        const html = fs.readFileSync(path.join(dir, p), 'utf8');
+        assert(!/googletagmanager|gtag\('config'|connect\.facebook|facebook\.com\/tr/.test(html), `${file} puts a tracker in ${p}`);
+        assert(html.includes('<script src="/src/privacy-choice.js">') && html.includes('data-cookie-settings'), `${file}: no choice in ${p}`);
+      }
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('each page type: accept loads what the page had before, and it lasts', async () => {
@@ -476,6 +507,75 @@ for (const size of [[390, 760], [844, 390], [1280, 760]]) {
     await v.ctx.close();
   });
 }
+
+for (const size of [[390, 760], [844, 390], [1280, 760]]) {
+  const at = size.join('x');
+  test(`${at}: on a first visit the question can be answered above the welcome and the court picker`, async () => {
+    const free = async (v, sheet) => {
+      await v.page.waitForSelector(`${sheet}.open`); await wait(300);
+      for (const e of [YES, NO, '#pc-bar p', '#pc-bar a']) same(await usable(v.page, e), 'ok', `${sheet}: ${e}`);
+      same(await covered(v.page, `${sheet} .modal-sheet, ${sheet} button, ${sheet} a, ${sheet} input`), [], sheet);
+      same(await usable(v.page, `${sheet} .modal-close`), 'ok', `${sheet}: close`);
+    };
+    for (const answerAt of ['#modal-welcome', '#modal-court-picker', 'never']) {
+      const v = await visitor({ size, firstVisit: true });
+      await v.go('/courtdraw-app.html'); await appReady(v.page);
+      await v.page.waitForSelector('#modal-welcome.open'); await wait(300);
+      same(await v.page.evaluate(() => { const s = document.querySelector('#modal-welcome .modal-sheet').getBoundingClientRect();
+        return ['.welcome-cta', '.welcome-signin a'].filter(q => { const b = document.querySelector(q).getBoundingClientRect(); return b.bottom > Math.min(s.bottom, innerHeight) || b.top < s.top; }); }), [], 'cut off in the welcome');
+      assert(await v.page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.welcome-title')); const t = r.getBoundingClientRect(), x = document.querySelector('#modal-welcome .modal-close').getBoundingClientRect(); return x.bottom <= t.top || x.left >= t.right; }), 'the X touches the title');
+      await free(v, '#modal-welcome');
+      await shot(v.page, `first-1-welcome-${at}`);
+      if (answerAt === '#modal-welcome') { await v.page.click(NO); same(await visible(v.page, '#modal-welcome .modal-sheet'), true, 'the welcome stays'); }
+      await v.page.click('.welcome-cta');
+      if (answerAt !== '#modal-welcome') await free(v, '#modal-court-picker');
+      await shot(v.page, `first-2-picker-${at}`);
+      if (answerAt === '#modal-court-picker') { await v.page.click(YES); assert(v.hits.length, 'accepted'); }
+      await v.page.locator('#court-grid-container .court-card').first().click(); await wait(300);
+      same(await visible(v.page, '#modal-court-picker'), false, 'a court can be chosen');
+      same(await visible(v.page), answerAt === 'never', 'the question stays until it is answered');
+      same(v.errors, [], 'page errors');
+      await v.ctx.close();
+    }
+  });
+}
+
+test('no sheet or full-screen list of the app covers the question', async () => {
+  for (const size of [[390, 760], [844, 390], [1280, 760]]) {
+    const v = await visitor({ size });
+    await v.go('/courtdraw-app.html'); await appReady(v.page);
+    const layers = await v.page.evaluate(() => [...document.querySelectorAll('.modal-backdrop, #community-library-modal, #pro-library-modal, #pwa-ios-modal')].map(e => e.id));
+    assert(layers.length > 10, String(layers));
+    for (const id of layers) {
+      await v.page.evaluate((id) => document.getElementById(id).classList.add('open', 'visible'), id);
+      same(await v.page.evaluate((id) => getComputedStyle(document.getElementById(id)).display, id), 'flex', id);
+      for (const e of [YES, NO]) same(await usable(v.page, e), 'ok', `${size} ${id}: ${e}`);
+      same(await v.page.evaluate((id) => { const b = document.getElementById(id).firstElementChild.getBoundingClientRect(); return b.bottom <= innerHeight + 1 && b.top >= document.getElementById('pc-bar').getBoundingClientRect().bottom - 1; }, id), true, `${size} ${id}: whole, below the question`);
+      await v.page.evaluate((id) => document.getElementById(id).classList.remove('open', 'visible'), id);
+    }
+    await v.ctx.close();
+  }
+});
+
+test('on a phone the question is one short row, and shows the padel players with the bars open', async () => {
+  const v = await visitor({ size: [390, 760] });
+  await v.go('/courtdraw-app.html'); await appReady(v.page);
+  const height = (await v.page.locator(BAR).boundingBox()).height;
+  assert(height <= 68, `${height}px high`);
+  await shot(v.page, 'tennis-390x760');
+  for (const court of ['padel', 'football', 'rugby_union']) {
+    await v.page.evaluate(c => switchCourt(c), court); await wait(700); await bars(v.page, true);
+    if (court === 'padel') await shot(v.page, 'padel-390x760-bars-open');
+    const hidden = await v.page.evaluate(() => {
+      const box = s => document.querySelector(s).getBoundingClientRect();
+      const top = Math.max(box('#pc-bar').bottom, box('#app-header').bottom), bottom = Math.min(box('#phase-bar').top, box('#toolbar').top);
+      return [...document.querySelectorAll('.player-token')].filter(e => { const b = e.getBoundingClientRect(); return b.top < top - 1 || b.bottom > bottom + 1 || b.left < -1 || b.right > innerWidth + 1; })
+        .map(e => `${e.textContent.trim()} ${Math.round(e.getBoundingClientRect().top)} (free: ${Math.round(top)}-${Math.round(bottom)})`);
+    });
+    same(hidden, [], `${court}: players under the bars`);
+  }
+  await v.ctx.close();
+});
 
 test('the other boxes on phones wait: install banner, trial notice moves down', async () => {
   const v = await visitor({ size: [390, 760], init: () => { localStorage.removeItem('pwa_banner_dismissed'); }, storage: { test_uid: 'u1',

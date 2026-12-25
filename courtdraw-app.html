@@ -182,6 +182,11 @@ body.portrait-mode #pc-bar {
 }
 body.presentation-mode #pc-bar { display: none; }
 body.pc-on #pwa-banner { display: none; }
+/* A sheet or a full-screen list starts below the question, so that it can be
+   answered at any moment, also on the first visit. */
+body.pc-on :is(.modal-backdrop, #pro-library-modal, #community-library-modal, #pwa-ios-modal) { top: var(--pc-h); }
+body.pc-on :is(.modal-sheet, #pro-lib-panel, #community-lib-panel) { max-height: min(88vh, calc(100vh - var(--pc-h) - 12px)); max-height: min(88dvh, calc(100dvh - var(--pc-h) - 12px)); }
+body.pc-on #pwa-ios-modal-box { box-sizing: border-box; max-height: calc(100vh - var(--pc-h)); max-height: calc(100dvh - var(--pc-h)); overflow-y: auto; }
 body.mc-on #board-area { padding-top: 18px; }
 body.media-active #mc-card, body.presentation-mode #mc-card { display: none; }
 /* On a phone the bars float over the board. While they are open the top bar
@@ -869,6 +874,15 @@ body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
 }
 .welcome-signin a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
 .welcome-signin a:hover { text-decoration: underline; }
+/* A phone on its side: everything on one screen, down to "Sign in". */
+@media (max-height: 480px) {
+  .welcome-body { padding: 0 24px 12px; overflow-y: auto; }
+  .welcome-logo { display: none; }
+  #modal-welcome .modal-header { position: absolute; top: 0; right: 0; padding: 2px 8px; border: 0; }
+  .welcome-title { margin-top: 46px; }
+  .welcome-sub, .welcome-steps { margin-bottom: 14px; }
+  .welcome-cta { margin-bottom: 8px; }
+}
 
 .paywall-hero { text-align: center; padding: 8px 0 16px; }
 .paywall-hero .pw-icon { font-size: 48px; }
@@ -3898,12 +3912,17 @@ let previewObj = null;
 let _ptWelcomeTimer = null;
 // Where the board starts on a phone held upright: below the Match Chart card or
 // the cookie question when one is shown, at the top of the screen when not.
-// `gap` is the space left for players standing on the edge of the court.
+// `gap` is the space left for players standing on the edge of the court. While
+// the cookie question is open the court fits between the bars, which would
+// otherwise hide the players at both ends.
 function portraitBoard() {
-  const on  = document.body.classList.contains('mc-on');
-  const gap = on ? 18 : 0;
-  const top = (on ? _stripHeight : 0) + gap;
-  return { W: window.innerWidth, H: window.innerHeight - top, top, gap };
+  const on     = document.body.classList.contains('mc-on');
+  const asking = on && document.body.classList.contains('pc-on');
+  const bar    = id => document.getElementById(id).offsetHeight;
+  const gap    = asking ? bar('app-header') : on ? 18 : 0;
+  const bottom = asking ? bar('phase-bar') + bar('toolbar') : 0;
+  const top    = (on ? _stripHeight : 0) + gap;
+  return { W: window.innerWidth, H: window.innerHeight - top - bottom, top, gap };
 }
 function updatePortraitLayout() {
   const W = window.innerWidth;
