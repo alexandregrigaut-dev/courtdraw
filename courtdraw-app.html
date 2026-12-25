@@ -311,6 +311,15 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
 .player-token.team-red  { background: var(--team-b-color, #dc2626); color: var(--team-b-ink); }
 .player-token.team-blue { background: var(--team-a-color, #60a5fa); color: var(--team-a-ink); }
 .player-token:active { cursor: grabbing; transform: translate(-50%,-50%) scale(1.15); box-shadow: 0 4px 16px rgba(0,0,0,0.6); }
+/* On phones: see sizeTokens(). The area for the finger stays 40 px. */
+[data-players="some"] .player-token { width: 28px; height: 28px; }
+[data-players="many"] .player-token { width: 24px; height: 24px; border-width: 1.5px; }
+[data-players="many"] .player-token[data-letters="3"] { font-size: 9px; letter-spacing: -0.03em; }
+[data-players="many"] .player-token[data-letters="4"] { font-size: 7px; letter-spacing: -0.05em; }
+@media (max-width: 599px), (max-height: 599px) {
+  .player-token::before { content: ''; position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; border-radius: 50%; transform: translate(-50%, -50%); }
+  .ball-token::before { width: 30px; height: 30px; }
+}
 .ball-token { background: transparent !important; border: none !important; box-shadow: none !important; width: 16px !important; height: 16px !important; }
 .ball-token svg { width: 16px; height: 16px; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6)); }
 /* ── Toolbar ── */
@@ -342,6 +351,14 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
     order: 99; right: calc(0px - var(--edge)); margin-left: -4px; margin-right: calc(0px - var(--edge));
     width: calc(54px + var(--edge)); min-width: calc(54px + var(--edge)); padding-right: calc(8px + var(--edge));
   }
+}
+/* On a wider screen they have their own place, and hold on to the edge when the
+   open bar is wider than the screen. */
+@media (min-width: 901px) {
+  #toolbar #btn-save, #toolbar #btn-share { position: sticky; z-index: 1; width: 44px; box-shadow: 0 0 0 4px var(--surface); }
+  #toolbar :is(#btn-save, #btn-share):not(:hover) { background: var(--surface); }
+  #toolbar #btn-save  { left: 4px;  right: 52px; }
+  #toolbar #btn-share { left: 52px; right: 4px; }
 }
 .tool-sep { width: 1px; min-width: 1px; height: 32px; background: var(--border); margin: 0 4px; }
 .tb-btn {
@@ -2286,6 +2303,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn" id="btn-save" title="Save tactic" onclick="openSaveDialog()">
     <span class="icon">💾</span><span>Save</span>
   </button>
+  <button class="tb-btn" id="btn-share" title="Share this play by link" onclick="shareBoard()">
+    <span class="icon">🔗</span><span>Share</span>
+  </button>
   <button class="tb-btn" title="My saved tactics" onclick="openLibrary()">
     <span class="icon">💼</span><span>My Plays</span><span id="myplays-badge" class="myplays-count"></span>
   </button>
@@ -2305,11 +2325,8 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn tb-advanced" id="btn-print" title="Print / Export PDF" onclick="exportPDF()">
     <span class="icon">🖨</span><span>Print</span>
   </button>
-  <button class="tb-btn tb-advanced" id="btn-present" title="Club Presentation Mode" onclick="enterPresentation()" style="display:none">
+  <button class="tb-btn tb-advanced" id="btn-present" title="Club Presentation Mode" onclick="enterPresentation()">
     <span class="icon">⛶</span><span>Present</span>
-  </button>
-  <button class="tb-btn tb-advanced" id="btn-share" title="Share this play by link" onclick="shareBoard()">
-    <span class="icon">🔗</span><span>Share</span>
   </button>
   <button class="tb-btn tb-advanced" id="btn-video" title="Video / Photo overlay — draw on match footage or screenshots (Pro/Club)" onclick="openMediaUpload()">
     <span class="icon">📹</span><span>Media</span>
@@ -3695,15 +3712,14 @@ const state = {
   color: '#ef4444',
   lineWidth: 3,
   objects: [],
-  undoStack: [],
-  redoStack: [],
+  steps: [],                 // for undo and redo, one pair of lists for every phase: see remember()
   isDrawing: false,
   startNX: 0, startNY: 0,
   points: [],
   selectedIdx: -1,           // index in state.objects of selected shape (-1 = none)
   selectDragStart: null,     // {nx,ny} where drag began
   selectObjSnapshot: null,   // deep copy of selected obj at drag start
-  preDragObjects: null,      // full objects snapshot before drag (for undo)
+  beforeGesture: null,       // the board before the finger came down (for undo)
   selectResizeHandle: null,  // 'tl'|'tr'|'bl'|'br' while resize-dragging, else null
   selectBboxSnapshot: null,  // bbox at drag start (for resize)
   isPro: false,
@@ -3729,7 +3745,7 @@ const state = {
   pinching: false, _pinchCooldown: null,
   videoObjectUrl: null,  // current video object URL (revoked on close)
   imageObjectUrl: null,  // current image object URL (revoked on close)
-  mediaLoadUndoDepth: -1, // undoStack.length at the moment media was loaded; -1 = no media
+  mediaLoadStep: -1, // number of the last step at the moment media was loaded; -1 = no media
 };
 
 const COLORS = ['#ef4444','#3b82f6','#22c55e','#f59e0b','#ffffff','#111827','#a855f7','#f97316'];
@@ -3801,6 +3817,7 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
     const btn = document.getElementById(id);
     if (btn) btn.classList.toggle('pro-lock', !hasPro);
   });
+  document.getElementById('btn-present').classList.toggle('pro-lock', !isClub);
   // Update header logo (club logo replaces CourtDraw logo for club users)
   updateHeaderLogo();
   if (isClub) updateClubUI();
@@ -4328,6 +4345,9 @@ canvas.addEventListener('pointerup', onUp);
 canvas.addEventListener('pointercancel', () => {
   state.isDrawing = false;
   previewObj = null;
+  // What the eraser or a pull already did stays, and can be taken back.
+  remember(state.beforeGesture);
+  state.beforeGesture = null;
   redrawAll();
 });
 
@@ -4350,15 +4370,15 @@ function onDown(e) {
     tellMeta('FirstDraw');   // once per browser
   }
   if (state.tool !== 'eraser') { trackFirstAction('draw'); trackSharedPlayDraw(); }
-  // Save undo snapshot before the first erase so the whole drag gesture is one undo unit
-  if (state.tool === 'eraser') { saveUndo(); eraseAt(nx, ny); redrawAll(); }
+  // One step for the whole gesture, however many drawings it erases
+  if (state.tool === 'eraser') { state.beforeGesture = boardNow(); eraseAt(nx, ny); redrawAll(); }
   canvas.setPointerCapture(e.pointerId);
 }
 
 function onMove(e) {
   if (!state.isDrawing) return;
   // Cancel drawing if a pinch started mid-stroke
-  if (state.pinching) { state.isDrawing = false; previewObj = null; redrawAll(); return; }
+  if (state.pinching) { state.isDrawing = false; previewObj = null; remember(state.beforeGesture); state.beforeGesture = null; redrawAll(); return; }
   e.preventDefault();
   const { nx, ny } = getPos(e);
   if (state.tool === 'select') { handleSelectMove(nx, ny); return; }
@@ -4375,12 +4395,16 @@ function onUp(e) {
   const { nx, ny } = getPos(e);
   if (state.tool === 'select') { handleSelectUp(nx, ny); return; }
   const dx = Math.abs(nx - state.startNX), dy = Math.abs(ny - state.startNY);
-  // Eraser: saveUndo already called in onDown; erase at final position too
-  if (state.tool === 'eraser') { eraseAt(nx, ny); previewObj = null; redrawAll(); return; }
+  if (state.tool === 'eraser') {   // at the last position too
+    eraseAt(nx, ny); previewObj = null;
+    remember(state.beforeGesture); state.beforeGesture = null;
+    redrawAll(); return;
+  }
   if (dx < 3 && dy < 3) { previewObj = null; return; }
   const obj = buildObject(state.startNX, state.startNY, nx, ny, state.points);
   if (obj) {
-    saveUndo(); state.objects.push(obj); saveCurrentPhase(); scheduleSaveNudge(); claimFreeCourt();
+    const before = boardNow();
+    state.objects.push(obj); remember(before); scheduleSaveNudge(); claimFreeCourt();
   }
   previewObj = null;
   redrawAll();
@@ -4541,7 +4565,7 @@ function handleSelectDown(e, nx, ny) {
           state.selectBboxSnapshot = bbox ? { ...bbox } : {};
           state.selectDragStart    = { nx, ny };
           state.selectObjSnapshot  = JSON.parse(JSON.stringify(selObj));
-          state.preDragObjects     = JSON.parse(JSON.stringify(state.objects));
+          state.beforeGesture      = boardNow();
           state.isDrawing          = true;
           canvas.setPointerCapture(e.pointerId);
           return;
@@ -4561,7 +4585,7 @@ function handleSelectDown(e, nx, ny) {
           state.selectBboxSnapshot = { ...bbox };
           state.selectDragStart    = { nx, ny };
           state.selectObjSnapshot  = JSON.parse(JSON.stringify(selObj));
-          state.preDragObjects     = JSON.parse(JSON.stringify(state.objects));
+          state.beforeGesture      = boardNow();
           state.isDrawing          = true;
           canvas.setPointerCapture(e.pointerId);
           return;
@@ -4581,7 +4605,7 @@ function handleSelectDown(e, nx, ny) {
     state.selectBboxSnapshot = null;
     state.selectDragStart    = { nx, ny };
     state.selectObjSnapshot  = JSON.parse(JSON.stringify(state.objects[hitIdx]));
-    state.preDragObjects     = JSON.parse(JSON.stringify(state.objects));
+    state.beforeGesture      = boardNow();
     state.isDrawing          = true;
     canvas.setPointerCapture(e.pointerId);
     redrawAll();
@@ -4609,16 +4633,13 @@ function handleSelectMove(nx, ny) {
 
 function handleSelectUp(nx, ny) {
   if (state.selectedIdx < 0) return;
-  const dnx = nx - state.selectDragStart.nx;
-  const dny = ny - state.selectDragStart.ny;
-  if ((Math.abs(dnx) > 3 || Math.abs(dny) > 3) && state.preDragObjects) {
-    state.undoStack.push(JSON.stringify(state.preDragObjects));
-    if (state.undoStack.length > 50) state.undoStack.shift();
-    state.redoStack = [];
-    updateUndoButtons();
-    saveCurrentPhase();
+  // A tap that only chose the drawing does not nudge it.
+  if (Math.abs(nx - state.selectDragStart.nx) <= 3 && Math.abs(ny - state.selectDragStart.ny) <= 3) {
+    state.objects[state.selectedIdx] = state.selectObjSnapshot;
+    redrawAll();
   }
-  state.preDragObjects     = null;
+  remember(state.beforeGesture);
+  state.beforeGesture      = null;
   state.selectResizeHandle = null;
   updateSelectBar();
 }
@@ -4815,7 +4836,7 @@ function deselectObject(redraw = true) {
   state.selectedIdx       = -1;
   state.selectDragStart   = null;
   state.selectObjSnapshot = null;
-  state.preDragObjects    = null;
+  state.beforeGesture     = null;
   const bar = document.getElementById('select-action-bar');
   if (bar) bar.classList.remove('visible');
   if (redraw) redrawAll();
@@ -4823,9 +4844,9 @@ function deselectObject(redraw = true) {
 
 function deleteSelected() {
   if (state.selectedIdx < 0) return;
-  saveUndo();
+  const before = boardNow();
   state.objects.splice(state.selectedIdx, 1);
-  saveCurrentPhase();
+  remember(before);
   deselectObject();
 }
 
@@ -4856,9 +4877,9 @@ function buildSelectBar() {
     d.addEventListener('pointerdown', (ev) => {
       ev.stopPropagation();
       if (state.selectedIdx < 0 || state.selectedIdx >= state.objects.length) return;
-      saveUndo();
+      const before = boardNow();
       state.objects[state.selectedIdx].color = c;
-      saveCurrentPhase();
+      remember(before);
       redrawAll();
       updateSelectBar();
     });
@@ -4898,11 +4919,11 @@ function handleTextTool(e) {
     const text = field.value.trim();
     wrap.classList.remove('show');
     if (text) {
-      saveUndo();
+      const before = boardNow();
       const fontSize = Math.max(14, state.lineWidth * 5) * 1.4;
       state.objects.push({ type:'text', color:state.color, lineWidth:state.lineWidth, fontSize,
                            nx: wrap._pendingNx, ny: wrap._pendingNy, text });
-      saveCurrentPhase();
+      remember(before);
       claimFreeCourt();
       redrawAll();
     }
@@ -4950,41 +4971,76 @@ document.getElementById('text-input-field').addEventListener('blur', () => {
 });
 
 // ── Undo / Redo ──
-function saveUndo(push=true) {
-  if (push) {
-    state.undoStack.push(JSON.stringify(state.objects));
-    if (state.undoStack.length > 50) state.undoStack.shift();
-    state.redoStack = [];
-  }
+// A step is the phase as it was before one action: its drawings, its players and
+// the ball, and which formation they stood in. Every phase has its own steps; they
+// go when another play or another court comes on the board (forgetSteps).
+let _stepNo = 0;
+function boardNow() {
+  return JSON.stringify({ objects: state.objects, tokens: state.tokenPositions, formation: _activeFormationId });
+}
+function steps() {
+  return state.steps[state.currentPhase] || (state.steps[state.currentPhase] = { undo: [], redo: [] });
+}
+// Call after an action with what boardNow() gave before it. An action that
+// changed nothing is no step.
+function remember(before, all) {
+  if (!before || (!all && before === boardNow())) return;
+  const list = steps();
+  list.undo.push({ no: ++_stepNo, board: before, all });
+  if (list.undo.length > 50) list.undo.shift();
+  list.redo = [];
+  saveCurrentPhase();
   updateUndoButtons();
+}
+function forgetSteps() {
+  state.steps = [];
+  state.beforeGesture = null;
+  updateUndoButtons();
+}
+// `all` is for the one action that takes every phase: clearing the board.
+function wholeBoard() {
+  saveCurrentPhase();
+  return { phases: state.phases, currentPhase: state.currentPhase, steps: state.steps };
+}
+function takeStep(from, to) {
+  const step = steps()[from].pop();
+  document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
+  deselectObject(false);
+  const back = { no: step.no, board: boardNow(), all: step.all && wholeBoard() };
+  if (step.all) Object.assign(state, step.all);
+  steps()[to].push(back);
+  const board = JSON.parse(step.board);
+  state.objects = board.objects;
+  state.tokenPositions = board.tokens;
+  _activeFormationId = board.formation;
+  saveCurrentPhase();
+  redrawAll();
+  renderTokensFromState();
+  updatePhaseUI();
+  updateUndoButtons();
+  _renderFormationChips();
 }
 function undo() {
   const imgEl = document.getElementById('image-overlay');
   const vidEl = document.getElementById('video-overlay');
   const mediaVisible = (imgEl && imgEl.style.display !== 'none') ||
                        (vidEl && vidEl.style.display !== 'none');
-  // If media is loaded and no strokes have been drawn since loading it,
-  // ↩ removes the media. If strokes were drawn after loading, ↩ undoes them
-  // (the media stays visible).
-  if (mediaVisible && state.undoStack.length <= state.mediaLoadUndoDepth) {
+  const last = steps().undo.at(-1);
+  // If media is loaded and nothing was done since loading it, ↩ removes the
+  // media. If something was, ↩ takes that back (the media stays visible).
+  if (mediaVisible && (!last || last.no <= state.mediaLoadStep)) {
     closeMedia(); return;
   }
-  if (!state.undoStack.length) { showToast('Nothing left to undo.'); return; }
-  state.redoStack.push(JSON.stringify(state.objects));
-  state.objects = JSON.parse(state.undoStack.pop());
-  saveCurrentPhase();
-  redrawAll(); updateUndoButtons();
+  if (!last) { showToast('Nothing left to undo.'); return; }
+  takeStep('undo', 'redo');
 }
 function redo() {
-  if (!state.redoStack.length) { showToast('Nothing left to redo.'); return; }
-  state.undoStack.push(JSON.stringify(state.objects));
-  state.objects = JSON.parse(state.redoStack.pop());
-  saveCurrentPhase();
-  redrawAll(); updateUndoButtons();
+  if (!steps().redo.length) { showToast('Nothing left to redo.'); return; }
+  takeStep('redo', 'undo');
 }
 function updateUndoButtons() {
-  document.getElementById('btn-undo').disabled = !state.undoStack.length;
-  document.getElementById('btn-redo').disabled = !state.redoStack.length;
+  document.getElementById('btn-undo').disabled = !steps().undo.length;
+  document.getElementById('btn-redo').disabled = !steps().redo.length;
 }
 
 // ── Clear ──
@@ -5008,11 +5064,13 @@ function confirmClear() {
 
 function clearBoard() {
   closeMedia();
-  saveUndo();
+  const before = boardNow(), all = wholeBoard();
   state.objects = [];
   // Reset all phases to empty, stay on phase 0
   state.phases = [{ objects: [], tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
   state.currentPhase = 0;
+  state.steps = [];
+  if ((all.phases || []).length > 1 || before !== boardNow()) remember(before, all);
   clearAuthorCredit();
   updatePhaseUI();
   redrawAll();
@@ -5177,6 +5235,19 @@ function getBallSvg(courtId) {
   return svgs[type] || svgs.soccer;
 }
 
+function setTokenLabel(el, label) {
+  el.textContent = label;
+  el.dataset.letters = String(label ?? '').length;
+}
+// On a phone a full pitch is about 200 px wide. The more players a team has, the
+// smaller they are drawn; pictures and links keep their own sizes.
+function sizeTokens() {
+  const count = team => state.tokenPositions.filter(t => t.team === team).length;
+  const most  = Math.max(count('blue'), count('red'));
+  document.getElementById('token-layer').dataset.players =
+    Math.min(window.innerWidth, window.innerHeight) >= 600 || most < 5 ? '' : most < 8 ? 'some' : 'many';
+}
+
 function createTokenEl(i) {
   const t = state.tokenPositions[i];
   const el = document.createElement('div');
@@ -5185,12 +5256,13 @@ function createTokenEl(i) {
     el.innerHTML = getBallSvg(state.courtId);
   } else {
     el.className = `player-token team-${t.team}`;
-    el.textContent = t.label;
+    setTokenLabel(el, t.label);
   }
   el.dataset.idx = i;
   document.getElementById('token-layer').appendChild(el);
   makeDraggable(el, i);
   positionToken(el, t.pct[0], t.pct[1]);
+  sizeTokens();
   return el;
 }
 
@@ -5228,13 +5300,27 @@ function repositionTokens() {
     const t = state.tokenPositions[i];
     if (t) positionToken(el, t.pct[0], t.pct[1]);
   });
+  sizeTokens();
+}
+
+// The areas that take a finger are larger than the players and lie over each
+// other, so the one whose middle is nearest wins.
+function nearestToken(el, x, y) {
+  let best = el, least = Infinity;
+  for (const other of document.querySelectorAll('.player-token')) {
+    const b = other.getBoundingClientRect(), far = Math.hypot(b.x + b.width / 2 - x, b.y + b.height / 2 - y);
+    if (far < least) { least = far; best = other; }
+  }
+  return best;
 }
 
 function makeDraggable(el, idx) {
-  let dragging = false, hasMoved = false, ox, oy, startL, startT;
+  let dragging = false, hasMoved = false, ox, oy, startL, startT, before;
   let longPressTimer = null;
   function start(e) {
     e.preventDefault(); e.stopPropagation();
+    const near = nearestToken(el, e.clientX, e.clientY);
+    if (near !== el && near._pull) return near._pull(e);
     // Free users on a locked court: token drag is also blocked
     if (!state.isPro && !state.isClub && state.freeCourt
         && state.courtId !== state.freeCourt
@@ -5242,7 +5328,7 @@ function makeDraggable(el, idx) {
       openCourtPaywall(COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your sport');
       return;
     }
-    dragging = true; hasMoved = false;
+    dragging = true; hasMoved = false; before = boardNow();
     ox = e.clientX; oy = e.clientY;
     startL = parseFloat(el.style.left) || 0;
     startT = parseFloat(el.style.top) || 0;
@@ -5299,8 +5385,10 @@ function makeDraggable(el, idx) {
       if (tok && tok.team !== 'ball') renameToken(idx, el);
     } else {
       _resetActiveFormation(); // user dragged a token — formation is now custom
+      remember(before);
     }
   }
+  el._pull = start;
   el.addEventListener('pointerdown', start, { passive: false });
   el.addEventListener('pointermove', move, { passive: false });
   el.addEventListener('pointerup', end);
@@ -5324,7 +5412,8 @@ function renameToken(idx, el) {
     if (committed) return;
     committed = true;
     const v = inp.value.trim().slice(0, 4);
-    if (v) { t.label = v; el.textContent = v; }
+    const before = boardNow();
+    if (v) { t.label = v; setTokenLabel(el, v); remember(before); }
     inp.remove();
   }
   inp.addEventListener('blur', commit);
@@ -5492,6 +5581,7 @@ function switchCourt(id, locked, skipReset) {
   state.courtId = id;
   const court = COURTS.find(c => c.id === id);
   if (!court) return;
+  if (skipReset || id !== prevCourtId) forgetSteps();
   setCourtChip(court);
   const svg = document.getElementById('court-svg');
   svg.classList.add('switching');
@@ -5506,6 +5596,7 @@ function switchCourt(id, locked, skipReset) {
         state.objects = [];
         redrawAll();
         resetTokensToDefaults();
+        forgetSteps();
       } else if (!skipReset) {
         // Same court re-selected: just re-position existing tokens
         repositionTokens();
@@ -7901,7 +7992,7 @@ function afterShare(copied) {
   if (!state.isClub && !sessionStorage.getItem(key)) {
     sessionStorage.setItem(key, '1');
     if (free) {
-      showUpgradeToast('Link ready. With Pro your play moves, phase by phase.', 'See Pro →',
+      showUpgradeToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} With Pro your play moves, phase by phase.`, 'See Pro →',
         () => openPaywall('With Pro your play moves, phase by phase.', 'share'), 7000);
     } else {
       showUpgradeToast(
@@ -8077,8 +8168,6 @@ function updateClubUI() {
   const myClubWrap = document.getElementById('my-club-wrap');
   if (myClubWrap) myClubWrap.style.display = (state.isClub && !state.isClubOwner) ? 'block' : 'none';
   if (state.isClub && !state.isClubOwner) loadMyClub();
-  const presentBtn = document.getElementById('btn-present');
-  if (presentBtn) presentBtn.style.display = 'flex';
 }
 
 // ── My Club panel (coaches only) ──────────────────────────────────────────
@@ -8425,6 +8514,7 @@ function loadPhase(idx) {
   redrawAll();
   renderTokensFromState();
   updatePhaseUI();
+  updateUndoButtons();
 }
 
 function addPhase() {
@@ -8633,7 +8723,7 @@ function loadMediaFile(input) {
     imgEl.style.display = 'block';
     imgEl.style.opacity = '0.75';
     bar.classList.add('visible');
-    state.mediaLoadUndoDepth = state.undoStack.length; // track for smart undo
+    state.mediaLoadStep = _stepNo; // track for smart undo
     // Expand board-area to full viewport so image fills the screen in any orientation
     document.body.classList.add('media-active');
     scheduleSyncCanvas();
@@ -8681,7 +8771,7 @@ function loadMediaFile(input) {
       vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 1 / 30);
     };
 
-    state.mediaLoadUndoDepth = state.undoStack.length; // track for smart undo
+    state.mediaLoadStep = _stepNo; // track for smart undo
     input.value = '';
     showToast('Video loaded — draw over it to annotate!');
   }
@@ -8706,7 +8796,7 @@ function closeMedia() {
   document.getElementById('video-opacity').value      = 75;
   if (state.videoObjectUrl) { URL.revokeObjectURL(state.videoObjectUrl); state.videoObjectUrl = null; }
   if (state.imageObjectUrl) { URL.revokeObjectURL(state.imageObjectUrl); state.imageObjectUrl = null; }
-  state.mediaLoadUndoDepth = -1;
+  state.mediaLoadStep = -1;
   document.body.classList.remove('media-active');
   scheduleSyncCanvas();
   window.__videoResizeCb = null;
@@ -8851,7 +8941,11 @@ async function exportClip() {
 
 // ── Presentation Mode ─────────────────────────────────────────────────────
 function enterPresentation() {
-  if (!state.isClub) { showToast('Presentation mode is a Club feature.'); return; }
+  if (!state.isClub) {
+    if (state.isPro) openProUpgradeModal();   // Club for who has Pro
+    else openPaywall('Presentation mode is part of Club: your board on the whole screen, with your club\'s name and logo.', 'feature:presentation');
+    return;
+  }
   document.body.classList.add('presentation-mode');
 
   // Set logo + club name
@@ -8995,6 +9089,7 @@ function applyFormation(formationId) {
   const layer = document.getElementById('token-layer');
   if (!layer) return;
   layer.innerHTML = '';
+  const before = boardNow();
   // Keep ball token if present (formations don't include ball token)
   const ballToken = state.tokenPositions.find(t => t.team === 'ball');
   state.tokenPositions = formation.tokens.map(t => ({ ...t, pct: [...t.pct] }));
@@ -9003,12 +9098,8 @@ function applyFormation(formationId) {
   for (let i = 0; i < state.tokenPositions.length; i++) createTokenEl(i);
   repositionTokens();
 
-  // Persist to current phase
-  if (state.phases && state.currentPhase < state.phases.length) {
-    state.phases[state.currentPhase].tokens = JSON.parse(JSON.stringify(state.tokenPositions));
-  }
-
   _activeFormationId = formationId;
+  remember(before);
   _renderFormationChips(); // refresh active highlight
 
   gtag('event', 'apply_formation', { event_category: 'engagement', formation_id: formationId, court_id: state.courtId });
@@ -9703,8 +9794,9 @@ function init() {
     badge.onclick = () => openBillingPortal();
   }
   // Apply pro-lock visual cue on gated toolbar buttons (pre-Firebase state)
+  if (!state.isClub) document.getElementById('btn-present').classList.add('pro-lock');
   if (!state.isPro) {
-    ['btn-print', 'btn-video'].forEach(id => {
+    ['btn-print', 'btn-video', 'btn-clip'].forEach(id => {
       const btn = document.getElementById(id);
       if (btn) btn.classList.add('pro-lock');
     });
@@ -10452,6 +10544,8 @@ function loadLibTactic(t, toastMsg) {
     state.phases = [{ objects: JSON.parse(JSON.stringify(state.objects)), tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
     state.currentPhase = 0;
   }
+  forgetSteps();
+  _resetActiveFormation();
   updatePhaseUI();
   syncCanvas();
   renderTokensFromState();
@@ -10781,8 +10875,9 @@ function addPlayer() {
   let count = team === 'blue' ? blueCount + 1 : redCount + 1;
   while (usedLabels.has(prefix + count)) count++;
   const label = prefix + count;
-  const newToken = { team, label, pct: [0.5, 0.5] };
+  const newToken = { team, label, pct: [0.5, 0.5] }, before = boardNow();
   state.tokenPositions.push(newToken);
+  remember(before);
   const idx = state.tokenPositions.length - 1;
   createTokenEl(idx);
   repositionTokens();
@@ -10795,7 +10890,9 @@ function removePlayer(idx) {
     showToast('At least one player must remain.');
     return;
   }
+  const before = boardNow();
   state.tokenPositions.splice(idx, 1);
+  remember(before);
   // Rebuild all token elements (indices shifted)
   const layer = document.getElementById('token-layer');
   layer.innerHTML = '';
@@ -10805,7 +10902,12 @@ function removePlayer(idx) {
 
 function confirmResetPositions() {
   if (!confirm('Reset all players to default positions for this sport?')) return;
-  resetTokensToDefaults();
+  // The players of this phase; the drawings and the other phases stay.
+  const before = boardNow();
+  state.tokenPositions = getDefaultTokensForCourt(state.courtId);
+  _resetActiveFormation();
+  remember(before);
+  renderTokensFromState();
   showToast('Players reset to default positions.');
 }
 
