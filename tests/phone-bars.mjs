@@ -154,17 +154,29 @@ test('one tap on Hide closes them at once, and that is remembered', async () => 
     const { ctx, page } = await ready(size);
     assert(/^Hide$/.test(await label(page)), `${size}: the button says ${await label(page)}`);
     await tap(page, '#toolbar-pin-btn');
-    // A busy machine draws the slide late. Before, they took 3 seconds to go.
-    for (let i = 0; i < 15 && await cleanWrong(page); i++) await page.waitForTimeout(100);
+    // Closed at once, not by a timer; a busy machine may draw the slide late.
+    assert(await page.evaluate(() => !/(pt|ls)-chrome-visible/.test(document.body.className)), `${size}: still open after the tap`);
+    await page.waitForFunction(() => !document.getElementById('app-header').getAnimations().length);
     assert(!(await cleanWrong(page)), `${size}: ${await cleanWrong(page)}`);
-    // The next visit starts clean, with no bars passing by.
+    // The next visit starts clean, with no bars passing by in any frame.
     await ctx.addInitScript(() => {
-      window.__flash = false;
-      new MutationObserver(() => { if (document.body && /(pt|ls)-chrome-visible/.test(document.body.className)) window.__flash = true; }).observe(document, { attributes: true, subtree: true, childList: true, attributeFilter: ['class'] });
+      window.__flash = '';
+      (function look() {
+        for (const id of ['app-header', 'phase-bar', 'toolbar']) {
+          const e = document.getElementById(id), b = e && e.getBoundingClientRect();
+          if (b && b.height && b.bottom > 1 && b.top < innerHeight - 1 && getComputedStyle(e).visibility === 'visible') window.__flash = window.__flash || `${id}, ${document.readyState}`;
+        }
+        requestAnimationFrame(look);
+      })();
     });
     await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token') && window._showPtChrome); await page.waitForTimeout(600);
-    assert(!(await page.evaluate(() => window.__flash)), `${size}: the bars came by`);
+    const flash = await page.evaluate(() => window.__flash);
+    assert(!flash, `${size}: the bars came by (${flash})`);
     assert(!(await cleanWrong(page)), `${size}, next time: ${await cleanWrong(page)}`);
+    // ...and the dots still open them.
+    await tap(page, '#pt-bottom-hint');
+    await page.waitForFunction(() => !document.getElementById('app-header').getAnimations().length);
+    assert(!(await barsWrong(page)), `${size}, the dots next time: ${await barsWrong(page)}`);
     await ctx.close();
   }
 });

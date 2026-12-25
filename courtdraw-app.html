@@ -5,6 +5,8 @@
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <script src="/src/privacy-choice.js" data-meta data-app></script>
+  <!-- A phone whose bars were closed starts without them: see phoneBars(). -->
+  <script>try{if(Math.min(screen.width,screen.height)<600&&localStorage.getItem('toolbar_pinned')==='0'&&location.hash.indexOf('#s=')!==0)document.documentElement.classList.add('bars-closed');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>CourtDraw — Tactics Board for Coaches | 38+ Sports</title>
 <meta name="robots" content="noindex">
@@ -1753,6 +1755,11 @@ body.bars-fit #pwa-banner {
   bottom: calc(var(--toolbar-h) + var(--phase-bar-h) + env(safe-area-inset-bottom)); padding-bottom: 14px;
 }
 body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
+/* Until they are opened, closed bars are not drawn at all: while the page loads
+   they would pass by. Only in the two layouts where bars can be closed. */
+@media (max-aspect-ratio: 10/11), (max-width: 900px) and (orientation: landscape) {
+  .bars-closed body :is(#app-header, #phase-bar, #toolbar) { visibility: hidden; transition: none; }
+}
 @media (max-width: 900px) and (orientation: landscape) {
   body.bars-fit #pwa-banner { padding-top: 6px; padding-bottom: 6px; }
 }
@@ -3981,6 +3988,7 @@ function barsStartClosed() {
   try { return phoneBars() && localStorage.getItem('toolbar_pinned') === '0'; } catch { return false; }
 }
 function setPhoneBars(open) {
+  if (open) document.documentElement.classList.remove('bars-closed');   // only for the start of the page
   document.body.classList.toggle('toolbar-pinned', open);
   document.body.classList.toggle('pt-chrome-visible', open);
   document.body.classList.toggle('ls-chrome-visible', open);
