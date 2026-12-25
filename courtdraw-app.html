@@ -1079,6 +1079,12 @@ body.dialog-open #pwa-banner { display: none; }
 @media (max-width: 767px) {
   #toast { white-space: normal; max-width: calc(100vw - 32px); text-align: center; }
 }
+/* On a phone the board fills the screen, so a message lies over the header and
+   not over the players at the near end. */
+@media (max-width: 767px), (max-width: 900px) and (orientation: landscape) {
+  #toast { top: calc(env(safe-area-inset-top) + 6px); bottom: auto; width: max-content; box-sizing: border-box; }
+  body.pc-on #toast { top: calc(var(--pc-h) + 6px); }   /* the cookie question stays free */
+}
 /* ── Formations panel ───────────────────────────────────────────────── */
 #formations-panel {
   display: none; position: fixed;
@@ -1955,6 +1961,10 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.comm-card-desc {
+  margin: 0; font-size: 12px; line-height: 1.4; color: #b6c2d2;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .comm-card-badges { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
 .comm-sport-badge {
   display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px;
@@ -1991,9 +2001,8 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   /* Grid stays scrollable (overflow-y: auto from base) — just change layout */
   #community-lib-grid { grid-template-columns: 1fr; gap: 5px; padding: 8px 14px; }
   .comm-card { flex-direction: row; align-items: stretch; border-radius: 10px; }
-  .comm-card-thumb { display: none; }
-  /* On mobile the thumbnail is hidden so border-radius reset is not needed */
-  .comm-card-body { padding: 10px 14px; flex: 1; }
+  .comm-card-thumb { width: 110px; align-self: flex-start; margin: 10px 0 10px 10px; border-radius: 6px; }
+  .comm-card-body { padding: 10px 12px; flex: 1; min-width: 0; }
   .comm-card-name { font-size: 13px; }
   #community-lib-filter-bar { flex-wrap: nowrap; overflow-x: auto; padding: 6px 14px; scrollbar-width: none; }
   #community-lib-filter-bar::-webkit-scrollbar { display: none; }
@@ -9510,7 +9519,8 @@ function init() {
     gtag('event', 'shared_play_opened', { event_category: 'engagement', court_id: state.courtId });
   }
   // The invitation on a shared play: an empty board of the same sport.
-  const _invited = _query.get('utm_source') === 'shared_board' && COURTS.some(c => c.id === _query.get('court'));
+  const _namedCourt = COURTS.some(c => c.id === _query.get('court'));
+  const _invited = _namedCourt && _query.get('utm_source') === 'shared_board';
   _fromSharedPlay = sharedBoard ? 'shared' : _invited ? 'own' : null;
   if (phoneBars()) setPhoneBars(!barsStartClosed());
   buildColors();
@@ -9689,9 +9699,9 @@ function init() {
     }
     // A drawing is about to come back, or already has: nothing may cover it.
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
-    // Nor over the board a shared play invited them to: its sport is chosen.
-    // Nor over a play they asked for.
-    if (!sharedBoard && !_invited && !_wantsQueuedPlay && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    // Nor over the court their link names: the sport is chosen. Nor over a play
+    // they asked for.
+    if (!sharedBoard && !_namedCourt && !_wantsQueuedPlay && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -10059,7 +10069,6 @@ function renderCommunityGrid() {
   // Store current slice for click handlers
   window._commCurrentSlice = slice;
 
-  const isMobile = window.innerWidth < 600;
   const e = escHtml;
 
   const currentUid = window.__currentUser && window.__currentUser.uid;
@@ -10071,7 +10080,7 @@ function renderCommunityGrid() {
     const author  = e(t.authorName || '');
     const sportBadge  = sport  ? `<span class="comm-sport-badge">${sport}</span>` : '';
     const catBadge    = cat    ? `<span class="comm-cat-badge">${cat}</span>`    : '';
-    const thumbHtml   = isMobile ? '' : `<div class="comm-card-thumb">${renderTacticThumb(t)}</div>`;
+    const thumbHtml   = `<div class="comm-card-thumb">${renderTacticThumb(t)}</div>`;
     const isMyPlay    = t._source === 'published' && t.id && t.authorUid && t.authorUid === currentUid;
     const unpubBtn    = isMyPlay
       ? `<button class="comm-unpub-btn" onclick="event.stopPropagation();unpublishCommunityPlay(this.dataset.playId,this)" data-play-id="${e(t.id)}" title="Remove from Community Library">Unpublish</button>`
@@ -10091,6 +10100,7 @@ function renderCommunityGrid() {
       ${thumbHtml}
       <div class="comm-card-body">
         <div class="comm-card-name">${name}</div>
+        ${t.description ? `<p class="comm-card-desc">${e(t.description)}</p>` : ''}
         <div class="comm-card-badges">${sportBadge}${catBadge}</div>
         ${authorHtml}
         ${saveCountBadge}
@@ -10116,8 +10126,15 @@ function loadCommunityPlay(t) {
   if (t.authorName && t.authorName !== 'CourtDraw Team') {
     showAuthorCredit(t.authorName);
   }
-  // One-per-session upsell toast for free users only
-  if (!state.isPro && !state.isClub && !sessionStorage.getItem('_commFreeToast')) {
+  // A word about Pro, once a visit and for free users only: from the third play
+  // they open, and never on the visit on which they opened their first.
+  let opened = 0;
+  try {
+    opened = (Number(localStorage.getItem('courtdraw_plays_opened')) || 0) + 1;
+    localStorage.setItem('courtdraw_plays_opened', opened);
+    if (opened === 1) sessionStorage.setItem('_commFreeToast', '1');
+  } catch { opened = 0; }
+  if (opened > 2 && !state.isPro && !state.isClub && !sessionStorage.getItem('_commFreeToast')) {
     sessionStorage.setItem('_commFreeToast', '1');
     setTimeout(() => showToast('Great taste. Publish your own plays with Pro →', 4000), 900);
   }
