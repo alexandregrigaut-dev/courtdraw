@@ -375,7 +375,16 @@
     import { doc, getDoc } from 'firebase/firestore';
 
     const params = new URLSearchParams(location.search);
-    const explicitNext = params.get('next');
+    // Where to go after signing in: a page of this site, or else the app.
+    function returnPage(value) {
+      if (!value) return null;
+      try {
+        const url = new URL(value, location.origin);
+        if (url.origin === location.origin && (url.protocol === 'https:' || url.protocol === 'http:')) return url.href;
+      } catch { /* not an address */ }
+      return '/courtdraw-app.html';
+    }
+    const explicitNext = returnPage(params.get('next'));
     // The only thing that may lead from this page to Stripe is its own
     // ?checkout= link. A plan left in storage by a paywall someone closed is
     // not one: this page says "no credit card required", and used to open a

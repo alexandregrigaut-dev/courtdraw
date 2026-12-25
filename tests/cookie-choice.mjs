@@ -53,6 +53,7 @@ const BASE = `http://localhost:${PORT}`;
 const browser = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP *.courtdraw.test 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] });
 
 // ── Stand-ins ────────────────────────────────────────────────────────────────
+// The stand-ins send to .test addresses, which exist nowhere.
 const TRACKER = /(google-analytics|googletagmanager|analytics\.google|doubleclick|googleadservices|facebook|fbcdn)\./;
 const parent = `location.hostname.endsWith('.test') ? '; domain=.courtdraw.test' : ''`;
 const GTAG = `(() => {
@@ -60,7 +61,7 @@ const GTAG = `(() => {
   const hit = (n) => { if (off()) return;
     document.cookie = '_ga=GA1.1.1234567890.1700000000; path=/' + (${parent});
     document.cookie = '_ga_9NZSFKFV1N=GS1.1.x; path=/' + (${parent});
-    new Image().src = 'https://www.google-analytics.com/g/collect?en=' + n; };
+    new Image().src = 'https://google-analytics.test/g/collect?en=' + n; };
   const run = (a) => { if (a[0] === 'config') { window.__gaConfig = a[2]; hit('page_view'); } if (a[0] === 'event') hit(a[1]); };
   const q = window.dataLayer; q.forEach(run);
   const push = q.push.bind(q); q.push = (...x) => { x.forEach(run); return push(...x); };
@@ -70,7 +71,7 @@ const FBQ = `(() => {
   let revoked = false;
   const run = (a) => { if (a[0] === 'consent') revoked = a[1] === 'revoke'; if (a[0] !== 'track' || revoked) return;
     document.cookie = '_fbp=fb.1.1.1; path=/' + (${parent});
-    new Image().src = 'https://www.facebook.com/tr?ev=' + a[1]; };
+    new Image().src = 'https://facebook.test/tr?ev=' + a[1]; };
   fbq.callMethod = (...a) => run(a); fbq.queue.forEach(a => run([...a])); fbq.queue.length = 0;
 })()`;
 const AUTH = `
@@ -187,6 +188,15 @@ test('the privacy page says what the code does, and has nothing left to fill in'
   assert(/reminders if you have not drawn a play or planned a session yet/.test(page), 'when reminders are sent');
   assert(/email:\s+profileData\.email/.test(read('netlify/functions/get-club-members.js')) && /members and their email addresses/.test(page), 'who sees the email address of a club member');
   assert(/share by link is contained in the link/.test(page), 'shared boards');
+});
+
+test('the privacy page says who runs CourtDraw, and only the legal pages do', async () => {
+  const files = execFileSync('git', ['grep', '-l', 'Csíki-hegyek', '--', '.', ':!tests'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n');
+  const legal = ['privacy.html', 'terms.html', 'drafts/terms.html'];
+  assert(files.includes('privacy.html') && files.every(f => legal.includes(f)), files.join(', '));
+  const who = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8').split('1. Who we are')[1].split('<h2>')[0];
+  assert(/<strong>Netlify<\/strong>: hosts the site and its server functions\. Netlify, Inc\., 101 2nd Street, San Francisco, CA 94105, USA, <a href="mailto:privacy@netlify\.com">/.test(fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8')), 'the hosting provider');
+  assert(/Alexandre Grigaut e\.v\., 1118 Budapest, Csíki-hegyek utca, and/.test(who), 'exactly the approved details');
 });
 
 test('running a page generator brings no tracker back', async () => {
