@@ -307,17 +307,47 @@ test('turning the phone keeps them open or closed, and the board fits', async ()
   await ctx.close();
 });
 
+const SHARED = '#s=' + Buffer.from(encodeURIComponent(JSON.stringify({ courtId: 'padel', objects: [], tokens: [{ id: 't1', type: 'player', team: 'blue', label: 'A1', pct: [0.5, 0.5] }] }))).toString('base64');
 test('a shared board keeps the bars that hide themselves', async () => {
-  for (const size of [[390, 760], [844, 390]]) {
-    const b64 = Buffer.from(encodeURIComponent(JSON.stringify({ courtId: 'padel', objects: [], tokens: [{ id: 't1', type: 'player', team: 'blue', label: 'A1', pct: [0.5, 0.5] }] }))).toString('base64');
-    const { ctx, page } = await open(size, KNOWN, { hash: '#s=' + b64 });
-    assert(await page.evaluate(() => document.body.classList.contains('share-view')), `${size}: not a shared board`);
-    assert(await label(page) === 'Keep open', `${size}: the button says ${await label(page)}`);
-    const whole = () => page.evaluate(() => Math.round(document.getElementById('board-area').getBoundingClientRect().height) === innerHeight);
-    assert(await whole(), `${size}: the board makes room`);
+  for (const size of [[390, 760], [844, 390]]) for (const stored of [null, '0']) {
+    const { ctx, page } = await open(size, { ...KNOWN, toolbar_pinned: stored }, { hash: SHARED });
+    const where = `${size}, stored ${stored}`;
+    assert(await page.evaluate(() => document.body.classList.contains('share-view')), `${where}: not a shared board`);
+    assert(await page.evaluate(() => !document.body.classList.contains('toolbar-pinned')), `${where}: the bars start pinned`);
+    assert(await label(page) === 'Keep open', `${where}: the button says ${await label(page)}`);
+    assert(await page.evaluate(() => getComputedStyle(document.getElementById('toolbar')).visibility) === 'visible', `${where}: the bars are not drawn`);
+    // The board does not make room for the bars, only for the invitation below it.
+    const board = () => page.evaluate(() => { const b = document.getElementById('board-area').getBoundingClientRect(), f = document.getElementById('share-footer').getBoundingClientRect(); return Math.abs(b.top) < 1 && Math.abs(b.bottom - f.top) < 1 && Math.abs(f.bottom - innerHeight) < 1; });
+    assert(await board(), `${where}: the board makes room for the bars`);
     await page.waitForTimeout(LONGER);
-    const gone = await page.evaluate(() => document.getElementById('toolbar').getBoundingClientRect().top >= innerHeight);
-    assert(gone && await whole(), `${size}: the bars are still there`);
+    assert(await page.evaluate(() => document.getElementById('toolbar').getBoundingClientRect().top >= innerHeight), `${where}: the bars are still there`);
+    assert(await board(), `${where}: the board is not whole`);
+    await page.touchscreen.tap(...await page.evaluate(() => { const b = document.getElementById('pt-bottom-hint').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }));
+    await page.waitForTimeout(LONGER + 400);
+    assert(await page.evaluate(() => document.getElementById('toolbar').getBoundingClientRect().top >= innerHeight), `${where}: opened with the dots, the bars stay`);
+    assert(await page.evaluate(() => localStorage.getItem('toolbar_pinned')) === stored, `${where}: their own choice changed`);
+    await ctx.close();
+  }
+});
+
+test('a link that ends up in the address does not change the bars of the one who shares', async () => {
+  for (const size of [[390, 760], [844, 390]]) {
+    const { ctx, page } = await ready(size);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) }, configurable: true });
+      shareBoard();
+    });
+    await page.waitForFunction(() => location.hash.startsWith('#s='));
+    await tap(page, '#toolbar [data-tool="line"]');
+    await page.waitForTimeout(LONGER);
+    assert(!(await barsWrong(page)), `${size}: ${await barsWrong(page)}`);
+    await tap(page, '#toolbar-pin-btn');
+    await page.waitForFunction(() => !document.getElementById('app-header').getAnimations().length);
+    assert(!(await cleanWrong(page)), `${size}, after Hide: ${await cleanWrong(page)}`);
+    await tap(page, '#pt-bottom-hint');
+    await page.waitForTimeout(LONGER);
+    assert(!(await barsWrong(page)), `${size}, after the dots: ${await barsWrong(page)}`);
     await ctx.close();
   }
 });

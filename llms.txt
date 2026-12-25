@@ -2,7 +2,7 @@
 
 > CourtDraw is a browser-based sports coaching tactics board covering 38+ sports (football, basketball, tennis, padel, volleyball, rugby, ice hockey, and more). Coaches draw plays, position players, animate multi-phase sequences, and share tactics — no install, no account required to start. Free tier available; Pro is €6/month or €49/year; Club (up to 10 coaches, shared library) is €99/year, both with a 7-day free trial.
 
-CourtDraw works entirely in the browser as a Progressive Web App: it works offline after the first visit, requires no download, and needs no account for the free tier. Drawing tools include arrows, dashed arrows, curves, zones, text, and an eraser, plus sport-specific player tokens that are pre-positioned automatically. Plays can be exported as PNG or PDF, or shared as a live link (Pro).
+CourtDraw works entirely in the browser as a Progressive Web App: it works offline after the first visit, requires no download, and needs no account for the free tier. Drawing tools include arrows, dashed arrows, curves, zones, text, and an eraser, plus sport-specific player tokens that are pre-positioned automatically. A play can be shared by link or exported as PNG on every plan. Pro adds all 38+ sports, unlimited saves, animated phases, exports without a watermark, and PDF.
 
 ## Product
 
@@ -11,7 +11,7 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 - [All sports](https://courtdraw.app/sports/): Directory of all 38+ supported sport courts.
 - [Community library](https://courtdraw.app/community): 200+ browsable coaching plays across 12 sports.
 - [Coach profile pages](https://courtdraw.app/c/): Each coach who publishes to the Community library gets a public page at `/c/<username>` listing their plays.
-- Embeddable widget: any saved play can be embedded read-only on an external site via `<iframe src="https://courtdraw.app/embed.html#s=...">`, generated from the app's "Copy share link" feature.
+- Embeddable widget: any saved play can be embedded read-only on an external site via `<iframe src="https://courtdraw.app/embed.html#s=...">`, generated from the app's "Share" button.
 
 ## Guides
 
