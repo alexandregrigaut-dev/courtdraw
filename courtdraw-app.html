@@ -3707,6 +3707,7 @@ const state = {
   teamColorB: null,  // Club custom "red" team color (hex)
   freeCourt: null,
   savedTactics: [],
+  playsKey: null,   // the list on the device that savedTactics was read from
   savedSessions: [],
   theme: 'dark',
   tokenPositions: [],
@@ -3795,21 +3796,9 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   updateHeaderLogo();
   if (isClub) updateClubUI();
   updateAccountUI(window.__currentUser, isPro, isClub, isClubOwner);
-  // Reload tactics from this user's scoped key now that we have their UID.
-  // (On cold load the key was 'guest'; now we switch to 'courtdraw_tactics_<uid>'.)
-  // Must run before the read below: it writes the guest plays into the key
-  // that read is about to load from.
-  const _carried = typeof migrateGuestTactics === 'function' ? migrateGuestTactics() : 0;
-  try {
-    const t = localStorage.getItem(tacticsKey());
-    state.savedTactics = t ? JSON.parse(t) : [];
-  } catch { state.savedTactics = []; }
-  if (_carried > 0 && typeof showToast === 'function') {
-    showToast(_carried === 1
-      ? 'Your play from before signing in is in your library.'
-      : `Your ${_carried} plays from before signing in are in your library.`);
-  }
-  loadSessionsFromStorage();
+  // Signed in, this ran already when the user became known. Signing out comes
+  // through here only.
+  loadAccountPlays();
   // Firestore plays sync — fire-and-forget; merges remote plays and runs one-time migration.
   // Runs after localStorage is loaded so local plays are never lost even if Firestore is slow.
   const _syncUid = window.__currentUser && window.__currentUser.uid;
@@ -5656,7 +5645,7 @@ function openSaveDialog(source) {
   if (quickInp) { quickInp.value = baseName; }
   const counter = document.getElementById('save-quick-counter');
   if (counter) {
-    if (!state.isPro && !state.isClub) {
+    if (!state.isPro && !state.isClub && !planUnknown()) {
       const used = state.savedTactics.filter(t => !t._tutorial).length;
       counter.textContent = `${used} / ${FREE_SAVES} free saves used`;
       counter.style.display = 'block';
@@ -5782,7 +5771,7 @@ function saveTactic() {
   // Excludes any legacy _tutorial:true saves from users who saved one before the
   // tutorial was removed — those stay free, no new saves get that flag.
   const _billableSaves = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-  if (!state.isPro && !state.isClub && _billableSaves >= FREE_SAVES) {
+  if (!state.isPro && !state.isClub && _billableSaves >= FREE_SAVES && !planUnknown()) {
     closeModal('modal-library');
     openPaywall(`You've used all ${FREE_SAVES} free saves. Upgrade to Pro for unlimited saves.`, 'save_cap');
     return;
@@ -5817,7 +5806,7 @@ function saveTactic() {
     signed_in: !!window.__currentUser,
   });
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
-  if (!state.isPro && !state.isClub) {
+  if (!state.isPro && !state.isClub && !planUnknown()) {
     const remaining = FREE_SAVES - nonTutorialCount;
     if (nonTutorialCount === 1) {
       setTimeout(() => showToast(`1 / ${FREE_SAVES} free saves used · ${remaining} remaining`, 3500), 1200);
@@ -5914,6 +5903,7 @@ function deleteTactic(i) {
   if (!confirm('Delete this play? This cannot be undone.')) return;
   const _deleted = state.savedTactics[i]; // capture before splice
   state.savedTactics.splice(i, 1);
+  if (_deleted) _deletedPlays.add(playKey(_deleted));
   saveToStorage();
   // Firestore delete — fire-and-forget; localStorage already reflects the removal
   const _delUid = window.__currentUser && window.__currentUser.uid;
@@ -6344,7 +6334,7 @@ function updateSaveCounter() {
   const el = document.getElementById('save-counter');
   if (!el) return;
   const hasPro = state.isPro || state.isClub;
-  if (hasPro) { el.style.display = 'none'; return; }
+  if (hasPro || planUnknown()) { el.style.display = 'none'; return; }
   const max = FREE_SAVES;
   el.style.display = 'inline-block';
   el.classList.remove('warn', 'full');
@@ -9134,7 +9124,7 @@ function tacticsKey() {
  * Carry anything drawn before signing in into the account that just appeared.
  *
  * A visitor's plays are stored under the guest key. The moment a uid exists
- * tacticsKey() points somewhere else, and __updatePro reloads the library
+ * tacticsKey() points somewhere else, and loadAccountPlays reads the library
  * from there — so a coach who drew, saved, then made an account watched their
  * work vanish, with the guest copy still sitting in localStorage unread. That
  * was survivable while signing in meant leaving the page, because the loss
@@ -9194,6 +9184,53 @@ function migrateGuestTactics() {
   }
   return guest.length;
 }
+
+// The plays in a list on this device. Never throws: no list is an empty list.
+function storedPlays(key) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
+
+const _deletedPlays = new Set();   // by this tab, so that a merge does not bring them back
+const playKey = t => (t && t.id != null ? String(t.id) : JSON.stringify(t));
+
+// `mine`, and what only `others` has. Oldest first, the order of the library.
+function withPlays(mine, others) {
+  const have = new Set(mine.map(playKey));
+  const more = others.filter(t => t && !have.has(playKey(t)) && !_deletedPlays.has(playKey(t)));
+  if (!more.length) return mine;
+  const when = t => t.ts || parseInt(t.id, 10) || 0;
+  return [...mine, ...more].sort((a, b) => when(a) - when(b));
+}
+
+// The library of whoever is here now: the account, or a guest. Runs as soon as
+// the user is known and does not wait for their plan. From that moment a save
+// goes to the account's list, so that list has to be the one on screen.
+function loadAccountPlays() {
+  const carried = migrateGuestTactics();   // first: it writes into the list read below
+  const key = tacticsKey();
+  const stored = storedPlays(key);
+  state.savedTactics = state.playsKey === key ? withPlays(state.savedTactics, stored) : stored;
+  state.playsKey = key;
+  loadSessionsFromStorage();
+  updateSaveCounter();
+  if (document.getElementById('modal-library').classList.contains('open')) renderLibrary();
+  if (carried > 0) {
+    showToast(carried === 1
+      ? 'Your play from before signing in is in your library.'
+      : `Your ${carried} plays from before signing in are in your library.`);
+  }
+}
+
+// Signed in, and the plan has not arrived or could not be read. Nobody is told
+// that their free saves are used up on the strength of that.
+function planUnknown() {
+  const user = window.__currentUser, plan = window.__planState;
+  return !!user && !(plan && plan.uid === user.uid && !plan.error);
+}
+
 // ── The board someone is in the middle of drawing ───────────────────────────
 //
 // saveToStorage below persists the library and the settings. It has never
@@ -9467,8 +9504,13 @@ function replaceBoardWithDraft(key) {
     : 'Your earlier drawing is back. The board it replaced could not be saved.');
 }
 
+// Adds to the list on the device, never replaces it: another tab may have saved
+// since this one read it. It goes to the list it was read from, also when the
+// user has changed in between.
 function saveToStorage() {
-  localStorage.setItem(tacticsKey(), JSON.stringify(state.savedTactics));
+  const key = state.playsKey || tacticsKey();
+  state.savedTactics = withPlays(state.savedTactics, storedPlays(key));
+  localStorage.setItem(key, JSON.stringify(state.savedTactics));
   localStorage.setItem('courtdraw_pro', state.isPro ? '1' : '0');
   localStorage.setItem('courtdraw_free_court', state.freeCourt || '');
   localStorage.setItem('courtdraw_color', state.color);
@@ -9477,8 +9519,8 @@ function saveToStorage() {
 function loadFromStorage() {
   loadSessionsFromStorage();
   try {
-    const t = localStorage.getItem(tacticsKey());
-    if (t) state.savedTactics = JSON.parse(t);
+    state.playsKey = tacticsKey();
+    state.savedTactics = storedPlays(state.playsKey);
     state.isPro = localStorage.getItem('courtdraw_pro') === '1';
     state.freeCourt = localStorage.getItem('courtdraw_free_court') || null;
     state.clubName = localStorage.getItem('courtdraw_club_name') || '';
@@ -11019,6 +11061,7 @@ document.addEventListener('DOMContentLoaded', init);
       const snap = await getDocs(collection(db, 'userPlays', uid, 'plays'));
       // Unwrap envelope — filter out any doc that failed to parse
       const fsPlays = snap.docs.map(d => _docToTactic(d.data())).filter(Boolean);
+      if (window.__currentUser?.uid !== uid) return;   // somebody else is here by now
 
       // Merge: add any Firestore play whose id is not already in state
       const existingIds = new Set(state.savedTactics.map(t => String(t.id)));
@@ -11153,6 +11196,7 @@ onAuthStateChanged(auth, async user => {
         window.__updatePro(false, false, null, '', false, null, null, null);
       return;
     }
+    loadAccountPlays();   // now, not when the plan arrives
     try {
       const snap = await getDoc(doc(db, 'users', user.uid));
       if (myGen !== _authGen) return; // auth state changed while we were fetching
