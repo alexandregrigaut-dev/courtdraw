@@ -154,14 +154,16 @@ test('every phase has its own steps', async () => {
   await ctx.close();
 });
 
-test('another court or another play starts without steps', async () => {
+test('another court or another play starts with one step: back to the drawing before it', async () => {
   const { ctx, page } = await board(); await pro(page);
   for (const go of [() => switchCourt('padel', false), () => openPlayById('football_give_and_go'), () => { state.savedTactics = [{ id: 1, name: 'x', courtId: 'padel', objects: [], tokens: state.tokenPositions }]; loadTactic(0); }]) {
     await arrow(page); assert((await buttons(page)).startsWith('true'), 'no step to begin with');
-    await page.evaluate(`(${go})()`); await page.waitForTimeout(600);
     const before = await now(page);
-    assert(await buttons(page) === 'false,false', `${go}: ${await buttons(page)}`);
-    await page.evaluate(() => undo()); assert(await now(page) === before, `${go}: undo changed the board`);
+    await page.evaluate(`(${go})()`); await page.waitForTimeout(600);
+    assert(await buttons(page) === 'true,false', `${go}: ${await buttons(page)}`);
+    await page.evaluate(() => undo()); assert(await now(page) === before, `${go}: undo does not bring the drawing back`);
+    await page.evaluate(() => { redo(); boardIsKept(); switchCourt('football_full', false); }); await page.waitForTimeout(600);
+    assert(await buttons(page) === 'false,false', `${go}: a board that is saved leaves a step`);
   }
   await ctx.close();
 });
