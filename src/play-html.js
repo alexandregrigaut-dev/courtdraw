@@ -36,6 +36,31 @@
     fistball:'#166534', handball:'#0284c7',
     whiteboard:'#1e293b',
   };
+  // Sport → emoji mapping
+  const SPORT_EMOJI = {
+    'football': '⚽', 'soccer': '⚽', 'basketball': '🏀',
+    'tennis': '🎾', 'padel': '🎾', 'squash': '🎾', 'badminton': '🏸',
+    'pickleball': '🏓', 'table tennis': '🏓',
+    'volleyball': '🏐', 'beach volleyball': '🏐',
+    'handball': '🤾', 'futsal': '⚽', 'floorball': '🏑',
+    'hockey': '🏑', 'field hockey': '🏑', 'ice hockey': '🏒',
+    'roller hockey': '🏒', 'indoor hockey': '🏑', 'hurling': '🏑',
+    'rugby': '🏉', 'rugby league': '🏉', 'rugby union': '🏉',
+    'american football': '🏈', 'gaelic football': '⚽',
+    'australian rules': '🏉', 'lacrosse': '🥍',
+    'netball': '🏐', 'baseball': '⚾', 'softball': '⚾',
+    'cricket': '🏏', 'polo': '🐎',
+    'whiteboard': '📋'
+  };
+
+  function sportEmoji(sport) {
+    if (!sport) return '🏟';
+    const s = sport.toLowerCase();
+    // The longest name that fits: American football is not football.
+    const name = Object.keys(SPORT_EMOJI).filter(k => s.includes(k)).sort((a, b) => b.length - a.length)[0];
+    return name ? SPORT_EMOJI[name] : '🏟';
+  }
+
   const own = (obj, key) => (obj && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : null);
   const items = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
 
@@ -58,6 +83,7 @@
       if (!Array.isArray(tk.pct) || tk.pct.length < 2) return '';
       const cx = safeNum(tk.pct[0], 0) * 1000;
       const cy = safeNum(tk.pct[1], 0) * 600;
+      if (tk.team === 'ball') return `<circle cx="${cx}" cy="${cy}" r="16" fill="#f5f5f0" stroke="#78716c" stroke-width="3"/>`;
       const fill = tk.team === 'red' ? '#ef4444' : '#60a5fa';
       const label = String(tk.label == null ? '' : tk.label).slice(0, 4);
       return `<circle cx="${cx}" cy="${cy}" r="26" fill="${fill}" stroke="#fff" stroke-width="5"/>
@@ -71,5 +97,5 @@
     </svg>`;
   }
 
-  window.PlayHtml = { escHtml, safeNum, safeColor, renderThumbSvg };
+  window.PlayHtml = { escHtml, safeNum, safeColor, sportEmoji, renderThumbSvg };
 })();

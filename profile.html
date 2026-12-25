@@ -219,30 +219,8 @@
 </footer>
 
 <script>
-  // Sport → emoji mapping (same table as community.html)
-  const SPORT_EMOJI = {
-    'football': '⚽', 'soccer': '⚽', 'basketball': '🏀',
-    'tennis': '🎾', 'padel': '🎾', 'squash': '🎾', 'badminton': '🏸',
-    'pickleball': '🏓', 'table tennis': '🏓',
-    'volleyball': '🏐', 'beach volleyball': '🏐',
-    'american football': '🏈', 'gaelic football': '⚽',
-    'australian rules': '🏉', 'lacrosse': '🥍',
-    'netball': '🏀', 'baseball': '⚾', 'softball': '⚾',
-    'cricket': '🏏', 'polo': '🐎',
-    'whiteboard': '📋'
-  };
-
-  function sportEmoji(sport) {
-    if (!sport) return '🏟';
-    const s = sport.toLowerCase();
-    for (const [k, v] of Object.entries(SPORT_EMOJI)) {
-      if (s.includes(k)) return v;
-    }
-    return '🏟';
-  }
-
-  // Escaping and the thumbnail live in src/play-html.js.
-  const { escHtml: e, safeNum, renderThumbSvg } = window.PlayHtml;
+  // Escaping, the icons and the thumbnail live in src/play-html.js.
+  const { escHtml: e, safeNum, sportEmoji, renderThumbSvg } = window.PlayHtml;
 
   function renderCard(play) {
     const sport   = String(play.sport || play.courtId || '');
