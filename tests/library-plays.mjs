@@ -1,0 +1,117 @@
+// The plays of the library, checked against the rules of their sport: who stands
+// where, what each arrow means, and that a pass starts where the ball is.
+// The file the app reads is made from scripts/library-plays.txt.
+//
+// Run: node tests/library-plays.mjs [part of a test name]
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+const all = wrong => assert(!wrong.length, `${wrong.length}: ${wrong.join('; ')}`);
+
+const PLAYS = require(path.join(ROOT, 'tactics-library.js'));
+const COURTS = require(path.join(ROOT, 'src/court-svgs.js'));
+const { playToSvg } = require(path.join(ROOT, 'netlify/functions/_play-render.js'));
+const px = t => ({ ...t, x: t.pct[0] * 1000, y: t.pct[1] * 600 });
+const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
+const pt = ([x, y]) => ({ x, y });
+
+test('there are 56 plays in 13 sports, 26 of them free, each with its own id and words', () => {
+  assert(PLAYS.length === 56, `${PLAYS.length} plays`);
+  assert(new Set(PLAYS.map(p => p.sport)).size === 13, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
+  assert(PLAYS.filter(p => p.tier === 'free').length === 26 && PLAYS.every(p => /^(free|pro)$/.test(p.tier)), `${PLAYS.filter(p => p.tier === 'free').length} free`);
+  for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === 56, `two plays with the same ${k}`);
+  all(PLAYS.filter(p => !/^[a-z0-9_]{6,64}$/.test(p.id) || !p.name || p.description.length < 40 || !COURTS[p.courtId] || !/^(Offense|Defense|Set Piece|Drill)$/.test(p.category)).map(p => p.id));
+});
+
+test('the file is the one its data gives', async () => {
+  const { build } = await import(pathToFileURL(path.join(ROOT, 'scripts/build-library.mjs')));
+  assert(build(read('scripts/library-plays.txt')) === read('tactics-library.js'), 'run node scripts/build-library.mjs');
+});
+
+// The largest unfilled rectangle of the drawing.
+function outline(id) {
+  const n = (tag, k) => Number((tag.match(new RegExp(`\\b${k}="([\\d.]+)"`)) || [])[1]);
+  const r = [...COURTS[id].matchAll(/<rect[^>]*>/g)].map(m => m[0]).filter(m => n(m, 'width') < 1000)
+    .map(m => ({ x: n(m, 'x'), y: n(m, 'y'), w: n(m, 'width'), h: n(m, 'height') })).sort((a, b) => b.w * b.h - a.w * a.h)[0];
+  return t => t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h;
+}
+// The rules put these behind a line: the ball comes back into play from there,
+// the keeper stands on it, or the ball is played after it has bounced.
+const OUTSIDE = {
+  football_corner_near_post: ['RW'], basketball_baseline_box: ['SF'], netball_goal_line_throw_in: ['GK'],
+  rugby_lineout_off_top: ['2'], fieldhockey_penalty_corner: ['INJ', 'GK', 'D1', 'D2', 'D3'], volleyball_w_receive: ['P1'],
+};
+const BASELINE = /^(tennis|pickleball)/;
+test('every player stands inside the lines, or where the rules put them', () => {
+  const wrong = [];
+  for (const p of PLAYS) {
+    const inside = outline(p.courtId);
+    for (const t of p.tokens.map(px)) {
+      if (inside(t) || (OUTSIDE[p.id] || []).includes(t.label) || (BASELINE.test(p.courtId) && t.y > 60 && t.y < 540)) continue;
+      wrong.push(`${p.id}: ${at(t)}`);
+    }
+  }
+  all(wrong);
+});
+
+test('no two players stand on top of each other', () => {
+  const wrong = [];
+  for (const p of PLAYS) { const t = p.tokens.map(px); t.forEach((a, i) => t.slice(i + 1).forEach(b => { if (gap(a, b) < 40 - 1e-6) wrong.push(`${p.id}: ${at(a)} and ${at(b)}, ${gap(a, b).toFixed(0)}`); })); }
+  all(wrong);
+});
+
+// A pass is solid yellow, a shot solid green, a run dashed in the colour of the team.
+const KIND = { 'arrow #fbbf24': 'pass', 'arrow #22c55e': 'shot', 'dashed-arrow #60a5fa': 'run', 'dashed-arrow #ef4444': 'run' };
+const kind = o => KIND[`${o.type} ${o.color}`];
+test('every arrow is a pass, a shot or a run, and stays on the board', () => {
+  const wrong = [];
+  for (const p of PLAYS) for (const o of p.objects) if (!kind(o) || !(o.points.length > 1) || o.points.some(([x, y]) => x < 20 || x > 980 || y < 20 || y > 580)) wrong.push(`${p.id}: ${o.type} ${o.color} ${JSON.stringify(o.points)}`);
+  all(wrong);
+});
+
+test('every arrow starts at a player, or where an earlier run or pass ended', () => {
+  const wrong = [];
+  for (const p of PLAYS) p.objects.forEach((o, i) => {
+    const from = pt(o.points[0]), team = o.color === '#ef4444' ? 'red' : o.color === '#60a5fa' ? 'blue' : null;
+    const players = p.tokens.map(px).filter(t => !team || t.team === team), ends = p.objects.slice(0, i).filter(e => kind(e) !== 'shot').map(e => pt(e.points.at(-1)));
+    if (![...players, ...ends].some(s => gap(s, from) < 1)) wrong.push(`${p.id}: ${kind(o)} from ${o.points[0]}`);
+  });
+  all(wrong);
+});
+
+test('the pages draw every player and every arrow', () => {
+  for (const p of PLAYS) {
+    const s = playToSvg(p, { title: p.name });
+    assert((s.match(/marker-end/g) || []).length === p.objects.length, `${p.id}: arrows`);
+    assert(p.objects.every(o => s.includes(`M${o.points[0].join()} L`)), `${p.id}: a bend is missing`);
+  }
+});
+
+// ── The plays before these ───────────────────────────────────────────────────
+test('the plays of before are hidden by their id, and lead to a new play or to the library', () => {
+  const { OLD_PLAYS } = require(path.join(ROOT, 'netlify/functions/_old-plays.js'));
+  const ids = Object.keys(OLD_PLAYS), now = new Set(PLAYS.map(p => p.id));
+  assert(ids.length === 206, `${ids.length} of the 206`);
+  for (const [id, to] of Object.entries(OLD_PLAYS)) assert(to === '' || now.has(to), `${id} leads to ${to}`);
+  assert(ids.filter(id => now.has(id)).every(id => OLD_PLAYS[id] === id), 'a play that kept its address goes elsewhere');
+  const sport = id => id.split('_')[0].replace('hockey', 'icehockey').replace('iceicehockey', 'icehockey').replace('fieldicehockey', 'fieldhockey');
+  for (const [id, to] of Object.entries(OLD_PLAYS)) assert(!to || sport(id) === sport(to), `${id} leads to another sport: ${to}`);
+});
+
+let passed = 0, failed = 0;
+for (const { name, fn } of tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()))) {
+  try { await fn(); console.log(`  ✓ ${name}`); passed++; }
+  catch (e) { console.log(`  ✗ ${name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+}
+console.log(`\n${passed}/${passed + failed} passed`);
+process.exit(failed ? 1 : 0);
