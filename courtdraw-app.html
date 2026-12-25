@@ -10,7 +10,7 @@
   <!-- A phone whose bars were closed starts without them: see phoneBars(). -->
   <script>try{if(Math.min(screen.width,screen.height)<600&&localStorage.getItem('toolbar_pinned')==='0'&&!window.sharedPlay)document.documentElement.classList.add('bars-closed');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>CourtDraw — Tactics Board for Coaches | 38+ Sports</title>
+<title>CourtDraw — Tactics Board for Coaches | 33 Sports</title>
 <meta name="robots" content="noindex">
 <!-- noindex: the app itself is not a search result — someone arriving cold
      should land on the marketing page, which explains what this is, not on a
@@ -20,15 +20,15 @@
      description, and the app is linked from every page on the site. A noindex
      on a crawlable page is the mechanism that actually removes it, so the
      matching Disallow lines have been dropped from robots.txt. -->
-<meta name="description" content="Free tactics board for coaches. Draw, animate and share plays for 38+ sports including handball, football, basketball, hockey and more. Works on any device.">
+<meta name="description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation including handball, football, basketball, hockey and more. Works on any device.">
 <meta name="robots" content="index, follow">
 <meta name="keywords" content="tactics board, coaching app, sports tactics, handball tactics, football tactics, basketball tactics, hockey tactics, coach tools, play drawing">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://courtdraw.app/">
-<meta property="og:title" content="CourtDraw — Tactics Board for Coaches | 38+ Sports">
-<meta property="og:description" content="Free tactics board for coaches. Draw, animate and share plays for 38+ sports. Works on any device, no download needed.">
+<meta property="og:title" content="CourtDraw — Tactics Board for Coaches | 33 Sports">
+<meta property="og:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation. Works on any device, no download needed.">
 <meta property="og:image" content="https://courtdraw.app/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,8 +38,8 @@
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://courtdraw.app/">
-<meta name="twitter:title" content="CourtDraw — Tactics Board for Coaches | 38+ Sports">
-<meta name="twitter:description" content="Free tactics board for coaches. Draw, animate and share plays for 38+ sports. Works on any device, no download needed.">
+<meta name="twitter:title" content="CourtDraw — Tactics Board for Coaches | 33 Sports">
+<meta name="twitter:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation. Works on any device, no download needed.">
 <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png">
 
 <!-- Canonical -->
@@ -2590,7 +2590,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="pw-hero">
         <div class="pw-hero-icon" id="paywall-hero-icon">⚡</div>
         <h2 id="paywall-hero-title">Unlock Everything</h2>
-        <p class="pw-hero-reason" id="paywall-reason">Upgrade to Pro to unlock all 38+ sport courts and unlimited saves.</p>
+        <p class="pw-hero-reason" id="paywall-reason">Upgrade to Pro to unlock all 38 courts and unlimited saves.</p>
       </div>
 
       <!-- The plans come first and the feature list under them: below the list,
@@ -2628,7 +2628,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <div class="pw-cell" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(59,130,246,0.15) 0%,rgba(59,130,246,0.06) 100%);border-color:rgba(96,165,250,0.35);">
           <span class="pw-check" style="background:rgba(59,130,246,0.25);border-color:rgba(96,165,250,0.5);">✓</span>
           <div>
-            <div class="pw-feat">🏟 All 38+ sports unlocked</div>
+            <div class="pw-feat">🏟 All 38 courts unlocked</div>
             <div class="pw-feat-sub">Every court, one subscription — football, basketball, hockey, padel, netball, water polo and the rest</div>
           </div>
         </div>
@@ -2736,7 +2736,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <div class="modal-sheet">
     <div class="modal-header">
       <span class="modal-title"></span>
-      <button class="modal-close" aria-label="Close" onclick="dismissWelcome()">✕</button>
+      <button class="modal-close" aria-label="Close" onclick="dismissWelcome(true)">✕</button>
     </div>
     <div class="welcome-body">
       <div class="welcome-logo">⚡</div>
@@ -5512,7 +5512,7 @@ function renderCourtGrid(filter) {
   if (!state.isPro && !state.isClub && !state.freeCourt) {
     const banner = document.createElement('div');
     banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
-    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you draw on is yours, free. Unlock all 38+ with Pro. The Whiteboard is always free for everyone.';
+    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you draw on is yours, free. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.';
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
@@ -5575,7 +5575,7 @@ function claimFreeCourt() {
   saveToStorage();
   // Gift framing: make the free court feel like something given, not taken away
   setTimeout(() => showToast(
-    `🎁 Your ${court.name.replace(/ \(.*\)/, '')} court is yours — free, forever. Want all 38 sports? Upgrade anytime.`,
+    `🎁 Your ${court.name.replace(/ \(.*\)/, '')} court is yours — free, forever. Want all 33 sports? Upgrade anytime.`,
     5000
   ), 800);
 }
@@ -6537,7 +6537,7 @@ function openPaywall(reason, source) {
   // Always reset to default framing before opening
   document.getElementById('paywall-hero-icon').textContent  = '⚡';
   document.getElementById('paywall-hero-title').textContent = 'Unlock Everything';
-  document.getElementById('paywall-reason').textContent     = reason || 'Upgrade to Pro to unlock all 38+ sport courts and unlimited saves.';
+  document.getElementById('paywall-reason').textContent     = reason || 'Upgrade to Pro to unlock all 38 courts and unlimited saves.';
   paywallShowPlans();
   openModal('modal-paywall');
 }
@@ -6550,7 +6550,7 @@ function openCourtPaywall(freeName) {
   // has to report for itself — without this it was the one wall we couldn't see.
   gtag('event', 'paywall_shown', {
     event_category: 'ecommerce',
-    reason: 'Locked court — free plan is limited to one sport.',
+    reason: 'Locked court — free plan is limited to one court.',
     source: 'locked_court',
     free_court: state.freeCourt || '',
     attempted_court: state.courtId || '',
@@ -6558,7 +6558,7 @@ function openCourtPaywall(freeName) {
   });
   document.getElementById('paywall-hero-icon').textContent  = '🏟';
   document.getElementById('paywall-hero-title').textContent = `You're on your free ${sport} court`;
-  document.getElementById('paywall-reason').textContent     = 'Want all 38 sports? Try 7 days free — no charge until day 8, cancel anytime.';
+  document.getElementById('paywall-reason').textContent     = 'Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.';
   paywallShowPlans();
   openModal('modal-paywall');
 }
@@ -6618,7 +6618,7 @@ function showPaywallSignIn(planKey, source) {
   if (sub) {
     const terms = PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro;
     sub.innerHTML = `Creating your account starts a <strong>7-day free ${terms.name} trial</strong>.`
-      + ` No charge until day 8 (${firstPaymentDate()}), then ${terms.then}. Cancel anytime. You see the final price, in your own currency where available, before you confirm.`
+      + ` No charge until the trial ends (${firstPaymentDate()}), then ${terms.then}. Cancel before then and you pay nothing. You see the final price, in your own currency where available, before you confirm.`
       + ' Your board is still here; you won\u2019t lose it.';
   }
   // The panel replaces a list that may have been scrolled, and it is taller
@@ -8819,7 +8819,7 @@ document.querySelectorAll('.modal-backdrop').forEach(m => {
   m.addEventListener('click', e => {
     if (e.target !== m) return;
     // Welcome modal: must go through dismissWelcome() so the localStorage flag is set
-    if (m.id === 'modal-welcome') { dismissWelcome(); return; }
+    if (m.id === 'modal-welcome') { dismissWelcome(true); return; }
     closeModal(m.id);
   });
 });
@@ -10382,7 +10382,8 @@ document.addEventListener('keydown', e => {
     if (commLib?.classList.contains('open')) { closeCommunityLibrary(); return; }
     const acctMenu = document.getElementById('account-menu');
     if (acctMenu?.classList.contains('open')) { closeAccountMenu(); return; }
-    if (anyModal) closeModal(anyModal.id);
+    if (anyModal?.id === 'modal-welcome') dismissWelcome(true);
+    else if (anyModal) closeModal(anyModal.id);
     return;
   }
 

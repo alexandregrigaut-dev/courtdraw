@@ -7,8 +7,14 @@ system as the sport-tactics-board pages. Content-only script (no deps)."""
 
 import json
 import os
+import subprocess
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
+
+# The numbers of courts and sports come from scripts/court-count.js.
+COUNT = json.loads(subprocess.check_output(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'court-count.js')]))
+def fill(text):
+    return text.replace('%%SPORTS%%', str(COUNT['SPORTS'])).replace('%%COURTS%%', str(COUNT['COURTS']))
 
 LOGO_SVG = """<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect width="28" height="28" rx="6" fill="#3b82f6"/>
@@ -56,7 +62,7 @@ STYLE = """
     .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
     .nav-links a:hover, .nav-links a.active { color: var(--text); }
     .nav-cta { display: flex; align-items: center; gap: 10px; }
-    @media (max-width: 680px) { .nav-links { display: none; } }
+    @media (max-width: 820px) { .nav-links { display: none; } }
     footer { border-top: 1px solid var(--border); padding: 48px 0 32px; }
     .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 32px; }
     @media (max-width: 780px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
@@ -290,7 +296,7 @@ def render(g):
     <h2>{g["cta_heading"]}</h2>
     <p>{g["cta_sub"]}</p>
     <a href="/courtdraw-app.html" class="btn btn-primary btn-lg">Open CourtDraw →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year, in your own currency where available</p>
   </div>
 </section>
 
@@ -302,7 +308,7 @@ def render(g):
           <div class="nav-logo-mark">{LOGO_SVG}</div>
           CourtDraw
         </a>
-        <p>The tactics board for every coach. Draw plays for 38+ sports in your browser — free, fast, and offline-ready.</p>
+        <p>The tactics board for every coach. Draw plays for %%SPORTS%% sports in your browser — free, fast, and offline-ready.</p>
       </div>
       <div class="footer-col">
         <h4>Sports</h4>
@@ -372,7 +378,7 @@ GUIDES = [
 <p>The underlying issue usually isn't a lack of effort from coaches — it's that most tactics tools are built for a single sport, a single user, and no shared visibility. Buying three separate subscriptions to cover three sports, each with its own login for each coach, is expensive and nobody actually keeps them all active.</p>
 
 <h2>What a Shared Club Library Actually Solves</h2>
-<p>CourtDraw's Club plan covers all 38+ sport courts under one subscription, and every coach on the roster works from the same shared tactic library rather than a personal one. When a football coach saves a set-piece routine, it's visible to every other coach on the staff — including the basketball and tennis coaches, who might never use it, and the assistant football coaches, who will. Any coach can load a shared tactic, adapt it, and re-publish it, so the library compounds instead of resetting every time someone leaves.</p>
+<p>CourtDraw's Club plan covers all %%COURTS%% courts under one subscription, and every coach on the roster works from the same shared tactic library rather than a personal one. When a football coach saves a set-piece routine, it's visible to every other coach on the staff — including the basketball and tennis coaches, who might never use it, and the assistant football coaches, who will. Any coach can load a shared tactic, adapt it, and re-publish it, so the library compounds instead of resetting every time someone leaves.</p>
 <p>Because it covers every sport in one place, a club running multiple programs doesn't need one subscription per sport — the same €99/year plan covers a football program, a basketball program, and anything else on the same roster.</p>
 
 <h2>What the Director of Coaching Actually Sees</h2>
@@ -388,7 +394,7 @@ GUIDES = [
         "faqs": [
             (
                 "Does the Club plan cover multiple sports, or do we need one plan per sport?",
-                "One Club plan covers all 38+ sport courts. A club running football, basketball, and tennis programs uses the same subscription and the same shared library across all three — there's no per-sport add-on.",
+                "One Club plan covers all %%COURTS%% courts. A club running football, basketball, and tennis programs uses the same subscription and the same shared library across all three — there's no per-sport add-on.",
             ),
             (
                 "How many coaches can be on one Club plan?",
@@ -407,7 +413,7 @@ GUIDES = [
             ("/football-tactics-board/", "Football Tactics Board"),
             ("/basketball-tactics-board/", "Basketball Tactics Board"),
             ("/guides/how-to-build-a-training-session-plan/", "How to Build a Training Session Plan"),
-            ("/sports/", "All 38+ Sports →"),
+            ("/sports/", "All %%SPORTS%% Sports →"),
             ("/guides/", "← All Guides"),
         ],
         "cta_heading": 'Bring Your Whole Staff <span class="gradient-text">Onto One Board</span>',
@@ -471,7 +477,7 @@ GUIDES = [
             ("/guides/one-tactics-board-multi-sport-club/", "One Tactics Board for a Multi-Sport Club"),
             ("/football-tactics-board/", "Football Tactics Board"),
             ("/basketball-tactics-board/", "Basketball Tactics Board"),
-            ("/sports/", "All 38+ Sports →"),
+            ("/sports/", "All %%SPORTS%% Sports →"),
             ("/guides/", "← All Guides"),
         ],
         "cta_heading": 'Build Your First <span class="gradient-text">Session Plan</span>',
@@ -501,7 +507,7 @@ GUIDES = [
 <p>Getting a whiteboard diagram to a player who wasn't in the room means photographing it and texting the photo — assuming the lighting and angle cooperate. A digital board exports a clean, correctly-lit image on demand, and on mobile can go straight into a share sheet to WhatsApp or wherever the team actually communicates, without a re-photograph. The gap is small for one diagram; it compounds across a season of sessions.</p>
 
 <h2>What Changes: Multi-Phase Sequences</h2>
-<p>A whiteboard shows one static moment. Showing what happens next means either erasing and redrawing, or drawing everything at once in a way that gets visually crowded fast. A digital board with phase support lets you build a sequence — starting position, first movement, second movement — and step through it, or play it back as an animation, without erasing anything. For anything more complex than a single static shape, this is a genuine capability gap, not just a convenience.</p>
+<p>A whiteboard shows one static moment. Showing what happens next means either erasing and redrawing, or drawing everything at once in a way that gets visually crowded fast. A digital board with phase support lets you build a sequence — starting position, first movement, second movement — and step through it, or play it back as an animation, without erasing anything. On CourtDraw, phases and animation are part of Pro. For anything more complex than a single static shape, this is a genuine capability gap, not just a convenience.</p>
 
 <h2>What Doesn't Actually Change: The Coaching</h2>
 <p>Switching tools doesn't make a coach's tactical understanding better. A digital board organizes and preserves what a coach already knows how to teach — it doesn't generate tactics on its own, and a coach who struggles to explain a concept on a whiteboard will likely struggle to explain it digitally too. The value is in retention and distribution of the coaching that's already happening, not a replacement for it.</p>
@@ -525,7 +531,7 @@ GUIDES = [
         "related": [
             ("/guides/share-tactics-board-whatsapp/", "Share a Tactics Board on WhatsApp"),
             ("/football-tactics-board/", "Football Tactics Board"),
-            ("/sports/", "All 38+ Sports →"),
+            ("/sports/", "All %%SPORTS%% Sports →"),
             ("/guides/", "← All Guides"),
         ],
         "cta_heading": 'See What Changes for <span class="gradient-text">Yourself</span>',
@@ -537,5 +543,5 @@ for g in GUIDES:
     out_dir = os.path.join(BASE, "guides", g["slug"])
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "index.html"), "w") as f:
-        f.write(render(g))
+        f.write(fill(render(g)))
     print("wrote", g["slug"])

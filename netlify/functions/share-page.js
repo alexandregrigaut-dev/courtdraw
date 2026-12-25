@@ -163,6 +163,6 @@ exports.handler = async (event) => {
   <summary>Embed this play on your club site</summary>
   <code>&lt;iframe src="${esc(embedUrl)}" width="100%" height="480" style="border:0;border-radius:12px" title="${esc(sport)} play"&gt;&lt;/iframe&gt;</code>
 </details>
-<p class="foot">Free tactics board for 38+ sports · <a href="/">courtdraw.app</a></p>`,
+<p class="foot">A tactics board for 33 sports, free to start · <a href="/">courtdraw.app</a></p>`,
   });
 };
