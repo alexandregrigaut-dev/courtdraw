@@ -1695,7 +1695,11 @@ test('match chart: the tennis-family landing pages link to it', async (page) => 
 // ── Runner ───────────────────────────────────────────────────────────────
 
 const filter = process.argv[2];
-const selected = filter ? tests.filter(t => t.name.includes(filter)) : tests;
+// PART=2/3 runs every third test, starting with the second (see tests/run.mjs).
+const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);
+const selected = tests.filter((t, i) => i % parts === part - 1 && (!filter || t.name.includes(filter)));
+if (!selected.length) { console.log('No test selected'); process.exit(1); }
+if (process.env.LIST_TESTS) { console.log(selected.map(t => t.name).join('\n')); process.exit(0); }
 
 const chromium = loadChromium();
 const browser = await launch(chromium);
