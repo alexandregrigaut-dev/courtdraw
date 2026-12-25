@@ -252,7 +252,7 @@ test('Present has a lock for who has no Club plan, and opens the plans', async (
 for (const size of [PHONE, COMPUTER]) test(`the shared page at ${size[0]}: the play, the name and an empty board of the same sport`, async () => {
   const { ctx, page } = await open(size, LINK, { storage: {}, ready: false });
   assert(/CourtDraw/.test(await page.textContent('.sub')), 'no name');
-  const clear = await page.evaluate(() => { const b = document.querySelector('.board svg').getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2).closest('.board') !== null && b.right <= innerWidth; });
+  const clear = await page.evaluate(() => { const b = [...document.querySelectorAll('.board > svg')].find(s => s.getBoundingClientRect().width).getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2).closest('.board') !== null && b.right <= innerWidth; });
   assert(clear, 'the play is covered or cut off');
   await page.click('a:has-text("Draw your own")'); await appReady(page); await page.waitForTimeout(700);
   const u = new URL(page.url());
@@ -340,12 +340,12 @@ test('neither Google nor Meta can read the play from the address or from the pag
 // ── What the texts say ───────────────────────────────────────────────────────
 const text = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 test('the plans on the homepage: share links are free, and Pro says what it adds', async () => {
-  const cards = text('index.html').split('<div class="plan-name">').slice(1);
+  const cards = text('index.html').split('<h3 class="plan-name">').slice(1);
   assert(cards.length === 3, `${cards.length} plans`);
   const [free, pro] = cards.map(c => c.slice(0, c.indexOf('</ul>')));
-  assert(/check">✓<\/span> <span><strong>Share a play by link<\/strong>/.test(free), 'not in the Free list');
+  assert(/<li>Share a one-step play by link<\/li>/.test(free), 'not in the Free list');
   assert(!/share(able)? (board )?link|share a play/i.test(pro), 'still in the Pro list');
-  for (const [what, words] of [['sports', /All 38\+ sport/], ['saves', /Unlimited saved plays/], ['phases', /Phase animation/], ['watermark and PDF', /PNG &amp; PDF export<\/strong> — no watermark/]]) assert(words.test(pro), `Pro does not say: ${what}`);
+  for (const [what, words] of [['courts', /All 38 courts/], ['saves', /Unlimited saved plays/], ['phases', /Plays in several steps, with animation/], ['watermark and PDF', /Pictures without the mark, and PDF/]]) assert(words.test(pro), `Pro does not say: ${what}`);
   assert(!/Shareable board links/.test(text('index.html')), 'the account card still lists it');
 });
 

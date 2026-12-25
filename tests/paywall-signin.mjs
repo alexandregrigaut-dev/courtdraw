@@ -245,7 +245,7 @@ test('it names the chosen plan and the trial terms', async () => {
   await openPanel(page, 'club');
   const sub = await page.evaluate(() => document.getElementById('paywall-signin-sub').textContent);
   assert(/Club/.test(sub), `the plan must be named: ${sub}`);
-  assert(/7-day/.test(sub) && /day 8/.test(sub) && /cancel anytime/i.test(sub),
+  assert(/7-day/.test(sub) && /until the trial ends/.test(sub) && /cancel before then and you pay nothing/i.test(sub),
     `trial terms must be stated: ${sub}`);
   await ctx.close();
 });
@@ -255,7 +255,7 @@ test('it names the chosen plan and the trial terms', async () => {
 const SERVER = fs.readFileSync(path.join(ROOT, 'netlify/functions/create-checkout-session.js'), 'utf8');
 const firstPayment = (plan) => new Date(Date.now() + 86400000 * SERVER.match(new RegExp(`const ${plan === 'club' ? 'CLUB' : 'PRO'}_TRIAL_DAYS\\s*= (\\d+)`))[1])
   .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const FINAL_PRICE = 'You see the final price, in your own currency where available, before you confirm.';
+const FINAL_PRICE = 'You see the final price before you confirm.';
 const PAID = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' };
 
 for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a locked court', () => openCourtPaywall('Tennis')]]) {
@@ -281,7 +281,7 @@ test('the account step gives the price and the date for the plan they picked', a
     const { ctx, page } = await open('desktop');
     await openPanel(page, plan);
     const said = await page.locator('#paywall-signin-sub').innerText();
-    assert(said.includes(`No charge until day 8 (${firstPayment(plan)}), then ${PAID[plan]}. Cancel anytime. ${FINAL_PRICE}`), said);
+    assert(said.includes(`No charge until the trial ends (${firstPayment(plan)}), then ${PAID[plan]}. Cancel before then and you pay nothing. ${FINAL_PRICE}`), said);
     assert(!(await page.locator('#modal-paywall .pw-price-note').isVisible()), 'said once');
     await ctx.close();
   }
@@ -681,12 +681,12 @@ test('login.html with a pending plan opens on Create account and keeps the trial
     sub: document.querySelector('.card-header p').textContent,
   }));
   assert(before.tab, 'a pending plan should open Create account');
-  assert(/day 8/.test(before.sub), `trial terms expected, got: ${before.sub}`);
+  assert(/until the trial ends/.test(before.sub), `trial terms expected, got: ${before.sub}`);
 
   // The regression: switchTab replaced this with "no credit card required".
   await page.evaluate(() => switchTab('signup'));
   const after = await page.evaluate(() => document.querySelector('.card-header p').textContent);
-  assert(/day 8/.test(after), `the tabs must not overwrite the trial terms: ${after}`);
+  assert(/until the trial ends/.test(after), `the tabs must not overwrite the trial terms: ${after}`);
   assert(!/no credit card required/i.test(after),
     'a trial needs a card, so that promise must not appear');
   await ctx.close();

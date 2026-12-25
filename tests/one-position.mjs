@@ -254,8 +254,8 @@ test('from before: the PDF of a session shows a play the way the screen does', a
   for (const [size, y] of [[PHONE, 0.75], [COMPUTER, 0.25]]) {
     const { ctx, page } = await open(size, '/app', { storage: { ...KNOWN, courtdraw_tactics_guest: JSON.stringify([{ ...OLD, objects: [], phases: undefined }]) } });
     await page.evaluate(() => { state.teamColorB = '#01fe01'; _presentSession = { name: 's', plays: [{ tacticId: 'old-1', duration: 5 }] };
-      window.open = () => ({ document: { write: (h) => { window.pdf = h; }, close() {} } }); return exportSessionPDF(); });
-    const red = await redIn(page, await page.evaluate(() => pdf.match(/src="(data:image[^"]+)"/)[1]));
+      window.open = () => { window.sheet = document.body.appendChild(document.createElement('iframe')).contentWindow; return sheet; }; return exportSessionPDF(); });
+    const red = await redIn(page, await page.evaluate(() => sheet.document.images[0].src));
     assert(red && near(red, [0.7, y]), `${size}: red at ${red}, not at 0.7,${y}`);
     await ctx.close();
   }

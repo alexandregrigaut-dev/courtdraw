@@ -10,7 +10,7 @@
   <!-- A phone whose bars were closed starts without them: see phoneBars(). -->
   <script>try{if(Math.min(screen.width,screen.height)<600&&localStorage.getItem('toolbar_pinned')==='0'&&!window.sharedPlay)document.documentElement.classList.add('bars-closed');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>CourtDraw — Tactics Board for Coaches | 38+ Sports</title>
+<title>CourtDraw — Tactics Board for Coaches | 33 Sports</title>
 <meta name="robots" content="noindex">
 <!-- noindex: the app itself is not a search result — someone arriving cold
      should land on the marketing page, which explains what this is, not on a
@@ -20,15 +20,15 @@
      description, and the app is linked from every page on the site. A noindex
      on a crawlable page is the mechanism that actually removes it, so the
      matching Disallow lines have been dropped from robots.txt. -->
-<meta name="description" content="Free tactics board for coaches. Draw, animate and share plays for 38+ sports including handball, football, basketball, hockey and more. Works on any device.">
+<meta name="description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation including handball, football, basketball, hockey and more. Works on any device.">
 <meta name="robots" content="index, follow">
 <meta name="keywords" content="tactics board, coaching app, sports tactics, handball tactics, football tactics, basketball tactics, hockey tactics, coach tools, play drawing">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://courtdraw.app/">
-<meta property="og:title" content="CourtDraw — Tactics Board for Coaches | 38+ Sports">
-<meta property="og:description" content="Free tactics board for coaches. Draw, animate and share plays for 38+ sports. Works on any device, no download needed.">
+<meta property="og:title" content="CourtDraw — Tactics Board for Coaches | 33 Sports">
+<meta property="og:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation. Works on any device, no download needed.">
 <meta property="og:image" content="https://courtdraw.app/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,8 +38,8 @@
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://courtdraw.app/">
-<meta name="twitter:title" content="CourtDraw — Tactics Board for Coaches | 38+ Sports">
-<meta name="twitter:description" content="Free tactics board for coaches. Draw, animate and share plays for 38+ sports. Works on any device, no download needed.">
+<meta name="twitter:title" content="CourtDraw — Tactics Board for Coaches | 33 Sports">
+<meta name="twitter:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation. Works on any device, no download needed.">
 <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png">
 
 <!-- Canonical -->
@@ -296,6 +296,18 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
   touch-action: none; z-index: 2;
 }
 #token-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+/* The open play can be updated; that button comes first. */
+.save-update {
+  width: 100%; padding: 11px; border-radius: 8px; border: none; background: var(--accent); color: var(--on-accent);
+  font: inherit; font-weight: 700; font-size: 0.9375rem; cursor: pointer; overflow-wrap: anywhere;
+}
+.save-update-box p { margin: 12px 0 6px; font-size: 0.8125rem; color: var(--text2); }
+/* What to do on the very first board; placeHint() finds a free place for it. */
+#board-hint {
+  position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 7px 14px; border-radius: 100px; background: rgba(15,23,42,0.88); color: #fff; font-size: 13px; font-weight: 600;
+}
+body:has(.modal-backdrop.open) #board-hint { display: none; }
 /* ── Player tokens ── */
 .player-token {
   position: absolute; width: 32px; height: 32px;
@@ -697,8 +709,9 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
 .spr-add { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--accent-dim); border: 1px solid var(--accent); color: var(--accent-text); cursor: pointer; flex-shrink: 0; }
 .session-sec-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text2); margin: 12px 0 7px; }
 .save-bar { display: flex; gap: 8px; }
+.save-bar .btn-accent { white-space: nowrap; }
 .save-bar input {
-  flex: 1; padding: 10px 14px; border-radius: 10px;
+  flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px;
   background: var(--surface2); border: 1px solid var(--border);
   color: var(--text); font-size: 16px; font-family: inherit; outline: none;
 }
@@ -1101,6 +1114,7 @@ body.dialog-open #pwa-banner { display: none; }
 @media (max-width: 767px), (max-width: 900px) and (orientation: landscape) {
   #toast { top: calc(env(safe-area-inset-top) + 6px); bottom: auto; width: max-content; box-sizing: border-box; }
   body.pc-on #toast { top: calc(var(--pc-h) + 6px); }   /* the cookie question stays free */
+  body #toast.upgrade-toast { top: calc(var(--pc-h, 0px) + var(--under-header, 6px)); }   /* it stays longer: Undo stays free */
 }
 /* ── Formations panel ───────────────────────────────────────────────── */
 #formations-panel {
@@ -1226,6 +1240,9 @@ body.dialog-open #pwa-banner { display: none; }
   min-height: 32px; cursor: pointer; transition: all 0.15s;
 }
 #btn-loop.active { background: rgba(34,197,94,0.12); color: var(--ok-text); border-color: #22c55e; }
+#phase-options { display: contents; }
+#phase-bar:not(.has-phases) :is(#phase-options, #btn-phase-more) { display: none; }
+#btn-phase-more { display: none; font-size: 18px; font-weight: 700; color: var(--text2); border-radius: 8px; flex-shrink: 0; }
 /* Attribution chip — shows author of currently loaded club tactic */
 #author-credit {
   display: none; align-items: center; gap: 4px;
@@ -1292,10 +1309,8 @@ body.portrait-mode #video-controls-bar {
 .tactic-comment-submit { font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent-dim); color: var(--accent-text); font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .tactic-comment-submit:hover { background: var(--accent); color: var(--on-accent); }
 /* ── Presentation mode ── */
-body.presentation-mode #app-header,
-body.presentation-mode #toolbar,
-body.presentation-mode #phase-bar,
-body.presentation-mode #select-action-bar { display: none !important; }
+/* Only the board and what lies over it: no bars, banners, notices or toasts. */
+body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wrap, .token-rename-input) { display: none !important; }
 
 /* ── Select tool action bar ─────────────────────────────────────────────── */
 #select-action-bar {
@@ -1345,7 +1360,9 @@ body.presentation-mode #select-action-bar { display: none !important; }
 .sel-action-btn:hover  { background: rgba(255,255,255,0.16); }
 .sel-action-btn:active { background: rgba(255,255,255,0.24); transform: scale(0.92); }
 .sel-action-btn.del    { color: #f87171; }
-body.presentation-mode #board-area { height: 100dvh; height: 100vh; }
+body.presentation-mode #board-area {   /* between the two bars: see fitBars() */
+  position: fixed !important; inset: var(--bar-top, 0px) 0 var(--bar-bottom, 0px) !important; padding: 18px 0;
+}
 #presentation-overlay {
   display: none; position: fixed; inset: 0; z-index: 200; pointer-events: none;
   flex-direction: column; justify-content: space-between;
@@ -1353,26 +1370,25 @@ body.presentation-mode #board-area { height: 100dvh; height: 100vh; }
 body.presentation-mode #presentation-overlay { display: flex; }
 #pres-top-bar {
   display: flex; align-items: center; gap: 12px;
-  padding: 12px 20px; pointer-events: all;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px; pointer-events: all;
   background: rgba(0,0,0,0.6);
 }
 #pres-bottom-bar {
   display: flex; align-items: center; justify-content: center; gap: 12px;
-  padding: 14px 20px; pointer-events: all;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); pointer-events: all;
   background: rgba(0,0,0,0.6);
 }
 .pres-btn {
   background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.4);
-  color: #fff; border-radius: 8px; padding: 8px 14px;
+  color: #fff; border-radius: 8px; padding: 8px 14px; min-height: 44px; flex-shrink: 0;
   font-size: 14px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
 }
 .pres-btn:hover { background: rgba(0,0,0,0.6); }
 .pres-btn.pres-exit { background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
 #pres-play-btn.playing { background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
 #pres-phase-label { color: #fff; font-size: 13px; min-width: 80px; text-align: center; }
-#pres-tactic-name { color: #fff; font-size: 15px; font-weight: 700; flex: 1; }
 #pres-logo { height: 32px; max-width: 120px; object-fit: contain; border-radius: 4px; }
-#pres-club-name { color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
+#pres-club-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
 /* Token rename input */
 .token-rename-input {
   position: fixed; border: 2px solid var(--accent); border-radius: 6px;
@@ -1418,10 +1434,6 @@ body.presentation-mode #presentation-overlay { display: flex; }
   :root { --header-h: 94px; }
   #app-header { flex-wrap: wrap; align-content: center; gap: 2px 8px; }
   #court-name-chip { order: 3; flex: 1 0 100%; text-align: left; }
-  /* On very small screens the cumulative/loop toggles don't fit in the phase bar */
-  #btn-cumulative, #btn-loop { display: none !important; }
-  /* Compact speed selector */
-  #anim-speed-select { font-size: 11px; padding: 2px 4px; }
   /* Hide attribution chip on very small screens */
   #author-credit { display: none !important; }
 }
@@ -1431,7 +1443,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
    float the chrome as translucent overlays so the court uses 100 % of height. */
 @media (max-width: 900px) and (orientation: landscape) {
   /* Compact chrome heights */
-  :root { --header-h: 40px; --toolbar-h: 52px; --phase-bar-h: 34px; }
+  :root { --header-h: 40px; --toolbar-h: 52px; --phase-bar-h: 42px; }
 
   /* Same reasoning as portrait: the board is fixed and full-bleed here too. */
   #trial-banner {
@@ -1690,24 +1702,36 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
   }
   body.ls-chrome-visible #phase-bar { padding-right: 128px; }
 }
-/* "+ Phase" stays whole beside the pin button however many phase controls
-   there are: the others scroll, it does not. */
+/* Phones and tablets: previous, 2 / 7, next, Play, the menu and + Phase, whole and
+   40px high beside "Hide" however many phases there are. */
 @media (max-width: 900px) {
-  #phase-bar { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  #phase-bar::-webkit-scrollbar { display: none; }
-  #phase-bar > * { flex-shrink: 0; }
-  #phase-bar > :first-child { margin-left: auto; }
-  #btn-add-phase {
-    position: sticky; right: 0; z-index: 1; margin-right: auto; white-space: nowrap;
-    background: linear-gradient(var(--accent-dim), var(--accent-dim)), var(--bg);
+  #phase-bar > button { min-width: 40px; height: 40px; flex-shrink: 0; }
+  #btn-add-phase { white-space: nowrap; }
+  #phase-label { font-size: 12px; min-width: 0; white-space: nowrap; }
+  .phase-dots { display: none; }
+  .has-phases #btn-phase-more { display: block; }
+  #phase-options { display: none; }
+  #phase-options.open {
+    position: absolute; right: 12px; bottom: calc(100% + 8px); display: flex; gap: 8px; padding: 8px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.45);
   }
+  #phase-options > * { height: 44px; min-width: 60px; }
 }
 @media (max-width: 480px) {
-  #phase-bar { gap: 6px; padding-left: 8px; }
-  #phase-label { min-width: 0; }
+  #phase-bar { gap: 4px; padding-left: 4px; }
+  .has-phases #phase-label span { display: none; }
   body.portrait-mode.pt-chrome-visible #phase-bar { padding-right: 78px; }
   body.portrait-mode.pt-chrome-visible #toolbar-pin-btn { width: 70px; padding: 0 6px; gap: 5px; justify-content: center; }
   #toolbar-pin-label { white-space: normal; font-size: 11px; line-height: 1.15; text-align: left; }
+}
+@media (max-width: 350px) {
+  #phase-bar { gap: 2px; padding-left: 2px; }
+  #phase-bar > button { min-width: 34px; padding: 0; }
+  #phase-label { flex-shrink: 0; font-size: 11px; }
+  #phase-label span { display: none; }
+  body.portrait-mode.pt-chrome-visible #phase-bar { padding-right: 64px; }
+  body.portrait-mode.pt-chrome-visible #toolbar-pin-btn { width: 60px; padding: 0 3px; gap: 3px; }
+  #phase-bar > #btn-add-phase { min-width: 40px; padding: 8px 3px; }
 }
 /* Counter-rotate player tokens so their labels read upright in portrait */
 body.portrait-mode .player-token {
@@ -2012,6 +2036,13 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 }
 .comm-empty-icon { font-size: 40px; margin-bottom: 12px; }
 .comm-empty-title { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+/* A phone on its side: flat cards, so that a whole card fits in the list. */
+@media (max-height: 500px) and (min-width: 600px) {
+  #community-lib-grid { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 14px; }
+  .comm-card { flex-direction: row; align-items: stretch; border-radius: 10px; }
+  .comm-card-thumb { width: 110px; align-self: flex-start; margin: 10px 0 10px 10px; border-radius: 6px; }
+  .comm-card-body { flex: 1; min-width: 0; }
+}
 /* Community library mobile overrides */
 @media (max-width: 599px) {
   #community-lib-panel { border-radius: 16px; width: 94vw; max-height: 92dvh; }
@@ -2183,6 +2214,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
 <!-- Board -->
 <main id="board-area">
+  <div id="board-hint" hidden>Drag a player or draw an arrow</div>
   <div id="court-container">
     <svg id="court-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
     <video id="video-overlay" playsinline></video>
@@ -2216,17 +2248,20 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <div id="phase-bar">
   <button class="phase-nav" id="btn-phase-prev" title="Previous phase" aria-label="Previous phase" onclick="prevPhase()" disabled>◀</button>
   <div class="phase-dots" id="phase-dots" role="tablist" aria-label="Phases"></div>
-  <span id="phase-label" aria-live="polite">Phase 1 / 1</span>
+  <span id="phase-label" aria-live="polite"><span>Phase </span>1 / 1</span>
   <button class="phase-nav" id="btn-phase-next" title="Next phase" aria-label="Next phase" onclick="nextPhase()" disabled>▶</button>
   <button id="btn-play-anim" title="Play animation" aria-label="Play animation" onclick="toggleAnimation()">▶</button>
-  <select id="anim-speed-select" title="Auto-play speed" aria-label="Auto-play speed" onchange="setAnimSpeed(this.value)" style="display:none;">
+  <button id="btn-phase-more" title="Speed, all phases, loop" aria-label="Speed, all phases, loop" aria-expanded="false" aria-controls="phase-options" onclick="togglePhaseMenu()">⋯</button>
+  <div id="phase-options">
+  <select id="anim-speed-select" title="Auto-play speed" aria-label="Auto-play speed" onchange="setAnimSpeed(this.value)">
     <option value="1000">1s</option>
     <option value="2000" selected>2s</option>
     <option value="3000">3s</option>
     <option value="5000">5s</option>
   </select>
-  <button id="btn-cumulative" title="Toggle cumulative phase display" aria-label="Toggle cumulative phase display" onclick="toggleCumulative()" style="display:none;">👁 All</button>
-  <button id="btn-loop" title="Loop animation" aria-label="Loop animation" onclick="toggleLoop()" style="display:none;">↺ Loop</button>
+  <button id="btn-cumulative" title="Toggle cumulative phase display" aria-label="Toggle cumulative phase display" onclick="toggleCumulative()">👁 All</button>
+  <button id="btn-loop" title="Loop animation" aria-label="Loop animation" onclick="toggleLoop()">↺ Loop</button>
+  </div>
   <button id="btn-add-phase" title="Add new phase" aria-label="Add new phase" onclick="addPhase()">+ Phase</button>
 </div>
 
@@ -2241,7 +2276,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn active" data-tool="arrow" title="Arrow" onclick="setTool('arrow')">
     <span class="icon">↗</span><span>Arrow</span>
   </button>
-  <button class="tb-btn tb-advanced" data-tool="dashed-arrow" title="Dashed Arrow" onclick="setTool('dashed-arrow')">
+  <button class="tb-btn" data-tool="dashed-arrow" title="Dashed Arrow" onclick="setTool('dashed-arrow')">
     <span class="icon">⤳</span><span>Dash</span>
   </button>
   <button class="tb-btn tb-advanced" data-tool="line" title="Line" onclick="setTool('line')">
@@ -2377,15 +2412,19 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-save-quick')">✕</button>
     </div>
     <div style="padding:4px 20px 20px;">
+      <div class="save-update-box" hidden>
+        <button class="save-update" onclick="closeModal('modal-save-quick');saveTactic(true)"></button>
+        <p>Or keep that one as it is and save a second play:</p>
+      </div>
       <input type="text" id="tactic-name-quick"
-             placeholder="Name this play…"
+             placeholder="Name your play, for example Corner 1"
              autocomplete="off"
              style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:0.9375rem;font-family:inherit;outline:none;"
              onkeydown="if(event.key==='Enter')quickSaveTactic()">
       <div id="save-quick-counter" style="font-size:0.8rem;color:var(--muted);margin-top:6px;text-align:right;"></div>
       <button onclick="quickSaveTactic()"
               style="width:100%;margin-top:10px;padding:11px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:0.9375rem;border:none;cursor:pointer;font-family:inherit;">
-        Save Play
+        <span class="save-new-label">Save Play</span>
       </button>
       <button onclick="closeModal('modal-save-quick');openSaveDialogFull();"
               style="width:100%;margin-top:8px;padding:8px;border-radius:8px;background:none;border:1px solid var(--border2);color:var(--muted);font-size:0.8125rem;cursor:pointer;font-family:inherit;">
@@ -2457,9 +2496,13 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <span class="save-star" data-v="4" onclick="onRatingClick(4)">☆</span>
         <span class="save-star" data-v="5" onclick="onRatingClick(5)">☆</span>
       </div>
+      <div class="save-update-box" hidden>
+        <button class="save-update" onclick="saveTactic(true)"></button>
+        <p>Or keep that one as it is and save a second play:</p>
+      </div>
       <div class="save-bar">
-        <input type="text" id="tactic-name-input" placeholder="Name this play…" maxlength="40">
-        <button class="btn-accent" onclick="saveTactic()">Save Play</button>
+        <input type="text" id="tactic-name-input" placeholder="Name your play, for example Corner 1" maxlength="40">
+        <button class="btn-accent save-new-label" onclick="saveTactic()">Save Play</button>
       </div>
       <!-- Community publish section — shown for Pro/Club only, hidden for Free -->
       <div id="community-publish-row">
@@ -2580,7 +2623,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="pw-hero">
         <div class="pw-hero-icon" id="paywall-hero-icon">⚡</div>
         <h2 id="paywall-hero-title">Unlock Everything</h2>
-        <p class="pw-hero-reason" id="paywall-reason">Upgrade to Pro to unlock all 38+ sport courts and unlimited saves.</p>
+        <p class="pw-hero-reason" id="paywall-reason">Upgrade to Pro to unlock all 38 courts and unlimited saves.</p>
       </div>
 
       <!-- The plans come first and the feature list under them: below the list,
@@ -2606,7 +2649,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <div class="pw-sec-terms" data-trial-terms="club">7 days free, then €99 every year</div>
           <div class="pw-sec-badge club-badge">€10/coach/yr</div>
         </button>
-        <p class="pw-price-note">You see the final price, in your own currency where available, before you confirm.</p>
+        <p class="pw-price-note">You see the final price before you confirm.</p>
       </div>
 
       <div class="pw-grid">
@@ -2618,7 +2661,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <div class="pw-cell" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(59,130,246,0.15) 0%,rgba(59,130,246,0.06) 100%);border-color:rgba(96,165,250,0.35);">
           <span class="pw-check" style="background:rgba(59,130,246,0.25);border-color:rgba(96,165,250,0.5);">✓</span>
           <div>
-            <div class="pw-feat">🏟 All 38+ sports unlocked</div>
+            <div class="pw-feat">🏟 All 38 courts unlocked</div>
             <div class="pw-feat-sub">Every court, one subscription — football, basketball, hockey, padel, netball, water polo and the rest</div>
           </div>
         </div>
@@ -2726,7 +2769,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <div class="modal-sheet">
     <div class="modal-header">
       <span class="modal-title"></span>
-      <button class="modal-close" aria-label="Close" onclick="dismissWelcome()">✕</button>
+      <button class="modal-close" aria-label="Close" onclick="dismissWelcome(true)">✕</button>
     </div>
     <div class="welcome-body">
       <div class="welcome-logo">⚡</div>
@@ -3709,7 +3752,7 @@ function maybeShowSaveNudge() {
 const state = {
   courtId: 'tennis_singles',
   tool: 'arrow',
-  color: '#ef4444',
+  color: null,               // the colour the coach took; none: see penColor()
   lineWidth: 3,
   objects: [],
   steps: [],                 // for undo and redo, one pair of lists for every phase: see remember()
@@ -3732,6 +3775,8 @@ const state = {
   teamColorB: null,  // Club custom "red" team color (hex)
   freeCourt: null,
   savedTactics: [],
+  readyPlay: null,  // { name, phases } of the ready-made play that was opened
+  openPlay: null,   // { id, name } of the saved play that is on the board
   playsKey: null,   // the list on the device that savedTactics was read from
   savedSessions: [],
   theme: 'dark',
@@ -3748,7 +3793,22 @@ const state = {
   mediaLoadStep: -1, // number of the last step at the moment media was loaded; -1 = no media
 };
 
-const COLORS = ['#ef4444','#3b82f6','#22c55e','#f59e0b','#ffffff','#111827','#a855f7','#f97316'];
+const COLORS = ['#ef4444','#60a5fa','#22c55e','#fbbf24','#ffffff','#111827','#a855f7','#f97316'];
+// The library draws a pass yellow and a run light blue. So does a new coach, with
+// darker colours where the ground is light: sand and ice.
+function penColor(tool = state.tool) {
+  if (state.color) return state.color;
+  const light = /^beach_|^(ice|roller)_hockey$/.test(state.courtId), run = tool === 'dashed-arrow';
+  return light ? (run ? '#1e3a8a' : '#111827') : run ? '#60a5fa' : '#fbbf24';
+}
+function takeColor(c) {
+  state.color = c;
+  localStorage.setItem('courtdraw_color', c);
+  showPenColor();
+}
+function showPenColor() {
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.dataset.color === penColor()));
+}
 const FREE_SAVES = 3;
 
 // ── Stripe price IDs — paste values from Stripe Dashboard → Products ──
@@ -3825,12 +3885,6 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   // Signed in, this ran already when the user became known. Signing out comes
   // through here only.
   loadAccountPlays();
-  // Firestore plays sync — fire-and-forget; merges remote plays and runs one-time migration.
-  // Runs after localStorage is loaded so local plays are never lost even if Firestore is slow.
-  const _syncUid = window.__currentUser && window.__currentUser.uid;
-  if (_syncUid && typeof window.__syncPlaysFromFirestore === 'function') {
-    window.__syncPlaysFromFirestore(_syncUid);
-  }
   // Deep-link: if the user arrived from club-admin "Open" button, load that tactic
   if (isClub) {
     try {
@@ -3982,6 +4036,8 @@ let _barTop = 0, _barBottom = 0, _bannerHeight = 0;   // see fitBars()
 // the cookie question is open the court fits between the bars, which would
 // otherwise hide the players at both ends.
 function portraitBoard() {
+  if (document.body.classList.contains('presentation-mode'))
+    return { W: window.innerWidth, H: window.innerHeight - _barTop - _barBottom - 36, top: _barTop + 18, gap: 18 };
   const on     = document.body.classList.contains('mc-on');
   if (document.body.classList.contains('bars-fit')) {
     const top = _stripHeight + _barTop + 18;
@@ -4028,16 +4084,21 @@ function openBars() {
 // Measures the open bars, so that the board can fit between them.
 function fitBars() {
   const has = c => document.body.classList.contains(c), height = id => document.getElementById(id).offsetHeight;
-  const fit = phoneBars() && has('toolbar-pinned') && !has('presentation-mode')
+  const room = (top, bottom) => {
+    _barTop = top; _barBottom = bottom;
+    document.body.style.setProperty('--bar-top', top + 'px');
+    document.body.style.setProperty('--bar-bottom', bottom + 'px');
+  };
+  const presenting = has('presentation-mode');
+  if (presenting) room(height('pres-top-bar'), height('pres-bottom-bar'));
+  const fit = phoneBars() && has('toolbar-pinned') && !presenting
     && (state.portraitRotated || window.matchMedia('(max-width: 900px) and (orientation: landscape)').matches);
   document.body.classList.toggle('bars-fit', fit);
   if (!fit) return;
   // A window hides the install banner for a moment; that does not move the board.
   if (!(has('dialog-open') && document.getElementById('pwa-banner').classList.contains('ready'))) _bannerHeight = height('pwa-banner');
-  _barTop    = Math.max(height('app-header'), height('trial-banner'));   // that one lies over the top bar
-  _barBottom = height('phase-bar') + height('toolbar') + _bannerHeight;
-  document.body.style.setProperty('--bar-top', _barTop + 'px');
-  document.body.style.setProperty('--bar-bottom', _barBottom + 'px');
+  room(Math.max(height('app-header'), height('trial-banner')),   // that one lies over the top bar
+    height('phase-bar') + height('toolbar') + _bannerHeight);
 }
 function updatePortraitLayout() {
   const W = window.innerWidth;
@@ -4154,12 +4215,14 @@ function getPos(e) {
 }
 
 function drawObject(ctx, obj, preview) {
+  // On a phone the board is small: its lines are a little thicker, on the screen only.
+  if (ctx.canvas === canvas && obj.type !== 'text' && Math.min(window.innerWidth, window.innerHeight) < 600) obj = { ...obj, lineWidth: obj.lineWidth * 1.4 };
   ctx.save();
   ctx.strokeStyle = obj.color;
   ctx.fillStyle = obj.color;
   ctx.lineWidth = obj.lineWidth * (canvasW / 1000);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (obj.type === 'dashed-arrow') ctx.setLineDash([8,5]);
+  if (obj.type === 'dashed-arrow') ctx.setLineDash([8, 5].map(d => d * Math.max(1, canvasW / 1000)));   // a large picture has longer dashes
   else ctx.setLineDash([]);
 
   switch(obj.type) {
@@ -4415,7 +4478,7 @@ function buildPreview(x1, y1, x2, y2, pts) {
 }
 
 function buildObject(x1, y1, x2, y2, pts) {
-  const base = { color: state.color, lineWidth: state.lineWidth };
+  const base = { color: penColor(), lineWidth: state.lineWidth };
   switch(state.tool) {
     case 'arrow':
     case 'dashed-arrow': {
@@ -4921,7 +4984,7 @@ function handleTextTool(e) {
     if (text) {
       const before = boardNow();
       const fontSize = Math.max(14, state.lineWidth * 5) * 1.4;
-      state.objects.push({ type:'text', color:state.color, lineWidth:state.lineWidth, fontSize,
+      state.objects.push({ type:'text', color:penColor(), lineWidth:state.lineWidth, fontSize,
                            nx: wrap._pendingNx, ny: wrap._pendingNy, text });
       remember(before);
       claimFreeCourt();
@@ -4976,6 +5039,7 @@ document.getElementById('text-input-field').addEventListener('blur', () => {
 // go when another play or another court comes on the board (forgetSteps).
 let _stepNo = 0;
 function boardNow() {
+  stopAnimation();   // whoever asks is about to change something
   return JSON.stringify({ objects: state.objects, tokens: state.tokenPositions, formation: _activeFormationId });
 }
 function steps() {
@@ -4987,14 +5051,16 @@ function remember(before, all) {
   if (!before || (!all && before === boardNow())) return;
   const list = steps();
   list.undo.push({ no: ++_stepNo, board: before, all });
-  if (list.undo.length > 50) list.undo.shift();
+  if (list.undo.length > 50) { list.undo.shift(); state.readyPlay = null; }
   list.redo = [];
   saveCurrentPhase();
   updateUndoButtons();
 }
 function forgetSteps() {
+  stopAnimation();
   state.steps = [];
   state.beforeGesture = null;
+  state.openPlay = state.readyPlay = null;
   updateUndoButtons();
 }
 // `all` is for the one action that takes every phase: clearing the board.
@@ -5003,6 +5069,7 @@ function wholeBoard() {
   return { phases: state.phases, currentPhase: state.currentPhase, steps: state.steps };
 }
 function takeStep(from, to) {
+  stopAnimation();
   const step = steps()[from].pop();
   document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
   deselectObject(false);
@@ -5070,6 +5137,7 @@ function clearBoard() {
   state.phases = [{ objects: [], tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
   state.currentPhase = 0;
   state.steps = [];
+  state.openPlay = null;
   if ((all.phases || []).length > 1 || before !== boardNow()) remember(before, all);
   clearAuthorCredit();
   updatePhaseUI();
@@ -5239,6 +5307,7 @@ function setTokenLabel(el, label) {
   el.textContent = label;
   el.dataset.letters = String(label ?? '').length;
 }
+let _hint = null, _hintFrame = 0;   // for placeHint(); null: not decided yet
 // On a phone a full pitch is about 200 px wide. The more players a team has, the
 // smaller they are drawn; pictures and links keep their own sizes.
 function sizeTokens() {
@@ -5246,10 +5315,11 @@ function sizeTokens() {
   const most  = Math.max(count('blue'), count('red'));
   document.getElementById('token-layer').dataset.players =
     Math.min(window.innerWidth, window.innerHeight) >= 600 || most < 5 ? '' : most < 8 ? 'some' : 'many';
+  cancelAnimationFrame(_hintFrame);
+  if (_hint !== false) _hintFrame = requestAnimationFrame(placeHint);
 }
 
-function createTokenEl(i) {
-  const t = state.tokenPositions[i];
+function tokenEl(t) {
   const el = document.createElement('div');
   if (t.team === 'ball') {
     el.className = 'player-token ball-token';
@@ -5258,6 +5328,10 @@ function createTokenEl(i) {
     el.className = `player-token team-${t.team}`;
     setTokenLabel(el, t.label);
   }
+  return el;
+}
+function createTokenEl(i) {
+  const t = state.tokenPositions[i], el = tokenEl(t);
   el.dataset.idx = i;
   document.getElementById('token-layer').appendChild(el);
   makeDraggable(el, i);
@@ -5292,6 +5366,34 @@ function asOwnerSawIt(board) {
   return { ...board, positions: POSITIONS, tokens: turn(board.tokens),
     phases: Array.isArray(board.phases) ? board.phases.map(p => (p ? { ...p, tokens: turn(p.tokens) } : p)) : board.phases };
 }
+
+// On the first visit only, and until the first touch: in the free place of the
+// board that is nearest to its middle, so never over a player.
+function placeHint() {
+  const el = document.getElementById('board-hint');
+  if (_hint === null) {
+    if (!state.tokenPositions.length) return;
+    try { _hint = !localStorage.getItem('cd_board_hint') && !state.freeCourt && !state.savedTactics.length; } catch { _hint = false; }
+  }
+  const alone = _hint && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay;
+  el.hidden = !alone;
+  if (!alone) return;
+  const board = canvas.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
+  const bars = ['app-header', 'phase-bar', 'toolbar'].map(id => document.getElementById(id)).filter(e => getComputedStyle(e).opacity !== '0').map(e => e.getBoundingClientRect());
+  const taken = [...bars, ...[...document.querySelectorAll('#token-layer .player-token')].map(e => e.getBoundingClientRect())].filter(r => r.width);
+  const cx = board.left + board.width / 2, cy = board.top + board.height / 2;
+  let best = null;
+  for (let y = h; y <= window.innerHeight - h; y += 6)
+    for (let x = w; x <= window.innerWidth - w; x += 6) {
+      const far = Math.hypot(x - cx, (y - cy) * 1.2);
+      if ((!best || far < best.far) && !taken.some(r => r.left < x + w && r.right > x - w && r.top < y + h && r.bottom > y - h)) best = { x, y, far };
+    }
+  el.hidden = !best;
+  if (!best) return;
+  el.style.left = best.x + 'px'; el.style.top = best.y + 'px';
+  try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ }
+}
+document.getElementById('board-area').addEventListener('pointerdown', () => { _hint = false; placeHint(); }, true);
 
 function repositionTokens() {
   const els = document.getElementById('token-layer').querySelectorAll('.player-token');
@@ -5430,6 +5532,7 @@ function setTool(t) {
   if (t !== 'select') deselectObject(false);
   state.tool = t;
   document.querySelectorAll('.tb-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  showPenColor();
   canvas.style.cursor = t === 'eraser' ? 'cell' : t === 'text' ? 'text' : t === 'select' ? 'default' : 'crosshair';
   // If the selected tool is an advanced (hidden) one, auto-expand the toolbar so it's visible
   const toolbar = document.getElementById('toolbar');
@@ -5446,7 +5549,8 @@ function buildColors() {
   const wrap = document.getElementById('color-dots');
   COLORS.forEach(c => {
     const d = document.createElement('div');
-    d.className = 'color-dot' + (c === state.color ? ' active' : '');
+    d.className = 'color-dot' + (c === penColor() ? ' active' : '');
+    d.dataset.color = c;
     d.style.background = c;
     d.setAttribute('role', 'button');
     d.setAttribute('aria-label', 'Color: ' + c);
@@ -5454,20 +5558,12 @@ function buildColors() {
     if (c === '#ffffff' || c === '#111827') d.style.border = '2.5px solid #64748b';
     // Use pointerdown for instant response on iOS (avoids 300ms scroll-detection delay)
     // No stopPropagation — dots are in a different DOM branch from the canvas
-    d.addEventListener('pointerdown', () => {
-      state.color = c;
-      localStorage.setItem('courtdraw_color', c);
-      document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
-      d.classList.add('active');
-    });
+    d.addEventListener('pointerdown', () => takeColor(c));
     // Keyboard support
     d.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
-        state.color = c;
-        localStorage.setItem('courtdraw_color', c);
-        document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
-        d.classList.add('active');
+        takeColor(c);
       }
     });
     wrap.appendChild(d);
@@ -5489,7 +5585,7 @@ function renderCourtGrid(filter) {
   if (!state.isPro && !state.isClub && !state.freeCourt) {
     const banner = document.createElement('div');
     banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
-    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you draw on is yours, free. Unlock all 38+ with Pro. The Whiteboard is always free for everyone.';
+    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you draw on is yours, free. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.';
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
@@ -5550,9 +5646,8 @@ function claimFreeCourt() {
   if (!court || court.free) return;   // the Whiteboard is free for everyone
   state.freeCourt = court.id;
   saveToStorage();
-  // Gift framing: make the free court feel like something given, not taken away
   setTimeout(() => showToast(
-    `🎁 Your ${court.name.replace(/ \(.*\)/, '')} court is yours — free, forever. Want all 38 sports? Upgrade anytime.`,
+    'This court is yours, free. Tap Share to send your play.',
     5000
   ), 800);
 }
@@ -5614,6 +5709,7 @@ function switchCourt(id, locked, skipReset) {
 function openLibrary() { renderLibrary(); if (state.isClub) loadClubLibrary(); openModal('modal-library'); }
 
 function renderLibrary() {
+  offerUpdate();
   const body   = document.getElementById('library-body');
   const saves  = state.savedTactics;
   const hasPlaybook = state.isPro || state.isClub;
@@ -5730,19 +5826,34 @@ function filterClubLibraryDisplay() {
   });
 }
 
+// For a play that gets no name of its own: Basketball — 25 December (2)
+function dayName() {
+  const court = COURTS.find(c => c.id === state.courtId), now = new Date();
+  const base = `${court ? court.name.replace(/ \(.*\)/, '') : 'Tactic'} — ${now.getDate()} ${now.toLocaleDateString('en-GB', { month: 'long' })}`;
+  const taken = state.savedTactics.map(t => t.name);
+  let name = base;
+  for (let n = 2; taken.includes(name); n++) name = `${base} (${n})`;
+  return name;
+}
+
+// The saved play that is on the board, as long as it is in the list.
+function openPlay() {
+  return state.openPlay && state.savedTactics.find(t => String(t.id) === String(state.openPlay.id));
+}
+function offerUpdate() {
+  const play = openPlay();
+  document.querySelectorAll('.save-update-box').forEach(box => {
+    box.hidden = !play;
+    if (play) box.querySelector('.save-update').textContent = `Update “${play.name}”`;
+  });
+  document.querySelectorAll('.save-new-label').forEach(b => { b.textContent = play ? 'Save as new' : 'Save Play'; });
+  return play;
+}
+
 function openSaveDialog(source) {
-  const court = COURTS.find(c => c.id === state.courtId);
-  const sportName = court ? court.name.replace(/ \(.*\)/, '') : 'Tactic';
-  const now = new Date();
-  let baseName = `${sportName} — ${now.getDate()} ${now.toLocaleDateString('en-GB', { month: 'long' })}`;
-  const existing = state.savedTactics.map(t => t.name);
-  if (existing.includes(baseName)) {
-    let n = 2;
-    while (existing.includes(`${baseName} (${n})`)) n++;
-    baseName = `${baseName} (${n})`;
-  }
+  const update = offerUpdate();
   const quickInp = document.getElementById('tactic-name-quick');
-  if (quickInp) { quickInp.value = baseName; }
+  if (quickInp) quickInp.value = '';
   const counter = document.getElementById('save-quick-counter');
   if (counter) {
     if (!state.isPro && !state.isClub && !planUnknown()) {
@@ -5760,7 +5871,7 @@ function openSaveDialog(source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   openModal('modal-save-quick');
-  setTimeout(() => { quickInp && quickInp.select(); quickInp && quickInp.focus(); }, 80);
+  setTimeout(() => (update ? document.querySelector('#modal-save-quick .save-update') : quickInp)?.focus(), 80);
 }
 
 function quickSaveTactic() {
@@ -5796,22 +5907,6 @@ function openSaveDialogFull() {
     : "🏷 Tags (Pro) — comma separated, e.g. 'set play, press, U14'";
   if (rateLabel) rateLabel.textContent = isPro ? 'Rate this play:' : 'Rate (Pro):';
   const inp = document.getElementById('tactic-name-input');
-  if (inp && !inp.value.trim()) {
-    const court = COURTS.find(c => c.id === state.courtId);
-    const sportName = court ? court.name.replace(/ \(.*\)/, '') : 'Tactic';
-    const now = new Date();
-    const day = now.getDate();
-    const month = now.toLocaleDateString('en-GB', { month: 'long' });
-    let baseName = `${sportName} — ${day} ${month}`;
-    const existing = state.savedTactics.map(t => t.name);
-    if (existing.includes(baseName)) {
-      let n = 2;
-      while (existing.includes(`${baseName} (${n})`)) n++;
-      baseName = `${baseName} (${n})`;
-    }
-    inp.value = baseName;
-    inp.select();
-  }
   if (inp) inp.focus();
 }
 
@@ -5859,19 +5954,18 @@ function setLibFilter(tag) {
   renderLibrary();
 }
 
-function saveTactic() {
+// `update`: the play that is open takes what is on the board now. It keeps its
+// id and its name, and costs no free save.
+function saveTactic(update = false) {
+  stopAnimation();
+  const old = update ? openPlay() : null;
   let name = document.getElementById('tactic-name-input').value.trim();
-  if (!name) {
-    const court = COURTS.find(c => c.id === state.courtId);
-    const sportName = court ? court.name.replace(/ \(.*\)/, '') : 'Tactic';
-    const now = new Date();
-    name = `${sportName} — ${now.getDate()} ${now.toLocaleDateString('en-GB', { month: 'long' })}`;
-    document.getElementById('tactic-name-input').value = name;
-  }
+  if (old) name = old.name;
+  if (!name) name = document.getElementById('tactic-name-input').value = dayName();
   // Excludes any legacy _tutorial:true saves from users who saved one before the
   // tutorial was removed — those stay free, no new saves get that flag.
   const _billableSaves = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-  if (!state.isPro && !state.isClub && _billableSaves >= FREE_SAVES && !planUnknown()) {
+  if (!old && !state.isPro && !state.isClub && _billableSaves >= FREE_SAVES && !planUnknown()) {
     closeModal('modal-library');
     openPaywall(`You've used all ${FREE_SAVES} free saves. Upgrade to Pro for unlimited saves.`, 'save_cap');
     return;
@@ -5884,29 +5978,47 @@ function saveTactic() {
   const tags   = isPro ? (tagsEl  ? tagsEl.value.trim()  : '') : '';
   const rating = isPro ? _tacticRating : 0;
   const tactic = {
-    id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+    ...old,
+    id: old ? old.id : Date.now() + '-' + Math.random().toString(36).slice(2, 8),
     name,
-    notes,
-    tags,
-    rating,
+    // An update changes what was typed, and keeps the rest.
+    notes: notes || old?.notes || '',
+    tags: tags || old?.tags || '',
+    rating: rating || old?.rating || 0,
     courtId: state.courtId,
     objects: JSON.parse(JSON.stringify(state.objects)),
     tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
     phases: JSON.parse(JSON.stringify(state.phases)),
     currentPhase: state.currentPhase,
     positions: POSITIONS,
-    ts: Date.now()
+    // Always later than the version before, also when this device's clock is slow.
+    ts: Math.max(Date.now(), (old ? playTime(old) : 0) + 1)
   };
-  state.savedTactics.push(tactic);
+  if (old) state.savedTactics[state.savedTactics.indexOf(old)] = tactic; else state.savedTactics.push(tactic);
+  const kept = saveToStorage(), _saveUid = window.__currentUser && window.__currentUser.uid;
+  const inAccount = _saveUid ? sendToAccount(_saveUid, String(tactic.id)) : Promise.resolve(false);
+  if (!kept && !_saveUid) {
+    // Nowhere to keep it: the board stays, and it is not called saved.
+    if (old) state.savedTactics[state.savedTactics.indexOf(tactic)] = old; else state.savedTactics.pop();
+    closeModal('modal-library');
+    showToast(`"${name}" is not saved: this device has no room left, or your browser blocks storage. Free some space and save again.`, 9000);
+    return;
+  }
+  state.openPlay = { id: tactic.id, name };
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-  gtag('event', 'play_saved', {
+  const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
+  if (!old) gtag('event', 'play_saved', {
     event_category: 'engagement',
     save_number: nonTutorialCount,
     court_id: state.courtId,
     signed_in: !!window.__currentUser,
   });
+  if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
+    saveBoardDraft();
+    window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname);
+  }, 12000), 1200);
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
-  if (!state.isPro && !state.isClub && !planUnknown()) {
+  if (!old && !guestNote && !state.isPro && !state.isClub && !planUnknown()) {
     const remaining = FREE_SAVES - nonTutorialCount;
     if (nonTutorialCount === 1) {
       setTimeout(() => showToast(`1 / ${FREE_SAVES} free saves used · ${remaining} remaining`, 3500), 1200);
@@ -5914,18 +6026,13 @@ function saveTactic() {
       setTimeout(() => showToast(`2 / ${FREE_SAVES} free saves used · 1 remaining — upgrade for unlimited →`, 4500), 1200);
     }
   }
-  if (nonTutorialCount === 1) {
+  if (!old && !guestNote && nonTutorialCount === 1) {
     successMomentUpsell('firstSave', "Your first play is saved. Build an unlimited library with Pro.");
   }
-  if (nonTutorialCount === 3) {
+  if (!old && nonTutorialCount === 3) {
     shareMomentPrompt('share3', "You've saved 3 plays! Share your favorite with your team.", 'Share a play →', () => shareBoard());
   }
-  saveToStorage();
-  // Firestore write — fire-and-forget; localStorage already saved it so UI is never blocked
-  const _saveUid = window.__currentUser && window.__currentUser.uid;
-  if (_saveUid && typeof window.__savePlayToFirestore === 'function') {
-    window.__savePlayToFirestore(_saveUid, tactic);
-  }
+  window.dispatchEvent(new Event('cd-play-kept'));
   // Track activity in Firestore for every signed-in user, best-effort.
   //
   // This was Pro/Club only, when recentActivity existed solely to fill the
@@ -5943,7 +6050,7 @@ function saveTactic() {
   // Free saves are capped at FREE_SAVES, so this adds at most three small
   // writes per free account. The weekly digest is unaffected: free users get
   // the static weeklyDigestFree template, which reads none of this.
-  if (typeof window.__trackPlaySaved === 'function') {
+  if (!old && typeof window.__trackPlaySaved === 'function') {
     const court = COURTS.find(c => c.id === state.courtId);
     const sport = court ? court.name.replace(/ \(.*\)/, '') : '';
     window.__trackPlaySaved(name, sport);
@@ -5956,7 +6063,14 @@ function saveTactic() {
   _updateSaveStars();
   renderLibrary();
   updateSaveCounter(); // Point 1
-  if (state.isClub) {
+  if (!kept) {
+    // Only the account can have it now. Say so when it does.
+    Promise.race([inAccount, new Promise(done => setTimeout(done, 8000, false))]).then(ok => showToast(ok
+      ? `"${name}" is saved in your account. This device has no room left, so it is not kept here.`
+      : `"${name}" is not saved yet: this device has no room left and your account cannot be reached. Keep this page open.`, 9000));
+  } else if (old) {
+    showToast(`"${name}" updated!`);
+  } else if (state.isClub) {
     // For club users: show "saving…" while syncing, then confirm or report failure
     showToast(`"${name}" saved — syncing to club…`);
     shareToClubTactic(tactic).then(() => {
@@ -5990,6 +6104,7 @@ function loadTactic(i) {
   switchCourt(t.courtId, false, true);
   closeModal('modal-library');
   setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
+  state.openPlay = { id: t.id, name: t.name };
   showToast(`"${t.name}" loaded.`);
 }
 
@@ -6005,11 +6120,8 @@ function deleteTactic(i) {
   state.savedTactics.splice(i, 1);
   if (_deleted) _deletedPlays.add(playKey(_deleted));
   saveToStorage();
-  // Firestore delete — fire-and-forget; localStorage already reflects the removal
   const _delUid = window.__currentUser && window.__currentUser.uid;
-  if (_delUid && _deleted && typeof window.__deletePlayFromFirestore === 'function') {
-    window.__deletePlayFromFirestore(_delUid, _deleted.id);
-  }
+  if (_delUid && _deleted) sendToAccount(_delUid, String(_deleted.id), true);
   renderLibrary();
   updateSaveCounter(); // Point 1
   showToast('Play deleted.');
@@ -6030,7 +6142,14 @@ function sessionsKey() {
   return uid ? 'courtdraw_sessions_' + uid : 'courtdraw_sessions_guest';
 }
 function saveSessionsToStorage() {
-  localStorage.setItem(sessionsKey(), JSON.stringify(state.savedSessions));
+  try { localStorage.setItem(sessionsKey(), JSON.stringify(state.savedSessions)); return true; }
+  catch { return false; }
+}
+// After a change to one session: here, and in the account.
+function keepSession(session, gone) {
+  const kept = saveSessionsToStorage(), uid = window.__currentUser && window.__currentUser.uid;
+  if (uid) sendToAccount(uid, sessionDocId(session), gone);
+  return kept;
 }
 function loadSessionsFromStorage() {
   try {
@@ -6206,22 +6325,24 @@ function saveSessionDraft() {
   const name = document.getElementById('session-name-input').value.trim();
   if (!name) { showToast('Please give your session a name.'); document.getElementById('session-name-input').focus(); return; }
   if (!_sessionDraft.plays.length) { showToast('Add at least one play to the session.'); return; }
-  const session = { id: _sessionEditIdx !== null ? state.savedSessions[_sessionEditIdx].id : Date.now(), name, plays: _sessionDraft.plays, ts: Date.now() };
+  const session = { id: _sessionEditIdx !== null ? state.savedSessions[_sessionEditIdx].id : Date.now(), name, plays: _sessionDraft.plays,
+    ts: Math.max(Date.now(), (_sessionEditIdx !== null ? playTime(state.savedSessions[_sessionEditIdx]) : 0) + 1) };
   if (_sessionEditIdx !== null) {
     state.savedSessions[_sessionEditIdx] = session;
   } else {
     state.savedSessions.push(session);
   }
-  saveSessionsToStorage();
+  const kept = keepSession(session);
   if (typeof window.__trackSessionSaved === 'function') window.__trackSessionSaved(state.savedSessions.length);
-  showToast(`"${name}" saved!`);
+  showToast(kept ? `"${name}" saved!` : `"${name}" could not be kept on this device: it has no room left.`, kept ? undefined : 9000);
   showSessionListView();
 }
 
 function deleteSession(i) {
   if (!confirm('Delete this session? This cannot be undone.')) return;
-  state.savedSessions.splice(i, 1);
-  saveSessionsToStorage();
+  const [gone] = state.savedSessions.splice(i, 1);
+  _deletedPlays.add(sessionDocId(gone));
+  keepSession(gone, true);
   if (typeof window.__trackSessionSaved === 'function') window.__trackSessionSaved(state.savedSessions.length);
   renderSessionList();
   showToast('Session deleted.');
@@ -6288,123 +6409,21 @@ function exitSessionPresent() {
 }
 
 // ── Export session as PDF ────────────────────
-async function exportSessionPDF() {
-  if (!_presentSession) return;
-  const plays = _presentSession.plays;
-  if (!plays.length) return;
-  showToast('Rendering session PDF…');
-
-  const W = 2400, H = 1440;
-  const dataUrls = [];
-
-  for (const p of plays) {
-    const tactic = asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId));
-    if (!tactic) continue;
-    try {
-      const url = await _renderTacticDataUrl(tactic, W, H);
-      dataUrls.push({ url, name: tactic.name, duration: p.duration });
-    } catch(err) {
-      console.warn('Session PDF: failed to render play', tactic.name, err);
+function exportSessionPDF() {
+  if (!_presentSession || !_presentSession.plays.length) return;
+  return printPlays(_presentSession.name || 'Session', async () => {
+    const plays = [];
+    for (const [i, p] of _presentSession.plays.entries()) {
+      const tactic = asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId));
+      if (!tactic) continue;
+      const phases = tactic.phases?.length ? tactic.phases
+        : [{ objects: tactic.objects, tokens: tactic.tokens?.length ? tactic.tokens : getDefaultTokensForCourt(tactic.courtId) }];
+      try {
+        plays.push({ name: `${i + 1}. ${tactic.name}${p.duration ? ` · ${p.duration} min` : ''}`, notes: tactic.notes,
+          pictures: await phasePictures(tactic.courtId, phases) });
+      } catch (err) { console.warn('Session PDF: failed to render play', tactic.name, err); }
     }
-  }
-
-  if (!dataUrls.length) { showToast('No plays could be rendered.'); return; }
-
-  const win = window.open('', '_blank');
-  if (!win) { showToast('Allow pop-ups to export session PDF.'); return; }
-  const sessionTitle = escHtml(_presentSession.name || 'Session');
-  const e = escHtml;
-  const imgBlocks = dataUrls.map((d, i) => {
-    const dur = d.duration ? ` · ${d.duration} min` : '';
-    return `<div class="play-page"><div class="play-label">${i+1}. ${e(d.name)}${e(dur)}</div><img src="${d.url}" alt="${e(d.name)}"></div>`;
-  }).join('');
-
-  win.document.write(`<!DOCTYPE html><html><head><title>${sessionTitle}</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#fff;font-family:system-ui,sans-serif}
-.action-bar{display:flex;gap:12px;padding:12px 20px;background:#1d4ed8;align-items:center;position:sticky;top:0;z-index:10}
-.action-bar span{color:rgba(255,255,255,0.8);font-size:14px;font-weight:700;margin-right:auto}
-.btn-print{padding:8px 18px;border:none;border-radius:8px;background:#fff;color:#1d4ed8;font-size:14px;font-weight:700;cursor:pointer}
-.play-page{page-break-after:always;padding:0 0 32px;}
-.play-label{padding:10px 20px 6px;font-size:15px;font-weight:700;color:#0a1628;border-bottom:2px solid #e2e8f0;margin-bottom:0;}
-img{width:100%;height:auto;display:block}
-@media print{.action-bar{display:none}.play-page{page-break-after:always;padding:0}@page{margin:0;size:landscape}}
-</style></head><body>
-<div class="action-bar"><span>${sessionTitle}</span><button class="btn-print" onclick="window.print()">🖨 Print / Save PDF</button></div>
-${imgBlocks}
-</body></html>`);
-  win.document.close();
-  showToast('Session PDF ready!');
-}
-
-async function _renderTacticDataUrl(tactic, W, H) {
-  return new Promise((resolve, reject) => {
-    const off = document.createElement('canvas');
-    off.width = W; off.height = H;
-    const oc = off.getContext('2d');
-    const court = COURTS.find(c => c.id === tactic.courtId) || COURTS[0];
-    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`;
-    const blob = new Blob([svgStr], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Court SVG load failed')); };
-    img.onload = () => {
-      oc.drawImage(img, 0, 0, W, H);
-      URL.revokeObjectURL(url);
-
-      const savedW = canvasW, savedH = canvasH;
-      canvasW = W; canvasH = H;
-      const sc = savedH > 0 ? H / savedH : 6;
-      const pRad  = Math.round(16 * sc);
-      const pFont = Math.round(10 * sc);
-      const pStk  = Math.max(1, Math.round(2 * sc));
-      const bDiam = Math.round(16 * sc);
-
-      const objs   = tactic.objects || [];
-      const tokens = (tactic.tokens && tactic.tokens.length)
-        ? tactic.tokens
-        : (window.__getDefaultTokens ? window.__getDefaultTokens(tactic.courtId) : []);
-
-      // Temporarily swap global state for drawObject
-      const _savedObjs   = state.objects;
-      const _savedTokens = state.tokenPositions;
-      const _savedCourt  = state.courtId;
-      state.objects         = objs;
-      state.tokenPositions  = tokens;
-      state.courtId         = tactic.courtId;
-
-      for (const obj of objs) drawObject(oc, obj);
-
-      state.objects        = _savedObjs;
-      state.tokenPositions = _savedTokens;
-      state.courtId        = _savedCourt;
-      canvasW = savedW; canvasH = savedH;
-
-      for (const t of tokens) {
-        if (t.team === 'ball') continue;
-        const x = t.pct[0] * W, y = t.pct[1] * H;
-        oc.beginPath(); oc.arc(x, y, pRad, 0, Math.PI * 2);
-        oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
-        oc.fill();
-        oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = pStk; oc.stroke();
-        oc.fillStyle = labelInk(teamFill(t.team));
-        oc.font = `bold ${pFont}px system-ui`; oc.textAlign = 'center'; oc.textBaseline = 'middle';
-        oc.fillText(t.label, x, y);
-      }
-
-      const ballPromises = tokens.filter(t => t.team === 'ball').map(t => new Promise(res => {
-        const bsvg = getBallSvg(tactic.courtId);
-        const burl = URL.createObjectURL(new Blob([bsvg], { type: 'image/svg+xml' }));
-        const bi = new Image();
-        bi.onload = () => { oc.drawImage(bi, t.pct[0]*W - bDiam/2, t.pct[1]*H - bDiam/2, bDiam, bDiam); URL.revokeObjectURL(burl); res(); };
-        bi.onerror = () => { URL.revokeObjectURL(burl); res(); };
-        bi.src = burl;
-      }));
-
-      Promise.all(ballPromises).then(() => resolve(off.toDataURL('image/png')));
-    };
-    img.src = url;
+    return plays;
   });
 }
 
@@ -6588,9 +6607,6 @@ function dismissWelcome(openPicker = false) {
   if (openPicker) {
     setTimeout(() => openCourtPicker(), 200);
   }
-  // Signal PWA banner that it may now show (prevents overlap with welcome modal)
-  window._welcomeDismissed = true;
-  window.dispatchEvent(new CustomEvent('cd-welcome-dismissed'));
 }
 
 
@@ -6617,7 +6633,7 @@ function openPaywall(reason, source) {
   // Always reset to default framing before opening
   document.getElementById('paywall-hero-icon').textContent  = '⚡';
   document.getElementById('paywall-hero-title').textContent = 'Unlock Everything';
-  document.getElementById('paywall-reason').textContent     = reason || 'Upgrade to Pro to unlock all 38+ sport courts and unlimited saves.';
+  document.getElementById('paywall-reason').textContent     = reason || 'Upgrade to Pro to unlock all 38 courts and unlimited saves.';
   paywallShowPlans();
   openModal('modal-paywall');
 }
@@ -6630,7 +6646,7 @@ function openCourtPaywall(freeName) {
   // has to report for itself — without this it was the one wall we couldn't see.
   gtag('event', 'paywall_shown', {
     event_category: 'ecommerce',
-    reason: 'Locked court — free plan is limited to one sport.',
+    reason: 'Locked court — free plan is limited to one court.',
     source: 'locked_court',
     free_court: state.freeCourt || '',
     attempted_court: state.courtId || '',
@@ -6638,7 +6654,7 @@ function openCourtPaywall(freeName) {
   });
   document.getElementById('paywall-hero-icon').textContent  = '🏟';
   document.getElementById('paywall-hero-title').textContent = `You're on your free ${sport} court`;
-  document.getElementById('paywall-reason').textContent     = 'Want all 38 sports? Try 7 days free — no charge until day 8, cancel anytime.';
+  document.getElementById('paywall-reason').textContent     = 'Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.';
   paywallShowPlans();
   openModal('modal-paywall');
 }
@@ -6698,7 +6714,7 @@ function showPaywallSignIn(planKey, source) {
   if (sub) {
     const terms = PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro;
     sub.innerHTML = `Creating your account starts a <strong>7-day free ${terms.name} trial</strong>.`
-      + ` No charge until day 8 (${firstPaymentDate()}), then ${terms.then}. Cancel anytime. You see the final price, in your own currency where available, before you confirm.`
+      + ` No charge until the trial ends (${firstPaymentDate()}), then ${terms.then}. Cancel before then and you pay nothing. You see the final price before you confirm.`
       + ' Your board is still here; you won\u2019t lose it.';
   }
   // The panel replaces a list that may have been scrolled, and it is taller
@@ -7320,7 +7336,7 @@ let _trialBannerDayKey = null;
 let _billingDeepLinkHandled = false;
 let _sessionsDeepLinkHandled = false;
 
-// Minor units -> the customer's own currency. Returns null rather than guessing:
+// Minor units -> the currency the customer pays in. Returns null rather than guessing:
 // checkout bills in five currencies, and a wrong figure is worse than none.
 function formatTrialAmount(amount, currency) {
   if (typeof amount !== 'number' || !currency) return null;
@@ -7593,315 +7609,221 @@ function drawQrOnCanvas(ctx, url, x, y, boxSize) {
 }
 
 // ══════════════════════════════════════════════
+// THE BOARD AS A PICTURE: PNG, print, session and clip
+// ══════════════════════════════════════════════
+// Every picture is drawn here, with sizes that only follow the picture, so it is
+// the same from a phone, a tablet and a computer.
+const PICTURE_PLAYER = 0.055;   // across, as a part of the picture's height
+function svgPicture(svg) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), img = new Image();
+    img.onload  = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Court render failed')); };
+    img.src = url;
+  });
+}
+// The court and the ball are made once, however many times they are drawn.
+async function boardArt(courtId, W, H) {
+  const court = COURTS.find(c => c.id === courtId) || COURTS[0], ground = document.createElement('canvas');
+  ground.width = W; ground.height = H;
+  const [img, ball] = await Promise.all([
+    svgPicture(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`),
+    svgPicture(getBallSvg(courtId)).catch(() => null)]);
+  ground.getContext('2d').drawImage(img, 0, 0, W, H);
+  return { W, H, ground, ball };
+}
+// `over` draws between the court and the play: a photo or a video.
+function paintBoard(oc, { W, H, ground, ball }, objects, tokens, over) {
+  oc.clearRect(0, 0, W, H);
+  oc.drawImage(ground, 0, 0);
+  if (over) over();
+  // drawObject works in the size and the direction of the board on screen.
+  const screen = [canvasW, canvasH, state.portraitRotated];
+  canvasW = W; canvasH = H; state.portraitRotated = false;
+  try { for (const obj of objects) drawObject(oc, obj); }
+  finally { [canvasW, canvasH, state.portraitRotated] = screen; }
+
+  const size = H * PICTURE_PLAYER;
+  oc.save();
+  oc.textAlign = 'center'; oc.textBaseline = 'middle';
+  oc.font = `bold ${Math.round(size * 0.32)}px system-ui`; oc.lineWidth = size / 16;
+  // The ball last, so that it is never under a player.
+  for (const t of [...tokens].sort((a, b) => (a.team === 'ball') - (b.team === 'ball'))) {
+    const x = t.pct[0] * W, y = t.pct[1] * H;
+    oc.globalAlpha = t.see ?? 1;
+    if (t.team === 'ball') { if (ball) oc.drawImage(ball, x - size / 4, y - size / 4, size / 2, size / 2); continue; }
+    oc.beginPath(); oc.arc(x, y, size / 2, 0, Math.PI * 2);
+    oc.fillStyle = teamFill(t.team); oc.fill();
+    oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.stroke();
+    oc.fillStyle = labelInk(teamFill(t.team));
+    oc.fillText(t.label, x, y);
+  }
+  oc.restore();
+}
+// A club's pictures carry its name and logo along the lower edge.
+async function paintClub(oc, W, H) {
+  if (!state.isClub || !(state.clubLogoUrl || state.clubName)) return;
+  const high = H / 15, side = high / 3;
+  oc.save();
+  oc.fillStyle = 'rgba(0,0,0,0.55)'; oc.fillRect(0, H - high, W, high);
+  oc.font = `bold ${Math.round(high * 0.38)}px system-ui`;
+  oc.fillStyle = '#ffffff'; oc.globalAlpha = 0.95; oc.textAlign = 'right'; oc.textBaseline = 'middle';
+  oc.fillText(state.clubName || '', W - side, H - high / 2);
+  oc.restore();
+  if (!state.clubLogoUrl) return;
+  const logo = new Image();
+  await new Promise(done => { logo.onload = logo.onerror = done; logo.src = state.clubLogoUrl; });
+  if (!logo.naturalWidth) return;
+  const h = high * 0.7, w = Math.min(logo.naturalWidth * h / logo.naturalHeight, high * 5);
+  oc.drawImage(logo, side, H - high * 0.85, w, h);
+}
+// One picture for every phase of a play.
+async function phasePictures(courtId, phases, club) {
+  const W = phases.length > 1 ? 1600 : 2400, H = W * 0.6, sheet = document.createElement('canvas'), oc = sheet.getContext('2d');
+  sheet.width = W; sheet.height = H;
+  const art = await boardArt(courtId, W, H), pictures = [];
+  for (const ph of phases) {
+    paintBoard(oc, art, ph.objects || [], ph.tokens || []);
+    if (club) await paintClub(oc, W, H);
+    pictures.push(sheet.toDataURL('image/png'));
+  }
+  return pictures;
+}
+// The page to print, in a window of its own. It opens at the click, because a
+// browser stops a window that comes later. `plays` gives [{ name, notes, pictures }];
+// a play with several phases gets four of them on a page, numbered.
+async function printPlays(title, plays) {
+  const win = window.open('', '_blank'), e = escHtml;
+  if (!win) { showToast('Allow pop-ups to use Print / PDF'); return; }
+  win.document.write('<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px system-ui;padding:20px">Preparing your print…</p>');
+  let made;
+  try { made = (await plays()).filter(p => p.pictures.length); if (!made.length) throw new Error('nothing to print'); }
+  catch (err) { console.warn('[CourtDraw] print:', err); win.close(); showToast('Export failed — could not render court.'); return; }
+  const sheets = made.flatMap(p => {
+    const many = p.pictures.length > 1, list = [];
+    for (let i = 0; i < p.pictures.length; i += 4) {
+      const head = i ? '' : (p.name ? `<h1>${e(p.name)}</h1>` : '') + (p.notes ? `<p>${e(p.notes)}</p>` : '');
+      list.push(`<section class="${many ? 'many' : 'one'}">${head}<div>${p.pictures.slice(i, i + 4).map((src, j) =>
+        `<figure>${many ? `<figcaption>Phase ${i + j + 1}</figcaption>` : ''}<img src="${src}" alt="${e(p.name || title)}${many ? `, phase ${i + j + 1}` : ''}"></figure>`).join('')}</div></section>`);
+    }
+    return list;
+  });
+  const single = made.length === 1 && made[0].pictures.length === 1;
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;color:#0a1628;font-family:system-ui,sans-serif}
+.action-bar{display:flex;flex-wrap:wrap;gap:8px 12px;padding:10px 16px;background:#1d4ed8;align-items:center;position:sticky;top:0}
+.action-bar span{color:#fff;font-size:14px;font-weight:700;margin-right:auto;overflow-wrap:anywhere}
+button{min-height:44px;padding:8px 16px;border:1.5px solid #fff;border-radius:8px;font:700 14px system-ui,sans-serif;cursor:pointer;background:#fff;color:#1d4ed8}
+.btn-dl{background:none;color:#fff}
+section{padding:12px 16px}
+h1{font-size:16px;margin-bottom:4px} p{font-size:13px;line-height:1.4;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+figcaption{font-size:13px;font-weight:700;margin-bottom:3px}
+img{width:100%;height:auto;display:block}
+.many div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+@page{size:landscape;margin:10mm}
+@media print{
+.action-bar{display:none} section{padding:0;break-after:page} section:last-child{break-after:auto}
+.one figure{max-width:260mm;margin:auto}
+.many div{grid-template-columns:1fr 1fr;gap:4mm 6mm;max-width:250mm;margin:auto} figure{break-inside:avoid}
+}
+</style></head><body>
+<div class="action-bar"><span>${e(title)}</span>${single ? '<button class="btn-dl">⬇ Download PNG</button>' : ''}<button onclick="window.print()">🖨 Print / Save PDF</button></div>
+${sheets.join('\n')}
+</body></html>`);
+  win.document.close();
+  const save = win.document.querySelector('.btn-dl');
+  if (save) save.onclick = () => {
+    const a = win.document.createElement('a');
+    a.href = made[0].pictures[0]; a.download = title.replace(/[^a-z0-9]/gi, '-') + '.png'; a.click();
+  };
+  win.focus();
+}
+
+// ══════════════════════════════════════════════
 // EXPORT PNG
 // ══════════════════════════════════════════════
-function exportPNG() {
+async function exportPNG() {
   gtag('event', 'export_play', { event_category: 'engagement', format: 'png', court_id: state.courtId });
   if (typeof window.__trackActivation === 'function') window.__trackActivation('exportedPNG');
   const W = 1200, H = 720;
   const off = document.createElement('canvas');
   off.width = W; off.height = H;
   const oc = off.getContext('2d');
-  const court = COURTS.find(c => c.id === state.courtId) || COURTS[0];
-  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`;
-  const blob = new Blob([svgStr], {type:'image/svg+xml'});
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.onerror = () => { URL.revokeObjectURL(url); showToast('Export failed — could not render court.'); };
-  img.onload = () => {
-    oc.drawImage(img, 0, 0, W, H);
-    URL.revokeObjectURL(url);
-
-    // Draw video/image overlay if one is currently loaded (same layer order as on screen)
-    const _vidEl = document.getElementById('video-overlay');
-    const _imgEl = document.getElementById('image-overlay');
-    if (_vidEl && _vidEl.style.display !== 'none' && _vidEl.readyState >= 2) {
-      const iw = _vidEl.videoWidth || W, ih = _vidEl.videoHeight || H;
-      const scale = Math.min(W / iw, H / ih);
-      const dw = iw * scale, dh = ih * scale;
-      oc.save();
-      oc.globalAlpha = parseFloat(_vidEl.style.opacity) || 0.75;
-      oc.drawImage(_vidEl, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      oc.restore();
-    } else if (_imgEl && _imgEl.style.display !== 'none' && _imgEl.complete && _imgEl.naturalWidth) {
-      const iw = _imgEl.naturalWidth, ih = _imgEl.naturalHeight;
-      const scale = Math.min(W / iw, H / ih);
-      const dw = iw * scale, dh = ih * scale;
-      oc.save();
-      oc.globalAlpha = parseFloat(_imgEl.style.opacity) || 0.75;
-      oc.drawImage(_imgEl, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      oc.restore();
-    }
-
-    const savedW = canvasW, savedH = canvasH;
-    canvasW = W; canvasH = H;
-
-    // Scale factor: how much larger the export canvas is vs the live canvas.
-    // e.g. live canvasH≈234px, export H=720 → scale≈3.08
-    // All token sizes are derived from this so the export matches the live app exactly.
-    const exportScale  = savedH > 0 ? H / savedH : 3;
-    const playerRadius = Math.round(16 * exportScale);          // live CSS radius = 16px (32px token)
-    const playerFont   = Math.round(10 * exportScale);          // live CSS font = 10px
-    const playerStroke = Math.max(1, Math.round(2 * exportScale)); // live CSS border = 2px
-    const ballDiam     = Math.round(16 * exportScale);          // live CSS ball = 16px × 16px
-
-    for (const obj of state.objects) drawObject(oc, obj);
-    // Draw player tokens (non-ball) synchronously; ball tokens need async SVG load
-    for (const t of state.tokenPositions) {
-      if (t.team === 'ball') continue;
-      const x = t.pct[0] * W, y = t.pct[1] * H;
-      oc.beginPath(); oc.arc(x, y, playerRadius, 0, Math.PI*2);
-      oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
-      oc.fill();
-      oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = playerStroke; oc.stroke();
-      oc.fillStyle = labelInk(teamFill(t.team)); oc.font = `bold ${playerFont}px system-ui`;
-      oc.textAlign = 'center'; oc.textBaseline = 'middle';
-      oc.fillText(t.label, x, y);
-    }
-    canvasW = savedW; canvasH = savedH;
-
-    // ── Draw ball tokens async (SVG → canvas image) ─────────────────────────
-    const ballTokens = state.tokenPositions.filter(t => t.team === 'ball');
-    const ballPromises = ballTokens.map(t => new Promise(resolve => {
-      const svgStr = getBallSvg(state.courtId);
-      const ballBlob = new Blob([svgStr], { type: 'image/svg+xml' });
-      const ballUrl  = URL.createObjectURL(ballBlob);
-      const bi = new Image();
-      bi.onload = () => {
-        const bx = t.pct[0] * W, by = t.pct[1] * H;
-        oc.drawImage(bi, bx - ballDiam / 2, by - ballDiam / 2, ballDiam, ballDiam);
-        URL.revokeObjectURL(ballUrl);
-        resolve();
-      };
-      bi.onerror = () => { URL.revokeObjectURL(ballUrl); resolve(); };
-      bi.src = ballUrl;
-    }));
-
-    Promise.all(ballPromises).then(() => {
-    // ── Branding / watermark ────────────────────────────────────────────────
-    const FOOT_H = 48, FOOT_PAD = 16;
-    const finalizePng = () => {
-      const filename = `courtdraw-${state.courtId}.png`;
-      off.toBlob(blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.download = filename; a.href = url; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        // On mobile with Web Share API: show share button instead of plain toast
-        if (window.innerWidth < 768 && navigator.share) {
-          _showExportShareBanner(blob, filename);
-        } else {
-          showToast('Play exported!');
-        }
-      }, 'image/png');
-    };
-
-    if (state.isClub && (state.clubLogoUrl || state.clubName)) {
-      // Club branding: footer bar matching PDF style
-      oc.save();
-      oc.fillStyle = 'rgba(0,0,0,0.55)';
-      oc.fillRect(0, H - FOOT_H, W, FOOT_H);
-      if (state.clubName) {
-        oc.font = `bold ${Math.round(FOOT_H * 0.38)}px system-ui`;
-        oc.fillStyle = '#ffffff'; oc.globalAlpha = 0.95;
-        oc.textAlign = 'right'; oc.textBaseline = 'middle';
-        oc.fillText(state.clubName, W - FOOT_PAD, H - FOOT_H / 2);
-      }
-      oc.restore();
-      if (state.clubLogoUrl) {
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          const logoH = FOOT_H - 14;
-          const logoW = Math.min(logoImg.naturalWidth * (logoH / logoImg.naturalHeight), 240);
-          oc.drawImage(logoImg, FOOT_PAD, H - FOOT_H + 7, logoW, logoH);
-          finalizePng();
-        };
-        logoImg.onerror = finalizePng;
-        logoImg.src = state.clubLogoUrl;
-      } else {
-        finalizePng();
-      }
-    } else if (!state.isPro && !state.isClub) {
-      // Free watermark — domain plus an explicit value prop, so a diagram
-      // forwarded in a group chat reads as an invitation, not just a logo.
-      oc.save();
-      oc.globalAlpha = 0.55; oc.fillStyle = 'rgba(0,0,0,0.4)';
-      oc.fillRect(W - 190, H - 46, 180, 38);
-      oc.globalAlpha = 0.85; oc.fillStyle = '#ffffff';
-      oc.font = '600 10px system-ui'; oc.textAlign = 'right'; oc.textBaseline = 'middle';
-      oc.fillText('FREE TACTICS BOARD', W - 14, H - 34);
-      oc.globalAlpha = 0.9;
-      oc.font = 'bold 15px system-ui';
-      oc.fillText('courtdraw.app', W - 14, H - 17);
-      oc.restore();
-      // QR code — a printed/forwarded free export is a passive distribution
-      // channel; a scannable link back costs nothing and works even when the
-      // text watermark isn't legible (low-res forward, printed handout).
-      // Never blocks the export: if the QR lib fails to load, we still export.
-      loadQrLib()
-        .then(() => drawQrOnCanvas(oc, 'https://courtdraw.app?utm_source=export_qr&utm_medium=png&utm_campaign=viral_loop', 14, H - 78, 64))
-        .catch(() => {})
-        .then(finalizePng);
-      successMomentUpsell('export', "That's a great play. Share it clean — no watermark — with Pro.");
-    } else {
-      finalizePng(); // Pro/Club — clean export, no watermark, no QR
-    }
-    }); // end Promise.all(ballPromises).then
+  // A photo or a video that lies over the court on screen lies there too.
+  const media = () => {
+    const vid = document.getElementById('video-overlay'), photo = document.getElementById('image-overlay');
+    const el = vid.style.display !== 'none' && vid.readyState >= 2 ? vid
+      : photo.style.display !== 'none' && photo.complete && photo.naturalWidth ? photo : null;
+    if (!el) return;
+    const w = el.videoWidth || el.naturalWidth || W, h = el.videoHeight || el.naturalHeight || H, scale = Math.min(W / w, H / h);
+    oc.save();
+    oc.globalAlpha = parseFloat(el.style.opacity) || 0.75;
+    oc.drawImage(el, (W - w * scale) / 2, (H - h * scale) / 2, w * scale, h * scale);
+    oc.restore();
   };
-  img.src = url;
+  try { paintBoard(oc, await boardArt(state.courtId, W, H), state.objects, state.tokenPositions, media); }
+  catch { showToast('Export failed — could not render court.'); return; }
+
+  // ── Branding / watermark ────────────────────────────────────────────────
+  const finalizePng = () => {
+    const filename = `courtdraw-${state.courtId}.png`;
+    off.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = filename; a.href = url; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      // On mobile with Web Share API: show share button instead of plain toast
+      if (window.innerWidth < 768 && navigator.share) {
+        _showExportShareBanner(blob, filename);
+      } else {
+        showToast('Play exported!');
+      }
+    }, 'image/png');
+  };
+
+  if (!state.isPro && !state.isClub) {
+    // Free watermark — domain plus an explicit value prop, so a diagram
+    // forwarded in a group chat reads as an invitation, not just a logo.
+    oc.save();
+    oc.globalAlpha = 0.55; oc.fillStyle = 'rgba(0,0,0,0.4)';
+    oc.fillRect(W - 190, H - 46, 180, 38);
+    oc.globalAlpha = 0.85; oc.fillStyle = '#ffffff';
+    oc.font = '600 10px system-ui'; oc.textAlign = 'right'; oc.textBaseline = 'middle';
+    oc.fillText('FREE TACTICS BOARD', W - 14, H - 34);
+    oc.globalAlpha = 0.9;
+    oc.font = 'bold 15px system-ui';
+    oc.fillText('courtdraw.app', W - 14, H - 17);
+    oc.restore();
+    // QR code — a printed/forwarded free export is a passive distribution
+    // channel; a scannable link back costs nothing and works even when the
+    // text watermark isn't legible (low-res forward, printed handout).
+    // Never blocks the export: if the QR lib fails to load, we still export.
+    loadQrLib()
+      .then(() => drawQrOnCanvas(oc, 'https://courtdraw.app?utm_source=export_qr&utm_medium=png&utm_campaign=viral_loop', 14, H - 78, 64))
+      .catch(() => {})
+      .then(finalizePng);
+    successMomentUpsell('export', "That's a great play. Share it clean — no watermark — with Pro.");
+  } else {
+    await paintClub(oc, W, H); // Pro/Club — no watermark, no QR
+    finalizePng();
+  }
 }
 
 // ══════════════════════════════════════════════
 // PDF EXPORT
 // ══════════════════════════════════════════════
+// Every phase of the play, on as few pages as it takes.
 function exportPDF() {
   if (!state.isPro && !state.isClub) { showFeaturePreview('export', 'Print / PDF export is a Pro feature. Upgrade to unlock clean PDF exports.'); return; }
   gtag('event', 'export_play', { event_category: 'engagement', format: 'pdf', court_id: state.courtId });
-  const W = 2400, H = 1440;
-  const off = document.createElement('canvas');
-  off.width = W; off.height = H;
-  const oc = off.getContext('2d');
+  saveCurrentPhase();
   const court = COURTS.find(c => c.id === state.courtId) || COURTS[0];
-  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`;
-  const blob = new Blob([svgStr], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.onerror = () => { URL.revokeObjectURL(url); showToast('Export failed — could not render court.'); };
-  img.onload = () => {
-    oc.drawImage(img, 0, 0, W, H);
-    URL.revokeObjectURL(url);
-    const savedW = canvasW, savedH = canvasH;
-    canvasW = W; canvasH = H;
-
-    // Same scale-factor approach as PNG export — sizes match the live app exactly
-    const pdfScale      = savedH > 0 ? H / savedH : 6;
-    const pdfPlayerRad  = Math.round(16 * pdfScale);
-    const pdfPlayerFont = Math.round(10 * pdfScale);
-    const pdfStroke     = Math.max(1, Math.round(2 * pdfScale));
-    const pdfBallDiam   = Math.round(16 * pdfScale);
-
-    for (const obj of state.objects) drawObject(oc, obj);
-    // Draw player tokens synchronously; ball tokens rendered async below
-    for (const t of state.tokenPositions) {
-      if (t.team === 'ball') continue;
-      const x = t.pct[0] * W, y = t.pct[1] * H;
-      oc.beginPath(); oc.arc(x, y, pdfPlayerRad, 0, Math.PI * 2);
-      oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
-      oc.fill();
-      oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = pdfStroke; oc.stroke();
-      oc.fillStyle = labelInk(teamFill(t.team));
-      oc.font = `bold ${pdfPlayerFont}px system-ui`; oc.textAlign = 'center'; oc.textBaseline = 'middle';
-      oc.fillText(t.label, x, y);
-    }
-    // Draw ball tokens as proper SVG images
-    const pdfBallPromises = state.tokenPositions.filter(t => t.team === 'ball').map(t => new Promise(resolve => {
-      const bsvg = getBallSvg(state.courtId);
-      const burl = URL.createObjectURL(new Blob([bsvg], { type: 'image/svg+xml' }));
-      const bi = new Image();
-      bi.onload = () => {
-        oc.drawImage(bi, t.pct[0]*W - pdfBallDiam/2, t.pct[1]*H - pdfBallDiam/2, pdfBallDiam, pdfBallDiam);
-        URL.revokeObjectURL(burl); resolve();
-      };
-      bi.onerror = () => { URL.revokeObjectURL(burl); resolve(); };
-      bi.src = burl;
-    }));
-    Promise.all(pdfBallPromises).then(() => {
-    // ── Branding footer drawn directly onto the canvas ──────────────────────
-    // Free users: subtle watermark centre. Club: logo BL + name BR. Pro: clean.
-    const FOOT_H   = 90;          // footer bar height in px (at W×H resolution)
-    const FOOT_PAD = 36;
-
-    const openPrintWindow = (dataUrl) => {
-      canvasW = savedW; canvasH = savedH;
-      const win = window.open('', '_blank');
-      if (!win) { showToast('Allow pop-ups to use Print / PDF'); return; }
-      const title = (state.isClub && state.clubName)
-        ? `${state.clubName} — ${court.name}`
-        : `CourtDraw — ${court.name}`;
-      const safeTitle = escHtml(title);
-      const dlFilename = title.replace(/[^a-z0-9]/gi,'-') + '.png';
-      win.document.write(`<!DOCTYPE html><html><head><title>${safeTitle}</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#fff;display:flex;flex-direction:column;min-height:100vh}
-.action-bar{display:flex;gap:12px;padding:12px 20px;background:#1d4ed8;align-items:center}
-.action-bar span{color:rgba(255,255,255,0.7);font-family:system-ui,sans-serif;font-size:13px;margin-right:auto}
-.btn-print,.btn-dl{padding:8px 18px;border:none;border-radius:8px;font-family:system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer}
-.btn-print{background:#fff;color:#1d4ed8}
-.btn-dl{background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.4)}
-img.court-img{width:100%;height:auto;display:block}
-@media print{.action-bar{display:none}img.court-img{width:100%;height:auto}@page{margin:0;size:landscape}}
-</style>
-</head>
-<body>
-<div class="action-bar">
-  <span>${safeTitle}</span>
-  <button class="btn-dl" onclick="dl()">&#x2B07; Download PNG</button>
-  <button class="btn-print" onclick="window.print()">&#x1F5A8; Print</button>
-</div>
-<img class="court-img" src="${dataUrl}" alt="${safeTitle}">
-<script>
-function dl(){
-  var a=document.createElement('a');
-  a.href=document.querySelector('img.court-img').src;
-  a.download='${dlFilename}';
-  a.click();
-}
-<\/script>
-</body></html>`);
-      win.document.close();
-      win.addEventListener('load', () => { win.focus(); });
-      showToast('Print dialog opened.');
-    };
-
-    const finalizePdf = () => {
-      const dataUrl = off.toDataURL('image/png');
-      openPrintWindow(dataUrl);
-    };
-
-    if (state.isClub && (state.clubLogoUrl || state.clubName)) {
-      // Club branding: semi-transparent footer bar
-      oc.save();
-      oc.fillStyle = 'rgba(0,0,0,0.55)';
-      oc.fillRect(0, H - FOOT_H, W, FOOT_H);
-      // Club name — bottom right
-      if (state.clubName) {
-        oc.font = `bold ${Math.round(FOOT_H * 0.38)}px system-ui`;
-        oc.fillStyle = '#ffffff';
-        oc.globalAlpha = 0.95;
-        oc.textAlign = 'right';
-        oc.textBaseline = 'middle';
-        oc.fillText(
-          state.clubName,
-          W - FOOT_PAD,
-          H - FOOT_H / 2
-        );
-      }
-      oc.restore();
-      // Club logo — bottom left (load async since it's a base64 data URL)
-      if (state.clubLogoUrl) {
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          const logoH = FOOT_H - 20;
-          const logoW = Math.min(logoImg.naturalWidth * (logoH / logoImg.naturalHeight), 320);
-          oc.drawImage(logoImg, FOOT_PAD, H - FOOT_H + 10, logoW, logoH);
-          canvasW = savedW; canvasH = savedH;
-          finalizePdf();
-        };
-        logoImg.onerror = () => { canvasW = savedW; canvasH = savedH; finalizePdf(); };
-        logoImg.src = state.clubLogoUrl;
-      } else {
-        canvasW = savedW; canvasH = savedH;
-        finalizePdf();
-      }
-    } else {
-      // Pro — clean, no watermark
-      canvasW = savedW; canvasH = savedH;
-      finalizePdf();
-    }
-    }); // end Promise.all(pdfBallPromises).then
-  };
-  img.src = url;
+  const phases = state.phases?.length ? state.phases : [{ objects: state.objects, tokens: state.tokenPositions }];
+  return printPlays(`${(state.isClub && state.clubName) || 'CourtDraw'} — ${court.name}`,
+    async () => [{ name: openPlay()?.name, notes: openPlay()?.notes, pictures: await phasePictures(state.courtId, structuredClone(phases), true) }]);
 }
 
 // ══════════════════════════════════════════════
@@ -7923,6 +7845,9 @@ function shareBoard() {
     tokens: state.tokenPositions,
     positions: POSITIONS,
   };
+  // The title of the page that opens. A ready-made play keeps its name until it is changed.
+  const ready = state.readyPlay, same = ready && ready.phases === state.phases.length && !state.steps.some(s => s?.undo.length);
+  if (state.openPlay || same) payload.name = (state.openPlay || ready).name;
   // A single-phase board is the common case, and for it phases[0] is a
   // byte-for-byte copy of objects and tokens above — every player and every
   // arrow travelling twice. That doubling is what put the full-squad sports
@@ -7963,6 +7888,7 @@ async function sendShareLink(url, encoded) {
     gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId,
       plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
     if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
+    window.dispatchEvent(new Event('cd-play-kept'));
   };
   if (navigator.share && Math.min(screen.width, screen.height) < 600) {
     try {
@@ -8504,6 +8430,10 @@ function saveCurrentPhase() {
 }
 
 function loadPhase(idx) {
+  stopAnimation();
+  showPhase(idx);
+}
+function showPhase(idx) {
   deselectObject(false);
   saveCurrentPhase();
   state.currentPhase = idx;
@@ -8531,14 +8461,14 @@ function addPhase() {
   showToast(`Phase ${state.phases.length} added.`);
 }
 
-function prevPhase() { stopAnimation(); if (state.currentPhase > 0) loadPhase(state.currentPhase - 1); }
-function nextPhase() { stopAnimation(); if (state.phases && state.currentPhase < state.phases.length - 1) loadPhase(state.currentPhase + 1); }
+function prevPhase() { if (state.currentPhase > 0) loadPhase(state.currentPhase - 1); }
+function nextPhase() { if (state.phases && state.currentPhase < state.phases.length - 1) loadPhase(state.currentPhase + 1); }
 
 function updatePhaseUI() {
   if (!state.phases) return;
   const total = state.phases.length;
   const cur = state.currentPhase;
-  document.getElementById('phase-label').textContent = `Phase ${cur + 1} / ${total}`;
+  document.getElementById('phase-label').innerHTML = `<span>Phase </span>${cur + 1} / ${total}`;
   document.getElementById('btn-phase-prev').disabled = cur === 0;
   document.getElementById('btn-phase-next').disabled = cur === total - 1;
   const dotsEl = document.getElementById('phase-dots');
@@ -8556,21 +8486,19 @@ function updatePhaseUI() {
   }
   // Show speed selector + cumulative/loop toggles only when multi-phase (Pro/Club)
   const hasMulti = total > 1 && (state.isPro || state.isClub);
-  const speedSel = document.getElementById('anim-speed-select');
+  document.getElementById('phase-bar').classList.toggle('has-phases', hasMulti);
   const cumBtn   = document.getElementById('btn-cumulative');
   const loopBtn  = document.getElementById('btn-loop');
-  if (speedSel) speedSel.style.display = hasMulti ? '' : 'none';
   if (cumBtn) {
-    cumBtn.style.display = hasMulti ? '' : 'none';
     cumBtn.classList.toggle('active', !!state.cumulativePhases);
     cumBtn.title = state.cumulativePhases ? 'Show current phase only' : 'Show all phases (cumulative)';
     cumBtn.textContent = state.cumulativePhases ? '👁 Layers' : '👁 All';
   }
   if (loopBtn) {
-    loopBtn.style.display = hasMulti ? '' : 'none';
     loopBtn.classList.toggle('active', !!state.loopAnimation);
   }
   // Keep presentation overlay in sync
+  document.getElementById('pres-bottom-bar').style.display = total > 1 ? '' : 'none';
   const presLabel = document.getElementById('pres-phase-label');
   if (presLabel) presLabel.textContent = `Phase ${cur + 1} / ${total}`;
   const presPlayBtn = document.getElementById('pres-play-btn');
@@ -8580,8 +8508,47 @@ function updatePhaseUI() {
 // ══════════════════════════════════════════════
 // ANIMATED PLAYBACK
 // ══════════════════════════════════════════════
-let animInterval = null;
-let animSpeedMs  = 2000; // ms per phase — configurable via speed selector
+// One phase lasts animSpeedMs. First everybody holds, so that the lines can be
+// read; then the players and the ball glide to their place in the next phase, and
+// its lines come when they are there. The board, presentation mode and the clip
+// all play from frameAt().
+let animInterval = null;   // the next frame while playing
+let animSpeedMs  = 2000;   // ms per phase — configurable via speed selector
+const HOLD = 0.3;          // the part of a phase before they go
+
+// Who is who in the next phase: the same team and label, then the order in the team.
+function samePlayers(from, to) {
+  const pairs = from.map(() => -1), taken = new Set();
+  const pair = same => from.forEach((a, i) => {
+    if (pairs[i] >= 0) return;
+    const j = to.findIndex((b, n) => !taken.has(n) && b.team === a.team && same(a, b));
+    if (j >= 0) { pairs[i] = j; taken.add(j); }
+  });
+  pair((a, b) => a.label === b.label);
+  pair(() => true);
+  return { pairs, joining: to.filter((_, n) => !taken.has(n)) };
+}
+// What is on the board at a time counted in phases: 1.5 is between the second and
+// the third. The players come in the order of the phase, then those who join.
+function frameAt(phases, time, glide = true) {
+  const phase = Math.min(phases.length - 1, Math.floor(time)), { objects = [], tokens = [] } = phases[phase], next = phases[phase + 1];
+  const part = next && glide ? Math.max(0, time - phase - HOLD) / (1 - HOLD) : 0;
+  if (!part) return { phase, objects, tokens };
+  const k = part * part * (3 - 2 * part), { pairs, joining } = samePlayers(tokens, next.tokens || []);
+  return { phase, objects, tokens: [
+    ...tokens.map((t, i) => { const to = next.tokens[pairs[i]]; return to ? { ...t, pct: t.pct.map((v, n) => v + (to.pct[n] - v) * k) } : { ...t, see: 1 - k }; }),
+    ...joining.map(t => ({ ...t, see: k }))] };
+}
+// Puts the players of a frame on the board on screen. state keeps their real places.
+function showFrame(frame) {
+  const layer = document.getElementById('token-layer');
+  frame.tokens.forEach((t, i) => {
+    const el = layer.children[i] || tokenEl(t);
+    if (!el.parentNode) layer.appendChild(el);
+    positionToken(el, ...t.pct);
+    el.style.opacity = t.see ?? '';
+  });
+}
 
 function setAnimSpeed(val) {
   animSpeedMs = parseInt(val, 10) || 2000;
@@ -8602,44 +8569,57 @@ function toggleAnimation() {
 }
 
 function startAnimation() {
-  const btn = document.getElementById('btn-play-anim');
-  if (btn) { btn.textContent = '⏹'; btn.classList.add('playing'); }
-  const speedSel = document.getElementById('anim-speed-select');
-  if (speedSel) speedSel.style.display = '';
-
-  // Always start from beginning for auto-play
-  if (state.currentPhase >= state.phases.length - 1) loadPhase(0);
-
-  animInterval = setInterval(() => {
-    const tokenLayer = document.getElementById('token-layer');
-    const flash = () => {
-      if (tokenLayer) {
-        tokenLayer.style.transition = 'opacity 0.18s';
-        tokenLayer.style.opacity = '0.4';
-        setTimeout(() => { tokenLayer.style.opacity = '1'; tokenLayer.style.transition = ''; }, 180);
-      }
-    };
-    if (state.currentPhase < state.phases.length - 1) {
-      loadPhase(state.currentPhase + 1);
-      flash();
-    } else if (state.loopAnimation) {
-      loadPhase(0);
-      flash();
-    } else {
-      stopAnimation();
-    }
-  }, animSpeedMs);
+  const btn = document.getElementById('btn-play-anim'), last = state.phases.length - 1;
+  btn.textContent = '⏹'; btn.classList.add('playing');
+  togglePhaseMenu(false);
+  deselectObject(false);
+  saveCurrentPhase();
+  // From the phase on screen, and from the start when that is the last one
+  if (state.currentPhase >= last) showPhase(0);
+  const glide = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let began = performance.now() - state.currentPhase * animSpeedMs;
+  const step = () => {
+    const now = performance.now();
+    let time = (now - began) / animSpeedMs;
+    if (state.loopAnimation && time >= last + 1) { began = now; time = 0; }
+    const frame = frameAt(state.phases, time, glide);
+    if (frame.phase !== state.currentPhase) showPhase(frame.phase);
+    if (time >= last && !state.loopAnimation) { stopAnimation(); return; }
+    showFrame(frame);
+    animInterval = requestAnimationFrame(step);
+  };
+  animInterval = requestAnimationFrame(step);
+  updatePhaseUI();
 }
 
+// Leaves the phase it was in on the board, with everybody at their real place.
 function stopAnimation() {
-  if (animInterval) { clearInterval(animInterval); animInterval = null; }
+  if (!animInterval) return;
+  cancelAnimationFrame(animInterval);
+  animInterval = null;
   const btn = document.getElementById('btn-play-anim');
-  if (btn) { btn.textContent = '▶'; btn.classList.remove('playing'); }
-  const canvas = document.getElementById('drawing-canvas');
-  const tokenLayer = document.getElementById('token-layer');
-  if (canvas) canvas.style.opacity = '1';
-  if (tokenLayer) { tokenLayer.style.opacity = '1'; tokenLayer.style.transition = ''; }
+  btn.textContent = '▶'; btn.classList.remove('playing');
+  [...document.getElementById('token-layer').children].forEach((el, i) => {
+    el.style.opacity = '';
+    if (i >= state.tokenPositions.length) el.remove();   // was only joining
+  });
+  repositionTokens();
+  updatePhaseUI();
 }
+// Whoever touches the board wants to change it.
+document.getElementById('board-area').addEventListener('pointerdown', stopAnimation, true);
+
+// On a phone and a tablet speed, All and Loop are in a small menu above the bar.
+function togglePhaseMenu(open = document.getElementById('btn-phase-more').getAttribute('aria-expanded') !== 'true') {
+  document.getElementById('btn-phase-more').setAttribute('aria-expanded', String(open));
+  document.getElementById('phase-options').classList.toggle('open', open);
+}
+// A finger anywhere else closes it, and does nothing more on the board.
+document.addEventListener('pointerdown', e => {
+  if (!document.querySelector('#phase-options.open') || e.target.closest('#phase-options, #btn-phase-more')) return;
+  togglePhaseMenu(false);
+  if (e.target.closest('#board-area')) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 
 function toggleCumulative() {
   state.cumulativePhases = !state.cumulativePhases;
@@ -8805,67 +8785,6 @@ function closeMedia() {
 function closeVideo() { closeMedia(); }
 
 // ── Clip export ──────────────────────────────────────────────────────────
-// Renders one board frame (court + objects + tokens) to an offscreen canvas.
-// Returns a Promise that resolves once all async SVG drawing is done.
-function renderFrameToCanvas(oc, W, H, objects, tokens) {
-  return new Promise((resolve, reject) => {
-    const court = COURTS.find(c => c.id === state.courtId) || COURTS[0];
-    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`;
-    const blob = new Blob([svgStr], { type: 'image/svg+xml' });
-    const url  = URL.createObjectURL(blob);
-    const img  = new Image();
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Court render failed')); };
-    img.onload  = () => {
-      oc.clearRect(0, 0, W, H);
-      oc.drawImage(img, 0, 0, W, H);
-      URL.revokeObjectURL(url);
-
-      // Temporarily override canvasW/H so drawObject scales correctly
-      const savedW = canvasW, savedH = canvasH;
-      canvasW = W; canvasH = H;
-      for (const obj of objects) drawObject(oc, obj);
-
-      const exportScale  = savedH > 0 ? H / savedH : 3;
-      const playerRadius = Math.round(16 * exportScale);
-      const playerFont   = Math.round(10 * exportScale);
-      const playerStroke = Math.max(1, Math.round(2 * exportScale));
-      const ballDiam     = Math.round(16 * exportScale);
-
-      for (const t of tokens) {
-        if (t.team === 'ball') continue;
-        const x = t.pct[0] * W, y = t.pct[1] * H;
-        oc.beginPath(); oc.arc(x, y, playerRadius, 0, Math.PI * 2);
-        oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
-        oc.fill();
-        oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = playerStroke; oc.stroke();
-        oc.fillStyle = labelInk(teamFill(t.team)); oc.font = `bold ${playerFont}px system-ui`;
-        oc.textAlign = 'center'; oc.textBaseline = 'middle';
-        oc.fillText(t.label, x, y);
-      }
-      canvasW = savedW; canvasH = savedH;
-
-      // Ball tokens require async SVG load
-      const balls = tokens.filter(t => t.team === 'ball');
-      if (!balls.length) { resolve(); return; }
-      const ballSvgStr = getBallSvg(state.courtId);
-      const ballBlob   = new Blob([ballSvgStr], { type: 'image/svg+xml' });
-      const ballUrl    = URL.createObjectURL(ballBlob);
-      const bi = new Image();
-      bi.onload = () => {
-        for (const t of balls) {
-          const bx = t.pct[0] * W, by = t.pct[1] * H;
-          oc.drawImage(bi, bx - ballDiam / 2, by - ballDiam / 2, ballDiam, ballDiam);
-        }
-        URL.revokeObjectURL(ballUrl);
-        resolve();
-      };
-      bi.onerror = () => { URL.revokeObjectURL(ballUrl); resolve(); };
-      bi.src = ballUrl;
-    };
-    img.src = url;
-  });
-}
-
 async function exportClip() {
   if (!state.isPro && !state.isClub) {
     showFeaturePreview('export', 'Clip export is a Pro feature. Export your phase animation as a shareable video.');
@@ -8887,56 +8806,51 @@ async function exportClip() {
     return;
   }
 
-  const W = 1200, H = 720;
+  const W = 1200, H = 720, FPS = 30;
   const off = document.createElement('canvas');
   off.width = W; off.height = H;
   const oc = off.getContext('2d');
-
-  let stream;
-  try { stream = off.captureStream(10); } catch {
-    showToast('Clip export failed — canvas capture not supported in this browser.');
-    return;
-  }
-
-  const chunks = [];
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3000000 });
-  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-
-  const ext = mimeType.startsWith('video/mp4') ? 'mp4' : 'webm';
-  recorder.onstop = () => {
-    const blob = new Blob(chunks, { type: mimeType });
-    const dlUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = dlUrl; a.download = `courtdraw-play.${ext}`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(dlUrl), 2000);
-    showToast('Clip downloaded!');
-  };
-  recorder.onerror = () => showToast('Clip export failed — try again.');
-
-  showToast('Exporting clip…');
-  recorder.start();
-
-  const savedPhase = state.currentPhase;
-  const MS_PER_PHASE = 1500; // hold each phase for 1.5 s
+  saveCurrentPhase();
+  const phases = structuredClone(state.phases), last = phases.length - 1, ms = animSpeedMs;
 
   try {
-    for (let i = 0; i < state.phases.length; i++) {
-      const ph = state.phases[i];
-      await renderFrameToCanvas(oc, W, H, ph.objects || [], ph.tokens || state.tokenPositions);
-      await new Promise(r => setTimeout(r, MS_PER_PHASE));
+    const art = await boardArt(state.courtId, W, H), stream = off.captureStream(FPS), chunks = [];
+    const paint = time => { const f = frameAt(phases, time); paintBoard(oc, art, f.objects, f.tokens); };
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000 });
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    const finished = new Promise((done, fail) => { recorder.onstop = done; recorder.onerror = e => fail(e.error || e); });
+    showToast('Exporting clip…', (last + 1) * ms);
+    paint(0);
+    recorder.start();
+    const began = performance.now();
+    // The last phase stays as long as the others.
+    for (let time = 0; time < last + 1; time = (performance.now() - began) / ms) {
+      paint(time);
+      await new Promise(r => setTimeout(r, 1000 / FPS));
     }
-    await new Promise(r => setTimeout(r, 400)); // brief hold on last frame
+    recorder.stop();
+    // A browser that never hands the recording over must not keep the coach waiting.
+    await Promise.race([finished, new Promise((_, fail) => setTimeout(() => fail(new Error('the recording did not end')), 5000))]);
+    if (!chunks.length) throw new Error('the recording is empty');
+    const type = mimeType.split(';')[0];
+    offerClip(new Blob(chunks, { type }), `courtdraw-play.${type === 'video/mp4' ? 'mp4' : 'webm'}`);
   } catch (e) {
-    console.warn('[CourtDraw] Clip render error:', e);
-    try { recorder.stop(); } catch {}
+    console.warn('[CourtDraw] Clip:', e);
     showToast('Clip export failed — try again.');
-    loadPhase(savedPhase);
-    return;
   }
-
-  recorder.stop();
-  loadPhase(savedPhase); // restore original phase
+}
+// On a phone or tablet the clip goes to the share sheet, from where it can also be
+// saved. That needs a new tap: the first one is too long ago when the clip is done.
+function offerClip(blob, filename) {
+  const file = new File([blob], filename, { type: blob.type });
+  let share = false;
+  try { share = window.matchMedia('(pointer: coarse)').matches && !!navigator.share && navigator.canShare({ files: [file] }); } catch {}
+  if (share) { _showExportShareBanner(blob, filename, '✓ Your clip is ready', 60000); return; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast('Clip downloaded!');
 }
 
 // ── Presentation Mode ─────────────────────────────────────────────────────
@@ -8951,22 +8865,17 @@ function enterPresentation() {
   // Set logo + club name
   const logo = document.getElementById('pres-logo');
   const nameEl = document.getElementById('pres-club-name');
-  const tacticNameEl = document.getElementById('pres-tactic-name');
   if (logo) {
     if (state.clubLogoUrl) { logo.src = state.clubLogoUrl; logo.alt = (state.clubName || 'Club') + ' logo'; logo.style.display = 'block'; }
     else logo.style.display = 'none';
   }
   if (nameEl) nameEl.textContent = state.clubName || 'CourtDraw';
-  if (tacticNameEl) {
-    const saved = state.savedTactics.find(t => t.courtId === state.courtId);
-    tacticNameEl.textContent = saved ? saved.name : '';
-  }
 
   // Request fullscreen; syncCanvas runs on fullscreenchange below
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().catch(() => { syncCanvas(); });
   else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-  else syncCanvas(); // no fullscreen API — resize sync immediately
+  syncCanvas();   // an iPhone has no full screen
 }
 
 function exitPresentation() {
@@ -9011,7 +8920,7 @@ document.querySelectorAll('.modal-backdrop').forEach(m => {
   m.addEventListener('click', e => {
     if (e.target !== m) return;
     // Welcome modal: must go through dismissWelcome() so the localStorage flag is set
-    if (m.id === 'modal-welcome') { dismissWelcome(); return; }
+    if (m.id === 'modal-welcome') { dismissWelcome(true); return; }
     closeModal(m.id);
   });
 });
@@ -9110,12 +9019,12 @@ function applyFormation(formationId) {
 function _resetActiveFormation() { _activeFormationId = null; }
 
 let _exportShareBlob = null, _exportShareFilename = null, _exportShareTimer = null;
-function _showExportShareBanner(blob, filename) {
+function _showExportShareBanner(blob, filename, says = '✓ PNG saved', ms = 7000) {
   _exportShareBlob = blob; _exportShareFilename = filename;
   const b = document.getElementById('export-share-banner');
-  if (b) b.classList.add('show');
+  if (b) { b.firstElementChild.textContent = says; b.classList.add('show'); }
   clearTimeout(_exportShareTimer);
-  _exportShareTimer = setTimeout(_dismissExportShareBanner, 7000);
+  _exportShareTimer = setTimeout(_dismissExportShareBanner, ms);
 }
 function _dismissExportShareBanner() {
   const b = document.getElementById('export-share-banner');
@@ -9127,7 +9036,7 @@ function doExportShare() {
   _dismissExportShareBanner();
   if (!blob || !navigator.share) return;
   gtag('event', 'share_play_native', { event_category: 'engagement', court_id: state.courtId });
-  const file = new File([blob], filename, { type: 'image/png' });
+  const file = new File([blob], filename, { type: blob.type });
   let canShare = false;
   try { canShare = !!navigator.canShare && navigator.canShare({ files: [file] }); } catch {}
   (canShare
@@ -9196,6 +9105,7 @@ function showUpgradeToast(msg, ctaLabel, ctaFn, ms = 6000, onDismiss) {
   // deliberately doesn't call it — accepting is not dismissing.
   const dismiss = (viaButton) => { if (settle() && onDismiss) onDismiss(viaButton === true); };
   t.className = 'show upgrade-toast';
+  t.style.setProperty('--under-header', Math.max(0, document.getElementById('app-header').getBoundingClientRect().bottom - (document.getElementById('pc-bar')?.offsetHeight || 0)) + 6 + 'px');
   t.innerHTML = `
     <div class="upgrade-toast-body">
       <span class="upgrade-toast-msg">${msg}</span>
@@ -9296,13 +9206,154 @@ function storedPlays(key) {
 const _deletedPlays = new Set();   // by this tab, so that a merge does not bring them back
 const playKey = t => (t && t.id != null ? String(t.id) : JSON.stringify(t));
 
-// `mine`, and what only `others` has. Oldest first, the order of the library.
+const playTime = t => Number(t.ts) || parseInt(t.id, 10) || 0;   // of its last change
+
+// `mine` and `others` together; of a play that both have, the later version.
+// Oldest first, the order of the library.
 function withPlays(mine, others) {
-  const have = new Set(mine.map(playKey));
-  const more = others.filter(t => t && !have.has(playKey(t)) && !_deletedPlays.has(playKey(t)));
-  if (!more.length) return mine;
-  const when = t => t.ts || parseInt(t.id, 10) || 0;
-  return [...mine, ...more].sort((a, b) => when(a) - when(b));
+  const all = new Map(mine.map(t => [playKey(t), t]));
+  let changed = false;
+  for (const t of others) {
+    if (!t || _deletedPlays.has(playKey(t))) continue;
+    const have = all.get(playKey(t));
+    if (have && playTime(have) >= playTime(t)) continue;
+    all.set(playKey(t), t); changed = true;
+  }
+  return changed ? [...all.values()].sort((a, b) => playTime(a) - playTime(b)) : mine;
+}
+
+// ── A device and its account ────────────────────────────────────────────────
+//
+// Every play is one document in the account, and so is every training session.
+// Two lists on the device keep them in step:
+//
+//   unsent      what the account has not confirmed yet: { id: { at, gone } }.
+//               An id leaves only after its write succeeded.
+//   in_account  the ids this device has seen in the account. Only a play that
+//               was there, and is not there any more, was deleted elsewhere.
+//               One that never was there is new, and is sent.
+const unsentKey = uid => 'courtdraw_unsent_' + uid, seenKey = uid => 'courtdraw_in_account_' + uid;
+const _notes = {};   // the lists of a device that cannot store them
+function readNote(key, empty) {
+  if (key in _notes) return _notes[key];
+  try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; }
+}
+function writeNote(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); delete _notes[key]; } catch { _notes[key] = value; }
+}
+const unsent = uid => readNote(unsentKey(uid), {}), seenInAccount = uid => readNote(seenKey(uid), []);
+
+const SESSION_DOC = 'session-';   // also the start of its data: no older version takes it for a play
+const sessionDocId = s => SESSION_DOC + s.id;
+function docOf(id, item) {
+  const json = JSON.stringify(item);
+  return { id, ts: playTime(item), data: id.startsWith(SESSION_DOC) ? SESSION_DOC + json : json };
+}
+function itemOf(id, data) {
+  if (!data.data) return data;   // an early document, not wrapped
+  try { return JSON.parse(id.startsWith(SESSION_DOC) ? data.data.slice(SESSION_DOC.length) : data.data); } catch { return null; }
+}
+// What this device has for an account, by document id.
+function itemsHere(uid) {
+  const own = state.playsKey === 'courtdraw_tactics_' + uid;
+  const plays = withPlays(own ? state.savedTactics : [], storedPlays('courtdraw_tactics_' + uid));
+  const sessions = own ? state.savedSessions : storedPlays('courtdraw_sessions_' + uid);
+  return new Map([...plays.filter(t => t && t.id != null).map(t => [String(t.id), t]), ...sessions.filter(s => s && s.id != null).map(s => [sessionDocId(s), s])]);
+}
+
+// Notes the change first, then sends it. True once the account has it.
+function sendToAccount(uid, id, gone) {
+  const list = unsent(uid);
+  list[id] = { at: Math.max(Date.now(), (list[id]?.at || 0) + 1), ...(gone ? { gone: true } : {}) };
+  writeNote(unsentKey(uid), list);
+  return sendUnsent(uid, id);
+}
+const _sending = new Map();
+function sendUnsent(uid, id) {
+  const note = unsent(uid)[id], key = `${uid}/${id}/${note?.at}`;
+  if (!note || typeof window.__writeToAccount !== 'function') return Promise.resolve(false);
+  if (_sending.has(key)) return _sending.get(key);   // offline a write waits by itself
+  const item = note.gone ? null : itemsHere(uid).get(id);
+  const done = (note.gone || item ? window.__writeToAccount(uid, id, item && docOf(id, item)) : Promise.resolve()).then(() => {
+    const list = unsent(uid);
+    if (list[id]?.at === note.at) { delete list[id]; writeNote(unsentKey(uid), list); }
+    const seen = new Set(seenInAccount(uid));
+    if (item) seen.add(id); else seen.delete(id);
+    writeNote(seenKey(uid), [...seen]);
+    return true;
+  }).catch(e => { console.warn('[CourtDraw] not in the account yet:', id, e.message); return false; })
+    .finally(() => _sending.delete(key));
+  _sending.set(key, done);
+  return done;
+}
+
+// Reads the account, brings both sides together, sends what is waiting. When in
+// doubt a play stays: a read that failed, came from the cache or found nothing
+// deletes nothing, and neither does the first one on this device.
+const _syncing = {};
+function syncAccount(uid, read) {
+  return _syncing[uid] ||= bringTogether(uid, read)
+    .catch(e => console.warn('[CourtDraw] account sync failed:', e.message))
+    .finally(() => { delete _syncing[uid]; });
+}
+async function bringTogether(uid, read) {
+  const before = unsent(uid), seen = new Set(seenInAccount(uid)), deleted = new Set(_deletedPlays);
+  const snap = await read();
+  if (window.__currentUser?.uid !== uid || state.playsKey !== tacticsKey()) return;   // somebody else is here by now
+  if (snap.metadata?.fromCache) return;   // offline
+  const migrated = 'courtdraw_fs_migrated_' + uid;
+  let first = true;
+  try { first = !localStorage.getItem(migrated); } catch { /* the careful way */ }
+  const mayDelete = snap.docs.length > 0 && !first;
+
+  const waiting = unsent(uid), here = itemsHere(uid), there = new Map(), send = (id) => { waiting[id] ||= { at: Date.now() }; };
+  let changed = false;
+  for (const d of snap.docs) {
+    const id = String(d.id ?? d.data().id), item = itemOf(id, d.data());
+    if (!item) continue;
+    there.set(id, item);
+    const mine = here.get(id), note = waiting[id] || before[id];
+    if (note?.gone) {
+      if (playTime(item) <= note.at) continue;   // deleted here, and not changed since
+      delete waiting[id];
+    } else if (_deletedPlays.has(id) && !deleted.has(id)) continue;   // deleted during the read
+    if (!mine || playTime(item) > playTime(mine)) { here.set(id, item); _deletedPlays.delete(id); delete waiting[id]; changed = true; }
+    else if (playTime(mine) > playTime(item)) send(id);
+  }
+  for (const id of [...here.keys()]) {
+    if (there.has(id) || waiting[id]) continue;
+    if (!seen.has(id)) send(id);
+    else if (mayDelete) { here.delete(id); _deletedPlays.add(id); changed = true; }
+  }
+  writeNote(unsentKey(uid), waiting);
+  const now = seenInAccount(uid).filter(id => !seen.has(id));   // written during the read
+  writeNote(seenKey(uid), [...new Set([...there.keys(), ...now, ...(mayDelete ? [] : seen)])]);
+  if (first) try { localStorage.setItem(migrated, '1'); } catch { /* next time */ }
+
+  if (changed) {
+    const all = [...here], byTime = (a, b) => playTime(a) - playTime(b);
+    // An early play or session may have no id: it stays on this device.
+    const nameless = t => t && t.id == null;
+    state.savedTactics = [...all.filter(([id]) => !id.startsWith(SESSION_DOC)).map(([, t]) => t), ...withPlays(state.savedTactics, storedPlays(state.playsKey)).filter(nameless)].sort(byTime);
+    // Only the sessions that are new or gone: the order is the coach's own.
+    const mine = new Map(all.filter(([id]) => id.startsWith(SESSION_DOC)));
+    const known = state.savedSessions.map(sessionDocId);
+    state.savedSessions = [...state.savedSessions.map(s => (nameless(s) ? s : mine.get(sessionDocId(s)))).filter(Boolean), ...[...mine.keys()].filter(id => !known.includes(id)).map(id => mine.get(id))];
+    saveToStorage();
+    saveSessionsToStorage();
+    updateSaveCounter();
+    if (document.getElementById('modal-library').classList.contains('open')) renderLibrary();
+  }
+  await Promise.all(Object.keys(waiting).map(id => sendUnsent(uid, id)));
+}
+window.addEventListener('online', () => {
+  const uid = window.__currentUser && window.__currentUser.uid;
+  if (uid && window.__syncPlaysFromFirestore) window.__syncPlaysFromFirestore(uid);
+});
+
+// True the first time on this device; false when that cannot be remembered.
+function firstTime(key) {
+  try { if (localStorage.getItem(key)) return false; localStorage.setItem(key, '1'); return true; } catch { return false; }
 }
 
 // The library of whoever is here now: the account, or a guest. Runs as soon as
@@ -9404,6 +9455,7 @@ function boardDraftPayload() {
     tokens: state.tokenPositions,
     phases: state.phases,
     currentPhase: state.currentPhase,
+    openPlay: state.openPlay,
     ts: Date.now(),
   };
 }
@@ -9500,6 +9552,7 @@ function applyBoardDraft(found, toastMsg, offerOther) {
       phases: d.phases,
       name: 'your board',
     }, toastMsg || 'Your board is back — nothing was lost.');
+    state.openPlay = d.openPlay || null;
   } catch (e) {
     clearBoardDraft(found.key);
     if (_draftOnOffer === found.key) _draftOnOffer = null;
@@ -9604,17 +9657,23 @@ function replaceBoardWithDraft(key) {
     : 'Your earlier drawing is back. The board it replaced could not be saved.');
 }
 
+// False when the plays could not be stored.
 // Adds to the list on the device, never replaces it: another tab may have saved
 // since this one read it. It goes to the list it was read from, also when the
 // user has changed in between.
 function saveToStorage() {
   const key = state.playsKey || tacticsKey();
   state.savedTactics = withPlays(state.savedTactics, storedPlays(key));
-  localStorage.setItem(key, JSON.stringify(state.savedTactics));
-  localStorage.setItem('courtdraw_pro', state.isPro ? '1' : '0');
-  localStorage.setItem('courtdraw_free_court', state.freeCourt || '');
-  localStorage.setItem('courtdraw_color', state.color);
-  localStorage.setItem('courtdraw_linewidth', String(state.lineWidth));
+  try {
+    localStorage.setItem(key, JSON.stringify(state.savedTactics));
+  } catch { return false; }   // full or blocked: the caller says what that means
+  try {
+    localStorage.setItem('courtdraw_pro', state.isPro ? '1' : '0');
+    localStorage.setItem('courtdraw_free_court', state.freeCourt || '');
+    if (state.color) localStorage.setItem('courtdraw_color', state.color);
+    localStorage.setItem('courtdraw_linewidth', String(state.lineWidth));
+  } catch { /* the plays are what counts */ }
+  return true;
 }
 function loadFromStorage() {
   loadSessionsFromStorage();
@@ -9627,8 +9686,7 @@ function loadFromStorage() {
     const theme = localStorage.getItem('courtdraw_theme');
     if (theme) { state.theme = theme; document.documentElement.setAttribute('data-theme', theme); }
     // Restore last-used color and stroke width
-    const savedColor = localStorage.getItem('courtdraw_color');
-    if (savedColor && COLORS.includes(savedColor)) state.color = savedColor;
+    state.color = safeColor(localStorage.getItem('courtdraw_color'), null);
     const savedLW = parseInt(localStorage.getItem('courtdraw_linewidth') || '', 10);
     if (savedLW >= 1 && savedLW <= 10) state.lineWidth = savedLW;
     const colorA = localStorage.getItem('courtdraw_color_a');
@@ -9839,6 +9897,8 @@ function init() {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
+      // From "Start Drawing" on the homepage (/app?courts=1): the list, at once.
+      if (_query.has('courts')) localStorage.setItem('cd_welcomed', '1');
       if (!localStorage.getItem('cd_welcomed')) {
         setTimeout(showWelcomeOverlay, 600); // slight delay so court renders first
       } else {
@@ -10257,6 +10317,7 @@ function handleCommPlayClick(sliceIdx) {
 function loadCommunityPlay(t) {
   // All community plays accessible to all tiers — no gate
   loadLibTactic(t._source === 'club' ? asOwnerSawIt(t) : t);
+  state.readyPlay = { name: t.name, phases: state.phases.length };
   if (t.authorName && t.authorName !== 'CourtDraw Team') {
     showAuthorCredit(t.authorName);
   }
@@ -10574,7 +10635,8 @@ document.addEventListener('keydown', e => {
     if (commLib?.classList.contains('open')) { closeCommunityLibrary(); return; }
     const acctMenu = document.getElementById('account-menu');
     if (acctMenu?.classList.contains('open')) { closeAccountMenu(); return; }
-    if (anyModal) closeModal(anyModal.id);
+    if (anyModal?.id === 'modal-welcome') dismissWelcome(true);
+    else if (anyModal) closeModal(anyModal.id);
     return;
   }
 
@@ -10606,12 +10668,7 @@ document.addEventListener('keydown', e => {
 
   // Number keys 1–8 → select color
   const num = parseInt(e.key, 10);
-  if (num >= 1 && num <= COLORS.length) {
-    const c = COLORS[num - 1];
-    state.color = c;
-    localStorage.setItem('courtdraw_color', c);
-    document.querySelectorAll('.color-dot').forEach((d, i) => d.classList.toggle('active', i === num - 1));
-  }
+  if (num >= 1 && num <= COLORS.length) takeColor(COLORS[num - 1]);
 });
 
 // ══════════════════════════════════════════════
@@ -10926,14 +10983,13 @@ document.addEventListener('DOMContentLoaded', init);
   <div id="pres-top-bar">
     <img id="pres-logo" src="" alt="" style="display:none;">
     <span id="pres-club-name"></span>
-    <span id="pres-tactic-name"></span>
     <button class="pres-btn pres-exit" onclick="exitPresentation()">✕ Exit</button>
   </div>
   <div id="pres-bottom-bar">
-    <button class="pres-btn" onclick="stopAnimation(); prevPhase();">◀</button>
+    <button class="pres-btn" id="pres-prev" aria-label="Previous phase" onclick="prevPhase()">◀</button>
     <button class="pres-btn" id="pres-play-btn" onclick="toggleAnimation()">▶ Play</button>
     <span id="pres-phase-label">Phase 1 / 1</span>
-    <button class="pres-btn" onclick="stopAnimation(); nextPhase();">▶</button>
+    <button class="pres-btn" id="pres-next" aria-label="Next phase" onclick="nextPhase()">▶</button>
   </div>
 </div>
 
@@ -11157,85 +11213,13 @@ document.addEventListener('DOMContentLoaded', init);
     }
   };
 
-  // ── Personal plays: Firestore sync ──────────────────────────────────────
-  // Phase 1 (read) + Phase 4 (migration): fetch remote plays, merge into state,
-  // then on first run write all plays back to Firestore so pre-existing localStorage
-  // plays are migrated without data loss.
-  // Tactic objects contain nested arrays (phases[].objects[], phases[].tokens[],
-  // objects[].points[]) which Firestore does not support. Envelope the full tactic
-  // as a JSON string under the 'data' field; keep 'id' and 'ts' as top-level scalars
-  // so the document is still identifiable without parsing.
-  function _tacticToDoc(t) {
-    return { id: String(t.id), ts: t.ts || t.id || 0, data: JSON.stringify(t) };
-  }
-  function _docToTactic(docData) {
-    if (docData.data) {
-      try { return JSON.parse(docData.data); } catch { return null; }
-    }
-    return docData; // fallback for any legacy flat doc
-  }
-
-  window.__syncPlaysFromFirestore = async (uid) => {
-    try {
-      const snap = await getDocs(collection(db, 'userPlays', uid, 'plays'));
-      // Unwrap envelope — filter out any doc that failed to parse
-      const fsPlays = snap.docs.map(d => _docToTactic(d.data())).filter(Boolean);
-      if (window.__currentUser?.uid !== uid) return;   // somebody else is here by now
-
-      // Merge: add any Firestore play whose id is not already in state
-      const existingIds = new Set(state.savedTactics.map(t => String(t.id)));
-      let added = 0;
-      for (const play of fsPlays) {
-        if (!existingIds.has(String(play.id))) {
-          state.savedTactics.push(play);
-          added++;
-        }
-      }
-      if (added > 0) {
-        // Keep oldest-first order (library renders newest-first via reversed loop)
-        state.savedTactics.sort((a, b) => (a.ts || a.id || 0) - (b.ts || b.id || 0));
-        if (typeof saveToStorage === 'function') saveToStorage();
-        if (typeof updateSaveCounter === 'function') updateSaveCounter();
-        // Re-render library if it is currently open
-        const modal = document.getElementById('modal-library');
-        if (modal && modal.classList.contains('open') && typeof renderLibrary === 'function') {
-          renderLibrary();
-        }
-      }
-
-      // Phase 4 — one-time migration: write all current plays to Firestore
-      // Using play.id as the document key makes this idempotent across devices
-      const migKey = 'courtdraw_fs_migrated_' + uid;
-      if (!localStorage.getItem(migKey)) {
-        const writes = state.savedTactics.map(t =>
-          setDoc(doc(db, 'userPlays', uid, 'plays', String(t.id)), _tacticToDoc(t))
-            .catch(e => console.warn('[CourtDraw] Migration write failed for play', t.id, e.message))
-        );
-        await Promise.all(writes);
-        localStorage.setItem(migKey, '1');
-        console.log('[CourtDraw] Plays migrated to Firestore:', state.savedTactics.length, 'play(s)');
-      }
-    } catch (e) {
-      console.warn('[CourtDraw] Firestore plays sync failed:', e.message);
-    }
-  };
-
-  // Phase 2 — write: called from saveTactic() after localStorage is already updated
-  window.__savePlayToFirestore = async (uid, tactic) => {
-    try {
-      await setDoc(doc(db, 'userPlays', uid, 'plays', String(tactic.id)), _tacticToDoc(tactic));
-    } catch (e) {
-      console.warn('[CourtDraw] Failed to save play to Firestore:', e.message);
-    }
-  };
-
-  // Phase 3 — delete: called from deleteTactic() after localStorage is already updated
-  window.__deletePlayFromFirestore = async (uid, tacticId) => {
-    try {
-      await deleteDoc(doc(db, 'userPlays', uid, 'plays', String(tacticId)));
-    } catch (e) {
-      console.warn('[CourtDraw] Failed to delete play from Firestore:', e.message);
-    }
+  // ── Personal plays and training sessions ────────────────────────────────
+  // One document each, wrapped as a JSON string: Firestore takes no arrays in
+  // arrays. What is sent and what is kept is decided in syncAccount().
+  window.__syncPlaysFromFirestore = uid => syncAccount(uid, () => getDocs(collection(db, 'userPlays', uid, 'plays')));
+  window.__writeToAccount = async (uid, id, data) => {
+    const ref = doc(db, 'userPlays', uid, 'plays', id);
+    await (data ? setDoc(ref, data) : deleteDoc(ref));
   };
 
   // Expose sign-out globally so the account menu button can call it
@@ -11316,6 +11300,7 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     loadAccountPlays();   // now, not when the plan arrives
+    window.__syncPlaysFromFirestore(user.uid);
     try {
       const snap = await getDoc(doc(db, 'users', user.uid));
       if (myGen !== _authGen) return; // auth state changed while we were fetching
@@ -11552,24 +11537,22 @@ onAuthStateChanged(auth, async user => {
     dialogs.forEach(d => dialogWatcher.observe(d, { attributes: true, attributeFilter: ['class'] }));
     syncDialogOpen();
 
-    function showBanner() {
-      // Wait for welcome modal to be dismissed before showing, then add a small gap
-      const delay = 600;
-      if (window._welcomeDismissed || localStorage.getItem('cd_welcomed')) {
-        setTimeout(() => {
-          banner.classList.add('ready');
-          requestAnimationFrame(() => banner.classList.add('visible'));
-        }, delay);
-      } else {
-        window.addEventListener('cd-welcome-dismissed', function handler() {
-          window.removeEventListener('cd-welcome-dismissed', handler);
-          setTimeout(() => {
-            banner.classList.add('ready');
-            requestAnimationFrame(() => banner.classList.add('visible'));
-          }, delay);
-        });
-      }
-    }
+    // Only when somebody has just saved or shared a play, never while they draw:
+    // it takes a third of the board on a phone. The next touch on the board
+    // puts it away until the next time.
+    let ready = false;
+    window.addEventListener('cd-play-kept', () => {
+      if (!ready || localStorage.getItem(DISMISSED_KEY)) return;
+      setTimeout(() => {
+        // One note at a time: this one waits for the next save or share.
+        if (document.querySelector('#toast.show.upgrade-toast, #export-share-banner.show')) return;
+        banner.classList.add('ready');
+        requestAnimationFrame(() => banner.classList.add('visible'));
+      }, 1500);
+    });
+    new MutationObserver(() => { if (banner.classList.contains('visible') && document.querySelector('#toast.show.upgrade-toast')) hideBanner(false); })
+      .observe(document.getElementById('toast'), { attributes: true, attributeFilter: ['class'] });
+    document.getElementById('board-area').addEventListener('pointerdown', () => { if (banner.classList.contains('visible')) hideBanner(false); }, true);
     function hideBanner(permanent) {
       banner.classList.remove('visible');
       setTimeout(() => banner.classList.remove('ready'), 400); // after transition ends
@@ -11600,7 +11583,7 @@ onAuthStateChanged(auth, async user => {
       iosModal.addEventListener('click', (e) => {
         if (e.target === iosModal) { iosModal.classList.remove('visible'); }
       });
-      showBanner();
+      ready = true;
       return;
     }
 
@@ -11610,7 +11593,7 @@ onAuthStateChanged(auth, async user => {
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      showBanner();
+      ready = true;
     });
 
     btnInstall.addEventListener('click', async () => {

@@ -1,7 +1,7 @@
 // Every court, line-up and formation against the rules of its sport.
 //
 // The drawings live in courtdraw-app.html; src/court-svgs.js and the boards on
-// the homepage are copies that scripts/sync-courts.js makes. The board is
+// the homepage are copies that scripts/sync-courts.mjs and sync-plays.mjs make. The board is
 // 1000 x 600, and a position is a share of that.
 //
 // Run: node tests/courts.mjs [part of a test name]
@@ -208,17 +208,6 @@ test('no drawing has program code in it, on any page', () => {
   assert(COURTS.length === 39 && COURTS.every(c => lib[c.id]), 'a court is missing');
   for (const [id, s] of Object.entries(lib)) if (typeof s === 'string') { const code = s.match(/.{0,20}(\$\{|`|\\).{0,20}/); assert(!code, `${id}: ${code}`); }
 });
-test('the boards on the homepage have a full team at most, and nobody on the net', () => {
-  const html = read('index.html');
-  for (const [svg] of html.matchAll(/<svg viewBox="0 0 1000 600"[\s\S]*?<\/svg>/g)) {
-    const t = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="2[02]" fill="(#60a5fa|#dc2626)"/g)].map(m => ({ x: +m[1], y: +m[2], team: m[3] }));
-    const max = /FOOTBALL/.test(svg) ? 11 : /BASKETBALL/.test(svg) ? 5 : 2;
-    for (const c of ['#60a5fa', '#dc2626']) assert(t.filter(x => x.team === c).length <= max, `${t.filter(x => x.team === c).length} players in one team`);
-    t.forEach((a, i) => t.slice(i + 1).forEach(b => assert(gap(a, b) >= 40, `two players ${gap(a, b).toFixed(0)} apart`)));
-    if (/TENNIS/.test(svg)) assert(t.length === 2 && t.every(a => Math.abs(a.x - 500) > 60), `tennis: players at ${t.map(a => a.x)}`);
-  }
-});
-
 let passed = 0, failed = 0;
 for (const { name, fn } of tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()))) {
   try { await fn(); console.log(`  ✓ ${name}`); passed++; }

@@ -22,7 +22,7 @@
  * turn up in search results.
  */
 
-const { playToSvg, playHasContent, esc } = require('./_play-render');
+const { bothSvgs, UPRIGHT_CSS, playHasContent, esc } = require('./_play-render');
 
 const SITE = process.env.PUBLIC_URL || 'https://courtdraw.app';
 
@@ -50,14 +50,11 @@ function decodePayload(encoded) {
   return play;
 }
 
-// tennis_singles -> Tennis (singles); futsal -> Futsal
-function courtLabel(courtId) {
-  const raw = String(courtId || '').trim();
-  if (!raw) return 'Tactics';
-  const m = raw.match(/^(.*)_(singles|doubles)$/);
-  const base = (m ? m[1] : raw).replace(/_/g, ' ').trim();
-  const titled = base.replace(/\b[a-z]/g, c => c.toUpperCase());
-  return m ? `${titled} (${m[2]})` : titled;
+// basketball_half -> A basketball play; american_football -> An American football play
+function playLabel(courtId) {
+  const sport = String(courtId || '').replace(/_(singles|doubles|full|half|mini)$/, '').replace(/_/g, ' ').trim()
+    .replace(/^(american|australian|gaelic)\b/, c => c[0].toUpperCase() + c.slice(1));
+  return !sport || sport === 'whiteboard' ? 'A play' : `${/^[aeiou]/i.test(sport) ? 'An' : 'A'} ${sport} play`;
 }
 
 const page = ({ title, description, bodyHtml, status }) => ({
@@ -90,6 +87,7 @@ const page = ({ title, description, bodyHtml, status }) => ({
   .sub { color:var(--muted); margin:0 0 22px; font-size:0.95rem; }
   .board { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:22px; }
   .board svg { display:block; border-radius:8px; }
+  ${UPRIGHT_CSS}
   .cta { display:inline-block; background:var(--accent); color:#fff; font-weight:700; text-decoration:none;
          padding:13px 26px; border-radius:10px; }
   .cta:hover { background:#1d4ed8; }
@@ -100,6 +98,7 @@ const page = ({ title, description, bodyHtml, status }) => ({
   code { display:block; white-space:pre-wrap; word-break:break-all; background:var(--bg2);
          border:1px solid var(--border); border-radius:8px; padding:12px; margin-top:10px;
          font-size:0.78rem; color:var(--fg); }
+  @media (max-width:600px), (max-height:500px) { details { display:none; } }
   .foot { margin-top:40px; color:var(--muted); font-size:0.82rem; }
 </style>
 </head>
@@ -135,14 +134,15 @@ exports.handler = async (event) => {
   }
   if (!playHasContent(play)) return invalid('That board is empty.');
 
-  const sport = courtLabel(play.courtId);
+  const own = typeof play.name === 'string' ? play.name.trim().slice(0, 80) : '';
+  const what = playLabel(play.courtId), name = own || what;
   const phases = Array.isArray(play.phases) ? play.phases.length : 0;
-  const title = `${sport} play — CourtDraw`;
+  const title = `${name} — CourtDraw`;
   const description = phases > 1
-    ? `A ${sport.toLowerCase()} play in ${phases} phases, drawn on CourtDraw. Open it, edit it, or build your own — free.`
-    : `A ${sport.toLowerCase()} play drawn on CourtDraw. Open it, edit it, or build your own — free.`;
+    ? `${what} in ${phases} phases, drawn on CourtDraw. Open it, edit it, or build your own — free.`
+    : `${what} drawn on CourtDraw. Open it, edit it, or build your own — free.`;
 
-  const svg = playToSvg(play, { title: `${sport} play` });
+  const svg = bothSvgs(play, { title: name });
   // The app and embed.html both read this exact fragment format.
   const appUrl   = `/app#s=${encodeURIComponent(encoded)}`;
   // An empty board of the same sport.
@@ -154,15 +154,15 @@ exports.handler = async (event) => {
     status: 200,
     title,
     description,
-    bodyHtml: `<h1>${esc(sport)} play</h1>
+    bodyHtml: `<h1>${esc(name)}</h1>
 <p class="sub">${phases > 1 ? `${phases} phases · ` : ''}Shared from CourtDraw</p>
 <div class="board">${svg}</div>
 <a class="cta" href="${esc(appUrl)}">Open this play in CourtDraw →</a>
 <a class="ghost" href="${esc(startUrl)}">Draw your own, free →</a>
 <details>
   <summary>Embed this play on your club site</summary>
-  <code>&lt;iframe src="${esc(embedUrl)}" width="100%" height="480" style="border:0;border-radius:12px" title="${esc(sport)} play"&gt;&lt;/iframe&gt;</code>
+  <code>&lt;iframe src="${esc(embedUrl)}" width="100%" height="480" style="border:0;border-radius:12px" title="${esc(name)}"&gt;&lt;/iframe&gt;</code>
 </details>
-<p class="foot">Free tactics board for 38+ sports · <a href="/">courtdraw.app</a></p>`,
+<p class="foot">A tactics board for 33 sports, free to start · <a href="/">courtdraw.app</a></p>`,
   });
 };

@@ -246,8 +246,8 @@
     </a>
 
     <div class="card-header">
-      <h1>Welcome back</h1>
-      <p>Sign in to access your tactics library and Pro features.</p>
+      <h1>Sign in or create an account</h1>
+      <p>Sign in to open your saved plays and your plan.</p>
     </div>
 
     <div class="tabs">
@@ -434,6 +434,7 @@
       return '/courtdraw-app.html';
     }
     const explicitNext = returnPage(params.get('next'));
+    const FROM_BOARD = /^\/(app|courtdraw-app\.html)$/.test(explicitNext ? new URL(explicitNext, location.origin).pathname : '');
     // The only thing that may lead from this page to Stripe is its own
     // ?checkout= link. A plan left in storage by a paywall someone closed is
     // not one: this page says "no credit card required", and used to open a
@@ -469,7 +470,7 @@
         .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       const paid = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' }[pendingPlan];
       if (sub) sub.innerHTML = `Create an account or sign in to activate your <strong>7-day ${isClub ? 'Club' : 'Pro'} trial</strong>: `
-        + `no charge until day 8 (${firstPayment}), then ${paid}. Cancel anytime. You see the final price, in your own currency where available, before you confirm.`;
+        + `no charge until the trial ends (${firstPayment}), then ${paid}. Cancel before then and you pay nothing. You see the final price before you confirm.`;
       // switchTab rewrites this heading, and its sign-up copy says "Free to
       // start — no credit card required". For someone starting a trial that is
       // the wrong promise: a card IS needed, and it is charged on day 8 unless
@@ -537,17 +538,20 @@
         return;
       }
       if (tab === 'signin') {
-        h1.textContent = 'Welcome back';
-        sub.textContent = 'Sign in to access your tactics library and Pro features.';
+        // New people land here too, so no "Welcome back".
+        h1.textContent = 'Sign in or create an account';
+        sub.textContent = FROM_BOARD
+          ? 'A free account keeps your saved plays in one place, so you can open them on another device.'
+          : 'Sign in to open your saved plays and your plan.';
       } else {
         h1.textContent = 'Create your account';
-        sub.textContent = 'Free to start — no credit card required.';
+        sub.textContent = 'Free, no credit card required. Your saved plays are kept in your account, so you can open them on another device.';
       }
     };
     // Open on Create account when linked from the save-play prompt
     // (?mode=signup) and whenever a plan is waiting: someone arriving from a
     // paywall almost never has an account yet.
-    if (params.get('mode') === 'signup' || pendingPlan) switchTab('signup');
+    switchTab(params.get('mode') === 'signup' || pendingPlan ? 'signup' : 'signin');
 
     function rememberMe() {
       return document.getElementById('remember-me')?.checked !== false;

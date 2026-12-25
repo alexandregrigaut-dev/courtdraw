@@ -101,12 +101,12 @@ test('og:image points at the asset that exists', async () => {
 
 test('the title names the sport rather than saying "play"', async () => {
   const body = await html(encode(board({ courtId: 'futsal' })));
-  assert(/<title>Futsal play/.test(body), 'title does not name the sport');
+  assert(/<title>A futsal play/.test(body), 'title does not name the sport');
 });
 
 test('a singles/doubles court reads naturally', async () => {
   const body = await html(encode(board({ courtId: 'tennis_singles' })));
-  assert(body.includes('Tennis (singles)'), 'court label not humanised');
+  assert(body.includes('<h1>A tennis play</h1>'), 'court label not humanised');
 });
 
 test('a multi-phase play says so, a single-phase one does not', async () => {

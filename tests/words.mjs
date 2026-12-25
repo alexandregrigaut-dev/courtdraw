@@ -1,0 +1,243 @@
+// The words on the site: every sentence has to be true for a visitor on the
+// free plan. The numbers come from the list of courts in the app, so a new
+// court makes this fail until the pages say the new number.
+//
+// The files are read as they are served; the last tests open the real pages in
+// Chromium and WebKit, Firebase replaced by a stub.
+//
+// Run: node tests/words.mjs [part of a test name]
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+function loadPlaywright() {
+  for (const id of ['playwright', 'playwright-core',
+                    '/opt/node-tools/node_modules/playwright/index.js',
+                    '/opt/node22/lib/node_modules/playwright/index.js']) {
+    try { return require(id); } catch { /* try next */ }
+  }
+  throw new Error('Playwright not found. Install it:  npm i -g playwright');
+}
+const pw = loadPlaywright();
+const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tests = [];
+const test = (name, fn, only) => tests.push({ name, fn, only });
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+function none(found) { if (found.length) throw new Error(`${found.length}: ${found.slice(0, 6).join(' | ')}`); }
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+
+const dirs = (at, ends) => fs.readdirSync(path.join(ROOT, at)).filter(d => d.endsWith(ends) && fs.existsSync(path.join(ROOT, at, d, 'index.html'))).map(d => path.posix.join(at, d, 'index.html'));
+const SPORT = dirs('.', '-tactics-board').filter(f => !f.startsWith('guides'));
+const GUIDES = dirs('guides', '');
+const PAGES = ['index.html', 'compare/index.html', 'clubs/index.html', 'sports/index.html', 'guides/index.html', 'community.html', 'profile.html',
+  'login.html', 'success.html', 'join-club.html', '404.html', 'embed.html', 'courtdraw-app.html', 'manifest.json', 'llms.txt', 'package.json', ...SPORT, ...GUIDES];
+const MADE = ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py', 'scripts/generate-guides.py',
+  // The emails are not in here: their words go to customers and are changed apart.
+  'netlify/functions/play-page.js', 'netlify/functions/share-page.js'];
+// Not the legal pages (terms.html): they stay as they are.
+
+// What a visitor or a search engine reads: no styles, scripts or comments, but
+// the structured data and the descriptions.
+function words(file) {
+  let s = read(file);
+  if (file.endsWith('.html')) {
+    const kept = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n')
+      + [...s.matchAll(/<meta [^>]*content="([^"]*)"/g)].map(m => m[1]).join('\n');
+    s = kept + '\n' + s.replace(/<!--[\s\S]*?-->/g, '').replace(/<(style|svg)\b[\s\S]*?<\/\1>/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '');
+    s = s.replace(/<\/?(strong|em|b|span|a)\b[^>]*>/g, '');
+  }
+  return s.replace(/&amp;/g, '&').replace(/\\u2014|&mdash;/g, '—').replace(/\\u2019|’|&#39;/g, "'").replace(/[ \t]+/g, ' ');
+}
+const found = (files, re, get = words) => files.flatMap(f => [...get(f).matchAll(re)].map(m => `${f}: ${m[0].trim().slice(0, 110)}`));
+
+function counts() {
+  const app = read('courtdraw-app.html'), at = app.indexOf('const COURTS = ['), list = app.slice(at, app.indexOf('\n];', at));
+  const ids = [...list.matchAll(/^\s*\{?\s*id:\s*'(\w+)'/gm)].map(m => m[1]).filter(id => id !== 'whiteboard');
+  return { courts: ids.length, sports: new Set(ids.map(id => id.replace(/_(singles|doubles|full|half|mini)$/, ''))).size };
+}
+
+// ── (a) the numbers ─────────────────────────────────────────────────────────
+test('the site says how many courts and sports the app really has', () => {
+  const n = counts();
+  assert(n.courts > 30 && n.sports > 25, JSON.stringify(n));
+  const wrong = [];
+  for (const f of [...PAGES, ...MADE]) {
+    // The library covers 12 sports; that number is not about the courts.
+    for (const m of read(f).matchAll(/\b(\d+)(\+?)(?: |&nbsp;|<[^>]+>)*((?:[A-Za-z-]+ ){0,2}?)(sports?|courts?|pitch(?:es)?)\b/gi)) {
+      const v = +m[1]; if (v < 25 || v > 60) continue;
+      if (/^(sports?)$/i.test(m[4]) && v === n.sports && !m[2]) continue;
+      if (/^(courts?)$/i.test(m[4]) && v === n.courts && !m[2]) continue;
+      wrong.push(`${f}: ${m[0]}`);
+    }
+    for (const m of read(f).matchAll(/\b3[4-9]\+|\b3[4-9] more\b|thirty more/g)) wrong.push(`${f}: ${m[0]}`);
+  }
+  none(wrong);
+  assert(words('index.html').includes(`${n.sports} sports`) && words('index.html').includes(`${n.courts} `), 'the homepage names neither');
+});
+
+test('the generators take the numbers from the list of courts', async () => {
+  const file = path.join(ROOT, 'scripts/court-count.js');
+  assert(fs.existsSync(file), 'scripts/court-count.js is missing');
+  const n = counts(), got = require(file);
+  assert(got.COURTS === n.courts && got.SPORTS === n.sports, JSON.stringify(got));
+  none(MADE.slice(0, 3).filter(f => /\b(33|38) (sports?|courts?)\b/i.test(read(f)) || !/court-count/.test(read(f))));
+});
+
+// ── (b) one court is free, not one sport ────────────────────────────────────
+test('the free plan is one court everywhere, never one sport', () => {
+  none(found([...PAGES, ...MADE], /\bone sport\b(?! still| and stretched)[^.<]{0,40}\bfree|\bfree[^.<]{0,60}\b(one|1|single) sport\b|limited to one sport|one sport is free|all court variants[^.<]*|switch sport in one tap/gi, f => f.endsWith('.html') ? words(f) + (f === 'courtdraw-app.html' ? read(f) : '') : read(f)));
+});
+
+// ── (c) (d) what is Pro says so ─────────────────────────────────────────────
+test('a sentence about PDF, phases or animation says that it is Pro', () => {
+  const bad = [];
+  for (const f of [...SPORT, ...GUIDES, 'sports/index.html', 'llms.txt', 'manifest.json']) {
+    // A table row or a card is judged as a whole, prose sentence by sentence.
+    for (const block of words(f).replace(/<h3>Pro adds<\/h3>\s*<ul>[\s\S]*?<\/ul>/, '').split(/<\/(?:p|li|tr|h1|h2|h3|div|summary)>|\n\n|",?\n/)) {
+      const text = block.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      for (const s of text.split(/(?<=[.!?])\s+/)) {
+        if (!/\bPDF\b|\bmulti-phase\b|\bmultiple phases\b|\bseparate phases?\b|two-phase (animation|play)|\banimat(e|ed|ion|ing)\b|phase system/i.test(s)) continue;
+        // Match Chart is another app: its PDF comes with it. The guide to sessions says at the top that Session Builder is Pro.
+        if (/match point by point|stats as a|check whether the tool/.test(s) || /training-session-plan/.test(f)) continue;
+        if (!/\bPro\b|\bClub\b|paid plans| — /.test(/<td/.test(block) ? text : text.includes('part of Pro') ? 'Pro' : s.replace(/ — /g, ' '))) bad.push(`${f}: ${s.trim().slice(0, 400)}`);
+      }
+    }
+  }
+  none(bad);
+});
+
+// ── (e) (f) the homepage ────────────────────────────────────────────────────
+test('the homepage promises no court it does not have', () => {
+  none(found(['index.html'], /covers every court[^<]*|no templates?\b[^<]*|accurate to regulation size|regulation courts?|correct proportions|all sports<|— 200\+ plays, all sports/gi));
+  assert(words('index.html').includes(`A Tactics Board for ${counts().sports} Sports`), 'the heading');
+});
+test('courts are described as drawn to scale, not as regulation size', () => {
+  none(found([...PAGES, ...MADE], /regulation[- ](size|courts?|dimensions?)|real court and pitch dimensions/gi));
+});
+
+// ── (g) the comparison ──────────────────────────────────────────────────────
+test('the comparison says nothing about competitors that is not proven', () => {
+  none(found(['compare/index.html', 'clubs/index.html', 'llms.txt'], /~ ?8\b|eight or so|(most|where most) tactics boards[^.]*|football or a handful|a handful of others|several times higher|most of this category[^.]*|almost every tool[^.]*|\$\d[\d.,]*/gi));
+});
+
+// ── (h) the sharing guide ───────────────────────────────────────────────────
+test('the sharing guide names the buttons the app has', () => {
+  const f = ['guides/share-tactics-board-whatsapp/index.html', 'scripts/generate-guides.py'];
+  none(found(f, /\b(tap|press|click) export\b|in 10 seconds|<h\d>export<\/h\d>/gi, read));
+  assert(/tap PNG/i.test(words(f[0])) && /tap Share/i.test(words(f[0])), 'PNG and Share are named');
+});
+
+// ── (i) one wording for the end of the trial ────────────────────────────────
+test('the trial is free until it ends, in one wording', () => {
+  none(found([...PAGES, ...MADE], /(before|until|charged? on) day (7|8|seven|eight)|by day 7/gi, f => read(f).replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')));
+});
+
+// ── (j) where plays are kept ────────────────────────────────────────────────
+test('stored on the device only is said for people without an account', () => {
+  none(found(PAGES, /no cloud needed/gi));
+  assert(/on this device only\. A free account keeps them/.test(words('index.html')), 'the homepage names the account');
+});
+
+// ── (k) (l) (m) links and prices on the sport pages ─────────────────────────
+test('the library links on the sport pages open the library', () => {
+  const bad = [];
+  for (const f of SPORT) for (const m of read(f).matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*Community Librar[^<]*)<\/a>/g)) if (m[1] !== '/community') bad.push(`${f}: ${m[2].trim()} → ${m[1]}`);
+  none(bad);
+});
+test('no page promises a price in your own currency: Stripe holds euro only', () => {
+  none(found([...PAGES, ...MADE], /\bown currency|local currency|currency where available/gi, f => read(f).replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')));
+  assert(/Free forever · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('padel-tactics-board/index.html')), 'the line of prices');
+});
+
+// ── (n) the right English for each sport ────────────────────────────────────
+test('the football page is also about soccer', () => {
+  const s = read('football-tactics-board/index.html');
+  assert(/<h3>[^<]*soccer[^<]*<\/h3>/.test(s), 'its question');
+  assert(/soccer/i.test(words('football-tactics-board/index.html').match(/sp-body[\s\S]*?<\/p>/)[0]), 'first paragraph');
+});
+test('no touchline where the sport has none', () => {
+  const none_ = SPORT.filter(f => /^(tennis|beach-tennis|pickleball|padel|padbol|squash|badminton|table-tennis|racquetball|basketball|netball|volleyball|beach-volleyball|american-football|ice-hockey|roller-hockey|water-polo|korfball|floorball|lacrosse|fistball)-/.test(f));
+  assert(none_.length >= 18, String(none_.length));
+  none(found([...none_, 'guides/tennis-drill-diagrams-for-coaches/index.html', 'guides/how-to-plan-a-junior-tennis-lesson/index.html', 'guides/padel-positioning-drills-for-beginners/index.html'], /touchlines?/gi));
+});
+test('netball in the words of netball', () => {
+  none(found(['netball-tactics-board/index.html'], /no-run rule|\bcenter (third|pass|circle)|man-to-man|on the new ball-holder within three seconds/gi));
+  assert(/footwork rule/.test(words('netball-tactics-board/index.html')), 'footwork rule');
+});
+test('one spelling on a page', () => {
+  const UK = /\b(defences?|centres?|centred|colours?|customise|metres?|programmes?|organis(?:e|es|ed|ing|ation)|neutralis\w+|visualis\w+|maximise|minimis\w+|prioritise|recognising|analysed|favour\w*|specialised)\b/gi;
+  const US = /\b(defenses?|centers?|centered|colors?|customize|meters?|organiz(?:e|es|ed|ing|ation)|neutraliz\w+|visualiz\w+|maximize|minimiz\w+|prioritize|recognizing|analyzed|favor\w*|specialized|offenses?)\b/gi;
+  const bad = [];
+  for (const f of [...SPORT, ...GUIDES, 'compare/index.html', 'clubs/index.html', 'index.html']) {
+    const s = words(f).replace(/<[^>]+>/g, ' '), uk = s.match(UK) || [], us = s.match(US) || [];
+    if (uk.length && us.length) bad.push(`${f}: ${uk[0]} / ${us[0]}`);
+  }
+  none(bad);
+});
+
+// ── (o) (p) in the browser ──────────────────────────────────────────────────
+const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/app$/, '/courtdraw-app.html'));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' });
+  fs.createReadStream(f).pipe(r);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${srv.address().port}`;
+const FIREBASE = `
+const none = () => ({});
+export const initializeApp = none, getFirestore = none, doc = none, collection = none, arrayUnion = none;
+export const getAuth = () => ({ currentUser: null, authStateReady: async () => {} });
+export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(null), 0); return () => {}; };
+const later = async () => ({ exists: () => false, data: none, docs: [], forEach() {}, empty: true });
+export const getDoc = later, getDocs = later, setDoc = later, deleteDoc = later;
+export const signOut = later, signInWithPopup = later, setPersistence = later, updateProfile = later,
+  createUserWithEmailAndPassword = later, signInWithEmailAndPassword = later, sendPasswordResetEmail = later;
+export const getAdditionalUserInfo = none, browserLocalPersistence = {}, browserSessionPersistence = {};
+export class GoogleAuthProvider { setCustomParameters() {} }
+`;
+async function open(b, url) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true });
+  await ctx.route(u => u.origin !== BASE, r => r.abort());
+  await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
+  const p = await ctx.newPage();
+  await p.goto(BASE + url);
+  return p;
+}
+for (const [how, close] of [['the cross', p => p.locator('#modal-welcome .modal-close').click()], ['Escape', p => p.keyboard.press('Escape')]]) {
+  test(`closing the first window with ${how} opens the choice of court`, async b => {
+    const p = await open(b, '/courtdraw-app.html');
+    await p.waitForSelector('#modal-welcome.open', { timeout: 15000 });
+    await close(p);
+    await p.waitForSelector('#modal-court-picker.open', { timeout: 5000 });
+    assert(!await p.locator('#modal-welcome.open').count(), 'the first window is still there');
+  }, 'browser');
+}
+test('the sign-in page speaks to new people too', async b => {
+  let p = await open(b, '/login.html');
+  const h = await p.locator('.card-header h1').innerText();
+  assert(!/welcome back/i.test(h) && /sign in/i.test(h), h);
+  p = await open(b, '/login.html?next=/courtdraw-app.html');
+  const s = await p.locator('.card-header p').innerText();
+  assert(/free account/i.test(s) && /another device|any device/i.test(s), s);
+}, 'browser');
+
+const only = process.argv[2];
+let bad = 0, ran = 0;
+const run = tests.filter(t => !only || t.name.includes(only));
+const say = (ok, name, e) => { ran++; if (!ok) bad++; console.log(`${ok ? '  ✓' : '  ✗'} ${name}${ok ? '' : '\n      ' + e.message.split('\n')[0]}`); };
+for (const t of run.filter(t => !t.only)) try { await t.fn(); say(1, t.name); } catch (e) { say(0, t.name, e); }
+for (const engine of run.some(t => t.only) ? (process.env.ENGINES || 'chromium,webkit').split(',') : []) {
+  let b;
+  try { b = await pw[engine].launch(); } catch (e) { if (process.env.CI) { say(0, engine, e); } else console.log(`  – ${engine} is not here`); continue; }
+  for (const t of run.filter(t => t.only)) try { await t.fn(b); say(1, `${engine}: ${t.name}`); } catch (e) { say(0, `${engine}: ${t.name}`, e); }
+  await b.close();
+}
+srv.close();
+console.log(`\n${ran - bad}/${ran} passed`);
+process.exit(bad ? 1 : 0);

@@ -299,7 +299,7 @@ test('"+ Phase" is whole and can be tapped, with one phase or many', async () =>
 
 test('the homepage says "No download" once above the fold', async () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const hero = html.slice(html.indexOf('<h1'), html.indexOf('hero-video-wrap', html.indexOf('<h1')));
+  const hero = html.slice(html.indexOf('<h1'), html.indexOf('id="sports"'));
   const n = (hero.match(/no download/gi) || []).length;
   assert(n === 1, `${n} times`);
 });

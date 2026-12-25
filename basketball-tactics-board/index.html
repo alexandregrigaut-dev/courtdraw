@@ -7,20 +7,20 @@
   <meta charset="UTF-8" />
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Basketball Tactics Board — Free Online Coaching Board | CourtDraw</title>
-  <meta name="description" content="Free online basketball tactics board for coaches. Draw pick-and-roll, zone defense, BLOB and SLOB sets, and press breaks. Works on iPad — no install." />
+  <title>Basketball Tactics Board | Free Online Coaching Board</title>
+  <meta name="description" content="Free online basketball coaching board and play designer. Drag players, draw cuts, passes and screens, and share the play by link. No download needed." />
   <link rel="canonical" href="https://courtdraw.app/basketball-tactics-board/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/basketball-tactics-board/" />
-  <meta property="og:title" content="Basketball Tactics Board — Free Online Coaching Board | CourtDraw" />
-  <meta property="og:description" content="Free online basketball tactics board for coaches. Draw pick-and-roll, zone defense, BLOB and SLOB sets, and press breaks. Works on iPad — no install." />
+  <meta property="og:title" content="Basketball Tactics Board | Free Online Coaching Board" />
+  <meta property="og:description" content="Free online basketball coaching board and play designer. Drag players, draw cuts, passes and screens, and share the play by link. No download needed." />
   <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Basketball Tactics Board — Free Online Coaching Board | CourtDraw" />
-  <meta name="twitter:description" content="Free online basketball tactics board for coaches. Draw pick-and-roll, zone defense, BLOB and SLOB sets, and press breaks. Works on iPad — no install." />
+  <meta name="twitter:title" content="Basketball Tactics Board | Free Online Coaching Board" />
+  <meta name="twitter:description" content="Free online basketball coaching board and play designer. Drag players, draw cuts, passes and screens, and share the play by link. No download needed." />
   <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
@@ -37,7 +37,7 @@
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "CourtDraw \u2014 Basketball Tactics Board",
+      "name": "CourtDraw — Basketball Tactics Board",
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Web",
       "url": "https://courtdraw.app/courtdraw-app.html",
@@ -46,7 +46,7 @@
         "price": "0",
         "priceCurrency": "EUR"
       },
-      "description": "Free online basketball tactics board for coaches. Draw pick-and-roll, zone defense, BLOB and SLOB sets, and press breaks. Works on iPad — no install."
+      "description": "Free online basketball coaching board and play designer. Drag players, draw cuts, passes and screens, and share the play by link. No download needed."
     },
     {
       "@type": "BreadcrumbList",
@@ -79,7 +79,7 @@
           "name": "Is there a free basketball tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Basketball tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all 38+ sports, unlimited saves, animated phases, exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, with 3 saved plays and sharing by link. You don't need an account or a card to start."
           }
         },
         {
@@ -87,15 +87,31 @@
           "name": "How do I draw basketball plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Basketball court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it via a link or export as PNG or PDF. No drawing experience required."
+            "text": "Open the half court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show cuts. Then save the play or share it by link."
           }
         },
         {
           "@type": "Question",
-          "name": "Does the basketball tactics board work on iPad and offline?",
+          "name": "Can I use it as a basketball playbook maker?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for instant access on the touchline."
+            "text": "Yes. Save your plays and open them again when you need them. Free keeps 3 plays, Pro has no limit and makes PDFs you can print."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can my players open a play without the app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. They tap your link and see the play in their browser, without an account."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on iPad and offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -134,7 +150,7 @@
     .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
     .nav-links a:hover, .nav-links a.active { color: var(--text); }
     .nav-cta { display: flex; align-items: center; gap: 10px; }
-    @media (max-width: 680px) { .nav-links { display: none; } }
+    @media (max-width: 820px) { .nav-links { display: none; } }
     footer { border-top: 1px solid var(--border); padding: 48px 0 32px; }
     .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 32px; }
     @media (max-width: 780px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
@@ -202,6 +218,45 @@
     .sp-cta { text-align: center; padding: 80px 0; }
     .sp-cta h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
     .sp-cta p { color: var(--muted); max-width: 480px; margin: 0 auto 36px; }
+    /* first screen, benefits and plans: scripts/ad-pages.mjs */
+    .ad-hero { padding: 28px 0 48px; text-align: center; }
+    .ad-hero .small { color: #93c5fd; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+    .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
+    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
+    .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
+    .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .breadcrumb nav { background: none; border: 0; }
+    .sp-benefits { padding-top: 16px; }
+    .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+    .device svg { display: block; border-radius: 16px; }
+    .device .wide { display: none; }
+    .device .upright { width: auto; height: min(420px, 74vw); }
+    .chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    .chip { padding: 5px 12px; border: 1px solid var(--border2); border-radius: 100px; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; }
+    .chip.on { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    @media (min-width: 681px) {
+      .device .upright { display: none; }
+      .device .wide { display: block; width: auto; height: min(400px, 46vw); max-width: 100%; }
+    }
+    @media (min-width: 1000px) {
+      .ad-hero { padding: 56px 0 64px; }
+      .ad-hero .container { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px 48px; text-align: left; }
+      .ad-hero .line { margin-left: 0; }
+      .ad-hero .play { display: block; padding-left: 0; }
+      .device { margin-top: 0; }
+      .device .wide { height: 340px; }
+    }
+    .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+    .box { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; }
+    .box h2, .box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+    .box p, .box li { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; }
+    .box ul { padding-left: 20px; }
+    .whole { white-space: nowrap; }
+    .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
+    .plans-line { text-align: center; color: #cbd5e1; margin-top: 24px; }
+    /* end of first screen, benefits and plans */
   </style>
 </head>
 <body>
@@ -234,7 +289,7 @@
     </div>
     <div class="nav-cta">
       <a href="/login.html" class="btn btn-ghost" style="padding:9px 18px;font-size:.875rem;">Sign in</a>
-      <a href="/courtdraw-app.html?court=basketball_full" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
+      <a href="/app?court=basketball_half" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
     </div>
   </div>
 </nav>
@@ -252,56 +307,89 @@
 </div>
 
 <main>
-<section class="sp-hero">
+<section class="sp-hero ad-hero">
   <div class="container">
-    <div class="sp-hero-badge">
-      <span class="badge"><span class="badge-dot"></span>🏀 Basketball</span>
+    <div>
+      <p class="small">Free online basketball coaching board</p>
+      <h1>Basketball Tactics Board and Play Designer</h1>
+      <p class="line">Drag your players, draw cuts, passes and screens, and send the play to your team by link.</p>
+      <a href="/app?court=basketball_half" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <div><a href="/app?play=basketball_pick_and_roll" class="play">Open the Pick and Roll</a></div>
+      <p class="under">Free on one court. No download, no account, no card.</p>
     </div>
-    <h1>Basketball Tactics Board</h1>
-    <div class="sp-hero-sub">
-      <p>Basketball's pace makes real-time tactical instruction almost impossible — plays develop and resolve in two or three seconds. CourtDraw's online basketball coaching board gives you full-court and half-court views so you can diagram everything from transition sets to late-game play calls, share them to the team's phones at halftime, and walk through each movement before it's run in practice.</p>
+    <div>
+    <div class="device">
+      <svg class="upright" viewBox="46 250 508 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pick and roll drawn on a half court in CourtDraw: the center screens, rolls to the hoop and gets the pass."><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/>
+      <rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/>
+      <rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/>
+      <rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/>
+      <path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/>
+      <defs><marker id="up-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M462,190 L530,250" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-m1)" stroke-linecap="round"/><defs><marker id="up-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M580,300 L545,190 L455,165" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-m2)" stroke-linecap="round"/><defs><marker id="up-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M530,250 L385,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-m3)" stroke-linecap="round"/><defs><marker id="up-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M455,165 L385,290" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-m4)" stroke-linecap="round"/><defs><marker id="up-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M385,290 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#up-m5)" stroke-linecap="round"/><circle cx="580" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="580" y="308" transform="rotate(-90 580 302)" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="462" cy="190.01999999999998" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="462" y="198.01999999999998" transform="rotate(-90 462 192)" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="505" cy="94.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="102.98" transform="rotate(-90 505 97)" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text><circle cx="500" cy="505.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="500" y="513.02" transform="rotate(-90 500 507)" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text><circle cx="330" cy="505.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="330" y="513.02" transform="rotate(-90 330 507)" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PF</text><circle cx="528" cy="304.97999999999996" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="528" y="312.97999999999996" transform="rotate(-90 528 307)" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="393" cy="160.01999999999998" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="393" y="168.01999999999998" transform="rotate(-90 393 162)" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></svg>
+      <svg class="wide" viewBox="250 46 500 508" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pick and roll drawn on a half court in CourtDraw: the center screens, rolls to the hoop and gets the pass."><rect width="1000" height="600" fill="#3a2010"/>
+      <rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/>
+      <rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/>
+      <rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/>
+      <path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/>
+      <defs><marker id="wide-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M462,190 L530,250" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-m1)" stroke-linecap="round"/><defs><marker id="wide-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M580,300 L545,190 L455,165" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-m2)" stroke-linecap="round"/><defs><marker id="wide-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M530,250 L385,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-m3)" stroke-linecap="round"/><defs><marker id="wide-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M455,165 L385,290" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-m4)" stroke-linecap="round"/><defs><marker id="wide-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M385,290 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#wide-m5)" stroke-linecap="round"/><circle cx="580" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="580" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="462" cy="190.01999999999998" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="462" y="198.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="505" cy="94.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="102.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text><circle cx="500" cy="505.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="500" y="513.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text><circle cx="330" cy="505.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="330" y="513.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PF</text><circle cx="528" cy="304.97999999999996" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="528" y="312.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="393" cy="160.01999999999998" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="393" y="168.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></svg>
     </div>
-    <p>This page covers the <strong>Full Court and the Half-Court</strong>. All court variants are available in the app with a single tap.</p>
-    <div class="consolidation-note"><strong>Covers:</strong> <a href="/courtdraw-app.html?court=basketball_full">Full Court</a> · <a href="/courtdraw-app.html?court=basketball_half">Half-Court</a></div>
-    <div class="sp-hero-actions" style="margin-top:28px;">
-      <a href="/courtdraw-app.html?court=basketball_full" class="btn btn-primary btn-lg">Start Drawing Basketball Free →</a>
-      <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
-    </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
-  </div>
-</section>
-
-<section class="sp-section sp-content">
-  <div class="container">
-    <div class="sp-body">
-      <h2>Half-Court Offense</h2>
-<p>Half-court basketball is where most games are decided, and the <strong>pick-and-roll</strong> is its most fundamental action. But coaching the pick-and-roll means coaching all the options that come from it: the ball handler can reject the screen, use it with a middle drive, use it with a pull-up jumper, or dump off to the rolling big. On CourtDraw you can diagram the decision tree for a single pick-and-roll action as separate phases — each option represented with arrows showing ball movement and player movement in the correct order.</p>
-<p>Beyond pick-and-roll, diagram these core half-court principles:</p>
-<ul>
-<li><strong>Give-and-go</strong> — pass, cut backdoor to the basket; simple but devastatingly effective against over-helping defenders.</li>
-<li><strong>Motion offense principles</strong> — ball reversal, skip passes, corner cuts; show the spacing responsibilities that prevent defensive recovery.</li>
-<li><strong>High-low action</strong> — pass to the high post, opposite forward cuts to the low post; the timing of the cut relative to the high-post reception is the key coaching point.</li>
-<li><strong>Horns set</strong> — two bigs at each elbow, three guards on the perimeter; highly versatile starting formation that can flow into multiple actions.</li>
-</ul>
-<h2>Zone Defense</h2>
-<p>Zone defense confuses attackers who've only been taught to beat man-to-man. The <strong>2-3 zone</strong> is the most common: two guards on the perimeter, three players across the paint. Teams attack the 2-3 by placing a shooter in the high post and hitting the corners rapidly. Diagram the defensive rotations required to close this gap.</p>
-<p>The <strong>1-3-1 zone</strong> is more aggressive — one player pressures the ball at the top, three across the middle level, one at the basket. It creates turnovers but is vulnerable in the corners. Draw the attack pattern (swing to corner, then swing back to opposite corner for a shot) alongside the defensive recovery rotation.</p>
-<h2>Transition and Fast Break</h2>
-<p>Transition offense should be diagrammed as a set of rules, not a play: the primary break (leading outlet pass to the wing), the secondary break (push the ball to the paint for a post-up), and the set play from the half court (if the defense gets back). Show the sprint lanes for each position and the decision-making triggers at each stage.</p>
-<p><strong>Transition defense</strong> — getting back in position before the opponent can score — requires diagrammed responsibilities: who sprints back first, who pressures the outlet pass, and who protects the paint.</p>
-<h2>Set Plays: BLOB and SLOB</h2>
-<p>Set plays from out-of-bounds situations are among the most rehearsed elements of basketball coaching — and the most in need of visual diagrams. A baseline out-of-bounds (BLOB) play typically involves four options, each triggered by different defensive alignments. A well-designed BLOB creates a catch-and-shoot, a lob to the basket, a mismatch post-up, and an escape option for the inbounder all in one action. Draw each option as a separate phase on CourtDraw, and players will know exactly which option to execute based on what the defense gives them.</p>
     </div>
   </div>
 </section>
 
+<section class="sp-section sp-benefits">
+  <div class="container three">
+      <div class="box">
+        <h2>Your team sees the play before practice</h2>
+        <p>Send a link. It opens in the browser on their phone, with nothing to install.</p>
+      </div>
+      <div class="box">
+        <h2>Start from a play, not an empty court</h2>
+        <p>Open the pick and roll, Horns or a baseline inbounds set, then change it for your team.</p>
+      </div>
+      <div class="box">
+        <h2>Works where you coach</h2>
+        <p>Draw with your finger on a phone or tablet, or with a mouse on a laptop.</p>
+      </div>
+  </div>
+</section>
 
-  <section class="sp-section sp-plays">
+<section class="sp-section sp-how steps">
+  <div class="container">
+    <div class="section-header">
+      <h2>How to Draw a Basketball Play Online</h2>
+    </div>
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <h3>Open the court</h3>
+        <p>The players are already on it. Drag them where you want them.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <h3>Draw the play</h3>
+        <p>Use solid arrows for passes and dashed arrows for cuts, or open a ready-made play and change it.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <h3>Send it</h3>
+        <p>Tap Share and send the link to your team, or save the play for later.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
         <h2 class="gradient-text">Ready-Made Basketball Plays</h2>
-        <p>Every play is free to open on the board. With Pro you change plays in every sport.</p>
+        <p>Six plays, free to open. All of them are on the half court.</p>
       </div>
       <div class="plays-grid">
         <div class="play-card">
@@ -333,6 +421,20 @@
           <a href="/app?play=basketball_give_and_go" class="play-load-btn" aria-label="Open Give and Go on the board">Open this play →</a>
         </div>
         <div class="play-card">
+          <a href="/app?play=basketball_horns" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Horns, Basketball" width="100%"><title>Horns, Basketball</title><rect width="1000" height="600" fill="#3a2010"/>
+      <rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/>
+      <rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/>
+      <rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/>
+      <path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BASKETBALL — HALF COURT</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M465,385 L550,352" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M610,300 L560,415 L450,430" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M550,352 L390,315" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M465,215 L565,190" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m4)" stroke-linecap="round"/><defs><marker id="p3-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M450,430 L390,315" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m5)" stroke-linecap="round"/><circle cx="610" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="610" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="465" cy="214.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="465" y="222.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PF</text><circle cx="465" cy="385.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="465" y="393.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="345" cy="88.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="345" y="96.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text><circle cx="345" cy="511.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="345" y="519.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text><circle cx="555" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="555" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></svg></a>
+          <div class="play-card-name"><a href="/play/basketball_horns" style="color:inherit;text-decoration:none;">Horns</a></div>
+          <p class="play-card-desc">Two bigs start at the elbows; the point guard uses one screen, that screener rolls and the other pops out; use it to give one ball handler three choices.</p>
+          <a href="/app?play=basketball_horns" class="play-load-btn" aria-label="Open Horns on the board">Open this play →</a>
+        </div>
+        <div class="play-card">
           <a href="/app?play=basketball_pass_and_cut" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-Out Pass and Cut, Basketball" width="100%"><title>Five-Out Pass and Cut, Basketball</title><rect width="1000" height="600" fill="#3a2010"/>
       <rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/>
       <rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/>
@@ -341,7 +443,7 @@
       <path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/>
       <circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/>
       <path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BASKETBALL — HALF COURT</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M585,300 L505,445" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M585,300 L375,300 L345,100" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M505,155 L580,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M340,88 L500,150" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m4)" stroke-linecap="round"/><circle cx="585" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="585" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="505" cy="445.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="453.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text><circle cx="505" cy="154.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="162.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text><circle cx="340" cy="88.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="340" y="96.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PF</text><circle cx="340" cy="511.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="340" y="519.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></svg></a>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BASKETBALL — HALF COURT</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M585,300 L505,445" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M585,300 L375,300 L345,100" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M505,155 L580,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M340,88 L500,150" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m4)" stroke-linecap="round"/><circle cx="585" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="585" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="505" cy="445.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="453.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text><circle cx="505" cy="154.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="162.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text><circle cx="340" cy="88.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="340" y="96.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PF</text><circle cx="340" cy="511.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="340" y="519.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></svg></a>
           <div class="play-card-name"><a href="/play/basketball_pass_and_cut" style="color:inherit;text-decoration:none;">Five-Out Pass and Cut</a></div>
           <p class="play-card-desc">Pass, cut to the hoop and fill the empty corner while teammates move up one spot; use it as a simple offense for any age group.</p>
           <a href="/app?play=basketball_pass_and_cut" class="play-load-btn" aria-label="Open Five-Out Pass and Cut on the board">Open this play →</a>
@@ -355,24 +457,10 @@
       <path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/>
       <circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/>
       <path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BASKETBALL — HALF COURT</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M600,300 L505,455" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M472,360 L468,430" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M472,240 L450,305" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M370,300 L355,345" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M350,435 L385,465" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m5)" stroke-linecap="round"/><defs><marker id="p4-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M350,165 L350,240" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m6)" stroke-linecap="round"/><circle cx="600" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="600" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="505" cy="145.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="153.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text><circle cx="505" cy="454.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="462.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text><circle cx="472" cy="240" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="472" y="248" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">G</text><circle cx="472" cy="360" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="472" y="368" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">G</text><circle cx="350" cy="165" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="350" y="173" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text><circle cx="370" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="370" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="350" cy="435" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="350" y="443" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text></svg></a>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BASKETBALL — HALF COURT</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M600,300 L505,455" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M472,360 L468,430" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M472,240 L450,305" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M370,300 L355,345" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M350,435 L385,465" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m5)" stroke-linecap="round"/><defs><marker id="p5-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M350,165 L350,240" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m6)" stroke-linecap="round"/><circle cx="600" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="600" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="505" cy="145.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="153.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text><circle cx="505" cy="454.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="505" y="462.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text><circle cx="472" cy="240" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="472" y="248" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">G</text><circle cx="472" cy="360" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="472" y="368" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">G</text><circle cx="350" cy="165" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="350" y="173" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text><circle cx="370" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="370" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="350" cy="435" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="350" y="443" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text></svg></a>
           <div class="play-card-name"><a href="/play/basketball_23_zone" style="color:inherit;text-decoration:none;">2-3 Zone Shift</a></div>
           <p class="play-card-desc">When the ball goes to the wing, all five defenders slide toward it and protect the lane; use it to take away drives.</p>
           <a href="/app?play=basketball_23_zone" class="play-load-btn" aria-label="Open 2-3 Zone Shift on the board">Open this play →</a>
-        </div>
-        <div class="play-card">
-          <a href="/app?play=basketball_horns" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Horns, Basketball" width="100%"><title>Horns, Basketball</title><rect width="1000" height="600" fill="#3a2010"/>
-      <rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/>
-      <rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/>
-      <line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/>
-      <rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/>
-      <path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/>
-      <circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/>
-      <path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BASKETBALL — HALF COURT</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M465,385 L550,352" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M610,300 L560,415 L450,430" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M550,352 L390,315" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M465,215 L565,190" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M450,430 L390,315" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m5)" stroke-linecap="round"/><circle cx="610" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="610" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text><circle cx="465" cy="214.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="465" y="222.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PF</text><circle cx="465" cy="385.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="465" y="393.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="345" cy="88.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="345" y="96.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text><circle cx="345" cy="511.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="345" y="519.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text><circle cx="555" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="555" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></svg></a>
-          <div class="play-card-name"><a href="/play/basketball_horns" style="color:inherit;text-decoration:none;">Horns</a></div>
-          <p class="play-card-desc">Two bigs start at the elbows; the point guard uses one screen, that screener rolls and the other pops out; use it to give one ball handler three choices.</p>
-          <a href="/app?play=basketball_horns" class="play-load-btn" aria-label="Open Horns on the board">Open this play →</a>
         </div>
         <div class="play-card">
           <a href="/app?play=basketball_baseline_box" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Baseline Inbounds Box, Basketball" width="100%"><title>Baseline Inbounds Box, Basketball</title><rect width="1000" height="600" fill="#3a2010"/>
@@ -393,33 +481,46 @@
     </div>
   </section>
 
-<section class="sp-section sp-how">
+<section class="sp-section sp-plans">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>What Is Free, and What Pro Adds</h2>
     </div>
-    <div class="how-grid">
-      <div class="how-step">
-        <div class="how-num">1</div>
-        <h3>Choose Basketball</h3>
-        <p>Open CourtDraw and select the Basketball court. The board loads instantly in your browser — no install, no account required.</p>
+    <div class="three">
+      <div class="box">
+        <h3>Free</h3>
+        <ul><li>One court of your choice</li><li>3 saved plays</li><li>Every ready-made play to open</li><li>Formations</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
       </div>
-      <div class="how-step">
-        <div class="how-num">2</div>
-        <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. Multiple phases for complex plays.</p>
+      <div class="box">
+        <h3>Pro adds</h3>
+        <ul><li>All 38 courts</li><li>Unlimited saves</li><li>Plays in several steps, with animation</li><li>PDF</li><li>Pictures without the mark</li></ul>
       </div>
-      <div class="how-step">
-        <div class="how-num">3</div>
-        <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for touchline coaching sessions.</p>
-      </div>
-      <div class="how-step">
-        <div class="how-num">4</div>
-        <h3>Share</h3>
-        <p>Export as PNG or PDF, or share a direct link. Players can open it on their phone before the game — no app download needed.</p>
-      </div>
+    </div>
+    <p class="plans-line">Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.</p>
+  </div>
+</section>
+
+<section class="sp-section sp-content">
+  <div class="container">
+    <div class="sp-body">
+<p>Basketball's pace makes real-time tactical instruction almost impossible — plays develop and resolve in two or three seconds. CourtDraw's online basketball coaching board gives you full-court and half-court views so you can diagram everything from transition sets to late-game play calls, share them to the team's phones at halftime, and walk through each movement before it's run in practice.</p>
+<h2>Half-Court Offense</h2>
+<p>Half-court basketball is where most games are decided, and the <strong>pick-and-roll</strong> is its most fundamental action. But coaching the pick-and-roll means coaching all the options that come from it: the ball handler can reject the screen, use it with a middle drive, use it with a pull-up jumper, or dump off to the rolling big. On CourtDraw you can diagram the decision tree for a single pick-and-roll action as separate phases (part of Pro), each option represented with arrows showing ball movement and player movement in the correct order.</p>
+<p>Beyond pick-and-roll, diagram these core half-court principles:</p>
+<ul>
+<li><strong>Give-and-go</strong> — pass, cut backdoor to the basket; simple but devastatingly effective against over-helping defenders.</li>
+<li><strong>Motion offense principles</strong> — ball reversal, skip passes, corner cuts; show the spacing responsibilities that prevent defensive recovery.</li>
+<li><strong>High-low action</strong> — pass to the high post, opposite forward cuts to the low post; the timing of the cut relative to the high-post reception is the key coaching point.</li>
+<li><strong>Horns set</strong> — two bigs at each elbow, three guards on the perimeter; highly versatile starting formation that can flow into multiple actions.</li>
+</ul>
+<h2>Zone Defense</h2>
+<p>Zone defense confuses attackers who've only been taught to beat man-to-man. The <strong>2-3 zone</strong> is the most common: two guards on the perimeter, three players across the paint. Teams attack the 2-3 by placing a shooter in the high post and hitting the corners rapidly. Diagram the defensive rotations required to close this gap.</p>
+<p>The <strong>1-3-1 zone</strong> is more aggressive — one player pressures the ball at the top, three across the middle level, one at the basket. It creates turnovers but is vulnerable in the corners. Draw the attack pattern (swing to corner, then swing back to opposite corner for a shot) alongside the defensive recovery rotation.</p>
+<h2>Transition and Fast Break</h2>
+<p>Transition offense should be diagrammed as a set of rules, not a play: the primary break (leading outlet pass to the wing), the secondary break (push the ball to the paint for a post-up), and the set play from the half court (if the defense gets back). Show the sprint lanes for each position and the decision-making triggers at each stage.</p>
+<p><strong>Transition defense</strong> — getting back in position before the opponent can score — requires diagrammed responsibilities: who sprints back first, who pressures the outlet pass, and who protects the paint.</p>
+<h2>Set Plays: BLOB and SLOB</h2>
+<p>Set plays from out-of-bounds situations are among the most rehearsed elements of basketball coaching — and the most in need of visual diagrams. A baseline out-of-bounds (BLOB) play typically involves four options, each triggered by different defensive alignments. A well-designed BLOB creates a catch-and-shoot, a lob to the basket, a mismatch post-up, and an escape option for the inbounder all in one action. Draw each option as its own play, or as a separate phase with Pro, and players will know exactly which option to execute based on what the defense gives them.</p>
     </div>
   </div>
 </section>
@@ -427,21 +528,28 @@
 <section class="sp-section sp-faq">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>FAQ</span>
       <h2>Basketball Tactics Board — Questions</h2>
     </div>
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free basketball tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Basketball board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all 38+ sports, unlimited saves, animated phases, clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays and sharing by link. You don&#39;t need an account or a card to start.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw basketball plays online?</h3>
-        <p>Open CourtDraw, select the Basketball court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it via a link or export as PNG or PDF. No drawing experience needed.</p>
+        <p>Open the half court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show cuts. Then save the play or share it by link.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I use it as a basketball playbook maker?</h3>
+        <p>Yes. Save your plays and open them again when you need them. Free keeps 3 plays, Pro has no limit and makes PDFs you can print.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can my players open a play without the app?</h3>
+        <p>Yes. They tap your link and see the play in their browser, without an account.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for instant touchline access.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -459,7 +567,7 @@
       <a href="/korfball-tactics-board/" class="related-link">Korfball Tactics Board</a>
       <a href="/tennis-tactics-board/" class="related-link">Tennis Tactics Board</a>
       <a href="/" class="related-link">← CourtDraw Home</a>
-      <a href="/sports/" class="related-link">All 38+ Sports →</a>
+      <a href="/sports/" class="related-link">All 33 Sports →</a>
     </div>
   </div>
 </section>
@@ -479,14 +587,11 @@
   </div>
 </section>
 
-
-
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
-    <h2>Start Drawing <span class="gradient-text">Basketball Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline on the touchline.</p>
-    <a href="/courtdraw-app.html?court=basketball_full" class="btn btn-primary btn-lg">Open Basketball Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <h2>Start Drawing Basketball Plays Free</h2>
+    <p>Free on one court. No download, no account, no card.</p>
+    <a href="/app?court=basketball_half" class="btn btn-primary btn-lg">Start Drawing Free</a>
   </div>
 </section>
 
@@ -511,7 +616,7 @@
 </svg></div>
           CourtDraw
         </a>
-        <p>The tactics board for every coach. Draw plays for 38+ sports in your browser — free, fast, and offline-ready.</p>
+        <p>The tactics board for every coach. Draw plays for 33 sports in your browser — free, fast, and offline-ready.</p>
       </div>
       <div class="footer-col">
         <h3>Sports</h3>

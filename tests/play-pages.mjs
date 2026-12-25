@@ -357,7 +357,7 @@ test('a play of the library has a page of its own, from the file and not from th
     assertIncludes(res.body, `href="/app?play=${p.id}"`, `${p.id}: the link that opens it`);
     assertIncludes(res.body, `<link rel="canonical" href="https://courtdraw.app/play/${p.id}">`, `${p.id}: its address`);
     assert(!/noindex|The old one|Shared by/.test(res.body), `${p.id}: hidden, or the old play`);
-    assert((res.body.match(/marker-end/g) || []).length === p.objects.length, `${p.id}: arrows`);
+    assert((res.body.match(/marker-end/g) || []).length === 2 * p.objects.length, `${p.id}: arrows`);
   }
   assert(dbReads === 0, `${dbReads} reads`);
 });
@@ -375,7 +375,7 @@ test('the list and the sitemap have the plays of coaches, and none of the old on
   const list = JSON.parse((await playList({ httpMethod: 'GET' })).body);
   assert(list.plays.map(p => p.id).join() === 'coachplay1234' && list.total === 1, list.plays.map(p => p.id).join());
   const urls = [...(await playSitemap()).body.matchAll(/<loc>.*\/play\/(.*?)<\/loc>/g)].map(m => m[1]);
-  assert(urls.length === 57 && new Set(urls).size === 57 && !urls.includes('padel_rulo'), `${urls.length} addresses`);
+  assert(urls.length === 61 && new Set(urls).size === 61 && !urls.includes('padel_rulo'), `${urls.length} addresses`);
   assert(LIBRARY.every(p => urls.includes(p.id)) && urls.includes('coachplay1234'), 'one is missing');
 });
 
@@ -469,9 +469,9 @@ test('a ball does not render in a team colour', async () => {
     objects: [],
   });
   // TEAM_A is what it used to borrow. Matching on the shared blue would be
-  // brittle, so assert on the ball's own neutral fill being present and the
+  // brittle, so assert on the ball of the sport being present and the
   // player radius being absent for this single token.
-  assertIncludes(svg, '#f5f5f0', 'the ball is not drawn in its own neutral colour');
+  assertIncludes(svg, 'class="ball"', 'the ball is not the ball of the sport');
   assert(!/r="22"/.test(svg), 'the ball is still drawn at the player radius');
 });
 
@@ -515,7 +515,7 @@ test('players are still drawn as players', async () => {
   assertIncludes(svg, 'r="22"', 'players lost their radius');
   assertIncludes(svg, '>PG<', 'a player label went missing');
   assertIncludes(svg, '>C<', 'a player label went missing');
-  assert(!svg.includes('#f5f5f0'), 'a player was drawn with the ball fill');
+  assert(!svg.includes('class="ball"'), 'a player was drawn with the ball fill');
 });
 
 test('a ball and players coexist on one board', async () => {
@@ -524,11 +524,11 @@ test('a ball and players coexist on one board', async () => {
     { team: 'ball', label: '',   pct: [0.5, 0.5] },
     { team: 'red',  label: 'C',  pct: [0.8, 0.7] },
   ]);
-  assertIncludes(markup, '#f5f5f0', 'the ball vanished when players were present');
+  assertIncludes(markup, 'class="ball"', 'the ball vanished when players were present');
   assertIncludes(markup, 'r="22"', 'the players vanished when a ball was present');
   const labels = (markup.match(/<text/g) || []).length;
   assert(labels === 2, `expected 2 labels for 2 players, got ${labels}`);
-  const balls = (markup.match(/#f5f5f0/g) || []).length;
+  const balls = (markup.match(/class="ball"/g) || []).length;
   assert(balls === 1, `expected exactly 1 ball, got ${balls}`);
 });
 

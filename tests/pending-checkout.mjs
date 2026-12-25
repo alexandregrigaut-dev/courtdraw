@@ -203,10 +203,10 @@ for (const how of ['email', 'Google']) for (const [asked, plan] of
     const { page, checkouts } = await visitor();
     await page.goto(`${base}/login.html?checkout=${asked}`);
     const said = await headline(page);
-    assert(!/no credit card/i.test(said) && /no charge until day 8/i.test(said), `the page says: ${said}`);
+    assert(!/no credit card/i.test(said) && /no charge until the trial ends/i.test(said), `the page says: ${said}`);
     const date = new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     const paid = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' }[plan];
-    assert(said.includes(`no charge until day 8 (${date}), then ${paid}. Cancel anytime. You see the final price, in your own currency where available, before you confirm.`), `the price and the date of the first payment: ${said}`);
+    assert(said.includes(`no charge until the trial ends (${date}), then ${paid}. Cancel before then and you pay nothing. You see the final price before you confirm.`), `the price and the date of the first payment: ${said}`);
     await page.locator('#tab-signin').click(); await page.locator('#tab-signup').click();
     assert(!/no credit card/i.test(await headline(page)), 'switching tabs brought back "no credit card required"');
     await signUp(page, how);
@@ -215,11 +215,11 @@ for (const how of ['email', 'Google']) for (const [asked, plan] of
   });
 }
 
-test('the homepage button "Publish Your Plays" leads to a checkout that works', async () => {
+test('the Pro button on the homepage leads to a checkout that works', async () => {
   const { page, checkouts } = await visitor({ desktop: true });
   await page.goto(`${base}/index.html`);
-  await page.locator('a[href="login.html?checkout=pro"]').click();
-  await page.waitForURL(/login\.html\?checkout=pro/);
+  await page.click('#btn-pro-plan');
+  await page.waitForURL(/login\.html\?checkout=proMonthly/);
   await signUp(page, 'email');
   await page.waitForURL('https://stripe.test/**', { timeout: 10000 });
   assert(checkouts[0] === PRICE.proMonthly, `asked for ${checkouts}`);

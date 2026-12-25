@@ -2,7 +2,7 @@
   "name": "courtdraw",
   "version": "1.0.0",
   "private": true,
-  "description": "CourtDraw — browser tactics board for 38+ sports. Static site plus Netlify functions; the dependencies below are what those functions import at runtime.",
+  "description": "CourtDraw — browser tactics board for 33 sports. Static site plus Netlify functions; the dependencies below are what those functions import at runtime.",
   "dependencies": {
     "firebase-admin": "^13.10.0",
     "resend": "^6.33.0",

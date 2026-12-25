@@ -18,6 +18,7 @@
 // court shapes are not copied — src/court-svgs.js is shared by both.
 
 const COURT_SVGS = require('../../src/court-svgs.js');
+const { ballSvg } = require('../../src/ball-svgs.js');
 
 // Defaults from the app's own state.teamColorA / teamColorB. A published play
 // does not carry the colours its author was using, so both render in the
@@ -103,29 +104,32 @@ function objToSvg(o, nextId) {
   }
 
   if (o.type === 'text') {
-    return `<text x="${num(o.x)}" y="${num(o.y)}" fill="${color}" font-size="${num(o.fontSize, 20)}"`
+    return `<text x="${num(o.nx, num(o.x))}" y="${num(o.ny, num(o.y))}" fill="${color}" font-size="${num(o.fontSize, 20)}"`
          + ` font-family="system-ui" font-weight="700">${esc(o.text)}</text>`;
   }
 
   return '';   // unknown shape: skip it rather than emit broken markup
 }
 
-function tokenToSvg(tk) {
+function tokenToSvg(tk, courtId, turned) {
   if (!tk || !Array.isArray(tk.pct) || tk.pct.length < 2) return '';
   const cx = num(tk.pct[0]) * 1000;
   const cy = num(tk.pct[1]) * 600;
 
-  // The ball is a token like any other in the payload, but it is not a player
-  // and must not look like one. Without this branch it fell through to the
-  // team colours below and rendered as an unlabelled team-A circle — on a
-  // tactics diagram that reads as an extra player standing on the pitch,
-  // which is worse than ugly. Smaller and neutrally coloured, matching the
-  // embed. Drawn before the label line, which a ball never has.
+  // The ball of the sport, as in the app; it never has a label.
   if (tk.team === 'ball') {
-    return `<circle cx="${cx}" cy="${cy}" r="14" fill="#f5f5f0" stroke="#78716c" stroke-width="3"/>`;
+    return `<g class="ball" transform="translate(${cx} ${cy})${turned ? ' rotate(-90)' : ''}">`
+         + `${ballSvg(courtId).replace('<svg ', '<svg x="-15" y="-15" width="30" height="30" ')}</g>`;
   }
 
   const fill = tk.team === 'red' ? TEAM_B : TEAM_A;
+  if (turned) {
+    // On a phone the board is small: the players are drawn a little larger.
+    return `<g class="player" transform="translate(${cx} ${cy}) rotate(-90) scale(${turned})">`
+         + `<circle r="22" fill="${fill}" stroke="#fff" stroke-width="4"/>`
+         + `<text y="7" text-anchor="middle" fill="#fff" font-size="${String(tk.label || '').length > 2 ? 14 : 20}"`
+         + ` font-weight="700" font-family="system-ui">${esc(tk.label)}</text></g>`;
+  }
   return `<circle cx="${cx}" cy="${cy}" r="22" fill="${fill}" stroke="#fff" stroke-width="4"/>`
        + `<text x="${cx}" y="${cy + 8}" text-anchor="middle" fill="#fff" font-size="18"`
        + ` font-weight="700" font-family="system-ui">${esc(tk.label)}</text>`;
@@ -141,15 +145,68 @@ function playHasContent(play) {
   return objects.length + tokens.length >= 2;
 }
 
+const courtOf = (id) => (Object.prototype.hasOwnProperty.call(COURT_SVGS, id) && COURT_SVGS[id]) || COURT_SVGS.whiteboard || '';
+
+// Where the lines of a court are: every shape but the ground around it.
+function courtBox(svg) {
+  const xs = [], ys = [], add = (x, y) => { xs.push(x); ys.push(y); };
+  for (const [tag, name] of svg.matchAll(/<(rect|line|circle|ellipse|path)\b[^>]*>/g)) {
+    const n = (k) => Number((tag.match(new RegExp(`\\s${k}="([-\\d.]+)"`)) || [])[1] || 0);
+    if (name === 'rect') { if (n('width') < 1000) { add(n('x'), n('y')); add(n('x') + n('width'), n('y') + n('height')); } }
+    else if (name === 'line') { add(n('x1'), n('y1')); add(n('x2'), n('y2')); }
+    else if (name !== 'path') { const rx = n('rx') || n('r'), ry = n('ry') || n('r'); add(n('cx') - rx, n('cy') - ry); add(n('cx') + rx, n('cy') + ry); }
+  }
+  return xs.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [0, 0, 1000, 600];
+}
+
+const ROOM = 30, UPRIGHT_PLAYER = 1.35;
+
+// The board as the app shows it on an upright phone: a quarter turn, cut close to
+// the court and to everything drawn, with every word standing upright.
+function uprightSvg(play, { title = '', className = 'upright' } = {}) {
+  const court = courtOf(play.courtId), nextId = makeIdGen('u');
+  const objects = Array.isArray(play.objects) ? play.objects : [], tokens = Array.isArray(play.tokens) ? play.tokens : [];
+  let [x1, y1, x2, y2] = courtBox(court);
+  const reach = (x, y, left, right = left, up = left, down = left) => { x1 = Math.min(x1, x - up); x2 = Math.max(x2, x + down); y1 = Math.min(y1, y - right); y2 = Math.max(y2, y + left); };
+  for (const o of objects.filter(o => o && typeof o === 'object')) {
+    if (o.type === 'text') { reach(num(o.nx, num(o.x)), num(o.ny, num(o.y)), 0, String(o.text == null ? '' : o.text).length * num(o.fontSize, 20) * 0.62, num(o.fontSize, 20), 6); continue; }
+    if (o.type === 'circle') { reach(num(o.cx), num(o.cy), num(o.r)); continue; }
+    for (const p of [...(Array.isArray(o.points) ? o.points : []), [o.x1, o.y1], [o.x2, o.y2], [o.cpx, o.cpy], [o.x, o.y], [num(o.x) + num(o.w), num(o.y) + num(o.h)]])
+      if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && (p[0] || p[1])) reach(p[0], p[1], 6);
+  }
+  for (const t of tokens) if (t && Array.isArray(t.pct)) reach(num(t.pct[0]) * 1000, num(t.pct[1]) * 600, 24 * UPRIGHT_PLAYER - ROOM + 4);
+  x1 = Math.max(-40, x1 - ROOM); y1 = Math.max(-40, y1 - ROOM); x2 = Math.min(1040, x2 + ROOM); y2 = Math.min(640, y2 + ROOM);
+  // Not the yard numbers, which are painted on the field and turn with it.
+  const words = (s) => s.replace(/<text\b(?![^>]*transform=)(?=[^>]*font-size=)[^>]*>/g, (t) => {
+    const [x, y] = ['x', 'y'].map(k => (t.match(new RegExp(`\\s${k}="([-\\d.]+)"`)) || [])[1] || 0);
+    return t.replace('<text', `<text transform="rotate(-90 ${x} ${y})"`);
+  });
+  // The name of the court stands beside the lines; the page says it already.
+  const lines = court.replace(/<text\b[^>]*font-size="1[23]"[^>]*>[^<]*<\/text>/g, (t) => (/transform=/.test(t) ? t : ''));
+  const box = [600 - y2, x1, y2 - y1, x2 - x1].map(v => Number(v.toFixed(1)));
+  const ground = (court.match(/<rect width="1000"[^>]*fill="(#[0-9a-fA-F]{3,8})"/) || [])[1] || '#0b1120';
+  return `<svg class="${className}" viewBox="${box.join(' ')}" style="background:${ground}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">`
+       + `<title>${esc(title)}</title><g transform="translate(600 0) rotate(90)">${words(lines)}${words(objects.map(o => objToSvg(o, nextId)).join(''))}`
+       + `${tokens.map(t => tokenToSvg(t, play.courtId, UPRIGHT_PLAYER)).join('')}</g></svg>`;
+}
+
+// Both boards for a page; UPRIGHT_CSS shows the one that fits the screen.
+const bothSvgs = (play, { title = '' } = {}) => playToSvg(play, { title }).replace('<svg ', '<svg class="lying" ') + uprightSvg(play, { title });
+const UPRIGHT_CSS = `.board .upright { display:none; }
+  @media (max-width:600px) and (orientation:portrait) {
+    .board { padding:0; border:0; background:none; }
+    .board .lying { display:none; }
+    .board .upright { display:block; width:100%; height:auto; max-height:72vh; }
+  }`;
+
 function playToSvg(play, { title = '' } = {}) {
   const courtId = play && play.courtId;
-  const courtSvg = (Object.prototype.hasOwnProperty.call(COURT_SVGS, courtId) && COURT_SVGS[courtId])
-    || COURT_SVGS.whiteboard || '';
+  const courtSvg = courtOf(courtId);
   const nextId = makeIdGen('m');
   const objects = (Array.isArray(play.objects) ? play.objects : [])
     .map(o => objToSvg(o, nextId)).join('');
   const tokens = (Array.isArray(play.tokens) ? play.tokens : [])
-    .map(tokenToSvg).join('');
+    .map(t => tokenToSvg(t, courtId)).join('');
   // role="img" plus a title is what a screen reader and an image crawler read;
   // without it this is a decorative blob to both.
   return `<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img"`
@@ -157,4 +214,4 @@ function playToSvg(play, { title = '' } = {}) {
        + `<title>${esc(title)}</title>${courtSvg}${objects}${tokens}</svg>`;
 }
 
-module.exports = { playToSvg, playHasContent, esc, COURT_SVGS };
+module.exports = { courtBox, playToSvg, uprightSvg, bothSvgs, UPRIGHT_CSS, playHasContent, esc, COURT_SVGS };
