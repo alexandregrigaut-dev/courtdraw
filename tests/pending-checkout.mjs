@@ -111,7 +111,8 @@ async function pickPlan(page, label = 'proMonthly') {
 }
 const CLOSE = {
   'the X':        p => p.locator('#modal-paywall .modal-close').click(),
-  'a tap outside': p => p.mouse.click(8, 8),
+  // In the corner of the dimmed part, which starts below the cookie question.
+  'a tap outside': async p => { const b = await p.locator('#modal-paywall').boundingBox(); await p.mouse.click(b.x + 8, b.y + 8); },
   'Escape':       p => p.evaluate(() => document.activeElement?.blur()).then(() => p.keyboard.press('Escape')),
 };
 const closed = page => page.locator('#modal-paywall').waitFor({ state: 'hidden' });

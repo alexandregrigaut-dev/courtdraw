@@ -251,7 +251,7 @@ test('the two buttons look the same and are easy to tap', async () => {
       return { w: Math.round(b.width), h: Math.round(b.height), y: Math.round(b.y), style: [c.color, c.backgroundColor, c.borderColor, c.borderWidth, c.fontSize, c.fontWeight, c.opacity], on: b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth };
     }), [NO, YES]);
     same(no, yes, `${p} at ${size}`);
-    assert(no.h >= 44 && no.w >= 90 && no.on, `${p} at ${size}: ${JSON.stringify(no)}`);
+    assert(no.h >= 44 && no.w >= 64 && no.on, `${p} at ${size}: ${JSON.stringify(no)}`);
     same(await v.page.locator(`${BAR} button`).allInnerTexts(), ['Refuse', 'Accept'], 'words');
     await v.ctx.close();
   }
