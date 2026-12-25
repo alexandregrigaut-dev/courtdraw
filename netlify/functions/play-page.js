@@ -17,7 +17,7 @@
 // near-empty pages is how a section gets discounted wholesale.
 
 const admin = require('firebase-admin');
-const { playToSvg, playHasContent, esc } = require('./_play-render');
+const { bothSvgs, UPRIGHT_CSS, playHasContent, esc } = require('./_play-render');
 const { realLoadCount } = require('./_play-count');
 const { OLD_PLAYS, isOldPlay } = require('./_old-plays');
 const LIBRARY = require('../../tactics-library.js');
@@ -163,7 +163,7 @@ exports.handler = async (event) => {
     + `${ageGroup ? `, ${ageGroup}` : ''}. `
     + `Free interactive diagram — open it in CourtDraw, edit it for your own squad, and export or share it.`;
   const canonical = `${SITE}/play/${encodeURIComponent(id)}`;
-  const svg = playToSvg(play, { title: `${name} — ${sport} ${tactic.toLowerCase()}` });
+  const svg = bothSvgs(play, { title: `${name} — ${sport} ${tactic.toLowerCase()}` });
 
   // The app loads a play handed to it through sessionStorage — the same path
   // /community has used all along. Reusing it means no new endpoint and no
@@ -241,6 +241,7 @@ ${indexable ? '' : '<meta name="robots" content="noindex">\n'}<meta property="og
   .sub { color:var(--muted); margin:0 0 24px; }
   .board { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:10px; margin-bottom:24px; }
   .board svg { display:block; border-radius:8px; }
+  ${UPRIGHT_CSS}
   .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:28px; }
   .meta div { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
   .meta dt { font-size:0.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 3px; }
