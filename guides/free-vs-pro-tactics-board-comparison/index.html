@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9NZSFKFV1N"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-9NZSFKFV1N');</script>
+  <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -350,6 +351,7 @@
         <ul>
           <li><a href="/privacy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a></li>
           <li><a href="mailto:hello@courtdraw.app">Contact</a></li>
         </ul>
       </div>
@@ -359,6 +361,7 @@
       <div class="footer-legal">
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
+        <a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a>
         <a href="mailto:hello@courtdraw.app">Contact</a>
       </div>
     </div>

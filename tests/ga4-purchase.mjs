@@ -56,6 +56,7 @@ function resetWorld(userData = {}) {
       plan: 'club',
       stripeCustomerId: 'cus_1',
       gaClientId: '1234567890.1234567890',
+      gaConsent: true,
       ...userData,
     },
   };
@@ -150,20 +151,20 @@ for (const level of ['log', 'warn', 'error']) {
   console[level] = (...a) => { logLines.push(a.join(' ')); real(...a); };
 }
 
-const { handler } = require(path.join(ROOT, 'netlify/functions/webhook.js'));
-const { isValidClientId, sendGa4Event, debugEnabled, VALIDATION_DOC } = require(path.join(ROOT, 'netlify/functions/_ga4.js'));
-
-// Price ids have to exist before create-checkout-session is loaded: its lookup
-// tables are built at module scope from these.
+// Price ids have to exist before either function is loaded: their lookup tables
+// are built at module scope from these.
 process.env.STRIPE_PRICE_ID_PRO_MONTHLY = 'price_pro_m';
 process.env.STRIPE_PRICE_ID_PRO_YEARLY  = 'price_pro_y';
 process.env.STRIPE_PRICE_ID_CLUB        = 'price_club';
+const { handler } = require(path.join(ROOT, 'netlify/functions/webhook.js'));
+const { isValidClientId, sendGa4Event, debugEnabled, VALIDATION_DOC } = require(path.join(ROOT, 'netlify/functions/_ga4.js'));
+
 const { handler: checkoutHandler } = require(path.join(ROOT, 'netlify/functions/create-checkout-session.js'));
 
-const startCheckout = (priceId, gaClientId) => checkoutHandler({
+const startCheckout = (priceId, gaClientId, analyticsConsent = true) => checkoutHandler({
   httpMethod: 'POST',
   headers: { authorization: 'Bearer test-token' },
-  body: JSON.stringify({ priceId, ...(gaClientId !== undefined ? { gaClientId } : {}) }),
+  body: JSON.stringify({ priceId, analyticsConsent, ...(gaClientId !== undefined ? { gaClientId } : {}) }),
 });
 
 /** The success_url Stripe was handed, parsed. */
@@ -577,6 +578,59 @@ test('the GA4 client id is passed on when valid and dropped when not', async () 
   await startCheckout('price_pro_y');
   assert(createdSessions[0].metadata.gaClientId === '',
     'a missing id is not an error — checkout must still work');
+});
+
+// ── Tests: cookies refused ───────────────────────────────────────────────────
+
+test('without a yes to cookies, checkout passes no client id on', async () => {
+  for (const consent of [false, undefined, 'true', 1, null]) {
+    resetWorld();
+    await checkoutHandler({ httpMethod: 'POST', headers: { authorization: 'Bearer test-token' },
+      body: JSON.stringify({ priceId: 'price_pro_y', gaClientId: '1234567890.1234567890', analyticsConsent: consent }) });
+    const { gaClientId, gaConsent } = createdSessions[0].metadata;
+    assert(gaClientId === '' && gaConsent === '', `${JSON.stringify(consent)}: ${JSON.stringify(createdSessions[0].metadata)}`);
+  }
+  resetWorld();
+  await startCheckout('price_pro_y', '1234567890.1234567890');
+  assert(createdSessions[0].metadata.gaConsent === '1', 'a yes must travel with the id');
+});
+
+const checkoutDone = (metadata) => ({ type: 'checkout.session.completed', data: { object: {
+  id: 'cs_1', customer: 'cus_1', subscription: null, metadata: { userId: 'u1', priceId: 'price_pro_y', ...metadata } } } });
+
+test('the newest checkout decides whether the sale may be reported', async () => {
+  resetWorld();
+  await fire(checkoutDone({ gaClientId: '5.6', gaConsent: '1' }));
+  assert(userDocs.u1.gaClientId === '5.6' && userDocs.u1.gaConsent === true, JSON.stringify(userDocs.u1));
+  // Bought again later, this time with cookies refused.
+  await fire(checkoutDone({ gaClientId: '', gaConsent: '' }));
+  assert(userDocs.u1.gaClientId === null && userDocs.u1.gaConsent === false, JSON.stringify(userDocs.u1));
+});
+
+test('a trial that started without a yes is never reported to Google', async () => {
+  // Includes every trial from before the question existed.
+  for (const gaConsent of [undefined, false, 'yes']) {
+    resetWorld({ gaConsent });
+    process.env.GA4_DEBUG = '1';
+    await fire(trialConverted());
+    assert(ga4Hits.length === 0 && debugHits.length === 0, `${gaConsent}: something was sent`);
+    assert(userDocs.u1.trialConverted === true && sentEmails.length === 1, 'access and email are unaffected');
+  }
+});
+
+test('refusing later removes the number kept from checkout, for that person only', async () => {
+  const { handler } = require(path.join(ROOT, 'netlify/functions/forget-analytics-id.js'));
+  const call = (o = {}) => handler({ httpMethod: 'POST', headers: { authorization: 'Bearer test-token' }, ...o });
+  resetWorld();
+  userDocs.u2 = { gaClientId: '9.9', gaConsent: true };
+  assert((await call({ httpMethod: 'GET' })).statusCode === 405, 'POST only');
+  assert((await call({ headers: {} })).statusCode === 401, 'signed in only');
+  assert(userDocs.u1.gaConsent === true, 'nothing may change without a sign-in');
+  assert((await call()).statusCode === 200, 'should work');
+  assert(userDocs.u1.gaClientId === null && userDocs.u1.gaConsent === false && userDocs.u1.plan === 'club', JSON.stringify(userDocs.u1));
+  assert(userDocs.u2.gaClientId === '9.9', 'someone else');
+  delete userDocs.u1;
+  assert((await call()).statusCode === 200 && !userDocs.u1, 'no account record: nothing to do, and none is made');
 });
 
 // ── Tests: client id validation ───────────────────────────────────────────────

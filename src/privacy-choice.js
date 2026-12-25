@@ -1,0 +1,172 @@
+// The cookie choice.
+//
+// Google Analytics and the Meta pixel load from here and nowhere else, and only
+// after the visitor has accepted. Until then, and after a refusal, neither is
+// contacted and none of their cookies is kept.
+//
+// A page includes this in its <head>, after the two-line gtag stub that lets
+// the rest of the page report events without caring about the answer:
+//
+//   <script src="/src/privacy-choice.js"></script>             Google Analytics
+//   <script src="/src/privacy-choice.js" data-meta></script>   and the Meta pixel
+//   <script src="/src/privacy-choice.js" data-none></script>   neither: the page
+//       has no trackers and does not ask, but offers "Cookie settings"
+//
+// Any element with data-cookie-settings opens the question again.
+(function () {
+  var GA_ID = 'G-9NZSFKFV1N', META_ID = '1749822116171334';
+  var KEY = 'courtdraw_privacy_choice', ASK_AGAIN_MS = 180 * 24 * 60 * 60 * 1000;
+  var tag = document.currentScript;
+  var wantsMeta = tag.hasAttribute('data-meta'), wantsNone = tag.hasAttribute('data-none');
+  var isApp = tag.hasAttribute('data-app');
+  var started = false, bar = null, thisPageOnly = null;
+
+  // ── The record: on this device, with its date ──────────────────────────────
+  function record() {
+    try {
+      var r = JSON.parse(localStorage.getItem(KEY)), age = r && Date.now() - Date.parse(r.at);
+      if (r && r.v === 1 && (r.choice === 'yes' || r.choice === 'no') && age > -86400000 && age < ASK_AGAIN_MS) return r;
+    } catch (e) { /* storage blocked, or not ours */ }
+    return thisPageOnly;
+  }
+  function choice() { var r = record(); return r ? r.choice : null; }
+  function remember(c) {
+    thisPageOnly = { v: 1, choice: c, at: new Date().toISOString() };
+    try { localStorage.setItem(KEY, JSON.stringify(thisPageOnly)); } catch (e) { /* asked again on the next page */ }
+  }
+
+  // ── Starting and stopping ──────────────────────────────────────────────────
+  function load(src) {
+    var s = document.createElement('script');
+    s.async = true; s.src = src;
+    document.head.appendChild(s);
+  }
+  function start() {
+    if (wantsNone) return;
+    window['ga-disable-' + GA_ID] = false;
+    if (started) { if (window.fbq) window.fbq('consent', 'grant'); return; }
+    started = true;
+    window.dataLayer.length = 0;              // nothing from before the choice
+    gtag('js', new Date());
+    gtag('config', GA_ID, new URLSearchParams(location.search).has('debug_mode') ? { debug_mode: true } : {});
+    load('https://www.googletagmanager.com/gtag/js?id=' + GA_ID);
+    if (!wantsMeta) return;
+    var f = window.fbq = window._fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
+    f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+    load('https://connect.facebook.net/en_US/fbevents.js');
+    f('init', META_ID);
+    f('track', 'PageView');
+  }
+  function stop() {
+    window['ga-disable-' + GA_ID] = true;
+    if (window.fbq) window.fbq('consent', 'revoke');
+    removeCookies();
+  }
+  // They sit on this address or on the domain above it, and a page is not told which.
+  function removeCookies() {
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(name)) return;
+      var gone = name + '=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT', host = location.hostname.split('.');
+      document.cookie = gone;
+      for (; host.length > 1; host.shift()) document.cookie = gone + '; domain=.' + host.join('.');
+    });
+  }
+
+  // ── The question ───────────────────────────────────────────────────────────
+  // It has a place of its own at the top and pushes the page down, so there is
+  // nothing it can cover.
+  var CSS = '#pc-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;box-sizing:border-box;'
+    + 'width:100%;margin:0;padding:10px 16px;background:#0f172a;border:0;border-bottom:1px solid #475569;text-align:left;outline:none;'
+    + 'font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f1f5f9}'
+    + '#pc-bar p{flex:0 1 auto;margin:0;padding:0;font:inherit;color:inherit;max-width:680px}'
+    + '#pc-bar a{color:#93c5fd;font:inherit;text-decoration:underline}'
+    + '#pc-bar div{display:flex;gap:10px;margin:0;padding:0}'
+    + '#pc-bar button{all:unset;box-sizing:border-box;width:112px;height:44px;border:1px solid #f1f5f9;border-radius:8px;'
+    + 'background:#f1f5f9;color:#0f172a;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;cursor:pointer}'
+    + '#pc-bar button:focus-visible,#pc-bar a:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}'
+    // One row on a phone, so that the page keeps its room.
+    + '@media (max-width:480px){#pc-bar{flex-wrap:nowrap;gap:10px;font-size:12.5px;line-height:1.35;padding:6px 10px}'
+    + '#pc-bar p{flex:1}#pc-bar .pc-more{display:none}#pc-bar div{flex:none;gap:6px}#pc-bar button{width:68px;font-size:14px}}'
+    + '@media (max-height:480px){#pc-bar{flex-wrap:nowrap;font-size:13px;padding:6px 16px}#pc-bar button{width:96px}}'
+    // Pages that center their content on the screen.
+    + 'body.pc-centered{justify-content:flex-start;flex-direction:column;padding-top:0}'
+    + 'body.pc-centered>#pc-bar{width:auto;align-self:stretch;flex:none;margin-bottom:24px}';
+
+  function show(again) {
+    if (!document.body) return;
+    if (!bar) {
+      var style = document.createElement('style');
+      style.textContent = CSS;
+      document.head.appendChild(style);
+      bar = document.createElement('section');
+      bar.id = 'pc-bar';
+      bar.tabIndex = -1;
+      bar.setAttribute('aria-label', 'Cookie choice');
+      bar.innerHTML = '<p>May we use Google Analytics and Meta cookies to measure visits and ads? '
+        + '<span class="pc-more">Everything works if you refuse. </span><a href="/privacy#cookies">Read more</a> <strong id="pc-now"></strong></p>'
+        + '<div><button type="button" id="pc-no">Refuse</button><button type="button" id="pc-yes">Accept</button></div>';
+      bar.querySelector('#pc-no').onclick = function () { answer('no'); };
+      bar.querySelector('#pc-yes').onclick = function () { answer('yes'); };
+    }
+    var r = record();
+    bar.querySelector('#pc-now').textContent = r ? (r.choice === 'yes' ? 'You accepted.' : 'You refused.') : '';
+    document.body.insertBefore(bar, document.body.firstChild);
+    var look = getComputedStyle(document.body);
+    if (!isApp && look.display === 'flex') {
+      bar.style.marginLeft = '-' + look.paddingLeft; bar.style.marginRight = '-' + look.paddingRight;
+      document.body.classList.add('pc-centered');
+    }
+    if (again) { window.scrollTo({ top: 0, behavior: 'instant' }); bar.focus({ preventScroll: true }); }
+    changed();
+  }
+  function hide() {
+    if (!bar || !bar.parentNode) return;
+    bar.remove();
+    document.body.classList.remove('pc-centered');
+    changed();
+  }
+  function changed() { window.dispatchEvent(new Event('cookie-bar')); }
+
+  function answer(c) {
+    remember(c);
+    hide();
+    if (c === 'yes') return start();
+    stop();
+    // What is already running can be told to be quiet, but only a fresh page is
+    // rid of it. The app keeps the drawing across this.
+    if (started) location.reload();
+  }
+
+  window.cookieChoice = choice;               // 'yes', 'no' or null
+  window.openCookieSettings = function () { show(true); };
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('[data-cookie-settings]');
+    if (link) { e.preventDefault(); show(true); }
+  });
+  // Changed in another tab. This one stops at once and is not reloaded, because
+  // someone may be drawing in it.
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY || !choice()) return;
+    hide();
+    if (choice() === 'no') stop();
+  });
+  // Back to a page the browser had kept, after a change on another one.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || !choice()) return;
+    hide();
+    if (choice() === 'no' && started) location.reload();
+  });
+  window.addEventListener('pagehide', function () { if (choice() !== 'yes') removeCookies(); });
+
+  if (choice() === 'yes') return start();
+  removeCookies();
+  if (choice() || wantsNone) return;
+  if (document.body) return show();
+  // As soon as there is a body, so that the page is laid out once, below it.
+  new MutationObserver(function (m, watcher) {
+    if (!document.body) return;
+    watcher.disconnect();
+    if (!choice()) show();
+  }).observe(document.documentElement, { childList: true });
+})();
