@@ -2067,6 +2067,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <div class="acct-plan"  id="acct-plan">Free Plan</div>
   <div class="acct-divider"></div>
   <button class="acct-btn" id="acct-billing-btn" onclick="closeAccountMenu(); openBillingPortal();" style="display:none">💳 Manage billing</button>
+  <a class="acct-btn" id="acct-withdraw-btn" href="/withdraw" style="display:none">↩ Withdraw from contract</a>
   <button class="acct-btn" id="acct-upgrade-club-btn" onclick="closeAccountMenu(); startCheckout('club');" style="display:none;color:var(--purple-text);font-weight:700;">⬆ Try Club Free — 7 days</button>
   <a class="acct-btn" id="acct-club-link" href="/club-admin.html" style="display:none">🏟 Club Admin</a>
   <a class="acct-btn" id="acct-join-club-btn" href="/join-club.html" style="display:none">🔑 Join a Club</a>
@@ -9477,6 +9478,14 @@ function signOutUser() {
   closeAccountMenu();
   if (typeof window.__signOut === 'function') window.__signOut();
 }
+// Changed by scripts/withdrawal-on.js, never by hand.
+const WITHDRAWAL_ON = false;
+// For whoever has paid or started a trial, also after they cancelled. `d` is
+// the account's own record.
+function showWithdrawLink(d) {
+  document.getElementById('acct-withdraw-btn').style.display =
+    WITHDRAWAL_ON && d && d.stripeCustomerId ? 'block' : 'none';
+}
 function updateAccountUI(user, isPro, isClub, isClubOwner) {
   const btn                = document.getElementById('btn-account');
   const usernameEl         = document.getElementById('acct-username');
@@ -10864,6 +10873,7 @@ onAuthStateChanged(auth, async user => {
       forgetClubLook();
       localStorage.removeItem('courtdraw_open_club_tactic'); // clean up any stale deep-link
       window.__planState = null;
+      showWithdrawLink(null);
       if (typeof window.__updatePro === 'function')
         window.__updatePro(false, false, null, '', false, null, null, null);
       return;
@@ -10902,6 +10912,7 @@ onAuthStateChanged(auth, async user => {
       // Trial notice — after __updatePro, which sets the plan state the
       // banner's Manage button depends on.
       if (typeof maybeShowTrialBanner === 'function') maybeShowTrialBanner(data);
+      showWithdrawLink(data);
 
       // ?billing=1 — where the failed-payment email lands. Open the portal once
       // auth and plan state have resolved, then strip the parameter so a refresh
