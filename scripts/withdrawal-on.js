@@ -3,8 +3,8 @@
 //
 //   node scripts/withdrawal-on.js
 //
-// Run it only after the lawyer has approved the texts. Take out each
-// "[for lawyer review]" mark as its text is approved and fill in each
+// Run it only after Alex has approved the final texts. Take out each
+// "[for review]" mark as its text is approved and fill in each
 // "[... to be added]". While one is left, this refuses and changes nothing.
 const fs = require('fs');
 const path = require('path');
@@ -18,7 +18,7 @@ function stop(lines) { console.error(lines.join('\n')); process.exit(1); }
 
 if (/const WITHDRAWAL_ON = true;/.test(read('courtdraw-app.html'))) stop(['Withdrawals are already on. Nothing changed.']);
 
-const open = TEXTS.flatMap(f => (read(f).match(/\[for lawyer review\]|\[[^\]\n]*to be added\]/gi) || []).map(m => `  ${f}: ${m}`));
+const open = TEXTS.flatMap(f => (read(f).match(/\[for review\]|\[[^\]\n]*to be added\]/gi) || []).map(m => `  ${f}: ${m}`));
 if (open.length) stop(['Not switched on. Still open:', ...open]);
 
 // Everything is worked out first and written at the end, so a problem halfway

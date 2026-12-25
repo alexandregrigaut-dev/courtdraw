@@ -67,7 +67,7 @@ ${after.map(p => `<p>${esc(p)}</p>`).join('\n')}
 
 const contract = r => planName(r.plan) + (r.subscribedAt ? `, started on ${day(r.subscribedAt)}` : '');
 
-// [for lawyer review] The acknowledgement the customer keeps.
+// [for review] The acknowledgement the customer keeps.
 function customerEmail(id, r) {
   return message(r.email, `We received your withdrawal from ${planName(r.plan)}`,
     ['We received your withdrawal. Please keep this email.'],
@@ -77,7 +77,7 @@ function customerEmail(id, r) {
      'If you did not ask for this, reply to this email.']);
 }
 
-// [for lawyer review] The 14-day date in it.
+// [for review] The 14-day date in it.
 function ownerEmail(id, r) {
   const from = r.subscribedAt ? Math.floor((Date.parse(r.at) - Date.parse(r.subscribedAt)) / 864e5) : null;
   return message(OWNER, `Withdrawal request: ${planName(r.plan)}`,

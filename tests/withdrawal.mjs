@@ -34,7 +34,7 @@ function copy(name) {
 const IS_ON = /const WITHDRAWAL_ON = true;/.test(read(ROOT, 'courtdraw-app.html'));
 const whileOff = (name, fn) => { if (!IS_ON) test(name, fn); };
 const TEXTS = ['drafts/withdraw.html', 'drafts/terms.html', 'netlify/functions/_withdrawal.js'];
-const REVIEW = /\[for lawyer review\]/gi, OPEN = /\[[^\]\n]*to be added\]/gi;
+const REVIEW = /\[for review\]/gi, OPEN = /\[[^\]\n]*to be added\]/gi;
 function edit(root, f, fn) { fs.writeFileSync(path.join(root, f), fn(read(root, f))); }
 const turnOn = root => spawnSync('node', [path.join(root, 'scripts/withdrawal-on.js')], { cwd: root, encoding: 'utf8' });
 
@@ -109,9 +109,17 @@ whileOff('off: the page and the draft terms are not served, and nothing links to
   assert(/non-refundable/.test(read(ROOT, 'terms.html')), 'the live terms are unchanged');
 });
 
-whileOff('every legal text is marked for lawyer review, and the address is a placeholder', async () => {
+whileOff('every legal text is marked for review, and the name and address are a placeholder', async () => {
   for (const f of TEXTS) assert(read(ROOT, f).match(REVIEW)?.length >= 2, f);
   assert(/\[Business name and business address: to be added\]/.test(read(ROOT, 'drafts/terms.html')));
+});
+
+whileOff('the draft terms: 14 days from the start of the trial, full refund, Hungarian law', async () => {
+  const terms = read(ROOT, 'drafts/terms.html').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  assert(/The 14 days start on the day your free trial starts\./.test(terms) && /They do not start again when the trial becomes a paid subscription\./.test(terms), 'when the 14 days start');
+  assert(/refund in full what you paid/.test(terms), 'full refund');
+  assert(/in accordance with the laws of Hungary\./.test(terms), 'the law');
+  assert(!/lawyer/i.test(TEXTS.map(f => read(ROOT, f)).join('')), 'the texts are no longer reviewed by a lawyer');
 });
 
 // ── The switch ────────────────────────────────────────────────────────────────
