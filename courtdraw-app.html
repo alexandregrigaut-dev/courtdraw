@@ -535,6 +535,8 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
 
 /* Point 7: feature preview modal */
 #modal-feature-preview .modal-sheet { max-width: 400px; }
+/* These two scroll when the window is taller than the screen. */
+.fp-body, .pt-body { overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
 .fp-body { padding: 24px 28px 28px; text-align: center; }
 .fp-icon { font-size: 52px; margin-bottom: 12px; }
 .fp-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
@@ -5124,13 +5126,25 @@ function positionToken(el, px, py) {
   // So we just use the canvas's own left/top offset + its CSS dimensions.
   const left = parseFloat(canvas.style.left) || 0;
   const top  = parseFloat(canvas.style.top)  || 0;
-  // In portrait mode the container is rotated 90° CW: screen-x = W*(1-py).
-  // Red team positions are Y-mirrored vs blue (they attack the opposite direction),
-  // so for red we must invert py to keep L/R labels on the correct side of the screen.
-  const effectivePy = (state.portraitRotated && el.classList.contains('team-red'))
-    ? 1 - py : py;
   el.style.left = (left + px * canvasW) + 'px';
-  el.style.top  = (top  + effectivePy * canvasH) + 'px';
+  el.style.top  = (top  + py * canvasH) + 'px';
+}
+
+// Until the end of 2026 an upright screen turned the red players over (y became
+// 1 - y) while drawings, pictures and links did not, so a play made on a phone
+// was wrong everywhere else. A position now means the same place everywhere, and
+// every board that is kept or sent carries this mark.
+const POSITIONS = 2;
+// A board without the mark, on an upright screen, showed its red players turned
+// over. This gives a copy with them where its owner saw them. Not for plays of
+// the library: those were made from the plain positions. The board handed in is
+// never changed, so opening one writes nothing.
+function asOwnerSawIt(board) {
+  if (!board || board.positions === POSITIONS || !(window.innerHeight > window.innerWidth * 1.1)) return board;
+  const turn = (tokens) => (Array.isArray(tokens) ? tokens.map(t => (t && t.team === 'red' && Array.isArray(t.pct)
+    ? { ...t, pct: [t.pct[0], 1 - t.pct[1]] } : t)) : tokens);
+  return { ...board, positions: POSITIONS, tokens: turn(board.tokens),
+    phases: Array.isArray(board.phases) ? board.phases.map(p => (p ? { ...p, tokens: turn(p.tokens) } : p)) : board.phases };
 }
 
 function repositionTokens() {
@@ -5198,12 +5212,7 @@ function makeDraggable(el, idx) {
     const newT = Math.max(canvasTop,  Math.min(canvasTop  + canvasH, startT + dy));
     el.style.left = newL + 'px';
     el.style.top  = newT + 'px';
-    const rawPy = (newT - canvasTop) / canvasH;
-    const isRedInPortrait = state.portraitRotated && el.classList.contains('team-red');
-    state.tokenPositions[idx].pct = [
-      (newL - canvasLeft) / canvasW,
-      isRedInPortrait ? 1 - rawPy : rawPy
-    ];
+    state.tokenPositions[idx].pct = [(newL - canvasLeft) / canvasW, (newT - canvasTop) / canvasH];
   }
   function end(e) {
     clearTimeout(longPressTimer);
@@ -5720,6 +5729,7 @@ function saveTactic() {
     tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
     phases: JSON.parse(JSON.stringify(state.phases)),
     currentPhase: state.currentPhase,
+    positions: POSITIONS,
     ts: Date.now()
   };
   state.savedTactics.push(tactic);
@@ -5802,7 +5812,7 @@ function saveTactic() {
 
 function loadTactic(i) {
   clearAuthorCredit();
-  const t = state.savedTactics[i];
+  const t = asOwnerSawIt(state.savedTactics[i]);
   state.objects = JSON.parse(JSON.stringify(t.objects || []));
   // Fall back to sport-specific defaults if saved tactic has no tokens (old save format)
   state.tokenPositions = (t.tokens && t.tokens.length)
@@ -6063,7 +6073,7 @@ function _loadSessionPlay(idx) {
   if (!_presentSession) return;
   const p = _presentSession.plays[idx];
   if (!p) return;
-  const tactic = state.savedTactics.find(t => t.id === p.tacticId);
+  const tactic = asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId));
   if (tactic) {
     clearAuthorCredit();
     state.objects = JSON.parse(JSON.stringify(tactic.objects || []));
@@ -6122,7 +6132,7 @@ async function exportSessionPDF() {
   const dataUrls = [];
 
   for (const p of plays) {
-    const tactic = state.savedTactics.find(t => t.id === p.tacticId);
+    const tactic = asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId));
     if (!tactic) continue;
     try {
       const url = await _renderTacticDataUrl(tactic, W, H);
@@ -7745,6 +7755,7 @@ function shareBoard() {
     courtId: state.courtId,
     objects: state.objects,
     tokens: state.tokenPositions,
+    positions: POSITIONS,
   };
   // A single-phase board is the common case, and for it phases[0] is a
   // byte-for-byte copy of objects and tokens above — every player and every
@@ -7842,7 +7853,7 @@ function loadFromHash() {
     // which, since base64 pads unless its length is a multiple of three, hit
     // roughly two shared plays in three. Decoding first accepts both, and is
     // safe for the raw form because base64 can never contain a '%'.
-    const payload = JSON.parse(decodeURIComponent(atob(decodeURIComponent(hash.slice(3)))));
+    const payload = asOwnerSawIt(JSON.parse(decodeURIComponent(atob(decodeURIComponent(hash.slice(3))))));
     if (payload.courtId) state.courtId = payload.courtId;
     if (payload.objects) state.objects = payload.objects;
     if (payload.tokens) state.tokenPositions = payload.tokens;
@@ -8137,6 +8148,7 @@ async function loadClubLibrary() {
 }
 
 function loadClubTactic(t) {
+  t = asOwnerSawIt(t);
   state.objects = JSON.parse(JSON.stringify(t.objects || []));
   // Fall back to sport-specific defaults if club tactic has no tokens
   state.tokenPositions = (t.tokens && t.tokens.length)
@@ -9173,6 +9185,7 @@ function clearBoardDraft(key) {
 function boardDraftPayload() {
   return {
     v: 1,
+    positions: POSITIONS,
     courtId: state.courtId,
     objects: state.objects,
     tokens: state.tokenPositions,
@@ -9262,7 +9275,7 @@ function stashCurrentBoardAside(incomingKey) {
 
 // Put a draft on screen. The caller has already decided that it may.
 function applyBoardDraft(found, toastMsg, offerOther) {
-  const d = found.draft;
+  const d = asOwnerSawIt(found.draft);
   // A draft is our own data, but it has been through localStorage, where
   // anything can happen to it. Rendering is where a malformed token would
   // throw, and a draft must never be able to take the board down with it.
@@ -10017,7 +10030,7 @@ function handleCommPlayClick(sliceIdx) {
 
 function loadCommunityPlay(t) {
   // All community plays accessible to all tiers — no gate
-  loadLibTactic(t);
+  loadLibTactic(t._source === 'club' ? asOwnerSawIt(t) : t);
   if (t.authorName && t.authorName !== 'CourtDraw Team') {
     showAuthorCredit(t.authorName);
   }
@@ -10297,9 +10310,11 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 document.addEventListener('keydown', e => {
-  // Never intercept while typing in an input or textarea
-  const tag = document.activeElement?.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  // Never intercept while typing in an input or textarea, except Escape in a
+  // window, which closes it wherever the focus is.
+  const typing = document.activeElement;
+  if ((typing?.tagName === 'INPUT' || typing?.tagName === 'TEXTAREA')
+      && !(e.key === 'Escape' && !e.isComposing && typing.closest('.modal-backdrop'))) return;
 
   const anyModal = document.querySelector('.modal-backdrop.open');
 
