@@ -345,7 +345,7 @@ test('the plans on the homepage: share links are free, and Pro says what it adds
   const [free, pro] = cards.map(c => c.slice(0, c.indexOf('</ul>')));
   assert(/check">✓<\/span> <span><strong>Share a play by link<\/strong>/.test(free), 'not in the Free list');
   assert(!/share(able)? (board )?link|share a play/i.test(pro), 'still in the Pro list');
-  for (const [what, words] of [['sports', /All 38\+ sport/], ['saves', /Unlimited saved plays/], ['phases', /Phase animation/], ['watermark and PDF', /PNG &amp; PDF export<\/strong> — no watermark/]]) assert(words.test(pro), `Pro does not say: ${what}`);
+  for (const [what, words] of [['courts', /All 38 courts/], ['saves', /Unlimited saved plays/], ['phases', /Phase animation/], ['watermark and PDF', /PNG &amp; PDF export<\/strong> — no watermark/]]) assert(words.test(pro), `Pro does not say: ${what}`);
   assert(!/Shareable board links/.test(text('index.html')), 'the account card still lists it');
 });
 
