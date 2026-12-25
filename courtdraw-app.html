@@ -296,6 +296,12 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
   touch-action: none; z-index: 2;
 }
 #token-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+/* The open play can be updated; that button comes first. */
+.save-update {
+  width: 100%; padding: 11px; border-radius: 8px; border: none; background: var(--accent); color: var(--on-accent);
+  font: inherit; font-weight: 700; font-size: 0.9375rem; cursor: pointer; overflow-wrap: anywhere;
+}
+.save-update-box p { margin: 12px 0 6px; font-size: 0.8125rem; color: var(--text2); }
 /* What to do on the very first board; placeHint() finds a free place for it. */
 #board-hint {
   position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
@@ -703,8 +709,9 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 .spr-add { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--accent-dim); border: 1px solid var(--accent); color: var(--accent-text); cursor: pointer; flex-shrink: 0; }
 .session-sec-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text2); margin: 12px 0 7px; }
 .save-bar { display: flex; gap: 8px; }
+.save-bar .btn-accent { white-space: nowrap; }
 .save-bar input {
-  flex: 1; padding: 10px 14px; border-radius: 10px;
+  flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px;
   background: var(--surface2); border: 1px solid var(--border);
   color: var(--text); font-size: 16px; font-family: inherit; outline: none;
 }
@@ -1107,6 +1114,7 @@ body.dialog-open #pwa-banner { display: none; }
 @media (max-width: 767px), (max-width: 900px) and (orientation: landscape) {
   #toast { top: calc(env(safe-area-inset-top) + 6px); bottom: auto; width: max-content; box-sizing: border-box; }
   body.pc-on #toast { top: calc(var(--pc-h) + 6px); }   /* the cookie question stays free */
+  body #toast.upgrade-toast { top: calc(var(--pc-h, 0px) + var(--under-header, 6px)); }   /* it stays longer: Undo stays free */
 }
 /* ── Formations panel ───────────────────────────────────────────────── */
 #formations-panel {
@@ -2404,6 +2412,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-save-quick')">✕</button>
     </div>
     <div style="padding:4px 20px 20px;">
+      <div class="save-update-box" hidden>
+        <button class="save-update" onclick="closeModal('modal-save-quick');saveTactic(true)"></button>
+        <p>Or keep that one as it is and save a second play:</p>
+      </div>
       <input type="text" id="tactic-name-quick"
              placeholder="Name your play, for example Corner 1"
              autocomplete="off"
@@ -2412,7 +2424,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div id="save-quick-counter" style="font-size:0.8rem;color:var(--muted);margin-top:6px;text-align:right;"></div>
       <button onclick="quickSaveTactic()"
               style="width:100%;margin-top:10px;padding:11px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:0.9375rem;border:none;cursor:pointer;font-family:inherit;">
-        Save Play
+        <span class="save-new-label">Save Play</span>
       </button>
       <button onclick="closeModal('modal-save-quick');openSaveDialogFull();"
               style="width:100%;margin-top:8px;padding:8px;border-radius:8px;background:none;border:1px solid var(--border2);color:var(--muted);font-size:0.8125rem;cursor:pointer;font-family:inherit;">
@@ -2484,9 +2496,13 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <span class="save-star" data-v="4" onclick="onRatingClick(4)">☆</span>
         <span class="save-star" data-v="5" onclick="onRatingClick(5)">☆</span>
       </div>
+      <div class="save-update-box" hidden>
+        <button class="save-update" onclick="saveTactic(true)"></button>
+        <p>Or keep that one as it is and save a second play:</p>
+      </div>
       <div class="save-bar">
         <input type="text" id="tactic-name-input" placeholder="Name your play, for example Corner 1" maxlength="40">
-        <button class="btn-accent" onclick="saveTactic()">Save Play</button>
+        <button class="btn-accent save-new-label" onclick="saveTactic()">Save Play</button>
       </div>
       <!-- Community publish section — shown for Pro/Club only, hidden for Free -->
       <div id="community-publish-row">
@@ -3868,12 +3884,6 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   // Signed in, this ran already when the user became known. Signing out comes
   // through here only.
   loadAccountPlays();
-  // Firestore plays sync — fire-and-forget; merges remote plays and runs one-time migration.
-  // Runs after localStorage is loaded so local plays are never lost even if Firestore is slow.
-  const _syncUid = window.__currentUser && window.__currentUser.uid;
-  if (_syncUid && typeof window.__syncPlaysFromFirestore === 'function') {
-    window.__syncPlaysFromFirestore(_syncUid);
-  }
   // Deep-link: if the user arrived from club-admin "Open" button, load that tactic
   if (isClub) {
     try {
@@ -5698,6 +5708,7 @@ function switchCourt(id, locked, skipReset) {
 function openLibrary() { renderLibrary(); if (state.isClub) loadClubLibrary(); openModal('modal-library'); }
 
 function renderLibrary() {
+  offerUpdate();
   const body   = document.getElementById('library-body');
   const saves  = state.savedTactics;
   const hasPlaybook = state.isPro || state.isClub;
@@ -5824,7 +5835,22 @@ function dayName() {
   return name;
 }
 
+// The saved play that is on the board, as long as it is in the list.
+function openPlay() {
+  return state.openPlay && state.savedTactics.find(t => String(t.id) === String(state.openPlay.id));
+}
+function offerUpdate() {
+  const play = openPlay();
+  document.querySelectorAll('.save-update-box').forEach(box => {
+    box.hidden = !play;
+    if (play) box.querySelector('.save-update').textContent = `Update “${play.name}”`;
+  });
+  document.querySelectorAll('.save-new-label').forEach(b => { b.textContent = play ? 'Save as new' : 'Save Play'; });
+  return play;
+}
+
 function openSaveDialog(source) {
+  const update = offerUpdate();
   const quickInp = document.getElementById('tactic-name-quick');
   if (quickInp) quickInp.value = '';
   const counter = document.getElementById('save-quick-counter');
@@ -5844,7 +5870,7 @@ function openSaveDialog(source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   openModal('modal-save-quick');
-  setTimeout(() => quickInp && quickInp.focus(), 80);
+  setTimeout(() => (update ? document.querySelector('#modal-save-quick .save-update') : quickInp)?.focus(), 80);
 }
 
 function quickSaveTactic() {
@@ -5927,14 +5953,18 @@ function setLibFilter(tag) {
   renderLibrary();
 }
 
-function saveTactic() {
+// `update`: the play that is open takes what is on the board now. It keeps its
+// id and its name, and costs no free save.
+function saveTactic(update = false) {
   stopAnimation();
+  const old = update ? openPlay() : null;
   let name = document.getElementById('tactic-name-input').value.trim();
+  if (old) name = old.name;
   if (!name) name = document.getElementById('tactic-name-input').value = dayName();
   // Excludes any legacy _tutorial:true saves from users who saved one before the
   // tutorial was removed — those stay free, no new saves get that flag.
   const _billableSaves = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-  if (!state.isPro && !state.isClub && _billableSaves >= FREE_SAVES && !planUnknown()) {
+  if (!old && !state.isPro && !state.isClub && _billableSaves >= FREE_SAVES && !planUnknown()) {
     closeModal('modal-library');
     openPaywall(`You've used all ${FREE_SAVES} free saves. Upgrade to Pro for unlimited saves.`, 'save_cap');
     return;
@@ -5947,30 +5977,47 @@ function saveTactic() {
   const tags   = isPro ? (tagsEl  ? tagsEl.value.trim()  : '') : '';
   const rating = isPro ? _tacticRating : 0;
   const tactic = {
-    id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+    ...old,
+    id: old ? old.id : Date.now() + '-' + Math.random().toString(36).slice(2, 8),
     name,
-    notes,
-    tags,
-    rating,
+    // An update changes what was typed, and keeps the rest.
+    notes: notes || old?.notes || '',
+    tags: tags || old?.tags || '',
+    rating: rating || old?.rating || 0,
     courtId: state.courtId,
     objects: JSON.parse(JSON.stringify(state.objects)),
     tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
     phases: JSON.parse(JSON.stringify(state.phases)),
     currentPhase: state.currentPhase,
     positions: POSITIONS,
-    ts: Date.now()
+    // Always later than the version before, also when this device's clock is slow.
+    ts: Math.max(Date.now(), (old ? playTime(old) : 0) + 1)
   };
-  state.savedTactics.push(tactic);
+  if (old) state.savedTactics[state.savedTactics.indexOf(old)] = tactic; else state.savedTactics.push(tactic);
+  const kept = saveToStorage(), _saveUid = window.__currentUser && window.__currentUser.uid;
+  const inAccount = _saveUid ? sendToAccount(_saveUid, String(tactic.id)) : Promise.resolve(false);
+  if (!kept && !_saveUid) {
+    // Nowhere to keep it: the board stays, and it is not called saved.
+    if (old) state.savedTactics[state.savedTactics.indexOf(tactic)] = old; else state.savedTactics.pop();
+    closeModal('modal-library');
+    showToast(`"${name}" is not saved: this device has no room left, or your browser blocks storage. Free some space and save again.`, 9000);
+    return;
+  }
   state.openPlay = { id: tactic.id, name };
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-  gtag('event', 'play_saved', {
+  const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
+  if (!old) gtag('event', 'play_saved', {
     event_category: 'engagement',
     save_number: nonTutorialCount,
     court_id: state.courtId,
     signed_in: !!window.__currentUser,
   });
+  if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
+    saveBoardDraft();
+    window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname);
+  }, 12000), 1200);
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
-  if (!state.isPro && !state.isClub && !planUnknown()) {
+  if (!old && !guestNote && !state.isPro && !state.isClub && !planUnknown()) {
     const remaining = FREE_SAVES - nonTutorialCount;
     if (nonTutorialCount === 1) {
       setTimeout(() => showToast(`1 / ${FREE_SAVES} free saves used · ${remaining} remaining`, 3500), 1200);
@@ -5978,19 +6025,13 @@ function saveTactic() {
       setTimeout(() => showToast(`2 / ${FREE_SAVES} free saves used · 1 remaining — upgrade for unlimited →`, 4500), 1200);
     }
   }
-  if (nonTutorialCount === 1) {
+  if (!old && !guestNote && nonTutorialCount === 1) {
     successMomentUpsell('firstSave', "Your first play is saved. Build an unlimited library with Pro.");
   }
-  if (nonTutorialCount === 3) {
+  if (!old && nonTutorialCount === 3) {
     shareMomentPrompt('share3', "You've saved 3 plays! Share your favorite with your team.", 'Share a play →', () => shareBoard());
   }
-  saveToStorage();
   window.dispatchEvent(new Event('cd-play-kept'));
-  // Firestore write — fire-and-forget; localStorage already saved it so UI is never blocked
-  const _saveUid = window.__currentUser && window.__currentUser.uid;
-  if (_saveUid && typeof window.__savePlayToFirestore === 'function') {
-    window.__savePlayToFirestore(_saveUid, tactic);
-  }
   // Track activity in Firestore for every signed-in user, best-effort.
   //
   // This was Pro/Club only, when recentActivity existed solely to fill the
@@ -6008,7 +6049,7 @@ function saveTactic() {
   // Free saves are capped at FREE_SAVES, so this adds at most three small
   // writes per free account. The weekly digest is unaffected: free users get
   // the static weeklyDigestFree template, which reads none of this.
-  if (typeof window.__trackPlaySaved === 'function') {
+  if (!old && typeof window.__trackPlaySaved === 'function') {
     const court = COURTS.find(c => c.id === state.courtId);
     const sport = court ? court.name.replace(/ \(.*\)/, '') : '';
     window.__trackPlaySaved(name, sport);
@@ -6021,7 +6062,14 @@ function saveTactic() {
   _updateSaveStars();
   renderLibrary();
   updateSaveCounter(); // Point 1
-  if (state.isClub) {
+  if (!kept) {
+    // Only the account can have it now. Say so when it does.
+    Promise.race([inAccount, new Promise(done => setTimeout(done, 8000, false))]).then(ok => showToast(ok
+      ? `"${name}" is saved in your account. This device has no room left, so it is not kept here.`
+      : `"${name}" is not saved yet: this device has no room left and your account cannot be reached. Keep this page open.`, 9000));
+  } else if (old) {
+    showToast(`"${name}" updated!`);
+  } else if (state.isClub) {
     // For club users: show "saving…" while syncing, then confirm or report failure
     showToast(`"${name}" saved — syncing to club…`);
     shareToClubTactic(tactic).then(() => {
@@ -6071,11 +6119,8 @@ function deleteTactic(i) {
   state.savedTactics.splice(i, 1);
   if (_deleted) _deletedPlays.add(playKey(_deleted));
   saveToStorage();
-  // Firestore delete — fire-and-forget; localStorage already reflects the removal
   const _delUid = window.__currentUser && window.__currentUser.uid;
-  if (_delUid && _deleted && typeof window.__deletePlayFromFirestore === 'function') {
-    window.__deletePlayFromFirestore(_delUid, _deleted.id);
-  }
+  if (_delUid && _deleted) sendToAccount(_delUid, String(_deleted.id), true);
   renderLibrary();
   updateSaveCounter(); // Point 1
   showToast('Play deleted.');
@@ -6096,7 +6141,14 @@ function sessionsKey() {
   return uid ? 'courtdraw_sessions_' + uid : 'courtdraw_sessions_guest';
 }
 function saveSessionsToStorage() {
-  localStorage.setItem(sessionsKey(), JSON.stringify(state.savedSessions));
+  try { localStorage.setItem(sessionsKey(), JSON.stringify(state.savedSessions)); return true; }
+  catch { return false; }
+}
+// After a change to one session: here, and in the account.
+function keepSession(session, gone) {
+  const kept = saveSessionsToStorage(), uid = window.__currentUser && window.__currentUser.uid;
+  if (uid) sendToAccount(uid, sessionDocId(session), gone);
+  return kept;
 }
 function loadSessionsFromStorage() {
   try {
@@ -6272,22 +6324,24 @@ function saveSessionDraft() {
   const name = document.getElementById('session-name-input').value.trim();
   if (!name) { showToast('Please give your session a name.'); document.getElementById('session-name-input').focus(); return; }
   if (!_sessionDraft.plays.length) { showToast('Add at least one play to the session.'); return; }
-  const session = { id: _sessionEditIdx !== null ? state.savedSessions[_sessionEditIdx].id : Date.now(), name, plays: _sessionDraft.plays, ts: Date.now() };
+  const session = { id: _sessionEditIdx !== null ? state.savedSessions[_sessionEditIdx].id : Date.now(), name, plays: _sessionDraft.plays,
+    ts: Math.max(Date.now(), (_sessionEditIdx !== null ? playTime(state.savedSessions[_sessionEditIdx]) : 0) + 1) };
   if (_sessionEditIdx !== null) {
     state.savedSessions[_sessionEditIdx] = session;
   } else {
     state.savedSessions.push(session);
   }
-  saveSessionsToStorage();
+  const kept = keepSession(session);
   if (typeof window.__trackSessionSaved === 'function') window.__trackSessionSaved(state.savedSessions.length);
-  showToast(`"${name}" saved!`);
+  showToast(kept ? `"${name}" saved!` : `"${name}" could not be kept on this device: it has no room left.`, kept ? undefined : 9000);
   showSessionListView();
 }
 
 function deleteSession(i) {
   if (!confirm('Delete this session? This cannot be undone.')) return;
-  state.savedSessions.splice(i, 1);
-  saveSessionsToStorage();
+  const [gone] = state.savedSessions.splice(i, 1);
+  _deletedPlays.add(sessionDocId(gone));
+  keepSession(gone, true);
   if (typeof window.__trackSessionSaved === 'function') window.__trackSessionSaved(state.savedSessions.length);
   renderSessionList();
   showToast('Session deleted.');
@@ -7768,7 +7822,7 @@ function exportPDF() {
   const court = COURTS.find(c => c.id === state.courtId) || COURTS[0];
   const phases = state.phases?.length ? state.phases : [{ objects: state.objects, tokens: state.tokenPositions }];
   return printPlays(`${(state.isClub && state.clubName) || 'CourtDraw'} — ${court.name}`,
-    async () => [{ pictures: await phasePictures(state.courtId, structuredClone(phases), true) }]);
+    async () => [{ name: openPlay()?.name, notes: openPlay()?.notes, pictures: await phasePictures(state.courtId, structuredClone(phases), true) }]);
 }
 
 // ══════════════════════════════════════════════
@@ -9046,6 +9100,7 @@ function showUpgradeToast(msg, ctaLabel, ctaFn, ms = 6000, onDismiss) {
   // deliberately doesn't call it — accepting is not dismissing.
   const dismiss = (viaButton) => { if (settle() && onDismiss) onDismiss(viaButton === true); };
   t.className = 'show upgrade-toast';
+  t.style.setProperty('--under-header', Math.max(0, document.getElementById('app-header').getBoundingClientRect().bottom - (document.getElementById('pc-bar')?.offsetHeight || 0)) + 6 + 'px');
   t.innerHTML = `
     <div class="upgrade-toast-body">
       <span class="upgrade-toast-msg">${msg}</span>
@@ -9146,13 +9201,154 @@ function storedPlays(key) {
 const _deletedPlays = new Set();   // by this tab, so that a merge does not bring them back
 const playKey = t => (t && t.id != null ? String(t.id) : JSON.stringify(t));
 
-// `mine`, and what only `others` has. Oldest first, the order of the library.
+const playTime = t => Number(t.ts) || parseInt(t.id, 10) || 0;   // of its last change
+
+// `mine` and `others` together; of a play that both have, the later version.
+// Oldest first, the order of the library.
 function withPlays(mine, others) {
-  const have = new Set(mine.map(playKey));
-  const more = others.filter(t => t && !have.has(playKey(t)) && !_deletedPlays.has(playKey(t)));
-  if (!more.length) return mine;
-  const when = t => t.ts || parseInt(t.id, 10) || 0;
-  return [...mine, ...more].sort((a, b) => when(a) - when(b));
+  const all = new Map(mine.map(t => [playKey(t), t]));
+  let changed = false;
+  for (const t of others) {
+    if (!t || _deletedPlays.has(playKey(t))) continue;
+    const have = all.get(playKey(t));
+    if (have && playTime(have) >= playTime(t)) continue;
+    all.set(playKey(t), t); changed = true;
+  }
+  return changed ? [...all.values()].sort((a, b) => playTime(a) - playTime(b)) : mine;
+}
+
+// ── A device and its account ────────────────────────────────────────────────
+//
+// Every play is one document in the account, and so is every training session.
+// Two lists on the device keep them in step:
+//
+//   unsent      what the account has not confirmed yet: { id: { at, gone } }.
+//               An id leaves only after its write succeeded.
+//   in_account  the ids this device has seen in the account. Only a play that
+//               was there, and is not there any more, was deleted elsewhere.
+//               One that never was there is new, and is sent.
+const unsentKey = uid => 'courtdraw_unsent_' + uid, seenKey = uid => 'courtdraw_in_account_' + uid;
+const _notes = {};   // the lists of a device that cannot store them
+function readNote(key, empty) {
+  if (key in _notes) return _notes[key];
+  try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; }
+}
+function writeNote(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); delete _notes[key]; } catch { _notes[key] = value; }
+}
+const unsent = uid => readNote(unsentKey(uid), {}), seenInAccount = uid => readNote(seenKey(uid), []);
+
+const SESSION_DOC = 'session-';   // also the start of its data: no older version takes it for a play
+const sessionDocId = s => SESSION_DOC + s.id;
+function docOf(id, item) {
+  const json = JSON.stringify(item);
+  return { id, ts: playTime(item), data: id.startsWith(SESSION_DOC) ? SESSION_DOC + json : json };
+}
+function itemOf(id, data) {
+  if (!data.data) return data;   // an early document, not wrapped
+  try { return JSON.parse(id.startsWith(SESSION_DOC) ? data.data.slice(SESSION_DOC.length) : data.data); } catch { return null; }
+}
+// What this device has for an account, by document id.
+function itemsHere(uid) {
+  const own = state.playsKey === 'courtdraw_tactics_' + uid;
+  const plays = withPlays(own ? state.savedTactics : [], storedPlays('courtdraw_tactics_' + uid));
+  const sessions = own ? state.savedSessions : storedPlays('courtdraw_sessions_' + uid);
+  return new Map([...plays.filter(t => t && t.id != null).map(t => [String(t.id), t]), ...sessions.filter(s => s && s.id != null).map(s => [sessionDocId(s), s])]);
+}
+
+// Notes the change first, then sends it. True once the account has it.
+function sendToAccount(uid, id, gone) {
+  const list = unsent(uid);
+  list[id] = { at: Math.max(Date.now(), (list[id]?.at || 0) + 1), ...(gone ? { gone: true } : {}) };
+  writeNote(unsentKey(uid), list);
+  return sendUnsent(uid, id);
+}
+const _sending = new Map();
+function sendUnsent(uid, id) {
+  const note = unsent(uid)[id], key = `${uid}/${id}/${note?.at}`;
+  if (!note || typeof window.__writeToAccount !== 'function') return Promise.resolve(false);
+  if (_sending.has(key)) return _sending.get(key);   // offline a write waits by itself
+  const item = note.gone ? null : itemsHere(uid).get(id);
+  const done = (note.gone || item ? window.__writeToAccount(uid, id, item && docOf(id, item)) : Promise.resolve()).then(() => {
+    const list = unsent(uid);
+    if (list[id]?.at === note.at) { delete list[id]; writeNote(unsentKey(uid), list); }
+    const seen = new Set(seenInAccount(uid));
+    if (item) seen.add(id); else seen.delete(id);
+    writeNote(seenKey(uid), [...seen]);
+    return true;
+  }).catch(e => { console.warn('[CourtDraw] not in the account yet:', id, e.message); return false; })
+    .finally(() => _sending.delete(key));
+  _sending.set(key, done);
+  return done;
+}
+
+// Reads the account, brings both sides together, sends what is waiting. When in
+// doubt a play stays: a read that failed, came from the cache or found nothing
+// deletes nothing, and neither does the first one on this device.
+const _syncing = {};
+function syncAccount(uid, read) {
+  return _syncing[uid] ||= bringTogether(uid, read)
+    .catch(e => console.warn('[CourtDraw] account sync failed:', e.message))
+    .finally(() => { delete _syncing[uid]; });
+}
+async function bringTogether(uid, read) {
+  const before = unsent(uid), seen = new Set(seenInAccount(uid)), deleted = new Set(_deletedPlays);
+  const snap = await read();
+  if (window.__currentUser?.uid !== uid || state.playsKey !== tacticsKey()) return;   // somebody else is here by now
+  if (snap.metadata?.fromCache) return;   // offline
+  const migrated = 'courtdraw_fs_migrated_' + uid;
+  let first = true;
+  try { first = !localStorage.getItem(migrated); } catch { /* the careful way */ }
+  const mayDelete = snap.docs.length > 0 && !first;
+
+  const waiting = unsent(uid), here = itemsHere(uid), there = new Map(), send = (id) => { waiting[id] ||= { at: Date.now() }; };
+  let changed = false;
+  for (const d of snap.docs) {
+    const id = String(d.id ?? d.data().id), item = itemOf(id, d.data());
+    if (!item) continue;
+    there.set(id, item);
+    const mine = here.get(id), note = waiting[id] || before[id];
+    if (note?.gone) {
+      if (playTime(item) <= note.at) continue;   // deleted here, and not changed since
+      delete waiting[id];
+    } else if (_deletedPlays.has(id) && !deleted.has(id)) continue;   // deleted during the read
+    if (!mine || playTime(item) > playTime(mine)) { here.set(id, item); _deletedPlays.delete(id); delete waiting[id]; changed = true; }
+    else if (playTime(mine) > playTime(item)) send(id);
+  }
+  for (const id of [...here.keys()]) {
+    if (there.has(id) || waiting[id]) continue;
+    if (!seen.has(id)) send(id);
+    else if (mayDelete) { here.delete(id); _deletedPlays.add(id); changed = true; }
+  }
+  writeNote(unsentKey(uid), waiting);
+  const now = seenInAccount(uid).filter(id => !seen.has(id));   // written during the read
+  writeNote(seenKey(uid), [...new Set([...there.keys(), ...now, ...(mayDelete ? [] : seen)])]);
+  if (first) try { localStorage.setItem(migrated, '1'); } catch { /* next time */ }
+
+  if (changed) {
+    const all = [...here], byTime = (a, b) => playTime(a) - playTime(b);
+    // An early play or session may have no id: it stays on this device.
+    const nameless = t => t && t.id == null;
+    state.savedTactics = [...all.filter(([id]) => !id.startsWith(SESSION_DOC)).map(([, t]) => t), ...withPlays(state.savedTactics, storedPlays(state.playsKey)).filter(nameless)].sort(byTime);
+    // Only the sessions that are new or gone: the order is the coach's own.
+    const mine = new Map(all.filter(([id]) => id.startsWith(SESSION_DOC)));
+    const known = state.savedSessions.map(sessionDocId);
+    state.savedSessions = [...state.savedSessions.map(s => (nameless(s) ? s : mine.get(sessionDocId(s)))).filter(Boolean), ...[...mine.keys()].filter(id => !known.includes(id)).map(id => mine.get(id))];
+    saveToStorage();
+    saveSessionsToStorage();
+    updateSaveCounter();
+    if (document.getElementById('modal-library').classList.contains('open')) renderLibrary();
+  }
+  await Promise.all(Object.keys(waiting).map(id => sendUnsent(uid, id)));
+}
+window.addEventListener('online', () => {
+  const uid = window.__currentUser && window.__currentUser.uid;
+  if (uid && window.__syncPlaysFromFirestore) window.__syncPlaysFromFirestore(uid);
+});
+
+// True the first time on this device; false when that cannot be remembered.
+function firstTime(key) {
+  try { if (localStorage.getItem(key)) return false; localStorage.setItem(key, '1'); return true; } catch { return false; }
 }
 
 // The library of whoever is here now: the account, or a guest. Runs as soon as
@@ -9254,6 +9450,7 @@ function boardDraftPayload() {
     tokens: state.tokenPositions,
     phases: state.phases,
     currentPhase: state.currentPhase,
+    openPlay: state.openPlay,
     ts: Date.now(),
   };
 }
@@ -9350,6 +9547,7 @@ function applyBoardDraft(found, toastMsg, offerOther) {
       phases: d.phases,
       name: 'your board',
     }, toastMsg || 'Your board is back — nothing was lost.');
+    state.openPlay = d.openPlay || null;
   } catch (e) {
     clearBoardDraft(found.key);
     if (_draftOnOffer === found.key) _draftOnOffer = null;
@@ -9454,17 +9652,23 @@ function replaceBoardWithDraft(key) {
     : 'Your earlier drawing is back. The board it replaced could not be saved.');
 }
 
+// False when the plays could not be stored.
 // Adds to the list on the device, never replaces it: another tab may have saved
 // since this one read it. It goes to the list it was read from, also when the
 // user has changed in between.
 function saveToStorage() {
   const key = state.playsKey || tacticsKey();
   state.savedTactics = withPlays(state.savedTactics, storedPlays(key));
-  localStorage.setItem(key, JSON.stringify(state.savedTactics));
-  localStorage.setItem('courtdraw_pro', state.isPro ? '1' : '0');
-  localStorage.setItem('courtdraw_free_court', state.freeCourt || '');
-  if (state.color) localStorage.setItem('courtdraw_color', state.color);
-  localStorage.setItem('courtdraw_linewidth', String(state.lineWidth));
+  try {
+    localStorage.setItem(key, JSON.stringify(state.savedTactics));
+  } catch { return false; }   // full or blocked: the caller says what that means
+  try {
+    localStorage.setItem('courtdraw_pro', state.isPro ? '1' : '0');
+    localStorage.setItem('courtdraw_free_court', state.freeCourt || '');
+    if (state.color) localStorage.setItem('courtdraw_color', state.color);
+    localStorage.setItem('courtdraw_linewidth', String(state.lineWidth));
+  } catch { /* the plays are what counts */ }
+  return true;
 }
 function loadFromStorage() {
   loadSessionsFromStorage();
@@ -11001,85 +11205,13 @@ document.addEventListener('DOMContentLoaded', init);
     }
   };
 
-  // ── Personal plays: Firestore sync ──────────────────────────────────────
-  // Phase 1 (read) + Phase 4 (migration): fetch remote plays, merge into state,
-  // then on first run write all plays back to Firestore so pre-existing localStorage
-  // plays are migrated without data loss.
-  // Tactic objects contain nested arrays (phases[].objects[], phases[].tokens[],
-  // objects[].points[]) which Firestore does not support. Envelope the full tactic
-  // as a JSON string under the 'data' field; keep 'id' and 'ts' as top-level scalars
-  // so the document is still identifiable without parsing.
-  function _tacticToDoc(t) {
-    return { id: String(t.id), ts: t.ts || t.id || 0, data: JSON.stringify(t) };
-  }
-  function _docToTactic(docData) {
-    if (docData.data) {
-      try { return JSON.parse(docData.data); } catch { return null; }
-    }
-    return docData; // fallback for any legacy flat doc
-  }
-
-  window.__syncPlaysFromFirestore = async (uid) => {
-    try {
-      const snap = await getDocs(collection(db, 'userPlays', uid, 'plays'));
-      // Unwrap envelope — filter out any doc that failed to parse
-      const fsPlays = snap.docs.map(d => _docToTactic(d.data())).filter(Boolean);
-      if (window.__currentUser?.uid !== uid) return;   // somebody else is here by now
-
-      // Merge: add any Firestore play whose id is not already in state
-      const existingIds = new Set(state.savedTactics.map(t => String(t.id)));
-      let added = 0;
-      for (const play of fsPlays) {
-        if (!existingIds.has(String(play.id))) {
-          state.savedTactics.push(play);
-          added++;
-        }
-      }
-      if (added > 0) {
-        // Keep oldest-first order (library renders newest-first via reversed loop)
-        state.savedTactics.sort((a, b) => (a.ts || a.id || 0) - (b.ts || b.id || 0));
-        if (typeof saveToStorage === 'function') saveToStorage();
-        if (typeof updateSaveCounter === 'function') updateSaveCounter();
-        // Re-render library if it is currently open
-        const modal = document.getElementById('modal-library');
-        if (modal && modal.classList.contains('open') && typeof renderLibrary === 'function') {
-          renderLibrary();
-        }
-      }
-
-      // Phase 4 — one-time migration: write all current plays to Firestore
-      // Using play.id as the document key makes this idempotent across devices
-      const migKey = 'courtdraw_fs_migrated_' + uid;
-      if (!localStorage.getItem(migKey)) {
-        const writes = state.savedTactics.map(t =>
-          setDoc(doc(db, 'userPlays', uid, 'plays', String(t.id)), _tacticToDoc(t))
-            .catch(e => console.warn('[CourtDraw] Migration write failed for play', t.id, e.message))
-        );
-        await Promise.all(writes);
-        localStorage.setItem(migKey, '1');
-        console.log('[CourtDraw] Plays migrated to Firestore:', state.savedTactics.length, 'play(s)');
-      }
-    } catch (e) {
-      console.warn('[CourtDraw] Firestore plays sync failed:', e.message);
-    }
-  };
-
-  // Phase 2 — write: called from saveTactic() after localStorage is already updated
-  window.__savePlayToFirestore = async (uid, tactic) => {
-    try {
-      await setDoc(doc(db, 'userPlays', uid, 'plays', String(tactic.id)), _tacticToDoc(tactic));
-    } catch (e) {
-      console.warn('[CourtDraw] Failed to save play to Firestore:', e.message);
-    }
-  };
-
-  // Phase 3 — delete: called from deleteTactic() after localStorage is already updated
-  window.__deletePlayFromFirestore = async (uid, tacticId) => {
-    try {
-      await deleteDoc(doc(db, 'userPlays', uid, 'plays', String(tacticId)));
-    } catch (e) {
-      console.warn('[CourtDraw] Failed to delete play from Firestore:', e.message);
-    }
+  // ── Personal plays and training sessions ────────────────────────────────
+  // One document each, wrapped as a JSON string: Firestore takes no arrays in
+  // arrays. What is sent and what is kept is decided in syncAccount().
+  window.__syncPlaysFromFirestore = uid => syncAccount(uid, () => getDocs(collection(db, 'userPlays', uid, 'plays')));
+  window.__writeToAccount = async (uid, id, data) => {
+    const ref = doc(db, 'userPlays', uid, 'plays', id);
+    await (data ? setDoc(ref, data) : deleteDoc(ref));
   };
 
   // Expose sign-out globally so the account menu button can call it
@@ -11160,6 +11292,7 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     loadAccountPlays();   // now, not when the plan arrives
+    window.__syncPlaysFromFirestore(user.uid);
     try {
       const snap = await getDoc(doc(db, 'users', user.uid));
       if (myGen !== _authGen) return; // auth state changed while we were fetching
