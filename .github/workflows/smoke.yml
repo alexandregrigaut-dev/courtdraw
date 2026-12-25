@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2]
         version:
           - cdfd0c052b20479538747b32b4966e452a7cfca8
           - 8927717fec6e831c87140247a7879b995dde065a
@@ -24,8 +24,8 @@ jobs:
       - run: |
           npm install --no-save playwright@^1.47 firebase@10.12.2
           npx playwright install --with-deps webkit
-      - name: All WebKit first-tap tests, 12 times on a busy computer
+      - name: The first-tap test, 25 times, each with nothing cached
         run: |
-          sed -i "s/for (const engine of \['chromium', 'webkit'\])/for (const engine of ['webkit'])/" tests/google-first-tap.mjs
-          for i in 1 2 3 4 5 6; do node -e "for(;;){}" & done
-          for i in $(seq 12); do timeout 300 node tests/google-first-tap.mjs | grep -a "first tap opens Google in the same\|page errors\|passed" || true; done
+          sed -i "s/for (const engine of \['chromium', 'webkit'\])/for (const engine of ['webkit'])/; s/for (const { name, fn } of tests) {/for (const { name, fn } of tests.filter(t => t.name.startsWith('the paywall: the first tap'))) {/; s/String(e.message).split('.n')\[0\]/String(e.message)/" tests/google-first-tap.mjs
+          git diff tests | grep "^[+]"
+          for i in $(seq 25); do sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null; node tests/google-first-tap.mjs || true; done
