@@ -474,7 +474,7 @@ const templates = {
       label: 'Did you know?',
       labelColor: '#3b82f6',
       title: 'Your plays can come to life — step by step',
-      body: `Most coaches draw their play once and call it done.<br><br>
+      body: `A play doesn't have to stay a single picture.<br><br>
              CourtDraw Pro lets you build it in <strong>phases</strong> — Phase 1 shows the initial positions, Phase 2 shows the first movement, Phase 3 shows the finish. Tap through them during a timeout so your players see exactly what to do.<br><br>
              There's also <strong>animated playback</strong> — hit play and watch the whole sequence run automatically.<br><br>
              Give it a try. Your first 7 days are free — no charge until day 8, cancel anytime.`,
@@ -495,11 +495,9 @@ const templates = {
     const data = {
       label: 'You\'ve got 3 saves',
       labelColor: '#f59e0b',
-      title: 'Coaches who upgraded say this changed their prep',
+      title: 'Save every play, not just three',
       body: `On the free plan you can save 3 plays. That fills up fast once you're building tactics for multiple opponents.<br><br>
              CourtDraw Pro gives you <strong>unlimited saves</strong> — every play, every sport, every opponent, organised in one place.<br><br>
-             <strong>What coaches say after upgrading:</strong><br>
-             <em>"I have a full library now — I load the right play in 10 seconds on the sideline."</em><br><br>
              Try Pro free for 7 days. No charge until day 8.`,
       ctaText: 'Start my 7-day free trial',
       ctaUrl: `${APP_URL}/#pricing`,
@@ -510,7 +508,7 @@ const templates = {
       ],
       footerNote: "You're receiving this because you created a free CourtDraw account."
     };
-    return buildEmail(email, 'You\'ve got 3 saves — here\'s what coaches with Pro say', data);
+    return buildEmail(email, 'You\'ve got 3 saves — Pro makes them unlimited', data);
   },
 
   // ── Drip email: Day 10 — Direct trial CTA ────────────────────────────────────
@@ -700,7 +698,7 @@ const templates = {
       label: 'Training Sessions',
       labelColor: '#3b82f6',
       title: 'Chain 3 plays into a session plan',
-      body: `Session planning is one of the most-used Pro features — coaches chain 3–8 plays into a structured training plan, set drill durations, and present the whole session on the sideline.<br><br>
+      body: `With Pro, you can chain your saved plays into a structured training plan, set drill durations, and present the whole session on the sideline.<br><br>
              On the free plan you can draw and save individual plays. Upgrade to Pro to chain them into session plans, animate the sequence, and export as a PDF.`,
       ctaText: 'Upgrade to unlock sessions →',
       ctaUrl: `${APP_URL}/#pricing`,
@@ -736,8 +734,8 @@ const templates = {
   // ── Broadcast: Community Library announcement ────────────────────────────────
   communityLibraryAnnouncement: (email, isPaid) => {
     const proNote = isPaid
-      ? `You're on Pro or Club, so you can also <strong>publish your own plays</strong> directly to the library — shared with coaches worldwide. Hit the 🌐 Community button in the toolbar, load a play, customise it, and when you're ready, publish yours.`
-      : `Pro and Club coaches can also <strong>publish their own plays</strong> to the library and share their system with coaches worldwide. Your first 7 days are free — no charge until day 8.`;
+      ? `You're on Pro or Club, so you can also <strong>publish your own plays</strong> directly to the library. Hit the 🌐 Community button in the toolbar, load a play, customise it, and when you're ready, publish yours.`
+      : `Pro and Club coaches can also <strong>publish their own plays</strong> to the library. Your first 7 days are free — no charge until day 8.`;
     const ctaText = isPaid ? 'Open the Community Library →' : 'Browse the Community Library →';
     const ctaUrl  = `${APP_URL}/courtdraw-app.html`;
     const data = {
