@@ -1,5 +1,9 @@
-# Smoke tests for the app's first-run journey and the four GA4 activation
-# events. Kept deliberately small so it stays fast enough to run on every PR.
+# Runs every file in tests/, on every pull request and on main.
+#
+# The files run in five parts, side by side. tests/run.mjs decides which part a
+# file goes to, so a new file needs no change here. The job "smoke" is the
+# result: it is green only if every part is, and if together they ran
+# everything once.
 name: Smoke tests
 
 on:
@@ -8,19 +12,15 @@ on:
     branches: [main]
 
 jobs:
-  smoke:
+  tests:
+    name: tests (${{ matrix.part }} of 5)
     runs-on: ubuntu-latest
-    # The suite is 540 tests and takes about 10.5 minutes locally, and this cap
-    # covers the Playwright install as well as the run. At 10 it was already
-    # within a minute of the limit, and adding one file took the job to 10m15s
-    # — which GitHub reports as "cancelled", not a failure, so it reads like a
-    # flake rather than the budget being too small.
-    #
-    # Most of the time is tests/smoke.mjs, which is 436s on its own and worth
-    # splitting out so the fast files can fail early. That is its own change.
-    #
-    # A run takes 20 to 23 minutes. 35 leaves room for a slow browser download.
-    timeout-minutes: 35
+    # A part takes about 6 minutes. The rest is room for a slow download.
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false   # one red part must not hide the others
+      matrix:
+        part: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
 
@@ -28,15 +28,66 @@ jobs:
         with:
           node-version: '22'
 
-      # The repo has no dependencies of its own — Playwright is installed here
-      # rather than in package.json so Netlify never has to install it.
+      # Changing this file or package.json fetches everything again.
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+            ~/ubuntu-packages
+          key: playwright-${{ runner.os }}-${{ hashFiles('.github/workflows/smoke.yml', 'package.json') }}
+
+      # Playwright is installed here rather than in package.json so Netlify
+      # never has to install it.
       # Firebase is the SDK the pages load from Google's CDN, installed so that
       # tests/google-first-tap.mjs and tests/auth-domain.mjs can run the real one.
       # Both also run in WebKit, the engine family Safari belongs to.
       - name: Install Playwright
-        run: |
-          npm install --no-save playwright@^1.47 firebase@10.12.2
-          npx playwright install --with-deps chromium webkit
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: npm install --no-save playwright@^1.47 firebase@10.12.2
 
-      - name: Run smoke tests
-        run: npm test
+      # WebKit needs 140 MB of Ubuntu packages, and their server is sometimes very
+      # slow. apt keeps what it downloads in a folder that goes into the cache.
+      # It still asks for the current versions, and fetches what has changed.
+      - name: Install the browsers
+        run: |
+          mkdir -p ~/ubuntu-packages/partial
+          printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' ~/ubuntu-packages | sudo tee /etc/apt/apt.conf.d/99-keep-packages
+          npx playwright install --with-deps chromium webkit
+          sudo rm -rf ~/ubuntu-packages/partial ~/ubuntu-packages/lock
+
+      - name: Run this part
+        run: node tests/run.mjs --part=${{ matrix.part }}/5 --report=${{ matrix.part }}.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: ${{ matrix.part }}.json
+          retention-days: 7
+          overwrite: true   # when a part is run again
+
+  smoke:
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: reports
+          merge-multiple: true
+
+      - name: Every file ran once, and passed
+        run: node tests/run.mjs --check=reports --parts=5
+
+      - name: Every part is green
+        if: always()
+        run: test "${{ needs.tests.result }}" = success
