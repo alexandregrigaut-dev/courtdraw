@@ -1226,6 +1226,9 @@ body.dialog-open #pwa-banner { display: none; }
   min-height: 32px; cursor: pointer; transition: all 0.15s;
 }
 #btn-loop.active { background: rgba(34,197,94,0.12); color: var(--ok-text); border-color: #22c55e; }
+#phase-options { display: contents; }
+#phase-bar:not(.has-phases) :is(#phase-options, #btn-phase-more) { display: none; }
+#btn-phase-more { display: none; font-size: 18px; font-weight: 700; color: var(--text2); border-radius: 8px; flex-shrink: 0; }
 /* Attribution chip — shows author of currently loaded club tactic */
 #author-credit {
   display: none; align-items: center; gap: 4px;
@@ -1292,10 +1295,8 @@ body.portrait-mode #video-controls-bar {
 .tactic-comment-submit { font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent-dim); color: var(--accent-text); font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .tactic-comment-submit:hover { background: var(--accent); color: var(--on-accent); }
 /* ── Presentation mode ── */
-body.presentation-mode #app-header,
-body.presentation-mode #toolbar,
-body.presentation-mode #phase-bar,
-body.presentation-mode #select-action-bar { display: none !important; }
+/* Only the board and what lies over it: no bars, banners, notices or toasts. */
+body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wrap, .token-rename-input) { display: none !important; }
 
 /* ── Select tool action bar ─────────────────────────────────────────────── */
 #select-action-bar {
@@ -1345,7 +1346,9 @@ body.presentation-mode #select-action-bar { display: none !important; }
 .sel-action-btn:hover  { background: rgba(255,255,255,0.16); }
 .sel-action-btn:active { background: rgba(255,255,255,0.24); transform: scale(0.92); }
 .sel-action-btn.del    { color: #f87171; }
-body.presentation-mode #board-area { height: 100dvh; height: 100vh; }
+body.presentation-mode #board-area {   /* between the two bars: see fitBars() */
+  position: fixed !important; inset: var(--bar-top, 0px) 0 var(--bar-bottom, 0px) !important; padding: 18px 0;
+}
 #presentation-overlay {
   display: none; position: fixed; inset: 0; z-index: 200; pointer-events: none;
   flex-direction: column; justify-content: space-between;
@@ -1353,26 +1356,25 @@ body.presentation-mode #board-area { height: 100dvh; height: 100vh; }
 body.presentation-mode #presentation-overlay { display: flex; }
 #pres-top-bar {
   display: flex; align-items: center; gap: 12px;
-  padding: 12px 20px; pointer-events: all;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px; pointer-events: all;
   background: rgba(0,0,0,0.6);
 }
 #pres-bottom-bar {
   display: flex; align-items: center; justify-content: center; gap: 12px;
-  padding: 14px 20px; pointer-events: all;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); pointer-events: all;
   background: rgba(0,0,0,0.6);
 }
 .pres-btn {
   background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.4);
-  color: #fff; border-radius: 8px; padding: 8px 14px;
+  color: #fff; border-radius: 8px; padding: 8px 14px; min-height: 44px; flex-shrink: 0;
   font-size: 14px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
 }
 .pres-btn:hover { background: rgba(0,0,0,0.6); }
 .pres-btn.pres-exit { background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
 #pres-play-btn.playing { background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
 #pres-phase-label { color: #fff; font-size: 13px; min-width: 80px; text-align: center; }
-#pres-tactic-name { color: #fff; font-size: 15px; font-weight: 700; flex: 1; }
 #pres-logo { height: 32px; max-width: 120px; object-fit: contain; border-radius: 4px; }
-#pres-club-name { color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
+#pres-club-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
 /* Token rename input */
 .token-rename-input {
   position: fixed; border: 2px solid var(--accent); border-radius: 6px;
@@ -1418,10 +1420,6 @@ body.presentation-mode #presentation-overlay { display: flex; }
   :root { --header-h: 94px; }
   #app-header { flex-wrap: wrap; align-content: center; gap: 2px 8px; }
   #court-name-chip { order: 3; flex: 1 0 100%; text-align: left; }
-  /* On very small screens the cumulative/loop toggles don't fit in the phase bar */
-  #btn-cumulative, #btn-loop { display: none !important; }
-  /* Compact speed selector */
-  #anim-speed-select { font-size: 11px; padding: 2px 4px; }
   /* Hide attribution chip on very small screens */
   #author-credit { display: none !important; }
 }
@@ -1431,7 +1429,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
    float the chrome as translucent overlays so the court uses 100 % of height. */
 @media (max-width: 900px) and (orientation: landscape) {
   /* Compact chrome heights */
-  :root { --header-h: 40px; --toolbar-h: 52px; --phase-bar-h: 34px; }
+  :root { --header-h: 40px; --toolbar-h: 52px; --phase-bar-h: 42px; }
 
   /* Same reasoning as portrait: the board is fixed and full-bleed here too. */
   #trial-banner {
@@ -1690,21 +1688,24 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
   }
   body.ls-chrome-visible #phase-bar { padding-right: 128px; }
 }
-/* "+ Phase" stays whole beside the pin button however many phase controls
-   there are: the others scroll, it does not. */
+/* Phones and tablets: previous, 2 / 7, next, Play, the menu and + Phase, whole and
+   40px high beside "Hide" however many phases there are. */
 @media (max-width: 900px) {
-  #phase-bar { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  #phase-bar::-webkit-scrollbar { display: none; }
-  #phase-bar > * { flex-shrink: 0; }
-  #phase-bar > :first-child { margin-left: auto; }
-  #btn-add-phase {
-    position: sticky; right: 0; z-index: 1; margin-right: auto; white-space: nowrap;
-    background: linear-gradient(var(--accent-dim), var(--accent-dim)), var(--bg);
+  #phase-bar > button { min-width: 40px; height: 40px; flex-shrink: 0; }
+  #btn-add-phase { white-space: nowrap; }
+  #phase-label { font-size: 12px; min-width: 0; white-space: nowrap; }
+  .phase-dots { display: none; }
+  .has-phases #btn-phase-more { display: block; }
+  #phase-options { display: none; }
+  #phase-options.open {
+    position: absolute; right: 12px; bottom: calc(100% + 8px); display: flex; gap: 8px; padding: 8px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.45);
   }
+  #phase-options > * { height: 44px; min-width: 60px; }
 }
 @media (max-width: 480px) {
-  #phase-bar { gap: 6px; padding-left: 8px; }
-  #phase-label { min-width: 0; }
+  #phase-bar { gap: 4px; padding-left: 4px; }
+  .has-phases #phase-label span { display: none; }
   body.portrait-mode.pt-chrome-visible #phase-bar { padding-right: 78px; }
   body.portrait-mode.pt-chrome-visible #toolbar-pin-btn { width: 70px; padding: 0 6px; gap: 5px; justify-content: center; }
   #toolbar-pin-label { white-space: normal; font-size: 11px; line-height: 1.15; text-align: left; }
@@ -2216,17 +2217,20 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <div id="phase-bar">
   <button class="phase-nav" id="btn-phase-prev" title="Previous phase" aria-label="Previous phase" onclick="prevPhase()" disabled>◀</button>
   <div class="phase-dots" id="phase-dots" role="tablist" aria-label="Phases"></div>
-  <span id="phase-label" aria-live="polite">Phase 1 / 1</span>
+  <span id="phase-label" aria-live="polite"><span>Phase </span>1 / 1</span>
   <button class="phase-nav" id="btn-phase-next" title="Next phase" aria-label="Next phase" onclick="nextPhase()" disabled>▶</button>
   <button id="btn-play-anim" title="Play animation" aria-label="Play animation" onclick="toggleAnimation()">▶</button>
-  <select id="anim-speed-select" title="Auto-play speed" aria-label="Auto-play speed" onchange="setAnimSpeed(this.value)" style="display:none;">
+  <button id="btn-phase-more" title="Speed, all phases, loop" aria-label="Speed, all phases, loop" aria-expanded="false" aria-controls="phase-options" onclick="togglePhaseMenu()">⋯</button>
+  <div id="phase-options">
+  <select id="anim-speed-select" title="Auto-play speed" aria-label="Auto-play speed" onchange="setAnimSpeed(this.value)">
     <option value="1000">1s</option>
     <option value="2000" selected>2s</option>
     <option value="3000">3s</option>
     <option value="5000">5s</option>
   </select>
-  <button id="btn-cumulative" title="Toggle cumulative phase display" aria-label="Toggle cumulative phase display" onclick="toggleCumulative()" style="display:none;">👁 All</button>
-  <button id="btn-loop" title="Loop animation" aria-label="Loop animation" onclick="toggleLoop()" style="display:none;">↺ Loop</button>
+  <button id="btn-cumulative" title="Toggle cumulative phase display" aria-label="Toggle cumulative phase display" onclick="toggleCumulative()">👁 All</button>
+  <button id="btn-loop" title="Loop animation" aria-label="Loop animation" onclick="toggleLoop()">↺ Loop</button>
+  </div>
   <button id="btn-add-phase" title="Add new phase" aria-label="Add new phase" onclick="addPhase()">+ Phase</button>
 </div>
 
@@ -3982,6 +3986,8 @@ let _barTop = 0, _barBottom = 0, _bannerHeight = 0;   // see fitBars()
 // the cookie question is open the court fits between the bars, which would
 // otherwise hide the players at both ends.
 function portraitBoard() {
+  if (document.body.classList.contains('presentation-mode'))
+    return { W: window.innerWidth, H: window.innerHeight - _barTop - _barBottom - 36, top: _barTop + 18, gap: 18 };
   const on     = document.body.classList.contains('mc-on');
   if (document.body.classList.contains('bars-fit')) {
     const top = _stripHeight + _barTop + 18;
@@ -4028,16 +4034,21 @@ function openBars() {
 // Measures the open bars, so that the board can fit between them.
 function fitBars() {
   const has = c => document.body.classList.contains(c), height = id => document.getElementById(id).offsetHeight;
-  const fit = phoneBars() && has('toolbar-pinned') && !has('presentation-mode')
+  const room = (top, bottom) => {
+    _barTop = top; _barBottom = bottom;
+    document.body.style.setProperty('--bar-top', top + 'px');
+    document.body.style.setProperty('--bar-bottom', bottom + 'px');
+  };
+  const presenting = has('presentation-mode');
+  if (presenting) room(height('pres-top-bar'), height('pres-bottom-bar'));
+  const fit = phoneBars() && has('toolbar-pinned') && !presenting
     && (state.portraitRotated || window.matchMedia('(max-width: 900px) and (orientation: landscape)').matches);
   document.body.classList.toggle('bars-fit', fit);
   if (!fit) return;
   // A window hides the install banner for a moment; that does not move the board.
   if (!(has('dialog-open') && document.getElementById('pwa-banner').classList.contains('ready'))) _bannerHeight = height('pwa-banner');
-  _barTop    = Math.max(height('app-header'), height('trial-banner'));   // that one lies over the top bar
-  _barBottom = height('phase-bar') + height('toolbar') + _bannerHeight;
-  document.body.style.setProperty('--bar-top', _barTop + 'px');
-  document.body.style.setProperty('--bar-bottom', _barBottom + 'px');
+  room(Math.max(height('app-header'), height('trial-banner')),   // that one lies over the top bar
+    height('phase-bar') + height('toolbar') + _bannerHeight);
 }
 function updatePortraitLayout() {
   const W = window.innerWidth;
@@ -5928,6 +5939,7 @@ function saveTactic() {
     shareMomentPrompt('share3', "You've saved 3 plays! Share your favorite with your team.", 'Share a play →', () => shareBoard());
   }
   saveToStorage();
+  window.dispatchEvent(new Event('cd-play-kept'));
   // Firestore write — fire-and-forget; localStorage already saved it so UI is never blocked
   const _saveUid = window.__currentUser && window.__currentUser.uid;
   if (_saveUid && typeof window.__savePlayToFirestore === 'function') {
@@ -6493,9 +6505,6 @@ function dismissWelcome(openPicker = false) {
   if (openPicker) {
     setTimeout(() => openCourtPicker(), 200);
   }
-  // Signal PWA banner that it may now show (prevents overlap with welcome modal)
-  window._welcomeDismissed = true;
-  window.dispatchEvent(new CustomEvent('cd-welcome-dismissed'));
 }
 
 
@@ -7774,6 +7783,7 @@ async function sendShareLink(url, encoded) {
     gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId,
       plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
     if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
+    window.dispatchEvent(new Event('cd-play-kept'));
   };
   if (navigator.share && Math.min(screen.width, screen.height) < 600) {
     try {
@@ -8353,7 +8363,7 @@ function updatePhaseUI() {
   if (!state.phases) return;
   const total = state.phases.length;
   const cur = state.currentPhase;
-  document.getElementById('phase-label').textContent = `Phase ${cur + 1} / ${total}`;
+  document.getElementById('phase-label').innerHTML = `<span>Phase </span>${cur + 1} / ${total}`;
   document.getElementById('btn-phase-prev').disabled = cur === 0;
   document.getElementById('btn-phase-next').disabled = cur === total - 1;
   const dotsEl = document.getElementById('phase-dots');
@@ -8371,21 +8381,19 @@ function updatePhaseUI() {
   }
   // Show speed selector + cumulative/loop toggles only when multi-phase (Pro/Club)
   const hasMulti = total > 1 && (state.isPro || state.isClub);
-  const speedSel = document.getElementById('anim-speed-select');
+  document.getElementById('phase-bar').classList.toggle('has-phases', hasMulti);
   const cumBtn   = document.getElementById('btn-cumulative');
   const loopBtn  = document.getElementById('btn-loop');
-  if (speedSel) speedSel.style.display = hasMulti ? '' : 'none';
   if (cumBtn) {
-    cumBtn.style.display = hasMulti ? '' : 'none';
     cumBtn.classList.toggle('active', !!state.cumulativePhases);
     cumBtn.title = state.cumulativePhases ? 'Show current phase only' : 'Show all phases (cumulative)';
     cumBtn.textContent = state.cumulativePhases ? '👁 Layers' : '👁 All';
   }
   if (loopBtn) {
-    loopBtn.style.display = hasMulti ? '' : 'none';
     loopBtn.classList.toggle('active', !!state.loopAnimation);
   }
   // Keep presentation overlay in sync
+  document.getElementById('pres-bottom-bar').style.display = total > 1 ? '' : 'none';
   const presLabel = document.getElementById('pres-phase-label');
   if (presLabel) presLabel.textContent = `Phase ${cur + 1} / ${total}`;
   const presPlayBtn = document.getElementById('pres-play-btn');
@@ -8458,6 +8466,7 @@ function toggleAnimation() {
 function startAnimation() {
   const btn = document.getElementById('btn-play-anim'), last = state.phases.length - 1;
   btn.textContent = '⏹'; btn.classList.add('playing');
+  togglePhaseMenu(false);
   deselectObject(false);
   saveCurrentPhase();
   // From the phase on screen, and from the start when that is the last one
@@ -8494,6 +8503,18 @@ function stopAnimation() {
 }
 // Whoever touches the board wants to change it.
 document.getElementById('board-area').addEventListener('pointerdown', stopAnimation, true);
+
+// On a phone and a tablet speed, All and Loop are in a small menu above the bar.
+function togglePhaseMenu(open = document.getElementById('btn-phase-more').getAttribute('aria-expanded') !== 'true') {
+  document.getElementById('btn-phase-more').setAttribute('aria-expanded', String(open));
+  document.getElementById('phase-options').classList.toggle('open', open);
+}
+// A finger anywhere else closes it, and does nothing more on the board.
+document.addEventListener('pointerdown', e => {
+  if (!document.querySelector('#phase-options.open') || e.target.closest('#phase-options, #btn-phase-more')) return;
+  togglePhaseMenu(false);
+  if (e.target.closest('#board-area')) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 
 function toggleCumulative() {
   state.cumulativePhases = !state.cumulativePhases;
@@ -8737,22 +8758,17 @@ function enterPresentation() {
   // Set logo + club name
   const logo = document.getElementById('pres-logo');
   const nameEl = document.getElementById('pres-club-name');
-  const tacticNameEl = document.getElementById('pres-tactic-name');
   if (logo) {
     if (state.clubLogoUrl) { logo.src = state.clubLogoUrl; logo.alt = (state.clubName || 'Club') + ' logo'; logo.style.display = 'block'; }
     else logo.style.display = 'none';
   }
   if (nameEl) nameEl.textContent = state.clubName || 'CourtDraw';
-  if (tacticNameEl) {
-    const saved = state.savedTactics.find(t => t.courtId === state.courtId);
-    tacticNameEl.textContent = saved ? saved.name : '';
-  }
 
   // Request fullscreen; syncCanvas runs on fullscreenchange below
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().catch(() => { syncCanvas(); });
   else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-  else syncCanvas(); // no fullscreen API — resize sync immediately
+  syncCanvas();   // an iPhone has no full screen
 }
 
 function exitPresentation() {
@@ -10712,14 +10728,13 @@ document.addEventListener('DOMContentLoaded', init);
   <div id="pres-top-bar">
     <img id="pres-logo" src="" alt="" style="display:none;">
     <span id="pres-club-name"></span>
-    <span id="pres-tactic-name"></span>
     <button class="pres-btn pres-exit" onclick="exitPresentation()">✕ Exit</button>
   </div>
   <div id="pres-bottom-bar">
-    <button class="pres-btn" onclick="prevPhase()">◀</button>
+    <button class="pres-btn" id="pres-prev" aria-label="Previous phase" onclick="prevPhase()">◀</button>
     <button class="pres-btn" id="pres-play-btn" onclick="toggleAnimation()">▶ Play</button>
     <span id="pres-phase-label">Phase 1 / 1</span>
-    <button class="pres-btn" onclick="nextPhase()">▶</button>
+    <button class="pres-btn" id="pres-next" aria-label="Next phase" onclick="nextPhase()">▶</button>
   </div>
 </div>
 
@@ -11338,24 +11353,18 @@ onAuthStateChanged(auth, async user => {
     dialogs.forEach(d => dialogWatcher.observe(d, { attributes: true, attributeFilter: ['class'] }));
     syncDialogOpen();
 
-    function showBanner() {
-      // Wait for welcome modal to be dismissed before showing, then add a small gap
-      const delay = 600;
-      if (window._welcomeDismissed || localStorage.getItem('cd_welcomed')) {
-        setTimeout(() => {
-          banner.classList.add('ready');
-          requestAnimationFrame(() => banner.classList.add('visible'));
-        }, delay);
-      } else {
-        window.addEventListener('cd-welcome-dismissed', function handler() {
-          window.removeEventListener('cd-welcome-dismissed', handler);
-          setTimeout(() => {
-            banner.classList.add('ready');
-            requestAnimationFrame(() => banner.classList.add('visible'));
-          }, delay);
-        });
-      }
-    }
+    // Only when somebody has just saved or shared a play, never while they draw:
+    // it takes a third of the board on a phone. The next touch on the board
+    // puts it away until the next time.
+    let ready = false;
+    window.addEventListener('cd-play-kept', () => {
+      if (!ready || localStorage.getItem(DISMISSED_KEY)) return;
+      setTimeout(() => {
+        banner.classList.add('ready');
+        requestAnimationFrame(() => banner.classList.add('visible'));
+      }, 600);
+    });
+    document.getElementById('board-area').addEventListener('pointerdown', () => { if (banner.classList.contains('visible')) hideBanner(false); }, true);
     function hideBanner(permanent) {
       banner.classList.remove('visible');
       setTimeout(() => banner.classList.remove('ready'), 400); // after transition ends
@@ -11386,7 +11395,7 @@ onAuthStateChanged(auth, async user => {
       iosModal.addEventListener('click', (e) => {
         if (e.target === iosModal) { iosModal.classList.remove('visible'); }
       });
-      showBanner();
+      ready = true;
       return;
     }
 
@@ -11396,7 +11405,7 @@ onAuthStateChanged(auth, async user => {
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      showBanner();
+      ready = true;
     });
 
     btnInstall.addEventListener('click', async () => {

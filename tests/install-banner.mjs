@@ -83,7 +83,9 @@ async function open({ welcomed = true, width = 390, height = 844 } = {}) {
   return page;
 }
 const shown = (page) => page.locator(BANNER).isVisible();
-const waitShown = (page) => page.waitForFunction(() => {
+const save = (page) => page.evaluate(() => { document.getElementById('tactic-name-input').value = 'A play'; saveTactic(); });
+const waitShown = async (page) => { await save(page); await inView(page); };
+const inView = (page) => page.waitForFunction(() => {
   const r = document.getElementById('pwa-banner').getBoundingClientRect();
   return r.height > 0 && r.bottom <= innerHeight + 1;
 }, null, { timeout: 4000 });
@@ -109,9 +111,31 @@ const openPaywallNow = (page) => page.evaluate(() => {
 /** Any part of the backdrop that is not the sheet, near the top of the screen. */
 const tapOutside = (page) => page.touchscreen.tap(195, 12);
 
-test('the banner still appears on an iPhone when nothing is open', async () => {
+test('nobody gets it while they draw, on the first visit or the next', async () => {
   const page = await open();
-  await waitShown(page);
+  for (let visit = 1; visit < 3; visit++) {
+    await page.waitForTimeout(1500);
+    assert(!await shown(page), `visit ${visit}: the banner lies over the board`);
+    await page.touchscreen.tap(195, 400);
+    await page.waitForTimeout(900);
+    assert(!await shown(page), `visit ${visit}: it came with the first touch`);
+    if (visit === 1) { await page.reload(); await page.waitForFunction(() => typeof window.__signInWithGoogleInline === 'function'); }
+  }
+});
+
+test('it comes after a play is saved, and goes when they draw on', async () => {
+  const page = await open();
+  await save(page); await inView(page);
+  await page.touchscreen.tap(195, 330);
+  await page.waitForTimeout(600);
+  assert(!await shown(page), 'it stays over the board while they draw');
+  await save(page); await inView(page);
+});
+
+test('it comes after a play is shared', async () => {
+  const page = await open();
+  await page.evaluate(() => { navigator.share = async () => {}; return sendShareLink('https://example.com/', 'x'); });
+  await inView(page);
 });
 
 test('it goes away the moment the paywall opens, and Club can be tapped', async () => {
@@ -128,6 +152,7 @@ test('it goes away the moment the paywall opens, and Club can be tapped', async 
 
 test('it does not arrive while the paywall is already open', async () => {
   const page = await open();
+  await save(page);
   await openPaywallNow(page);               // before the banner's 0.6 s delay
   await page.waitForTimeout(1500);
   assert(!await shown(page), 'the banner slid in over an open paywall');
@@ -135,10 +160,11 @@ test('it does not arrive while the paywall is already open', async () => {
 
 test('it comes back after the paywall closes', async () => {
   const page = await open();
+  await save(page);
   await openPaywallNow(page);
   await page.waitForTimeout(1500);
   await tapOutside(page);
-  await waitShown(page);
+  await inView(page);
 });
 
 test('once dismissed it stays away, after a modal and after a reload', async () => {
@@ -149,9 +175,12 @@ test('once dismissed it stays away, after a modal and after a reload', async () 
   await openPaywallNow(page);
   await page.waitForTimeout(100);
   await tapOutside(page);
+  await save(page);
   await page.waitForTimeout(1200);
   assert(!await shown(page), 'the banner came back after being dismissed');
   await page.reload();
+  await page.waitForFunction(() => typeof window.__signInWithGoogleInline === 'function');
+  await save(page);
   await page.waitForTimeout(1500);
   assert(!await shown(page), 'the banner came back after a reload');
 });
@@ -165,24 +194,6 @@ test('the install steps open without the banner, and "Got it!" ends it', async (
   await tap(page, '#pwa-ios-modal-close');
   await page.waitForTimeout(1000);
   assert(!await shown(page), 'the banner came back after "Got it!"');
-});
-
-test('a first visitor gets it only after the welcome screen is closed', async () => {
-  const page = await open({ welcomed: false });
-  await page.locator('#modal-welcome').waitFor({ state: 'visible' });
-  await page.waitForTimeout(1200);
-  assert(!await shown(page), 'the banner covers the welcome screen');
-});
-
-test('it waits for the court picker too, and arrives once a court is chosen', async () => {
-  const page = await open({ welcomed: false });
-  await tap(page, '#modal-welcome .welcome-cta');
-  await page.locator('#modal-court-picker').waitFor({ state: 'visible' });
-  await page.waitForTimeout(1200);
-  assert(!await shown(page), 'the banner covers the court picker');
-  await tap(page, '#modal-court-picker .court-card');
-  await page.locator('#modal-court-picker').waitFor({ state: 'hidden' });
-  await waitShown(page);
 });
 
 test('every dialog in the app hides it, however it is closed', async () => {
