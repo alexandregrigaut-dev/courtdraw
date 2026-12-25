@@ -252,7 +252,7 @@ for (const above of ['card', 'cookie question']) test(`with the ${above} shown, 
       state.zoom = 1; state.panX = state.panY = 0; state.pinching = false; applyZoom();
       return [z, Math.hypot(r1.x + r1.width * 0.45 - cx, r1.y + r1.height * 0.4 - cy)];
     });
-    assert(slip[0] === 2 && slip[1] < 2, `${size}: zoom ${slip[0]}, the point under the fingers moved ${slip[1].toFixed(1)} px`);
+    assert(Math.abs(slip[0] - 2) < 0.001 && slip[1] < 2, `${size}: zoom ${slip[0]}, the point under the fingers moved ${slip[1].toFixed(1)} px`);
     await ctx.close();
   }
 });
