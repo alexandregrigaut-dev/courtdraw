@@ -159,6 +159,9 @@ test('two tabs: both saves are kept, and a deleted play stays deleted', async ()
     await save(other, 'two');
     same(await kept(page, key), [...before, 'one', 'two'].sort(), 'kept');
     await other.evaluate(() => deleteTactic(state.savedTactics.findIndex(t => t.name === 'a')));
+    // The other tab is another process in WebKit and sees a change a moment later. A play that came back stays, and fails here.
+    await page.waitForFunction(k => !JSON.parse(localStorage.getItem(k)).some(t => t.name === 'a'), key, { timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(100);
     same(await kept(page, key), [...before, 'one', 'two'].filter(n => n !== 'a').sort(), 'after deleting one');
     if (key === ANNA) await save(other, 'three');
     same((await shown(other)).includes('a'), false, 'the deleted play came back');
