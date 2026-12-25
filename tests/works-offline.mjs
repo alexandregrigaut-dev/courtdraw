@@ -38,7 +38,7 @@ const srv = http.createServer((q, r) => {
   if (u.pathname === '/enter') { r.writeHead(200, { 'content-type': 'text/html', 'set-cookie': `who=${u.searchParams.get('who')}` }); return r.end('in'); }
   if (/^\/(api|\.netlify)\//.test(u.pathname)) { r.writeHead(200, { 'content-type': 'application/json' }); return r.end('{"plays":[],"total":0}'); }
   if (u.pathname === '/moved') { r.writeHead(301, { location: '/privacy.html' }); return r.end(); }
-  const f = path.join(ROOT, ({ '/': 'index.html', '/app': 'courtdraw-app.html' })[u.pathname] || decodeURIComponent(u.pathname));
+  const f = path.join(ROOT, ({ '/': 'index.html', '/app': 'courtdraw-app.html', '/courtdraw-app': 'courtdraw-app.html' })[u.pathname] || decodeURIComponent(u.pathname));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('Not found'); }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain', 'cache-control': 'public,max-age=0,must-revalidate' });
   fs.createReadStream(f).pipe(r);
@@ -87,7 +87,7 @@ for (const [what, address] of [['the board', '/app'], ['an advertisement', '/app
     const { ctx, page, set, errors } = await visitor();
     await page.goto(BASE + address); await works(page); await boardKept(page);
     set('down');
-    for (const to of ['/app', '/courtdraw-app.html', '/app?utm_source=other', '/app?court=basketball_full']) {
+    for (const to of ['/app', '/courtdraw-app.html', '/courtdraw-app', '/app?utm_source=other', '/app?court=basketball_full']) {
       await page.goto(BASE + to); await works(page);
       const court = await page.evaluate(() => state.courtId);
       assert(court === (/basketball/.test(to) ? 'basketball_full' : 'padel'), `${to}: ${court}`);

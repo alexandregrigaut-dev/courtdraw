@@ -436,7 +436,7 @@
       return '/courtdraw-app.html';
     }
     const explicitNext = returnPage(params.get('next'));
-    const FROM_BOARD = /^\/(app|courtdraw-app\.html)$/.test(explicitNext ? new URL(explicitNext, location.origin).pathname : '');
+    const FROM_BOARD = /^\/(app|courtdraw-app(\.html)?)$/.test(explicitNext ? new URL(explicitNext, location.origin).pathname : '');
     // The only thing that may lead from this page to Stripe is its own
     // ?checkout= link. A plan left in storage by a paywall someone closed is
     // not one: this page says "no credit card required", and used to open a

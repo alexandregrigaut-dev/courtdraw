@@ -23,8 +23,8 @@ const SIGN_IN_FILES = ['app', 'auth', 'firestore'].map(name =>
   `https://www.gstatic.com/firebasejs/10.12.2/firebase-${name}.js`);
 
 // Kept by path: an advertisement adds its own parameters to the address, and
-// the board has two addresses.
-const keyOf = url => url.pathname === '/courtdraw-app.html' ? BOARD : url.pathname;
+// the board has three addresses (Netlify leaves .html out of links).
+const keyOf = url => /^\/courtdraw-app(\.html)?$/.test(url.pathname) ? BOARD : url.pathname;
 // A page that was found, and from the address that was asked for: a browser
 // refuses a redirected answer for a page.
 const mayBeKept = res => res.ok && !res.redirected && (res.type === 'basic' || res.type === 'cors');
