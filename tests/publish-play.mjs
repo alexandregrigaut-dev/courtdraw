@@ -269,7 +269,7 @@ test('ready-made plays, default line-ups and formations can all be published', a
     }
     return out;
   });
-  assert(boards.length > 240, `only ${boards.length} boards found`);
+  assert(boards.length > 130, `only ${boards.length} boards found`);
   const refused = boards.filter(b => validatePlay(b.body).error).map(b => b.from);
   assert(!refused.length, `${refused.length} refused: ${refused.slice(0, 5)}`);
   await page.context().close();

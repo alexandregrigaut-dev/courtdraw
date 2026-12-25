@@ -17,7 +17,7 @@ const list = (sport, plays, esc) => `<section class="sp-section sp-plays">
       <div class="section-header">
         <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
         <h2 class="gradient-text">Ready-Made ${esc(sport)} Plays</h2>
-        <p>Open a play on the board, move the players and make it your own. Every play is free to open.</p>
+        <p>Every play is free to open on the board. With Pro you change plays in every sport.</p>
       </div>
       <div class="plays-grid">
 ${plays.map(p => `        <div class="play-card">

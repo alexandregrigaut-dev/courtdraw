@@ -139,20 +139,19 @@ test('/app?play= opens a play for a new visitor: nothing over it, and no court u
   }
 });
 
-test('drawing on a free play from a link leaves the free court to choose; on a Pro one it is chosen as before', async () => {
-  for (const [id, court] of [['basketball_give_and_go', null], ['icehockey_umbrella', 'ice_hockey']]) {
-    const { ctx, page } = await open(`/app?play=${id}`, NEW);
-    await page.waitForFunction(n => state.objects.length === n, LIBRARY.find(p => p.id === id).objects.length);
+test('the first line they draw on a play chooses their free court; with a court chosen, drawing on another asks for Pro', async () => {
+  const play = LIBRARY.find(p => p.id === 'basketball_give_and_go');
+  for (const [own, after, drawn] of [['', 'basketball_half', 1], ['padel', 'padel', 0]]) {
+    const { ctx, page } = await open(`/app?play=${play.id}`, { ...NEW, courtdraw_free_court: own });
+    await page.waitForFunction(n => state.objects.length === n, play.objects.length);
     await page.waitForTimeout(400);
-    await page.evaluate(() => setTool('arrow'));
-    const box = await page.locator('#drawing-canvas').boundingBox();
-    const draw = async y => { await page.mouse.move(box.x + box.width * .3, box.y + box.height * y); await page.mouse.down(); await page.mouse.move(box.x + box.width * .5, box.y + box.height * (y + .05), { steps: 5 }); await page.mouse.up(); };
-    const before = (await board(page)).arrows.length;
-    await draw(.85);
-    const b = await board(page);
-    assert(b.arrows.length === before + 1 && b.free === court, `${id}: ${b.arrows.length - before} drawn, free court ${b.free}`);
-    // Another court is their own choice again.
-    if (!court) { await page.evaluate(() => switchCourt('padel', false, true)); await page.waitForTimeout(300); await page.evaluate(() => setTool('arrow')); await draw(.5); assert((await board(page)).free === 'padel', `after padel: ${(await board(page)).free}`); }
+    await page.evaluate(() => { setTool('arrow'); window.said = []; const t = showToast; showToast = (m, ...x) => { said.push(m); t(m, ...x); }; });
+    const box = await page.locator('#drawing-canvas').boundingBox(), xy = (x, y) => [box.x + box.width * x, box.y + box.height * y];
+    await page.mouse.move(...xy(.3, .85)); await page.mouse.down(); await page.mouse.move(...xy(.5, .9), { steps: 5 }); await page.mouse.up();
+    await page.waitForTimeout(1000);
+    const b = await board(page), said = await page.evaluate(() => said.join(' | '));
+    assert(b.arrows.length === play.objects.length + drawn && b.free === after, `${own || 'none'}: ${b.arrows.length} arrows, free court ${b.free}`);
+    assert(drawn ? /court is yours/.test(said) : /paywall/.test(b.over), `${own || 'none'}: said "${said}", over it ${b.over}`);
     await ctx.close();
   }
 });

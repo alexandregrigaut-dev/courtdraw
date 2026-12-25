@@ -4928,7 +4928,6 @@ function confirmClear() {
 }
 
 function clearBoard() {
-  _freePlayOnBoard = false;
   closeMedia();
   saveUndo();
   state.objects = [];
@@ -5375,13 +5374,10 @@ function freeCourtName() {
 
 // The first court someone draws on becomes their free court. Looking around the
 // picker costs nothing: only a finished drawing decides it.
-let _freePlayOnBoard = false;
 function claimFreeCourt() {
   if (state.isPro || state.isClub || state.freeCourt) return;
   // A shared board is the sender's, not this visitor's choice of sport.
   if (document.body.classList.contains('share-view')) return;
-  // Nor is a free play of the library: they came for the play.
-  if (_freePlayOnBoard) return;
   const court = COURTS.find(c => c.id === state.courtId);
   if (!court || court.free) return;   // the Whiteboard is free for everyone
   state.freeCourt = court.id;
@@ -5400,7 +5396,6 @@ function switchCourt(id, locked, skipReset) {
     openCourtPaywall(freeName);
     return;
   }
-  if (id !== state.courtId) _freePlayOnBoard = false;
   // Clear attribution whenever the court changes (user is leaving the loaded tactic)
   if (!skipReset) clearAuthorCredit();
   // Dismiss any lingering rename inputs before switching
@@ -5811,7 +5806,6 @@ function saveTactic() {
 }
 
 function loadTactic(i) {
-  _freePlayOnBoard = false;
   clearAuthorCredit();
   const t = asOwnerSawIt(state.savedTactics[i]);
   state.objects = JSON.parse(JSON.stringify(t.objects || []));
@@ -10037,7 +10031,6 @@ function handleCommPlayClick(sliceIdx) {
 function loadCommunityPlay(t) {
   // All community plays accessible to all tiers — no gate
   loadLibTactic(t._source === 'club' ? asOwnerSawIt(t) : t);
-  _freePlayOnBoard = t._source === 'seed' && t.tier === 'free';
   if (t.authorName && t.authorName !== 'CourtDraw Team') {
     showAuthorCredit(t.authorName);
   }

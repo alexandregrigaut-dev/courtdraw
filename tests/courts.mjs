@@ -151,6 +151,7 @@ test('American football: eleven at the line of scrimmage with the snap at 500', 
 test('the ball starts where the game does', () => {
   const near = (id, x, y) => { const t = getDefaultTokens(id).map(px).find(t => t.team === 'ball'); assert(Math.hypot(t.x - x, t.y - y) < 30, `${id}: ${at(t)}`); return t; };
   near('american_football', 500, 300);
+  near('basketball_half', 640, 318);   // beside the point guard
   const c = getDefaultTokens('netball').map(px).find(t => t.team === 'blue' && t.label === 'C'), ball = getDefaultTokens('netball').map(px).find(t => t.team === 'ball');
   assert(gap(c, ball) > 15 && gap(c, ball) < 45, `netball: the ball is ${gap(c, ball).toFixed(0)} from the Centre`);
 });

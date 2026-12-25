@@ -286,7 +286,7 @@ ${own ? `  <a class="cta" href="/app?play=${esc(id)}">Open this play in CourtDra
     try { sessionStorage.setItem('courtdraw_queued_play', ${JSON.stringify(queued)}); } catch (e) {}
   </script>
   <a class="cta" href="/app?loadplay=1">Open this play in CourtDraw →</a>`}
-  <p class="cta-note">Free to open, with no account.</p>
+  <p class="cta-note">Free to open, with no account. With Pro you change plays in every sport.</p>
 
   <div class="more">
     <h2>More for ${esc(sport)} coaches</h2>

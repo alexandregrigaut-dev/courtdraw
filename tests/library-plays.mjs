@@ -25,10 +25,10 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
 const pt = ([x, y]) => ({ x, y });
 
-test('there are 56 plays in 13 sports, 26 of them free, each with its own id and words', () => {
+test('there are 56 plays in 13 sports, open to everybody, each with its own id and words', () => {
   assert(PLAYS.length === 56, `${PLAYS.length} plays`);
   assert(new Set(PLAYS.map(p => p.sport)).size === 13, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
-  assert(PLAYS.filter(p => p.tier === 'free').length === 26 && PLAYS.every(p => /^(free|pro)$/.test(p.tier)), `${PLAYS.filter(p => p.tier === 'free').length} free`);
+  assert(PLAYS.every(p => !('tier' in p)), 'a play is marked free or pro');
   for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === 56, `two plays with the same ${k}`);
   all(PLAYS.filter(p => !/^[a-z0-9_]{6,64}$/.test(p.id) || !p.name || p.description.length < 40 || !COURTS[p.courtId] || !/^(Offense|Defense|Set Piece|Drill)$/.test(p.category)).map(p => p.id));
 });
@@ -129,7 +129,7 @@ test('the lists on the pages are the ones the data gives', async () => {
 
 test('the homepage shows plays that are in the library, and all its sports', () => {
   const html = read('index.html'), shown = [...html.matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]);
-  assert(shown.length === 3 && shown.every(id => PLAYS.find(p => p.id === id)?.tier === 'free'), `${shown}`);
+  assert(shown.length === 3 && shown.every(id => PLAYS.some(p => p.id === id)), `${shown}`);
   assert(!/Tiki-Taka|Serve &amp; Volley/.test(html), 'a play that is no longer there');
   const ids = [...html.matchAll(/ id="([^"]*)"/g)].map(m => m[1]), twice = ids.filter((x, i) => ids.indexOf(x) !== i);
   assert(!twice.length, `the same id twice: ${[...new Set(twice)]}`);
