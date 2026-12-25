@@ -33,7 +33,7 @@ if (args.includes('--list')) { console.log(files.join('\n')); process.exit(0); }
 const SECONDS = {
   'smoke.mjs': 430, 'paywall-recovery.mjs': 280, 'cookie-choice.mjs': 115, 'phone-board.mjs': 110, 'windows.mjs': 60, 'one-position.mjs': 60,
   'double-purchase.mjs': 60, 'withdrawal.mjs': 60, 'google-first-tap.mjs': 45, 'paywall-signin.mjs': 45,
-  'pending-checkout.mjs': 45, 'board-draft.mjs': 25, 'club-look.mjs': 25, 'auth-domain.mjs': 20, 'install-banner.mjs': 20,
+  'pending-checkout.mjs': 45, 'board-draft.mjs': 25, 'club-look.mjs': 25, 'sign-in-form.mjs': 25, 'auth-domain.mjs': 20, 'install-banner.mjs': 20,
 };
 const SMOKE_PIECES = 3;   // smoke.mjs reads which piece to run from PART
 

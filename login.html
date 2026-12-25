@@ -258,8 +258,51 @@
     <div id="error-msg" class="error-msg"></div>
     <div id="success-msg" class="success-msg"></div>
 
+    <script>
+    // Runs with the page. The real handlers come with Firebase, from another
+    // server, so on a slow connection the forms are there first. A form sent in
+    // that time waits here, and goes on by itself when they arrive.
+    (function () {
+      var FORMS = { handleSignin: ['signin-btn', 'Signing in\u2026'], handleSignup: ['signup-btn', 'Creating account\u2026'] };
+      var waiting = null, tab = null, timer, label;
+      function button() { return document.getElementById(FORMS[waiting][0]); }
+      function release() {
+        clearTimeout(timer);
+        button().disabled = false; button().textContent = label;
+        var was = waiting; waiting = null; return was;
+      }
+      Object.keys(FORMS).forEach(function (name) {
+        window[name] = function (e) {
+          e.preventDefault();
+          if (waiting) return;
+          waiting = name; label = button().textContent;
+          button().disabled = true; button().textContent = FORMS[name][1];
+          document.getElementById('error-msg').classList.remove('visible');
+          timer = setTimeout(function () {
+            release();
+            var el = document.getElementById('error-msg');
+            el.textContent = 'This is taking too long. Check your connection and try again.';
+            el.classList.add('visible');
+          }, 15000);
+        };
+      });
+      window.switchTab = function (t) {
+        tab = t;
+        ['signin', 'signup'].forEach(function (x) {
+          document.getElementById('form-' + x).style.display = x === t ? '' : 'none';
+          document.getElementById('tab-' + x).classList.toggle('active', x === t);
+        });
+      };
+      // Called once the real ones have taken their places.
+      window.__formsReady = function () {
+        if (tab) window.switchTab(tab);
+        if (waiting) window[release()]({ preventDefault: function () {} });
+      };
+    })();
+    </script>
+
     <!-- Sign in form -->
-    <form id="form-signin" onsubmit="handleSignin(event)">
+    <form id="form-signin" method="post" onsubmit="handleSignin(event)">
       <div class="form-group">
         <label for="signin-email">Email</label>
         <input type="email" id="signin-email" name="email" placeholder="coach@example.com" required autocomplete="email">
@@ -279,7 +322,7 @@
     </form>
 
     <!-- Sign up form -->
-    <form id="form-signup" style="display:none" onsubmit="handleSignup(event)">
+    <form id="form-signup" method="post" style="display:none" onsubmit="handleSignup(event)">
       <div class="form-group">
         <label for="signup-email">Email</label>
         <input type="email" id="signup-email" name="email" placeholder="coach@example.com" required autocomplete="email">
@@ -695,6 +738,8 @@
       console.debug('[auth error code]', code);
       return map[code] || 'Something went wrong. Please try again.';
     }
+
+    window.__formsReady();
   </script>
 
 </body>
