@@ -144,9 +144,10 @@ test('the card changing size causes no page error', async () => {
   const { ctx, page } = await open([390, 760], { courtdraw_free_court: 'padel', ...LATER });
   await page.waitForFunction(() => document.getElementById('mc-card').offsetHeight > 0);
   await page.evaluate(() => { window.__errors = []; addEventListener('error', e => __errors.push(e.message)); });
-  for (const words of ['A longer line of text. '.repeat(6), 'Short.', 'A longer line of text. '.repeat(9)]) {
+  // Fixed heights, because the same words can be as tall as before in another font.
+  for (const height of [150, 210, 170]) {
     const before = await page.evaluate(() => _mcHeight);
-    await page.evaluate((w) => { document.querySelector('#mc-card .mc-text').textContent = w; }, words);
+    await page.evaluate((h) => { document.getElementById('mc-card').style.height = h + 'px'; }, height);
     await page.waitForFunction((b) => _mcHeight !== b, before, { timeout: 3000 });
     await page.waitForTimeout(200);
   }
