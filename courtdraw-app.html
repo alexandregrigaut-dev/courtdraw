@@ -7169,7 +7169,9 @@ function layoutMatchChartCard() {
   scheduleSyncCanvas();
 }
 // Turning the phone, pinning the bars or adding a photo changes its height.
-new ResizeObserver(layoutMatchChartCard).observe(document.getElementById('mc-card'));
+// In the next frame: moving the board from inside the observer makes the browser
+// report "ResizeObserver loop" as a page error.
+new ResizeObserver(() => requestAnimationFrame(layoutMatchChartCard)).observe(document.getElementById('mc-card'));
 
 function maybeShowMatchChartCard(courtId) {
   const el = document.getElementById('mc-card');
