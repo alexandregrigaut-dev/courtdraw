@@ -257,8 +257,9 @@ for (const above of ['card', 'cookie question']) test(`with the ${above} shown, 
   }
 });
 
-test('pinned bars leave no strip for the card, and unpinning brings it back', async () => {
-  const { ctx, page } = await open([390, 760], { courtdraw_free_court: 'padel', ...LATER });
+// On a phone the card sits under the open bars: tests/phone-bars.mjs.
+test('on a tablet, pinned bars leave no strip for the card, and unpinning brings it back', async () => {
+  const { ctx, page } = await open([768, 1024], { courtdraw_free_court: 'padel', ...LATER });
   const on = () => page.evaluate(() => [document.getElementById('mc-card').offsetHeight > 0, document.body.classList.contains('mc-on')].join());
   await page.evaluate(() => toggleToolbarPin()); await page.waitForTimeout(150);
   assert((await on()) === 'false,false', await on());
