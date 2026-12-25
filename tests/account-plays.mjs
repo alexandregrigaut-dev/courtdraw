@@ -105,7 +105,7 @@ async function device(who, storage = {}, { full } = {}) {
 }
 async function visit(ctx) {
   const page = await ctx.newPage();
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(15000);   // the first pages of a browser that has just started are slow
   page.on('dialog', d => d.accept());
   await page.goto(BASE + '/app');
   await page.waitForFunction(() => document.querySelector('.player-token') && window._showPtChrome && window.__signInAs);
