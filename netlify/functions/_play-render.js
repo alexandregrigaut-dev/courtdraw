@@ -34,6 +34,9 @@ const esc = (s) => String(s == null ? '' : s)
 // into markup unchecked.
 const num = (v, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 
+// The same goes for a colour: hex, which is all the app has ever drawn with.
+const hex = (v) => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : null);
+
 // Marker ids must be unique within one document or the arrowheads collide.
 // The app used Math.random; a counter is used here so the same play always
 // renders byte-identical, which keeps the page cacheable and diffable.
@@ -44,7 +47,7 @@ function makeIdGen(prefix) {
 
 function objToSvg(o, nextId) {
   if (!o || typeof o !== 'object') return '';
-  const color = esc(o.color || '#fff');
+  const color = hex(o.color) || '#fff';
   const width = num(o.lineWidth, 3);
 
   if (o.type === 'arrow' || o.type === 'dashed-arrow' || o.type === 'line') {
@@ -139,7 +142,9 @@ function playHasContent(play) {
 }
 
 function playToSvg(play, { title = '' } = {}) {
-  const courtSvg = COURT_SVGS[play && play.courtId] || COURT_SVGS.whiteboard || '';
+  const courtId = play && play.courtId;
+  const courtSvg = (Object.prototype.hasOwnProperty.call(COURT_SVGS, courtId) && COURT_SVGS[courtId])
+    || COURT_SVGS.whiteboard || '';
   const nextId = makeIdGen('m');
   const objects = (Array.isArray(play.objects) ? play.objects : [])
     .map(o => objToSvg(o, nextId)).join('');
