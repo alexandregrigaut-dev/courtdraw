@@ -146,7 +146,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
 // ── Every page ───────────────────────────────────────────────────────────────
 const PAGES = execSync("git ls-files '*.html'", { cwd: ROOT, encoding: 'utf8' }).split('\n')
   .filter(f => f && !f.startsWith('tests/') && !f.startsWith('drafts/')).map(f => '/' + f.replace(/index\.html$/, ''));
-const NO_TRACKERS = ['/community.html', '/profile.html'];   // they never had any, and do not get any now
+const NO_TRACKERS = ['/community.html', '/profile.html', '/withdraw.html'];   // they never had any, and do not get any now
 const NOT_A_PAGE = ['/embed.html'];                         // shown inside other people's sites, sets nothing
 const META = ['/', '/courtdraw-app.html', '/club-admin.html', '/success.html'];
 const TYPES = ['/', '/padel-tactics-board/', '/sports/', '/guides/', '/guides/tennis-drill-diagrams-for-coaches/', '/compare/', '/clubs/',
@@ -467,6 +467,10 @@ for (const size of [[390, 760], [844, 390], [1280, 760]]) {
     await v.go('/');
     await shot(v.page, `home-${at}`);
     same(await covered(v.page, 'nav, nav a, h1'), [], 'home page');
+    // The menu must also fit with a wider font than the one on this computer.
+    await v.page.addStyleTag({ content: 'nav, nav * { font-family: "DejaVu Sans", Verdana, sans-serif !important; letter-spacing: .02em }' });
+    same(await covered(v.page, 'nav, nav a, h1'), [], 'home page, wider font');
+    assert(await v.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'home page scrolls sideways');
     await v.page.evaluate(() => document.querySelector('#pricing').scrollIntoView()); await wait(200);
     same(await covered(v.page, '#pricing, #pricing a, #pricing button, nav'), [], 'pricing');
     await v.ctx.close();

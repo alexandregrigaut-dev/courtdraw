@@ -289,6 +289,7 @@
       border-bottom: 1px solid var(--border);
       padding: 16px 20px 24px;
       position: absolute; top: 64px; left: 0; right: 0; z-index: 99;
+      max-height: calc(100vh - 64px); max-height: calc(100dvh - 64px); overflow-y: auto;
     }
     .nav-mobile-menu.open { display: flex; }
     .nav-mobile-menu a, .nav-mobile-menu button.mob-link {
@@ -300,8 +301,10 @@
     .nav-mobile-menu a:hover, .nav-mobile-menu button.mob-link:hover { color: var(--text); }
     .nav-mobile-menu .mob-cta { margin-top: 16px; display: flex; gap: 10px; }
     .nav-mobile-menu .mob-cta a { flex: 1; text-align: center; padding: 12px; border-radius: 10px; font-weight: 700; }
-    @media (max-width: 680px) {
+    /* Below this the links no longer fit on one line. */
+    @media (max-width: 1023px) {
       .nav-links { display: none; }
+      .nav-cta, .nav-user-wrap { margin-left: auto; margin-right: 12px; }
       .nav-hamburger { display: flex; align-items: center; justify-content: center; }
       nav { position: sticky; }
     }
@@ -899,8 +902,11 @@
   <!-- Mobile drawer — sits inside <nav> so it inherits sticky positioning -->
   <div class="nav-mobile-menu" id="nav-mobile-menu">
     <a href="/sports/" onclick="closeMobileNav()">All Sports</a>
+    <a href="/guides/" onclick="closeMobileNav()">Guides</a>
     <a href="#features" onclick="closeMobileNav()">Features</a>
     <a href="#how" onclick="closeMobileNav()">How It Works</a>
+    <a href="/compare/" onclick="closeMobileNav()">Compare</a>
+    <a href="/clubs/" onclick="closeMobileNav()">For Clubs</a>
     <a href="#pricing" onclick="closeMobileNav()">Pricing</a>
     <a href="#faq" onclick="closeMobileNav()">FAQ</a>
     <div class="mob-cta">
