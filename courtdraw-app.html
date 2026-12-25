@@ -2028,6 +2028,13 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 }
 .comm-empty-icon { font-size: 40px; margin-bottom: 12px; }
 .comm-empty-title { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+/* A phone on its side: flat cards, so that a whole card fits in the list. */
+@media (max-height: 500px) and (min-width: 600px) {
+  #community-lib-grid { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 14px; }
+  .comm-card { flex-direction: row; align-items: stretch; border-radius: 10px; }
+  .comm-card-thumb { width: 110px; align-self: flex-start; margin: 10px 0 10px 10px; border-radius: 6px; }
+  .comm-card-body { flex: 1; min-width: 0; }
+}
 /* Community library mobile overrides */
 @media (max-width: 599px) {
   #community-lib-panel { border-radius: 16px; width: 94vw; max-height: 92dvh; }

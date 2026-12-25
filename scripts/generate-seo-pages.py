@@ -713,7 +713,7 @@ SPORTS = [
     'courtIds': [('futsal','Futsal Court (5v5)'),('futsal_mini','Futsal Mini / 5-a-side (4v4)')],
     'primaryCourtId': 'futsal',
     'family': 'football',
-    'plays': False,
+    'plays': True,
     'intro': "<p>Futsal is the chess board of football — every pass, rotation, and pressing trigger is calculated on a compressed court where mistakes are immediately punished. CourtDraw provides both the standard futsal court (5v5) and the futsal mini / 5-a-side court (4v4), so you can diagram the rotation systems, pivot combinations, and power-play sets that define modern futsal coaching.</p>",
     'body': '''<h2>The 1-2-1 Rotation System</h2>
 <p>Futsal's attacking structure is built around continuous rotation. The standard 1-2-1 formation places one fixo (defender), two alas (wingers), and one pivô (centre forward). But the tactical power is in the rotation: as the ball moves, each player shifts into a new role fluidly. Draw the 1-2-1 rotation step by step, or as an animation with Pro: ball to the right ala → ala passes to the pivô → pivô lays off to the arriving left ala → left ala shoots or returns to fixo. Show each player's movement path as the ball progresses.</p>

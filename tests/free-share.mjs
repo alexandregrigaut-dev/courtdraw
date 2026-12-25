@@ -252,7 +252,7 @@ test('Present has a lock for who has no Club plan, and opens the plans', async (
 for (const size of [PHONE, COMPUTER]) test(`the shared page at ${size[0]}: the play, the name and an empty board of the same sport`, async () => {
   const { ctx, page } = await open(size, LINK, { storage: {}, ready: false });
   assert(/CourtDraw/.test(await page.textContent('.sub')), 'no name');
-  const clear = await page.evaluate(() => { const b = document.querySelector('.board svg').getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2).closest('.board') !== null && b.right <= innerWidth; });
+  const clear = await page.evaluate(() => { const b = [...document.querySelectorAll('.board > svg')].find(s => s.getBoundingClientRect().width).getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2).closest('.board') !== null && b.right <= innerWidth; });
   assert(clear, 'the play is covered or cut off');
   await page.click('a:has-text("Draw your own")'); await appReady(page); await page.waitForTimeout(700);
   const u = new URL(page.url());
