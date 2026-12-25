@@ -124,10 +124,12 @@ async function drawOnBoard(page, n = 2) {
     state.currentPhase = 0;
   }, [drawn(n)]);
 }
+// Every page keeps its drawing under a name of its own, which starts the same.
 const readDraft = (page) => page.evaluate(k => {
-  const raw = localStorage.getItem(k);
-  return raw ? JSON.parse(raw) : null;
+  const name = Object.keys(localStorage).find(n => n.startsWith(k));
+  return name ? JSON.parse(localStorage.getItem(name)) : null;
 }, DRAFT_KEY);
+const isDraft = (e) => e.name.startsWith(DRAFT_KEY);
 
 // ── 1. The board survives each navigation ──────────────────────────────────
 
@@ -149,8 +151,8 @@ test('the board is saved on the way to Stripe', async () => {
   await page.waitForTimeout(900);
   // Read from the context, not the page: it has gone to Stripe by now.
   const raw = await ctx.storageState();
-  const origin = raw.origins.find(o => o.localStorage.some(e => e.name === DRAFT_KEY));
-  const d = JSON.parse(origin.localStorage.find(e => e.name === DRAFT_KEY).value);
+  const origin = raw.origins.find(o => o.localStorage.some(isDraft));
+  const d = JSON.parse(origin.localStorage.find(isDraft).value);
   assert(d.objects.length === 3, `all three arrows must be kept, got ${d.objects.length}`);
   assert(d.tokens.length === 1, 'the players must be kept too');
   assert(d.courtId, 'the court must be recorded, or it comes back on the wrong one');
@@ -184,9 +186,9 @@ test('the board is saved before the hand-off, not left to the unload handler', a
   await page.waitForTimeout(1000);
 
   const st = await ctx.storageState();
-  const origin = st.origins.find(o => o.localStorage.some(e => e.name === DRAFT_KEY));
+  const origin = st.origins.find(o => o.localStorage.some(isDraft));
   assert(origin, 'the explicit save before the redirect is the only thing that could have written it');
-  const d = JSON.parse(origin.localStorage.find(e => e.name === DRAFT_KEY).value);
+  const d = JSON.parse(origin.localStorage.find(isDraft).value);
   assert(d.objects.length === 3, `with the work on it, got ${d.objects.length}`);
   await ctx.close();
 });
@@ -322,14 +324,14 @@ test('a stale draft is discarded rather than resurrected', async () => {
   const old = {
     v: 1, courtId: 'tennis_singles', objects: [{ type:'arrow' }], tokens: [],
     phases: [{ objects: [{ type:'arrow' }], tokens: [] }], currentPhase: 0,
-    ts: Date.now() - (25 * 60 * 60 * 1000),
+    ts: Date.now() - (31 * 24 * 60 * 60 * 1000),
   };
   const { ctx, page } = await open('', JSON.stringify(old));
   const r = await page.evaluate(() => ({
     objects: state.objects.length,
     draft: localStorage.getItem('courtdraw_board_draft'),
   }));
-  assert(r.objects === 0, 'a day-old board must not reappear unannounced');
+  assert(r.objects === 0, 'a board of last month must not reappear unannounced');
   assert(r.draft === null, 'and must not sit in storage forever');
   await ctx.close();
 });

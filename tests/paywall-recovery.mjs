@@ -254,7 +254,6 @@ const draftOn = (courtId) => {
   });
 };
 const courtNow    = (page) => page.evaluate(() => state.courtId);
-const draftExists = (page) => page.evaluate(k => !!localStorage.getItem(k), DRAFT_KEY);
 const bodyText    = (page) => page.evaluate(() => document.body.innerText);
 
 // ── Item 4: the court link, the draft, and never losing a drawing ───────
@@ -265,8 +264,6 @@ const bodyText    = (page) => page.evaluate(() => document.body.innerText);
 // losing a drawing went unnoticed.
 
 const CANVAS = '#drawing-canvas';
-const MAIN_KEY = 'courtdraw_board_draft';
-const HELD_KEY = 'courtdraw_board_draft_held';
 
 // Draw one arrow on the board, the way a person does.
 async function drawReal(page) {
@@ -298,11 +295,9 @@ async function goTo(page, query) {
 }
 
 const objectCount = (page) => page.evaluate(() => (state.objects || []).length);
-const slots = (page) => page.evaluate(([m, h]) => {
-  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-  const a = read(m), b = read(h);
-  return { main: a && a.courtId, held: b && b.courtId };
-}, [MAIN_KEY, HELD_KEY]);
+// The courts of every drawing that is kept.
+const slots = (page) => page.evaluate(k => Object.keys(localStorage).filter(n => n.startsWith(k))
+  .map(n => JSON.parse(localStorage.getItem(n)).courtId), DRAFT_KEY);
 
 test('a drawing on the court in the link comes back on reload', async () => {
   // Reported: open ?court=padel, draw, reload. Main restores the drawing;
@@ -344,7 +339,7 @@ test('a drawing offered on another court survives leaving the page', async () =>
 
   await goTo(page, '?court=padel');          // left without answering the offer
   const held = await slots(page);
-  assert(held.main === 'tennis_singles' || held.held === 'tennis_singles',
+  assert(held.includes('tennis_singles'),
     `the tennis drawing must still be held, slots: ${JSON.stringify(held)}`);
   assert(/Restore your last drawing/i.test(await bodyText(page)),
     'and offered again rather than quietly dropped');
@@ -393,14 +388,14 @@ test('and replacing keeps the board it replaced', async () => {
   assert(await courtNow(page) === 'tennis_singles',
     `the earlier drawing is back, got ${await courtNow(page)}`);
   const kept = await slots(page);
-  assert(kept.main === 'padel' || kept.held === 'padel',
+  assert(kept.includes('padel'),
     `and the padel board is kept, slots: ${JSON.stringify(kept)}`);
   await ctx.close();
 });
 
 test('drawing while an offer is open does not overwrite the offered drawing',
   async () => {
-    // Two slots exist for this case alone. With one, the padel work wrote
+    // Every page has a slot of its own for this. With one for all, the padel work wrote
     // straight over the tennis drawing that was still being offered.
     const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
     await drawReal(page);
@@ -408,8 +403,7 @@ test('drawing while an offer is open does not overwrite the offered drawing',
     await drawReal(page);
     await goTo(page, '?court=padel');
     const both = await slots(page);
-    const courts = [both.main, both.held].filter(Boolean);
-    assert(courts.includes('tennis_singles'),
+    assert(both.includes('tennis_singles'),
       `the offered tennis drawing must survive, slots: ${JSON.stringify(both)}`);
     await ctx.close();
   });
@@ -455,7 +449,7 @@ test('and it survives the reload that used to overwrite it', async () => {
   await page.waitForTimeout(OFFER_DELAY);
   await goTo(page, '?court=padel');            // the reload that lost it
   const kept = await slots(page);
-  assert([kept.main, kept.held].includes('tennis_singles'),
+  assert(kept.includes('tennis_singles'),
     `tennis must still be stored, slots: ${JSON.stringify(kept)}`);
   await ctx.close();
 });
@@ -507,7 +501,7 @@ test('and that board really opens, instead of being deleted unseen', async () =>
   await page.waitForTimeout(OFFER_DELAY);
   await goTo(page, '');                        // the plain app
   const kept = await slots(page);
-  assert([kept.main, kept.held].includes('padel'),
+  assert(kept.includes('padel'),
     `the padel drawing must still exist, slots: ${JSON.stringify(kept)}`);
   await page.waitForTimeout(OFFER_DELAY);
   await takeOffer(page);
@@ -553,8 +547,7 @@ test('a drawing that disappears before the offer appears is not offered', async 
   await goTo(page, '?court=padel');            // restores padel, schedules the offer
   await page.waitForTimeout(300);
   await page.evaluate(() => {
-    localStorage.removeItem('courtdraw_board_draft');
-    localStorage.removeItem('courtdraw_board_draft_held');
+    Object.keys(localStorage).filter(k => k.startsWith('courtdraw_board_draft')).forEach(k => localStorage.removeItem(k));
   });
   await page.waitForTimeout(OFFER_DELAY);
   const txt = await bodyText(page);
@@ -605,7 +598,7 @@ test('and the other drawing is held through that load, not spent', async () => {
 });
 
 test('a drawing for this court wins even when it is not the newest', async () => {
-  // Both slots are searched. Picking the newest alone is what left this
+  // Every slot is searched. Picking the newest alone is what left this
   // court's own work stored and unoffered.
   const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
   await drawReal(page);                        // tennis, older
@@ -630,7 +623,7 @@ test('no offer is put on top of the no-charge message', async () => {
     `the no-charge message must stand alone: ${txt.slice(0, 200)}`);
   // And the other drawing is not lost for having gone unoffered.
   const kept = await slots(page);
-  assert(kept.main || kept.held, `the other drawing is still held: ${JSON.stringify(kept)}`);
+  assert(kept.includes('tennis_singles'), `the other drawing is still held: ${JSON.stringify(kept)}`);
   await ctx.close();
 });
 
@@ -666,23 +659,21 @@ test('a court link nobody can resolve does not hold a drawing hostage', async ()
 });
 
 test('an expired drawing is not offered', async () => {
-  // The 24-hour limit still applies to both slots.
+  // The limit of a month applies to every slot.
   const { ctx, page } = await open('', { signedIn: true, account: { plan: 'pro' } });
   await drawReal(page);
   await goTo(page, '?court=padel');
-  await page.evaluate(([m, h]) => {
-    for (const k of [m, h]) {
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
-      const d = JSON.parse(raw);
-      d.ts = Date.now() - 25 * 60 * 60 * 1000;
+  await page.evaluate(name => {
+    for (const k of Object.keys(localStorage).filter(n => n.startsWith(name))) {
+      const d = JSON.parse(localStorage.getItem(k));
+      d.ts = Date.now() - 31 * 24 * 60 * 60 * 1000;
       localStorage.setItem(k, JSON.stringify(d));
     }
-  }, [MAIN_KEY, HELD_KEY]);
+  }, DRAFT_KEY);
   await goTo(page, '?court=padel');
   assert(!/Restore your last drawing/i.test(await bodyText(page)),
-    'nothing day-old is offered');
-  assert((await slots(page)).main === null, 'and the stale slot is cleared');
+    'nothing of last month is offered');
+  assert(!(await slots(page)).length, 'and the stale slot is cleared');
   await ctx.close();
 });
 
@@ -1628,8 +1619,10 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 base = `http://127.0.0.1:${server.address().port}`;
 browser = await chromium.launch();
 
+// PART=1/3 runs the first third, so that the thirds can run side by side.
+const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);
 let passed = 0, failed = 0;
-for (const { name, fn } of tests) {
+for (const { name, fn } of tests.filter((_, i) => i % parts === part - 1)) {
   try { await fn(); console.log(`  ✓ ${name}`); passed++; }
   catch (e) { console.log(`  ✗ ${name}\n      ${e.message}`); failed++; }
 }

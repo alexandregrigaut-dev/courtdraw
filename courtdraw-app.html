@@ -5,7 +5,8 @@
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <!-- A shared play leaves the address before anything else can read it. -->
-  <script>if(location.hash.indexOf('#s=')===0){window.sharedPlay=location.hash;history.replaceState(null,'',location.pathname+location.search);}</script>
+  <!-- This tab keeps it for a reload, also the one a phone does by itself. -->
+  <script>(function(k,at){if(location.hash.indexOf('#s=')===0){window.sharedPlay=location.hash;history.replaceState(null,'',at);}try{var n=performance.getEntriesByType('navigation')[0],v=JSON.parse(sessionStorage.getItem(k)||'null');if(window.sharedPlay)sessionStorage.setItem(k,JSON.stringify({at:at,play:window.sharedPlay}));else if(v&&v.at===at&&(document.wasDiscarded||!n||n.type!=='navigate'))window.sharedPlay=v.play;else sessionStorage.removeItem(k);}catch(e){}})('courtdraw_shared',location.pathname+location.search);</script>
   <script src="/src/privacy-choice.js" data-meta data-app></script>
   <!-- A phone whose bars were closed starts without them: see phoneBars(). -->
   <script>try{if(Math.min(screen.width,screen.height)<600&&localStorage.getItem('toolbar_pinned')==='0'&&!window.sharedPlay)document.documentElement.classList.add('bars-closed');}catch(e){}</script>
@@ -3777,6 +3778,8 @@ const state = {
   savedTactics: [],
   readyPlay: null,  // { name, phases } of the ready-made play that was opened
   openPlay: null,   // { id, name } of the saved play that is on the board
+  keptAs: null,     // the board as it was when it was last saved or opened: see boardIsUnsaved()
+  credit: null,     // the coach whose play is on the board
   playsKey: null,   // the list on the device that savedTactics was read from
   savedSessions: [],
   theme: 'dark',
@@ -5051,10 +5054,11 @@ function remember(before, all) {
   if (!before || (!all && before === boardNow())) return;
   const list = steps();
   list.undo.push({ no: ++_stepNo, board: before, all });
-  if (list.undo.length > 50) { list.undo.shift(); state.readyPlay = null; }
+  if (list.undo.length > 50) list.undo.shift();
   list.redo = [];
   saveCurrentPhase();
   updateUndoButtons();
+  keepBoardSoon();
 }
 function forgetSteps() {
   stopAnimation();
@@ -5063,10 +5067,30 @@ function forgetSteps() {
   state.openPlay = state.readyPlay = null;
   updateUndoButtons();
 }
-// `all` is for the one action that takes every phase: clearing the board.
+// `all` is for what takes every phase: clearing the board, and another play or
+// another court in its place.
 function wholeBoard() {
   saveCurrentPhase();
-  return { phases: state.phases, currentPhase: state.currentPhase, steps: state.steps };
+  const { courtId, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs } = state;
+  return { courtId, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs };
+}
+// A drawing that is saved nowhere does not disappear without a word. Take it
+// before something else comes on the board, and offer it when that is there.
+function drawingAtRisk() {
+  stopAnimation();
+  return boardIsUnsaved() ? { no: 0, board: boardNow(), all: wholeBoard() } : null;
+}
+function offerBack(step, msg) {
+  if (!step) return;
+  step.no = ++_stepNo;
+  steps().undo.push(step);
+  updateUndoButtons();
+  const phase = state.currentPhase;
+  showUpgradeToast(escHtml(msg) + ' What was on the board before is not saved.', 'Bring it back', () => {
+    if (!state.steps[phase]?.undo.includes(step)) return;
+    if (state.currentPhase !== phase) loadPhase(phase);
+    while (steps().undo.includes(step)) takeStep('undo', 'redo');   // also what was drawn since
+  }, 12000);
 }
 function takeStep(from, to) {
   stopAnimation();
@@ -5074,7 +5098,11 @@ function takeStep(from, to) {
   document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
   deselectObject(false);
   const back = { no: step.no, board: boardNow(), all: step.all && wholeBoard() };
-  if (step.all) Object.assign(state, step.all);
+  if (step.all) {
+    Object.assign(state, step.all);
+    if (back.all.courtId !== state.courtId) showCourt();
+    if (state.credit) showAuthorCredit(state.credit); else clearAuthorCredit();
+  }
   steps()[to].push(back);
   const board = JSON.parse(step.board);
   state.objects = board.objects;
@@ -5086,6 +5114,7 @@ function takeStep(from, to) {
   updatePhaseUI();
   updateUndoButtons();
   _renderFormationChips();
+  keepBoardSoon();
 }
 function undo() {
   const imgEl = document.getElementById('image-overlay');
@@ -5137,7 +5166,7 @@ function clearBoard() {
   state.phases = [{ objects: [], tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
   state.currentPhase = 0;
   state.steps = [];
-  state.openPlay = null;
+  state.openPlay = state.readyPlay = null;
   if ((all.phases || []).length > 1 || before !== boardNow()) remember(before, all);
   clearAuthorCredit();
   updatePhaseUI();
@@ -5149,7 +5178,8 @@ function clearBoard() {
     const isOnLockedCourt = state.courtId !== state.freeCourt
       && !COURTS.find(c => c.id === state.courtId)?.free;
     if (isOnLockedCourt) {
-      switchCourt(state.freeCourt, false); // objects already empty so no confirm prompt fires
+      boardIsKept();   // cleared on purpose: nothing to bring back
+      switchCourt(state.freeCourt, false);
     }
   }
 }
@@ -5652,6 +5682,16 @@ function claimFreeCourt() {
   ), 800);
 }
 
+// The court of the board that is on screen, at once.
+function showCourt() {
+  const court = COURTS.find(c => c.id === state.courtId);
+  if (!court) return;
+  setCourtChip(court);
+  document.getElementById('court-svg').innerHTML = court.svg();
+  syncCanvas();
+  _updateFormationsButton();
+}
+
 function switchCourt(id, locked, skipReset) {
   if (locked) {
     closeModal('modal-court-picker');
@@ -5665,14 +5705,7 @@ function switchCourt(id, locked, skipReset) {
   document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
 
   const prevCourtId = state.courtId;
-  const hasDrawings = state.objects.length > 0;
-  if (!skipReset && id !== prevCourtId && hasDrawings) {
-    const courtName = COURTS.find(c => c.id === id)?.name || id;
-    if (!confirm(`Switch to ${courtName}? Your current drawing will be cleared.`)) {
-      state.courtId = prevCourtId;
-      return;
-    }
-  }
+  const before = !skipReset && id !== prevCourtId ? drawingAtRisk() : null;
   state.courtId = id;
   const court = COURTS.find(c => c.id === id);
   if (!court) return;
@@ -5692,6 +5725,8 @@ function switchCourt(id, locked, skipReset) {
         redrawAll();
         resetTokensToDefaults();
         forgetSteps();
+        boardIsKept();
+        offerBack(before, `${court.name} is on the board.`);
       } else if (!skipReset) {
         // Same court re-selected: just re-position existing tokens
         repositionTokens();
@@ -6005,6 +6040,7 @@ function saveTactic(update = false) {
     return;
   }
   state.openPlay = { id: tactic.id, name };
+  boardIsKept();
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
   const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
   if (!old) gtag('event', 'play_saved', {
@@ -6090,6 +6126,7 @@ function saveTactic(update = false) {
 }
 
 function loadTactic(i) {
+  const before = drawingAtRisk();
   clearAuthorCredit();
   const t = asOwnerSawIt(state.savedTactics[i]);
   state.objects = JSON.parse(JSON.stringify(t.objects || []));
@@ -6105,7 +6142,9 @@ function loadTactic(i) {
   closeModal('modal-library');
   setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
   state.openPlay = { id: t.id, name: t.name };
+  boardIsKept();
   showToast(`"${t.name}" loaded.`);
+  offerBack(before, `"${t.name}" is on the board.`);
 }
 
 function renderTokensFromState() {
@@ -6353,7 +6392,9 @@ function presentSession(i) {
   _presentSession = state.savedSessions[i];
   _presentPlayIdx = 0;
   if (!_presentSession || !_presentSession.plays.length) { showToast('This session has no plays.'); return; }
+  const before = drawingAtRisk();
   _loadSessionPlay(_presentPlayIdx);
+  offerBack(before, `"${_presentSession.name}" is on the board.`);
 }
 
 function _loadSessionPlay(idx) {
@@ -6370,6 +6411,7 @@ function _loadSessionPlay(idx) {
     state.phases = tactic.phases ? JSON.parse(JSON.stringify(tactic.phases)) : [{ objects: JSON.parse(JSON.stringify(tactic.objects || [])), tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
     state.currentPhase = tactic.currentPhase || 0;
     switchCourt(tactic.courtId, false, true);
+    boardIsKept();
     setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
   } else {
     showToast('Play not found — it may have been deleted.');
@@ -7846,7 +7888,7 @@ function shareBoard() {
     positions: POSITIONS,
   };
   // The title of the page that opens. A ready-made play keeps its name until it is changed.
-  const ready = state.readyPlay, same = ready && ready.phases === state.phases.length && !state.steps.some(s => s?.undo.length);
+  const ready = state.readyPlay, same = ready && !boardIsUnsaved();
   if (state.openPlay || same) payload.name = (state.openPlay || ready).name;
   // A single-phase board is the common case, and for it phases[0] is a
   // byte-for-byte copy of objects and tokens above — every player and every
@@ -7950,6 +7992,7 @@ function loadFromHash() {
     if (payload.objects) state.objects = payload.objects;
     if (payload.tokens) state.tokenPositions = payload.tokens;
     if (payload.phases) { state.phases = payload.phases; state.currentPhase = payload.currentPhase || 0; }
+    if (payload.unchanged === false) state.keptAs = '';   // this visitor drew on it before a reload
     return true;
   } catch { return false; }
 }
@@ -8238,6 +8281,7 @@ async function loadClubLibrary() {
 }
 
 function loadClubTactic(t) {
+  const before = drawingAtRisk();
   t = asOwnerSawIt(t);
   state.objects = JSON.parse(JSON.stringify(t.objects || []));
   // Fall back to sport-specific defaults if club tactic has no tokens
@@ -8251,7 +8295,9 @@ function loadClubTactic(t) {
   switchCourt(t.courtId, false, true);
   closeModal('modal-library');
   setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
+  boardIsKept();
   showToast(`"${t.name}" loaded from club.`);
+  offerBack(before, `"${t.name}" is on the board.`);
   // Show attribution chip
   showAuthorCredit(t.authorName || 'Coach');
   // Increment view count fire-and-forget
@@ -8270,13 +8316,14 @@ function showAuthorCredit(name) {
   const chip = document.getElementById('author-credit');
   const nameEl = document.getElementById('author-credit-name');
   if (!chip || !nameEl) return;
-  nameEl.textContent = name;
+  nameEl.textContent = state.credit = name;
   chip.classList.add('visible');
 }
 
 function clearAuthorCredit() {
   const chip = document.getElementById('author-credit');
   if (chip) chip.classList.remove('visible');
+  state.credit = null;
 }
 
 // ══════════════════════════════════════════════
@@ -8456,6 +8503,7 @@ function addPhase() {
   };
   state.phases.push(newPhase);
   loadPhase(state.phases.length - 1);
+  keepBoardSoon();
   gtag('event', 'phase_added', { event_category: 'engagement', phase_count: state.phases.length, court_id: state.courtId });
   if (state.phases.length >= 2 && typeof window.__trackActivation === 'function') window.__trackActivation('builtPhase2');
   showToast(`Phase ${state.phases.length} added.`);
@@ -9391,29 +9439,35 @@ function planUnknown() {
 // drawing they were upgrading in order to keep.
 //
 // A draft is the same five fields a saved play carries, minus its identity:
-// court, objects, tokens, phases and which phase was open. It is written
-// before anything that leaves the page and read back on the next load.
+// court, objects, tokens, phases and which phase was open. It is written after
+// every change and when the page goes out of sight, because a phone stops a
+// page in the background without telling it. It is read back on the next load.
 //
 // Two rules keep it from doing harm. It never touches state.savedTactics, so
 // restoring a draft cannot overwrite, duplicate or reorder a saved play. And
 // it only ever lands on an untouched board: anything already drawn is newer
 // than the draft by definition, and wins.
+//
+// Every page has a draft of its own, under the name below and its own number, so
+// no tab can overwrite or clear the drawing of another. A page that opens takes
+// one that no open tab has, and it is that page's own from then on.
 const BOARD_DRAFT_KEY = 'courtdraw_board_draft';
-// A second slot, used only while an offer is open on the first one.
-//
-// With one slot, drawing on the new court while "Restore your last drawing"
-// was still showing wrote straight over the drawing being offered, and the
-// autosave's own clear-when-untouched destroyed an offer nobody had answered.
-// Two slots mean both drawings are kept and neither can overwrite the other.
-const BOARD_DRAFT_HELD_KEY = 'courtdraw_board_draft_held';
-const BOARD_DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const OWN_DRAFT_KEY = BOARD_DRAFT_KEY + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const DAY_MS = 24 * 60 * 60 * 1000;
+const BOARD_DRAFT_MAX_AGE_MS = 30 * DAY_MS;
+const BOARD_DRAFTS_KEPT = 6;
+const DRAFT_OFFERS = 3;    // the visits on which one drawing is offered
 
-// Which slot, if any, is being offered rather than restored.
-//
-// Nothing may overwrite or clear it for the rest of this page's life. An
-// offer nobody answered is not a refusal, and the drawing behind it is still
-// the only copy of something: leaving the page must not spend it.
-let _draftOnOffer = null;
+// The drafts of the tabs that are open. An open tab holds a lock with the name of
+// its draft; the browser lets go of it when the tab is closed or stopped. Where
+// there are no locks, no draft counts as taken.
+let _draftsInUse = new Set(), _letGoOfDraft = null;
+function holdOwnDraft() {
+  try { navigator.locks.request(OWN_DRAFT_KEY, () => new Promise(done => { _letGoOfDraft = done; })).catch(() => {}); } catch {}
+}
+async function findDraftsInUse() {
+  try { _draftsInUse = new Set((await navigator.locks.query()).held.map(l => l.name)); } catch {}
+}
 
 // Whether anyone has done anything to this board yet.
 //
@@ -9441,8 +9495,22 @@ function boardIsUntouched() {
   return true;
 }
 
+// The board as it is, to compare. boardIsKept() says that this one is safe: just
+// saved, just opened, or just put there by the app.
+function boardContent() {
+  saveCurrentPhase();
+  return JSON.stringify([state.courtId, state.phases]);
+}
+function boardIsKept() {
+  state.keptAs = boardContent();
+  keepBoardSoon();
+}
+function boardIsUnsaved() {
+  return boardContent() !== state.keptAs && !boardIsUntouched();
+}
+
 function clearBoardDraft(key) {
-  try { localStorage.removeItem(key || BOARD_DRAFT_KEY); } catch {}
+  try { localStorage.removeItem(key); } catch {}
 }
 
 // The board as it stands, in the shape both slots store.
@@ -9456,30 +9524,33 @@ function boardDraftPayload() {
     phases: state.phases,
     currentPhase: state.currentPhase,
     openPlay: state.openPlay,
+    unchanged: !boardIsUnsaved(),   // a play that was only looked at
     ts: Date.now(),
   };
 }
 
+let _keepTimer = null;
+function keepBoardSoon() {
+  clearTimeout(_keepTimer);
+  _keepTimer = setTimeout(saveBoardDraft, 300);
+}
+
 function saveBoardDraft() {
+  clearTimeout(_keepTimer);
   try {
     // A shared board belongs to whoever sent the link. Keeping it as this
     // visitor's draft would hand them someone else's work on their next visit.
-    if (document.body.classList.contains('share-view')) return false;
-    saveCurrentPhase();
-    // Never the slot being offered: that drawing is not this board's to spend.
-    const key = _draftOnOffer === BOARD_DRAFT_KEY
-      ? BOARD_DRAFT_HELD_KEY
-      : BOARD_DRAFT_KEY;
-    if (boardIsUntouched()) {
-      // Nothing here worth keeping, so the slot this board owns is cleared.
-      // Choosing the key above is what protects an open offer: the offered
-      // slot is never this board's, so it is never the one cleared. Clearing
-      // it here is what deleted a drawing on the next reload. A second guard
-      // on _draftOnOffer would read as protective and never once be false.
-      clearBoardDraft(key);
+    // What they draw on it stays in this tab, with the play.
+    if (document.body.classList.contains('share-view')) {
+      if (boardIsUnsaved()) sessionStorage.setItem('courtdraw_shared', JSON.stringify({ at: location.pathname + location.search,
+        play: '#s=' + btoa(encodeURIComponent(JSON.stringify(boardDraftPayload()))) }));
       return false;
     }
-    localStorage.setItem(key, JSON.stringify(boardDraftPayload()));
+    if (boardIsUntouched()) {
+      clearBoardDraft(OWN_DRAFT_KEY);   // nothing here worth keeping
+      return false;
+    }
+    localStorage.setItem(OWN_DRAFT_KEY, JSON.stringify(boardDraftPayload()));
     return true;
   } catch {
     // Storage full or blocked. Losing the draft is bad; throwing on the way
@@ -9489,51 +9560,39 @@ function saveBoardDraft() {
 }
 
 // Is there a draft worth offering, without touching it?
-//
-// restoreBoardDraft consumes what it finds, which is right when it is about to
-// put the board back on screen. An explicit court link needs the other thing:
-// to know a draft exists so it can be offered, and to leave it alone until the
-// person says yes.
 function readBoardDraft(key) {
-  const slot = key || BOARD_DRAFT_KEY;
   let raw = null;
-  try { raw = localStorage.getItem(slot); } catch { return null; }
-  // Nothing stored is not the same as something unusable. An empty slot is
-  // the normal case for the second one and there is nothing to tidy; a slot
-  // holding something we cannot read has to be cleared, or it is parsed and
-  // thrown away again on every load from now on.
+  try { raw = localStorage.getItem(key); } catch { return null; }
   if (!raw) return null;
   let d = null;
   try { d = JSON.parse(raw); } catch { d = null; }
-  if (!d || d.v !== 1) { clearBoardDraft(slot); return null; }
-  if (!Number.isFinite(d.ts) || Date.now() - d.ts > BOARD_DRAFT_MAX_AGE_MS) {
-    clearBoardDraft(slot);
+  // What cannot be read, or is too old, is cleared: it would be parsed and thrown
+  // away again on every load from now on.
+  if (!d || d.v !== 1 || !Number.isFinite(d.ts)
+      || Date.now() - d.ts > (d.unchanged ? DAY_MS : BOARD_DRAFT_MAX_AGE_MS)) {
+    clearBoardDraft(key);
     return null;
   }
   return d;
 }
 
-// Everything we are holding, newest first, with expired slots cleared out.
+// Every draft that no open tab has, newest first. The oldest go when there are
+// too many.
 function readBoardDrafts() {
-  const out = [];
-  for (const key of [BOARD_DRAFT_KEY, BOARD_DRAFT_HELD_KEY]) {
-    const draft = readBoardDraft(key);
-    if (draft) out.push({ key, draft });
-  }
+  let keys = [];
+  try { keys = Object.keys(localStorage).filter(k => k.startsWith(BOARD_DRAFT_KEY) && k !== OWN_DRAFT_KEY && !_draftsInUse.has(k)); } catch {}
+  const out = keys.map(key => ({ key, draft: readBoardDraft(key) })).filter(e => e.draft);
   out.sort((a, b) => b.draft.ts - a.draft.ts);
+  out.splice(BOARD_DRAFTS_KEPT).forEach(e => clearBoardDraft(e.key));
   return out;
 }
 
-// Keep what is on the board now, before a restore replaces it.
-//
-// It goes to whichever slot the incoming draft is not using, so someone who
-// taps Replace and then wants the other drawing back can take the offer that
-// appears next time instead of having lost it.
-function stashCurrentBoardAside(incomingKey) {
-  const key = incomingKey === BOARD_DRAFT_KEY ? BOARD_DRAFT_HELD_KEY : BOARD_DRAFT_KEY;
+// Keep what is on the board now, before a restore replaces it: as a drawing that
+// is offered in its turn.
+function setBoardAside() {
   try {
     saveCurrentPhase();
-    localStorage.setItem(key, JSON.stringify(boardDraftPayload()));
+    localStorage.setItem(OWN_DRAFT_KEY + '_' + Date.now().toString(36), JSON.stringify(boardDraftPayload()));
     return true;
   } catch { return false; }
 }
@@ -9555,7 +9614,6 @@ function applyBoardDraft(found, toastMsg, offerOther) {
     state.openPlay = d.openPlay || null;
   } catch (e) {
     clearBoardDraft(found.key);
-    if (_draftOnOffer === found.key) _draftOnOffer = null;
     showToast('That drawing could not be opened.', 3500);
     return false;
   }
@@ -9566,36 +9624,24 @@ function applyBoardDraft(found, toastMsg, offerOther) {
     loadPhase(d.currentPhase);
   }
 
-  // Once it is on screen it is live state again, and a second restore would
-  // be a duplicate of work the person may since have changed or saved.
+  // On screen it is this page's own drawing, and kept under this page's name.
+  // Under its old one a later visit would bring it back a second time.
+  state.keptAs = d.unchanged ? boardContent() : null;
   clearBoardDraft(found.key);
-  if (_draftOnOffer === found.key) _draftOnOffer = null;
+  saveBoardDraft();
   gtag('event', 'board_draft_restored', { event_category: 'engagement' });
-  holdOtherBoardDraft(found.key, offerOther);
+  if (offerOther !== false) offerNextBoardDraft();
   return true;
 }
 
-// The slot we did not just use may still hold a drawing. Protecting it stops
-// the next navigation from spending it; offering it is what makes "you can
-// bring it back the same way" true.
-//
-// Those are two things, and tying them together lost a drawing. Suppressing
-// the offer over the no-charge message also suppressed the protection, so the
-// autosave took the unprotected slot on the way out — the drawing was gone
-// and had never been offered. The hold is unconditional now; only the toast
-// is held back, and the next load offers the drawing then.
-function holdOtherBoardDraft(justUsedKey, announce) {
-  const other = justUsedKey === BOARD_DRAFT_KEY ? BOARD_DRAFT_HELD_KEY : BOARD_DRAFT_KEY;
-  if (!readBoardDraft(other)) return false;
-  // Protected now, shown in a moment: if the page is left before the toast
-  // appears the drawing still survives, and the next load offers it again.
-  _draftOnOffer = other;
-  if (announce === false) return true;
+// Another drawing may be waiting: offering it is what makes "you can bring it
+// back the same way" true. A moment later, so that the message about the board
+// that has just come is read first.
+function offerNextBoardDraft() {
   setTimeout(function () {
-    // Still there, and still not spent by anything in between.
-    if (_draftOnOffer === other && readBoardDraft(other)) offerBoardDraft(other);
+    const next = readBoardDrafts().find(e => !e.draft.unchanged);
+    if (next) offerBoardDraft(next.key);
   }, 2000);
-  return true;
 }
 
 function restoreBoardDraft(toastMsg, entry, offerOther) {
@@ -9608,15 +9654,20 @@ function restoreBoardDraft(toastMsg, entry, offerOther) {
   return applyBoardDraft(found, toastMsg, offerOther);
 }
 
-// Offer a drawing instead of imposing it, and protect it while the offer is up.
+// Offer a drawing instead of imposing it: on a few visits, not on every one for
+// a month. Whoever closes the offer is not asked again.
 function offerBoardDraft(key) {
-  _draftOnOffer = key;
+  const draft = readBoardDraft(key), said = draft && draft.offered || 0;
+  if (!draft || said >= DRAFT_OFFERS) return;
+  const note = n => { try { if (readBoardDraft(key)) localStorage.setItem(key, JSON.stringify({ ...draft, offered: n })); } catch {} };
+  note(said + 1);
   gtag('event', 'board_draft_offered', { event_category: 'engagement' });
   showUpgradeToast(
     'Your last drawing is still here.',
     'Restore your last drawing',
     function () { takeBoardDraftOffer(key); },
-    12000);
+    12000,
+    function (closed) { if (closed) note(DRAFT_OFFERS); });
 }
 
 // Tapping the offer always does something the person can see.
@@ -9651,7 +9702,7 @@ function replaceBoardWithDraft(key) {
   // Whether this board can be brought back decides what we are allowed to
   // say about it. Storage can be full or blocked, and a message that promises
   // a drawing is kept when it is not is worse than no message at all.
-  const kept = stashCurrentBoardAside(key);
+  const kept = setBoardAside();
   return applyBoardDraft({ key, draft }, kept
     ? 'Your earlier drawing is back — the other board is kept.'
     : 'Your earlier drawing is back. The board it replaced could not be saved.');
@@ -9755,9 +9806,11 @@ function init() {
   // share link or a queued community play are both explicit, both arrive
   // after this would, and both would otherwise be fighting the draft.
   const _wantsQueuedPlay = !!_playId || new URLSearchParams(location.search).get('loadplay') === '1';
+  findDraftsInUse();
   if (!sharedBoard && !_wantsQueuedPlay) {
     window.addEventListener('load', function() {
-      setTimeout(function() {
+      setTimeout(async function() {
+        await findDraftsInUse();
         const params    = new URLSearchParams(location.search);
         const cancelled = params.get('checkout_cancelled') === '1';
         const drafts    = readBoardDrafts();
@@ -9771,8 +9824,8 @@ function init() {
         // someone who had drawn on padel and gone to checkout their older
         // tennis board instead.
         //
-        // No offer is put on top of the message saying no money was taken,
-        // but the other slot is still protected: the next load offers it.
+        // No offer is put on top of the message saying no money was taken:
+        // the next load offers the other one.
         if (cancelled) {
           const newest  = drafts[0];
           const restored = restoreBoardDraft(
@@ -9784,14 +9837,13 @@ function init() {
 
         // A drawing for the court already on screen belongs to this court,
         // however the court was chosen — ?court=, the free court, or the
-        // default. It is preferred over a newer one for another sport: both
-        // slots are searched, not just the newest, because the newest can be
-        // the drawing from the other court and picking it left this court's
-        // own work stored and never offered.
+        // default. It is preferred over a newer one for another sport, unless
+        // nobody asked for this court and the drawing is more than a day old.
         //
         // state.courtId rather than the raw parameter, because an unknown
         // ?court= value falls back to a real court and never won anything.
-        const onThisCourt = drafts.find(e => e.draft.courtId === state.courtId);
+        const onThisCourt = drafts.find(e => e.draft.courtId === state.courtId
+          && (params.get('court') || Date.now() - e.draft.ts < DAY_MS));
         const found = onThisCourt || drafts[0];
         if (!found) return;
 
@@ -9802,10 +9854,9 @@ function init() {
 
         // Nothing here is for this court. ?court= asked for it explicitly and
         // asking is explicit, so the link keeps the court and the drawing is
-        // offered rather than imposed. Until that offer is answered nothing
-        // may spend it: see _draftOnOffer.
+        // offered rather than imposed.
         if (params.get('court')) {
-          if (boardIsUntouched()) offerBoardDraft(found.key);
+          if (boardIsUntouched() && !found.draft.unchanged) offerBoardDraft(found.key);
           return;
         }
 
@@ -9815,11 +9866,15 @@ function init() {
     });
   }
 
-  // Last line of defence for every other way of leaving. iOS Safari does not
-  // fire beforeunload reliably; pagehide covers tab close, back/forward and
-  // switching apps. Both are registered because neither covers every browser.
+  // Every change is kept (keepBoardSoon), and so is the board as it is when the
+  // page goes out of sight. After that a phone may stop it without a word. No
+  // browser fires all of these every time.
   window.addEventListener('pagehide', saveBoardDraft);
   window.addEventListener('beforeunload', saveBoardDraft);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveBoardDraft(); });
+  holdOwnDraft();
+  window.addEventListener('pagehide', () => { if (_letGoOfDraft) _letGoOfDraft(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) holdOwnDraft(); });
 
   // Coming back from Stripe with the browser's back button.
   //
@@ -9886,6 +9941,7 @@ function init() {
         state.currentPhase = 0;
       }
       updatePhaseUI();
+      if (state.keptAs === null) state.keptAs = boardContent();
     } else {
       buildTokens();
     }
@@ -10316,8 +10372,12 @@ function handleCommPlayClick(sliceIdx) {
 
 function loadCommunityPlay(t) {
   // All community plays accessible to all tiers — no gate
+  const before = drawingAtRisk();
+  clearAuthorCredit();
   loadLibTactic(t._source === 'club' ? asOwnerSawIt(t) : t);
-  state.readyPlay = { name: t.name, phases: state.phases.length };
+  state.readyPlay = { name: t.name };
+  boardIsKept();
+  offerBack(before, `"${t.name}" is on the board.`);
   if (t.authorName && t.authorName !== 'CourtDraw Team') {
     showAuthorCredit(t.authorName);
   }
@@ -10329,7 +10389,7 @@ function loadCommunityPlay(t) {
     localStorage.setItem('courtdraw_plays_opened', opened);
     if (opened === 1) sessionStorage.setItem('_commFreeToast', '1');
   } catch { opened = 0; }
-  if (opened > 2 && !state.isPro && !state.isClub && !sessionStorage.getItem('_commFreeToast')) {
+  if (opened > 2 && !before && !state.isPro && !state.isClub && !sessionStorage.getItem('_commFreeToast')) {
     sessionStorage.setItem('_commFreeToast', '1');
     setTimeout(() => showToast('Great taste. Publish your own plays with Pro →', 4000), 900);
   }
