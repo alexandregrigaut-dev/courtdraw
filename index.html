@@ -102,7 +102,7 @@
           "name": "What sports and courts are available on the free plan?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The free plan gives you one court of your choice \u2014 picked on your first visit. All 9 drawing tools, player tokens, offline mode, and PNG export (with a small \"courtdraw.app\" watermark) are included for free. Upgrading to Pro unlocks all 38+ courts and removes the watermark."
+            "text": "The free plan gives you one court of your choice \u2014 picked on your first visit. All 9 drawing tools, player tokens, offline mode, sharing a play by link, and PNG export (with a small \"courtdraw.app\" watermark) are included for free. Pro adds all 38+ sports, unlimited saves, animated phases, exports without the watermark, and PDF."
           }
         },
         {
@@ -126,7 +126,7 @@
           "name": "Can I share tactics with my players or coaching staff?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 export any tactic as a high-resolution 1200\u00d7720 PNG image and share it via WhatsApp, Telegram, Slack, email, or drop it into a presentation. Pro users can also generate a live shareable board link \u2014 anyone with the link can open the exact tactic in their browser, no account required. Club plan members get access to a shared tactic library so all coaches on the staff see the same saved plays, plus PDF export with club branding."
+            "text": "Yes, for free. Share a play by link \u2014 on a phone, straight to WhatsApp or any other app \u2014 and anyone can open it in their browser, no account required. You can also export it as a high-resolution 1200\u00d7720 PNG image. Plays with more than one phase, and PDF export, are part of Pro. Club plan members get access to a shared tactic library so all coaches on the staff see the same saved plays, plus PDF export with club branding."
           }
         },
         {
@@ -1712,12 +1712,13 @@
           <li><span class="check">✓</span> <span>Draggable player tokens + jersey numbers</span></li>
           <li><span class="check">✓</span> <span>3 saved plays</span></li>
           <li><span class="check">✓</span> <span><strong>Browse Community Library</strong> — 200+ plays, all sports</span></li>
+          <li><span class="check">✓</span> <span><strong>Share a play by link</strong> — anyone can open it, no account needed</span></li>
           <li><span class="check">✓</span> <span>PNG export (courtdraw.app watermark)</span></li>
           <li><span class="check">✓</span> <span>Offline — works without signal</span></li>
           <li style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><span class="cross">✗</span> <span style="color:#8493ab">Stuck on one court — can't switch sports</span></li>
           <li><span class="cross">✗</span> <span style="color:#8493ab">3-play ceiling — fills up in one session</span></li>
           <li><span class="cross">✗</span> <span style="color:#8493ab">Watermark on every export</span></li>
-          <li><span class="cross">✗</span> <span style="color:#8493ab">No phases, no video overlay, no templates</span></li>
+          <li><span class="cross">✗</span> <span style="color:#8493ab">No animated phases, no PDF, no video overlay</span></li>
         </ul>
       </div>
 
@@ -1736,7 +1737,6 @@
           <li><span class="check">✓</span> <span><strong>Clean PNG &amp; PDF export</strong> — no watermark, print-ready</span></li>
           <li><span class="check">✓</span> <span><strong>Video &amp; Photo overlay</strong> — draw tactics on footage or screenshots</span></li>
           <li><span class="check">✓</span> <span><strong>200+ play templates</strong> — Football, Basketball, Tennis &amp; more</span></li>
-          <li><span class="check">✓</span> <span><strong>Shareable board links</strong> — one link, anyone can open the play</span></li>
           <li><span class="check">✓</span> <span><strong>Training Sessions</strong> — chain plays into a full session plan &amp; export PDF</span></li>
           <li><span class="check">✓</span> <span>Play tags, coach notes &amp; search — Personal Playbook</span></li>
           <li><span class="check">✓</span> <span><strong>Weekly prep reminder</strong> — personalised recap of your plays and upcoming sport nudges</span></li>
@@ -1798,7 +1798,7 @@
           <span class="faq-chevron">▼</span>
         </button>
         <div class="faq-a"><div class="faq-a-inner">
-          The free plan gives you one court of your choice — picked on your first visit. All 9 drawing tools, player tokens, offline mode, and PNG export (with a small "courtdraw.app" watermark) are included for free. Upgrading to Pro unlocks all 38+ courts and removes the watermark.
+          The free plan gives you one court of your choice — picked on your first visit. All 9 drawing tools, player tokens, offline mode, sharing a play by link, and PNG export (with a small "courtdraw.app" watermark) are included for free. Pro adds all 38+ sports, unlimited saves, animated phases, exports without the watermark, and PDF.
         </div></div>
       </div>
 
@@ -1828,7 +1828,7 @@
           <span class="faq-chevron">▼</span>
         </button>
         <div class="faq-a"><div class="faq-a-inner">
-          Yes — export any tactic as a high-resolution 1200×720 PNG image and share it via WhatsApp, Telegram, Slack, email, or drop it into a presentation. Pro users can also generate a live shareable board link — anyone with the link can open the exact tactic in their browser, no account required. Club plan members get access to a shared tactic library so all coaches on the staff see the same saved plays, plus PDF export with club branding.
+          Yes, for free. Share a play by link — on a phone, straight to WhatsApp or any other app — and anyone can open it in their browser, no account required. You can also export it as a high-resolution 1200×720 PNG image. Plays with more than one phase, and PDF export, are part of Pro. Club plan members get access to a shared tactic library so all coaches on the staff see the same saved plays, plus PDF export with club branding.
         </div></div>
       </div>
 
@@ -2146,7 +2146,7 @@
       label: 'Free Plan',
       pillClass: 'plan-free',
       cardClass: 'plan-free',
-      features: ['1 court of your choice (free forever)', 'All 9 drawing tools', 'Player tokens + jersey numbers', '3 saved plays', 'PNG export (watermark)', 'Offline mode'],
+      features: ['1 court of your choice (free forever)', 'All 9 drawing tools', 'Player tokens + jersey numbers', '3 saved plays', 'Share a play by link', 'PNG export (watermark)', 'Offline mode'],
       cta: `<a href="login.html?checkout=proYearly" class="acct-btn-primary">Upgrade to Pro ✦</a>
             <button class="acct-btn-ghost" onclick="landingUpgradeToClub()">Try Club Free — 7 days</button>
             <a href="/join-club.html" class="acct-btn-ghost">🔑 Join a Club</a>`
@@ -2155,7 +2155,7 @@
       label: 'Pro Plan',
       pillClass: 'plan-pro',
       cardClass: 'plan-pro',
-      features: ['Unlimited saved plays', 'All 38+ sport courts + Whiteboard', 'Phase animation (up to 5) + animated playback', 'Clean PNG & PDF export — no watermark', 'Video &amp; Photo overlay — draw on footage or screenshots', '200+ play templates', 'Shareable board links', 'Training Sessions — chain plays into a plan', 'Personal Playbook — notes, tags & search', 'Weekly prep reminder — personalised recap of your plays and upcoming sport nudges'],
+      features: ['Unlimited saved plays', 'All 38+ sport courts + Whiteboard', 'Phase animation (up to 5) + animated playback', 'Clean PNG & PDF export — no watermark', 'Video &amp; Photo overlay — draw on footage or screenshots', '200+ play templates', 'Training Sessions — chain plays into a plan', 'Personal Playbook — notes, tags & search', 'Weekly prep reminder — personalised recap of your plays and upcoming sport nudges'],
       cta: `<button class="acct-btn-primary amber" onclick="landingOpenBilling()">Manage billing</button>
             <button class="acct-btn-ghost" onclick="landingUpgradeToClub()">Try Club Free — 7 days</button>`
     },

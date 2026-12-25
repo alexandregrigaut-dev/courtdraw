@@ -63,7 +63,7 @@
     f('init', META_ID);
     f('track', 'PageView');
     try {
-      if (playInAddress() || !sessionStorage.getItem(SIGNUP_NOTE)) return;
+      if (playInAddress() || window.sharedPlay || !sessionStorage.getItem(SIGNUP_NOTE)) return;
       sessionStorage.removeItem(SIGNUP_NOTE);
       f('track', 'CompleteRegistration');
     } catch (e) { /* storage blocked: there is no note */ }
