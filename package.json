@@ -9,9 +9,8 @@
     "stripe": "^23.0.0"
   },
   "scripts": {
-    "test": "node tests/email-budget.mjs && node tests/trial-reminder.mjs && node tests/trial-capture.mjs && node tests/dunning.mjs && node tests/checkout-session.mjs && node tests/broadcast-outage.mjs && node tests/subscription-reconcile.mjs && node tests/digest.mjs && node tests/ga4-purchase.mjs && node tests/activation-report.mjs && node tests/stats-auth.mjs && node tests/trial-backfill.mjs && node tests/play-pages.mjs && node tests/share-page.mjs && node tests/publish-play.mjs && node tests/club-look.mjs && node tests/email-send.mjs && node tests/club-prospects.mjs && node tests/sport-tokens.mjs && node tests/signup-event.mjs && node tests/paywall-signin.mjs && node tests/board-draft.mjs && node tests/double-purchase.mjs && node tests/pro-to-club.mjs && node tests/google-account-record.mjs && node tests/google-first-tap.mjs && node tests/auth-domain.mjs && node tests/pending-checkout.mjs && node tests/install-banner.mjs && node tests/paywall-recovery.mjs && node tests/smoke.mjs",
+    "test": "node tests/run.mjs",
     "test:unit": "node tests/email-budget.mjs && node tests/trial-reminder.mjs",
-    "test:browser": "node tests/smoke.mjs",
-    "posttest": "node tests/contrast.mjs && node tests/phone-board.mjs"
+    "test:browser": "node tests/smoke.mjs"
   }
 }
