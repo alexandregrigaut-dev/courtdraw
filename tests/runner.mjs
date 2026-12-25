@@ -4,6 +4,9 @@
  * It used to stop at the first file that failed, so one red test hid the
  * result of every file after it.
  *
+ * On GitHub the files run in parts, side by side. Together the parts must run
+ * everything once, and the last job must notice a part that is missing.
+ *
  * Usage:  node tests/runner.mjs
  */
 import { spawnSync, execFileSync } from 'node:child_process';
@@ -65,6 +68,80 @@ test('npm test starts it, for every file in tests/', () => {
   const all = fs.readdirSync(HERE).filter(f => f.endsWith('.mjs') && f !== 'run.mjs');
   assert(list.length === all.length && all.every(f => list.includes(f)), `listed ${list.length} of ${all.length}`);
   assert(list.at(-1) === 'smoke.mjs', 'the slowest file should be last');
+});
+
+// ── In parts ──
+const PARTS = 5;
+const NAMES = ['a.mjs', 'b.mjs', 'c.mjs', 'd.mjs', 'paywall-recovery.mjs', 'smoke.mjs'];
+/** Runs the parts in a folder of their own, then the check. `change` gets the folder with the reports. */
+function inParts({ files = NAMES, body = {}, parts = PARTS, change = () => {} } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'parts-'));
+  const reports = path.join(dir, 'reports'), log = path.join(dir, 'log');
+  fs.mkdirSync(reports);
+  for (const f of files) fs.writeFileSync(path.join(dir, f),
+    `import fs from 'node:fs'; fs.appendFileSync(${JSON.stringify(log)}, '${f} ' + (process.env.PART || '') + '\\n'); ${body[f] || ''}`);
+  try {
+    const codes = [];
+    for (let i = 1; i <= parts; i++) codes.push(spawnSync(process.execPath, [RUN, `--part=${i}/${parts}`, `--report=${reports}/${i}.json`, dir], { encoding: 'utf8' }).status);
+    change(reports);
+    const r = spawnSync(process.execPath, [RUN, `--check=${reports}`, `--parts=${parts}`, dir], { encoding: 'utf8' });
+    return { codes, ran: fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').map(x => x.trim()).sort() : [], code: r.status, out: r.stdout + r.stderr };
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+const rewrite = (dir, i, fn) => { const f = path.join(dir, `${i}.json`); const j = JSON.parse(fs.readFileSync(f, 'utf8')); fn(j); fs.writeFileSync(f, JSON.stringify(j)); };
+
+test('the parts together run every file once, and smoke.mjs in three pieces', () => {
+  const { codes, ran, code, out } = inParts();
+  assert(codes.every(c => c === 0) && code === 0, `${codes} ${out}`);
+  const want = ['a.mjs', 'b.mjs', 'c.mjs', 'd.mjs', 'paywall-recovery.mjs', 'smoke.mjs 1/3', 'smoke.mjs 2/3', 'smoke.mjs 3/3'];
+  assert(ran.join() === want.join(), ran.join());
+});
+
+test('a failed file fails its part and the check', () => {
+  const { codes, code, out } = inParts({ body: { 'c.mjs': 'process.exit(1)' } });
+  assert(codes.filter(c => c !== 0).length === 1 && code === 1 && out.includes('c.mjs'), `${codes} ${code} ${out}`);
+});
+
+test('a part with nothing to run fails', () => {
+  const { codes, code } = inParts({ files: ['a.mjs', 'b.mjs'] });
+  assert(codes.filter(c => c !== 0).length === 3 && code === 1, `${codes} ${code}`);
+});
+
+test('the check notices a part that is missing, empty, or did something twice', () => {
+  const cases = {
+    missing: d => fs.rmSync(path.join(d, '2.json')),
+    'all missing': d => fs.rmSync(d, { recursive: true }),
+    empty: d => rewrite(d, 2, j => { j.ran = []; }),
+    'a file left out': d => rewrite(d, 3, j => { j.ran.pop(); }),
+    twice: d => rewrite(d, 3, j => { j.ran.push(j.ran[0]); }),
+    'another number of parts': d => rewrite(d, 1, j => { j.of = 4; }),
+    'the same part twice': d => fs.copyFileSync(path.join(d, '1.json'), path.join(d, '2.json')),
+    unreadable: d => fs.writeFileSync(path.join(d, '4.json'), ''),
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    const { codes, code } = inParts({ change });
+    assert(codes.every(c => c === 0) && code === 1, `${name}: ${codes} ${code}`);
+  }
+});
+
+test('the pieces of smoke.mjs together have each of its tests once', () => {
+  const list = PART => spawnSync(process.execPath, [path.join(HERE, 'smoke.mjs')], { encoding: 'utf8', env: { ...process.env, LIST_TESTS: '1', PART } });
+  const lines = r => r.stdout.trim().split('\n').filter(Boolean);
+  const all = lines(list('')), pieces = [1, 2, 3].map(i => lines(list(`${i}/3`)));
+  assert(all.length > 80 && pieces.every(p => p.length > 20), `${all.length}: ${pieces.map(p => p.length)}`);
+  assert(pieces.flat().sort().join('\n') === all.sort().join('\n'), 'not the same tests');
+  assert(list('100000/100000').status === 1, 'a piece without tests should fail');
+});
+
+test('GitHub starts each part once, and the job "smoke" needs them all', () => {
+  const yml = fs.readFileSync(path.join(HERE, '..', '.github/workflows/smoke.yml'), 'utf8');
+  const parts = JSON.parse(yml.match(/^ +part: (\[.*\])$/m)[1]);
+  assert(parts.join() === Array.from({ length: PARTS }, (_, i) => i + 1).join(), parts.join());
+  assert(yml.includes(`--part=\${{ matrix.part }}/${PARTS} `) && yml.includes(`--parts=${PARTS}`), 'the number of parts');
+  const last = yml.slice(yml.indexOf('\n  smoke:'));
+  assert(/needs: tests\n/.test(last) && /if: always\(\)/.test(last) && /needs\.tests\.result/.test(last), 'the last job');
+  assert(/install --with-deps chromium webkit/.test(yml), 'both browsers');
+  assert([...yml.matchAll(/runs-on: (.*)/g)].every(m => m[1] === 'ubuntu-latest'), 'only standard runners');
 });
 
 let passed = 0;
