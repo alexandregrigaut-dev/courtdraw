@@ -275,7 +275,7 @@ ${indexable ? '' : '<meta name="robots" content="noindex">\n'}<meta property="og
       <a href="/community">All community plays</a>
       <a href="/guides/how-to-build-a-reusable-coaching-play-library/">Build a reusable play library</a>
       <a href="/guides/how-to-build-a-training-session-plan/">Build a training session plan</a>
-      <a href="/sports/">All 38+ sports</a>
+      <a href="/sports/">All 33 sports</a>
     </div>
   </div>
 </div>

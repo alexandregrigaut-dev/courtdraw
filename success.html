@@ -70,7 +70,7 @@
 
     if (plan === 'club' && isTrial) {
       document.getElementById('success-title').textContent = 'Your 7-Day Club Trial Has Started!';
-      document.getElementById('success-body').textContent  = 'You have full Club access for 7 days — no charge until your trial ends. Go explore the shared library, invite your coaches, and set up your club branding. Cancel anytime before day 7 and you won\'t be billed.';
+      document.getElementById('success-body').textContent  = 'You have full Club access for 7 days — no charge until your trial ends. Go explore the shared library, invite your coaches, and set up your club branding. Cancel before the trial ends and you pay nothing.';
       document.querySelector('.btn').href = '/club-admin.html';
       document.querySelector('.btn').textContent = 'Open Club Admin →';
     } else if (plan === 'club') {
@@ -80,10 +80,10 @@
       document.querySelector('.btn').textContent = 'Open Club Admin →';
     } else if (plan === 'pro' && isTrial) {
       document.getElementById('success-title').textContent = 'Your 7-Day Pro Trial Has Started!';
-      document.getElementById('success-body').textContent  = 'You have full Pro access for 7 days — no charge until your trial ends. All 38+ courts, unlimited saves, clean PNG exports, and more are unlocked. Cancel anytime before day 7 and you won\'t be billed.';
+      document.getElementById('success-body').textContent  = 'You have full Pro access for 7 days — no charge until your trial ends. All 38 courts, unlimited saves, clean PNG exports, and more are unlocked. Cancel before the trial ends and you pay nothing.';
     } else {
       document.getElementById('success-title').textContent = 'Welcome to CourtDraw Pro!';
-      document.getElementById('success-body').textContent  = 'Your subscription is active. All 38+ courts, unlimited saves, clean PNG exports, and more are now unlocked.';
+      document.getElementById('success-body').textContent  = 'Your subscription is active. All 38 courts, unlimited saves, clean PNG exports, and more are now unlocked.';
     }
 
     // ── Conversion events ────────────────────────────────────────────────────
