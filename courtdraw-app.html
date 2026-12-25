@@ -823,6 +823,9 @@ body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
 .pw-sec-btn:hover { border-color: rgba(96,165,250,0.45); background: rgba(255,255,255,0.07); }
 .pw-sec-name { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.75); }
 .pw-sec-price { font-size: 18px; font-weight: 900; color: #93c5fd; line-height: 1.1; }
+.pw-sec-terms { font-size: 11.5px; line-height: 1.35; color: rgba(255,255,255,0.8); margin-bottom: auto; }
+.pw-sec-terms::first-letter { text-transform: uppercase; }
+.pw-price-note { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; font-size: 11.5px; line-height: 1.35; color: rgba(255,255,255,0.8); }
 .pw-sec-price small { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.65); }
 .pw-sec-badge {
   display: inline-block; font-size: 10px; font-weight: 700;
@@ -882,6 +885,8 @@ body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
   .welcome-title { margin-top: 46px; }
   .welcome-sub, .welcome-steps { margin-bottom: 14px; }
   .welcome-cta { margin-bottom: 8px; }
+  .pw-hero { padding-bottom: 14px; }
+  .pw-hero-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 18px; margin-bottom: 8px; }
 }
 
 .paywall-hero { text-align: center; padding: 8px 0 16px; }
@@ -2512,20 +2517,23 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <span class="pw-cta-text">Start 7-Day Free Trial →</span>
           <span class="pw-trial-badge">Free</span>
         </div>
-        <div class="pw-cta-sub">Pro Monthly · €6/mo after trial · cancel anytime</div>
+        <div class="pw-cta-sub">Pro Monthly · <span data-trial-terms="proMonthly">7 days free, then €6 every month</span> · cancel anytime</div>
       </button>
 
       <div class="pw-sec-row">
         <button class="pw-sec-btn" onclick="startCheckout('proYearly')">
           <div class="pw-sec-name">Pro Yearly</div>
           <div class="pw-sec-price">€49<small>/yr</small></div>
+          <div class="pw-sec-terms" data-trial-terms="proYearly">7 days free, then €49 every year</div>
           <div class="pw-sec-badge">Save 32%</div>
         </button>
         <button class="pw-sec-btn" onclick="startCheckout('club')">
           <div class="pw-sec-name">Club ✦</div>
           <div class="pw-sec-price">€99<small>/yr</small></div>
+          <div class="pw-sec-terms" data-trial-terms="club">7 days free, then €99 every year</div>
           <div class="pw-sec-badge club-badge">€10/coach/yr</div>
         </button>
+        <p class="pw-price-note">You see the final price, in your own currency where available, before you confirm.</p>
       </div>
 
       <div class="pw-grid">
@@ -6483,8 +6491,8 @@ function showPaywallSignIn(planKey, source) {
   const sub = document.getElementById('paywall-signin-sub');
   if (sub) {
     const terms = PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro;
-    sub.innerHTML = `Creating your account starts a <strong>7-day free ${terms.name} trial</strong>`
-      + `, then ${terms.then}. No charge until day 8, cancel anytime.`
+    sub.innerHTML = `Creating your account starts a <strong>7-day free ${terms.name} trial</strong>.`
+      + ` No charge until day 8 (${firstPaymentDate()}), then ${terms.then}. Cancel anytime. You see the final price, in your own currency where available, before you confirm.`
       + ' Your board is still here; you won\u2019t lose it.';
   }
   // The panel replaces a list that may have been scrolled, and it is taller
@@ -6567,6 +6575,9 @@ function paywallUpdateScrollHint() {
 // in that state: every later opening showed a sign-in form, to people who were
 // already signed in, instead of the plans they came to buy.
 function paywallShowPlans() {
+  document.querySelectorAll('#modal-paywall [data-trial-terms]').forEach(el => {
+    el.textContent = `free until ${firstPaymentDate()}, then ${PLAN_TRIAL_TERMS[el.dataset.trialTerms].then}`;
+  });
   const panel = document.getElementById('paywall-signin');
   if (!panel) return;
   const body = panel.closest('.modal-body');
@@ -6684,11 +6695,17 @@ const PLAN_LABELS = {
 // sentence, and read as though the trial were monthly. The name of the plan
 // and its price are two separate facts, so they are two separate phrases.
 const PLAN_TRIAL_TERMS = {
-  proMonthly: { name: 'Pro',  then: '\u20ac6/month' },
-  proYearly:  { name: 'Pro',  then: '\u20ac49/year' },
-  pro:        { name: 'Pro',  then: '\u20ac6/month' },
-  club:       { name: 'Club', then: '\u20ac99/year' },
+  proMonthly: { name: 'Pro',  then: '\u20ac6 every month' },
+  proYearly:  { name: 'Pro',  then: '\u20ac49 every year' },
+  pro:        { name: 'Pro',  then: '\u20ac6 every month' },
+  club:       { name: 'Club', then: '\u20ac99 every year' },
 };
+
+// The first payment of a trial that starts now. The trial is 7 days, as set in
+// create-checkout-session.js; login.html works out the same date.
+function firstPaymentDate() {
+  return new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
 
 // Facebook and Instagram render pages in a webview where Google's OAuth popup
 // cannot open — Google itself refuses to serve its sign-in flow to embedded

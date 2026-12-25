@@ -1092,12 +1092,12 @@ test('the trial terms name the plan and its price separately', async () => {
   await openSignIn(page);
   const sub = await page.locator('#paywall-signin-sub').innerText();
   assert(/7-day free Pro trial/.test(sub), `expected "7-day free Pro trial", got: ${sub}`);
-  assert(/then \u20ac6\/month/.test(sub), `expected the monthly price, got: ${sub}`);
+  assert(/then \u20ac6 every month/.test(sub), `expected the monthly price, got: ${sub}`);
   assert(!/Pro, monthly trial/.test(sub), 'the old wording must be gone');
   await ctx.close();
 });
 
-for (const [plan, want] of [['proYearly', '\u20ac49/year'], ['club', '\u20ac99/year']]) {
+for (const [plan, want] of [['proYearly', '\u20ac49 every year'], ['club', '\u20ac99 every year']]) {
   test(`and ${plan} is quoted at ${want}`, async () => {
     const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
     await page.evaluate((p) => {
