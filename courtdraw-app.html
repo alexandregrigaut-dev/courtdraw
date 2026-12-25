@@ -2623,7 +2623,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
         <div class="pw-signin-or" id="paywall-signin-or"><span>or</span></div>
 
-        <form id="paywall-email-form" onsubmit="return paywallEmailSubmit(event)" novalidate>
+        <form id="paywall-email-form" method="post" onsubmit="return paywallEmailSubmit(event)" novalidate>
           <input type="email" id="paywall-email" autocomplete="email" required
                  placeholder="coach@example.com" aria-label="Email">
           <input type="password" id="paywall-password" required minlength="8"
