@@ -807,6 +807,7 @@ const SPORTS = [
   },
 
   {
+    plays: true,
     slug: 'futsal',
     name: 'Futsal',
     primaryKeyword: 'futsal tactics board',

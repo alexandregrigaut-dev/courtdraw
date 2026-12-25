@@ -9,9 +9,9 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AD, adPage } from './ad-pages.mjs';
 
-const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
+const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
-const ICONS = { 'American Football': '🏈', Badminton: '🏸', Basketball: '🏀', 'Field Hockey': '🏑', Football: '⚽', Handball: '🤾', 'Ice Hockey': '🏒', Netball: '🏐', Padel: '🎾', Pickleball: '🏓', Rugby: '🏉', Tennis: '🎾', Volleyball: '🏐' };
+const ICONS = { 'American Football': '🏈', Badminton: '🏸', Basketball: '🏀', 'Field Hockey': '🏑', Football: '⚽', Futsal: '⚽', Handball: '🤾', 'Ice Hockey': '🏒', Netball: '🏐', Padel: '🎾', Pickleball: '🏓', Rugby: '🏉', Tennis: '🎾', Volleyball: '🏐' };
 const ON_HOMEPAGE = ['football_give_and_go', 'basketball_pick_and_roll', 'tennis_serve_wide'];
 
 // The names inside a drawing are its own on the whole page.

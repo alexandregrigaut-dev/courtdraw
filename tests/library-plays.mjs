@@ -25,11 +25,11 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
 const pt = ([x, y]) => ({ x, y });
 
-test('there are 56 plays in 13 sports, open to everybody, each with its own id and words', () => {
-  assert(PLAYS.length === 56, `${PLAYS.length} plays`);
-  assert(new Set(PLAYS.map(p => p.sport)).size === 13, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
+test('there are 60 plays in 14 sports, open to everybody, each with its own id and words', () => {
+  assert(PLAYS.length === 60, `${PLAYS.length} plays`);
+  assert(new Set(PLAYS.map(p => p.sport)).size === 14, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
   assert(PLAYS.every(p => !('tier' in p)), 'a play is marked free or pro');
-  for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === 56, `two plays with the same ${k}`);
+  for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === 60, `two plays with the same ${k}`);
   all(PLAYS.filter(p => !/^[a-z0-9_]{6,64}$/.test(p.id) || !p.name || p.description.length < 40 || !COURTS[p.courtId] || !/^(Offense|Defense|Set Piece|Drill)$/.test(p.category)).map(p => p.id));
 });
 
@@ -109,7 +109,7 @@ test('the plays of before are hidden by their id, and lead to a new play or to t
 });
 
 // ── The pages ────────────────────────────────────────────────────────────────
-const PAGE = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
+const PAGE = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
 const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d));
 test('the page of a sport lists its own plays, each with a link that opens it; the others have no such list', () => {
@@ -154,8 +154,8 @@ test('every sentence about the number of plays or of their sports has the number
   const wrong = [];
   // The emails go to customers: their words wait for their own approval.
   for (const f of list('.').filter(f => /\.(html|js|mjs|py|txt|json|webmanifest)$/.test(f) && !/send-email\.js$|_play-render|play-page\.js/.test(f))) {
-    for (const [m, n] of read(f).matchAll(/(\d+)\+? (?:<[^>]*>)?(?:ready-made |browsable |coaching |play )*(?:plays\b|tactics\b|templates\b)[^.<]{0,30}/g)) if (/\+|ready|brows|template/.test(m) && n !== '56') wrong.push(`${f}: ${m}`);
-    for (const [m, n] of read(f).matchAll(/plays[^.<]{0,20} (?:across|in|covering) (\d+) sports/g)) if (n !== '13') wrong.push(`${f}: ${m}`);
+    for (const [m, n] of read(f).matchAll(/(\d+)\+? (?:<[^>]*>)?(?:ready-made |browsable |coaching |play )*(?:plays\b|tactics\b|templates\b)[^.<]{0,30}/g)) if (/\+|ready|brows|template/.test(m) && +n !== PLAYS.length) wrong.push(`${f}: ${m}`);
+    for (const [m, n] of read(f).matchAll(/plays[^.<]{0,20} (?:across|in|covering) (\d+) sports/g)) if (+n !== new Set(PLAYS.map(p => p.sport)).size) wrong.push(`${f}: ${m}`);
   }
   all(wrong);
 });
