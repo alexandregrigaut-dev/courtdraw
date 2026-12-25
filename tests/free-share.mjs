@@ -227,8 +227,10 @@ test('Pro and Club see what they saw before', async () => {
 test('Share stands beside Save, in view, on tablets and computers', async () => {
   for (const size of [COMPUTER, [1280, 720], [768, 1024], [1024, 768]]) for (const more of ['0', '1']) {
     const { ctx, page } = await open(size, '/app', { storage: { ...KNOWN, tb_expanded: more } });
-    const [save, share] = await page.evaluate(() => ['btn-save', 'btn-share'].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return [b.left, b.right, b.width]; }));
-    assert(share[2] > 30 && share[0] >= save[1] - 1 && share[0] - save[1] < 12 && share[1] <= size[0], `${size}, More ${more}: Save ${save}, Share ${share}`);
+    for (const end of [0, 9999]) {
+      const [save, share] = await page.evaluate(x => { document.getElementById('toolbar').scrollLeft = x; return ['btn-save', 'btn-share'].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return [b.left, b.right, b.width]; }); }, end);
+      assert(save[0] >= 0 && share[2] > 30 && share[0] >= save[1] - 1 && share[0] - save[1] < 12 && share[1] <= size[0], `${size}, More ${more}, bar at ${end}: Save ${save}, Share ${share}`);
+    }
     await ctx.close();
   }
 });

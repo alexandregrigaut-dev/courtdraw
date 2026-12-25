@@ -352,6 +352,14 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
     width: calc(54px + var(--edge)); min-width: calc(54px + var(--edge)); padding-right: calc(8px + var(--edge));
   }
 }
+/* On a wider screen they have their own place, and hold on to the edge when the
+   open bar is wider than the screen. */
+@media (min-width: 901px) {
+  #toolbar #btn-save, #toolbar #btn-share { position: sticky; z-index: 1; width: 44px; box-shadow: 0 0 0 4px var(--surface); }
+  #toolbar :is(#btn-save, #btn-share):not(:hover) { background: var(--surface); }
+  #toolbar #btn-save  { left: 4px;  right: 52px; }
+  #toolbar #btn-share { left: 52px; right: 4px; }
+}
 .tool-sep { width: 1px; min-width: 1px; height: 32px; background: var(--border); margin: 0 4px; }
 .tb-btn {
   min-width: 44px; height: 44px; border-radius: var(--radius);
@@ -2317,7 +2325,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn tb-advanced" id="btn-print" title="Print / Export PDF" onclick="exportPDF()">
     <span class="icon">🖨</span><span>Print</span>
   </button>
-  <button class="tb-btn tb-advanced" id="btn-present" title="Club Presentation Mode" onclick="enterPresentation()" style="display:none">
+  <button class="tb-btn tb-advanced" id="btn-present" title="Club Presentation Mode" onclick="enterPresentation()">
     <span class="icon">⛶</span><span>Present</span>
   </button>
   <button class="tb-btn tb-advanced" id="btn-video" title="Video / Photo overlay — draw on match footage or screenshots (Pro/Club)" onclick="openMediaUpload()">
@@ -8160,8 +8168,6 @@ function updateClubUI() {
   const myClubWrap = document.getElementById('my-club-wrap');
   if (myClubWrap) myClubWrap.style.display = (state.isClub && !state.isClubOwner) ? 'block' : 'none';
   if (state.isClub && !state.isClubOwner) loadMyClub();
-  const presentBtn = document.getElementById('btn-present');
-  if (presentBtn) presentBtn.style.display = 'flex';
 }
 
 // ── My Club panel (coaches only) ──────────────────────────────────────────
