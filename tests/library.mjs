@@ -49,24 +49,23 @@ export const signOut = later, signInWithPopup = later, setPersistence = later, u
 export const getAdditionalUserInfo = none, browserLocalPersistence = {}, browserSessionPersistence = {};
 export class GoogleAuthProvider { setCustomParameters() {} }
 `;
-const TEAM = { sport: 'American Football', courtId: 'american_football', authorName: 'CourtDraw Team', objects: [], phases: [], currentPhase: 0, saveCount: 0,
+const LIBRARY = require(path.join(ROOT, 'tactics-library.js'));
+// What the server sends: the plays of coaches.
+const COACH = { id: 'coach-play', name: 'By a coach', authorName: 'coach_anna', sport: 'Table Tennis', courtId: 'table_tennis', objects: [], phases: [], currentPhase: 0, saveCount: 0,
   tokens: [{ team: 'blue', label: 'QB', pct: [0.4, 0.5] }, { team: 'ball', label: '', pct: [0.5, 0.5] }] };
-// The public list holds two plays that are also in the app, and one by a coach.
-const builtIn = [...fs.readFileSync(path.join(ROOT, 'tactics-library.js'), 'utf8').matchAll(/^\s*\{?\s*id:\s*['"]([\w-]+)['"]/gm)].map(m => m[1]);
-const PLAYS = [{ ...TEAM, id: builtIn[0], name: 'Public one' }, { ...TEAM, id: builtIn[1], name: 'Public two', sport: 'Netball', courtId: 'netball' },
-  { ...TEAM, id: 'coach-play', name: 'By a coach', authorName: 'coach_anna', sport: 'Table Tennis', courtId: 'table_tennis' }];
+const PLAYS = [COACH];
 
 let browser;
-async function open(address, storage = {}) {
+async function open(address, storage = {}, answer = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 760 }, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
     { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'american_football', ...storage });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
-  await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ plays: PLAYS, total: PLAYS.length }) }));
+  await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ plays: PLAYS, total: PLAYS.length }), ...answer }));
   const page = await ctx.newPage(); page.setDefaultTimeout(8000);
   await page.goto(BASE + address);
-  if (address === '/app') await page.waitForFunction(() => document.querySelector('.player-token'));
+  if (address.startsWith('/app')) await page.waitForFunction(() => document.querySelector('.player-token'));
   return { ctx, page };
 }
 
@@ -75,9 +74,7 @@ test('the library in the app has every play once', async () => {
   await page.evaluate(() => openCommunityLibrary());
   await page.waitForFunction(() => window.__communityPlays && window.__communityPlays.length);
   const ids = await page.evaluate(() => _getCommCurrentPlays().map(t => t.id));
-  const twice = ids.filter((id, i) => ids.indexOf(id) !== i);
-  assert(!twice.length, `twice: ${twice}`);
-  assert(ids.length === builtIn.length + 1 && builtIn.length > 50, `${ids.length} plays, ${builtIn.length} of them built in`);
+  assert(ids.length === 57 && new Set(ids).size === 57, `${ids.length} plays, ${new Set(ids).size} different`);
   await ctx.close();
 });
 
@@ -88,28 +85,109 @@ test('CourtDraw Team is a plain name, a coach is a link', async () => {
   await page.waitForTimeout(200);
   await page.evaluate(() => { commLibState.sport = 'All'; renderCommunityGrid(); });
   const who = name => page.locator('.comm-card', { hasText: name }).locator('.comm-author').evaluate(e => [e.tagName, e.textContent]);
-  assert(String(await who('Public one')) === 'DIV,CourtDraw Team', await who('Public one'));
+  assert(String(await who('Give-and-Go')) === 'DIV,CourtDraw Team', await who('Give-and-Go'));
   assert(String(await who('By a coach')) === 'A,@coach_anna', await who('By a coach'));
   await ctx.close();
 });
 
-test('the public library: the ball of the sport, the name without @, no program code', async () => {
+test('the public library: every play, the ball of the sport, the name without @, no program code', async () => {
   const { ctx, page } = await open('/community');
   await page.waitForSelector('.filter-pill[data-sport="Netball"]');
+  const card = name => page.locator('.play-card', { hasText: name }).first();
+  for (const [name, sport] of [['Inside Run', '\u{1F3C8} American Football'], ['Feed the Circle', '\u{1F3D0} Netball'], ['By a coach', '\u{1F3D3} Table Tennis']]) {
+    await page.locator(`.filter-pill[data-sport="${sport.slice(3)}"]`).click();
+    assert((await card(name).locator('.play-card-sport').textContent()).trim() === sport, `${name}: ${await card(name).locator('.play-card-sport').textContent()}`);
+    assert(await card(name).locator('.play-card-author').textContent() === (name === 'By a coach' ? 'by @coach_anna' : 'by CourtDraw Team'), await card(name).locator('.play-card-author').textContent());
+  }
   await page.locator('.filter-pill[data-sport="all"]').click();
-  const card = name => page.locator('.play-card', { hasText: name });
-  const sport = async name => (await card(name).locator('.play-card-sport').textContent()).trim();
-  assert(await sport('Public one') === '\u{1F3C8} American Football', await sport('Public one'));
-  assert(await sport('Public two') === '\u{1F3D0} Netball', await sport('Public two'));
-  assert(await sport('By a coach') === '\u{1F3D3} Table Tennis', await sport('By a coach'));
-  assert(await card('Public one').locator('.play-card-author').textContent() === 'by CourtDraw Team', await card('Public one').locator('.play-card-author').textContent());
-  assert(await card('By a coach').locator('.play-card-author').textContent() === 'by @coach_anna', 'the coach');
-  const text = await page.locator('body').innerText();
-  assert(!/\$\{|Array\.from/.test(text), 'program code on the page');
-  // One player, one ball, a line every five yards.
-  const svg = card('Public one').locator('svg');
-  assert(await svg.locator('circle[fill="#60a5fa"]').count() === 1, 'the ball is drawn as a player');
+  while (await page.locator('#load-more-btn').isVisible()) await page.locator('#load-more-btn').click();
+  assert(await page.locator('.play-card').count() === 57, `${await page.locator('.play-card').count()} cards`);
+  assert(!/\$\{|Array\.from/.test(await page.locator('body').innerText()), 'program code on the page');
+  // Seven of blue, five of red, a line every five yards, an arrowhead on every arrow.
+  const svg = card('Inside Run').locator('svg');
+  assert(await svg.locator('circle[fill="#60a5fa"]').count() === 7, 'the players');
   assert(await svg.locator('line').count() > 20, 'no yard lines');
+  assert(await svg.locator('[marker-end]').count() === 4, 'the arrowheads');
+  // A click opens the play itself.
+  await card('Inside Run').locator('.play-card-thumb').click();
+  await page.waitForURL(/\/app/);
+  await page.waitForFunction(() => window.state === undefined ? document.querySelectorAll('.player-token').length === 12 : true);
+  await ctx.close();
+});
+
+test('the public library shows its own plays when the server does not answer', async () => {
+  const { ctx, page } = await open('/community', {}, { status: 500 });
+  await page.waitForSelector('.play-card');
+  assert(await page.locator('.play-card').count() === 24, `${await page.locator('.play-card').count()} cards`);
+  await ctx.close();
+});
+
+// What is on the board, and what lies over it.
+const board = page => page.evaluate(() => ({ court: state.courtId, players: state.tokenPositions.map(t => [t.team, t.label, ...t.pct]), arrows: state.objects, free: state.freeCourt, search: location.search,
+  over: [...document.querySelectorAll('.modal-backdrop.open')].map(e => e.id).join() }));
+const NEW = { cd_welcomed: '', courtdraw_free_court: '' };
+test('/app?play= opens a play for a new visitor: nothing over it, and no court used up', async () => {
+  for (const id of ['basketball_give_and_go', 'icehockey_umbrella']) {
+    const { ctx, page } = await open(`/app?play=${id}`, NEW), play = LIBRARY.find(p => p.id === id);
+    await page.waitForTimeout(2500);
+    const b = await board(page);
+    assert(b.court === play.courtId && JSON.stringify(b.arrows) === JSON.stringify(play.objects), `${id}: ${b.court}, ${b.arrows.length} arrows`);
+    assert(JSON.stringify(b.players) === JSON.stringify(play.tokens.map(t => [t.team, t.label, ...t.pct])), `${id}: ${JSON.stringify(b.players)}`);
+    assert(!b.over, `${id}: under ${b.over}`);
+    assert(!b.free && !b.search, `${id}: free court ${b.free}, address ${b.search}`);
+    await ctx.close();
+  }
+});
+
+test('drawing on a free play from a link leaves the free court to choose; on a Pro one it is chosen as before', async () => {
+  for (const [id, court] of [['basketball_give_and_go', null], ['icehockey_umbrella', 'ice_hockey']]) {
+    const { ctx, page } = await open(`/app?play=${id}`, NEW);
+    await page.waitForFunction(n => state.objects.length === n, LIBRARY.find(p => p.id === id).objects.length);
+    await page.waitForTimeout(400);
+    await page.evaluate(() => setTool('arrow'));
+    const box = await page.locator('#drawing-canvas').boundingBox();
+    const draw = async y => { await page.mouse.move(box.x + box.width * .3, box.y + box.height * y); await page.mouse.down(); await page.mouse.move(box.x + box.width * .5, box.y + box.height * (y + .05), { steps: 5 }); await page.mouse.up(); };
+    const before = (await board(page)).arrows.length;
+    await draw(.85);
+    const b = await board(page);
+    assert(b.arrows.length === before + 1 && b.free === court, `${id}: ${b.arrows.length - before} drawn, free court ${b.free}`);
+    // Another court is their own choice again.
+    if (!court) { await page.evaluate(() => switchCourt('padel', false, true)); await page.waitForTimeout(300); await page.evaluate(() => setTool('arrow')); await draw(.5); assert((await board(page)).free === 'padel', `after padel: ${(await board(page)).free}`); }
+    await ctx.close();
+  }
+});
+
+test('/app?play= opens the play of a coach too, and the library when there is no such play', async () => {
+  for (const [id, want] of [['coach-play', 'table_tennis'], ['padel_rulo', null], ['nothing_here', null]]) {
+    const { ctx, page } = await open(`/app?play=${id}`);
+    await page.waitForTimeout(2500);
+    const b = await board(page);
+    if (want) assert(b.court === want && !b.over, `${id}: ${b.court} ${b.over}`);
+    else assert(b.over === 'community-library-modal' || await page.locator('#community-library-modal.open').count(), `${id}: ${b.over}`);
+    await ctx.close();
+  }
+});
+
+test('an arrow with a bend can be moved, erased, undone and shared', async () => {
+  const { ctx, page } = await open('/app?play=basketball_give_and_go', { courtdraw_free_court: 'basketball_half' });
+  await page.waitForFunction(() => state.objects.length === 4);
+  await page.waitForTimeout(400);
+  const box = await page.locator('#drawing-canvas').boundingBox(), xy = (x, y) => [box.x + box.width * x / 1000, box.y + box.height * y / 600];
+  // The middle of its first and of its second part, away from the players.
+  await page.evaluate(() => setTool('select'));
+  await page.mouse.move(...xy(460, 265)); await page.mouse.down(); await page.mouse.move(...xy(460, 295), { steps: 4 }); await page.mouse.up();
+  const moved = (await board(page)).arrows[1].points;
+  assert(moved.length === 3 && moved.every((p, i) => Math.abs(p[1] - [300, 235, 295][i] - 30) < 3), `moved: ${JSON.stringify(moved)}`);
+  await page.evaluate(() => { undo(); setTool('eraser'); });
+  await page.mouse.move(...xy(566, 266)); await page.mouse.down(); await page.mouse.up();
+  assert((await board(page)).arrows.length === 3, `erased: ${(await board(page)).arrows.length} left`);
+  await page.evaluate(() => undo());
+  const hash = await page.evaluate(() => { let link = ''; navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { link = t; } } }); shareBoard(); return new Promise(r => setTimeout(() => r(link), 500)); });
+  assert(hash, 'no link');
+  await page.goto('about:blank'); await page.goto(BASE + '/app#s=' + new URL(hash).searchParams.get('p'));
+  await page.waitForTimeout(1000);
+  const b = await board(page);
+  assert(b.arrows.some(o => o.points?.length === 3), `shared: ${JSON.stringify(b.arrows).slice(0, 200)}`);
   await ctx.close();
 });
 

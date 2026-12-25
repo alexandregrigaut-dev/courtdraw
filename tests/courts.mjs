@@ -210,7 +210,7 @@ test('no drawing has program code in it, on any page', () => {
 test('the boards on the homepage have a full team at most, and nobody on the net', () => {
   const html = read('index.html');
   for (const [svg] of html.matchAll(/<svg viewBox="0 0 1000 600"[\s\S]*?<\/svg>/g)) {
-    const t = [...svg.matchAll(/<circle cx="(\d+)" cy="(\d+)" r="2[02]" fill="(#60a5fa|#dc2626)"/g)].map(m => ({ x: +m[1], y: +m[2], team: m[3] }));
+    const t = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="2[02]" fill="(#60a5fa|#dc2626)"/g)].map(m => ({ x: +m[1], y: +m[2], team: m[3] }));
     const max = /FOOTBALL/.test(svg) ? 11 : /BASKETBALL/.test(svg) ? 5 : 2;
     for (const c of ['#60a5fa', '#dc2626']) assert(t.filter(x => x.team === c).length <= max, `${t.filter(x => x.team === c).length} players in one team`);
     t.forEach((a, i) => t.slice(i + 1).forEach(b => assert(gap(a, b) >= 40, `two players ${gap(a, b).toFixed(0)} apart`)));

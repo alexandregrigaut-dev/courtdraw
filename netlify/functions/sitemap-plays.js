@@ -11,6 +11,8 @@
 
 const admin = require('firebase-admin');
 const { playHasContent } = require('./_play-render');
+const { isOldPlay } = require('./_old-plays');
+const LIBRARY = require('../../tactics-library.js');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -33,25 +35,30 @@ const xmlEscape = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
+const entry = (id, published) => `  <url>\n    <loc>${xmlEscape(`${SITE}/play/${id}`)}</loc>\n`
+  + (published ? `    <lastmod>${published}</lastmod>\n` : '')
+  + `    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`;
+
 exports.handler = async () => {
+  const urls = LIBRARY.map(p => entry(p.id));
   let snap;
   try {
     snap = await db.collection('communityPlays').limit(MAX_URLS).get();
   } catch (e) {
     console.error('[sitemap-plays] Firestore read failed:', e.message);
-    // An empty-but-valid sitemap beats a 500: a crawler treats the error as a
+    // The plays of the library alone beat a 500: a crawler treats the error as a
     // problem with the site, and may drop URLs it already has.
     return {
       statusCode: 200,
       headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
-      body: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>',
+      body: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>',
     };
   }
 
   const safeParse = (s, fb) => { try { return JSON.parse(s); } catch (e) { return fb; } };
 
-  const urls = [];
   for (const doc of snap.docs) {
+    if (isOldPlay(doc.id)) continue;
     const d = doc.data() || {};
     const play = {
       objects: safeParse(d.objectsJson, []),
@@ -62,11 +69,7 @@ exports.handler = async () => {
     const published = d.publishedAt && typeof d.publishedAt.toDate === 'function'
       ? d.publishedAt.toDate().toISOString().slice(0, 10)
       : null;
-    urls.push(
-      `  <url>\n    <loc>${xmlEscape(`${SITE}/play/${doc.id}`)}</loc>\n`
-      + (published ? `    <lastmod>${published}</lastmod>\n` : '')
-      + `    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`
-    );
+    urls.push(entry(doc.id, published));
   }
 
   return {

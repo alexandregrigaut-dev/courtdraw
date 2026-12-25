@@ -1,6 +1,7 @@
 /**
  * get-community-plays.js — Public Netlify Function
- * Returns all published community plays from Firestore.
+ * Returns the plays coaches have published, from Firestore. The plays of the
+ * library are not in here: every page has them from tactics-library.js.
  * No authentication required — community plays are publicly readable.
  *
  * Firestore collection: communityPlays
@@ -18,6 +19,7 @@
 
 const admin = require('firebase-admin');
 const { realLoadCount } = require('./_play-count');
+const { isOldPlay } = require('./_old-plays');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -46,7 +48,7 @@ exports.handler = async (event) => {
 
     // First pass: build the raw play list and collect UIDs that need username resolution
     // (plays published before the username feature have an email in authorName)
-    const rawPlays = snap.docs.map(d => {
+    const rawPlays = snap.docs.filter(d => !isOldPlay(d.id)).map(d => {
       const data = d.data();
       const publishedAt = data.publishedAt && typeof data.publishedAt.toDate === 'function'
         ? data.publishedAt.toDate().toISOString()
