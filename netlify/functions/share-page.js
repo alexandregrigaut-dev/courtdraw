@@ -70,6 +70,8 @@ const page = ({ title, description, bodyHtml, status }) => ({
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<!-- The play is in this address: the next page must not hand it on. -->
+<meta name="referrer" content="strict-origin">
 <!-- A shared board belongs to whoever holds the link. It is never a search result. -->
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
@@ -143,6 +145,9 @@ exports.handler = async (event) => {
   const svg = playToSvg(play, { title: `${sport} play` });
   // The app and embed.html both read this exact fragment format.
   const appUrl   = `/app#s=${encodeURIComponent(encoded)}`;
+  // An empty board of the same sport.
+  const court = /^[a-z0-9_]{1,40}$/.test(play.courtId) ? `court=${play.courtId}&` : '';
+  const startUrl = `/app?${court}utm_source=shared_board&utm_medium=share_page&utm_campaign=viral_loop`;
   const embedUrl = `${SITE}/embed.html#s=${encodeURIComponent(encoded)}`;
 
   return page({
@@ -153,7 +158,7 @@ exports.handler = async (event) => {
 <p class="sub">${phases > 1 ? `${phases} phases · ` : ''}Shared from CourtDraw</p>
 <div class="board">${svg}</div>
 <a class="cta" href="${esc(appUrl)}">Open this play in CourtDraw →</a>
-<a class="ghost" href="/app">Start a blank board</a>
+<a class="ghost" href="${esc(startUrl)}">Draw your own, free →</a>
 <details>
   <summary>Embed this play on your club site</summary>
   <code>&lt;iframe src="${esc(embedUrl)}" width="100%" height="480" style="border:0;border-radius:12px" title="${esc(sport)} play"&gt;&lt;/iframe&gt;</code>

@@ -31,7 +31,7 @@ if (args.includes('--list')) { console.log(files.join('\n')); process.exit(0); }
 // How long the slow files take on GitHub, in seconds. It only decides which part
 // a file goes to: one that is not here, or takes longer by now, still runs.
 const SECONDS = {
-  'smoke.mjs': 430, 'paywall-recovery.mjs': 280, 'cookie-choice.mjs': 115, 'phone-board.mjs': 110, 'windows.mjs': 60, 'one-position.mjs': 60,
+  'smoke.mjs': 430, 'paywall-recovery.mjs': 280, 'cookie-choice.mjs': 115, 'phone-board.mjs': 110, 'free-share.mjs': 70, 'windows.mjs': 60, 'one-position.mjs': 60,
   'double-purchase.mjs': 60, 'withdrawal.mjs': 60, 'google-first-tap.mjs': 45, 'paywall-signin.mjs': 45,
   'pending-checkout.mjs': 45, 'board-draft.mjs': 25, 'club-look.mjs': 25, 'sign-in-form.mjs': 25, 'auth-domain.mjs': 20, 'install-banner.mjs': 20,
 };

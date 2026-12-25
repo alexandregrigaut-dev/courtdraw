@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <!-- A shared play leaves the address before anything else can read it. -->
+  <script>if(location.hash.indexOf('#s=')===0){window.sharedPlay=location.hash;history.replaceState(null,'',location.pathname+location.search);}</script>
   <script src="/src/privacy-choice.js" data-meta data-app></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>CourtDraw — Tactics Board for Coaches | 38+ Sports</title>
@@ -917,27 +919,28 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
   display: none;
   align-items: center; justify-content: center; gap: 10px;
   padding: 0 16px env(safe-area-inset-bottom);
-  height: calc(42px + env(safe-area-inset-bottom));
-  min-height: calc(42px + env(safe-area-inset-bottom));
+  height: var(--sf-h); min-height: var(--sf-h); box-sizing: border-box;
   flex-shrink: 0;
   background: #0a1628;
   border-top: 1px solid rgba(255,255,255,0.1);
   font-size: 13px; color: rgba(255,255,255,0.65);
 }
 body.share-view #share-footer { display: flex; }
+/* Where the bars float over the board, the board ends above this strip. */
+body.share-view:not(.is-signed-in) { --sf-h: calc(48px + env(safe-area-inset-bottom)); }
 /* ...but never to someone who already has an account. The footer pitches a
-   free sign-up, and showing "sign up free" with a Create Account button to a
-   paying Pro or Club subscriber reads as though their subscription isn't
-   registered. The share-view class itself has to stay on the body either way:
+   free board without an account, which to a paying Pro or Club subscriber
+   reads as though their subscription isn't registered. The share-view class
+   itself has to stay on the body either way:
    it also suppresses the save nudge, which is right for anyone viewing
    another coach's play, signed in or not. */
 body.share-view.is-signed-in #share-footer { display: none; }
-#share-footer-text strong { color: #f1f5f9; font-weight: 700; }
+#share-footer strong { color: #f1f5f9; font-weight: 700; }
 #share-footer-cta {
   display: inline-flex; align-items: center;
   background: #2563eb; color: #fff; text-decoration: none;
-  border-radius: 8px; padding: 5px 13px;
-  font-size: 12px; font-weight: 700; white-space: nowrap;
+  border-radius: 8px; padding: 0 14px; height: 40px;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
   flex-shrink: 0; transition: background 0.15s;
 }
 #share-footer-cta:hover { background: #2563eb; }
@@ -1418,8 +1421,10 @@ body.presentation-mode #presentation-overlay { display: flex; }
 
   /* Court gets the full screen */
   #board-area {
-    position: fixed; top: var(--mc-h, 0px); left: 0; right: 0; bottom: 0;
+    position: fixed; top: var(--mc-h, 0px); left: 0; right: 0; bottom: var(--sf-h, 0px);
   }
+  body.share-view:not(.is-signed-in) #board-area { padding-bottom: 18px; }
+  #share-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; }
 
   /* Glass header */
   #app-header {
@@ -1503,8 +1508,9 @@ body.presentation-mode #presentation-overlay { display: flex; }
   will-change: transform;
 }
 body.portrait-mode #board-area {
-  position: fixed; top: var(--mc-h, 0px); left: 0; right: 0; bottom: 0;
+  position: fixed; top: var(--mc-h, 0px); left: 0; right: 0; bottom: var(--sf-h, 0px);
 }
+body.portrait-mode #share-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; }
 /* When a photo overlay is active, board-area expands to cover the full
    viewport in every layout (portrait, landscape mobile, desktop/tablet).
    Header + toolbar float on top via their higher z-index. */
@@ -1578,7 +1584,7 @@ body.portrait-mode #toolbar-toggle-btn { display: none !important; }
 #pt-bottom-hint::after, #pt-top-hint::after {
   content: "···";
 }
-#pt-bottom-hint { bottom: max(4px, env(safe-area-inset-bottom)); right: 4px; }
+#pt-bottom-hint { bottom: max(var(--sf-h, 0px) + 4px, env(safe-area-inset-bottom)); right: 4px; }
 #pt-top-hint    { top: calc(var(--pc-h, 0px) + 4px); right: 4px; }
 body.portrait-mode #pt-bottom-hint,
 body.portrait-mode #pt-top-hint    { display: block; }
@@ -2263,7 +2269,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn tb-advanced" id="btn-present" title="Club Presentation Mode" onclick="enterPresentation()" style="display:none">
     <span class="icon">⛶</span><span>Present</span>
   </button>
-  <button class="tb-btn tb-advanced" id="btn-share" title="Copy share link" onclick="shareBoard()">
+  <button class="tb-btn tb-advanced" id="btn-share" title="Share this play by link" onclick="shareBoard()">
     <span class="icon">🔗</span><span>Share</span>
   </button>
   <button class="tb-btn tb-advanced" id="btn-video" title="Video / Photo overlay — draw on match footage or screenshots (Pro/Club)" onclick="openMediaUpload()">
@@ -2288,8 +2294,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <line x1="20.5" y1="9.8" x2="20.5" y2="18.2" stroke="white" stroke-width="0.75"/>
     <line x1="2" y1="14" x2="26" y2="14" stroke="white" stroke-width="0.75"/>
   </svg>
-  <span id="share-footer-text">You're viewing a shared play — sign up free to draw your own</span>
-  <a id="share-footer-cta" href="/login.html?utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop">Create Account →</a>
+  <strong>CourtDraw</strong>
+  <span id="share-footer-text">You're viewing a shared play. Draw your own: free, no account needed.</span>
+  <a id="share-footer-cta" href="/app?utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop">Draw your own →</a>
 </div>
 
 <!-- Modal: Court Picker -->
@@ -2570,10 +2577,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <div class="pw-cell">
           <span class="pw-check">✓</span>
           <div><div class="pw-feat">Clean export</div><div class="pw-feat-sub">PNG &amp; PDF, no watermark</div></div>
-        </div>
-        <div class="pw-cell">
-          <span class="pw-check">✓</span>
-          <div><div class="pw-feat">Share links</div><div class="pw-feat-sub">one link, anyone can view</div></div>
         </div>
         <div class="pw-cell">
           <span class="pw-check">✓</span>
@@ -3578,6 +3581,15 @@ function trackFirstAction(source) {
   gtag('event', 'first_action', { event_category: 'engagement', source, court_id: state.courtId });
 }
 
+// Somebody who came through a shared play: 'shared' while they look at that
+// board, 'own' on the empty one its invitation opens. Told once per page.
+let _fromSharedPlay = null;
+function trackSharedPlayDraw() {
+  if (!_fromSharedPlay) return;
+  gtag('event', 'shared_play_draw', { event_category: 'engagement', court_id: state.courtId, board: _fromSharedPlay });
+  _fromSharedPlay = null;
+}
+
 // ── Save nudge ────────────────────────────────────────────────────────
 // Measured 18–21 Sep 2026: 149 users touched the board, 10 opened the save
 // dialog (6.7%), and of those 10, five completed the save. The dialog isn't
@@ -3745,7 +3757,7 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   if (phaseBtn) phaseBtn.textContent = isPro ? '+ Phase' : '+ Phase 🔒';
   // Apply/remove pro-lock visual cue on gated toolbar buttons
   const hasPro = isPro || isClub;
-  ['btn-print', 'btn-share', 'btn-video', 'btn-clip'].forEach(id => {
+  ['btn-print', 'btn-video', 'btn-clip'].forEach(id => {
     const btn = document.getElementById(id);
     if (btn) btn.classList.toggle('pro-lock', !hasPro);
   });
@@ -3928,7 +3940,8 @@ function portraitBoard() {
   const asking = on && document.body.classList.contains('pc-on');
   const bar    = id => document.getElementById(id).offsetHeight;
   const gap    = asking ? bar('app-header') : on ? 18 : 0;
-  const bottom = asking ? bar('phase-bar') + bar('toolbar') : 0;
+  const shared = bar('share-footer');   // 0 when it is not shown
+  const bottom = (asking ? bar('phase-bar') + bar('toolbar') : 0) + (shared && shared + 18);
   const top    = (on ? _stripHeight : 0) + gap;
   return { W: window.innerWidth, H: window.innerHeight - top - bottom, top, gap };
 }
@@ -4015,6 +4028,7 @@ function scheduleSyncCanvas() { clearTimeout(__syncTimer); __syncTimer = setTime
 const resizeObs = new ResizeObserver(scheduleSyncCanvas);
 resizeObs.observe(container);
 resizeObs.observe(container.parentElement);  // also watch board-area for portrait resize
+resizeObs.observe(document.getElementById('share-footer'));   // hidden once someone turns out to be signed in
 // Also sync on orientation change — iOS doesn't always fire resize
 window.addEventListener('orientationchange', () => { setTimeout(syncCanvas, 120); });
 
@@ -4243,12 +4257,7 @@ function onDown(e) {
   // Suppress drawing during pinch-to-zoom
   if (state.pinching) return;
   // Free users viewing a community play on a locked court: canvas is read-only
-  if (!state.isPro && !state.isClub && state.freeCourt
-      && state.courtId !== state.freeCourt
-      && !COURTS.find(c => c.id === state.courtId)?.free) {
-    openCourtPaywall(COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your sport');
-    return;
-  }
+  if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
   if (state.tool === 'text') { handleTextTool(e); return; }
   const { nx, ny } = getPos(e);
   if (state.tool === 'select') { handleSelectDown(e, nx, ny); return; }
@@ -4261,7 +4270,7 @@ function onDown(e) {
     gtag('event', 'first_draw', { event_category: 'engagement', court_id: state.courtId });
     tellMeta('FirstDraw');   // once per browser
   }
-  if (state.tool !== 'eraser') trackFirstAction('draw');
+  if (state.tool !== 'eraser') { trackFirstAction('draw'); trackSharedPlayDraw(); }
   // Save undo snapshot before the first erase so the whole drag gesture is one undo unit
   if (state.tool === 'eraser') { saveUndo(); eraseAt(nx, ny); redrawAll(); }
   canvas.setPointerCapture(e.pointerId);
@@ -5354,6 +5363,15 @@ function renderCourtGrid(filter) {
 
 function filterCourts(q) { renderCourtGrid(q); }
 
+// A board on a court that is not theirs: they can look at it, not draw on it.
+function courtIsLocked() {
+  return !state.isPro && !state.isClub && !!state.freeCourt && state.courtId !== state.freeCourt
+    && !COURTS.find(c => c.id === state.courtId)?.free;
+}
+function freeCourtName() {
+  return COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your sport';
+}
+
 // The first court someone draws on becomes their free court. Looking around the
 // picker costs nothing: only a finished drawing decides it.
 function claimFreeCourt() {
@@ -6315,7 +6333,6 @@ function closeReturnBanner() {
 const FEATURE_PREVIEWS = {
   phases:    { icon: '📐', title: 'Phase-by-Phase Animation',   desc: 'Plan your play in up to 5 steps. Each phase shows exactly how players and the ball move. Tap through them during a timeout.' },
   video:     { icon: '📹', title: 'Video & Photo Overlay',      desc: 'Load match footage or a screenshot and draw plays directly on top — frame by frame for video, instant annotation for photos. Perfect for post-match analysis and game prep.' },
-  share:     { icon: '🔗', title: 'Live Shareable Board Links', desc: 'Generate a link to your play. Anyone with it can open the exact tactic in their browser — no account needed.' },
   animation: { icon: '▶️',  title: 'Animated Playback',         desc: 'Watch your tactical sequence play out automatically — perfect for showing your team the full flow of a play.' },
   export:    { icon: '🖼',  title: 'Clean Export — No Watermark', desc: 'Export your play as a high-resolution PNG or PDF with no watermark — ready for presentations, WhatsApp, or your club app.' },
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
@@ -7719,8 +7736,15 @@ function dl(){
 // ══════════════════════════════════════════════
 // SHARE BOARD
 // ══════════════════════════════════════════════
+// Free for a play with one phase, on the court they may use. On a phone the link
+// goes to the phone's own share sheet, elsewhere to the clipboard.
 function shareBoard() {
-  if (!state.isPro && !state.isClub) { showFeaturePreview('share', 'Shareable board links are a Pro feature.'); return; }
+  const paid = state.isPro || state.isClub;
+  if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
+  if (!paid && state.phases && state.phases.length > 1) {
+    openPaywall('Sharing a play with more than one phase is a Pro feature. A play with one phase is free to share.', 'share_phases');
+    return;
+  }
   saveCurrentPhase();
   const payload = {
     courtId: state.courtId,
@@ -7757,35 +7781,64 @@ function shareBoard() {
     // gone. Still bounded, because a URL has to survive being pasted into
     // WhatsApp, an email client and a server access log.
     if (url.length > 8000) { showToast('Board too complex to share via link — save it to your library instead.'); return; }
-    navigator.clipboard.writeText(url)
-      .then(() => {
-        gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId });
-        if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
-        // Point 8: upsell Club to Pro users after sharing (once per session)
-        if (state.isPro && !state.isClub && !sessionStorage.getItem('cd_share_upsell_shown')) {
-          sessionStorage.setItem('cd_share_upsell_shown', '1');
-          showUpgradeToast(
-            'Link copied! With Club, your whole coaching staff gets their own editor + shared library ✦',
-            'Learn more →',
-            () => startCheckout('club'),
-            7000
-          );
-        } else {
-          showToast('Share link copied to clipboard!');
-        }
-      })
-      .catch(() => {
-        location.hash = '#s=' + encoded;
-        showToast('Link set — copy from address bar.');
-        gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId });
-        if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
-      });
+    sendShareLink(url, encoded);
   } catch { showToast('Could not generate share link.'); }
 }
 
+// Everything up to navigator.share runs inside the tap: Safari refuses a share
+// that comes later.
+async function sendShareLink(url, encoded) {
+  const told = (method) => {
+    gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId,
+      plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
+    if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
+  };
+  if (navigator.share && Math.min(screen.width, screen.height) < 600) {
+    try {
+      await navigator.share({ title: 'Play from CourtDraw', url });
+      told('share_sheet');
+      afterShare(false);
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;   // they closed it
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    location.hash = '#s=' + encoded;
+    showToast('Link set — copy from address bar.');
+    told('address_bar');
+    return;
+  }
+  told('copy');
+  afterShare(true);
+}
+
+// One line about the next plan up, once per session.
+function afterShare(copied) {
+  const free = !state.isPro && !state.isClub, key = free ? 'cd_free_share_line' : 'cd_share_upsell_shown';
+  if (!state.isClub && !sessionStorage.getItem(key)) {
+    sessionStorage.setItem(key, '1');
+    if (free) {
+      showUpgradeToast('Link ready. With Pro your play moves, phase by phase.', 'See Pro →',
+        () => openPaywall('With Pro your play moves, phase by phase.', 'share'), 7000);
+    } else {
+      showUpgradeToast(
+        `Link ${copied ? 'copied' : 'shared'}! With Club, your whole coaching staff gets their own editor + shared library ✦`,
+        'Learn more →',
+        () => startCheckout('club'),
+        7000
+      );
+    }
+  } else if (copied) {
+    showToast('Share link copied to clipboard!');
+  }
+}
+
 function loadFromHash() {
-  const hash = location.hash;
-  if (!hash.startsWith('#s=')) return false;
+  const hash = window.sharedPlay;   // taken out of the address at the top of this page
+  if (!hash) return false;
   try {
     // The fragment arrives in one of two shapes. "Copy share link" writes the
     // base64 straight into location.hash, but the share page builds its
@@ -7800,7 +7853,6 @@ function loadFromHash() {
     if (payload.objects) state.objects = payload.objects;
     if (payload.tokens) state.tokenPositions = payload.tokens;
     if (payload.phases) { state.phases = payload.phases; state.currentPhase = payload.currentPhase || 0; }
-    history.replaceState(null, '', location.pathname + location.search);
     return true;
   } catch { return false; }
 }
@@ -8934,10 +8986,7 @@ function successMomentUpsell(key, msg) {
 // Same dismissible-toast mechanism as the upsells above, but for ANY tier —
 // a coach who's built up a real library (not just tried the tool once) is a
 // good moment to nudge toward sharing, since every shared link is a
-// passive distribution channel (the viewer footer already carries a
-// "sign up free" CTA). Free users routing through shareBoard() land on the
-// existing Pro paywall for sharing — that's the current feature gate doing
-// its normal job, not something this prompt duplicates.
+// passive distribution channel (the viewer footer invites them to draw).
 // Milestone is 3 (not higher) because FREE_SAVES = 3 — anything above that
 // is unreachable for free-tier users, whose saveTactic() call is a no-op
 // past the cap (verified: this was originally set to 5 and silently never
@@ -9372,7 +9421,16 @@ function loadFromStorage() {
 function init() {
   loadFromStorage();
   const sharedBoard = loadFromHash();
-  if (sharedBoard) document.body.classList.add('share-view');
+  const _query = new URLSearchParams(location.search);
+  if (sharedBoard) {
+    document.body.classList.add('share-view');
+    document.getElementById('share-footer-cta').href = '/app?court=' + encodeURIComponent(state.courtId)
+      + '&utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop';
+    gtag('event', 'shared_play_opened', { event_category: 'engagement', court_id: state.courtId });
+  }
+  // The invitation on a shared play: an empty board of the same sport.
+  const _invited = _query.get('utm_source') === 'shared_board' && COURTS.some(c => c.id === _query.get('court'));
+  _fromSharedPlay = sharedBoard ? 'shared' : _invited ? 'own' : null;
   buildColors();
   buildSelectBar();
   // Initialize team color pickers and apply saved/default colors
@@ -9509,7 +9567,7 @@ function init() {
   }
   // Apply pro-lock visual cue on gated toolbar buttons (pre-Firebase state)
   if (!state.isPro) {
-    ['btn-print', 'btn-share', 'btn-video'].forEach(id => {
+    ['btn-print', 'btn-video'].forEach(id => {
       const btn = document.getElementById(id);
       if (btn) btn.classList.add('pro-lock');
     });
@@ -9546,7 +9604,8 @@ function init() {
     }
     // A drawing is about to come back, or already has: nothing may cover it.
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
-    if (!sharedBoard && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    // Nor over the board a shared play invited them to: its sport is chosen.
+    if (!sharedBoard && !_invited && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
