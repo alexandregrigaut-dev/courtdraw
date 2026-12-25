@@ -2271,7 +2271,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn" id="btn-formations" title="Formation presets" onclick="toggleFormationsPanel()" aria-label="Formations" style="display:none">
     <span class="icon">⬡</span><span>Formations</span>
   </button>
-  <button class="tb-btn" id="btn-pro-library" title="Community Tactic Library — browse 200+ plays" aria-label="Community Library" onclick="openCommunityLibrary()">
+  <button class="tb-btn" id="btn-pro-library" title="Community Tactic Library — browse ready-made plays" aria-label="Community Library" onclick="openCommunityLibrary()">
     <span class="icon">🌐</span><span>Community</span>
   </button>
   <button class="tb-btn" id="btn-save" title="Save tactic" onclick="openSaveDialog()">
@@ -2618,7 +2618,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <!-- Browsing and saving from the Community Library is free, so this
              cell names only what Pro actually adds: publishing into it. The
-             previous wording listed "Browse 200+ tactics" as a Pro benefit,
+             previous wording listed browsing it as a Pro benefit,
              which is the same claim the library badge used to make before it
              was corrected. -->
         <div class="pw-cell">
@@ -4614,7 +4614,7 @@ function handleSelectUp(nx, ny) {
   const dnx = nx - state.selectDragStart.nx;
   const dny = ny - state.selectDragStart.ny;
   if ((Math.abs(dnx) > 3 || Math.abs(dny) > 3) && state.preDragObjects) {
-    state.undoStack.push(state.preDragObjects);
+    state.undoStack.push(JSON.stringify(state.preDragObjects));
     if (state.undoStack.length > 50) state.undoStack.shift();
     state.redoStack = [];
     updateUndoButtons();
@@ -9544,13 +9544,16 @@ function init() {
       }
     } catch(e) {}
   }
+  // /app?play=<id>: the link to one play, on its page and on the page of its sport.
+  const _playId = new URLSearchParams(location.search).get('play');
+  if (_playId) window.addEventListener('load', () => setTimeout(() => openPlayById(_playId), 300));
   // Bring back a board that a navigation destroyed — the trip to Stripe, or
   // the fallback to the sign-in page. Deferred to window load like the
   // community play above, so the court SVG and tokens exist by the time it
   // lands. Skipped when this visit is already about a particular board: a
   // share link or a queued community play are both explicit, both arrive
   // after this would, and both would otherwise be fighting the draft.
-  const _wantsQueuedPlay = new URLSearchParams(location.search).get('loadplay') === '1';
+  const _wantsQueuedPlay = !!_playId || new URLSearchParams(location.search).get('loadplay') === '1';
   if (!sharedBoard && !_wantsQueuedPlay) {
     window.addEventListener('load', function() {
       setTimeout(function() {
@@ -9687,7 +9690,8 @@ function init() {
     // A drawing is about to come back, or already has: nothing may cover it.
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the board a shared play invited them to: its sport is chosen.
-    if (!sharedBoard && !_invited && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    // Nor over a play they asked for.
+    if (!sharedBoard && !_invited && !_wantsQueuedPlay && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -9783,10 +9787,10 @@ function updateAccountUI(user, isPro, isClub, isClubOwner) {
 // ── Pro Tactics Library ──────────────────────────────────
 // ══════════════════════════════════════════════════════════════════
 // COMMUNITY LIBRARY
-// Replaces the old "200+ Plays" Pro Library modal.
+// Replaces the old Pro Library modal.
 //
 // INTEGRATION NOTES:
-// - Seed data: window.TACTICS_LIBRARY (200+ local plays, always available)
+// - Seed data: window.TACTICS_LIBRARY (our own plays, always there)
 // - Published plays: Firestore `communityPlays` collection via get-community-plays.js
 // - Club tab: reuses get-club-tactics.js endpoint (existing Club Library data)
 // - All tiers can browse; save uses existing FREE_SAVES = 3 limit
@@ -9973,18 +9977,17 @@ function _tacticTypeToCat(tt) {
   return map[(tt||'').toLowerCase()] || '';
 }
 
-function _getCommCurrentPlays() {
-  if (commLibState.tab === 'club') return _commClubPlays || [];
-  // Community tab: seed plays + user-published plays (seed first for quality ordering)
-  // The public list has most of these too: its copy is the one to show.
-  const isPublic = new Set((window.__communityPlays || []).map(t => t.id));
-  const seed = (window.TACTICS_LIBRARY || []).filter(t => !isPublic.has(t.id)).map(t => ({
+function _libraryPlays() {
+  return (window.TACTICS_LIBRARY || []).map(t => ({
     ...t,
     _commId:    'seed_' + t.id,
     _source:    'seed',
     authorName: 'CourtDraw Team',
-    category:   t.category || '',
   }));
+}
+
+function _getCommCurrentPlays() {
+  if (commLibState.tab === 'club') return _commClubPlays || [];
   const published = (window.__communityPlays || []).map(t => ({
     ...t,
     _commId:  'pub_' + (t.id || t._firestoreId || ''),
@@ -9993,7 +9996,7 @@ function _getCommCurrentPlays() {
   }));
   // Newest first: user-published plays (already ordered by publishedAt desc from Firestore)
   // appear before the seed plays, which are treated as the baseline content.
-  return [...published, ...seed];
+  return [...published, ..._libraryPlays()];
 }
 
 // ── Grid rendering ────────────────────────────────────────────────────────────
@@ -10126,6 +10129,20 @@ function loadCommunityPlay(t) {
       body: JSON.stringify({ playId: t.id }),
     }).catch(() => {});
   }
+}
+
+// A play of the library, or one a coach has published. An address that leads to
+// neither opens the library, which has something for them.
+async function openPlayById(id) {
+  history.replaceState(null, '', location.pathname);
+  let play = _libraryPlays().find(t => t.id === id);
+  if (!play) {
+    await loadCommPlaysFromServer();
+    play = (window.__communityPlays || []).map(t => ({ ...t, _source: 'published' })).find(t => t.id === id);
+  }
+  if (play) return loadCommunityPlay(play);
+  showToast('That play is no longer here. These are the ones you can open.', 4000);
+  openCommunityLibrary();
 }
 
 // ── Server data loading ───────────────────────────────────────────────────────
@@ -10759,7 +10776,7 @@ document.addEventListener('DOMContentLoaded', init);
   </div>
 </div>
 
-<script src="tactics-library.js?v=206"></script>
+<script src="tactics-library.js?v=56"></script>
 
 <!-- Community Library Modal -->
 <div id="community-library-modal" role="dialog" aria-modal="true" aria-label="Community Library">

@@ -9,7 +9,7 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 - [Open the app](https://courtdraw.app/courtdraw-app.html): Start drawing immediately, no sign-up needed.
 - [Homepage](https://courtdraw.app/): Overview, pricing, and FAQ.
 - [All sports](https://courtdraw.app/sports/): Directory of all 38+ supported sport courts.
-- [Community library](https://courtdraw.app/community): 200+ browsable coaching plays across 12 sports.
+- [Community library](https://courtdraw.app/community): 56 ready-made plays in 13 sports, free to open, and the plays coaches publish.
 - [Coach profile pages](https://courtdraw.app/c/): Each coach who publishes to the Community library gets a public page at `/c/<username>` listing their plays.
 - Embeddable widget: any saved play can be embedded read-only on an external site via `<iframe src="https://courtdraw.app/embed.html#s=...">`, generated from the app's "Share" button.
 
