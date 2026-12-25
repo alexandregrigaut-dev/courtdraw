@@ -12,7 +12,10 @@ const PAGES = { 'American Football': 'american-football', Badminton: 'badminton'
 const ICONS = { 'American Football': '🏈', Badminton: '🏸', Basketball: '🏀', 'Field Hockey': '🏑', Football: '⚽', Handball: '🤾', 'Ice Hockey': '🏒', Netball: '🏐', Padel: '🎾', Pickleball: '🏓', Rugby: '🏉', Tennis: '🎾', Volleyball: '🏐' };
 const ON_HOMEPAGE = ['football_give_and_go', 'basketball_pick_and_roll', 'tennis_serve_wide'];
 
-const list = (sport, plays, esc) => `<section class="sp-section sp-plays">
+// The names inside a drawing are its own on the whole page.
+const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`);
+
+const list = (sport, plays, esc, playToSvg) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
@@ -20,7 +23,8 @@ const list = (sport, plays, esc) => `<section class="sp-section sp-plays">
         <p>Every play is free to open on the board. With Pro you change plays in every sport.</p>
       </div>
       <div class="plays-grid">
-${plays.map(p => `        <div class="play-card">
+${plays.map((p, i) => `        <div class="play-card">
+          <a href="/app?play=${p.id}" class="play-card-board" tabindex="-1" aria-hidden="true">${board(p, `p${i + 1}`, playToSvg)}</a>
           <div class="play-card-name"><a href="/play/${p.id}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a></div>
           <p class="play-card-desc">${esc(p.description)}</p>
           <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open ${esc(p.name)} on the board">Open this play →</a>
@@ -45,10 +49,10 @@ export function files(root) {
   const between = (text, name, inner) => text.replace(new RegExp(`(<!-- ${name} -->)[\\s\\S]*?([ ]*<!-- /${name} -->)`), (_, a, b) => `${a}\n${inner}\n${b}`);
   const out = Object.entries(PAGES).map(([sport, page]) => {
     const file = `${page}-tactics-board/index.html`;
-    return [file, read(file).replace(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/, () => list(sport, plays.filter(p => p.sport === sport), esc))];
+    return [file, read(file).replace(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/, () => list(sport, plays.filter(p => p.sport === sport), esc, playToSvg))];
   });
   let home = between(read('index.html'), 'plays', ON_HOMEPAGE.map(id => plays.find(p => p.id === id)).map((p, i) =>
-    card(p, playToSvg(p, { title: `${p.name}, ${p.sport}` }).replace(/(id="|url\(#)m(\d)/g, `$1home${i + 1}-$2`), esc)).join('\n'));
+    card(p, board(p, `home${i + 1}`, playToSvg), esc)).join('\n'));
   home = between(home, 'sports of the plays', [...new Set(plays.map(p => p.sport))].map(s =>
     `      <span style="padding:6px 18px;background:var(--surface);border:1px solid var(--border);border-radius:20px;font-size:13px;font-weight:600;">${ICONS[s]} ${s}</span>`).join('\n'));
   return [...out, ['index.html', home]];
