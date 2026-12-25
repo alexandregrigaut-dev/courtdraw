@@ -146,29 +146,30 @@ body.portrait-mode #trial-banner {
 /* Match Chart card — shown on the racket-sport courts only. Deliberately a
    quieter sibling of #trial-banner: that one is about money the customer is
    about to be charged, this one is a suggestion. Lower z-index,
-   so the trial banner always wins if both would show. */
-#mc-card {
+   so the trial banner always wins if both would show. The notice about the new
+   terms looks and sits the same. */
+:is(#mc-card, #terms-notice) {
   display: none; align-items: center; gap: 10px;
   background: var(--bg); border-bottom: 1px solid var(--border);
   padding: 8px 12px; font-size: 13px; line-height: 1.4; color: var(--text);
   position: relative; z-index: 8;
   flex: none;
 }
-#mc-card.show { display: flex; }
-#mc-card .mc-text { flex: 1; min-width: 0; }
-#mc-card .mc-text strong { font-weight: 700; }
-#mc-card .mc-btn {
+:is(#mc-card, #terms-notice).show { display: flex; }
+:is(#mc-card, #terms-notice) .mc-text { flex: 1; min-width: 0; }
+:is(#mc-card, #terms-notice) .mc-text strong { font-weight: 700; }
+:is(#mc-card, #terms-notice) .mc-btn {
   flex: none; background: var(--accent); color: var(--on-accent); border: 0;
   border-radius: var(--radius); padding: 6px 12px; font-size: 12.5px;
   font-weight: 700; cursor: pointer; font-family: inherit;
   text-decoration: none; white-space: nowrap;
 }
-#mc-card .mc-x {
+:is(#mc-card, #terms-notice) .mc-x {
   flex: none; background: none; border: 0; color: var(--text2);
   font-size: 15px; line-height: 1; cursor: pointer;
   width: 40px; height: 40px; margin: -4px -8px -4px -4px;
 }
-#mc-card .mc-x:hover { color: var(--text); }
+:is(#mc-card, #terms-notice) .mc-x:hover { color: var(--text); }
 /* The card has a strip of its own and the board starts below it, so no player
    and no ball can be under it, wherever they are dragged. The small gap is for
    players standing on the edge of the court. The cookie question (#pc-bar, see
@@ -188,36 +189,36 @@ body.pc-on :is(.modal-backdrop, #pro-library-modal, #community-library-modal, #p
 body.pc-on :is(.modal-sheet, #pro-lib-panel, #community-lib-panel) { max-height: min(88vh, calc(100vh - var(--pc-h) - 12px)); max-height: min(88dvh, calc(100dvh - var(--pc-h) - 12px)); }
 body.pc-on #pwa-ios-modal-box { box-sizing: border-box; max-height: calc(100vh - var(--pc-h)); max-height: calc(100dvh - var(--pc-h)); overflow-y: auto; }
 body.mc-on #board-area { padding-top: 18px; }
-body.media-active #mc-card, body.presentation-mode #mc-card { display: none; }
+body.media-active :is(#mc-card, #terms-notice), body.presentation-mode :is(#mc-card, #terms-notice) { display: none; }
 /* On a phone the bars float over the board. While they are open the top bar
    takes the card's place. The right end is kept free for the "..." button. */
-body.portrait-mode #mc-card {
+body.portrait-mode :is(#mc-card, #terms-notice) {
   position: fixed; top: var(--pc-h, 0px); left: 0; right: 0; z-index: 19;
   padding-top: calc(8px + env(safe-area-inset-top)); padding-right: 58px;
 }
-body.portrait-mode.toolbar-pinned #mc-card { display: none; }
-body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
+body.portrait-mode.toolbar-pinned :is(#mc-card, #terms-notice) { display: none; }
+body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: hidden; }
 @media (max-width: 900px) and (orientation: landscape) {
   #pc-bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 31;
     padding-left: calc(16px + env(safe-area-inset-left));
     padding-right: calc(16px + env(safe-area-inset-right));
   }
-  #mc-card {
+  :is(#mc-card, #terms-notice) {
     position: fixed; top: var(--pc-h, 0px); left: 0; right: 0; z-index: 19;
     padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px;
     padding-left: calc(12px + env(safe-area-inset-left));
     padding-right: calc(58px + env(safe-area-inset-right));
   }
-  body.toolbar-pinned #mc-card { display: none; }
-  body.ls-chrome-visible #mc-card { visibility: hidden; }
+  body.toolbar-pinned :is(#mc-card, #terms-notice) { display: none; }
+  body.ls-chrome-visible :is(#mc-card, #terms-notice) { visibility: hidden; }
   body.mc-on #ls-top-hint { display: none; }
 }
 @media (max-width: 480px) {
-  #mc-card { font-size: 12.5px; gap: 4px 8px; }
-  #mc-card .mc-btn { padding: 5px 10px; font-size: 12px; }
-  body.portrait-mode #mc-card { flex-wrap: wrap; justify-content: flex-end; padding-right: 12px; padding-bottom: 4px; }
-  body.portrait-mode #mc-card .mc-text { flex: 0 0 100%; padding-right: 46px; }
+  :is(#mc-card, #terms-notice) { font-size: 12.5px; gap: 4px 8px; }
+  :is(#mc-card, #terms-notice) .mc-btn { padding: 5px 10px; font-size: 12px; }
+  body.portrait-mode :is(#mc-card, #terms-notice) { flex-wrap: wrap; justify-content: flex-end; padding-right: 12px; padding-bottom: 4px; }
+  body.portrait-mode :is(#mc-card, #terms-notice) .mc-text { flex: 0 0 100%; padding-right: 46px; }
 }
 #logo-wrap { display: flex; align-items: center; gap: 8px; }
 #logo-svg { width: 28px; height: 28px; }
@@ -2069,6 +2070,12 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="mc-x" type="button" aria-label="Dismiss" onclick="dismissMatchChartCard()">&#10005;</button>
 </div>
 
+<div id="terms-notice" role="status" aria-live="polite">
+  <span class="mc-text">We updated our Terms: you can now withdraw from a new Pro or Club subscription within 14 days.</span>
+  <a class="mc-btn" href="/terms#withdrawal" target="_blank" rel="noopener">Read the Terms</a>
+  <button class="mc-x" type="button" aria-label="Dismiss" onclick="closeTermsNotice()">&#10005;</button>
+</div>
+
 <!-- Account dropdown -->
 <div id="account-menu" role="dialog" aria-label="Account">
   <div class="acct-username" id="acct-username" style="display:none;font-size:13px;font-weight:700;margin-bottom:2px;color:var(--text)"></div>
@@ -2076,6 +2083,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <div class="acct-plan"  id="acct-plan">Free Plan</div>
   <div class="acct-divider"></div>
   <button class="acct-btn" id="acct-billing-btn" onclick="closeAccountMenu(); openBillingPortal();" style="display:none">💳 Manage billing</button>
+  <a class="acct-btn" id="acct-withdraw-btn" href="/withdraw" style="display:none">↩ Withdraw from contract</a>
   <button class="acct-btn" id="acct-upgrade-club-btn" onclick="closeAccountMenu(); startCheckout('club');" style="display:none;color:var(--purple-text);font-weight:700;">⬆ Try Club Free — 7 days</button>
   <a class="acct-btn" id="acct-club-link" href="/club-admin.html" style="display:none">🏟 Club Admin</a>
   <a class="acct-btn" id="acct-join-club-btn" href="/join-club.html" style="display:none">🔑 Join a Club</a>
@@ -7193,13 +7201,47 @@ function trackMatchChartClick() {
   try { gtag('event', 'match_chart_click'); } catch {}
 }
 
-// Gives the card, or the cookie question, its own strip and starts the board
-// below it.
+// ── Notice about the new terms ───────────────────────────────────────────────
+// Shown once to people who had an account before the new terms. The date comes
+// from scripts/withdrawal-on.js, never by hand; without one there is no notice.
+const NEW_TERMS_SINCE = '2026-12-25';
+const NEW_TERMS_SEEN = 'courtdraw_new_terms_seen';
+let _termsNoticeTimer = 0;
+function maybeShowTermsNotice() {
+  const el = document.getElementById('terms-notice');
+  const madeOn = Date.parse(window.__currentUser?.metadata?.creationTime);
+  let seen = true;                     // storage blocked: it would come back forever
+  try { seen = !!localStorage.getItem(NEW_TERMS_SEEN); } catch {}
+  if (seen || !(madeOn < Date.parse(NEW_TERMS_SINCE))
+    || document.body.classList.contains('share-view')
+    || document.getElementById('pc-bar')
+    || document.getElementById('trial-banner').classList.contains('show')) return;
+  el.classList.add('show');
+  document.getElementById('mc-card').classList.remove('show');   // one at a time
+  layoutTopStrip();
+  // On a phone the bars can be in its place. It counts from when it is on screen.
+  clearInterval(_termsNoticeTimer);
+  _termsNoticeTimer = setInterval(() => {
+    if (el.offsetHeight && getComputedStyle(el).visibility === 'visible') termsNoticeSeen();
+  }, 1000);
+}
+function termsNoticeSeen() {
+  clearInterval(_termsNoticeTimer);
+  try { localStorage.setItem(NEW_TERMS_SEEN, '1'); } catch {}
+}
+function closeTermsNotice() {
+  termsNoticeSeen();
+  document.getElementById('terms-notice').classList.remove('show');
+  layoutTopStrip();
+}
+
+// Gives the card, the notice or the cookie question its own strip and starts the
+// board below it.
 function layoutTopStrip() {
   const height = id => document.getElementById(id)?.offsetHeight || 0;
   const question = height('pc-bar');
   _mcHeight = height('mc-card');
-  const strip = question + _mcHeight;
+  const strip = question + _mcHeight + height('terms-notice');
   document.body.classList.toggle('pc-on', question > 0);
   document.body.style.setProperty('--pc-h', question + 'px');
   if (strip === _stripHeight) return;
@@ -7212,12 +7254,14 @@ function layoutTopStrip() {
 // In the next frame: moving the board from inside the observer makes the browser
 // report "ResizeObserver loop" as a page error.
 const _stripWatcher = new ResizeObserver(() => requestAnimationFrame(layoutTopStrip));
-_stripWatcher.observe(document.getElementById('mc-card'));
+for (const id of ['mc-card', 'terms-notice']) _stripWatcher.observe(document.getElementById(id));
 function onCookieBar() {
   const bar = document.getElementById('pc-bar');
   if (bar) {
     _stripWatcher.observe(bar);
-    document.getElementById('mc-card').classList.remove('show');   // one at a time
+    for (const id of ['mc-card', 'terms-notice']) document.getElementById(id).classList.remove('show');   // one at a time
+  } else {
+    maybeShowTermsNotice();
   }
   layoutTopStrip();
 }
@@ -7233,6 +7277,7 @@ function maybeShowMatchChartCard(courtId) {
   // cover the board in portrait, and a charge about to land matters more.
   const blocked = document.body.classList.contains('share-view')
     || document.getElementById('pc-bar')
+    || document.getElementById('terms-notice').classList.contains('show')
     || (document.getElementById('trial-banner') || {}).classList?.contains('show');
 
   if (!_laterVisit || !MATCH_CHART_COURTS.has(courtId) || matchChartDismissed() || blocked) {
@@ -9531,6 +9576,14 @@ function signOutUser() {
   closeAccountMenu();
   if (typeof window.__signOut === 'function') window.__signOut();
 }
+// Changed by scripts/withdrawal-on.js, never by hand.
+const WITHDRAWAL_ON = true;
+// For whoever has paid or started a trial, also after they cancelled. `d` is
+// the account's own record.
+function showWithdrawLink(d) {
+  document.getElementById('acct-withdraw-btn').style.display =
+    WITHDRAWAL_ON && d && d.stripeCustomerId ? 'block' : 'none';
+}
 function updateAccountUI(user, isPro, isClub, isClubOwner) {
   const btn                = document.getElementById('btn-account');
   const usernameEl         = document.getElementById('acct-username');
@@ -10918,6 +10971,7 @@ onAuthStateChanged(auth, async user => {
       forgetClubLook();
       localStorage.removeItem('courtdraw_open_club_tactic'); // clean up any stale deep-link
       window.__planState = null;
+      showWithdrawLink(null);
       if (typeof window.__updatePro === 'function')
         window.__updatePro(false, false, null, '', false, null, null, null);
       return;
@@ -10964,6 +11018,8 @@ onAuthStateChanged(auth, async user => {
       // Trial notice — after __updatePro, which sets the plan state the
       // banner's Manage button depends on.
       if (typeof maybeShowTrialBanner === 'function') maybeShowTrialBanner(data);
+      if (typeof maybeShowTermsNotice === 'function') maybeShowTermsNotice();
+      showWithdrawLink(data);
 
       // ?billing=1 — where the failed-payment email lands. Open the portal once
       // auth and plan state have resolved, then strip the parameter so a refresh
@@ -11035,7 +11091,7 @@ onAuthStateChanged(auth, async user => {
     // Touch handler: edge zones reveal chrome; chrome touches extend the timer.
     document.addEventListener('touchstart', function(e) {
       if (!isLandscapeMobile()) return;
-      if (e.target.closest('#mc-card')) return;   // its own link and X
+      if (e.target.closest('#mc-card, #terms-notice')) return;   // its own link and X
       const y = e.touches[0].clientY;
       const h = window.innerHeight;
 

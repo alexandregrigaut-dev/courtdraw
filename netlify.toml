@@ -2,6 +2,11 @@
   publish = "."
   functions = "netlify/functions"
 
+# Withdrawal emails that could not go out at the time: tried again every hour.
+# Does nothing until scripts/withdrawal-on.js has switched withdrawals on.
+[functions."withdrawal-emails"]
+  schedule = "20 * * * *"
+
 # Point 5 — Drip email sequence: runs daily at 09:00 UTC
 # Sends Day 2 / Day 5 / Day 10 nudge emails to free users
 [functions."drip-emails"]
@@ -187,6 +192,22 @@
   from = "/water-polo-tactics-board"
   to   = "/water-polo-tactics-board/"
   status = 301
+
+# Drafts are in the repo for review and are never served.
+[[redirects]]
+  from = "/drafts/*"
+  to   = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/withdraw.html"
+  to   = "/withdraw"
+  status = 301
+[[redirects]]
+  from = "/withdraw"
+  to   = "/withdraw.html"
+  status = 200
 
 # Stray typo'd URL picking up Search Console impressions with no matching
 # page — catch it rather than let it 404, since some inbound link/query
