@@ -50,7 +50,7 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 
 let browser;
-const SIZES = { phone: { width: 390, height: 760 }, 'small phone': { width: 360, height: 640 }, 'phone sideways': { width: 760, height: 390 }, 'small phone sideways': { width: 640, height: 360 }, tablet: { width: 768, height: 1024 }, computer: { width: 1280, height: 760 } };
+const SIZES = { 'narrowest phone': { width: 320, height: 640 }, phone: { width: 390, height: 760 }, 'small phone': { width: 360, height: 640 }, 'phone sideways': { width: 760, height: 390 }, 'small phone sideways': { width: 640, height: 360 }, tablet: { width: 768, height: 1024 }, computer: { width: 1280, height: 760 } };
 const STORED = { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', courtdraw_free_court: 'football_full' };
 const PEN = { type: 'arrow', color: '#ef4444', lineWidth: 3, x1: 100, y1: 100, x2: 400, y2: 100 };
 async function open(size, { plan = 'pro', court = 'football_full', phases = 0, storage = {}, ...how } = {}) {
@@ -99,6 +99,18 @@ for (const size of ['small phone', 'phone', 'small phone sideways', 'phone sidew
   }
 });
 
+test('the narrowest phone still shows which phase it is, with the wider letters of another device', async () => {
+  const { page } = await open('narrowest phone', { phases: 10 });
+  for (const wider of [0, 1]) {
+    const bad = await page.evaluate(w => {
+      const bar = document.getElementById('phase-bar'); for (const e of [bar, ...bar.querySelectorAll('button')]) e.style.letterSpacing = `${w}px`;
+      const at = [...bar.children].filter(e => e.offsetWidth && !e.matches('#phase-options')).map(e => [e.id, e.getBoundingClientRect()]), label = document.getElementById('phase-label');
+      return [at[0][1].left < 0 && 'the back arrow is cut', label.scrollWidth > label.clientWidth && 'the number is cut', !label.offsetWidth && 'no number', at.some(([, r], i) => i && r.left < at[i - 1][1].right) && 'two lie over each other',
+        at.at(-1)[1].right > document.getElementById('toolbar-pin-btn').getBoundingClientRect().left && '+ Phase is under Hide'].filter(Boolean).join();
+    }, wider);
+    assert(!bad, `${wider} px wider: ${bad}`);
+  }
+});
 test('one phase needs no menu, and a free coach has none', async () => {
   for (const how of [{ phases: 0 }, { phases: 3, plan: 'free' }]) { const { ctx, page } = await open('phone', how); const got = await reach(page, [...ALWAYS, '#btn-phase-more']); assert(got['#btn-phase-more'] === 'not there', JSON.stringify(got)); delete got['#btn-phase-more']; fine(got, JSON.stringify(how)); await ctx.close(); }
 });

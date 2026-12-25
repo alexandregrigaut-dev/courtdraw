@@ -1710,6 +1710,12 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
   body.portrait-mode.pt-chrome-visible #toolbar-pin-btn { width: 70px; padding: 0 6px; gap: 5px; justify-content: center; }
   #toolbar-pin-label { white-space: normal; font-size: 11px; line-height: 1.15; text-align: left; }
 }
+@media (max-width: 350px) {
+  #phase-bar { gap: 2px; padding-left: 2px; }
+  #phase-bar > button { min-width: 34px; padding: 0; }
+  #phase-label { flex-shrink: 0; font-size: 11px; }
+  #phase-bar > #btn-add-phase { min-width: 40px; padding: 8px 3px; }
+}
 /* Counter-rotate player tokens so their labels read upright in portrait */
 body.portrait-mode .player-token {
   transform: translate(-50%, -50%) rotate(-90deg);
