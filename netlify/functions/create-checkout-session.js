@@ -75,8 +75,8 @@ exports.handler = async (event) => {
     return { statusCode: 401, body: 'Invalid token' };
   }
 
-  let priceId, gaClientId, returnTo;
-  try { ({ priceId, gaClientId, returnTo } = JSON.parse(event.body || '{}')); } catch { return { statusCode: 400, body: 'Bad JSON' }; }
+  let priceId, gaClientId, analyticsConsent, returnTo;
+  try { ({ priceId, gaClientId, analyticsConsent, returnTo } = JSON.parse(event.body || '{}')); } catch { return { statusCode: 400, body: 'Bad JSON' }; }
   if (!priceId) return { statusCode: 400, body: 'Missing priceId' };
 
   // Where Stripe sends someone who backs out: an enum, never a caller path.
@@ -88,7 +88,10 @@ exports.handler = async (event) => {
   // Client-supplied and therefore validated before it goes anywhere near
   // Stripe metadata; anything unexpected is dropped rather than rejected,
   // because analytics must never be able to block a checkout.
-  const safeGaClientId = isValidClientId(gaClientId) ? gaClientId : '';
+  //
+  // Only for someone who accepted analytics cookies. The yes travels with the
+  // id, because the report is sent a week later and the webhook must know.
+  const safeGaClientId = analyticsConsent === true && isValidClientId(gaClientId) ? gaClientId : '';
 
   const plan   = PLAN_BY_PRICE[priceId];
   const isClub = plan === 'club';
@@ -269,7 +272,7 @@ exports.handler = async (event) => {
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: successUrl,
     cancel_url:  `${process.env.PUBLIC_URL}${cancelPath}`,
-    metadata: { userId: decoded.uid, priceId, gaClientId: safeGaClientId },
+    metadata: { userId: decoded.uid, priceId, gaClientId: safeGaClientId, gaConsent: safeGaClientId ? '1' : '' },
     // All plans: free trial. Card required upfront; no charge until trial ends.
     ...(trialDays > 0 ? { subscription_data: { trial_period_days: trialDays } } : {})
   };

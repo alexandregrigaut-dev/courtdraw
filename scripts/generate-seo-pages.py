@@ -1397,6 +1397,7 @@ FOOTER_HTML = '''<footer>
         <ul>
           <li><a href="/privacy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a></li>
           <li><a href="mailto:courtdraw.info@gmail.com">Contact</a></li>
         </ul>
       </div>
@@ -1406,6 +1407,7 @@ FOOTER_HTML = '''<footer>
       <div class="footer-legal">
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
+        <a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a>
         <a href="mailto:courtdraw.info@gmail.com">Contact</a>
       </div>
     </div>
@@ -1511,8 +1513,9 @@ def build_page(sport):
   return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9NZSFKFV1N"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-9NZSFKFV1N');</script>
+  <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}</script>
+  <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{sport['title']}</title>
@@ -1757,8 +1760,9 @@ def build_hub_page():
   return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9NZSFKFV1N"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-9NZSFKFV1N');</script>
+  <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}</script>
+  <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sports Tactics Boards — All 38+ Sports | CourtDraw</title>
