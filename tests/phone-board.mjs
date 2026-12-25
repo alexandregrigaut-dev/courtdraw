@@ -137,6 +137,22 @@ test('the Match Chart card leaves the account button, Upgrade, the menu and its 
   }
 });
 
+test('the card changing size causes no page error', async () => {
+  const { ctx, page } = await open([390, 760], { courtdraw_free_court: 'padel', ...LATER });
+  await page.waitForFunction(() => document.getElementById('mc-card').offsetHeight > 0);
+  await page.evaluate(() => { window.__errors = []; addEventListener('error', e => __errors.push(e.message)); });
+  // Fixed heights, because the same words can be as tall as before in another font.
+  for (const height of [150, 210, 170]) {
+    const before = await page.evaluate(() => _mcHeight);
+    await page.evaluate((h) => { document.getElementById('mc-card').style.height = h + 'px'; }, height);
+    await page.waitForFunction((b) => _mcHeight !== b, before, { timeout: 3000 });
+    await page.waitForTimeout(200);
+  }
+  const errors = await page.evaluate(() => __errors);
+  assert(!errors.length, errors.join(' | '));
+  await ctx.close();
+});
+
 test('no Match Chart card on a first visit, on any device, reloads included', async () => {
   for (const size of [[390, 760], [844, 390], [768, 1024], [1280, 760]]) {
     // `open` marks the welcome as seen, which is how coaches from before are
