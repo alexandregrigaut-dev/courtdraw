@@ -9897,6 +9897,8 @@ function init() {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
+      // From "Start Drawing" on the homepage (/app?courts=1): the list, at once.
+      if (_query.has('courts')) localStorage.setItem('cd_welcomed', '1');
       if (!localStorage.getItem('cd_welcomed')) {
         setTimeout(showWelcomeOverlay, 600); // slight delay so court renders first
       } else {

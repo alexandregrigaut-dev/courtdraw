@@ -18,11 +18,11 @@ const test = (name, fn) => tests.push({ name, fn });
 const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]))
   .flatMap(d => d['@graph'] || d).find(d => d['@type'] === 'FAQPage').mainEntity
   .map(q => [tidy(q.name), tidy(q.acceptedAnswer.text)]);
-const shown = [...html.matchAll(/<button class="faq-q"[^>]*>([\s\S]*?)<span class="faq-chevron">[\s\S]*?<div class="faq-a-inner">([\s\S]*?)<\/div>/g)]
+const shown = [...html.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p>/g)]
   .map(m => [tidy(m[1]), tidy(m[2])]);
 
 test('every answer is the same on the page and in the structured data', () => {
-  assert(data.length > 3, `${data.length} questions found`);
+  assert(data.length === 6 && shown.length === 6, `${data.length} questions in the data, ${shown.length} on the page`);
   for (const [q, a] of data) {
     const s = shown.find(x => x[0] === q);
     assert(s, `not on the page: ${q}`);
@@ -30,10 +30,9 @@ test('every answer is the same on the page and in the structured data', () => {
   }
 });
 
-test('someone who cancels during a trial keeps access until it ends', () => {
-  const about = data.filter(([, a]) => /cancel/i.test(a) && /trial/i.test(a) && /never (charged|billed)/i.test(a));
-  assert(about.length === 3, `${about.length} answers about it`);
-  for (const [q, a] of about) assert(/you keep access until the trial ends and you are never charged\./.test(a) && !/immediately/i.test(a), `${q}: ${a}`);
+test('the trial is explained as it works: a card, seven days, nothing if it is cancelled', () => {
+  const about = data.filter(([, a]) => /cancel/i.test(a));
+  assert(about.length === 1 && about[0][1] === 'You start it with a card and pay nothing for 7 days. Cancel before the end and you are not charged.', JSON.stringify(about));
 });
 
 let passed = 0;

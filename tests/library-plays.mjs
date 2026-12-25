@@ -141,9 +141,9 @@ test('the lists on the pages are the ones the data gives', async () => {
   for (const [file, text] of await files(ROOT)) assert(read(file) === text, `${file} is not up to date: run node scripts/sync-plays.mjs`);
 });
 
-test('the homepage shows plays that are in the library, and all its sports', () => {
+test('the homepage shows plays that are in the library', () => {
   const html = read('index.html'), shown = [...html.matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]);
-  assert(shown.length === 3 && shown.every(id => PLAYS.some(p => p.id === id)), `${shown}`);
+  assert(shown.length === 6 && shown.every(id => PLAYS.some(p => p.id === id)), `${shown}`);
   assert(!/Tiki-Taka|Serve &amp; Volley/.test(html), 'a play that is no longer there');
   const ids = [...html.matchAll(/ id="([^"]*)"/g)].map(m => m[1]), twice = ids.filter((x, i) => ids.indexOf(x) !== i);
   assert(!twice.length, `the same id twice: ${[...new Set(twice)]}`);

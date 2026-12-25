@@ -113,8 +113,7 @@ test('a sentence about PDF, phases or animation says that it is Pro', () => {
 // ── (e) (f) the homepage ────────────────────────────────────────────────────
 test('the homepage promises no court it does not have', () => {
   none(found(['index.html'], /covers every court[^<]*|no templates?\b[^<]*|accurate to regulation size|regulation courts?|correct proportions|all sports<|— 200\+ plays, all sports/gi));
-  assert(words('index.html').includes(`One Tactics Board for ${counts().sports} Sports`), 'the heading');
-  assert(/drawn to scale/i.test(words('index.html')), 'drawn to scale');
+  assert(words('index.html').includes(`A Tactics Board for ${counts().sports} Sports`), 'the heading');
 });
 test('courts are described as drawn to scale, not as regulation size', () => {
   none(found([...PAGES, ...MADE], /regulation[- ](size|courts?|dimensions?)|real court and pitch dimensions/gi));
@@ -140,7 +139,7 @@ test('the trial is free until it ends, in one wording', () => {
 // ── (j) where plays are kept ────────────────────────────────────────────────
 test('stored on the device only is said for people without an account', () => {
   none(found(PAGES, /no cloud needed/gi));
-  assert(/free account/i.test(words('index.html').match(/Tactic Library<\/h3>[\s\S]{0,400}/)?.[0] || ''), 'the card names the account');
+  assert(/on this device only\. A free account keeps them/.test(words('index.html')), 'the homepage names the account');
 });
 
 // ── (k) (l) (m) links and prices on the sport pages ─────────────────────────
