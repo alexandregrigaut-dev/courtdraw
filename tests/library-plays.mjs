@@ -116,10 +116,24 @@ test('the page of a sport lists its own plays, each with a link that opens it; t
   for (const d of pages) {
     const html = read(`${d}/index.html`).replace(/&#39;/g, "'"), sport = Object.keys(PAGE).find(s => `${PAGE[s]}-tactics-board` === d);
     const opened = [...html.matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]), want = PLAYS.filter(p => p.sport === sport);
-    assert(opened.join() === want.map(p => p.id).join(), `${d}: ${opened}`);
+    assert([...new Set(opened)].join() === want.map(p => p.id).join(), `${d}: ${opened}`);
     assert(want.every(p => html.includes(`href="/play/${p.id}"`) && html.includes(p.description)), `${d}: a play without its page or its words`);
     assert(/class="[^"]*sp-plays/.test(html) === !!want.length && !/Load in Board/.test(html), `${d}: the section`);
   }
+});
+
+test('every play on the page of its sport has its board, drawn in the page itself', () => {
+  const wrong = [];
+  for (const sport of new Set(PLAYS.map(p => p.sport))) {
+    const file = `${{ Rugby: 'rugby-union' }[sport] || sport.toLowerCase().replace(/ /g, '-')}-tactics-board/index.html`, page = read(file);
+    const part = page.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/)[0];
+    const cards = part.split('<div class="play-card">').slice(1), ids = [...page.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+    if (cards.length !== PLAYS.filter(p => p.sport === sport).length || cards.some(c => !/<svg [^>]*viewBox="0 0 1000 600"[^>]*role="img"/.test(c.split('play-card-name')[0]))) wrong.push(`${file}: a card without a board`);
+    if (new Set(ids).size !== ids.length) wrong.push(`${file}: an id twice`);
+    for (const [, id] of part.matchAll(/url\(#([^)]+)\)/g)) if (!ids.includes(id)) wrong.push(`${file}: no ${id}`);
+    if (/<script/.test(part)) wrong.push(`${file}: a script`);
+  }
+  all(wrong);
 });
 
 test('the lists on the pages are the ones the data gives', async () => {

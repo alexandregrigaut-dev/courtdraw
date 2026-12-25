@@ -1524,6 +1524,8 @@ def build_page(sport):
     .plays-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }}
     .play-card {{ background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; transition: border-color .18s; }}
     .play-card:hover {{ border-color: var(--accent); }}
+    .play-card-board {{ display: block; aspect-ratio: 5 / 3; overflow: hidden; margin: -24px -24px 18px; border-radius: var(--radius) var(--radius) 0 0; }}
+    .play-card-board svg {{ width: 100%; height: 100%; }}
     .play-card-name {{ font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: var(--text); }}
     .play-card-desc {{ color: var(--muted); font-size: 0.875rem; line-height: 1.6; margin-bottom: 16px; }}
     .play-load-btn {{ color: var(--accent); font-size: 0.85rem; font-weight: 700; }}
