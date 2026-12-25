@@ -19,6 +19,8 @@
 const admin = require('firebase-admin');
 const { playToSvg, playHasContent, esc } = require('./_play-render');
 const { realLoadCount } = require('./_play-count');
+const { OLD_PLAYS, isOldPlay } = require('./_old-plays');
+const LIBRARY = require('../../tactics-library.js');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -40,6 +42,7 @@ const TACTIC_LABEL = {
   transition: 'Transition',
   other:      'Tactic',
 };
+const CATEGORY_LABEL = { 'Offense': 'Offensive play', 'Defense': 'Defensive play', 'Set Piece': 'Set piece', 'Drill': 'Drill' };
 
 // Play ids are Firestore document ids: the generated twenty-character kind
 // for user-published plays, and readable ones like football_formation_442 for
@@ -109,18 +112,32 @@ exports.handler = async (event) => {
     return notFound();
   }
 
-  let snap;
-  try {
-    snap = await db.collection('communityPlays').doc(id).get();
-  } catch (e) {
-    console.error('[play-page] Firestore read failed:', e.message);
-    return { statusCode: 500, headers: { 'Content-Type': 'text/plain' }, body: 'Server error' };
+  // A play of the library is in the code. The database may still hold an older
+  // one under the same id, so it is not asked.
+  const own = LIBRARY.find(p => p.id === id);
+  if (!own && isOldPlay(id)) {
+    return {
+      statusCode: 301,
+      headers: { Location: OLD_PLAYS[id] ? `/play/${OLD_PLAYS[id]}` : '/community', 'Cache-Control': 'public, max-age=86400' },
+      body: '',
+    };
   }
-  if (!snap.exists) return notFound();
 
-  const d = snap.data() || {};
+  let d = own;
+  if (!own) {
+    let snap;
+    try {
+      snap = await db.collection('communityPlays').doc(id).get();
+    } catch (e) {
+      console.error('[play-page] Firestore read failed:', e.message);
+      return { statusCode: 500, headers: { 'Content-Type': 'text/plain' }, body: 'Server error' };
+    }
+    if (!snap.exists) return notFound();
+    d = snap.data() || {};
+  }
+
   const safeParse = (s, fb) => { try { return JSON.parse(s); } catch (e) { return fb; } };
-  const play = {
+  const play = own || {
     courtId: d.courtId || '',
     objects: safeParse(d.objectsJson, []),
     tokens:  safeParse(d.tokensJson, []),
@@ -128,10 +145,10 @@ exports.handler = async (event) => {
 
   const name       = (d.name || 'Untitled play').slice(0, 100);
   const sport      = titleCase(d.sport || d.courtId);
-  const tactic     = TACTIC_LABEL[d.tacticType] || TACTIC_LABEL.other;
+  const tactic     = own ? CATEGORY_LABEL[own.category] : TACTIC_LABEL[d.tacticType] || TACTIC_LABEL.other;
   const ageGroup   = d.ageGroup ? titleCase(d.ageGroup) : '';
   const author     = (d.authorName && !String(d.authorName).includes('@')) ? d.authorName : 'CourtDraw';
-  const loads      = realLoadCount(d);
+  const loads      = own ? 0 : realLoadCount(d);
   const indexable  = playHasContent(play);
 
   const title = `${name} — ${sport} ${tactic.toLowerCase()} diagram | CourtDraw`;
@@ -142,7 +159,7 @@ exports.handler = async (event) => {
   // everything a crawler reads did not. Indexability is granted by
   // playHasContent, which checks that a drawing exists, not that the page says
   // anything a search engine has not already seen 40 times.
-  const description = `${name}: a ${tactic.toLowerCase()} for ${sport}`
+  const description = own ? `${name}, ${sport}: ${own.description}` : `${name}: a ${tactic.toLowerCase()} for ${sport}`
     + `${ageGroup ? `, ${ageGroup}` : ''}. `
     + `Free interactive diagram — open it in CourtDraw, edit it for your own squad, and export or share it.`;
   const canonical = `${SITE}/play/${encodeURIComponent(id)}`;
@@ -191,7 +208,7 @@ exports.handler = async (event) => {
     ['Sport', sport],
     ['Type', tactic],
     ageGroup ? ['Age group', ageGroup] : null,
-    ['Shared by', author],
+    own ? null : ['Shared by', author],
     loads > 0 ? ['Loaded', `${loads} time${loads === 1 ? '' : 's'}`] : null,
   ].filter(Boolean);
 
@@ -246,12 +263,14 @@ ${indexable ? '' : '<meta name="robots" content="noindex">\n'}<meta property="og
   <p class="sub">${esc(tactic)} · ${esc(sport)}${ageGroup ? ` · ${esc(ageGroup)}` : ''}</p>
 
   <div class="board">${svg}</div>
-
+${own ? `
+  <p>${esc(own.description)}</p>
+` : ''}
   <dl class="meta">
     ${meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('\n    ')}
   </dl>
 
-  <script>
+${own ? `  <a class="cta" href="/app?play=${esc(id)}">Open this play in CourtDraw →</a>` : `  <script>
     // Queued here rather than on click. The app reads this key when it opens
     // with ?loadplay=1, and the write has to have happened by then.
     //
@@ -266,8 +285,8 @@ ${indexable ? '' : '<meta name="robots" content="noindex">\n'}<meta property="og
     // key, read only by ?loadplay=1 and overwritten by the next play page.
     try { sessionStorage.setItem('courtdraw_queued_play', ${JSON.stringify(queued)}); } catch (e) {}
   </script>
-  <a class="cta" href="/app?loadplay=1">Open this play in CourtDraw →</a>
-  <p class="cta-note">Free to open and edit. Change the positions, add your own phases, export it for your squad.</p>
+  <a class="cta" href="/app?loadplay=1">Open this play in CourtDraw →</a>`}
+  <p class="cta-note">Free to open, with no account. With Pro you change plays in every sport.</p>
 
   <div class="more">
     <h2>More for ${esc(sport)} coaches</h2>

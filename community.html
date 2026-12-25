@@ -189,6 +189,7 @@
   <!-- Court SVG definitions for thumbnail rendering -->
   <script src="/src/court-svgs.js"></script>
   <script src="/src/play-html.js"></script>
+  <script src="/tactics-library.js?v=56"></script>
 </head>
 <body>
 
@@ -213,8 +214,8 @@
 <main>
 <section class="hero">
   <div class="hero-badge">Community</div>
-  <h1>Ready-made plays to open and edit</h1>
-  <p>Browse the library. Open any play in CourtDraw and build on it.</p>
+  <h1>Ready-made plays to open on your board</h1>
+  <p>Every play is free to open. With Pro you change plays in every sport.</p>
   <a href="/app?community=1" class="hero-cta">Open in CourtDraw →</a>
 </section>
 
@@ -289,6 +290,7 @@
       // the title should follow that link rather than be swallowed here.
       if (ev.target.closest('.play-card-link')) return;
       // Store the specific play in sessionStorage so the app loads it directly
+      if (play.ours) { window.location.href = '/app?play=' + play.id; return; }
       try {
         sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
           id:           play.id,
@@ -358,43 +360,22 @@
     });
   }
 
-  // Fetch and render
+  // The plays of the library come with the page. Those of coaches come from the
+  // server and go first, the most loaded one on top.
+  const library = (window.TACTICS_LIBRARY || []).map(p => ({ ...p, authorName: 'CourtDraw Team', ours: true }));
+  function showPlays(coaches) {
+    allPlays = [...coaches.sort((a, b) => (b.saveCount || 0) - (a.saveCount || 0)), ...library];
+    document.querySelectorAll('.filter-pill:not([data-sport="all"])').forEach(p => p.remove());
+    buildFilters(allPlays);
+    setFilter(activeFilter);
+  }
+  document.querySelector('.filter-pill[data-sport="all"]').addEventListener('click', () => setFilter('all'));
+  document.getElementById('load-more-btn').addEventListener('click', renderGrid);
+  showPlays([]);
   fetch('/api/get-community-plays')
-    .then(r => r.json())
-    .then(({ plays }) => {
-      // User plays first (by saveCount desc), CourtDraw Team plays after
-      allPlays = (plays || []).sort((a, b) => {
-        const aIsTeam = (a.authorName || '') === 'CourtDraw Team';
-        const bIsTeam = (b.authorName || '') === 'CourtDraw Team';
-        if (aIsTeam !== bIsTeam) return aIsTeam ? 1 : -1;
-        return (b.saveCount || 0) - (a.saveCount || 0);
-      });
-      filtered = allPlays;
-
-      if (!allPlays.length) {
-        document.getElementById('plays-grid').innerHTML = `<div class="state-msg" style="grid-column:1/-1">
-          <div class="icon">🌐</div>
-          <h2>No community plays yet</h2>
-          <p style="color:var(--muted);font-size:.9rem;margin-top:6px">Publish the first one from within CourtDraw Pro.</p>
-        </div>`;
-        return;
-      }
-
-      buildFilters(allPlays);
-      // Wire up the "All sports" pill and default to Football
-      document.querySelector('.filter-pill[data-sport="all"]')
-        .addEventListener('click', () => setFilter('all'));
-      setFilter('Football');
-
-      document.getElementById('load-more-btn').addEventListener('click', renderGrid);
-    })
-    .catch(() => {
-      document.getElementById('plays-grid').innerHTML = `<div class="state-msg" style="grid-column:1/-1">
-        <div class="icon">⚠️</div>
-        <h2>Couldn't load plays</h2>
-        <p style="color:var(--muted);font-size:.9rem;margin-top:6px">Please try refreshing the page.</p>
-      </div>`;
-    });
+    .then(r => (r.ok ? r.json() : { plays: [] }))
+    .then(({ plays }) => { if (plays && plays.length) showPlays(plays); })
+    .catch(() => {});
 </script>
 
 <!-- JSON-LD -->

@@ -64,6 +64,8 @@
   const own = (obj, key) => (obj && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : null);
   const items = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
 
+  // The arrowheads need an id of their own on the whole page.
+  let heads = 0;
   function renderThumbSvg(play) {
     // The real court (lines, markings, colours) if there is one, else a flat colour
     const court = own(window.COURT_SVGS, play.courtId)
@@ -73,10 +75,12 @@
       const pts = Array.isArray(o.points) ? o.points.filter(Array.isArray)
         : (o.x1 !== undefined ? [[o.x1, o.y1], [o.x2, o.y2]] : []);
       if (pts.length < 2) return '';
-      const w = (safeNum(o.lineWidth, 0) || 3) * 0.5;
-      const dashed = (o.type === 'dashed-arrow' || o.type === 'dash') ? 'stroke-dasharray="8,5"' : '';
+      const w = safeNum(o.lineWidth, 0) || 3, color = safeColor(o.color, '#fff');
+      const dashed = (o.type === 'dashed-arrow' || o.type === 'dash') ? 'stroke-dasharray="20,12"' : '';
+      const id = o.type === 'line' ? '' : `head${++heads}`;
+      const head = id && `<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="${color}"/></marker></defs>`;
       const d = pts.map((p, i) => `${i ? ' L' : 'M'}${safeNum(p[0], 0)},${safeNum(p[1], 0)}`).join('');
-      return `<path d="${d}" stroke="${safeColor(o.color, '#fff')}" stroke-width="${w}" fill="none" ${dashed} stroke-linecap="round" opacity="0.85"/>`;
+      return `${head}<path d="${d}" stroke="${color}" stroke-width="${w}" fill="none" ${dashed} ${id && `marker-end="url(#${id})"`} stroke-linecap="round"/>`;
     }).join('');
 
     const tokens = items(play.tokens).map(tk => {

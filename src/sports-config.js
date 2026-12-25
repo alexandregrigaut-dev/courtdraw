@@ -888,6 +888,7 @@ const BALL_SPORTS = new Set([
 // Where the ball lies when a board opens: in the centre, unless the game starts elsewhere.
 const BALL_START = {
   netball: [0.525, 0.4667],   // in the hands of the blue Centre
+  basketball_half: [0.64, 0.53],   // beside the blue point guard
 };
 
 /**

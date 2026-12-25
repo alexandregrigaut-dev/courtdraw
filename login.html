@@ -434,6 +434,7 @@
       return '/courtdraw-app.html';
     }
     const explicitNext = returnPage(params.get('next'));
+    const FROM_BOARD = /^\/(app|courtdraw-app\.html)$/.test(explicitNext ? new URL(explicitNext, location.origin).pathname : '');
     // The only thing that may lead from this page to Stripe is its own
     // ?checkout= link. A plan left in storage by a paywall someone closed is
     // not one: this page says "no credit card required", and used to open a
@@ -544,7 +545,7 @@
           : 'Sign in to open your saved plays and your plan.';
       } else {
         h1.textContent = 'Create your account';
-        sub.textContent = 'Free, no credit card. Your saved plays are kept in your account, so you can open them on another device.';
+        sub.textContent = 'Free, no credit card required. Your saved plays are kept in your account, so you can open them on another device.';
       }
     };
     // Open on Create account when linked from the save-play prompt

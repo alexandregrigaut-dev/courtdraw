@@ -70,11 +70,7 @@ const SPORTS = [
     courtIds: [['tennis_singles', 'Singles Court'], ['tennis_doubles', 'Doubles Court']],
     primaryCourtId: 'tennis_singles',
     family: 'racquet',
-    plays: [
-      { id: 'tennis_serve_volley', name: 'Serve & Volley', desc: 'Server charges net after a wide serve to cut off angles and finish at the net.' },
-      { id: 'tennis_baseline_rally', name: 'Baseline Cross-Court Rally', desc: 'Consistent cross-court groundstrokes to open the court for a down-the-line winner.' },
-      { id: 'tennis_return_of_serve', name: 'Chip & Charge Return', desc: 'Chip a low return at the server\'s feet and rush the net to exploit the weak volley.' },
-    ],
+    plays: true,
     intro: `<p>Tennis coaching is pattern-based — but whiteboards erase between sessions and video clips don't draw the lines for you. CourtDraw gives you a dedicated tennis tactics board with accurate singles and doubles courts, so you can diagram serve patterns, rally structures, and net-play sequences in seconds, then share them directly to players' phones before a match or training session.</p>`,
     body: `<h2>Why Coaches Need a Tennis Tactics Board</h2>
 <p>Modern tennis is won by recognising patterns and executing the right response under pressure. A player who understands <strong>serve-plus-one combinations</strong> — hitting a wide serve in the deuce court and following it up with an inside-out forehand to the open court — will consistently wrong-foot opponents who are trained only to react. Diagramming that pattern on an accurate court helps the player visualise both the geometry and the footwork required.</p>
@@ -123,11 +119,7 @@ const SPORTS = [
     courtIds: [['padel', 'Padel Court']],
     primaryCourtId: 'padel',
     family: 'racquet',
-    plays: [
-      { id: 'padel_lob', name: 'Lob & Recover', desc: 'Defensive lob over the net players to reclaim position when caught at the back glass.' },
-      { id: 'padel_bandeja', name: 'Bandeja Smash', desc: 'High overhead hit with spin and control to keep net dominance without over-committing.' },
-      { id: 'padel_net_domination', name: 'Net Domination', desc: 'Both players press the net to volley aggressively and close out the point.' },
-    ],
+    plays: true,
     intro: `<p>Padel's enclosed court transforms every rally into a chess match of angles, glass rebounds, and positioning. Most coaching mistakes happen because players don't understand the geometry — where the bandeja should land, which glass angle to exploit, when to lob and when to attack. CourtDraw's padel board lets you diagram all of it, show real 2v2 positioning, and share plays before players step on court.</p>`,
     body: `<h2>The Three Pillars of Padel Tactics</h2>
 <p>Padel coaching revolves around three tactical principles: <strong>net domination</strong>, <strong>diagonal geometry</strong>, and <strong>controlled use of the glass walls</strong>. Every tactical concept you teach traces back to one or more of these pillars, and a visual board makes it dramatically easier for players to understand how they connect.</p>
@@ -164,11 +156,7 @@ const SPORTS = [
     courtIds: [['pickleball', 'Pickleball Court']],
     primaryCourtId: 'pickleball',
     family: 'racquet',
-    plays: [
-      { id: 'pickleball_third_shot_drop', name: 'Third Shot Drop', desc: 'Soft arcing shot into the kitchen to neutralize the net advantage and advance forward.' },
-      { id: 'pickleball_dink_rally', name: 'Dink Rally Control', desc: 'Patient cross-court dinking to create an opening or force an unforced error.' },
-      { id: 'pickleball_stacking', name: 'Stacking Formation', desc: 'Both players start on the same side to give the stronger player more forehands.' },
-    ],
+    plays: true,
     intro: `<p>Pickleball coaching used to mean shouting tips across the court. Now you can diagram the entire third-shot sequence, explain stacking geometry, and show exactly why the kitchen line wins rallies — all before practice starts. CourtDraw's pickleball board gives you an accurate court with the non-volley zone highlighted so your players see, not just hear, every tactical principle you teach.</p>`,
     body: `<h2>The Kitchen Is the Game</h2>
 <p>In pickleball, almost every tactical decision connects to the <strong>non-volley zone (NVZ) — the kitchen</strong>. Teams that control the kitchen line win; teams that camp at the baseline lose. The entire tactical vocabulary of pickleball — third-shot drops, dink rallies, erne attacks, lob resets — exists to either get players to the kitchen or neutralize opponents who are already there.</p>
@@ -206,11 +194,7 @@ const SPORTS = [
     courtIds: [['badminton_singles', 'Singles Court'], ['badminton_doubles', 'Doubles Court']],
     primaryCourtId: 'badminton_singles',
     family: 'racquet',
-    plays: [
-      { id: 'badminton_smash_defense', name: 'Smash & Defence', desc: 'Diagonal smash to the body followed by recovery to the T-position.' },
-      { id: 'badminton_net_kill', name: 'Net Kill', desc: 'Intercept a rising net shot with a flat punch to the floor, cutting off the dink.' },
-      { id: 'badminton_attacking_clear', name: 'Attacking Clear', desc: 'Deep clear to the rear court to reset position or set up a follow-up smash.' },
-    ],
+    plays: true,
     intro: `<p>Badminton's explosive speed means tactical patterns get lost in the blur of a rally. CourtDraw lets you freeze the action — show where the smash should land, where both players need to position after it, and why the net-kill trigger matters — so players build pattern recognition before they step on court. Separate singles and doubles courts let you cover both formats without confusion.</p>`,
     body: `<h2>Singles Tactics: The Four Corners</h2>
 <p>Singles badminton is fundamentally a game of controlling the four corners of the court and forcing your opponent to cover the maximum distance on every shot. Coaches talk about the <strong>"four-corners" training drill</strong>, but the underlying tactic is this: always reply to a shot aimed at one corner with a return aimed at the diagonally opposite corner, forcing the opponent to travel the longest possible distance.</p>
@@ -251,7 +235,7 @@ const SPORTS = [
     courtIds: [['squash', 'Squash Court']],
     primaryCourtId: 'squash',
     family: 'racquet',
-    plays: [],
+    plays: false,
     intro: `<p>Squash tactics are invisible during a rally — players are moving too fast for observers to track positioning logic. CourtDraw's squash board freezes the geometry: where the T-position is, why a nick target is so dangerous, how a width-then-boast sequence creates the opening. Diagram it before the session, share it to phones, and watch players start making better decisions under pressure.</p>`,
     body: `<h2>The T is Everything</h2>
 <p>Every tactical concept in squash connects back to the <strong>T-position</strong> — the junction of the floor's T-line near the centre of the court. Whoever controls the T controls the rally. Every shot your players hit should either (a) be hit from the T, (b) move the opponent off the T, or (c) recover toward the T. Teaching this principle visually — with arrows showing the ideal recovery path after each type of shot — immediately clarifies decisions that took months to internalise verbally.</p>
@@ -290,7 +274,7 @@ const SPORTS = [
     courtIds: [['table_tennis', 'Table Tennis Court']],
     primaryCourtId: 'table_tennis',
     family: 'racquet',
-    plays: [],
+    plays: false,
     intro: `<p>Table tennis tactics happen at a pace where spoken coaching can't keep up. Before and after each session, CourtDraw lets you diagram serve patterns, explain why the cross-table pendulum serve opens a forehand loop opportunity, and show the footwork triangle that lets players cover both wings efficiently. Visual coaching closes the gap between knowing a tactic and executing it.</p>`,
     body: `<h2>Serve and Service Return Tactics</h2>
 <p>In table tennis, roughly 40% of points are determined directly by the serve and the first two or three shots. A coach who doesn't diagram serve patterns is leaving points on the table. The three key serves to illustrate:</p>
@@ -329,7 +313,7 @@ const SPORTS = [
     courtIds: [['racquetball', 'Racquetball Court']],
     primaryCourtId: 'racquetball',
     family: 'racquet',
-    plays: [],
+    plays: false,
     intro: `<p>Racquetball's four walls make tactical instruction uniquely complex — shots change direction twice before landing, and verbal description of a pinch-to-back-wall pattern leaves players guessing. CourtDraw's racquetball board lets you diagram wall interactions, show the ideal landing zones for kill shots and ceiling balls, and map the center-court position that controls every rally.</p>`,
     body: `<h2>Center Court Control</h2>
 <p>The <strong>center court position</strong> in racquetball — roughly five feet behind the short line in the middle of the court — is the tactical equivalent of squash's T-position. From here, a player can reach any corner of the court in the fewest possible steps. Every shot in racquetball should either be hit from center court or should force the opponent out of center court so you can occupy it. Draw this zone on CourtDraw and it immediately clarifies why players should return there after every exchange.</p>
@@ -368,7 +352,7 @@ const SPORTS = [
     courtIds: [['beach_tennis', 'Beach Tennis Court']],
     primaryCourtId: 'beach_tennis',
     family: 'racquet',
-    plays: [],
+    plays: false,
     intro: `<p>Beach tennis combines the 2v2 geometry of padel with the speed of tennis on sand — where footing is unpredictable and overheads dominate. CourtDraw's beach tennis board lets you diagram the net positioning battle, show the lob-over-the-net-player pattern, and explain smash placement before your players set foot on the sand.</p>`,
     body: `<h2>Net Domination on Sand</h2>
 <p>Like padel, beach tennis rewards the pair that controls the net. With no walls to exploit, the net position is even more decisive — every exchange either keeps the net team attacking or forces them back with a successful lob. Coaching the net approach on sand requires diagramming different footwork patterns because lunges and splits behave differently on an unstable surface. Show players the shorter, choppier steps needed to maintain balance while pressing forward.</p>
@@ -406,7 +390,7 @@ const SPORTS = [
     courtIds: [['padbol', 'Padbol Court']],
     primaryCourtId: 'padbol',
     family: 'racquet',
-    plays: [],
+    plays: false,
     intro: `<p>Padbol merges the glass-wall geometry of padel with foot and body striking, creating a unique 2v2 game where positioning and wall-reading are as important as technique. CourtDraw's padbol board helps coaches diagram the net dominance principles, explain the wall rebound angles unique to padbol's smaller court, and plan training drills before the session starts.</p>`,
     body: `<h2>Padbol Court and Positioning</h2>
 <p>The padbol court is smaller than a padel court and fully enclosed with glass walls and a metallic grid. The shorter distances make net dominance even more critical — the team at the net can volley almost anything before it reaches the back glass. Position diagrams on CourtDraw help players understand the key positioning principles: both players in the attacking formation should be roughly 1–1.5 metres from the net, covering the width of the court without leaving the central gap unprotected.</p>
@@ -441,11 +425,7 @@ const SPORTS = [
     courtIds: [['handball', 'Handball Court']],
     primaryCourtId: 'handball',
     family: 'hand',
-    plays: [
-      { id: 'handball_positional_attack', name: 'Positional Attack', desc: 'Structured 3-3 attack building through the backcourt against a set 6-0 defence.' },
-      { id: 'handball_fast_break', name: 'Fast Break', desc: 'Wing sprints ahead of the defence to receive a long outlet pass for a clear run at goal.' },
-      { id: 'handball_pivot_play', name: 'Pivot Screen', desc: 'Pivot blocks a defender to create a shooting lane for the centre-back or right-back.' },
-    ],
+    plays: true,
     intro: `<p>Handball is a game of structured systems — both in attack and defence — where every player has a defined role and triggers specific movement from their teammates. Trying to explain a 6-0 block defence or a crossing play at the 9-metre line in words alone leaves players guessing. CourtDraw gives you an accurate 7v7 handball court where you can diagram every formation and movement before the session begins.</p>`,
     body: `<h2>Defensive Systems</h2>
 <p>Handball defence is defined by its formation — the shape in which the six outfield defenders position themselves relative to the 6-metre line:</p>
@@ -486,7 +466,7 @@ const SPORTS = [
     courtIds: [['beach_handball', 'Beach Handball Court']],
     primaryCourtId: 'beach_handball',
     family: 'hand',
-    plays: [],
+    plays: false,
     intro: `<p>Beach handball's smaller court and double-point scoring for spectacular plays — spin shots, 360s, inflight goals — creates a tactical environment very different from indoor handball. CourtDraw's beach handball board helps coaches design the fast, dynamic plays and set pieces that score double and plan the defensive rotations needed to shut down quick transitions on a compact sand court.</p>`,
     body: `<h2>Beach Handball's Unique Rules</h2>
 <p>Before diagramming tactics, make sure your players understand the double-point scoring system: any goal scored with a spin shot, 360-degree movement, in-flight (caught and thrown before landing), or from the goalkeeper constitutes a spectacular goal worth two points. This completely changes the tactical calculus — attacking teams should actively seek double-point opportunities, not just the easiest shot.</p>
@@ -525,11 +505,7 @@ const SPORTS = [
     courtIds: [['basketball_full', 'Full Court'], ['basketball_half', 'Half-Court']],
     primaryCourtId: 'basketball_full',
     family: 'hand',
-    plays: [
-      { id: 'basketball_pick_roll', name: 'Pick & Roll', desc: 'Ball handler uses a screen; screener rolls to the basket for the pass or scoring opportunity.' },
-      { id: 'basketball_zone_23', name: '2-3 Zone Defense', desc: 'Two guards up top, three players covering the paint and corners against zone-busting actions.' },
-      { id: 'basketball_inbound', name: 'Baseline Inbound', desc: 'BLOB (Baseline Out-of-Bounds) set creating a catch-and-shoot or drive option.' },
-    ],
+    plays: true,
     intro: `<p>Basketball's pace makes real-time tactical instruction almost impossible — plays develop and resolve in two or three seconds. CourtDraw's basketball board gives you full-court and half-court views so you can diagram everything from transition sets to late-game play calls, share them to the team's phones at halftime, and walk through each movement before it's run in practice.</p>`,
     body: `<h2>Half-Court Offense</h2>
 <p>Half-court basketball is where most games are decided, and the <strong>pick-and-roll</strong> is its most fundamental action. But coaching the pick-and-roll means coaching all the options that come from it: the ball handler can reject the screen, use it with a middle drive, use it with a pull-up jumper, or dump off to the rolling big. On CourtDraw you can diagram the decision tree for a single pick-and-roll action as separate phases (part of Pro), each option represented with arrows showing ball movement and player movement in the correct order.</p>
@@ -565,7 +541,7 @@ const SPORTS = [
     courtIds: [['netball', 'Netball Court']],
     primaryCourtId: 'netball',
     family: 'hand',
-    plays: [],
+    plays: false,
     intro: `<p>Netball's strict positional zones and footwork rule make spatial awareness the sport's central coaching challenge. Players need to understand not just where to move but exactly how much space is available in each zone. CourtDraw's netball board shows all seven court zones with position labels so you can diagram centre-pass patterns, circle-edge attack combinations, and defensive press systems accurately and share them before every match.</p>`,
     body: `<h2>Centre Pass Patterns</h2>
 <p>Every goal begins with a centre pass, and elite teams have multiple rehearsed patterns to give them an early advantage. A centre pass pattern involves two or three players making coordinated drives from their zones to create a clear lead for the first pass:</p>
@@ -601,7 +577,7 @@ const SPORTS = [
     courtIds: [['korfball', 'Korfball Court']],
     primaryCourtId: 'korfball',
     family: 'hand',
-    plays: [],
+    plays: false,
     intro: `<p>Korfball's mixed-gender 8v8 format and fixed zone system create unique tactical challenges rarely found in other sports. The court splits into two identical zones — each with four attackers and four defenders who swap roles after two goals — and coaching the timing of that zone transition alongside attacking combination plays demands clear visual diagrams. CourtDraw's korfball board covers both zones with accurate post positions so you can map every tactical concept precisely.</p>`,
     body: `<h2>The Korfball System</h2>
 <p>Understanding korfball's fundamental structure is the starting point for all tactical coaching. The court is divided into two equal zones, one at each end, each containing a post (the target). Four players from each team are assigned to each zone — one team's attackers in one zone, the other team's attackers in the other. After every two goals scored (by either team), all players switch zones, meaning attackers become defenders and vice versa. This zone-switching requirement makes tactical flexibility essential.</p>
@@ -635,7 +611,7 @@ const SPORTS = [
     courtIds: [['water_polo', 'Water Polo Pool']],
     primaryCourtId: 'water_polo',
     family: 'hand',
-    plays: [],
+    plays: false,
     intro: `<p>Water polo coaching without a tactics board means miming movement patterns on the pool deck and hoping players transpose it to three dimensions in the water. CourtDraw's water polo board gives you an overhead pool view where you can diagram the 6v5 power-play arc, show the 2-metre player positioning, draw driving lanes, and plan counter-attack patterns before players enter the water.</p>`,
     body: `<h2>Man-Up (6v5) Power Play</h2>
 <p>The exclusion foul and resulting man-up is the most tactically structured situation in water polo. Elite teams run rehearsed power-play sets that create high-percentage shooting positions before the excluded defender returns. The standard <strong>arc formation</strong> — six attackers forming a semi-circle around the goal — is the starting point:</p>
@@ -675,11 +651,7 @@ const SPORTS = [
     courtIds: [['volleyball', 'Volleyball Court']],
     primaryCourtId: 'volleyball',
     family: 'volley',
-    plays: [
-      { id: 'volleyball_serve_receive', name: 'Serve Receive (W Pattern)', desc: 'Classic W-formation receive with three passers and two net players in serving position.' },
-      { id: 'volleyball_quick_set', name: 'Quick Set Attack', desc: 'Setter delivers a fast short set to the middle hitter to attack before the block forms.' },
-      { id: 'volleyball_libero_rotation', name: 'Libero Coverage', desc: 'Libero covers the entire back row, freeing both outside hitters from passing duties.' },
-    ],
+    plays: true,
     intro: `<p>Volleyball's six-player rotation system means every player's position changes continuously, and ensuring all six players know their responsibilities in every rotation is a constant coaching challenge. CourtDraw's volleyball board shows all six positions simultaneously, making it straightforward to diagram serve-receive formations, rotation responsibilities, and attack patterns that vary by rotation number.</p>`,
     body: `<h2>Rotation and System</h2>
 <p>The two most common serving/setting systems — the <strong>5-1</strong> (one setter, five hitters) and the <strong>6-2</strong> (two setters, three active hitters) — have entirely different rotation implications. In a 5-1 system, the setter is in the right-back position when serving, which creates a three-passer serve receive in the front court. In a 6-2, the setter coming from the back row must navigate around the libero. Diagram both systems showing which players are where in each of the six rotations, and teams will stop making position errors before referees call them.</p>
@@ -719,7 +691,7 @@ const SPORTS = [
     courtIds: [['beach_volleyball', 'Beach Volleyball Court']],
     primaryCourtId: 'beach_volleyball',
     family: 'volley',
-    plays: [],
+    plays: false,
     intro: `<p>Beach volleyball's 2v2 format means every tactical decision has immediate, high-stakes consequences — there's no teammate to cover a positioning error. CourtDraw's beach volleyball board helps coaches diagram the line-vs-cut-angle attack decision, show the block-dig partnership coordination, and plan the serve-and-receive strategy before players face the sun, wind, and sand.</p>`,
     body: `<h2>Attack Decisions: Line, Cut, and Angle</h2>
 <p>In beach volleyball, the primary attacker has three main shot options — and the choice between them should be driven by the blocker's position and the defensive partner's coverage. Diagram all three from the same left-side attack position:</p>
@@ -758,7 +730,7 @@ const SPORTS = [
     courtIds: [['fistball', 'Fistball Court']],
     primaryCourtId: 'fistball',
     family: 'volley',
-    plays: [],
+    plays: false,
     intro: `<p>Fistball's 5v5 format with a three-touch limit (one player may touch the ball up to three consecutive times) and one bounce allowed per side creates tactical patterns unlike any other net sport. CourtDraw's fistball board helps coaches design attack combinations, diagram serve-and-receive positioning, and show defensive coverage responsibilities for both the deep and front-court zones.</p>`,
     body: `<h2>Fistball Basics for Tactical Coaching</h2>
 <p>Fistball is played with a closed fist or forearm on a rectangular court divided by a net. Each team gets up to three contacts before the ball must cross the net, and one bounce per contact is allowed (touching the ground). The three-contact pattern — typically receive, set, attack — parallels volleyball but the bounce option creates additional strategic depth: a controlled bounce can reset a difficult receive and allow a higher-quality set and attack sequence.</p>
@@ -798,11 +770,7 @@ const SPORTS = [
     courtIds: [['football_full', 'Full Pitch'], ['football_half', 'Half Pitch']],
     primaryCourtId: 'football_full',
     family: 'football',
-    plays: [
-      { id: 'football_high_press', name: 'High Press', desc: 'Aggressive press triggers in the opponent\'s defensive third to force turnovers near goal.' },
-      { id: 'football_corner_kick', name: 'Corner Kick Routine', desc: 'Near-post flick-on with blockers and a back-post runner creating a layered threat.' },
-      { id: 'football_tiki_taka', name: 'Tiki-Taka Build-Up', desc: 'Short-pass possession play from the back to draw opponents out of shape.' },
-    ],
+    plays: true,
     intro: `<p>Football tactics exist at every level — from positioning your back four against a high press to rehearsing a dead-ball routine your opponents haven't seen. CourtDraw's football (soccer) board provides both full and half-pitch views so you can diagram 11v11 formations and half-pitch set pieces side by side, then share them to WhatsApp before training. No more whiteboard scrawls that get erased.</p>`,
     body: `<h2>Formation and Shape</h2>
 <p>A team's formation is its default shape when not in possession, and the choice between a back four (4-3-3, 4-2-3-1, 4-4-2) and a back three (3-4-3, 3-5-2, 5-3-2) determines the entire tactical framework. On CourtDraw you can diagram both and show players how the midfield compactness changes based on the shape:</p>
@@ -849,7 +817,7 @@ const SPORTS = [
     courtIds: [['futsal', 'Futsal Court (5v5)'], ['futsal_mini', 'Futsal Mini / 5-a-side (4v4)']],
     primaryCourtId: 'futsal',
     family: 'football',
-    plays: [],
+    plays: false,
     intro: `<p>Futsal is the chess board of football — every pass, rotation, and pressing trigger is calculated on a compressed court where mistakes are immediately punished. CourtDraw provides both the standard futsal court (5v5) and the futsal mini / 5-a-side court (4v4), so you can diagram the rotation systems, pivot combinations, and power-play sets that define modern futsal coaching.</p>`,
     body: `<h2>The 1-2-1 Rotation System</h2>
 <p>Futsal's attacking structure is built around continuous rotation. The standard 1-2-1 formation places one fixo (defender), two alas (wingers), and one pivô (centre forward). But the tactical power is in the rotation: as the ball moves, each player shifts into a new role fluidly. Coaches who diagram this rotation clearly prevent the most common futsal error — two players occupying the same zone while leaving another empty.</p>
@@ -890,7 +858,7 @@ const SPORTS = [
     courtIds: [['beach_soccer', 'Beach Soccer Pitch']],
     primaryCourtId: 'beach_soccer',
     family: 'football',
-    plays: [],
+    plays: false,
     intro: `<p>Beach soccer's spectacular scoring — volleys, overhead kicks, scissor shots — demands a tactical understanding of high-ball play, aerial positioning, and sand-specific movement. CourtDraw's beach soccer board helps coaches diagram the 5v5 attacking patterns, plan free kick routines that set up overhead kick finishes, and show the defensive positioning required against a fast, vertical game on sand.</p>`,
     body: `<h2>High-Ball and Aerial Play</h2>
 <p>Unlike grass football, beach soccer rewards spectacular technique — goals scored by volley, overhead kick, or bicycle kick count as any other goal, and the combination of sand (which limits running speed) and the no-bounce preference creates a naturally aerial game. Every tactical system in beach soccer must account for aerial duels:</p>
@@ -927,11 +895,7 @@ const SPORTS = [
     courtIds: [['rugby_union', 'Rugby Union Pitch']],
     primaryCourtId: 'rugby_union',
     family: 'football',
-    plays: [
-      { id: 'rugby_lineout', name: 'Lineout Drive', desc: 'Structured lineout with maul formation driving toward the try line.' },
-      { id: 'rugby_scrum', name: 'Scrum — Blindside Attack', desc: 'Ball out to the blindside flanker exploiting the space between scrum and touchline.' },
-      { id: 'rugby_line_break', name: 'Line Break & Support', desc: 'Fly-half breaks the defensive line; supporting runners provide angles for continuation.' },
-    ],
+    plays: true,
     intro: `<p>Rugby union's 15-player game is among the most tactically complex in team sport — lineout calls, scrum plays, kick-chase patterns, and backline moves all require detailed pre-match preparation. CourtDraw's rugby union board gives coaches an accurate full-pitch view for diagramming defensive systems and attack plays, and a touchline-to-touchline width view for showing lineout and scrum plays in detail.</p>`,
     body: `<h2>Set Piece: Lineout and Maul</h2>
 <p>The lineout is rugby union's most structured set piece and one where a tactical advantage is most achievable. Diagram the lineout as a choreographed operation:</p>
@@ -977,7 +941,7 @@ const SPORTS = [
     courtIds: [['rugby_league', 'Rugby League Pitch']],
     primaryCourtId: 'rugby_league',
     family: 'football',
-    plays: [],
+    plays: false,
     intro: `<p>Rugby league's six-tackle possession structure creates a very different tactical environment from union — every set of six is a managed sequence of play, a kick return, and a defensive reset. CourtDraw's rugby league board helps coaches design dummy-half plays, diagram the kick-on-last game plan, and draw defensive line spacing before the session, so players arrive understanding the week's tactical focus without spending the entire training session on whiteboard talk.</p>`,
     body: `<h2>Six-Tackle Structure</h2>
 <p>Every set of six tackles in rugby league should be a planned sequence, not a series of individual decisions. Coaches diagram the six tackles as a progression:</p>
@@ -1015,7 +979,7 @@ const SPORTS = [
     courtIds: [['gaelic_football', 'GAA Pitch']],
     primaryCourtId: 'gaelic_football',
     family: 'football',
-    plays: [],
+    plays: false,
     intro: `<p>Gaelic football's unique blend of skill — hand-passing, solo-running, and point-scoring from distance — creates tactical patterns unlike any other football code. The kickout contest, the sweeper system debate, and the half-forward line's dual attack-defense role are all coaching challenges that benefit enormously from visual diagrams. CourtDraw's Gaelic football board gives you an accurate GAA pitch view to diagram every tactical concept before your players leave the dressing room.</p>`,
     body: `<h2>Kickout Strategy</h2>
 <p>The kickout is one of the most contested moments in Gaelic football. A short kickout (under 45m) is safe but limits attacking momentum; a long kickout (to the half-forward or full-forward line) is ambitious but rewards teams with superior aerial ability. Diagram two approaches:</p>
@@ -1055,11 +1019,7 @@ const SPORTS = [
     courtIds: [['american_football', 'Football Field']],
     primaryCourtId: 'american_football',
     family: 'football',
-    plays: [
-      { id: 'amfootball_shotgun', name: 'Shotgun Formation', desc: 'QB lines up in shotgun; WRs split wide with a slot receiver in the middle.' },
-      { id: 'amfootball_blitz', name: 'Blitz Package', desc: 'Send extra rushers to overwhelm the offensive line and pressure the QB.' },
-      { id: 'amfootball_zone_coverage', name: 'Cover 2 Zone', desc: 'Two safeties split the deep field; cornerbacks take the flats.' },
-    ],
+    plays: true,
     intro: `<p>American football is the most diagram-intensive team sport in the world — professional teams carry hundreds of plays in their playbook. CourtDraw gives coaches at every level a digital playbook tool where you can draw offensive formations, defensive coverages, and special teams plays and share them with players before game day. No printing, no laminating, no lost sheets.</p>`,
     body: `<h2>Offensive Formation Design</h2>
 <p>American football offense begins with formation — the alignment of players before the snap that determines the available routes, blocking assignments, and defensive matchups. CourtDraw lets you diagram any formation accurately:</p>
@@ -1101,7 +1061,7 @@ const SPORTS = [
     courtIds: [['australian_rules', 'AFL Oval']],
     primaryCourtId: 'australian_rules',
     family: 'football',
-    plays: [],
+    plays: false,
     intro: `<p>Australian rules football's giant oval and 18-player teams create a tactical environment unlike any other sport. CourtDraw's AFL board gives coaches an accurate oval view for diagramming centre-bounce positioning, forward structure, and zone-defence patterns before training — bringing a level of visual tactical preparation that was previously only available at elite club level.</p>`,
     body: `<h2>Centre Bounce Setup</h2>
 <p>The centre bounce is AFL's equivalent of a set piece — 36 players position themselves across the oval before the umpire bounces the ball at centre, creating a structured contest. The four players in the centre square (two ruckmen and two followers) contest the bounce while the remaining 28 position to best receive the cleared ball. Diagram your setup:</p>
@@ -1144,11 +1104,7 @@ const SPORTS = [
     courtIds: [['field_hockey', 'Field Hockey Pitch']],
     primaryCourtId: 'field_hockey',
     family: 'hockey',
-    plays: [
-      { id: 'fieldhockey_penalty_corner', name: 'Penalty Corner — Drag Flick', desc: 'Injector hits to the top of the D; striker drag-flicks at goal while blockers hold runner lanes.' },
-      { id: 'fieldhockey_high_press', name: 'High Press — Circle Entry Force', desc: 'Press the opponent high in their defensive third to force errors near their shooting circle.' },
-      { id: 'fieldhockey_short_corner_variant', name: 'Short Corner — Pass & Shot', desc: 'Injector passes short; first receiver passes to the penalty spot for a first-time shot.' },
-    ],
+    plays: true,
     intro: `<p>Field hockey is a high-tempo, highly structured sport where tactical preparation directly translates to on-pitch execution. The penalty corner routine, the high-press trigger, and the circle entry combination all require visual rehearsal before players can execute them reliably under pressure. CourtDraw's field hockey board gives you an accurate pitch view with the shooting circles marked so you can diagram every set piece and tactical system precisely.</p>`,
     body: `<h2>Penalty Corner Routines</h2>
 <p>The penalty corner is field hockey's most structured and rehearsed moment — every player has an exact position and role, and the execution window from injection to shot is typically under three seconds. At elite level, teams rehearse five or six corner variations. Two to diagram immediately:</p>
@@ -1196,10 +1152,7 @@ const SPORTS = [
     courtIds: [['ice_hockey', 'Ice Hockey Rink']],
     primaryCourtId: 'ice_hockey',
     family: 'hockey',
-    plays: [
-      { id: 'icehockey_breakout', name: 'Defensive Zone Breakout', desc: 'Defensemen retrieve the puck behind the net and launch a wheel or direct pass to the wingers.' },
-      { id: 'icehockey_forecheck_212', name: '2-1-2 Aggressive Forecheck', desc: 'Two forwards attack hard; center supports; defensemen pinch at the blue line to stop exit.' },
-    ],
+    plays: true,
     intro: `<p>Ice hockey's speed makes tactical understanding impossible to develop during play alone. Coaches who diagram the breakout, the forecheck system, and the power-play formation before practice give their players the mental framework to execute correctly even when the puck is moving at 150 km/h. CourtDraw's ice hockey rink accurately represents blue lines, face-off circles, and goal positions for precise tactical diagrams.</p>`,
     body: `<h2>Breakout Systems</h2>
 <p>The breakout is the sequence of plays that moves the puck from the defensive zone to the neutral or offensive zone. Two main systems:</p>
@@ -1245,7 +1198,7 @@ const SPORTS = [
     courtIds: [['roller_hockey', 'Roller Hockey Rink']],
     primaryCourtId: 'roller_hockey',
     family: 'hockey',
-    plays: [],
+    plays: false,
     intro: `<p>Roller hockey's 4-aside format (with smaller boards and different playing surfaces than ice) creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers in a smaller competitive space.</p>`,
     body: `<h2>4v4 Tactical Principles</h2>
 <p>Roller hockey is typically played 4v4 (excluding goalkeepers), which makes spacing and positional responsibility even more critical than in ice hockey's 5v5 format. With fewer players on a smaller surface, every positional error creates an immediate scoring chance. Diagram the standard positional alignment:</p>
@@ -1288,7 +1241,7 @@ const SPORTS = [
     courtIds: [['indoor_hockey', 'Indoor Hockey Court']],
     primaryCourtId: 'indoor_hockey',
     family: 'hockey',
-    plays: [],
+    plays: false,
     intro: `<p>Indoor hockey's smaller court, board-work, and faster tempo demand a different tactical vocabulary from field hockey. The six-player format creates unique 1v1 and 2v2 combinations, and the penalty corner — even more critical in indoor hockey than field hockey — requires meticulous rehearsal. CourtDraw's indoor hockey board helps coaches diagram all of this precisely before training begins.</p>`,
     body: `<h2>Indoor vs Field Hockey Tactics</h2>
 <p>Indoor hockey shares rules and skills with field hockey but the tactical environment is completely different. The court is roughly one-quarter the size, played 6v6 (including goalkeeper), with boards along the sides instead of sideline throw-ins. Board work — using the side and back boards to keep the ball in play — is an essential skill that requires tactical coaching: show players which board angles create attacking opportunities versus which ones gift possession to the opponent.</p>
@@ -1330,7 +1283,7 @@ const SPORTS = [
     courtIds: [['floorball', 'Floorball Court']],
     primaryCourtId: 'floorball',
     family: 'hockey',
-    plays: [],
+    plays: false,
     intro: `<p>Floorball's 6v6 format (five outfield players plus goalkeeper) on a 40x20m court creates a high-speed game where tactical preparation is the difference between a reactive team and a cohesive one. CourtDraw's floorball board lets coaches design the 2-2-1 pressing system, plan the power-play overload, and diagram the fast break patterns that exploit defensive transitions before players arrive at training.</p>`,
     body: `<h2>Formation and Positioning</h2>
 <p>The standard floorball formation is 2-2-1: two defenders, two midfielders, one forward. But the game's speed means positions are fluid — midfielders frequently press forward into attack and defenders push up to support the build-up. Diagram the formation not as fixed positions but as a dynamic shape:</p>
@@ -1376,7 +1329,7 @@ const SPORTS = [
     courtIds: [['hurling', 'Hurling Pitch']],
     primaryCourtId: 'hurling',
     family: 'hockey',
-    plays: [],
+    plays: false,
     intro: `<p>Hurling is played at pace too fast for players to consciously process tactical decisions during a game — tactical patterns must be rehearsed until they're automatic. CourtDraw's hurling board gives coaches an accurate pitch view for diagramming puckout patterns, half-back attacking plays, and 15-player positional systems that apply equally to hurling and camogie. Share plays before the match — players arrive with the game plan already visualised.</p>`,
     body: `<h2>Puckout Strategy</h2>
 <p>The puckout is one of hurling's most tactical moments — equivalent to a goalkeeper distribution in football. Short puckouts (to the backs or midfielders) invite pressure; long puckouts (to the half-forwards or full-forwards) require aerial superiority. Diagram two puckout patterns:</p>
@@ -1417,7 +1370,7 @@ const SPORTS = [
     courtIds: [['lacrosse', 'Lacrosse Field']],
     primaryCourtId: 'lacrosse',
     family: 'hockey',
-    plays: [],
+    plays: false,
     intro: `<p>Lacrosse combines the field structure of football with the individual skill of hockey — fast breaks, man-up offenses, and clearing plays all require precise spatial understanding that verbal coaching can't easily convey. CourtDraw's lacrosse board gives coaches an accurate field view for designing attack patterns, mapping defensive rotations, and diagramming the set plays that turn possession into goals.</p>`,
     body: `<h2>Offensive Formation: 2-3-1</h2>
 <p>The 2-3-1 is the standard lacrosse offensive formation: two attackers behind the goal, three midfielders across the middle, one attacker at the top of the crease. From this formation, all offensive plays begin. Diagram the formation and show the key spacing rules:</p>
@@ -1477,7 +1430,7 @@ function getRelatedLinks(sport, count = 5) {
 function buildPage(sport) {
   const url = `https://courtdraw.app/${sport.slug}-tactics-board/`;
   const related = getRelatedLinks(sport, 5);
-  const hasPlays = sport.plays && sport.plays.length > 0;
+  const hasPlays = sport.plays;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -1530,24 +1483,9 @@ function buildPage(sport) {
     ? `<div class="consolidation-note"><strong>Covers:</strong> ${sport.courtIds.map(([id, n]) => `<a href="/courtdraw-app.html?court=${id}">${n}</a>`).join(' · ')}</div>`
     : '';
 
+  // Filled by scripts/sync-plays.mjs, which has to run after this one.
   const playsSection = hasPlays ? `
-  <section class="sp-section sp-plays">
-    <div class="container">
-      <div class="section-header">
-        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
-        <h2 class="gradient-text">${sport.name} Plays to Draw</h2>
-        <p>Plays worth drawing with your team, from an empty court.</p>
-      </div>
-      <div class="plays-grid">
-        ${sport.plays.map(p => `
-        <div class="play-card">
-          <div class="play-card-name">${p.name}</div>
-          <p class="play-card-desc">${p.desc}</p>
-          <a href="/courtdraw-app.html?court=${sport.primaryCourtId}" class="play-load-btn">Open this court →</a>
-        </div>`).join('')}
-      </div>
-    </div>
-  </section>` : '';
+  <section class="sp-section sp-plays"></section>` : '';
 
   const relatedLinks = related.map(slug =>
     `<a href="/${slug}-tactics-board/" class="related-link">${getSportName(slug)} Tactics Board</a>`

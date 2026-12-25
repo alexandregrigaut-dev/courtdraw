@@ -151,6 +151,7 @@ test('American football: eleven at the line of scrimmage with the snap at 500', 
 test('the ball starts where the game does', () => {
   const near = (id, x, y) => { const t = getDefaultTokens(id).map(px).find(t => t.team === 'ball'); assert(Math.hypot(t.x - x, t.y - y) < 30, `${id}: ${at(t)}`); return t; };
   near('american_football', 500, 300);
+  near('basketball_half', 640, 318);   // beside the point guard
   const c = getDefaultTokens('netball').map(px).find(t => t.team === 'blue' && t.label === 'C'), ball = getDefaultTokens('netball').map(px).find(t => t.team === 'ball');
   assert(gap(c, ball) > 15 && gap(c, ball) < 45, `netball: the ball is ${gap(c, ball).toFixed(0)} from the Centre`);
 });
@@ -210,7 +211,7 @@ test('no drawing has program code in it, on any page', () => {
 test('the boards on the homepage have a full team at most, and nobody on the net', () => {
   const html = read('index.html');
   for (const [svg] of html.matchAll(/<svg viewBox="0 0 1000 600"[\s\S]*?<\/svg>/g)) {
-    const t = [...svg.matchAll(/<circle cx="(\d+)" cy="(\d+)" r="2[02]" fill="(#60a5fa|#dc2626)"/g)].map(m => ({ x: +m[1], y: +m[2], team: m[3] }));
+    const t = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="2[02]" fill="(#60a5fa|#dc2626)"/g)].map(m => ({ x: +m[1], y: +m[2], team: m[3] }));
     const max = /FOOTBALL/.test(svg) ? 11 : /BASKETBALL/.test(svg) ? 5 : 2;
     for (const c of ['#60a5fa', '#dc2626']) assert(t.filter(x => x.team === c).length <= max, `${t.filter(x => x.team === c).length} players in one team`);
     t.forEach((a, i) => t.slice(i + 1).forEach(b => assert(gap(a, b) >= 40, `two players ${gap(a, b).toFixed(0)} apart`)));

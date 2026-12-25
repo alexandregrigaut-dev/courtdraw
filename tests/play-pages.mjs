@@ -17,7 +17,7 @@ import { createRequire } from 'module';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 
 const tests = [];
@@ -63,6 +63,7 @@ Module._load = function (request) {
               return { exists: !!playDocs[id], id, data: () => playDocs[id] };
             },
           }),
+          orderBy: () => ({ limit: () => ({ async get() { return { docs: Object.entries(playDocs).map(([id, d]) => ({ id, data: () => d })) }; } }) }),
           limit: () => ({
             async get() {
               return { docs: Object.entries(playDocs).map(([id, d]) => ({ id, data: () => d })) };
@@ -83,6 +84,9 @@ const playPage = playPageModule.handler;
 const { playIdFromEvent } = playPageModule;
 const { handler: playSitemap } = require(path.join(ROOT, 'netlify/functions/sitemap-plays.js'));
 
+const { handler: playList } = require(path.join(ROOT, 'netlify/functions/get-community-plays.js'));
+const LIBRARY = require(path.join(ROOT, 'tactics-library.js'));
+
 const get = (id) => playPage({ queryStringParameters: { id } });
 
 // ── Tests: the id has to survive the rewrite ─────────────────────────────────
@@ -97,7 +101,7 @@ const get = (id) => playPage({ queryStringParameters: { id } });
 // or not the query placeholder is substituted.
 
 const REAL_ID = 'E5FkXMW5TkXxv0YqE0nj';      // a user-published play
-const SEED_ID = 'football_formation_442';     // a seeded one, as the sitemap lists
+const SEED_ID = 'my_4-4-2_press';     // a readable one
 
 test('the id is found however the platform passes it through', async () => {
   const shapes = [
@@ -337,6 +341,50 @@ test('nothing a user typed can close a script block early', async () => {
   assert(opens === closes, `unbalanced script tags: ${opens} open, ${closes} close`);
   assert(opens === 2, `expected exactly the two intended blocks, found ${opens}`);
   assert(!body.includes('<script>alert(1)</script>'), 'and nothing executable got through');
+});
+
+// ── Tests: the plays of the library, and those it had before ─────────────────
+
+test('a play of the library has a page of its own, from the file and not from the database', async () => {
+  // The database still holds an older play under this id.
+  playDocs = { football_high_press: makePlay({ name: 'The old one' }) };
+  dbReads = 0;
+  for (const p of LIBRARY) {
+    const res = await get(p.id);
+    assert(res.statusCode === 200, `${p.id}: ${res.statusCode}`);
+    assertIncludes(res.body, `<h1>${p.name}</h1>`, `${p.id}: its name`);
+    assertIncludes(res.body, p.description.replace(/'/g, '&#39;'), `${p.id}: its description`);
+    assertIncludes(res.body, `href="/app?play=${p.id}"`, `${p.id}: the link that opens it`);
+    assertIncludes(res.body, `<link rel="canonical" href="https://courtdraw.app/play/${p.id}">`, `${p.id}: its address`);
+    assert(!/noindex|The old one|Shared by/.test(res.body), `${p.id}: hidden, or the old play`);
+    assert((res.body.match(/marker-end/g) || []).length === p.objects.length, `${p.id}: arrows`);
+  }
+  assert(dbReads === 0, `${dbReads} reads`);
+});
+
+test('an old address goes to the new play with the same idea, or to the library', async () => {
+  playDocs = { tennis_net_approach: makePlay(), padel_rulo: makePlay() };
+  for (const [id, to] of [['tennis_net_approach', '/play/tennis_approach_volley'], ['padel_rulo', '/community']]) {
+    const res = await get(id);
+    assert(res.statusCode === 301 && res.headers.Location === to, `${id}: ${res.statusCode} ${(res.headers || {}).Location}`);
+  }
+});
+
+test('the list and the sitemap have the plays of coaches, and none of the old ones', async () => {
+  playDocs = { padel_rulo: makePlay(), football_high_press: makePlay({ name: 'The old one' }), coachplay1234: makePlay({ name: 'Mine', authorName: 'anna' }) };
+  const list = JSON.parse((await playList({ httpMethod: 'GET' })).body);
+  assert(list.plays.map(p => p.id).join() === 'coachplay1234' && list.total === 1, list.plays.map(p => p.id).join());
+  const urls = [...(await playSitemap()).body.matchAll(/<loc>.*\/play\/(.*?)<\/loc>/g)].map(m => m[1]);
+  assert(urls.length === 57 && new Set(urls).size === 57 && !urls.includes('padel_rulo'), `${urls.length} addresses`);
+  assert(LIBRARY.every(p => urls.includes(p.id)) && urls.includes('coachplay1234'), 'one is missing');
+});
+
+test('a database that does not answer hides no play of the library', async () => {
+  const saved = playDocs;
+  playDocs = new Proxy({}, { ownKeys() { throw new Error('simulated outage'); } });
+  const { body } = await playSitemap();
+  assert(LIBRARY.every(p => body.includes(`/play/${p.id}<`)), 'one is missing');
+  playDocs = saved;
 });
 
 // ── Tests: the sitemap ────────────────────────────────────────────────────────
