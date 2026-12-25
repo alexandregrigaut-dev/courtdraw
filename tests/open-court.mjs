@@ -131,14 +131,17 @@ for (const size of ['phone', 'computer']) test(`${size}: a card in the library s
   await ctx.close();
 });
 
-for (const size of ['phone', 'phone sideways']) test(`${size}: a message covers no player and takes no touch`, async () => {
+for (const size of ['phone', 'phone sideways']) test(`${size}: a message covers no player and no cookie question, and takes no touch`, async () => {
   for (const storage of [{}, ANSWERED]) {
     const { ctx, page } = await open('/app?court=football_full', size, { ...storage, cd_welcomed: '1', courtdraw_free_court: 'football_full' });
     await page.waitForTimeout(700);
     await page.evaluate(() => { showToast('\u{1F381} Your Football court is yours — free, forever. Want all 38 sports? Upgrade anytime.', 9000); });
     await page.waitForTimeout(400);
     const hit = await page.evaluate(() => { const t = document.getElementById('toast').getBoundingClientRect();
-      return { t: [t.x, t.y, t.right, t.bottom].map(Math.round), over: [...document.querySelectorAll('.player-token')].map(e => e.getBoundingClientRect()).filter(b => b.x < t.right && b.right > t.x && b.y < t.bottom && b.bottom > t.y).length, touch: getComputedStyle(document.getElementById('toast')).pointerEvents }; });
+      return { t: [t.x, t.y, t.right, t.bottom].map(Math.round), over: [...document.querySelectorAll('.player-token')].map(e => e.getBoundingClientRect()).filter(b => b.x < t.right && b.right > t.x && b.y < t.bottom && b.bottom > t.y).length, touch: getComputedStyle(document.getElementById('toast')).pointerEvents,
+        asked: document.getElementById('pc-bar')?.getBoundingClientRect().bottom ?? null }; });
+    assert((hit.asked !== null) === (storage !== ANSWERED), 'the cookie question: ' + hit.asked);
+    assert(hit.asked === null || hit.t[1] >= hit.asked, `over the cookie question: ${JSON.stringify(hit)}`);
     assert(!hit.over && hit.t[0] >= 0 && hit.t[1] >= 0 && hit.touch === 'none', JSON.stringify(hit));
     await ctx.close();
   }
