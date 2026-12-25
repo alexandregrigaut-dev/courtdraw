@@ -70,6 +70,8 @@ async function open({ welcomed = true, width = 390, height = 844 } = {}) {
   await ctx.route('https://www.gstatic.com/firebasejs/**', r =>
     r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
   await ctx.addInitScript(w => { 
+    // Cookies answered already: until then the banner waits (tests/cookie-choice.mjs).
+    localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
     if (!w) return;
     localStorage.setItem('cd_welcomed', '1');
     // They chose a court before, so the court picker does not open first.

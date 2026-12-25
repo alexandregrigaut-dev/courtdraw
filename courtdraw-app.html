@@ -2,33 +2,9 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-  <!-- Meta Pixel Code -->
-  <script>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '1749822116171334');
-  fbq('track', 'PageView');
-  </script>
-  <noscript><img height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=1749822116171334&ev=PageView&noscript=1"
-  /></noscript>
-  <!-- End Meta Pixel Code -->
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9NZSFKFV1N"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    const _gaDebug = new URLSearchParams(location.search).has('debug_mode');
-    gtag('config', 'G-9NZSFKFV1N', { debug_mode: _gaDebug });
-  </script>
+  <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <script src="/src/privacy-choice.js" data-meta data-app></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>CourtDraw — Tactics Board for Coaches | 38+ Sports</title>
 <meta name="robots" content="noindex">
@@ -140,7 +116,7 @@ button {
    three days of a trial, so a brief overlay is the right trade against someone
    being charged with no warning. */
 body.portrait-mode #trial-banner {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 21;
+  position: fixed; top: var(--pc-h, 0px); left: 0; right: 0; z-index: 21;
   padding-top: calc(8px + env(safe-area-inset-top));
   padding-left:  calc(12px + env(safe-area-inset-left));
   padding-right: calc(12px + env(safe-area-inset-right));
@@ -195,21 +171,35 @@ body.portrait-mode #trial-banner {
 #mc-card .mc-x:hover { color: var(--text); }
 /* The card has a strip of its own and the board starts below it, so no player
    and no ball can be under it, wherever they are dragged. The small gap is for
-   players standing on the edge of the court. --mc-h is the card's height, set
-   by layoutMatchChartCard(). */
+   players standing on the edge of the court. The cookie question (#pc-bar, see
+   src/privacy-choice.js) uses the same strip, and everything else that sits at
+   the top moves below it. --mc-h is the height of what is there, --pc-h the
+   question's part of it, both set by layoutTopStrip(). */
+#pc-bar { flex: none; user-select: text; -webkit-user-select: text; }
+body.portrait-mode #pc-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 31;
+  padding-top: calc(8px + env(safe-area-inset-top));
+}
+body.presentation-mode #pc-bar { display: none; }
+body.pc-on #pwa-banner { display: none; }
 body.mc-on #board-area { padding-top: 18px; }
 body.media-active #mc-card, body.presentation-mode #mc-card { display: none; }
 /* On a phone the bars float over the board. While they are open the top bar
    takes the card's place. The right end is kept free for the "..." button. */
 body.portrait-mode #mc-card {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 19;
+  position: fixed; top: var(--pc-h, 0px); left: 0; right: 0; z-index: 19;
   padding-top: calc(8px + env(safe-area-inset-top)); padding-right: 58px;
 }
 body.portrait-mode.toolbar-pinned #mc-card { display: none; }
 body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
 @media (max-width: 900px) and (orientation: landscape) {
+  #pc-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 31;
+    padding-left: calc(16px + env(safe-area-inset-left));
+    padding-right: calc(16px + env(safe-area-inset-right));
+  }
   #mc-card {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 19;
+    position: fixed; top: var(--pc-h, 0px); left: 0; right: 0; z-index: 19;
     padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px;
     padding-left: calc(12px + env(safe-area-inset-left));
     padding-right: calc(58px + env(safe-area-inset-right));
@@ -1395,7 +1385,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
 
   /* Same reasoning as portrait: the board is fixed and full-bleed here too. */
   #trial-banner {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 21;
+    position: fixed; top: var(--pc-h, 0px); left: 0; right: 0; z-index: 21;
     padding-top: calc(6px + env(safe-area-inset-top));
     padding-left:  calc(12px + env(safe-area-inset-left));
     padding-right: calc(12px + env(safe-area-inset-right));
@@ -1411,7 +1401,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
 
   /* Glass header */
   #app-header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    position: fixed; top: var(--pc-h, 0px); left: 0; right: 0; z-index: 20;
     background: rgba(29, 78, 216, 0.92);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(255,255,255,0.13);
@@ -1498,10 +1488,10 @@ body.portrait-mode #board-area {
    Header + toolbar float on top via their higher z-index. */
 body.media-active #board-area {
   position: fixed !important;
-  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  top: var(--pc-h, 0px) !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
 }
 body.portrait-mode #app-header {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  position: fixed; top: var(--pc-h, 0px); left: 0; right: 0; z-index: 20;
   background: rgba(29, 78, 216, 0.92);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(255,255,255,0.13);
@@ -1567,7 +1557,7 @@ body.portrait-mode #toolbar-toggle-btn { display: none !important; }
   content: "···";
 }
 #pt-bottom-hint { bottom: max(4px, env(safe-area-inset-bottom)); right: 4px; }
-#pt-top-hint    { top: 4px;    right: 4px; }
+#pt-top-hint    { top: calc(var(--pc-h, 0px) + 4px); right: 4px; }
 body.portrait-mode #pt-bottom-hint,
 body.portrait-mode #pt-top-hint    { display: block; }
 body.portrait-mode.pt-chrome-visible #pt-bottom-hint,
@@ -2071,6 +2061,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <a class="acct-btn" id="acct-club-link" href="/club-admin.html" style="display:none">🏟 Club Admin</a>
   <a class="acct-btn" id="acct-join-club-btn" href="/join-club.html" style="display:none">🔑 Join a Club</a>
   <div class="acct-divider" id="acct-div2" style="display:none"></div>
+  <button class="acct-btn" data-cookie-settings onclick="closeAccountMenu()">🍪 Cookie settings</button>
   <button class="acct-btn danger" onclick="signOutUser()">Sign out</button>
 </div>
 
@@ -2251,6 +2242,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </button>
   <button class="tb-btn tb-advanced" title="Training Sessions — chain plays into a plan" onclick="openSessionBuilder()">
     <span class="icon">📅</span><span>Sessions</span>
+  </button>
+  <button class="tb-btn tb-advanced" title="Cookie settings" data-cookie-settings>
+    <span class="icon">🍪</span><span>Cookies</span>
   </button>
 </div>
 
@@ -3902,13 +3896,13 @@ let previewObj = null;
 // its long axis fills the full viewport height (immersive — like landscape mode).
 // The container is given explicit pixel dimensions (H×W) and a CSS transform.
 let _ptWelcomeTimer = null;
-// Where the board starts on a phone held upright: below the Match Chart card
-// when it is shown, at the top of the screen when it is not. `gap` is the space
-// left for players standing on the edge of the court.
+// Where the board starts on a phone held upright: below the Match Chart card or
+// the cookie question when one is shown, at the top of the screen when not.
+// `gap` is the space left for players standing on the edge of the court.
 function portraitBoard() {
   const on  = document.body.classList.contains('mc-on');
   const gap = on ? 18 : 0;
-  const top = (on ? _mcHeight : 0) + gap;
+  const top = (on ? _stripHeight : 0) + gap;
   return { W: window.innerWidth, H: window.innerHeight - top, top, gap };
 }
 function updatePortraitLayout() {
@@ -6422,9 +6416,13 @@ function openCourtPaywall(freeName) {
 
 // GA4 keeps its client id in the _ga cookie as GA<n>.<n>.<id1>.<id2>; the
 // client id is the last two segments. Returns '' when the cookie is absent
-// (ad blocker, consent declined, first paint) — the server treats that as
+// (ad blocker, cookies refused, first paint) — the server treats that as
 // "no attribution" rather than failing the checkout.
+function acceptedCookies() {
+  return typeof cookieChoice === 'function' && cookieChoice() === 'yes';
+}
 function ga4ClientId() {
+  if (!acceptedCookies()) return '';
   try {
     const m = document.cookie.match(/(?:^|;\s*)_ga=GA\d+\.\d+\.(\d+\.\d+)/);
     return m ? m[1] : '';
@@ -6994,6 +6992,7 @@ async function startCheckout(planKey, sourceOverride) {
       body: JSON.stringify({
         priceId: STRIPE_PRICES[planKey],
         gaClientId: ga4ClientId(),
+        analyticsConsent: acceptedCookies(),
         // Backing out of Stripe should return to the board, not to /#pricing.
         returnTo: 'app',
       })
@@ -7113,7 +7112,7 @@ const MATCH_CHART_COURTS = new Set([
 const MATCH_CHART_DISMISS_KEY = 'courtdraw_matchchart_dismissed';
 let _mcShownThisSession = false;
 // `var`: the first layout pass can run before this line does.
-var _mcHeight = 0;
+var _mcHeight = 0, _stripHeight = 0;
 
 // Is this a later visit? A visit ends after 30 minutes away, so a reload or a
 // trip to the sign-in page is still the first one. Kept on this device only.
@@ -7147,7 +7146,7 @@ function matchChartDismissed() {
 function dismissMatchChartCard() {
   const el = document.getElementById('mc-card');
   if (el) el.classList.remove('show');
-  layoutMatchChartCard();
+  layoutTopStrip();
   // Permanent, unlike the trial banner's day-long dismissal. This is a
   // suggestion; someone who has said no to it has said no.
   try { localStorage.setItem(MATCH_CHART_DISMISS_KEY, '1'); } catch {}
@@ -7158,18 +7157,34 @@ function trackMatchChartClick() {
   try { gtag('event', 'match_chart_click'); } catch {}
 }
 
-// Gives the card its own strip and starts the board below it.
-function layoutMatchChartCard() {
-  const el = document.getElementById('mc-card');
-  const h = el ? el.offsetHeight : 0;
-  if (h === _mcHeight) return;
-  _mcHeight = h;
-  document.body.classList.toggle('mc-on', h > 0);
-  document.body.style.setProperty('--mc-h', h + 'px');
+// Gives the card, or the cookie question, its own strip and starts the board
+// below it.
+function layoutTopStrip() {
+  const height = id => document.getElementById(id)?.offsetHeight || 0;
+  const question = height('pc-bar');
+  _mcHeight = height('mc-card');
+  const strip = question + _mcHeight;
+  document.body.classList.toggle('pc-on', question > 0);
+  document.body.style.setProperty('--pc-h', question + 'px');
+  if (strip === _stripHeight) return;
+  _stripHeight = strip;
+  document.body.classList.toggle('mc-on', strip > 0);
+  document.body.style.setProperty('--mc-h', strip + 'px');
   scheduleSyncCanvas();
 }
-// Turning the phone, pinning the bars or adding a photo changes its height.
-new ResizeObserver(layoutMatchChartCard).observe(document.getElementById('mc-card'));
+// Turning the phone, pinning the bars or adding a photo changes the height.
+const _stripWatcher = new ResizeObserver(layoutTopStrip);
+_stripWatcher.observe(document.getElementById('mc-card'));
+function onCookieBar() {
+  const bar = document.getElementById('pc-bar');
+  if (bar) {
+    _stripWatcher.observe(bar);
+    document.getElementById('mc-card').classList.remove('show');   // one at a time
+  }
+  layoutTopStrip();
+}
+window.addEventListener('cookie-bar', onCookieBar);
+onCookieBar();
 
 function maybeShowMatchChartCard(courtId) {
   const el = document.getElementById('mc-card');
@@ -7179,16 +7194,17 @@ function maybeShowMatchChartCard(courtId) {
   // to advertise. The trial banner outranks this: two stacked banners would
   // cover the board in portrait, and a charge about to land matters more.
   const blocked = document.body.classList.contains('share-view')
+    || document.getElementById('pc-bar')
     || (document.getElementById('trial-banner') || {}).classList?.contains('show');
 
   if (!_laterVisit || !MATCH_CHART_COURTS.has(courtId) || matchChartDismissed() || blocked) {
     el.classList.remove('show');
-    layoutMatchChartCard();
+    layoutTopStrip();
     return;
   }
 
   el.classList.add('show');
-  layoutMatchChartCard();
+  layoutTopStrip();
   if (!_mcHeight) return;   // a pinned toolbar or a photo has its place
   // Once per page load, not once per court switch: flipping between tennis and
   // padel would otherwise report several impressions to one pair of eyes.
@@ -7223,7 +7239,7 @@ function maybeShowTrialBanner(data) {
     : `Your ${planName} trial ends <strong>${when}</strong>. Cancel before then and nothing is charged.`;
   el.classList.add('show');
   document.getElementById('mc-card').classList.remove('show');   // never both
-  layoutMatchChartCard();
+  layoutTopStrip();
 }
 
 async function openBillingPortal() {
@@ -10898,6 +10914,14 @@ onAuthStateChanged(auth, async user => {
       if (typeof window.__updatePro === 'function')
         window.__updatePro(isPro, isClub, data.clubId || null, look.clubName || data.clubName || data.clubId || '', isClubOwner, look.logoUrl || data.clubLogoUrl || null, look.teamColorA, look.teamColorB);
       if (isClub) loadClubLook(user);
+
+      // Cookies refused since their last checkout: drop the analytics number
+      // kept from it. Tried again on the next visit if it does not get through.
+      if (data.gaClientId && typeof cookieChoice === 'function' && cookieChoice() === 'no') {
+        user.getIdToken()
+          .then(t => fetch('/.netlify/functions/forget-analytics-id', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }))
+          .catch(() => {});
+      }
 
       // Trial notice — after __updatePro, which sets the plan state the
       // banner's Manage button depends on.

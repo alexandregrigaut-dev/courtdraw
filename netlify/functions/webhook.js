@@ -249,7 +249,10 @@ exports.handler = async (event) => {
 
     // Kept so the sale can be reported to GA4 against the right visitor seven
     // days from now, when the trial converts and no browser is involved.
-    if (session.metadata.gaClientId) update.gaClientId = session.metadata.gaClientId;
+    // Only with a yes to analytics cookies, and always written, so that a no at
+    // this checkout replaces a yes from an earlier one.
+    update.gaConsent  = session.metadata.gaConsent === '1' && !!session.metadata.gaClientId;
+    update.gaClientId = update.gaConsent ? session.metadata.gaClientId : null;
 
     // Whether this was a trial is the subscription's business, not the session's.
     //
@@ -425,7 +428,9 @@ exports.handler = async (event) => {
             const price = sub.items && sub.items.data && sub.items.data[0] && sub.items.data[0].price;
             const amount = price && typeof price.unit_amount === 'number' ? price.unit_amount / 100 : 0;
             const currency = (price && price.currency ? price.currency : 'eur').toUpperCase();
-            await sendGa4Event(userData.gaClientId, 'purchase', {
+            // No yes to analytics cookies, no report. That covers every trial from
+            // before the question was asked.
+            if (userData.gaConsent === true) await sendGa4Event(userData.gaClientId, 'purchase', {
               // Stripe's subscription id makes this idempotent on GA4's side
               // too, in case a redelivery ever slips past the guard above.
               transaction_id: sub.id,
