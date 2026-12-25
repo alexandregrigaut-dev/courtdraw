@@ -135,16 +135,20 @@ test('a signed-in coach has the saved plays and the plan without a connection', 
   const stub = FIREBASE.replace('currentUser: null', "currentUser: { uid: 'u1', email: 'coach@example.com', getIdToken: async () => 'x' }")
     .replace('cb(null)', "cb({ uid: 'u1', email: 'coach@example.com', getIdToken: async () => 'x' })").replace("({ exists: () => false, data: none, docs: [], forEach() {}, empty: true })", "{ throw Object.assign(new Error('offline'), { code: 'unavailable' }); }");
   assert(/u1/.test(stub) && /unavailable/.test(stub), 'the stub is not signed in');
+  await page.goto(BASE + '/app'); await works(page); await boardKept(page);
+  // Only now: WebKit's service worker fetches past a route, and would put the real scripts in their place.
   await page.evaluate(async ([files, body, name]) => { const c = await caches.open(name);
     for (const f of files) await c.put(f, new Response(body, { headers: { 'content-type': 'text/javascript' } })); }, [files, stub, /'(courtdraw-v\d+)'/.exec(sw)[1]]);
-  await page.goto(BASE + '/app'); await works(page); await boardKept(page);
   await page.evaluate(() => localStorage.setItem('courtdraw_pro', '1'));   // as the account said the last time
   await ctx.unrouteAll();   // in WebKit a route comes before the service worker
   set('down');
   await page.goto(BASE + '/app'); await works(page);
   for (const f of files) {
-    const got = await page.evaluate(f => fetch(f).then(r => r.text()).then(t => /'u1'/.test(t) || t.slice(0, 80), String), f);
-    assert(got === true, `${f} does not come from this device: ${got}`);
+    const [got, held, led] = await page.evaluate(async f => {
+      const mine = t => /'u1'/.test(t) || String(t).slice(0, 60), read = p => p.then(r => r ? r.text() : 'nothing').then(mine, String);
+      return [await read(fetch(f)), await read(caches.match(f)), !!navigator.serviceWorker.controller];
+    }, f);
+    assert(got === true, `${f} does not come from this device: ${got} | kept here: ${held} | service worker in charge: ${led}`);
   }
   await page.waitForFunction(() => window.__currentUser && state.savedTactics.length === 1);
   assert(await page.evaluate(() => state.isPro), 'the plan is gone');
