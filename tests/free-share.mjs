@@ -113,7 +113,7 @@ const encode = play => Buffer.from(encodeURIComponent(JSON.stringify(play)), 'la
 const TOKENS = [{ team: 'blue', label: '7', pct: [0.3, 0.4] }, { team: 'red', label: '9', pct: [0.98, 0.5] }, { team: 'red', label: '4', pct: [0.5, 0.98] }];
 const PLAY = { courtId: 'padel', objects: [{ type: 'arrow', color: '#ffffff', lineWidth: 3, points: [[120, 90], [640, 420]] }], tokens: TOKENS };
 const LINK = '/s?p=' + encodeURIComponent(encode(PLAY));
-const LINE = 'Link ready. With Pro your play moves, phase by phase.';
+const LINE = 'Link ready. With Pro your play moves, phase by phase.', COPIED = 'Link copied, paste it anywhere. With Pro your play moves, phase by phase.';
 
 // ── Who may share what ───────────────────────────────────────────────────────
 test('a play on the free court is shared without an account or a plan', async () => {
@@ -205,7 +205,7 @@ test('where nothing can be copied either, the link is in the address', async () 
 test('one short line after a free share, once per session, with a button to the paywall', async () => {
   for (const size of [PHONE, COMPUTER]) {
     const { ctx, page } = await open(size); await tapShare(page);
-    assert((await toast(page)).startsWith(LINE), `${size}: ${await toast(page)}`);
+    assert((await toast(page)).startsWith(size === PHONE ? LINE : COPIED), `${size}: ${await toast(page)}`);
     await page.click('#toast-cta-btn');
     assert(await isOpen(page, 'modal-paywall') && (await events(page, 'paywall_shown'))[0].source === 'share', `${size}: the paywall`);
     await page.evaluate(() => closeModal('modal-paywall')); await tapShare(page);
@@ -222,6 +222,28 @@ test('Pro and Club see what they saw before', async () => {
   const club = await open(COMPUTER); await plan(club.page, 'club'); await tapShare(club.page);
   assert(await toast(club.page) === 'Share link copied to clipboard!', await toast(club.page));
   await club.ctx.close();
+});
+
+test('Share stands beside Save, in view, on tablets and computers', async () => {
+  for (const size of [COMPUTER, [1280, 720], [768, 1024], [1024, 768]]) for (const more of ['0', '1']) {
+    const { ctx, page } = await open(size, '/app', { storage: { ...KNOWN, tb_expanded: more } });
+    const [save, share] = await page.evaluate(() => ['btn-save', 'btn-share'].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return [b.left, b.right, b.width]; }));
+    assert(share[2] > 30 && share[0] >= save[1] - 1 && share[0] - save[1] < 12 && share[1] <= size[0], `${size}, More ${more}: Save ${save}, Share ${share}`);
+    await ctx.close();
+  }
+});
+
+test('Present has a lock for who has no Club plan, and opens the plans', async () => {
+  for (const who of ['free', 'pro', 'club']) {
+    const { ctx, page } = await open(COMPUTER, '/app', { storage: { ...KNOWN, tb_expanded: '1' } }); if (who !== 'free') await plan(page, who);
+    const locked = await page.evaluate(() => { const b = document.getElementById('btn-present'); return b.getBoundingClientRect().width > 0 && b.classList.contains('pro-lock'); });
+    assert(locked === (who !== 'club'), `${who}: lock ${locked}`);
+    await page.evaluate(() => document.getElementById('btn-present').click()); await page.waitForTimeout(200);
+    const got = [await isOpen(page, who === 'pro' ? 'modal-pro-upgrade' : 'modal-paywall'), await page.evaluate(() => document.body.classList.contains('presentation-mode'))];
+    assert(String(got) === (who === 'club' ? 'false,true' : 'true,false'), `${who}: ${got}`);
+    if (who !== 'club') assert(/presentation mode/i.test(await page.textContent(who === 'pro' ? '#modal-pro-upgrade' : '#paywall-reason')), `${who}: it does not say why`);
+    await ctx.close();
+  }
 });
 
 // ── The shared page and the shared board ─────────────────────────────────────
