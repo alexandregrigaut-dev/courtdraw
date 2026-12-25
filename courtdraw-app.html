@@ -1083,6 +1083,7 @@ body.dialog-open #pwa-banner { display: none; }
    not over the players at the near end. */
 @media (max-width: 767px), (max-width: 900px) and (orientation: landscape) {
   #toast { top: calc(env(safe-area-inset-top) + 6px); bottom: auto; width: max-content; box-sizing: border-box; }
+  body.pc-on #toast { top: calc(var(--pc-h) + 6px); }   /* the cookie question stays free */
 }
 /* ── Formations panel ───────────────────────────────────────────────── */
 #formations-panel {
