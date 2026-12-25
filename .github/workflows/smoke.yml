@@ -18,7 +18,9 @@ jobs:
     #
     # Most of the time is tests/smoke.mjs, which is 436s on its own and worth
     # splitting out so the fast files can fail early. That is its own change.
-    timeout-minutes: 25
+    #
+    # A run takes 20 to 23 minutes. 35 leaves room for a slow browser download.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
