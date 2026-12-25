@@ -51,6 +51,7 @@ exports.handler = async (event) => {
         name:            data.name         || '',
         courtId:         data.courtId      || '',
         currentPhase:    data.currentPhase || 0,
+        ...(data.positions === 2 ? { positions: 2 } : {}),
         authorUid:       data.authorUid    || '',
         _rawAuthorName:  data.authorName   || '',
         viewCount:       data.viewCount    || 0,

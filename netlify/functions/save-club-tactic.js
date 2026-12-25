@@ -57,6 +57,8 @@ exports.handler = async (event) => {
       tokensJson:   JSON.stringify(body.tokens       || []),
       phasesJson:   JSON.stringify(body.phases       || []),
       currentPhase: body.currentPhase || 0,
+      // Where the players stand on the screen: asOwnerSawIt() in courtdraw-app.html
+      ...(body.positions === 2 ? { positions: 2 } : {}),
       authorUid:    uid,
       authorName:   userData.username || 'Coach',
       sharedAt:     admin.firestore.FieldValue.serverTimestamp()
