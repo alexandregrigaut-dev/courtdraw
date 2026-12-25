@@ -34,12 +34,12 @@ function copy(name) {
 const IS_ON = /const WITHDRAWAL_ON = true;/.test(read(ROOT, 'courtdraw-app.html'));
 const whileOff = (name, fn) => { if (!IS_ON) test(name, fn); };
 const TEXTS = ['drafts/withdraw.html', 'drafts/terms.html', 'netlify/functions/_withdrawal.js'];
-const REVIEW = /\[for Alex's approval\]/gi, OPEN = /\[[^\]\n]*to be (added|checked)\]/gi;
+const REVIEW = /(?: ?<span class="review">)?\[for Alex's approval\](?:<\/span>)?/gi, OPEN = /\[[^\]\n]*to be (added|checked)\]/gi;
 function edit(root, f, fn) { fs.writeFileSync(path.join(root, f), fn(read(root, f))); }
 const turnOn = root => spawnSync('node', [path.join(root, 'scripts/withdrawal-on.js')], { cwd: root, encoding: 'utf8' });
 
 const ON = copy('on');
-for (const f of TEXTS) if (fs.existsSync(path.join(ON, f))) edit(ON, f, s => s.replace(REVIEW, '').replace(OPEN, 'filled in'));
+for (const f of TEXTS) if (fs.existsSync(path.join(ON, f))) edit(ON, f, s => s.replace(REVIEW, '').replace(OPEN, '25 December 2026'));
 const switched = IS_ON ? { status: 0 } : turnOn(ON);
 
 // ── Simulated services ────────────────────────────────────────────────────────
@@ -139,7 +139,7 @@ whileOff('the switch refuses while a review mark or a blank remains, and changes
 whileOff('one mark of any kind is enough to refuse', async () => {
   for (const mark of ["[for Alex's approval]", '[address: to be added]', '[address: to be checked]']) {
     const root = copy('one-mark');
-    for (const f of TEXTS) edit(root, f, s => s.replace(REVIEW, '').replace(OPEN, 'filled in'));
+    for (const f of TEXTS) edit(root, f, s => s.replace(REVIEW, '').replace(OPEN, '25 December 2026'));
     edit(root, 'drafts/terms.html', s => s.replace('</h1>', `</h1> ${mark}`));
     const r = turnOn(root);
     assert(r.status === 1 && r.stderr.includes(mark), mark);
@@ -163,6 +163,10 @@ test('switched on: new terms, the page is served, and every Terms link has a wit
     if (/<a href="\/terms(\.html)?"/.test(s) && f !== 'courtdraw-app.html' && f !== 'login.html') assert(link.test(s), f);
   }
   assert(link.test(read(ON, 'index.html')) && link.test(read(ON, 'scripts/generate-seo-pages.js')));
+  const [, effective, updated] = read(ON, 'terms.html').match(/Effective date: (\d+ \w+ \d{4}) · Last updated: (\d+ \w+ \d{4})</) || [];
+  const [, since] = read(ON, 'courtdraw-app.html').match(/const NEW_TERMS_SINCE = '(\d{4}-\d\d-\d\d)';/) || [];
+  assert(since && effective === updated && Date.parse(effective + ' UTC') === Date.parse(since), `the notice and the terms have the same date: ${[effective, updated, since]}`);
+  for (const f of ['terms.html', 'withdraw.html', 'netlify/functions/_withdrawal.js']) assert(!/class="review"|for Alex|to be (added|checked)/i.test(read(ON, f)), `${f}: a review mark is left`);
   const again = turnOn(ON);
   assert(again.status !== 0 && /already on/i.test(again.stderr), 'a second run does nothing');
 });
@@ -280,6 +284,10 @@ test('an email that is refused is kept, reported honestly, and sent later once',
   assert(json(await call('GET')).request.emailSent === true);
 }));
 
+test('a refused email is tried again every hour', async () => {
+  assert(/\[functions\."withdrawal-emails"\]\s+schedule = "\d+ \* \* \* \*"/.test(read(ON, 'netlify.toml')));
+});
+
 // ── The page ──────────────────────────────────────────────────────────────────
 const { chromium } = require('playwright');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -287,15 +295,23 @@ let BASE, browser;
 const FIREBASE = `
   export const initializeApp = () => ({});
   export const getFirestore = () => ({});
-  const user = localStorage.testUser ? { uid: 'u1', email: 'coach@example.com', getIdToken: async () => 'good' } : null;
+  const user = localStorage.testUser ? { uid: 'u1', email: 'coach@example.com', providerData: [], metadata: { creationTime: localStorage.testMadeOn }, getIdToken: async () => 'good' } : null;
   export const getAuth = () => ({ currentUser: user, authStateReady: async () => {} });
   export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(user), 0); return () => {}; };
-  export const signOut = async () => {};`;
-async function open(size, signedIn = true, file = '/withdraw.html') {
+  const nothing = async () => ({});
+  export { nothing as signOut, nothing as createUserWithEmailAndPassword, nothing as signInWithEmailAndPassword, nothing as signInWithPopup, nothing as setPersistence,
+    nothing as sendPasswordResetEmail, nothing as updateProfile, nothing as setDoc, nothing as deleteDoc };
+  export const getAdditionalUserInfo = () => ({}), collection = () => ({}), onSnapshot = () => () => {}, arrayUnion = () => ({}), doc = () => ({});
+  export const getDoc = async () => ({ exists: () => true, data: () => JSON.parse(localStorage.testAccount || '{}') });
+  export const getDocs = async () => ({ forEach() {}, docs: [], empty: true });
+  export const browserLocalPersistence = {}, browserSessionPersistence = {};
+  export class GoogleAuthProvider { setCustomParameters() {} }`;
+async function open(size, signedIn = true, file = '/withdraw.html', storage = {}) {
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: size[0] < 1000, deviceScaleFactor: process.env.SHOTS ? 2 : 1 });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('**://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: FIREBASE }));
   if (signedIn) await ctx.addInitScript(() => { localStorage.testUser = '1'; });
+  await ctx.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, storage);
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);
   page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
@@ -380,6 +396,101 @@ test('the app menu shows the link when it is on, and not when it is off', async 
   }
 });
 
+// ── The notice in the app ────────────────────────────────────────────────────
+const NOTICE = '#terms-notice', MATCH_CARD = '#mc-card';
+const OLD_ACCOUNT = {
+  testMadeOn: 'Tue, 01 Dec 2026 10:00:00 GMT', testAccount: JSON.stringify({ plan: 'free', username: 'coach' }),
+  courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }),
+  cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'tennis_singles', courtdraw_visits: JSON.stringify({ n: 5, seen: 0 }),
+};
+async function openApp(size, signedIn, storage) {
+  const o = await open(size, signedIn, '/courtdraw-app.html', { ...OLD_ACCOUNT, ...storage });
+  await ready(o.page);
+  return o;
+}
+// The account's own record has been read, and the page has had its turn.
+async function ready(page) {
+  await page.waitForFunction(() => document.querySelector('.player-token') && typeof window.__signInWithGoogleInline === 'function');
+  if (await page.evaluate(() => !!localStorage.testUser)) await page.waitForFunction(() => window.__planState);
+  await page.waitForTimeout(400);
+}
+const boardIsClear = page => page.evaluate(() => {
+  const bottom = Math.max(...['pc-bar', 'terms-notice'].map(id => document.getElementById(id)?.getBoundingClientRect().bottom || 0));
+  return [...document.querySelectorAll('.player-token')].every(t => t.getBoundingClientRect().top >= bottom) && document.documentElement.scrollWidth <= innerWidth;
+});
+
+for (const size of [[390, 760], [844, 390], [1280, 760]]) {
+  test(`the notice at ${size}: once, in its own strip above the board`, async () => {
+    const { ctx, page } = await openApp(size, true);
+    const seen = () => page.evaluate(() => localStorage.getItem('courtdraw_new_terms_seen'));
+    if (size[0] < 1000) assert(!(await page.isVisible(NOTICE)) && !(await seen()), 'on a phone the bars are there first');
+    await page.waitForSelector(NOTICE, { state: 'visible' });
+    assert(/We updated our Terms: you can now withdraw from a new Pro or Club subscription within 14 days\./.test(await page.textContent(NOTICE)));
+    const link = page.locator(NOTICE + ' a');
+    assert(await link.getAttribute('href') === '/terms#withdrawal' && await link.getAttribute('target') === '_blank', 'the board stays open');
+    assert(await boardIsClear(page), 'nothing of the board is under it');
+    assert(!(await page.isVisible(MATCH_CARD)), 'one at a time');
+    const x = await page.locator(NOTICE + ' button').boundingBox();
+    assert(x.width >= 40 && x.height >= 40 && x.x + x.width <= size[0], 'the X');
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `notice-${size.join('x')}.png`) });
+    if (size[0] === 844) await page.waitForFunction(() => localStorage.getItem('courtdraw_new_terms_seen'));   // left open: once is enough
+    else {
+      await page.click(NOTICE + ' button');
+      assert(!(await page.isVisible(NOTICE)), 'closed');
+    }
+    await page.reload(); await ready(page);
+    assert(await page.locator(NOTICE + '.show').count() === 0, 'not a second time');
+    assert(!page.errors.length, page.errors.join());
+    await ctx.close();
+  });
+}
+
+test('the notice is not for new accounts or people who are signed out', async () => {
+  for (const [signedIn, storage] of [[false, {}], [true, { testMadeOn: 'Fri, 25 Dec 2026 09:00:00 GMT' }], [true, { testMadeOn: 'Sat, 02 Jan 2027 09:00:00 GMT' }]]) {
+    const { ctx, page } = await openApp([390, 760], signedIn, storage);
+    assert(await page.locator(NOTICE + '.show').count() === 0, JSON.stringify([signedIn, storage]));
+    await ctx.close();
+  }
+});
+
+test('the notice waits for the cookie question, and is still shown afterwards', async () => {
+  for (const size of [[390, 760], [844, 390]]) {
+    const { ctx, page } = await openApp(size, true, { courtdraw_privacy_choice: '{}' });
+    assert(await page.isVisible('#pc-bar') && await page.locator(NOTICE + '.show').count() === 0, 'the question first');
+    await page.click('#pc-no');
+    await page.waitForSelector(NOTICE, { state: 'visible' });
+    await page.waitForTimeout(200);
+    assert(await boardIsClear(page));
+    await page.evaluate(() => openCookieSettings());
+    assert(await page.isVisible('#pc-bar') && !(await page.isVisible(NOTICE)), 'also when the question is opened again');
+    await ctx.close();
+  }
+});
+
+test('the notice waits for the end-of-trial message', async () => {
+  const trial = JSON.stringify({ plan: 'pro', username: 'coach', stripeCustomerId: 'cus_test1', isTrialing: true, trialEndsAt: new Date(Date.now() + 864e5).toISOString() });
+  const { ctx, page } = await openApp([390, 760], true, { testAccount: trial });
+  assert(await page.isVisible('#trial-banner') && await page.locator(NOTICE + '.show').count() === 0, 'the charge first');
+  await page.click('#trial-banner .tb-x');
+  await page.reload(); await ready(page);
+  await page.waitForSelector(NOTICE, { state: 'visible' });
+  await ctx.close();
+});
+
+test('the menu link in the app, for a customer', async () => {
+  for (const size of [[390, 760], [844, 390], [1280, 760]]) {
+    const { ctx, page } = await openApp(size, true, { courtdraw_new_terms_seen: '1', testAccount: JSON.stringify({ plan: 'pro', username: 'coach', stripeCustomerId: 'cus_test1' }) });
+    await page.evaluate(() => openAccountMenu());
+    const link = page.locator('#acct-withdraw-btn');
+    assert(await link.isVisible() && await link.getAttribute('href') === '/withdraw', String(size));
+    await link.scrollIntoViewIfNeeded();
+    const b = await link.boundingBox();
+    assert(b.x >= 0 && b.y >= 0 && b.x + b.width <= size[0] && b.y + b.height <= size[1], `${size}: on screen`);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `menu-${size.join('x')}.png`) });
+    await ctx.close();
+  }
+});
+
 // ── Run ───────────────────────────────────────────────────────────────────────
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -397,7 +508,7 @@ let passed = 0;
 try {
   try { api = load(ON, 'netlify/functions/withdraw.js'); retry = load(ON, 'netlify/functions/withdrawal-emails.js'); } catch (e) { console.log('  (not built yet:', e.message.split('\n')[0] + ')'); }
   browser = await chromium.launch();
-  for (const t of tests) {
+  for (const t of tests.filter(t => !process.argv[2] || new RegExp(process.argv[2]).test(t.name))) {
     try { await t.fn(); passed++; console.log(`  ✓ ${t.name}`); }
     catch (e) { console.log(`  ✗ ${t.name}\n      ${e.message.split('\n').slice(0, 3).join(' ')}`); }
   }

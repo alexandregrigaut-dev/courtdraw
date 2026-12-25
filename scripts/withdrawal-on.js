@@ -33,6 +33,11 @@ function change(f, from, to) {
 for (const f of ['netlify/functions/_withdrawal.js', 'courtdraw-app.html']) {
   change(f, 'const WITHDRAWAL_ON = false;', 'const WITHDRAWAL_ON = true;');
 }
+// The notice in the app is for accounts from before the day of the new terms.
+const date = (read('drafts/terms.html').match(/Effective date: (\d+ \w+ \d{4}) · Last updated: \1</) || [])[1];
+const day = new Date(`${date} UTC`);
+if (isNaN(day)) stop(['Not switched on. drafts/terms.html needs one date for both, like "25 December 2026".']);
+change('courtdraw-app.html', "const NEW_TERMS_SINCE = '';", `const NEW_TERMS_SINCE = '${day.toISOString().slice(0, 10)}';`);
 change('netlify.toml', '# withdrawal: scripts/withdrawal-on.js puts the address of the page here.\n', `[[redirects]]
   from = "/withdraw.html"
   to   = "/withdraw"
