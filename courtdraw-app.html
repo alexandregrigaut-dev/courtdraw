@@ -78,18 +78,26 @@
 <link href="https://fonts.bunny.net/css?family=cabinet-grotesk:700,900|satoshi:400,500,700" rel="stylesheet">
 <style>
 :root {
-  --bg: #1d4ed8; --surface: #2563eb; --surface2: #3b82f6;
-  --border: rgba(255,255,255,0.15); --text: #ffffff; --text2: rgba(255,255,255,0.6);
-  --accent: #93c5fd; --accent-dim: rgba(147,197,253,0.18);
+  --bg: #1d4ed8; --surface: #2563eb; --surface2: #1d4ed8;
+  --border: rgba(255,255,255,0.15); --text: #ffffff; --text2: rgba(255,255,255,0.94);
+  --accent: #93c5fd; --accent-dim: rgba(147,197,253,0.10);
+  /* Colours for text. Light blue, red, green and purple are too close to this
+     blue to be read on it, so in the dark theme they mark borders and fills
+     and the words themselves stay white. tests/contrast.mjs measures it. */
+  --on-accent: #1e3a8a; --accent-text: #ffffff; --danger-text: #ffffff; --ok-text: #ffffff;
+  --warn-text: #ffffff; --purple-text: #ffffff;
   --red: #ef4444; --blue: #3b82f6; --purple: #a855f7;
   --header-h: 56px; --toolbar-h: 68px; --phase-bar-h: 44px;
   --radius: 10px; --transition: 0.18s ease;
   --team-a-color: #60a5fa; --team-b-color: #dc2626;
+  --team-a-ink: #0b1220; --team-b-ink: #ffffff;
 }
 [data-theme="light"] {
   --bg: #eff6ff; --surface: #ffffff; --surface2: #dbeafe;
-  --border: #bfdbfe; --text: #1e3a8a; --text2: #3b82f6;
-  --accent: #1d4ed8; --accent-dim: rgba(29,78,216,0.12);
+  --border: #bfdbfe; --text: #1e3a8a; --text2: #1d4ed8;
+  --accent: #1d4ed8; --accent-dim: rgba(29,78,216,0.08);
+  --on-accent: #ffffff; --accent-text: #1d4ed8; --danger-text: #991b1b; --ok-text: #166534;
+  --warn-text: #92400e; --purple-text: #7e22ce;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 /* overscroll-behavior:none kills pull-to-refresh/rubber-band bounce at the document
@@ -103,6 +111,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   user-select: none; -webkit-user-select: none;
 }
+::placeholder { color: var(--text2); opacity: 1; }
 button {
   border: none; background: none; cursor: pointer;
   font-family: inherit; color: inherit;
@@ -145,7 +154,7 @@ body.portrait-mode #trial-banner {
 #trial-banner .tb-text { flex: 1; min-width: 0; }
 #trial-banner .tb-text strong { font-weight: 700; }
 #trial-banner .tb-btn {
-  flex: none; background: var(--accent); color: var(--bg); border: 0;
+  flex: none; background: var(--accent); color: var(--on-accent); border: 0;
   border-radius: var(--radius); padding: 6px 12px; font-size: 12.5px;
   font-weight: 700; cursor: pointer; font-family: inherit;
 }
@@ -160,37 +169,50 @@ body.portrait-mode #trial-banner {
 }
 /* Match Chart card — shown on the racket-sport courts only. Deliberately a
    quieter sibling of #trial-banner: that one is about money the customer is
-   about to be charged, this one is a suggestion. Same layout mechanics so the
-   immersive portrait and landscape modes are handled identically, lower
-   z-index so the trial banner always wins if both would show. */
+   about to be charged, this one is a suggestion. Lower z-index,
+   so the trial banner always wins if both would show. */
 #mc-card {
   display: none; align-items: center; gap: 10px;
-  background: var(--bg2); border-bottom: 1px solid var(--border);
+  background: var(--bg); border-bottom: 1px solid var(--border);
   padding: 8px 12px; font-size: 13px; line-height: 1.4; color: var(--text);
   position: relative; z-index: 8;
   flex: none;
 }
+/* On a phone the board fills the screen and the bars float over it, so the card
+   floats too: under the top bar, and narrower than the screen when sideways, so
+   it never sits on the account button, Upgrade or the "..." that opens the bars. */
 body.portrait-mode #mc-card {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-  padding-top: calc(8px + env(safe-area-inset-top));
-  padding-left:  calc(12px + env(safe-area-inset-left));
-  padding-right: calc(12px + env(safe-area-inset-right));
+  position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 8px; right: 8px; z-index: 19;
+  border: 1px solid var(--border); border-radius: 12px;
   background: rgba(15, 23, 42, 0.94);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: top 0.22s ease;
 }
+body.portrait-mode.pt-chrome-visible #mc-card { top: calc(var(--header-h) + env(safe-area-inset-top) + 6px); }
 [data-theme="light"] body.portrait-mode #mc-card { background: rgba(248, 250, 252, 0.96); }
+@media (max-width: 900px) and (orientation: landscape) {
+  #mc-card {
+    position: fixed; top: calc(var(--header-h) + env(safe-area-inset-top) + 6px); z-index: 19;
+    left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 150px));
+    border: 1px solid var(--border); border-radius: 12px;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  [data-theme="light"] #mc-card { background: rgba(248, 250, 252, 0.96); }
+}
 #mc-card.show { display: flex; }
 #mc-card .mc-text { flex: 1; min-width: 0; }
 #mc-card .mc-text strong { font-weight: 700; }
 #mc-card .mc-btn {
-  flex: none; background: var(--accent); color: var(--bg); border: 0;
+  flex: none; background: var(--accent); color: var(--on-accent); border: 0;
   border-radius: var(--radius); padding: 6px 12px; font-size: 12.5px;
   font-weight: 700; cursor: pointer; font-family: inherit;
   text-decoration: none; white-space: nowrap;
 }
 #mc-card .mc-x {
   flex: none; background: none; border: 0; color: var(--text2);
-  font-size: 15px; line-height: 1; cursor: pointer; padding: 4px 2px;
+  font-size: 15px; line-height: 1; cursor: pointer;
+  width: 40px; height: 40px; margin: -4px -8px -4px -4px;
 }
 #mc-card .mc-x:hover { color: var(--text); }
 @media (max-width: 480px) {
@@ -218,9 +240,9 @@ body.portrait-mode #mc-card {
   font-size: 12px; font-weight: 500; color: var(--text2);
   cursor: pointer; transition: var(--transition);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: 180px; min-height: 36px;
+  min-width: 0; min-height: 36px;
 }
-#court-name-chip:hover { border-color: var(--accent); color: var(--accent); }
+#court-name-chip:hover { border-color: var(--accent); color: var(--accent-text); }
 .header-right { display: flex; align-items: center; gap: 4px; }
 .hdr-btn {
   width: 44px; height: 44px; border-radius: 8px;
@@ -233,7 +255,7 @@ body.portrait-mode #mc-card {
 #pro-badge {
   background: var(--accent-dim); border: 1px solid var(--accent);
   border-radius: 20px; padding: 3px 10px;
-  font-size: 11px; font-weight: 700; color: var(--accent);
+  font-size: 11px; font-weight: 700; color: var(--accent-text);
   letter-spacing: 0.05em; cursor: pointer;
 }
 #pro-badge.free-badge {
@@ -280,10 +302,9 @@ body.portrait-mode #mc-card {
   transform: translate(-50%, -50%);
   box-shadow: 0 2px 6px rgba(0,0,0,0.5);
   color: white; line-height: 1;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
 }
-.player-token.team-red  { background: var(--team-b-color, #dc2626); }
-.player-token.team-blue { background: var(--team-a-color, #60a5fa); }
+.player-token.team-red  { background: var(--team-b-color, #dc2626); color: var(--team-b-ink); }
+.player-token.team-blue { background: var(--team-a-color, #60a5fa); color: var(--team-a-ink); }
 .player-token:active { cursor: grabbing; transform: translate(-50%,-50%) scale(1.15); box-shadow: 0 4px 16px rgba(0,0,0,0.6); }
 .ball-token { background: transparent !important; border: none !important; box-shadow: none !important; width: 16px !important; height: 16px !important; }
 .ball-token svg { width: 16px; height: 16px; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6)); }
@@ -299,6 +320,24 @@ body.portrait-mode #mc-card {
   -webkit-overflow-scrolling: touch;
 }
 #toolbar::-webkit-scrollbar { display: none; }
+/* On a phone the toolbar is wider than the screen, and Save and Share sat far
+   along it. Both stay in view at the right edge while the tools scroll. */
+@media (max-width: 900px) {
+  #toolbar #btn-save, #toolbar #btn-share {
+    display: flex !important; position: sticky; z-index: 1;
+    width: 54px; min-width: 54px; height: 100%; border-radius: 0;
+    background: var(--bg);
+  }
+  #toolbar #btn-save  {
+    order: 98; right: 54px;
+    border-left: 1px solid var(--border);
+  }
+  #toolbar #btn-share {
+    --edge: calc(8px + env(safe-area-inset-right));   /* over the bar's own padding */
+    order: 99; right: calc(0px - var(--edge)); margin-left: -4px; margin-right: calc(0px - var(--edge));
+    width: calc(54px + var(--edge)); min-width: calc(54px + var(--edge)); padding-right: calc(8px + var(--edge));
+  }
+}
 .tool-sep { width: 1px; min-width: 1px; height: 32px; background: var(--border); margin: 0 4px; }
 .tb-btn {
   min-width: 44px; height: 44px; border-radius: var(--radius);
@@ -309,8 +348,9 @@ body.portrait-mode #mc-card {
 }
 .tb-btn .icon { font-size: 18px; line-height: 1; }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
-.tb-btn.active { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
-.tb-btn.pro-lock { opacity: 0.6; }
+.tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
+.tb-btn.pro-lock .icon { opacity: 0.6; }
+#toolbar #btn-share.pro-lock::after { right: calc(4px + var(--edge, 0px)); }
 .tb-btn.pro-lock::after { content: '🔒'; font-size: 8px; position: absolute; top: 4px; right: 4px; }
 /* ── Toolbar progressive disclosure ───────────────────── */
 .tb-advanced { display: none !important; }
@@ -321,7 +361,7 @@ body.portrait-mode #mc-card {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; min-width: 48px; height: 100%; padding: 6px 8px;
   background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25);
-  border-radius: 10px; cursor: pointer; color: var(--accent); font-size: 11px;
+  border-radius: 10px; cursor: pointer; color: var(--accent-text); font-size: 11px;
   font-weight: 700; font-family: inherit; flex-shrink: 0; transition: background .15s, color .15s;
   white-space: nowrap;
 }
@@ -422,26 +462,28 @@ body.portrait-mode #mc-card {
 .court-card.locked { opacity: 1; position: relative; }
 .court-card.locked .court-lock-overlay {
   position: absolute; inset: 0; border-radius: inherit;
-  background: rgba(0,0,0,0.52); display: flex; align-items: center;
-  justify-content: center; pointer-events: none;
+  background: rgba(0,0,0,0.55); display: flex; align-items: flex-start;
+  justify-content: center; padding-top: 14px; pointer-events: none;
 }
+/* The name stays above the veil: it is what someone is looking for. */
+.court-card.locked .court-card-name { position: relative; z-index: 1; color: #ffffff; }
 .court-lock-badge {
-  background: #3b82f6; color: #fff; border-radius: 6px;
+  background: #2563eb; color: #fff; border-radius: 6px;
   padding: 3px 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.03em;
 }
 .court-card svg { width: 48px; height: 30px; }
 .court-card-name { font-size: 11px; font-weight: 500; line-height: 1.2; color: var(--text); }
-.free-pill { font-size: 9px; background: var(--accent-dim); color: var(--accent); border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+.free-pill { font-size: 9px; background: var(--accent-dim); color: var(--accent-text); border-radius: 4px; padding: 1px 5px; font-weight: 700; }
 
 /* Point 1: save counter pill */
 #save-counter {
   display: none; font-size: 11px; font-weight: 700;
   padding: 3px 9px; border-radius: 20px; cursor: default;
-  background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.25);
+  background: rgba(148,163,184,0.10); color: var(--text2); border: 1px solid rgba(148,163,184,0.25);
   white-space: nowrap; transition: background 0.2s, color 0.2s;
 }
-#save-counter.warn { background: rgba(245,158,11,0.15); color: #f59e0b; border-color: rgba(245,158,11,0.3); }
-#save-counter.full { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.3); cursor: pointer; }
+#save-counter.warn { background: rgba(245,158,11,0.15); color: var(--warn-text); border-color: rgba(245,158,11,0.3); }
+#save-counter.full { background: rgba(239,68,68,0.15); color: var(--danger-text); border-color: rgba(239,68,68,0.3); cursor: pointer; }
 
 /* My Plays saved-count badge */
 .myplays-count {
@@ -469,7 +511,7 @@ body.portrait-mode #mc-card {
 .toast-dismiss:hover { color: var(--text); }
 .toast-cta {
   display: inline-block; margin-top: 8px;
-  background: #3b82f6; color: #fff; border-radius: 8px;
+  background: #2563eb; color: #fff; border-radius: 8px;
   padding: 6px 14px; font-size: 12px; font-weight: 700;
   cursor: pointer; border: none;
 }
@@ -477,7 +519,7 @@ body.portrait-mode #mc-card {
 /* Point 6: return visitor banner */
 #return-visitor-banner {
   display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 200;
-  background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
   padding: 10px 16px; align-items: center; gap: 10px;
   justify-content: center; flex-wrap: wrap;
   pointer-events: none;
@@ -537,7 +579,7 @@ body.portrait-mode #mc-card {
   cursor: pointer; background: var(--surface2); border: 1px solid var(--border);
   color: var(--text2); transition: var(--transition); touch-action: manipulation;
 }
-.lib-filter-pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.lib-filter-pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-text); }
 /* Tactic row enhancements */
 .tactic-row {
   display: flex; align-items: flex-start; gap: 12px;
@@ -552,8 +594,8 @@ body.portrait-mode #mc-card {
 .tag-pill { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); }
 .tactic-actions { display: flex; gap: 6px; flex-shrink: 0; align-self: center; }
 .tac-btn { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; }
-.tac-btn.load { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
-.tac-btn.del { background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+.tac-btn.load { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
+.tac-btn.del { background: rgba(239,68,68,0.1); color: var(--danger-text); border: 1px solid rgba(239,68,68,0.6); }
 /* Save dialog — tags + rating */
 #tactic-tags-input {
   width: 100%; box-sizing: border-box; padding: 8px 12px; margin-bottom: 8px;
@@ -628,7 +670,7 @@ body.portrait-mode #mc-card {
 }
 .spr-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spr-meta { font-size: 11px; color: var(--text2); flex-shrink: 0; }
-.spr-add { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--accent-dim); border: 1px solid var(--accent); color: var(--accent); cursor: pointer; flex-shrink: 0; }
+.spr-add { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--accent-dim); border: 1px solid var(--accent); color: var(--accent-text); cursor: pointer; flex-shrink: 0; }
 .session-sec-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text2); margin: 12px 0 7px; }
 .save-bar { display: flex; gap: 8px; }
 .save-bar input {
@@ -639,11 +681,10 @@ body.portrait-mode #mc-card {
 .save-bar input:focus { border-color: var(--accent); }
 .btn-accent {
   padding: 10px 20px; border-radius: 10px;
-  background: var(--accent); color: white;
+  background: var(--accent); color: var(--on-accent);
   font-weight: 700; font-size: 14px; cursor: pointer;
   transition: var(--transition); border: none;
 }
-[data-theme="dark"] .btn-accent { color: #1e3a8a; }
 .btn-accent:hover { filter: brightness(1.1); }
 /* ── Paywall ─────────────────────────────────────────────────────────────── */
 #modal-paywall .modal-sheet {
@@ -654,7 +695,7 @@ body.portrait-mode #mc-card {
 #modal-paywall .modal-header {
   border-bottom: none; padding-bottom: 4px;
 }
-#modal-paywall .modal-close { color: rgba(255,255,255,0.45); }
+#modal-paywall .modal-close { color: rgba(255,255,255,0.65); }
 #modal-paywall .modal-close:hover { background: rgba(255,255,255,0.07); color: #f1f5f9; }
 #modal-paywall .modal-body { padding: 0 0 4px; }
 
@@ -674,7 +715,7 @@ body.portrait-mode #mc-card {
   letter-spacing: -0.025em; margin: 0 0 6px;
 }
 .pw-hero-reason {
-  color: rgba(255,255,255,0.55); font-size: 13px; line-height: 1.5; margin: 0;
+  color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin: 0;
 }
 
 .pw-grid {
@@ -696,10 +737,10 @@ body.portrait-mode #mc-card {
   flex-shrink: 0; margin-top: 1px; line-height: 1;
 }
 .pw-feat { font-size: 12px; font-weight: 700; color: #f1f5f9; line-height: 1.3; }
-.pw-feat-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; line-height: 1.3; }
+.pw-feat-sub { font-size: 11px; color: rgba(255,255,255,0.62); margin-top: 2px; line-height: 1.3; }
 
 .pw-club-note {
-  text-align: center; font-size: 11px; color: rgba(255,255,255,0.3);
+  text-align: center; font-size: 11px; color: rgba(255,255,255,0.62);
   padding: 0 20px 16px; line-height: 1.6;
   border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px;
   margin: 0 16px 16px; border-radius: 0;
@@ -719,11 +760,11 @@ body.portrait-mode #mc-card {
 .pw-cta-text { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
 .pw-trial-badge {
   font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  color: #4ade80; background: rgba(74,222,128,0.15);
+  color: #bbf7d0; background: rgba(5,46,22,0.45);
   border: 1px solid rgba(74,222,128,0.3); border-radius: 6px; padding: 3px 8px;
   flex-shrink: 0;
 }
-.pw-cta-sub { font-size: 11.5px; color: rgba(255,255,255,0.55); margin-top: 5px; }
+.pw-cta-sub { font-size: 11.5px; color: rgba(255,255,255,0.9); margin-top: 5px; }
 /* Inline sign-in, shown inside the paywall instead of navigating away. */
 .pw-signin-head { text-align: center; margin: 4px 0 14px; }
 .pw-signin-title { font-size: 1.05rem; font-weight: 700; color: #f1f5f9; }
@@ -733,9 +774,10 @@ body.portrait-mode #mc-card {
 .pw-signin-alt a:hover { text-decoration: underline; }
 .pw-signin-or{display:flex;align-items:center;gap:10px;margin:14px 0 12px;font-size:12px;opacity:.8}
 .pw-signin-or::before,.pw-signin-or::after{content:'';flex:1;height:1px;background:currentColor;opacity:.25}
+#modal-paywall ::placeholder{color:#94a3b8}
 #paywall-email-form{display:flex;flex-direction:column;gap:8px}
 #paywall-email-form input{width:100%;padding:12px 14px;border-radius:10px;font-size:16px;
-  border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;box-sizing:border-box}
+  border:1px solid rgba(148,163,184,.55);background:transparent;color:inherit;box-sizing:border-box}
 .pw-email-submit{width:100%;padding:13px 14px;border:0;border-radius:10px;font-size:15px;font-weight:600;
   cursor:pointer;background:#1f6feb;color:#fff;margin-top:2px}
 .pw-email-submit:disabled{opacity:.6;cursor:default}
@@ -781,7 +823,7 @@ body.portrait-mode #mc-card {
 .pw-sec-btn:hover { border-color: rgba(96,165,250,0.45); background: rgba(255,255,255,0.07); }
 .pw-sec-name { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.75); }
 .pw-sec-price { font-size: 18px; font-weight: 900; color: #93c5fd; line-height: 1.1; }
-.pw-sec-price small { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.4); }
+.pw-sec-price small { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.65); }
 .pw-sec-badge {
   display: inline-block; font-size: 10px; font-weight: 700;
   color: #4ade80; background: rgba(74,222,128,0.1);
@@ -830,7 +872,7 @@ body.portrait-mode #mc-card {
 .welcome-signin {
   font-size: 12px; color: var(--text2);
 }
-.welcome-signin a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.welcome-signin a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
 .welcome-signin a:hover { text-decoration: underline; }
 
 .paywall-hero { text-align: center; padding: 8px 0 16px; }
@@ -839,7 +881,7 @@ body.portrait-mode #mc-card {
 .paywall-hero p { color: var(--text2); font-size: 14px; line-height: 1.5; }
 .pw-features { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
 .pw-features li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.pw-features li::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+.pw-features li::before { content: '✓'; color: var(--accent-text); font-weight: 700; flex-shrink: 0; }
 .pw-plans { display: flex; flex-direction: column; gap: 8px; }
 .pw-plan {
   display: flex; align-items: center; justify-content: space-between;
@@ -851,7 +893,7 @@ body.portrait-mode #mc-card {
 .pw-plan.featured { border-color: var(--accent); background: var(--accent-dim); }
 .pw-plan-name { font-weight: 700; font-size: 15px; }
 .pw-plan-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
-.pw-plan-price { font-weight: 900; font-size: 18px; color: var(--accent); }
+.pw-plan-price { font-weight: 900; font-size: 18px; color: var(--accent-text); }
 .pw-plan-price small { font-size: 12px; font-weight: 500; color: var(--text2); }
 /* Share viewer footer */
 #share-footer {
@@ -876,7 +918,7 @@ body.share-view.is-signed-in #share-footer { display: none; }
 #share-footer-text strong { color: #f1f5f9; font-weight: 700; }
 #share-footer-cta {
   display: inline-flex; align-items: center;
-  background: #3b82f6; color: #fff; text-decoration: none;
+  background: #2563eb; color: #fff; text-decoration: none;
   border-radius: 8px; padding: 5px 13px;
   font-size: 12px; font-weight: 700; white-space: nowrap;
   flex-shrink: 0; transition: background 0.15s;
@@ -899,7 +941,7 @@ body.share-view.is-signed-in #share-footer { display: none; }
 #text-input-submit {
   display: none; /* desktop: hidden — Enter key submits */
   padding: 8px 16px; border-radius: 8px;
-  background: var(--accent); color: #fff;
+  background: var(--accent); color: var(--on-accent);
   border: none; font-family: inherit; font-size: 15px; font-weight: 700;
   cursor: pointer; white-space: nowrap;
 }
@@ -921,7 +963,7 @@ body.share-view.is-signed-in #share-footer { display: none; }
 .confirm-body { text-align: center; padding: 8px 0 16px; }
 .confirm-body p { color: var(--text2); font-size: 14px; line-height: 1.5; margin-top: 8px; }
 .confirm-actions { display: flex; gap: 10px; }
-.btn-danger { flex: 1; padding: 12px; border-radius: 10px; background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); font-weight: 700; font-size: 14px; cursor: pointer; }
+.btn-danger { flex: 1; padding: 12px; border-radius: 10px; background: rgba(239,68,68,0.15); color: var(--danger-text); border: 1px solid rgba(239,68,68,0.6); font-weight: 700; font-size: 14px; cursor: pointer; }
 .btn-cancel { flex: 1; padding: 12px; border-radius: 10px; background: var(--surface2); color: var(--text); border: 1px solid var(--border); font-weight: 600; font-size: 14px; cursor: pointer; }
 /* ── PWA Install Banner ─────────────────────────────────────────────────── */
 #pwa-banner {
@@ -944,7 +986,7 @@ body.dialog-open #pwa-banner { display: none; }
 }
 #pwa-banner-text { flex: 1; min-width: 0; }
 #pwa-banner-text strong { display: block; font-size: 14px; font-weight: 700; color: #fff; }
-#pwa-banner-text span { display: block; font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; line-height: 1.3; }
+#pwa-banner-text span { display: block; font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 2px; line-height: 1.3; }
 #pwa-banner-install {
   flex-shrink: 0; background: #fff; color: #1d4ed8;
   border: none; border-radius: 20px; padding: 9px 18px;
@@ -1033,7 +1075,7 @@ body.dialog-open #pwa-banner { display: none; }
 }
 .fp-title { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; }
 .fp-close {
-  background: none; border: none; color: #64748b; cursor: pointer;
+  background: none; border: none; color: #94a3b8; cursor: pointer;
   font-size: 14px; padding: 2px 6px; border-radius: 6px; line-height: 1;
 }
 .fp-close:hover { background: rgba(255,255,255,0.08); color: #e2e8f0; }
@@ -1049,7 +1091,7 @@ body.dialog-open #pwa-banner { display: none; }
 }
 .fp-chip:hover { background: rgba(59,130,246,0.18); border-color: rgba(59,130,246,0.5); color: #93c5fd; }
 .fp-chip.active { background: rgba(59,130,246,0.25); border-color: #3b82f6; color: #60a5fa; }
-.fp-chip-desc { font-size: 10px; font-weight: 400; color: #64748b; display: block; margin-top: 1px; }
+.fp-chip-desc { font-size: 10px; font-weight: 400; color: #94a3b8; display: block; margin-top: 1px; }
 @media (max-width: 600px) {
   .fp-list { max-width: calc(100vw - 48px); }
   .fp-chip { padding: 6px 12px; font-size: 12px; }
@@ -1068,7 +1110,7 @@ body.dialog-open #pwa-banner { display: none; }
 }
 #export-share-banner.show { display: flex; }
 #export-share-btn {
-  background: #3b82f6; color: white; border: none;
+  background: #2563eb; color: white; border: none;
   border-radius: 14px; padding: 6px 14px;
   font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
 }
@@ -1105,20 +1147,20 @@ body.dialog-open #pwa-banner { display: none; }
 .phase-dot:hover:not(.active) { background: var(--text2); }
 #phase-label { font-size: 10px; font-weight: 600; color: var(--text2); min-width: 60px; text-align: center; }
 #btn-add-phase {
-  font-size: 10px; font-weight: 700; color: var(--accent);
+  font-size: 10px; font-weight: 700; color: var(--accent-text);
   padding: 8px 10px; border-radius: 6px;
   background: var(--accent-dim); border: 1px solid var(--accent);
   min-height: 32px;
 }
 #btn-add-phase:hover { filter: brightness(1.1); }
 #btn-play-anim {
-  font-size: 13px; font-weight: 700; color: var(--accent);
+  font-size: 13px; font-weight: 700; color: var(--accent-text);
   padding: 8px 10px; border-radius: 6px;
   background: var(--accent-dim); border: 1px solid var(--accent);
   min-height: 32px; min-width: 36px;
   transition: background 0.15s;
 }
-#btn-play-anim.playing { background: rgba(239,68,68,0.15); color: #ef4444; border-color: #ef4444; }
+#btn-play-anim.playing { background: rgba(239,68,68,0.15); color: var(--danger-text); border-color: #ef4444; }
 #btn-play-anim:hover { filter: brightness(1.1); }
 #anim-speed-select {
   font-size: 12px; font-weight: 600; color: var(--text2);
@@ -1131,26 +1173,26 @@ body.dialog-open #pwa-banner { display: none; }
   background: var(--surface); border: 1px solid var(--border);
   min-height: 32px; cursor: pointer; transition: all 0.15s;
 }
-#btn-cumulative.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+#btn-cumulative.active { background: var(--accent-dim); color: var(--accent-text); border-color: var(--accent); }
 #btn-loop {
   font-size: 12px; font-weight: 600; color: var(--text2);
   padding: 4px 8px; border-radius: 6px;
   background: var(--surface); border: 1px solid var(--border);
   min-height: 32px; cursor: pointer; transition: all 0.15s;
 }
-#btn-loop.active { background: rgba(34,197,94,0.12); color: #22c55e; border-color: #22c55e; }
+#btn-loop.active { background: rgba(34,197,94,0.12); color: var(--ok-text); border-color: #22c55e; }
 /* Attribution chip — shows author of currently loaded club tactic */
 #author-credit {
   display: none; align-items: center; gap: 4px;
   background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.28);
   border-radius: 20px; padding: 3px 6px 3px 10px;
-  font-size: 11px; font-weight: 600; color: var(--purple);
+  font-size: 11px; font-weight: 600; color: var(--purple-text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px;
   flex-shrink: 0;
 }
 #author-credit.visible { display: flex; }
 #author-credit-dismiss {
-  background: none; border: none; color: var(--purple); opacity: 0.7;
+  background: none; border: none; color: var(--purple-text);
   font-size: 14px; line-height: 1; cursor: pointer; padding: 0; flex-shrink: 0;
 }
 #author-credit-dismiss:hover { opacity: 1; }
@@ -1194,7 +1236,7 @@ body.portrait-mode #video-controls-bar {
 .vc-btn:hover { background: var(--border); }
 #video-scrub { flex: 1; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
 #video-opacity { width: 64px; accent-color: #a855f7; cursor: pointer; }
-#video-time { font-size: 11px; color: var(--text2); white-space: nowrap; font-family: monospace; min-width: 36px; }
+#video-time { font-size: 11px; color: #ffffff; white-space: nowrap; font-family: monospace; min-width: 36px; }
 /* ── Comment section in club library ── */
 .tactic-comment-area { padding: 6px 0 4px; border-top: 1px solid var(--border); margin-top: 4px; }
 .tactic-comment-list { max-height: 120px; overflow-y: auto; margin-bottom: 6px; }
@@ -1202,8 +1244,8 @@ body.portrait-mode #video-controls-bar {
 .tactic-comment-item strong { color: var(--text); }
 .tactic-comment-row { display: flex; gap: 6px; }
 .tactic-comment-input { flex: 1; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: inherit; }
-.tactic-comment-submit { font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent-dim); color: var(--accent); font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.tactic-comment-submit:hover { background: var(--accent); color: #fff; }
+.tactic-comment-submit { font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent-dim); color: var(--accent-text); font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.tactic-comment-submit:hover { background: var(--accent); color: var(--on-accent); }
 /* ── Presentation mode ── */
 body.presentation-mode #app-header,
 body.presentation-mode #toolbar,
@@ -1267,22 +1309,22 @@ body.presentation-mode #presentation-overlay { display: flex; }
 #pres-top-bar {
   display: flex; align-items: center; gap: 12px;
   padding: 12px 20px; pointer-events: all;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, transparent 100%);
+  background: rgba(0,0,0,0.6);
 }
 #pres-bottom-bar {
   display: flex; align-items: center; justify-content: center; gap: 12px;
   padding: 14px 20px; pointer-events: all;
-  background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 100%);
+  background: rgba(0,0,0,0.6);
 }
 .pres-btn {
-  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.4);
   color: #fff; border-radius: 8px; padding: 8px 14px;
   font-size: 14px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
 }
-.pres-btn:hover { background: rgba(255,255,255,0.25); }
-.pres-btn.pres-exit { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.5); }
-#pres-play-btn.playing { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.5); }
-#pres-phase-label { color: rgba(255,255,255,0.7); font-size: 13px; min-width: 80px; text-align: center; }
+.pres-btn:hover { background: rgba(0,0,0,0.6); }
+.pres-btn.pres-exit { background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
+#pres-play-btn.playing { background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
+#pres-phase-label { color: #fff; font-size: 13px; min-width: 80px; text-align: center; }
 #pres-tactic-name { color: #fff; font-size: 15px; font-weight: 700; flex: 1; }
 #pres-logo { height: 32px; max-width: 120px; object-fit: contain; border-radius: 4px; }
 #pres-club-name { color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
@@ -1296,7 +1338,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
   box-shadow: 0 4px 16px rgba(0,0,0,0.4);
 }
 /* Account button — lit up when signed in */
-#btn-account.signed-in { color: var(--accent); }
+#btn-account.signed-in { color: var(--accent-text); }
 /* Account dropdown menu */
 #account-menu {
   position: fixed;
@@ -1321,12 +1363,16 @@ body.presentation-mode #presentation-overlay { display: flex; }
   text-decoration: none;
 }
 .acct-btn:hover { background: var(--surface2); color: var(--text); }
-.acct-btn.danger { color: #ef4444; }
-.acct-btn.danger:hover { background: rgba(239,68,68,0.1); color: #ef4444; }
+.acct-btn.danger { color: var(--danger-text); }
+.acct-btn.danger:hover { background: rgba(239,68,68,0.1); color: var(--danger-text); }
 /* Responsive */
 @media (max-width: 480px) {
   .app-title { display: none; }
-  #court-name-chip { max-width: 140px; }
+  /* The buttons leave the court name about 60px on their row, so on a phone it
+     has a row of its own and is always readable in full. */
+  :root { --header-h: 94px; }
+  #app-header { flex-wrap: wrap; align-content: center; gap: 2px 8px; }
+  #court-name-chip { order: 3; flex: 1 0 100%; text-align: left; }
   /* On very small screens the cumulative/loop toggles don't fit in the phase bar */
   #btn-cumulative, #btn-loop { display: none !important; }
   /* Compact speed selector */
@@ -1361,14 +1407,14 @@ body.presentation-mode #presentation-overlay { display: flex; }
   /* Glass header */
   #app-header {
     position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-    background: rgba(29, 78, 216, 0.86);
+    background: rgba(29, 78, 216, 0.92);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(255,255,255,0.13);
     padding-left:  calc(12px + env(safe-area-inset-left));
     padding-right: calc(12px + env(safe-area-inset-right));
   }
   [data-theme="light"] #app-header {
-    background: rgba(239, 246, 255, 0.88);
+    background: rgba(239, 246, 255, 0.93);
     border-bottom: 1px solid rgba(29,78,216,0.18);
   }
 
@@ -1376,26 +1422,26 @@ body.presentation-mode #presentation-overlay { display: flex; }
   #phase-bar {
     position: fixed; left: 0; right: 0; z-index: 20;
     bottom: calc(var(--toolbar-h) + env(safe-area-inset-bottom));
-    background: rgba(29, 78, 216, 0.86);
+    background: rgba(29, 78, 216, 0.92);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid rgba(255,255,255,0.10);
   }
   [data-theme="light"] #phase-bar {
-    background: rgba(239, 246, 255, 0.88);
+    background: rgba(239, 246, 255, 0.93);
     border-top: 1px solid rgba(29,78,216,0.18);
   }
 
   /* Glass toolbar */
   #toolbar {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-    background: rgba(29, 78, 216, 0.86);
+    background: rgba(29, 78, 216, 0.92);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid rgba(255,255,255,0.10);
     padding-left:  calc(8px + env(safe-area-inset-left));
     padding-right: calc(8px + env(safe-area-inset-right));
   }
   [data-theme="light"] #toolbar {
-    background: rgba(239, 246, 255, 0.88);
+    background: rgba(239, 246, 255, 0.93);
     border-top: 1px solid rgba(29,78,216,0.18);
   }
 
@@ -1451,39 +1497,39 @@ body.media-active #board-area {
 }
 body.portrait-mode #app-header {
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-  background: rgba(29, 78, 216, 0.86);
+  background: rgba(29, 78, 216, 0.92);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(255,255,255,0.13);
   transform: translateY(-100%);
   transition: transform 0.22s ease;
 }
 [data-theme="light"] body.portrait-mode #app-header {
-  background: rgba(239, 246, 255, 0.88);
+  background: rgba(239, 246, 255, 0.93);
   border-bottom: 1px solid rgba(29,78,216,0.18);
 }
 body.portrait-mode #phase-bar {
   position: fixed; left: 0; right: 0; z-index: 20;
   bottom: calc(var(--toolbar-h) + env(safe-area-inset-bottom));
-  background: rgba(29, 78, 216, 0.86);
+  background: rgba(29, 78, 216, 0.92);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid rgba(255,255,255,0.10);
   transform: translateY(150px);
   transition: transform 0.22s ease;
 }
 [data-theme="light"] body.portrait-mode #phase-bar {
-  background: rgba(239, 246, 255, 0.88);
+  background: rgba(239, 246, 255, 0.93);
   border-top: 1px solid rgba(29,78,216,0.18);
 }
 body.portrait-mode #toolbar {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-  background: rgba(29, 78, 216, 0.86);
+  background: rgba(29, 78, 216, 0.92);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid rgba(255,255,255,0.10);
   transform: translateY(150px);
   transition: transform 0.22s ease;
 }
 [data-theme="light"] body.portrait-mode #toolbar {
-  background: rgba(239, 246, 255, 0.88);
+  background: rgba(239, 246, 255, 0.93);
   border-top: 1px solid rgba(29,78,216,0.18);
 }
 /* Reveal chrome on demand */
@@ -1500,7 +1546,7 @@ body.portrait-mode #toolbar-toggle-btn { display: none !important; }
   position: fixed;
   z-index: 30;
   font-size: 22px; letter-spacing: 2px;
-  color: rgba(255,255,255,0.55);
+  color: #ffffff; text-shadow: 0 0 4px rgba(0,0,0,0.9);
   pointer-events: auto;
   transition: opacity 0.3s ease;
   /* Button reset */
@@ -1536,6 +1582,7 @@ body.portrait-mode.pt-chrome-visible #pt-top-hint    { opacity: 0; pointer-event
   gap: 7px;
   cursor: pointer;
   white-space: nowrap;
+  background: rgba(29,78,216,0.92); color: #ffffff;
   transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease;
 }
 #toolbar-pin-btn:active { transform: scale(0.95); }
@@ -1552,19 +1599,19 @@ body.portrait-mode.pt-chrome-visible #toolbar-pin-btn {
   border-radius: 0;
   border: none;
   border-left: 1px solid rgba(255,255,255,0.13);
-  background: rgba(29,78,216,0.86);
+  background: rgba(29,78,216,0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: none;
   padding: 0 14px;
-  color: rgba(255,255,255,0.8);
+  color: #ffffff;
 }
 /* Shrink phase bar content so it doesn't slide under the pin button */
 body.portrait-mode.pt-chrome-visible #phase-bar { padding-right: 108px; }
 
 /* Pinned state — brighter blue in both positions */
 body.toolbar-pinned #toolbar-pin-btn {
-  background: #3b82f6;
+  background: #2563eb;
   border-color: rgba(255,255,255,0.35);
   color: #ffffff;
   box-shadow: 0 3px 20px rgba(59,130,246,0.45);
@@ -1586,12 +1633,12 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
     border-radius: 0;
     border: none;
     border-left: 1px solid rgba(255,255,255,0.13);
-    background: rgba(29,78,216,0.86);
+    background: rgba(29,78,216,0.92);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: none;
     padding: 0 14px;
-    color: rgba(255,255,255,0.8);
+    color: #ffffff;
   }
   body.ls-chrome-visible #phase-bar { padding-right: 108px; }
 }
@@ -1666,7 +1713,7 @@ body.portrait-mode .player-token:active {
 #pro-lib-panel #pro-lib-sport-tabs,
 #pro-lib-panel #pro-lib-filter-bar { border-color: rgba(255,255,255,0.08); }
 #pro-lib-panel .lib-sport-tab { color: #94a3b8; border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); }
-#pro-lib-panel .lib-sport-tab.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+#pro-lib-panel .lib-sport-tab.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
 #pro-lib-panel .lib-filter-btn { color: #94a3b8; border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); }
 #pro-lib-panel .lib-filter-btn.active { background: rgba(59,130,246,0.2); color: #60a5fa; border-color: #3b82f6; }
 #pro-lib-panel #pro-lib-header { border-color: rgba(255,255,255,0.08); }
@@ -1691,7 +1738,7 @@ body.portrait-mode .player-token:active {
   background: transparent; color: var(--text2); font-size: 13px; font-weight: 600;
   cursor: pointer; transition: all 0.15s; font-family: inherit;
 }
-.lib-sport-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lib-sport-tab.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 #pro-lib-filter-bar {
   display: flex; gap: 6px; padding: 10px 20px; flex-shrink: 0; flex-wrap: wrap;
 }
@@ -1700,7 +1747,7 @@ body.portrait-mode .player-token:active {
   background: transparent; color: var(--text2); font-size: 12px; font-weight: 600;
   cursor: pointer; font-family: inherit; transition: all 0.15s;
 }
-.lib-filter-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+.lib-filter-btn.active { background: var(--accent-dim); color: var(--accent-text); border-color: var(--accent); }
 #pro-lib-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 14px; padding: 16px 20px; overflow-y: auto; flex: 1; min-height: 0;
@@ -1778,7 +1825,7 @@ body.portrait-mode .player-token:active {
   background: rgba(255,255,255,0.05); color: #94a3b8; font-size: 13px; font-weight: 600;
   cursor: pointer; font-family: inherit; transition: all 0.15s;
 }
-.community-tab.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+.community-tab.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
 #community-lib-sport-tabs {
   display: flex; gap: 6px; padding: 10px 20px; overflow-x: auto;
   border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; scrollbar-width: none;
@@ -1786,7 +1833,7 @@ body.portrait-mode .player-token:active {
 #community-lib-sport-tabs::-webkit-scrollbar { display: none; }
 /* Override shared tab styles for dark panel */
 #community-lib-panel .lib-sport-tab { color: #94a3b8; border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); }
-#community-lib-panel .lib-sport-tab.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+#community-lib-panel .lib-sport-tab.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
 #community-lib-filter-bar {
   display: flex; gap: 6px; padding: 8px 20px; flex-shrink: 0; flex-wrap: wrap;
   border-bottom: 1px solid rgba(255,255,255,0.06); min-height: 42px; align-items: center;
@@ -1838,15 +1885,15 @@ body.portrait-mode .player-token:active {
 .comm-card-badges { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
 .comm-sport-badge {
   display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px;
-  border-radius: 10px; background: rgba(59,130,246,0.2); color: #60a5fa;
+  border-radius: 10px; background: rgba(59,130,246,0.2); color: #93c5fd;
   border: 1px solid rgba(59,130,246,0.3); white-space: nowrap;
 }
 .comm-cat-badge {
   display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 6px;
-  border-radius: 8px; background: rgba(255,255,255,0.08); color: #94a3b8;
+  border-radius: 8px; background: rgba(255,255,255,0.08); color: #b6c2d2;
   white-space: nowrap;
 }
-.comm-author { font-size: 11px; color: #64748b; margin-top: 4px; }
+.comm-author { font-size: 11px; color: #94a3b8; margin-top: 4px; }
 a.comm-author { display: inline-block; text-decoration: none; color: #60a5fa; }
 a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 .comm-unpub-btn {
@@ -1856,7 +1903,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 }
 .comm-unpub-btn:hover { background: rgba(239,68,68,0.1); border-color: #ef4444; }
 .comm-unpub-btn:disabled { opacity: 0.5; cursor: default; }
-.comm-save-count { font-size: 10px; color: rgba(96,165,250,0.65); margin-top: 3px; font-weight: 600; letter-spacing: 0.01em; }
+.comm-save-count { font-size: 10px; color: #93c5fd; margin-top: 3px; font-weight: 600; letter-spacing: 0.01em; }
 /* Trending sort button sits at the start of the filter bar, separated from category pills */
 .comm-sort-trending.active { background: rgba(245,158,11,0.18) !important; color: #f59e0b !important; border-color: rgba(245,158,11,0.6) !important; }
 .comm-filter-sep { display: inline-block; width: 1px; height: 16px; background: rgba(255,255,255,0.14); margin: 0 4px; align-self: center; flex-shrink: 0; }
@@ -1925,7 +1972,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 }
 .pub-select:focus { border-color: var(--accent); }
 #pub-success-msg {
-  font-size: 12px; color: #4ade80; font-weight: 700; margin-top: 6px; display: none;
+  font-size: 12px; color: var(--ok-text); font-weight: 700; margin-top: 6px; display: none;
 }
 </style>
 </head>
@@ -1996,7 +2043,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <div class="acct-plan"  id="acct-plan">Free Plan</div>
   <div class="acct-divider"></div>
   <button class="acct-btn" id="acct-billing-btn" onclick="closeAccountMenu(); openBillingPortal();" style="display:none">💳 Manage billing</button>
-  <button class="acct-btn" id="acct-upgrade-club-btn" onclick="closeAccountMenu(); startCheckout('club');" style="display:none;color:#c084fc;font-weight:700;">⬆ Try Club Free — 7 days</button>
+  <button class="acct-btn" id="acct-upgrade-club-btn" onclick="closeAccountMenu(); startCheckout('club');" style="display:none;color:var(--purple-text);font-weight:700;">⬆ Try Club Free — 7 days</button>
   <a class="acct-btn" id="acct-club-link" href="/club-admin.html" style="display:none">🏟 Club Admin</a>
   <a class="acct-btn" id="acct-join-club-btn" href="/join-club.html" style="display:none">🔑 Join a Club</a>
   <div class="acct-divider" id="acct-div2" style="display:none"></div>
@@ -2045,7 +2092,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <button class="vc-btn vc-video-only" id="vc-next" title="Next frame">⏭</button>
     <input type="range" id="video-scrub" class="vc-video-only" min="0" max="100" step="0.1" value="0" title="Seek">
     <span id="video-time" class="vc-video-only">0:00</span>
-    <span style="font-size:10px;color:var(--text2);white-space:nowrap;">Opacity</span>
+    <span style="font-size:10px;color:#ffffff;white-space:nowrap;">Opacity</span>
     <input type="range" id="video-opacity" min="10" max="100" value="75" title="Opacity">
     <button class="vc-btn" id="vc-close" title="Remove media" onclick="closeMedia()">✕</button>
   </div>
@@ -2147,7 +2194,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn" id="btn-pro-library" title="Community Tactic Library — browse 200+ plays" aria-label="Community Library" onclick="openCommunityLibrary()">
     <span class="icon">🌐</span><span>Community</span>
   </button>
-  <button class="tb-btn" title="Save tactic" onclick="openSaveDialog()">
+  <button class="tb-btn" id="btn-save" title="Save tactic" onclick="openSaveDialog()">
     <span class="icon">💾</span><span>Save</span>
   </button>
   <button class="tb-btn" title="My saved tactics" onclick="openLibrary()">
@@ -2227,7 +2274,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
              onkeydown="if(event.key==='Enter')quickSaveTactic()">
       <div id="save-quick-counter" style="font-size:0.8rem;color:var(--muted);margin-top:6px;text-align:right;"></div>
       <button onclick="quickSaveTactic()"
-              style="width:100%;margin-top:10px;padding:11px;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;font-size:0.9375rem;border:none;cursor:pointer;font-family:inherit;">
+              style="width:100%;margin-top:10px;padding:11px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:0.9375rem;border:none;cursor:pointer;font-family:inherit;">
         Save Play
       </button>
       <button onclick="closeModal('modal-save-quick');openSaveDialogFull();"
@@ -2254,38 +2301,38 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <div id="club-library-wrap" style="display:none;border-top:1px solid var(--border);padding:12px 20px 4px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
         <span class="cat-label">Club Library</span>
-        <button onclick="loadClubLibrary()" style="font-size:11px;color:var(--accent);font-weight:700;padding:2px 8px;border-radius:5px;background:var(--accent-dim);border:1px solid var(--accent);">↻ Refresh</button>
+        <button onclick="loadClubLibrary()" style="font-size:11px;color:var(--accent-text);font-weight:700;padding:2px 8px;border-radius:5px;background:var(--accent-dim);border:1px solid var(--accent);">↻ Refresh</button>
       </div>
       <div id="club-library-body"><p style="font-size:12px;color:var(--text2);padding:8px 0;">Loading club tactics…</p></div>
     </div>
     <!-- Join a club prompt — shown for logged-in users who are not in any club -->
     <div id="join-club-prompt" style="display:none;border-top:1px solid var(--border);padding:12px 20px;text-align:center;">
       <p style="font-size:12px;color:var(--text2);margin:0 0 8px;">Have a club code from your coach?</p>
-      <a href="/join-club.html" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#3b82f6;text-decoration:none;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);padding:6px 14px;border-radius:8px;">🔑 Join a Club</a>
+      <a href="/join-club.html" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--accent-text);text-decoration:none;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);padding:6px 14px;border-radius:8px;">🔑 Join a Club</a>
     </div>
     <!-- "My Club" panel — shown for club members (non-owners) -->
     <div id="my-club-wrap" style="display:none;border-top:1px solid var(--border);padding:12px 20px 8px;">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
         <img id="my-club-logo" src="" alt="" style="height:28px;max-width:90px;object-fit:contain;border-radius:4px;display:none;">
-        <span id="my-club-name" class="cat-label" style="color:var(--purple);">My Club</span>
+        <span id="my-club-name" class="cat-label" style="color:var(--purple-text);">My Club</span>
       </div>
       <div id="my-club-roster" style="display:flex;flex-direction:column;gap:6px;margin-bottom:4px;">
         <p style="font-size:12px;color:var(--text2);">Loading team…</p>
       </div>
-      <a href="/club-admin.html" style="display:none;font-size:11px;color:var(--accent);text-decoration:none;" id="my-club-admin-link">⚙ Club Admin →</a>
+      <a href="/club-admin.html" style="display:none;font-size:11px;color:var(--accent-text);text-decoration:none;" id="my-club-admin-link">⚙ Club Admin →</a>
     </div>
 
     <div id="club-name-wrap" style="display:none;border-top:1px solid var(--border);padding:10px 20px;">
       <div style="display:flex;gap:8px;align-items:center;">
         <input type="text" id="club-name-input" placeholder="Club name (on exports)…" maxlength="50"
           style="flex:1;padding:7px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:16px;outline:none;">
-        <button onclick="saveClubName()" style="padding:7px 12px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:700;">Save</button>
+        <button onclick="saveClubName()" style="padding:7px 12px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent-text);font-size:12px;font-weight:700;">Save</button>
       </div>
       <p style="font-size:11px;color:var(--text2);margin-top:4px;">Replaces the watermark on exports.</p>
     </div>
     </div><!-- /#library-scroll -->
     <div class="modal-footer">
-      <div id="pro-fields-label" style="display:none;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:0.04em;margin-bottom:6px;cursor:pointer;" onclick="openPaywall('Unlock notes, tags and ratings with Pro — keep every play organised and searchable.')">🔒 PRO FEATURES — tap to unlock</div>
+      <div id="pro-fields-label" style="display:none;font-size:11px;font-weight:700;color:var(--accent-text);letter-spacing:0.04em;margin-bottom:6px;cursor:pointer;" onclick="openPaywall('Unlock notes, tags and ratings with Pro — keep every play organised and searchable.')">🔒 PRO FEATURES — tap to unlock</div>
       <textarea id="tactic-notes-input" rows="2" maxlength="400"
         placeholder="📝 Coach notes — e.g. 'Works vs high press, use in final third'"
         onfocus="onNotesFocus()"></textarea>
@@ -2405,8 +2452,8 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         💳 <span>Manage billing</span>
       </button>
       <button onclick="closeModal('modal-pro-upgrade'); startCheckout('club');"
-        style="width:100%;padding:13px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;">
-        ⬆ <span>Try Club Free — 7 days <span style="font-size:12px;font-weight:500;opacity:0.85;">· shared library, team colors, presentation mode · €99/yr for up to 10 coaches — about what two Pro plans cost</span></span>
+        style="width:100%;padding:13px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;">
+        ⬆ <span>Try Club Free — 7 days <span style="font-size:12px;font-weight:500;">· shared library, team colors, presentation mode · €99/yr for up to 10 coaches — about what two Pro plans cost</span></span>
       </button>
     </div>
   </div>
@@ -2424,6 +2471,29 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <div class="pw-hero-icon" id="paywall-hero-icon">⚡</div>
         <h2 id="paywall-hero-title">Unlock Everything</h2>
         <p class="pw-hero-reason" id="paywall-reason">Upgrade to Pro to unlock all 38+ sport courts and unlimited saves.</p>
+      </div>
+
+      <!-- The plans come first and the feature list under them: below the list,
+           the trial button sat past the fold on a phone. -->
+      <button class="pw-cta-primary" onclick="startCheckout('proMonthly')">
+        <div class="pw-cta-row">
+          <span class="pw-cta-text">Start 7-Day Free Trial →</span>
+          <span class="pw-trial-badge">Free</span>
+        </div>
+        <div class="pw-cta-sub">Pro Monthly · €6/mo after trial · cancel anytime</div>
+      </button>
+
+      <div class="pw-sec-row">
+        <button class="pw-sec-btn" onclick="startCheckout('proYearly')">
+          <div class="pw-sec-name">Pro Yearly</div>
+          <div class="pw-sec-price">€49<small>/yr</small></div>
+          <div class="pw-sec-badge">Save 32%</div>
+        </button>
+        <button class="pw-sec-btn" onclick="startCheckout('club')">
+          <div class="pw-sec-name">Club ✦</div>
+          <div class="pw-sec-price">€99<small>/yr</small></div>
+          <div class="pw-sec-badge club-badge">€10/coach/yr</div>
+        </button>
       </div>
 
       <div class="pw-grid">
@@ -2476,27 +2546,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
       <div class="pw-club-note">
         Club adds: shared library · community publishing · team colors · 10 coaches · presentation mode
-      </div>
-
-      <button class="pw-cta-primary" onclick="startCheckout('proMonthly')">
-        <div class="pw-cta-row">
-          <span class="pw-cta-text">Start 7-Day Free Trial →</span>
-          <span class="pw-trial-badge">Free</span>
-        </div>
-        <div class="pw-cta-sub">Pro Monthly · €6/mo after trial · cancel anytime</div>
-      </button>
-
-      <div class="pw-sec-row">
-        <button class="pw-sec-btn" onclick="startCheckout('proYearly')">
-          <div class="pw-sec-name">Pro Yearly</div>
-          <div class="pw-sec-price">€49<small>/yr</small></div>
-          <div class="pw-sec-badge">Save 32%</div>
-        </button>
-        <button class="pw-sec-btn" onclick="startCheckout('club')">
-          <div class="pw-sec-name">Club ✦</div>
-          <div class="pw-sec-price">€99<small>/yr</small></div>
-          <div class="pw-sec-badge club-badge">€10/coach/yr</div>
-        </button>
       </div>
 
       <!-- Shown in place of the plan buttons when someone picks a plan while
@@ -2661,7 +2710,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     </div>
     <div class="fp-body">
       <div class="fp-icon" id="fp-icon">⚡</div>
-      <div class="fp-title" id="fp-title">Pro Feature</div>
+      <div class="fp-title" id="fp-title" style="color:var(--text);">Pro Feature</div>
       <div class="fp-desc" id="fp-desc"></div>
       <button class="btn-accent fp-cta" onclick="skipFeaturePreview()">See pricing →</button>
     </div>
@@ -2795,7 +2844,7 @@ const COURTS = [
       <line x1="268" y1="300" x2="732" y2="300" stroke="white" stroke-width="2"/>
       <line x1="70" y1="295" x2="70" y2="305" stroke="white" stroke-width="3"/>
       <line x1="930" y1="295" x2="930" y2="305" stroke="white" stroke-width="3"/>
-      <text x="500" y="548" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">TENNIS — SINGLES</text>`}
+      <text x="500" y="548" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">TENNIS — SINGLES</text>`}
   },
   {
     id:'tennis_doubles', name:'Tennis (Doubles)', category:'racket', free:false,
@@ -2813,7 +2862,7 @@ const COURTS = [
       <line x1="500" y1="300" x2="732" y2="300" stroke="white" stroke-width="2"/>
       <line x1="70" y1="295" x2="70" y2="305" stroke="white" stroke-width="3"/>
       <line x1="930" y1="295" x2="930" y2="305" stroke="white" stroke-width="3"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">TENNIS — DOUBLES</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">TENNIS — DOUBLES</text>`}
   },
   {
     id:'padel', name:'Padel', category:'racket', free:false,
@@ -2828,7 +2877,7 @@ const COURTS = [
       <line x1="70" y1="300" x2="371" y2="300" stroke="white" stroke-width="2"/>
       <line x1="629" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="5" rx="0"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">PADEL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADEL</text>`}
   },
   {
     id:'pickleball', name:'Pickleball', category:'racket', free:false,
@@ -2843,7 +2892,7 @@ const COURTS = [
       <rect x="363" y="104" width="274" height="392" fill="rgba(255,255,255,0.06)"/>
       <line x1="70" y1="300" x2="363" y2="300" stroke="white" stroke-width="2"/>
       <line x1="637" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/>
-      <text x="500" y="556" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">PICKLEBALL</text>`}
+      <text x="500" y="556" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PICKLEBALL</text>`}
   },
   {
     id:'badminton_singles', name:'Badminton (Singles)', category:'racket', free:false,
@@ -2857,7 +2906,7 @@ const COURTS = [
       <line x1="627" y1="134" x2="627" y2="466" stroke="white" stroke-width="2"/>
       <line x1="70" y1="300" x2="373" y2="300" stroke="white" stroke-width="2"/>
       <line x1="627" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/>
-      <text x="500" y="548" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">BADMINTON — SINGLES</text>`}
+      <text x="500" y="548" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BADMINTON — SINGLES</text>`}
   },
   {
     id:'badminton_doubles', name:'Badminton (Doubles)', category:'racket', free:false,
@@ -2875,7 +2924,7 @@ const COURTS = [
       <line x1="70" y1="466" x2="930" y2="466" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
       <line x1="120" y1="300" x2="373" y2="300" stroke="white" stroke-width="2"/>
       <line x1="627" y1="300" x2="880" y2="300" stroke="white" stroke-width="2"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">BADMINTON — DOUBLES</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BADMINTON — DOUBLES</text>`}
   },
   {
     id:'squash', name:'Squash', category:'racket', free:false,
@@ -2885,18 +2934,18 @@ const COURTS = [
       <rect x="135" y="60" width="730" height="480" fill="#5c3a1e"/>
       <rect x="135" y="60" width="730" height="480" fill="none" stroke="white" stroke-width="3"/>
       <line x1="135" y1="60" x2="865" y2="60" stroke="#ef4444" stroke-width="4"/>
-      <text x="150" y="80" font-family="system-ui" font-size="10" fill="rgba(255,0,0,0.6)">OUT LINE</text>
+      <text x="150" y="80" font-family="system-ui" font-size="10" fill="#ff9b9b">OUT LINE</text>
       <line x1="135" y1="193" x2="865" y2="193" stroke="white" stroke-width="2"/>
-      <text x="150" y="188" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.5)">SERVICE LINE</text>
+      <text x="150" y="188" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.7)">SERVICE LINE</text>
       <line x1="135" y1="505" x2="865" y2="505" stroke="#f59e0b" stroke-width="3"/>
-      <text x="150" y="526" font-family="system-ui" font-size="10" fill="rgba(245,158,11,0.7)">TIN</text>
+      <text x="150" y="526" font-family="system-ui" font-size="10" fill="#f59e0b">TIN</text>
       <line x1="452" y1="193" x2="452" y2="540" stroke="white" stroke-width="2"/>
       <line x1="452" y1="193" x2="548" y2="193" stroke="white" stroke-width="2"/>
       <line x1="548" y1="193" x2="548" y2="540" stroke="white" stroke-width="2"/>
       <rect x="452" y="378" width="96" height="127" fill="rgba(255,255,255,0.05)"/>
       <rect x="452" y="193" width="96" height="185" fill="rgba(255,255,255,0.05)"/>
       <line x1="500" y1="60" x2="500" y2="193" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">SQUASH</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">SQUASH</text>`}
   },
   {
     id:'table_tennis', name:'Table Tennis', category:'racket', free:false,
@@ -2907,7 +2956,7 @@ const COURTS = [
       <rect x="70" y="61" width="860" height="478" fill="none" stroke="white" stroke-width="4"/>
       <line x1="500" y1="61" x2="500" y2="539" stroke="white" stroke-width="3" stroke-dasharray="10,6"/>
       <line x1="70" y1="300" x2="930" y2="300" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
-      <text x="500" y="575" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">TABLE TENNIS</text>`}
+      <text x="500" y="575" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">TABLE TENNIS</text>`}
   },
   {
     id:'racquetball', name:'Racquetball', category:'racket', free:false,
@@ -2919,9 +2968,9 @@ const COURTS = [
       <line x1="393" y1="74" x2="393" y2="526" stroke="white" stroke-width="2.5"/>
       <line x1="500" y1="74" x2="500" y2="526" stroke="white" stroke-width="2" stroke-dasharray="8,4"/>
       <line x1="608" y1="74" x2="608" y2="526" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <text x="200" y="560" text-anchor="middle" font-family="system-ui" font-size="11" fill="rgba(255,255,255,0.5)">SERVICE BOX</text>
-      <text x="415" y="560" text-anchor="middle" font-family="system-ui" font-size="11" fill="rgba(255,255,255,0.5)">SERVICE ZONE</text>
-      <text x="500" y="58" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">RACQUETBALL</text>`}
+      <text x="200" y="560" text-anchor="middle" font-family="system-ui" font-size="11" fill="rgba(255,255,255,0.7)">SERVICE BOX</text>
+      <text x="415" y="560" text-anchor="middle" font-family="system-ui" font-size="11" fill="rgba(255,255,255,0.7)">SERVICE ZONE</text>
+      <text x="500" y="58" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">RACQUETBALL</text>`}
   },
   {
     id:'beach_tennis', name:'Beach Tennis', category:'racket', free:false,
@@ -2933,7 +2982,7 @@ const COURTS = [
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
       <circle cx="490" cy="300" r="5" fill="white"/>
       <circle cx="510" cy="300" r="5" fill="white"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">BEACH TENNIS</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH TENNIS</text>`}
   },
 
   // ── INDOOR TEAM ──
@@ -2954,7 +3003,7 @@ const COURTS = [
       <path d="M930,69 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 930,531" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/>
       <circle cx="221" cy="300" r="5" fill="white"/>
       <circle cx="779" cy="300" r="5" fill="white"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">HANDBALL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">HANDBALL</text>`}
   },
   {
     id:'futsal', name:'Futsal', category:'indoor', free:false,
@@ -2977,7 +3026,7 @@ const COURTS = [
       <circle cx="801" cy="300" r="5" fill="white"/>
       <circle cx="285" cy="300" r="4" fill="white" opacity="0.7"/>
       <circle cx="715" cy="300" r="4" fill="white" opacity="0.7"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">FUTSAL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FUTSAL</text>`}
   },
   {
     id:'basketball_full', name:'Basketball (Full)', category:'indoor', free:false,
@@ -2997,7 +3046,7 @@ const COURTS = [
       <path d="M70,99 A207,207 0 0,1 70,501" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="8,5"/>
       <path d="M930,99 A207,207 0 0,0 930,501" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="8,5"/>
       <circle cx="500" cy="300" r="4" fill="white"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">BASKETBALL</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BASKETBALL</text>`}
   },
   {
     id:'basketball_half', name:'Basketball (Half)', category:'indoor', free:false,
@@ -3011,7 +3060,7 @@ const COURTS = [
       <path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/>
       <circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/>
       <path d="M276,99 A207,207 0 0,1 276,501" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="8,5"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">BASKETBALL — HALF COURT</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BASKETBALL — HALF COURT</text>`}
   },
   {
     id:'volleyball', name:'Volleyball', category:'indoor', free:false,
@@ -3026,7 +3075,7 @@ const COURTS = [
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4,4"/>
       <circle cx="490" cy="300" r="5" fill="white"/>
       <circle cx="510" cy="300" r="5" fill="white"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">VOLLEYBALL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">VOLLEYBALL</text>`}
   },
   {
     id:'floorball', name:'Floorball', category:'indoor', free:false,
@@ -3041,7 +3090,7 @@ const COURTS = [
       <path d="M930,203 A97,97 0 0,0 930,397" fill="none" stroke="white" stroke-width="2"/>
       <rect x="70" y="283" width="20" height="34" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <rect x="910" y="283" width="20" height="34" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">FLOORBALL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FLOORBALL</text>`}
   },
   {
     id:'korfball', name:'Korfball', category:'indoor', free:false,
@@ -3055,7 +3104,7 @@ const COURTS = [
       <line x1="285" y1="265" x2="285" y2="225" stroke="white" stroke-width="4"/>
       <circle cx="715" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
       <line x1="715" y1="265" x2="715" y2="225" stroke="white" stroke-width="4"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">KORFBALL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">KORFBALL</text>`}
   },
   {
     id:'netball', name:'Netball', category:'indoor', free:false,
@@ -3069,7 +3118,7 @@ const COURTS = [
       <circle cx="500" cy="300" r="40" fill="none" stroke="white" stroke-width="2"/>
       <path d="M70,162 A138,138 0 0,1 208,300 A138,138 0 0,1 70,438" fill="none" stroke="white" stroke-width="2"/>
       <path d="M930,162 A138,138 0 0,0 792,300 A138,138 0 0,0 930,438" fill="none" stroke="white" stroke-width="2"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">NETBALL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">NETBALL</text>`}
   },
   {
     id:'futsal_mini', name:'Futsal Mini / 5-a-side', category:'indoor', free:false,
@@ -3084,7 +3133,7 @@ const COURTS = [
       <path d="M860,233 A67,67 0 0,0 793,300 A67,67 0 0,0 860,367" fill="none" stroke="white" stroke-width="2"/>
       <rect x="140" y="272" width="20" height="56" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <rect x="840" y="272" width="20" height="56" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <text x="500" y="555" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">FUTSAL MINI / 5-A-SIDE</text>`}
+      <text x="500" y="555" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FUTSAL MINI / 5-A-SIDE</text>`}
   },
 
   // ── FIELD SPORTS ──
@@ -3110,7 +3159,7 @@ const COURTS = [
       <path d="M870,60 A10,10 0 0,0 860,70" fill="none" stroke="white" stroke-width="1.5"/>
       <path d="M130,540 A10,10 0 0,0 140,530" fill="none" stroke="white" stroke-width="1.5"/>
       <path d="M870,540 A10,10 0 0,1 860,530" fill="none" stroke="white" stroke-width="1.5"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">FOOTBALL / SOCCER</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FOOTBALL / SOCCER</text>`}
   },
   {
     id:'football_half', name:'Football / Soccer (Half)', category:'field', free:false,
@@ -3127,7 +3176,7 @@ const COURTS = [
       <path d="M246,247 A65,65 0 0,1 246,353" fill="none" stroke="white" stroke-width="2"/>
       <path d="M130,60 A10,10 0 0,1 140,70" fill="none" stroke="white" stroke-width="1.5"/>
       <path d="M130,540 A10,10 0 0,0 140,530" fill="none" stroke="white" stroke-width="1.5"/>
-      <text x="315" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">FOOTBALL — HALF PITCH</text>`}
+      <text x="315" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FOOTBALL — HALF PITCH</text>`}
   },
   {
     id:'rugby_union', name:'Rugby Union', category:'field', free:false,
@@ -3143,7 +3192,7 @@ const COURTS = [
       <line x1="706" y1="91" x2="706" y2="509" stroke="white" stroke-width="1.5"/>
       <line x1="426" y1="91" x2="426" y2="509" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
       <line x1="574" y1="91" x2="574" y2="509" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <text x="500" y="572" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">RUGBY UNION</text>`}
+      <text x="500" y="572" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">RUGBY UNION</text>`}
   },
   {
     id:'rugby_league', name:'Rugby League', category:'field', free:false,
@@ -3159,7 +3208,7 @@ const COURTS = [
       <line x1="722" y1="76" x2="722" y2="524" stroke="white" stroke-width="1.5"/>
       <line x1="426" y1="76" x2="426" y2="524" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
       <line x1="574" y1="76" x2="574" y2="524" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <text x="500" y="572" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">RUGBY LEAGUE</text>`}
+      <text x="500" y="572" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">RUGBY LEAGUE</text>`}
   },
   {
     id:'field_hockey', name:'Field Hockey', category:'field', free:false,
@@ -3182,7 +3231,7 @@ const COURTS = [
       <rect x="883" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <circle cx="157" cy="300" r="4" fill="white"/>
       <circle cx="843" cy="300" r="4" fill="white"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">FIELD HOCKEY</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FIELD HOCKEY</text>`}
   },
   {
     id:'gaelic_football', name:'Gaelic Football', category:'field', free:false,
@@ -3206,7 +3255,7 @@ const COURTS = [
       <line x1="855" y1="540" x2="855" y2="495" stroke="white" stroke-width="3"/>
       <line x1="222" y1="60" x2="222" y2="540" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
       <line x1="778" y1="60" x2="778" y2="540" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">GAELIC FOOTBALL</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">GAELIC FOOTBALL</text>`}
   },
   {
     id:'hurling', name:'Hurling / Camogie', category:'field', free:false,
@@ -3230,7 +3279,7 @@ const COURTS = [
       <line x1="855" y1="540" x2="855" y2="500" stroke="white" stroke-width="3"/>
       <line x1="222" y1="60" x2="222" y2="540" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
       <line x1="778" y1="60" x2="778" y2="540" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">HURLING / CAMOGIE</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">HURLING / CAMOGIE</text>`}
   },
   {
     id:'american_football', name:'American Football', category:'field', free:false,
@@ -3247,7 +3296,7 @@ const COURTS = [
         return `<line x1="${Math.round(x)}" y1="109" x2="${Math.round(x)}" y2="491" stroke="${isMid?'white':'rgba(255,255,255,0.35)'}" stroke-width="${isMid?2:1}"/>`;
       }).join('')}
       <line x1="500" y1="270" x2="500" y2="330" stroke="rgba(255,255,255,0.5)" stroke-width="1" stroke-dasharray="3,3"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">AMERICAN FOOTBALL</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">AMERICAN FOOTBALL</text>`}
   },
   {
     id:'australian_rules', name:'Australian Rules Football', category:'field', free:false,
@@ -3266,7 +3315,7 @@ const COURTS = [
       <line x1="72" y1="333" x2="50" y2="333" stroke="white" stroke-width="2"/>
       <line x1="928" y1="267" x2="950" y2="267" stroke="white" stroke-width="2"/>
       <line x1="928" y1="333" x2="950" y2="333" stroke="white" stroke-width="2"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">AUSTRALIAN RULES FOOTBALL</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">AUSTRALIAN RULES FOOTBALL</text>`}
   },
 
   // ── ICE & ROLLER ──
@@ -3299,7 +3348,7 @@ const COURTS = [
       <rect x="127" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
       <rect x="833" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
       <circle cx="500" cy="300" r="5" fill="#ef4444"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(26,74,110,0.7)" font-weight="600">ICE HOCKEY</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">ICE HOCKEY</text>`}
   },
   {
     id:'roller_hockey', name:'Roller Hockey', category:'ice', free:false,
@@ -3314,7 +3363,7 @@ const COURTS = [
       <path d="M930,217 A83,83 0 0,0 847,300 A83,83 0 0,0 930,383" fill="none" stroke="#1a4a6e" stroke-width="2"/>
       <rect x="70" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
       <rect x="890" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(26,74,110,0.7)" font-weight="600">ROLLER HOCKEY</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">ROLLER HOCKEY</text>`}
   },
 
   // ── BEACH SPORTS ──
@@ -3328,7 +3377,7 @@ const COURTS = [
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
       <circle cx="488" cy="300" r="6" fill="white" opacity="0.6"/>
       <circle cx="512" cy="300" r="6" fill="white" opacity="0.6"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">BEACH VOLLEYBALL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH VOLLEYBALL</text>`}
   },
   {
     id:'beach_handball', name:'Beach Handball', category:'beach', free:false,
@@ -3342,7 +3391,7 @@ const COURTS = [
       <path d="M824,156 A144,144 0 0,0 824,444" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,4"/>
       <rect x="176" y="246" width="20" height="108" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
       <rect x="804" y="246" width="20" height="108" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">BEACH HANDBALL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH HANDBALL</text>`}
   },
   {
     id:'beach_soccer', name:'Beach Soccer', category:'beach', free:false,
@@ -3359,7 +3408,7 @@ const COURTS = [
       <rect x="835" y="253" width="35" height="94" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <circle cx="320" cy="300" r="4" fill="white"/>
       <circle cx="550" cy="300" r="4" fill="white"/>
-      <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">BEACH SOCCER</text>`}
+      <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH SOCCER</text>`}
   },
 
   // ── OTHER ──
@@ -3377,7 +3426,7 @@ const COURTS = [
       <line x1="629" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/>
       <circle cx="212" cy="300" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
       <circle cx="788" cy="300" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">PADBOL</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADBOL</text>`}
   },
   {
     id:'indoor_hockey', name:'Indoor Hockey', category:'other', free:false,
@@ -3394,7 +3443,7 @@ const COURTS = [
       <rect x="910" y="268" width="20" height="65" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <circle cx="208" cy="300" r="4" fill="white"/>
       <circle cx="792" cy="300" r="4" fill="white"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">INDOOR HOCKEY</text>`}
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">INDOOR HOCKEY</text>`}
   },
   {
     id:'lacrosse', name:'Lacrosse', category:'other', free:false,
@@ -3410,7 +3459,7 @@ const COURTS = [
       <rect x="905" y="292" width="25" height="16" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <line x1="310" y1="68" x2="310" y2="532" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
       <line x1="690" y1="68" x2="690" y2="532" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">LACROSSE</text>`}
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">LACROSSE</text>`}
   },
   {
     id:'water_polo', name:'Water Polo', category:'other', free:false,
@@ -3426,9 +3475,9 @@ const COURTS = [
       <line x1="812" y1="85" x2="812" y2="515" stroke="#ef4444" stroke-width="2"/>
       <rect x="140" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/>
       <rect x="805" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/>
-      <text x="188" y="572" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.4)">2m</text>
-      <text x="260" y="572" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.4)">5m</text>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.4)" font-weight="600">WATER POLO</text>`}
+      <text x="188" y="572" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">2m</text>
+      <text x="260" y="572" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">5m</text>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">WATER POLO</text>`}
   },
 
   // ── FISTBALL ──
@@ -3444,9 +3493,9 @@ const COURTS = [
       <circle cx="500" cy="476" r="5" fill="white"/>
       <line x1="500" y1="112" x2="500" y2="124" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
       <line x1="500" y1="476" x2="500" y2="488" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
-      <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.45)" font-weight="600">FISTBALL</text>
-      <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.3)">25m</text>
-      <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.3)">25m</text>`}
+      <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">FISTBALL</text>
+      <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>
+      <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>`}
   },
 
   // ── WHITEBOARD ──
@@ -3458,7 +3507,7 @@ const COURTS = [
       <rect x="30" y="30" width="940" height="540" fill="#1e293b" rx="6"/>
       ${Array.from({length:10}, (_,i)=>`<line x1="${30+i*94}" y1="30" x2="${30+i*94}" y2="570" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`).join('')}
       ${Array.from({length:6}, (_,i)=>`<line x1="30" y1="${30+i*90}" x2="970" y2="${30+i*90}" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`).join('')}
-      <text x="500" y="590" text-anchor="middle" font-family="system-ui" font-size="12" fill="rgba(255,255,255,0.18)" font-weight="600">WHITEBOARD</text>`}
+      <text x="500" y="590" text-anchor="middle" font-family="system-ui" font-size="12" fill="rgba(255,255,255,0.55)" font-weight="600">WHITEBOARD</text>`}
   }
 ];
 
@@ -4187,7 +4236,7 @@ function onUp(e) {
   if (dx < 3 && dy < 3) { previewObj = null; return; }
   const obj = buildObject(state.startNX, state.startNY, nx, ny, state.points);
   if (obj) {
-    saveUndo(); state.objects.push(obj); saveCurrentPhase(); scheduleSaveNudge();
+    saveUndo(); state.objects.push(obj); saveCurrentPhase(); scheduleSaveNudge(); claimFreeCourt();
   }
   previewObj = null;
   redrawAll();
@@ -4710,6 +4759,7 @@ function handleTextTool(e) {
       state.objects.push({ type:'text', color:state.color, lineWidth:state.lineWidth, fontSize,
                            nx: wrap._pendingNx, ny: wrap._pendingNy, text });
       saveCurrentPhase();
+      claimFreeCourt();
       redrawAll();
     }
   };
@@ -5193,8 +5243,8 @@ function renderCourtGrid(filter) {
   container.innerHTML = '';
   if (!state.isPro && !state.isClub && !state.freeCourt) {
     const banner = document.createElement('div');
-    banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent);line-height:1.45;';
-    banner.innerHTML = '<strong>What sport do you coach?</strong> Pick your free court — unlock all 38+ with Pro. The Whiteboard is always free for everyone.';
+    banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
+    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you draw on is yours, free. Unlock all 38+ with Pro. The Whiteboard is always free for everyone.';
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
@@ -5236,6 +5286,23 @@ function renderCourtGrid(filter) {
 
 function filterCourts(q) { renderCourtGrid(q); }
 
+// The first court someone draws on becomes their free court. Looking around the
+// picker costs nothing: only a finished drawing decides it.
+function claimFreeCourt() {
+  if (state.isPro || state.isClub || state.freeCourt) return;
+  // A shared board is the sender's, not this visitor's choice of sport.
+  if (document.body.classList.contains('share-view')) return;
+  const court = COURTS.find(c => c.id === state.courtId);
+  if (!court || court.free) return;   // the Whiteboard is free for everyone
+  state.freeCourt = court.id;
+  saveToStorage();
+  // Gift framing: make the free court feel like something given, not taken away
+  setTimeout(() => showToast(
+    `🎁 Your ${court.name.replace(/ \(.*\)/, '')} court is yours — free, forever. Want all 38 sports? Upgrade anytime.`,
+    5000
+  ), 800);
+}
+
 function switchCourt(id, locked, skipReset) {
   if (locked) {
     closeModal('modal-court-picker');
@@ -5258,19 +5325,6 @@ function switchCourt(id, locked, skipReset) {
     }
   }
   state.courtId = id;
-  // Only lock in the free court after the user confirms the switch
-  // (Never lock in always-free courts like Whiteboard — those are free for everyone)
-  const courtDef = COURTS.find(c => c.id === id);
-  if (!state.isPro && !state.isClub && !state.freeCourt && !courtDef?.free) {
-    state.freeCourt = id;
-    saveToStorage();
-    // Gift framing: make the free court feel like something given, not taken away
-    const _freeCourtName = courtDef?.name?.replace(/ \(.*\)/, '') || 'this court';
-    setTimeout(() => showToast(
-      `🎁 Your ${_freeCourtName} court is yours — free, forever. Want all 38 sports? Upgrade anytime.`,
-      5000
-    ), 800);
-  }
   const court = COURTS.find(c => c.id === id);
   if (!court) return;
   setCourtChip(court);
@@ -5395,7 +5449,7 @@ function renderLibrary() {
     empty.innerHTML = `<div class="es-icon">🔍</div><h3>No plays match</h3><p>Try a different search or clear your filters.</p>`;
     const clearBtn = document.createElement('button');
     clearBtn.textContent = 'Clear filters';
-    clearBtn.style.cssText = 'margin-top:12px;padding:8px 18px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;';
+    clearBtn.style.cssText = 'margin-top:12px;padding:8px 18px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent-text);font-size:13px;font-weight:700;cursor:pointer;';
     clearBtn.addEventListener('click', () => {
       _libFilter = '';
       const s = document.getElementById('library-search'); if (s) s.value = '';
@@ -5774,7 +5828,7 @@ function renderSessionList() {
         <div class="session-row-name">${e(s.name)}</div>
         <div class="session-row-meta">${count} play${count !== 1 ? 's' : ''}${totalMin ? ' · ' + totalMin + ' min' : ''} · ${new Date(s.ts).toLocaleDateString()}</div>
       </div>
-      <button class="spi-move" title="Present session" style="color:var(--accent);border-color:var(--accent);">▶</button>
+      <button class="spi-move" title="Present session" style="color:var(--accent-text);border-color:var(--accent);">▶</button>
       <button class="spi-move" title="Edit session">✏</button>
       <button class="spi-remove" title="Delete session">✕</button>`;
     row.querySelector('[title="Present session"]').addEventListener('click', () => { closeSessionModal(); presentSession(i); });
@@ -6076,7 +6130,7 @@ async function _renderTacticDataUrl(tactic, W, H) {
         oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
         oc.fill();
         oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = pStk; oc.stroke();
-        oc.fillStyle = 'white';
+        oc.fillStyle = labelInk(teamFill(t.team));
         oc.font = `bold ${pFont}px system-ui`; oc.textAlign = 'center'; oc.textBaseline = 'middle';
         oc.fillText(t.label, x, y);
       }
@@ -7223,7 +7277,7 @@ function exportPNG() {
       oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
       oc.fill();
       oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = playerStroke; oc.stroke();
-      oc.fillStyle = 'white'; oc.font = `bold ${playerFont}px system-ui`;
+      oc.fillStyle = labelInk(teamFill(t.team)); oc.font = `bold ${playerFont}px system-ui`;
       oc.textAlign = 'center'; oc.textBaseline = 'middle';
       oc.fillText(t.label, x, y);
     }
@@ -7358,7 +7412,7 @@ function exportPDF() {
       oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
       oc.fill();
       oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = pdfStroke; oc.stroke();
-      oc.fillStyle = 'white';
+      oc.fillStyle = labelInk(teamFill(t.team));
       oc.font = `bold ${pdfPlayerFont}px system-ui`; oc.textAlign = 'center'; oc.textBaseline = 'middle';
       oc.fillText(t.label, x, y);
     }
@@ -7564,6 +7618,21 @@ function loadFromHash() {
 // ══════════════════════════════════════════════
 // CLUB FEATURES
 // ══════════════════════════════════════════════
+// White or near-black for a player's label, whichever is easier to read on the
+// team's colour. One of the two always reaches 4.5:1.
+function labelInk(hex) {
+  const n = /^#[0-9a-f]{6}$/i.test(hex || '') ? parseInt(hex.slice(1), 16) : 0;
+  const [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(v => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (lum + 0.05) >= 4.5 ? '#ffffff' : '#0b1220';
+}
+function teamFill(team) {
+  return team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
+}
+
 function applyTeamColors() {
   const root = document.documentElement;
   const colorA = state.teamColorA || '#60a5fa';
@@ -7572,6 +7641,8 @@ function applyTeamColors() {
   root.style.setProperty('--team-red',  colorB);
   root.style.setProperty('--team-a-color', colorA);
   root.style.setProperty('--team-b-color', colorB);
+  root.style.setProperty('--team-a-ink', labelInk(colorA));
+  root.style.setProperty('--team-b-ink', labelInk(colorB));
   // Sync picker inputs so they reflect the current colors (e.g. after Firestore update)
   const pA = document.getElementById('color-team-a');
   const pB = document.getElementById('color-team-b');
@@ -7589,6 +7660,9 @@ function setTeamColor(team, color) {
   }
   document.documentElement.style.setProperty(
     team === 'blue' ? '--team-a-color' : '--team-b-color', color
+  );
+  document.documentElement.style.setProperty(
+    team === 'blue' ? '--team-a-ink' : '--team-b-ink', labelInk(color)
   );
   // Keep legacy vars in sync too
   document.documentElement.style.setProperty(
@@ -7746,12 +7820,12 @@ async function loadClubLibrary() {
       const canDelete = state.isClubOwner || (window.__currentUser && t.authorUid === window.__currentUser.uid);
       row.innerHTML = `
         <div class="tactic-info">
-          <div class="tactic-name">${safeName} <span style="font-size:10px;background:rgba(59,130,246,0.15);color:var(--accent);border-radius:4px;padding:1px 5px;font-weight:700;">Club</span></div>
+          <div class="tactic-name">${safeName} <span style="font-size:10px;background:rgba(59,130,246,0.15);color:var(--accent-text);border-radius:4px;padding:1px 5px;font-weight:700;">Club</span></div>
           <div class="tactic-meta">${courtName} · ${authorName} · ${sharedDate}</div>
         </div>
         <div class="tactic-actions">
           <button class="tac-btn load" data-club-id="${t._firestoreId}">Load</button>
-          <button class="tac-btn" data-notes-id="${t._firestoreId}" title="Coach notes" style="background:rgba(168,85,247,0.12);border-color:rgba(168,85,247,0.3);color:var(--purple);">💬</button>
+          <button class="tac-btn" data-notes-id="${t._firestoreId}" title="Coach notes" style="background:rgba(168,85,247,0.12);border-color:rgba(168,85,247,0.3);color:var(--purple-text);">💬</button>
           ${canDelete ? `<button class="tac-btn del" data-del-club-id="${t._firestoreId}">Del</button>` : ''}
         </div>
         <div class="tactic-comment-area" id="notes-${t._firestoreId}" style="display:none;">
@@ -8310,7 +8384,7 @@ function renderFrameToCanvas(oc, W, H, objects, tokens) {
         oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
         oc.fill();
         oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = playerStroke; oc.stroke();
-        oc.fillStyle = 'white'; oc.font = `bold ${playerFont}px system-ui`;
+        oc.fillStyle = labelInk(teamFill(t.team)); oc.font = `bold ${playerFont}px system-ui`;
         oc.textAlign = 'center'; oc.textBaseline = 'middle';
         oc.fillText(t.label, x, y);
       }
@@ -9073,8 +9147,7 @@ function init() {
   const pickerB = document.getElementById('color-team-b');
   if (pickerA) pickerA.value = state.teamColorA || '#60a5fa';
   if (pickerB) pickerB.value = state.teamColorB || '#dc2626';
-  if (state.teamColorA) document.documentElement.style.setProperty('--team-a-color', state.teamColorA);
-  if (state.teamColorB) document.documentElement.style.setProperty('--team-b-color', state.teamColorB);
+  applyTeamColors();
   // Load court (from share link, ?court= URL param, or default)
   // Auto-open community library when arriving from courtdraw.app/community
   if (new URLSearchParams(location.search).get('community') === '1') {
@@ -9238,7 +9311,9 @@ function init() {
     } else {
       buildTokens();
     }
-    if (!sharedBoard && !state.isPro && !state.freeCourt) {
+    // A drawing is about to come back, or already has: nothing may cover it.
+    const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
+    if (!sharedBoard && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -9616,7 +9691,7 @@ function renderCommunityGrid() {
       : '';
     const sc = safeNum(t.saveCount, 0);
     const saveCountBadge = sc > 0
-      ? `<div class="comm-save-count">Loaded by ${sc} coach${sc === 1 ? '' : 'es'}</div>`
+      ? `<div class="comm-save-count">Loaded ${sc} time${sc === 1 ? '' : 's'}</div>`
       : '';
     // Only link real coach-published plays to a profile — seed/team content
     // (t._source === 'seed') has no coach behind it to link to, and

@@ -256,7 +256,7 @@
         <div class="play-card-sport">${emoji} ${e(sportLabel)}</div>
         <div class="play-card-name">${e(name)}</div>
         <div class="play-card-footer">
-          <span class="play-card-saves">${saves > 0 ? saves + ' saves' : ''}</span>
+          <span class="play-card-saves">${saves > 0 ? `Loaded ${saves} time${saves === 1 ? '' : 's'}` : ''}</span>
         </div>
       </div>
     `;
