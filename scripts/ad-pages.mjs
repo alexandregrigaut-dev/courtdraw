@@ -49,7 +49,7 @@ export const AD = {
     line: 'Pick a formation, drag the players and send the line-up to your team by link.',
     button: 'Set Up Your Team Free', play: ['football_overlap_left', 'Open the Overlapping Full-Back'],
     under: 'Free on one pitch. No download, no account, no card.',
-    picture: { formation: '4-3-3', court: 'football_full', crop: [106, 36, 788, 528], alt: 'A 4-3-3 line-up on a full football pitch in CourtDraw, with six formations to choose from.' },
+    picture: { formation: '4-3-3', court: 'football_full', crop: [106, 36, 788, 528], big: 1.4, alt: 'A 4-3-3 line-up on a full football pitch in CourtDraw, with six formations to choose from.' },
     benefits: [
       ['Your line-up in a few taps', 'Choose from six formations, including 4-3-3, 4-4-2 and 3-5-2, then drag any player.'],
       ['The team sees it before training', 'Send the link to your group. It opens in the browser, with nothing to install.'],
@@ -78,10 +78,12 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
     .ad-hero { padding: 28px 0 48px; text-align: center; }
     .ad-hero .small { color: #93c5fd; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
     .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
-    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; }
+    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
     .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
     .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-    .ad-hero .under { color: var(--muted); font-size: 0.85rem; }
+    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .breadcrumb nav { background: none; border: 0; }
+    .sp-benefits { padding-top: 16px; }
     .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
     .device svg { display: block; border-radius: 16px; }
     .device .wide { display: none; }
@@ -106,6 +108,7 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
     .box h2, .box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
     .box p, .box li { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; }
     .box ul { padding-left: 20px; }
+    .whole { white-space: nowrap; }
     .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
     @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
     .plans-line { text-align: center; color: #cbd5e1; margin-top: 24px; }
@@ -114,7 +117,9 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
 
 // One drawing of the library cut to the court, lying down and standing up. The
 // app turns the board the same way on an upright phone.
-function picture(svg, [x, y, w, h], alt) {
+function picture(svg, [x, y, w, h], alt, big) {
+  // Eleven players on a full pitch: drawn larger, so their names can be read on a phone.
+  if (big) svg = svg.replace(/<circle cx="([\d.]+)" cy="([\d.]+)" r="22"[^>]*><text[\s\S]*?<\/text>/g, (t, a, b) => `<g transform="translate(${a} ${b}) scale(${big}) translate(${-a} ${-b})">${t}</g>`);
   const inner = svg.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<title>[\s\S]*?<\/title>/, '').replace(/<text x="500" y="574"[\s\S]*?<\/text>/, '');
   const own = (s, name) => s.replace(/(\bid="|url\(#)/g, `$1${name}-`);
   const open = (name, box) => `<svg class="${name}" viewBox="${box.join(' ')}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${alt}">`;
@@ -155,7 +160,7 @@ export async function adPage(root, sport, page, plays, playList, { esc, playToSv
     </div>
     <div>
     <div class="device">
-      ${picture(playToSvg(board), pic.crop, esc(pic.alt))}
+      ${picture(playToSvg(board), pic.crop, esc(pic.alt), pic.big)}
     </div>${chips}
     </div>
   </div>
@@ -163,7 +168,7 @@ export async function adPage(root, sport, page, plays, playList, { esc, playToSv
 
 <section class="sp-section sp-benefits">
   <div class="container three">
-${ad.benefits.map(b => `      <div class="box">\n        ${item(b, 'h2')}\n      </div>`).join('\n')}
+${ad.benefits.map(b => `      <div class="box">\n        ${item(b, 'h2').replace(/\b\d(?:-\d)+\b/g, '<span class="whole">$&</span>')}\n      </div>`).join('\n')}
   </div>
 </section>
 

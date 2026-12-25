@@ -222,10 +222,12 @@
     .ad-hero { padding: 28px 0 48px; text-align: center; }
     .ad-hero .small { color: #93c5fd; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
     .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
-    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; }
+    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
     .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
     .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-    .ad-hero .under { color: var(--muted); font-size: 0.85rem; }
+    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .breadcrumb nav { background: none; border: 0; }
+    .sp-benefits { padding-top: 16px; }
     .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
     .device svg { display: block; border-radius: 16px; }
     .device .wide { display: none; }
@@ -250,6 +252,7 @@
     .box h2, .box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
     .box p, .box li { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; }
     .box ul { padding-left: 20px; }
+    .whole { white-space: nowrap; }
     .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
     @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
     .plans-line { text-align: center; color: #cbd5e1; margin-top: 24px; }
