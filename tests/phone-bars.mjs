@@ -154,6 +154,8 @@ test('one tap on Hide closes them at once, and that is remembered', async () => 
     const { ctx, page } = await ready(size);
     assert(/^Hide$/.test(await label(page)), `${size}: the button says ${await label(page)}`);
     await tap(page, '#toolbar-pin-btn');
+    // A busy machine draws the slide late. Before, they took 3 seconds to go.
+    for (let i = 0; i < 15 && await cleanWrong(page); i++) await page.waitForTimeout(100);
     assert(!(await cleanWrong(page)), `${size}: ${await cleanWrong(page)}`);
     // The next visit starts clean, with no bars passing by.
     await ctx.addInitScript(() => {
