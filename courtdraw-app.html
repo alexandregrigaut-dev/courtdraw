@@ -1265,6 +1265,7 @@ body.portrait-mode #video-controls-bar {
 body.presentation-mode #app-header,
 body.presentation-mode #toolbar,
 body.presentation-mode #phase-bar,
+body.presentation-mode #quick-row,
 body.presentation-mode #select-action-bar { display: none !important; }
 
 /* ── Select tool action bar ─────────────────────────────────────────────── */
@@ -1731,6 +1732,50 @@ body.portrait-mode .player-token:active {
 }
 @media (min-width: 901px) {
   #toolbar-toggle-btn { display: none; }
+}
+/* ── Row at the bottom of a phone ───────────────────────────────────────────
+   Draw tool, colour, undo, Save and More, always there while the big bars are
+   away. The board ends above it, with the same small gap for players standing
+   on the edge as below the Match Chart card. body.quick-row is set in
+   updatePortraitLayout(), which says who gets it. */
+#quick-row, #quick-picker { display: none; }
+body.quick-row { --qr-h: calc(49px + env(safe-area-inset-bottom)); }
+body.quick-row #quick-row {
+  display: flex; justify-content: center; gap: 4px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 18; height: var(--qr-h);
+  padding: 0 calc(8px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(8px + env(safe-area-inset-left));
+  background: var(--bg); border-top: 1px solid var(--border);
+}
+#quick-row .tb-btn { flex: 1; height: 100%; max-width: 120px; padding: 0 4px; color: var(--text); }
+#quick-row .tb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+#quick-row .tb-btn[aria-expanded="true"] { background: var(--accent-dim); }
+#qr-swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text); }
+/* The choices for the tool or the colour, just above the row, until one is taken. */
+#quick-picker.open {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--qr-h) + 8px); z-index: 19;
+  width: max-content; max-width: min(100vw - 16px, 252px); padding: 5px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+}
+#quick-picker[data-kind="color"] { max-width: 204px; }   /* four and four */
+#quick-picker .tb-btn { width: 44px; padding: 0; }
+body.quick-row #board-area { bottom: calc(var(--qr-h) + var(--pwa-h, 0px)); padding-bottom: 18px; }
+body.quick-row.media-active #board-area { bottom: var(--qr-h) !important; }
+body.quick-row #pt-bottom-hint { display: none; }
+/* The bars take its place while they are open. */
+body.portrait-mode.pt-chrome-visible #quick-row { visibility: hidden; }
+/* The install banner sits above the row, or above the bars while they are open. */
+body.quick-row #pwa-banner { bottom: var(--qr-h); padding-bottom: 14px; }
+body.quick-row #pwa-banner:not(.visible) { transform: translateY(calc(100% + var(--qr-h))); }
+body.quick-row:is(.pt-chrome-visible, .ls-chrome-visible) #pwa-banner {
+  bottom: calc(var(--toolbar-h) + var(--phase-bar-h) + env(safe-area-inset-bottom));
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  body.quick-row { --qr-h: calc(45px + env(safe-area-inset-bottom)); }
+  body.ls-chrome-visible #quick-row { visibility: hidden; }
+  #quick-picker.open, #quick-picker[data-kind="color"] { max-width: calc(100vw - 16px); }
+  body.quick-row #pwa-banner { padding-top: 6px; padding-bottom: 6px; }
 }
 /* ── Pro Library Modal ──────────────────────────────────── */
 #pro-library-modal {
@@ -2274,6 +2319,16 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <span class="icon">🍪</span><span>Cookies</span>
   </button>
 </div>
+
+<!-- Phones: always there while the bars are away -->
+<div id="quick-row" role="toolbar" aria-label="Quick tools">
+  <button class="tb-btn" id="qr-tool" aria-label="Draw tool" aria-expanded="false" onclick="toggleQuickPicker('tool')"><span class="icon">↗</span><span>Arrow</span></button>
+  <button class="tb-btn" id="qr-color" aria-label="Color" aria-expanded="false" onclick="toggleQuickPicker('color')"><span id="qr-swatch"></span><span>Color</span></button>
+  <button class="tb-btn" id="qr-undo" onclick="undo()" disabled><span class="icon">↩</span><span>Undo</span></button>
+  <button class="tb-btn" id="qr-save" onclick="openSaveDialog('phone_row')"><span class="icon">💾</span><span>Save</span></button>
+  <button class="tb-btn" id="qr-more" aria-label="More tools" onclick="openFullToolbar()"><span class="icon">···</span><span>More</span></button>
+</div>
+<div id="quick-picker" onclick="closeQuickPicker()"></div>
 
 <!-- Share viewer footer — shown only when opening a shared board link -->
 <div id="share-footer">
@@ -3926,6 +3981,7 @@ let previewObj = null;
 // its long axis fills the full viewport height (immersive — like landscape mode).
 // The container is given explicit pixel dimensions (H×W) and a CSS transform.
 let _ptWelcomeTimer = null;
+let _bannerHeight = 0;   // the install banner, see layoutInstallBanner()
 // Where the board starts on a phone held upright: below the Match Chart card or
 // the cookie question when one is shown, at the top of the screen when not.
 // `gap` is the space left for players standing on the edge of the court. While
@@ -3936,15 +3992,33 @@ function portraitBoard() {
   const asking = on && document.body.classList.contains('pc-on');
   const bar    = id => document.getElementById(id).offsetHeight;
   const gap    = asking ? bar('app-header') : on ? 18 : 0;
-  const bottom = asking ? bar('phase-bar') + bar('toolbar') : 0;
   const top    = (on ? _stripHeight : 0) + gap;
+  let bottom   = asking ? bar('phase-bar') + bar('toolbar') : 0;
+  if (document.body.classList.contains('quick-row')) {
+    // Above the row, with 18px for players on the edge of the court. Often the
+    // court is shorter than the screen and that space is there already.
+    const taken = bar('quick-row') + _bannerHeight;
+    const spare = window.innerHeight - top - taken - window.innerWidth * 5 / 3;
+    bottom = Math.max(bottom, taken + Math.max(0, Math.min(18, 36 - spare)));
+  }
   return { W: window.innerWidth, H: window.innerHeight - top - bottom, top, gap };
+}
+// The row is for phones whose bars hide themselves, and for people who never
+// pinned or unpinned the toolbar: that was their own choice, so it stays as it
+// is. The screen, not the window, tells a phone from a tablet or a computer.
+function wantsQuickRow() {
+  const has = c => document.body.classList.contains(c);
+  if (Math.min(screen.width, screen.height) >= 600) return false;
+  if (!state.portraitRotated && !window.matchMedia('(max-width: 900px) and (orientation: landscape)').matches) return false;
+  if (has('toolbar-pinned') || has('share-view') || has('presentation-mode')) return false;
+  try { return localStorage.getItem('toolbar_pinned') === null; } catch { return true; }
 }
 function updatePortraitLayout() {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const wasPortrait = state.portraitRotated;
   state.portraitRotated = H > W * 1.1;  // at least 10% taller than wide
+  if (!document.body.classList.toggle('quick-row', wantsQuickRow())) closeQuickPicker();
 
   if (state.portraitRotated) {
     document.body.classList.add('portrait-mode');
@@ -4903,7 +4977,7 @@ function redo() {
   redrawAll(); updateUndoButtons();
 }
 function updateUndoButtons() {
-  document.getElementById('btn-undo').disabled = !state.undoStack.length;
+  for (const id of ['btn-undo', 'qr-undo']) document.getElementById(id).disabled = !state.undoStack.length;
   document.getElementById('btn-redo').disabled = !state.redoStack.length;
 }
 
@@ -5256,41 +5330,99 @@ function setTool(t) {
     const activeBtn = toolbar.querySelector(`.tb-btn.tb-advanced[data-tool="${t}"]`);
     if (activeBtn) toggleToolbarExpanded();
   }
+  updateQuickRow();
 }
 
 // ══════════════════════════════════════════════
 // COLOR PICKER
 // ══════════════════════════════════════════════
+function setColor(c) {
+  state.color = c;
+  localStorage.setItem('courtdraw_color', c);
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.dataset.color === c));
+  updateQuickRow();
+}
 function buildColors() {
   const wrap = document.getElementById('color-dots');
   COLORS.forEach(c => {
     const d = document.createElement('div');
     d.className = 'color-dot' + (c === state.color ? ' active' : '');
     d.style.background = c;
+    d.dataset.color = c;
     d.setAttribute('role', 'button');
     d.setAttribute('aria-label', 'Color: ' + c);
     d.setAttribute('tabindex', '0');
     if (c === '#ffffff' || c === '#111827') d.style.border = '2.5px solid #64748b';
     // Use pointerdown for instant response on iOS (avoids 300ms scroll-detection delay)
     // No stopPropagation — dots are in a different DOM branch from the canvas
-    d.addEventListener('pointerdown', () => {
-      state.color = c;
-      localStorage.setItem('courtdraw_color', c);
-      document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
-      d.classList.add('active');
-    });
+    d.addEventListener('pointerdown', () => setColor(c));
     // Keyboard support
     d.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
-        state.color = c;
-        localStorage.setItem('courtdraw_color', c);
-        document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
-        d.classList.add('active');
+        setColor(c);
       }
     });
     wrap.appendChild(d);
   });
+  updateQuickRow();
+}
+
+// ══════════════════════════════════════════════
+// ROW AT THE BOTTOM OF A PHONE
+// ══════════════════════════════════════════════
+// Shows the tool and the colour in use, copied from the toolbar.
+function updateQuickRow() {
+  const inUse = document.querySelector('#toolbar .tb-btn.active[data-tool]');
+  if (inUse) document.getElementById('qr-tool').innerHTML = inUse.innerHTML;
+  document.getElementById('qr-swatch').style.background = state.color;
+}
+function closeQuickPicker() {
+  document.getElementById('quick-picker').classList.remove('open');
+  for (const id of ['qr-tool', 'qr-color']) document.getElementById(id).setAttribute('aria-expanded', 'false');
+}
+function toggleQuickPicker(kind) {
+  const picker = document.getElementById('quick-picker'), opener = document.getElementById('qr-' + kind);
+  const wasOpen = opener.getAttribute('aria-expanded') === 'true';
+  closeQuickPicker();
+  if (wasOpen) return;
+  picker.dataset.kind = kind;
+  picker.replaceChildren(...(kind === 'tool'
+    ? [...document.querySelectorAll('#toolbar .tb-btn[data-tool]')].map(b => {
+        const copy = b.cloneNode(true);
+        copy.classList.remove('tb-advanced');
+        return copy;
+      })
+    : COLORS.map(c => {
+        const b = document.createElement('button');
+        b.className = 'tb-btn';
+        b.dataset.color = c;
+        b.setAttribute('aria-label', 'Color: ' + c);
+        b.innerHTML = `<span class="color-dot${c === state.color ? ' active' : ''}" style="background:${c}${c === '#ffffff' || c === '#111827' ? ';border-color:#64748b' : ''}"></span>`;
+        b.onclick = () => setColor(c);
+        return b;
+      })));
+  picker.classList.add('open');
+  opener.setAttribute('aria-expanded', 'true');
+}
+// A finger anywhere else closes the choices, and still does what it came for.
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('#quick-picker, #qr-tool, #qr-color')) closeQuickPicker();
+}, true);
+function openFullToolbar() {
+  const show = state.portraitRotated ? window._showPtChrome : window._showLsChrome;
+  if (show) show();
+  else document.body.classList.add(state.portraitRotated ? 'pt-chrome-visible' : 'ls-chrome-visible');   // Firebase has not loaded
+}
+// The install banner gets its own place above the row, so that it covers no
+// player either. A window that hides it for a moment does not move the board.
+function layoutInstallBanner() {
+  const el = document.getElementById('pwa-banner');
+  if (el.classList.contains('ready') && document.body.classList.contains('dialog-open')) return;
+  if (el.offsetHeight === _bannerHeight) return;
+  _bannerHeight = el.offsetHeight;
+  document.body.style.setProperty('--pwa-h', _bannerHeight + 'px');
+  scheduleSyncCanvas();
 }
 
 // ══════════════════════════════════════════════
@@ -5565,6 +5697,7 @@ function openSaveDialog(source) {
     event_category: 'engagement',
     variant: 'quick',
     source: source === 'nudge' ? 'nudge' : 'toolbar',
+    ...(source === 'phone_row' && { placement: 'phone_row' }),   // the row at the bottom of a phone
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   openModal('modal-save-quick');
@@ -7273,6 +7406,7 @@ function onCookieBar() {
 }
 window.addEventListener('cookie-bar', onCookieBar);
 onCookieBar();
+new ResizeObserver(() => requestAnimationFrame(layoutInstallBanner)).observe(document.getElementById('pwa-banner'));
 
 function maybeShowMatchChartCard(courtId) {
   const el = document.getElementById('mc-card');
@@ -10284,10 +10418,7 @@ document.addEventListener('keydown', e => {
   // Number keys 1–8 → select color
   const num = parseInt(e.key, 10);
   if (num >= 1 && num <= COLORS.length) {
-    const c = COLORS[num - 1];
-    state.color = c;
-    localStorage.setItem('courtdraw_color', c);
-    document.querySelectorAll('.color-dot').forEach((d, i) => d.classList.toggle('active', i === num - 1));
+    setColor(COLORS[num - 1]);
   }
 });
 
@@ -10529,6 +10660,7 @@ function toggleToolbarPin() {
     if (isLandscape && window._showLsChrome) window._showLsChrome();
     else if (window._showPtChrome) window._showPtChrome();
   }
+  syncCanvas();   // the row at the bottom goes, the board takes its place
 }
 
 // ══════════════════════════════════════════════
@@ -11097,11 +11229,12 @@ onAuthStateChanged(auth, async user => {
     // Touch handler: edge zones reveal chrome; chrome touches extend the timer.
     document.addEventListener('touchstart', function(e) {
       if (!isLandscapeMobile()) return;
-      if (e.target.closest('#mc-card, #terms-notice')) return;   // its own link and X
+      if (e.target.closest('#mc-card, #terms-notice, #quick-row, #quick-picker')) return;   // their own buttons
       const y = e.touches[0].clientY;
       const h = window.innerHeight;
 
-      if (y < TOP_ZONE || y > h - BOTTOM_ZONE) {
+      // With the row at the bottom, the bars open with its More button.
+      if (y < TOP_ZONE || (y > h - BOTTOM_ZONE && !document.body.classList.contains('quick-row'))) {
         showChrome();
         return;
       }
@@ -11177,9 +11310,9 @@ onAuthStateChanged(auth, async user => {
 
     // Restore pinned preference from localStorage and sync button label.
     // First-time mobile users are NOT pinned by default — the toolbar stays hidden
-    // behind the three-dot reveal (tap to open), matching the clean first view of
-    // the court. tb-expanded (below) is still defaulted on, so once they DO tap the
-    // three-dot, every tool shows immediately with no extra "More" tap needed.
+    // behind More in the row at the bottom, matching the clean first view of
+    // the court. tb-expanded (below) is still defaulted on, so once they DO tap
+    // More, every tool shows immediately with no extra "More" tap needed.
     if (localStorage.getItem('toolbar_pinned') === '1') {
       document.body.classList.add('toolbar-pinned');
       const label = document.getElementById('toolbar-pin-label');
