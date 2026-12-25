@@ -296,6 +296,12 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
   touch-action: none; z-index: 2;
 }
 #token-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+/* What to do on the very first board; placeHint() finds a free place for it. */
+#board-hint {
+  position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 7px 14px; border-radius: 100px; background: rgba(15,23,42,0.88); color: #fff; font-size: 13px; font-weight: 600;
+}
+body:has(.modal-backdrop.open) #board-hint { display: none; }
 /* ── Player tokens ── */
 .player-token {
   position: absolute; width: 32px; height: 32px;
@@ -2190,6 +2196,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
 <!-- Board -->
 <main id="board-area">
+  <div id="board-hint" hidden>Drag a player or draw an arrow</div>
   <div id="court-container">
     <svg id="court-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
     <video id="video-overlay" playsinline></video>
@@ -2251,7 +2258,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn active" data-tool="arrow" title="Arrow" onclick="setTool('arrow')">
     <span class="icon">↗</span><span>Arrow</span>
   </button>
-  <button class="tb-btn tb-advanced" data-tool="dashed-arrow" title="Dashed Arrow" onclick="setTool('dashed-arrow')">
+  <button class="tb-btn" data-tool="dashed-arrow" title="Dashed Arrow" onclick="setTool('dashed-arrow')">
     <span class="icon">⤳</span><span>Dash</span>
   </button>
   <button class="tb-btn tb-advanced" data-tool="line" title="Line" onclick="setTool('line')">
@@ -2388,7 +2395,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     </div>
     <div style="padding:4px 20px 20px;">
       <input type="text" id="tactic-name-quick"
-             placeholder="Name this play…"
+             placeholder="Name your play, for example Corner 1"
              autocomplete="off"
              style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:0.9375rem;font-family:inherit;outline:none;"
              onkeydown="if(event.key==='Enter')quickSaveTactic()">
@@ -2468,7 +2475,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <span class="save-star" data-v="5" onclick="onRatingClick(5)">☆</span>
       </div>
       <div class="save-bar">
-        <input type="text" id="tactic-name-input" placeholder="Name this play…" maxlength="40">
+        <input type="text" id="tactic-name-input" placeholder="Name your play, for example Corner 1" maxlength="40">
         <button class="btn-accent" onclick="saveTactic()">Save Play</button>
       </div>
       <!-- Community publish section — shown for Pro/Club only, hidden for Free -->
@@ -3719,7 +3726,7 @@ function maybeShowSaveNudge() {
 const state = {
   courtId: 'tennis_singles',
   tool: 'arrow',
-  color: '#ef4444',
+  color: null,               // the colour the coach took; none: see penColor()
   lineWidth: 3,
   objects: [],
   steps: [],                 // for undo and redo, one pair of lists for every phase: see remember()
@@ -3742,6 +3749,7 @@ const state = {
   teamColorB: null,  // Club custom "red" team color (hex)
   freeCourt: null,
   savedTactics: [],
+  openPlay: null,   // { id, name } of the saved play that is on the board
   playsKey: null,   // the list on the device that savedTactics was read from
   savedSessions: [],
   theme: 'dark',
@@ -3758,7 +3766,22 @@ const state = {
   mediaLoadStep: -1, // number of the last step at the moment media was loaded; -1 = no media
 };
 
-const COLORS = ['#ef4444','#3b82f6','#22c55e','#f59e0b','#ffffff','#111827','#a855f7','#f97316'];
+const COLORS = ['#ef4444','#60a5fa','#22c55e','#fbbf24','#ffffff','#111827','#a855f7','#f97316'];
+// The library draws a pass yellow and a run light blue. So does a new coach, with
+// darker colours where the ground is light: sand and ice.
+function penColor(tool = state.tool) {
+  if (state.color) return state.color;
+  const light = /^beach_|^(ice|roller)_hockey$/.test(state.courtId), run = tool === 'dashed-arrow';
+  return light ? (run ? '#1e3a8a' : '#111827') : run ? '#60a5fa' : '#fbbf24';
+}
+function takeColor(c) {
+  state.color = c;
+  localStorage.setItem('courtdraw_color', c);
+  showPenColor();
+}
+function showPenColor() {
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.dataset.color === penColor()));
+}
 const FREE_SAVES = 3;
 
 // ── Stripe price IDs — paste values from Stripe Dashboard → Products ──
@@ -4171,6 +4194,8 @@ function getPos(e) {
 }
 
 function drawObject(ctx, obj, preview) {
+  // On a phone the board is small: its lines are a little thicker, on the screen only.
+  if (ctx.canvas === canvas && obj.type !== 'text' && Math.min(window.innerWidth, window.innerHeight) < 600) obj = { ...obj, lineWidth: obj.lineWidth * 1.4 };
   ctx.save();
   ctx.strokeStyle = obj.color;
   ctx.fillStyle = obj.color;
@@ -4432,7 +4457,7 @@ function buildPreview(x1, y1, x2, y2, pts) {
 }
 
 function buildObject(x1, y1, x2, y2, pts) {
-  const base = { color: state.color, lineWidth: state.lineWidth };
+  const base = { color: penColor(), lineWidth: state.lineWidth };
   switch(state.tool) {
     case 'arrow':
     case 'dashed-arrow': {
@@ -4938,7 +4963,7 @@ function handleTextTool(e) {
     if (text) {
       const before = boardNow();
       const fontSize = Math.max(14, state.lineWidth * 5) * 1.4;
-      state.objects.push({ type:'text', color:state.color, lineWidth:state.lineWidth, fontSize,
+      state.objects.push({ type:'text', color:penColor(), lineWidth:state.lineWidth, fontSize,
                            nx: wrap._pendingNx, ny: wrap._pendingNy, text });
       remember(before);
       claimFreeCourt();
@@ -5014,6 +5039,7 @@ function forgetSteps() {
   stopAnimation();
   state.steps = [];
   state.beforeGesture = null;
+  state.openPlay = null;
   updateUndoButtons();
 }
 // `all` is for the one action that takes every phase: clearing the board.
@@ -5090,6 +5116,7 @@ function clearBoard() {
   state.phases = [{ objects: [], tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
   state.currentPhase = 0;
   state.steps = [];
+  state.openPlay = null;
   if ((all.phases || []).length > 1 || before !== boardNow()) remember(before, all);
   clearAuthorCredit();
   updatePhaseUI();
@@ -5259,6 +5286,7 @@ function setTokenLabel(el, label) {
   el.textContent = label;
   el.dataset.letters = String(label ?? '').length;
 }
+let _hint = null, _hintFrame = 0;   // for placeHint(); null: not decided yet
 // On a phone a full pitch is about 200 px wide. The more players a team has, the
 // smaller they are drawn; pictures and links keep their own sizes.
 function sizeTokens() {
@@ -5266,6 +5294,8 @@ function sizeTokens() {
   const most  = Math.max(count('blue'), count('red'));
   document.getElementById('token-layer').dataset.players =
     Math.min(window.innerWidth, window.innerHeight) >= 600 || most < 5 ? '' : most < 8 ? 'some' : 'many';
+  cancelAnimationFrame(_hintFrame);
+  if (_hint !== false) _hintFrame = requestAnimationFrame(placeHint);
 }
 
 function tokenEl(t) {
@@ -5315,6 +5345,34 @@ function asOwnerSawIt(board) {
   return { ...board, positions: POSITIONS, tokens: turn(board.tokens),
     phases: Array.isArray(board.phases) ? board.phases.map(p => (p ? { ...p, tokens: turn(p.tokens) } : p)) : board.phases };
 }
+
+// On the first visit only, and until the first touch: in the free place of the
+// board that is nearest to its middle, so never over a player.
+function placeHint() {
+  const el = document.getElementById('board-hint');
+  if (_hint === null) {
+    if (!state.tokenPositions.length) return;
+    try { _hint = !localStorage.getItem('cd_board_hint') && !state.freeCourt && !state.savedTactics.length; } catch { _hint = false; }
+  }
+  const alone = _hint && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay;
+  el.hidden = !alone;
+  if (!alone) return;
+  const board = canvas.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
+  const bars = ['app-header', 'phase-bar', 'toolbar'].map(id => document.getElementById(id)).filter(e => getComputedStyle(e).opacity !== '0').map(e => e.getBoundingClientRect());
+  const taken = [...bars, ...[...document.querySelectorAll('#token-layer .player-token')].map(e => e.getBoundingClientRect())].filter(r => r.width);
+  const cx = board.left + board.width / 2, cy = board.top + board.height / 2;
+  let best = null;
+  for (let y = h; y <= window.innerHeight - h; y += 6)
+    for (let x = w; x <= window.innerWidth - w; x += 6) {
+      const far = Math.hypot(x - cx, (y - cy) * 1.2);
+      if ((!best || far < best.far) && !taken.some(r => r.left < x + w && r.right > x - w && r.top < y + h && r.bottom > y - h)) best = { x, y, far };
+    }
+  el.hidden = !best;
+  if (!best) return;
+  el.style.left = best.x + 'px'; el.style.top = best.y + 'px';
+  try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ }
+}
+document.getElementById('board-area').addEventListener('pointerdown', () => { _hint = false; placeHint(); }, true);
 
 function repositionTokens() {
   const els = document.getElementById('token-layer').querySelectorAll('.player-token');
@@ -5453,6 +5511,7 @@ function setTool(t) {
   if (t !== 'select') deselectObject(false);
   state.tool = t;
   document.querySelectorAll('.tb-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  showPenColor();
   canvas.style.cursor = t === 'eraser' ? 'cell' : t === 'text' ? 'text' : t === 'select' ? 'default' : 'crosshair';
   // If the selected tool is an advanced (hidden) one, auto-expand the toolbar so it's visible
   const toolbar = document.getElementById('toolbar');
@@ -5469,7 +5528,8 @@ function buildColors() {
   const wrap = document.getElementById('color-dots');
   COLORS.forEach(c => {
     const d = document.createElement('div');
-    d.className = 'color-dot' + (c === state.color ? ' active' : '');
+    d.className = 'color-dot' + (c === penColor() ? ' active' : '');
+    d.dataset.color = c;
     d.style.background = c;
     d.setAttribute('role', 'button');
     d.setAttribute('aria-label', 'Color: ' + c);
@@ -5477,20 +5537,12 @@ function buildColors() {
     if (c === '#ffffff' || c === '#111827') d.style.border = '2.5px solid #64748b';
     // Use pointerdown for instant response on iOS (avoids 300ms scroll-detection delay)
     // No stopPropagation — dots are in a different DOM branch from the canvas
-    d.addEventListener('pointerdown', () => {
-      state.color = c;
-      localStorage.setItem('courtdraw_color', c);
-      document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
-      d.classList.add('active');
-    });
+    d.addEventListener('pointerdown', () => takeColor(c));
     // Keyboard support
     d.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
-        state.color = c;
-        localStorage.setItem('courtdraw_color', c);
-        document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
-        d.classList.add('active');
+        takeColor(c);
       }
     });
     wrap.appendChild(d);
@@ -5573,9 +5625,8 @@ function claimFreeCourt() {
   if (!court || court.free) return;   // the Whiteboard is free for everyone
   state.freeCourt = court.id;
   saveToStorage();
-  // Gift framing: make the free court feel like something given, not taken away
   setTimeout(() => showToast(
-    `🎁 Your ${court.name.replace(/ \(.*\)/, '')} court is yours — free, forever. Want all 33 sports? Upgrade anytime.`,
+    'This court is yours, free. Tap Share to send your play.',
     5000
   ), 800);
 }
@@ -5753,19 +5804,19 @@ function filterClubLibraryDisplay() {
   });
 }
 
+// For a play that gets no name of its own: Basketball — 25 December (2)
+function dayName() {
+  const court = COURTS.find(c => c.id === state.courtId), now = new Date();
+  const base = `${court ? court.name.replace(/ \(.*\)/, '') : 'Tactic'} — ${now.getDate()} ${now.toLocaleDateString('en-GB', { month: 'long' })}`;
+  const taken = state.savedTactics.map(t => t.name);
+  let name = base;
+  for (let n = 2; taken.includes(name); n++) name = `${base} (${n})`;
+  return name;
+}
+
 function openSaveDialog(source) {
-  const court = COURTS.find(c => c.id === state.courtId);
-  const sportName = court ? court.name.replace(/ \(.*\)/, '') : 'Tactic';
-  const now = new Date();
-  let baseName = `${sportName} — ${now.getDate()} ${now.toLocaleDateString('en-GB', { month: 'long' })}`;
-  const existing = state.savedTactics.map(t => t.name);
-  if (existing.includes(baseName)) {
-    let n = 2;
-    while (existing.includes(`${baseName} (${n})`)) n++;
-    baseName = `${baseName} (${n})`;
-  }
   const quickInp = document.getElementById('tactic-name-quick');
-  if (quickInp) { quickInp.value = baseName; }
+  if (quickInp) quickInp.value = '';
   const counter = document.getElementById('save-quick-counter');
   if (counter) {
     if (!state.isPro && !state.isClub && !planUnknown()) {
@@ -5783,7 +5834,7 @@ function openSaveDialog(source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   openModal('modal-save-quick');
-  setTimeout(() => { quickInp && quickInp.select(); quickInp && quickInp.focus(); }, 80);
+  setTimeout(() => quickInp && quickInp.focus(), 80);
 }
 
 function quickSaveTactic() {
@@ -5819,22 +5870,6 @@ function openSaveDialogFull() {
     : "🏷 Tags (Pro) — comma separated, e.g. 'set play, press, U14'";
   if (rateLabel) rateLabel.textContent = isPro ? 'Rate this play:' : 'Rate (Pro):';
   const inp = document.getElementById('tactic-name-input');
-  if (inp && !inp.value.trim()) {
-    const court = COURTS.find(c => c.id === state.courtId);
-    const sportName = court ? court.name.replace(/ \(.*\)/, '') : 'Tactic';
-    const now = new Date();
-    const day = now.getDate();
-    const month = now.toLocaleDateString('en-GB', { month: 'long' });
-    let baseName = `${sportName} — ${day} ${month}`;
-    const existing = state.savedTactics.map(t => t.name);
-    if (existing.includes(baseName)) {
-      let n = 2;
-      while (existing.includes(`${baseName} (${n})`)) n++;
-      baseName = `${baseName} (${n})`;
-    }
-    inp.value = baseName;
-    inp.select();
-  }
   if (inp) inp.focus();
 }
 
@@ -5885,13 +5920,7 @@ function setLibFilter(tag) {
 function saveTactic() {
   stopAnimation();
   let name = document.getElementById('tactic-name-input').value.trim();
-  if (!name) {
-    const court = COURTS.find(c => c.id === state.courtId);
-    const sportName = court ? court.name.replace(/ \(.*\)/, '') : 'Tactic';
-    const now = new Date();
-    name = `${sportName} — ${now.getDate()} ${now.toLocaleDateString('en-GB', { month: 'long' })}`;
-    document.getElementById('tactic-name-input').value = name;
-  }
+  if (!name) name = document.getElementById('tactic-name-input').value = dayName();
   // Excludes any legacy _tutorial:true saves from users who saved one before the
   // tutorial was removed — those stay free, no new saves get that flag.
   const _billableSaves = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
@@ -5922,6 +5951,7 @@ function saveTactic() {
     ts: Date.now()
   };
   state.savedTactics.push(tactic);
+  state.openPlay = { id: tactic.id, name };
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
   gtag('event', 'play_saved', {
     event_category: 'engagement',
@@ -6015,6 +6045,7 @@ function loadTactic(i) {
   switchCourt(t.courtId, false, true);
   closeModal('modal-library');
   setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
+  state.openPlay = { id: t.id, name: t.name };
   showToast(`"${t.name}" loaded.`);
 }
 
@@ -7749,6 +7780,7 @@ function shareBoard() {
     tokens: state.tokenPositions,
     positions: POSITIONS,
   };
+  if (state.openPlay) payload.name = state.openPlay.name;   // the title of the page that opens
   // A single-phase board is the common case, and for it phases[0] is a
   // byte-for-byte copy of objects and tokens above — every player and every
   // arrow travelling twice. That doubling is what put the full-squad sports
@@ -9421,7 +9453,7 @@ function saveToStorage() {
   localStorage.setItem(key, JSON.stringify(state.savedTactics));
   localStorage.setItem('courtdraw_pro', state.isPro ? '1' : '0');
   localStorage.setItem('courtdraw_free_court', state.freeCourt || '');
-  localStorage.setItem('courtdraw_color', state.color);
+  if (state.color) localStorage.setItem('courtdraw_color', state.color);
   localStorage.setItem('courtdraw_linewidth', String(state.lineWidth));
 }
 function loadFromStorage() {
@@ -9435,8 +9467,7 @@ function loadFromStorage() {
     const theme = localStorage.getItem('courtdraw_theme');
     if (theme) { state.theme = theme; document.documentElement.setAttribute('data-theme', theme); }
     // Restore last-used color and stroke width
-    const savedColor = localStorage.getItem('courtdraw_color');
-    if (savedColor && COLORS.includes(savedColor)) state.color = savedColor;
+    state.color = safeColor(localStorage.getItem('courtdraw_color'), null);
     const savedLW = parseInt(localStorage.getItem('courtdraw_linewidth') || '', 10);
     if (savedLW >= 1 && savedLW <= 10) state.lineWidth = savedLW;
     const colorA = localStorage.getItem('courtdraw_color_a');
@@ -10415,12 +10446,7 @@ document.addEventListener('keydown', e => {
 
   // Number keys 1–8 → select color
   const num = parseInt(e.key, 10);
-  if (num >= 1 && num <= COLORS.length) {
-    const c = COLORS[num - 1];
-    state.color = c;
-    localStorage.setItem('courtdraw_color', c);
-    document.querySelectorAll('.color-dot').forEach((d, i) => d.classList.toggle('active', i === num - 1));
-  }
+  if (num >= 1 && num <= COLORS.length) takeColor(COLORS[num - 1]);
 });
 
 // ══════════════════════════════════════════════

@@ -104,7 +104,7 @@ function objToSvg(o, nextId) {
   }
 
   if (o.type === 'text') {
-    return `<text x="${num(o.x)}" y="${num(o.y)}" fill="${color}" font-size="${num(o.fontSize, 20)}"`
+    return `<text x="${num(o.nx, num(o.x))}" y="${num(o.ny, num(o.y))}" fill="${color}" font-size="${num(o.fontSize, 20)}"`
          + ` font-family="system-ui" font-weight="700">${esc(o.text)}</text>`;
   }
 
@@ -169,7 +169,7 @@ function uprightSvg(play, { title = '', className = 'upright' } = {}) {
   let [x1, y1, x2, y2] = courtBox(court);
   const reach = (x, y, left, right = left, up = left, down = left) => { x1 = Math.min(x1, x - up); x2 = Math.max(x2, x + down); y1 = Math.min(y1, y - right); y2 = Math.max(y2, y + left); };
   for (const o of objects.filter(o => o && typeof o === 'object')) {
-    if (o.type === 'text') { reach(num(o.x), num(o.y), 0, String(o.text == null ? '' : o.text).length * num(o.fontSize, 20) * 0.62, num(o.fontSize, 20), 6); continue; }
+    if (o.type === 'text') { reach(num(o.nx, num(o.x)), num(o.ny, num(o.y)), 0, String(o.text == null ? '' : o.text).length * num(o.fontSize, 20) * 0.62, num(o.fontSize, 20), 6); continue; }
     if (o.type === 'circle') { reach(num(o.cx), num(o.cy), num(o.r)); continue; }
     for (const p of [...(Array.isArray(o.points) ? o.points : []), [o.x1, o.y1], [o.x2, o.y2], [o.cpx, o.cpy], [o.x, o.y], [num(o.x) + num(o.w), num(o.y) + num(o.h)]])
       if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && (p[0] || p[1])) reach(p[0], p[1], 6);

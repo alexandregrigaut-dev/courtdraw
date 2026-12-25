@@ -37,7 +37,7 @@ test('the ball looks like the ball of the app, on every court', async () => {
 });
 
 test('on a phone the board stands upright, cut close to the court, and nothing is lost', async b => {
-  const cases = [...PLAYS.map(p => ({ id: p.id, ...play(p.id) })), ...Object.keys(COURTS).map(courtId => ({ id: courtId, courtId, objects: [{ type: 'arrow', color: '#fff', lineWidth: 3, points: [[300, 200], [700, 420]] }, { type: 'text', x: 500, y: 300, text: 'Press', color: '#fff', fontSize: 20 }], tokens: [{ team: 'blue', label: 'WM10', pct: [.5, .5] }, { team: 'red', label: 'GK', pct: [.02, .97] }, { team: 'ball', label: '', pct: [.4, .4] }] }))];
+  const cases = [...PLAYS.map(p => ({ id: p.id, ...play(p.id) })), ...Object.keys(COURTS).map(courtId => ({ id: courtId, courtId, objects: [{ type: 'arrow', color: '#fff', lineWidth: 3, points: [[300, 200], [700, 420]] }, { type: 'text', nx: 500, ny: 300, text: 'Press', color: '#fff', fontSize: 20 }], tokens: [{ team: 'blue', label: 'WM10', pct: [.5, .5] }, { team: 'red', label: 'GK', pct: [.02, .97] }, { team: 'ball', label: '', pct: [.4, .4] }] }))];
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); await p.route('**/*', r => r.abort()); const wrong = [];
   for (const c of cases) {
     await p.setContent(await html(c));
@@ -53,6 +53,11 @@ test('on a phone the board stands upright, cut close to the court, and nothing i
   }
   await p.close(); assert(!wrong.length, `${wrong.length}: ${wrong.slice(0, 8).join(' | ')}`);
 }, 1);
+
+test('a word written on the board stands where the coach put it', async () => {
+  const s = await html({ courtId: 'futsal', objects: [{ type: 'text', nx: 620, ny: 210, text: 'Press', color: '#fff', fontSize: 20 }], tokens: [{ team: 'blue', label: '1', pct: [.2, .5] }] });
+  assert((s.match(/x="620" y="210"[^>]*>Press</g) || []).length === 2, s.match(/<text[^>]*>Press</g)?.join());
+});
 
 test('on a computer the board lies as before; the embed code is only there', async b => {
   const s = await html(play('basketball_pick_and_roll'));
