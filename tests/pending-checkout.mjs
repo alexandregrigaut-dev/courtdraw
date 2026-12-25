@@ -72,7 +72,7 @@ let browser, base;
 async function visitor(o = {}) {
   const ctx = await browser.newContext({ viewport: o.desktop ? { width: 1280, height: 800 } : { width: 390, height: 844 },
     hasTouch: !o.desktop, serviceWorkers: 'block' });
-  const checkouts = [];
+  const checkouts = [], server = { how: null };   // how: what the server does instead of answering
   const js = (r, body) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body });
   const json = (r, body) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
   await ctx.route(u => u.origin !== base, r => r.abort());
@@ -83,6 +83,7 @@ async function visitor(o = {}) {
   await ctx.route('**/api/**', r => {
     if (r.request().url().includes('create-checkout-session')) {
       checkouts.push(JSON.parse(r.request().postData() || '{}').priceId || '(no price)');
+      if (server.how) return server.how(r);
       return json(r, { url: 'https://stripe.test/pay' });
     }
     return json(r, {});
@@ -97,7 +98,7 @@ async function visitor(o = {}) {
     localStorage.setItem('pwa_banner_dismissed', '1');
   });
   const page = await ctx.newPage();
-  return { ctx, page, checkouts };
+  return { ctx, page, checkouts, server };
 }
 const app = async page => {
   await page.goto(`${base}/courtdraw-app.html`);
@@ -278,6 +279,87 @@ test('taking 40 minutes over the sign-up form does not lose a real ?checkout= li
   assert(checkouts[0] === PRICE.club, `asked for ${checkouts}`);
 });
 
+// ── The way to Stripe when something is slow, and the way back to the board ──
+const account = page => page.addInitScript(() => {
+  localStorage.setItem('__user', JSON.stringify({ uid: 'u1', email: 'coach@example.com' }));
+  localStorage.setItem('__doc_users/u1', JSON.stringify({ email: 'coach@example.com', plan: 'free', username: 'c' }));
+});
+const toast = page => page.evaluate(() => { const t = document.getElementById('toast'); return t.classList.contains('show') ? t.innerText : ''; });
+const clicks = page => page.evaluate(() => (window.dataLayer || []).filter(e => e[1] === 'upgrade_cta_click').length);
+const trial = page => page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap')).then(() => page.locator(`#modal-paywall [onclick*="startCheckout('proMonthly')"]`).first().click());
+
+for (const [what, how] of [['no answer', () => {}], ['an error', r => r.fulfill({ status: 500, body: '{}' })]]) {
+  test(`checkout with ${what}: they are told, and Try again works`, async () => {
+    const { page, checkouts, server } = await visitor();
+    await account(page); await page.clock.install(); await app(page);
+    await page.waitForFunction(() => window.__currentUser && window.__planState);
+    server.how = how;
+    await trial(page);
+    if (what === 'no answer') {
+      await page.clock.runFor(8000);
+      assert(/opening checkout/i.test(await toast(page)), `while it waits: ${await toast(page)}`);
+      await trial(page);                                    // impatient: still one request, and an answer
+      assert(checkouts.length === 1 && /opening checkout/i.test(await toast(page)), `a second tap: ${checkouts.length}, ${await toast(page)}`);
+      await page.clock.runFor(8000);
+    } else await page.waitForFunction(() => /nothing was charged/i.test(document.getElementById('toast').innerText));
+    assert(/did not open.*nothing was charged/is.test(await toast(page)), `they are told: ${await toast(page)}`);
+    server.how = null;
+    await page.click('#toast-cta-btn');
+    await page.waitForURL('https://stripe.test/**', { timeout: 8000 });
+    assert(checkouts.length === 2 && checkouts.every(c => c === PRICE.proMonthly), `asked for ${checkouts}`);
+  });
+}
+
+test('an answer that comes after the time limit opens nothing', async () => {
+  const { page, server } = await visitor();
+  let late; server.how = r => { late = r; };
+  await account(page); await page.clock.install(); await app(page);
+  await page.waitForFunction(() => window.__currentUser && window.__planState);
+  await trial(page); await page.waitForTimeout(200); await page.clock.runFor(16000);
+  await late.fulfill({ contentType: 'application/json', body: JSON.stringify({ url: 'https://stripe.test/pay' }) }).catch(() => {});
+  await wait(500);
+  assert(!page.url().includes('stripe'), 'Stripe opened by itself');
+});
+
+test('one tap on an upgrade button is counted once, before the sign-in or after it', async () => {
+  const { page, server } = await visitor();
+  await app(page); server.how = () => {};
+  await pickPlan(page);
+  await page.fill('#paywall-email', 'coach@example.com'); await page.fill('#paywall-password', 'a-long-password');
+  await page.locator('#paywall-email-btn').click();
+  await page.waitForFunction(() => /opening checkout/i.test(document.getElementById('toast').innerText), null, { timeout: 8000 });
+  assert(await clicks(page) === 1, `with an account made on the way: ${await clicks(page)}`);
+  // From the homepage, which has no event of its own: once as well.
+  const other = await visitor({ desktop: true }); other.server.how = () => {};
+  await other.page.goto(`${base}/login.html?checkout=proMonthly`);
+  await signUp(other.page, 'email'); await signedUp(other.page);
+  await other.page.waitForFunction(() => /opening checkout/i.test(document.getElementById('toast')?.innerText || ''), null, { timeout: 8000 });
+  assert(await clicks(other.page) === 1, `from the homepage: ${await clicks(other.page)}`);
+});
+
+for (const how of ['email', 'Google']) test(`the account button, then signing in by ${how}: back to the board, with the drawing`, async () => {
+  const { page } = await visitor();
+  await app(page);
+  await page.evaluate(() => { state.objects.push({ type: 'arrow', nx1: .2, ny1: .2, nx2: .6, ny2: .5, color: '#ef4444', w: 3 }); saveCurrentPhase(); });
+  await page.click('#btn-account');
+  await page.waitForURL(/login\.html/);
+  await signUp(page, how); await signedUp(page);
+  assert(/^\/(app|courtdraw-app\.html)$/.test(new URL(page.url()).pathname), `they land on ${page.url()}`);
+  await wait(1000);
+  assert(await page.evaluate(() => state.objects.length) === 1, 'the drawing is not there');
+});
+
+test('signing in from a shared play comes back to that play', async () => {
+  const { page } = await visitor();
+  const play = Buffer.from(encodeURIComponent(JSON.stringify({ courtId: 'padel', positions: 2, objects: [], tokens: [{ team: 'blue', label: 'A1', pct: [.5, .5] }] }))).toString('base64');
+  await page.goto(`${base}/courtdraw-app.html#s=${play}`); await page.waitForFunction(() => document.querySelector('.player-token'));
+  await page.evaluate(() => openAccountMenu());
+  await page.waitForURL(/login\.html/);
+  await signUp(page, 'email'); await signedUp(page); await wait(1000);
+  const seen = () => page.evaluate(() => [state.courtId, document.body.classList.contains('share-view')].join());
+  assert(await seen() === 'padel,true', await seen());
+});
+
 // ── Run ──────────────────────────────────────────────────────────────────────
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
@@ -299,7 +381,7 @@ for (const engine of ['chromium', 'webkit']) {
     continue;
   }
   // Independent visitors, so a few at a time.
-  const queue = [...tests];
+  const queue = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let t; (t = queue.shift());) {
       try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }

@@ -6,7 +6,7 @@
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <!-- A shared play leaves the address before anything else can read it. -->
   <!-- This tab keeps it for a reload, also the one a phone does by itself. -->
-  <script>(function(k,at){if(location.hash.indexOf('#s=')===0){window.sharedPlay=location.hash;history.replaceState(null,'',at);}try{var n=performance.getEntriesByType('navigation')[0],v=JSON.parse(sessionStorage.getItem(k)||'null');if(window.sharedPlay)sessionStorage.setItem(k,JSON.stringify({at:at,play:window.sharedPlay}));else if(v&&v.at===at&&(document.wasDiscarded||!n||n.type!=='navigate'))window.sharedPlay=v.play;else sessionStorage.removeItem(k);}catch(e){}})('courtdraw_shared',location.pathname+location.search);</script>
+  <script>(function(k,at){if(location.hash.indexOf('#s=')===0){window.sharedPlay=location.hash;history.replaceState(null,'',at);}try{var n=performance.getEntriesByType('navigation')[0],v=JSON.parse(sessionStorage.getItem(k)||'null');if(window.sharedPlay)sessionStorage.setItem(k,JSON.stringify({at:at,play:window.sharedPlay}));else if(v&&v.at===at&&(v.back||document.wasDiscarded||!n||n.type!=='navigate')){window.sharedPlay=v.play;sessionStorage.setItem(k,JSON.stringify({at:at,play:v.play}));}else sessionStorage.removeItem(k);}catch(e){}})('courtdraw_shared',location.pathname+location.search);</script>
   <script src="/src/privacy-choice.js" data-meta data-app></script>
   <!-- A phone whose bars were closed starts without them: see phoneBars(). -->
   <script>try{if(Math.min(screen.width,screen.height)<600&&localStorage.getItem('toolbar_pinned')==='0'&&!window.sharedPlay)document.documentElement.classList.add('bars-closed');}catch(e){}</script>
@@ -3918,7 +3918,9 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   // the very plan the person picked. The sequence starts checkout itself.
   if (pending && !window.__signupInProgress) {
     // Which wall started this, saved before the sign-in redirect reloaded the page.
-    const pendingSource = localStorage.getItem('courtdraw_pending_checkout_source') || 'direct';
+    // Stored with the plan by startCheckout, and not by login.html: so it also
+    // says that the click has been counted.
+    const pendingSource = localStorage.getItem('courtdraw_pending_checkout_source');
     const clearPending = forgetPendingCheckout;
     if (!window.__currentUser) {
       // Not logged in — clear the stale intent silently. The user chose to continue without
@@ -3928,20 +3930,10 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
       // The same rule the paywall's email path uses: see checkoutDecisionFor.
       if (checkoutDecisionFor({ isPro, isClub }, pending) === 'allow') {
         clearPending();
-        setTimeout(() => startCheckout(pending, pendingSource), 800);
+        setTimeout(() => startCheckout(pending, pendingSource || 'direct', !!pendingSource), 800);
       } else {
         // Already on the target plan or higher — clear stale pending checkout
         clearPending();
-        // A Google sign-in at the paywall arms a watchdog and then waits for
-        // this function to start checkout. When the answer is "you already
-        // have this", nothing starts — and the watchdog would go on to say
-        // checkout failed, which is alarming and untrue. Scoped to the armed
-        // watchdog so an ordinary plan refresh says nothing at all.
-        if (_checkoutWatchdog) {
-          paywallClearCheckoutWatchdog();
-          closeModal('modal-paywall');
-          showToast(PLAN_ACTIVE_MESSAGE[isClub ? 'club' : 'pro'], 5000);
-        }
       }
     }
   }
@@ -6050,8 +6042,7 @@ function saveTactic(update = false) {
     signed_in: !!window.__currentUser,
   });
   if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
-    saveBoardDraft();
-    window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname);
+    window.location.href = signInPage();
   }, 12000), 1200);
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
   if (!old && !guestNote && !state.isPro && !state.isClub && !planUnknown()) {
@@ -6738,8 +6729,7 @@ function showPaywallSignIn(planKey, source) {
   // No panel means an older cached page: fall back to what used to happen
   // rather than leaving someone staring at a dead button.
   if (!panel || !body) {
-    saveBoardDraft();
-    window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname)
+    window.location.href = signInPage()
       + (_paywallPlan ? '&checkout=' + encodeURIComponent(_paywallPlan) : '');
     return;
   }
@@ -6944,7 +6934,6 @@ async function paywallGoogleSignIn() {
 let _paywallMode = 'signup';          // 'signup' | 'signin'
 let _paywallPlan = null;              // the plan they picked, for the resume
 let _paywallSource = 'direct';
-let _checkoutWatchdog = null;
 
 const PLAN_LABELS = {
   proMonthly: 'Pro, monthly',
@@ -7074,25 +7063,6 @@ async function paywallSendReset() {
   return false;
 }
 
-// Item 7: a sign-in that succeeds but never reaches Stripe used to leave
-// "Opening checkout…" on screen for ever. This gives it a deadline.
-function paywallArmCheckoutWatchdog() {
-  clearTimeout(_checkoutWatchdog);
-  _checkoutWatchdog = setTimeout(() => {
-    _checkoutWatchdog = null;
-    const btn = document.getElementById('paywall-email-btn');
-    const g   = document.getElementById('paywall-google-btn');
-    if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
-    if (g) g.disabled = false;
-    paywallSetError('Checkout did not open. Your account is ready — tap to try again.');
-    paywallGa('signin_error', { method: 'checkout', error: 'checkout_timeout' });
-  }, 9000);
-}
-function paywallClearCheckoutWatchdog() {
-  clearTimeout(_checkoutWatchdog);
-  _checkoutWatchdog = null;   // so callers can tell whether it is still armed
-}
-
 // Starts checkout for the plan they picked, in a known order, after the
 // account and its record exist.
 // What happens between a successful sign-in and Stripe.
@@ -7123,7 +7093,6 @@ async function paywallAfterSignIn(btn, method = 'password') {
   }
 
   if (decision === 'already') {
-    paywallClearCheckoutWatchdog();
     paywallGa('signin_success', { method, already_subscribed: true });
     closeModal('modal-paywall');
     showToast(PLAN_ACTIVE_MESSAGE[(planState && planState.isClub) ? 'club' : 'pro'], 5000);
@@ -7136,7 +7105,6 @@ async function paywallAfterSignIn(btn, method = 'password') {
     // existing subscriber a second time, so it does not start. Tapping the
     // button again re-runs this check rather than the sign-in: see the top of
     // paywallEmailSubmit.
-    paywallClearCheckoutWatchdog();
     paywallGa('signin_error', { method, error: 'plan_unknown' });
     paywallSetError('Signed in, but your current plan could not be checked. '
       + (method === 'google' ? 'Tap Continue with Google again' : 'Tap Try again')
@@ -7152,8 +7120,7 @@ async function paywallAfterSignIn(btn, method = 'password') {
 function paywallResumeCheckout() {
   const plan = _paywallPlan || pendingCheckout();
   if (!plan) return;
-  paywallArmCheckoutWatchdog();
-  startCheckout(plan, _paywallSource);
+  startCheckout(plan, _paywallSource, true);
 }
 
 const PAYWALL_AUTH_ERRORS = {
@@ -7239,15 +7206,20 @@ function paywallClosed() {
   _paywallPlan = null;
 }
 
-async function startCheckout(planKey, sourceOverride) {
-  // GA4 — top-of-funnel signal: fires the moment any upgrade/trial CTA is
-  // clicked, regardless of auth state. This function is also re-entered by
-  // the post-login auto-resume path below, so a single person clicking
-  // "Upgrade" while logged out fires this twice (once now, once on resume)
-  // — expected for a click-intent signal, and kept separate from
-  // 'begin_checkout' below specifically so that double-count doesn't
-  // contaminate the real checkout-funnel number.
-  gtag('event', 'upgrade_cta_click', { plan: planKey, event_category: 'ecommerce' });
+const CHECKOUT_LIMIT_MS = 15000;
+
+// `again` is a click that has been counted: this function runs once more after
+// the sign-in, and after Try again.
+async function startCheckout(planKey, sourceOverride, again) {
+  // Two quick taps used to create two Stripe checkout sessions, both of them
+  // valid and both completable, which is how one customer ended up with two
+  // subscriptions a minute apart, one of which had to be cancelled. The
+  // redirect at the end of this function does not happen soon enough to act
+  // as the guard, because the session has to be created first.
+  if (_checkoutInFlight) { closeModal('modal-paywall'); return; }   // the message is under it
+
+  // GA4, top of the funnel: any upgrade or trial button, signed in or not.
+  if (!again) gtag('event', 'upgrade_cta_click', { plan: planKey, event_category: 'ecommerce' });
   // Which wall sent them here. Survives the sign-in round trip below via
   // localStorage, since the page reloads and the in-memory value is lost.
   const source = sourceOverride || _lastPaywallSource || 'direct';
@@ -7267,20 +7239,21 @@ async function startCheckout(planKey, sourceOverride) {
     return;
   }
 
-  // Two quick taps used to create two Stripe checkout sessions, both of them
-  // valid and both completable — which is how one customer ended up with two
-  // subscriptions a minute apart, one of which had to be cancelled. The
-  // redirect at the end of this function does not happen soon enough to act
-  // as the guard, because the session has to be created first.
-  if (_checkoutInFlight) return;
   _checkoutInFlight = true;
+  // On a bad connection the answer may never come. An answer after the limit
+  // is dropped: nobody is taken to Stripe who is doing something else by then.
+  const limit = new AbortController();
+  const tooLate = new Promise((_, no) => limit.signal.addEventListener('abort', () => no(new Error('no answer'))));
+  tooLate.catch(() => {});
+  const timer = setTimeout(() => limit.abort(), CHECKOUT_LIMIT_MS);
 
   closeModal('modal-paywall');
   try {
-    showToast('Redirecting to checkout…');
-    const token = await user.getIdToken();
+    showToast('Opening checkout…', CHECKOUT_LIMIT_MS + 1000);
+    const token = await Promise.race([user.getIdToken(), tooLate]);
     const res = await fetch('/api/create-checkout-session', {
       method: 'POST',
+      signal: limit.signal,
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + token
@@ -7304,7 +7277,6 @@ async function startCheckout(planKey, sourceOverride) {
     if (res.status === 409) {
       const info = await res.json().catch(() => ({}));
       _checkoutInFlight = false;
-      paywallClearCheckoutWatchdog();
       forgetPendingCheckout();
       closeModal('modal-paywall');
       gtag('event', 'checkout_refused', {
@@ -7344,7 +7316,6 @@ async function startCheckout(planKey, sourceOverride) {
       flow: flow === 'subscription_update' ? 'subscription_update' : 'checkout',
     });
     tellMeta('InitiateCheckout');
-    paywallClearCheckoutWatchdog();
     // The board is about to be destroyed by leaving the page. Stripe returns
     // people to the app on both success and cancel, and the draft is what is
     // waiting for them when they land.
@@ -7354,7 +7325,12 @@ async function startCheckout(planKey, sourceOverride) {
     // Released only on failure. On success the line above navigates away, and
     // leaving it set covers the gap while the browser is still unloading.
     _checkoutInFlight = false;
-    showToast('Could not start checkout — please try again.');
+    closeModal('modal-paywall');   // opened again meanwhile: the message is under it
+    if (limit.signal.aborted) paywallGa('signin_error', { method: 'checkout', error: 'checkout_timeout' });
+    showUpgradeToast('Checkout did not open. Nothing was charged.', 'Try again',
+      () => startCheckout(planKey, source, true), 20000);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -9888,7 +9864,7 @@ function init() {
   window.addEventListener('pageshow', function (e) {
     if (e && e.persisted) {
       _checkoutInFlight = false;
-      paywallClearCheckoutWatchdog();
+      document.getElementById('toast').classList.remove('show');
     }
   });
 
@@ -9974,8 +9950,22 @@ function init() {
 // ══════════════════════════════════════════════
 // ACCOUNT MENU
 // ══════════════════════════════════════════════
+// The address of the sign-in page, which leads back to this board: the court
+// on it, the drawing kept for it, or the shared play.
+function signInPage() {
+  saveBoardDraft();
+  let back = location.pathname + '?court=' + state.courtId;
+  if (document.body.classList.contains('share-view')) {
+    back = location.pathname + location.search;
+    try {
+      const shared = JSON.parse(sessionStorage.getItem('courtdraw_shared'));
+      sessionStorage.setItem('courtdraw_shared', JSON.stringify({ ...shared, back: true }));
+    } catch { /* storage blocked: they come back to an empty board */ }
+  }
+  return '/login.html?next=' + encodeURIComponent(back);
+}
 function openAccountMenu() {
-  if (!window.__currentUser) { window.location.href = '/login.html'; return; }
+  if (!window.__currentUser) { window.location.href = signInPage(); return; }
   document.getElementById('account-menu').classList.toggle('open');
 }
 function closeAccountMenu() {
