@@ -1,32 +1,23 @@
-# Temporary: repeats one WebKit test on two versions of the app. Not for merging.
-name: Repeat WebKit test
+# Temporary: measures how WebKit draws the bars when they close. Not for merging.
+name: Measure WebKit
 on:
   push:
     branches: [claude/webkit-repeat]
 jobs:
-  repeat:
+  measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2]
-        version:
-          - cdfd0c052b20479538747b32b4966e452a7cfca8
-          - 8927717fec6e831c87140247a7879b995dde065a
+        version: [a0f554191a4d1619231b7e787b2ed3586f5389ba, e0c07c080874be34a698bc6866cf06d41e7d16ad]
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.version }}
+        with: { path: tool }
+      - uses: actions/checkout@v4
+        with: { path: app, ref: '${{ matrix.version }}' }
       - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+        with: { node-version: '22' }
       - run: |
-          npm install --no-save playwright@^1.47 firebase@10.12.2
-          npx playwright install --with-deps webkit
-      - name: The first-tap test, 25 times, nothing cached, busy computer
-        run: |
-          sed -i "s/for (const engine of \['chromium', 'webkit'\])/for (const engine of ['webkit'])/; s/for (const { name, fn } of tests) {/for (const { name, fn } of tests.filter(t => t.name.startsWith('the paywall: the first tap'))) {/; s/String(e.message).split('.n')\[0\]/String(e.message)/" tests/google-first-tap.mjs
-          git diff tests | grep "^[+]"
-          for i in 1 2 3 4 5 6; do node -e "for(;;){}" & done
-          for i in $(seq 25); do sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null; node tests/google-first-tap.mjs || true; done
+          cd app && npm install --no-save playwright@^1.47 && npx playwright install --with-deps webkit chromium
+          cp ../tool/measure.mjs tests/measure.mjs && node tests/measure.mjs
