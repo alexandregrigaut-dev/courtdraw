@@ -1902,6 +1902,7 @@ ${playsSection}
         <ul>
           <li><a href="/privacy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/withdraw">Withdraw from contract</a></li>
           <li><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a></li>
           <li><a href="mailto:hello@courtdraw.app">Contact</a></li>
         </ul>
@@ -1912,6 +1913,7 @@ ${playsSection}
       <div class="footer-legal">
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
+        <a href="/withdraw">Withdraw from contract</a>
         <a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a>
         <a href="mailto:hello@courtdraw.app">Contact</a>
       </div>
@@ -2115,6 +2117,7 @@ function buildHubPage() {
         <ul>
           <li><a href="/privacy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/withdraw">Withdraw from contract</a></li>
           <li><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a></li>
           <li><a href="mailto:hello@courtdraw.app">Contact</a></li>
         </ul>
@@ -2125,6 +2128,7 @@ function buildHubPage() {
       <div class="footer-legal">
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
+        <a href="/withdraw">Withdraw from contract</a>
         <a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a>
       </div>
     </div>
