@@ -7204,7 +7204,7 @@ function trackMatchChartClick() {
 // ── Notice about the new terms ───────────────────────────────────────────────
 // Shown once to people who had an account before the new terms. The date comes
 // from scripts/withdrawal-on.js, never by hand; without one there is no notice.
-const NEW_TERMS_SINCE = '';
+const NEW_TERMS_SINCE = '2026-12-25';
 const NEW_TERMS_SEEN = 'courtdraw_new_terms_seen';
 let _termsNoticeTimer = 0;
 function maybeShowTermsNotice() {
@@ -9577,7 +9577,7 @@ function signOutUser() {
   if (typeof window.__signOut === 'function') window.__signOut();
 }
 // Changed by scripts/withdrawal-on.js, never by hand.
-const WITHDRAWAL_ON = false;
+const WITHDRAWAL_ON = true;
 // For whoever has paid or started a trial, also after they cancelled. `d` is
 // the account's own record.
 function showWithdrawLink(d) {

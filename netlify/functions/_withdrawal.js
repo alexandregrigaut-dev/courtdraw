@@ -8,7 +8,7 @@
 
 // Changed by scripts/withdrawal-on.js, never by hand: it also puts up the new
 // terms and the links.
-const WITHDRAWAL_ON = false;
+const WITHDRAWAL_ON = true;
 
 const FROM     = 'CourtDraw <hello@courtdraw.app>';
 const REPLY_TO = 'hello@courtdraw.app';
@@ -67,7 +67,7 @@ ${after.map(p => `<p>${esc(p)}</p>`).join('\n')}
 
 const contract = r => planName(r.plan) + (r.subscribedAt ? `, started on ${day(r.subscribedAt)}` : '');
 
-// [for Alex's approval] The acknowledgement the customer keeps.
+// The acknowledgement the customer keeps.
 function customerEmail(id, r) {
   return message(r.email, `We received your withdrawal from ${planName(r.plan)}`,
     ['We received your withdrawal. Please keep this email.'],
@@ -77,7 +77,6 @@ function customerEmail(id, r) {
      'If you did not ask for this, reply to this email.']);
 }
 
-// [for Alex's approval] The 14-day date in it.
 function ownerEmail(id, r) {
   const from = r.subscribedAt ? Math.floor((Date.parse(r.at) - Date.parse(r.subscribedAt)) / 864e5) : null;
   return message(OWNER, `Withdrawal request: ${planName(r.plan)}`,

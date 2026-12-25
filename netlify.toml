@@ -200,7 +200,14 @@
   status = 404
   force = true
 
-# withdrawal: scripts/withdrawal-on.js puts the address of the page here.
+[[redirects]]
+  from = "/withdraw.html"
+  to   = "/withdraw"
+  status = 301
+[[redirects]]
+  from = "/withdraw"
+  to   = "/withdraw.html"
+  status = 200
 
 # Stray typo'd URL picking up Search Console impressions with no matching
 # page — catch it rather than let it 404, since some inbound link/query
