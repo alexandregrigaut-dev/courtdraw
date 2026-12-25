@@ -262,7 +262,7 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
 .hdr-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 #pro-badge {
   background: var(--accent-dim); border: 1px solid var(--accent);
-  border-radius: 20px; padding: 3px 10px; min-height: 24px;
+  border-radius: 20px; padding: 3px 10px; min-height: 24px; white-space: nowrap;
   font-size: 11px; font-weight: 700; color: var(--accent-text);
   letter-spacing: 0.05em; cursor: pointer;
 }
@@ -1431,8 +1431,8 @@ body.presentation-mode #presentation-overlay { display: flex; }
 .acct-btn.danger { color: var(--danger-text); }
 .acct-btn.danger:hover { background: rgba(239,68,68,0.1); color: var(--danger-text); }
 /* Responsive */
-@media (max-width: 480px) {
-  .app-title { display: none; }
+@media (max-width: 767px) { .app-title { display: none; } }   /* the court name needs the room */
+@media (max-width: 480px), (max-width: 599px) and (orientation: portrait) {
   /* The buttons leave the court name about 60px on their row, so on a phone it
      has a row of its own and is always readable in full. */
   :root { --header-h: 94px; }
