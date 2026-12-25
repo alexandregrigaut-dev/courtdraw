@@ -475,7 +475,8 @@ test('Meta: a checkout is reported when it opens, and not when it is refused', a
     if (refused) await v.ctx.route('**/api/create-checkout-session', r => r.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"already_subscribed","plan":"pro"}' }));
     await openApp(v); await v.page.waitForFunction(() => window.__currentUser);
     await v.page.evaluate(() => { startCheckout('proYearly'); });
-    if (!refused) await v.page.waitForURL('https://stripe.test/**'); else await wait(200);
+    if (!refused) await v.page.waitForURL('https://stripe.test/**');
+    await wait(300);   // the pixel's request may be noted a moment after the page is there
     same(toMeta(v), refused ? [] : [CHECKOUT], refused ? 'refused' : 'opened');
     same(v.events().includes('begin_checkout'), !refused, 'as for Google');
     await v.ctx.close();
