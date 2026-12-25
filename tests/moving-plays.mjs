@@ -80,11 +80,13 @@ async function open(size, { plan = 'pro', court = 'football_full', phases = 0, s
 const seen = page => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.player-token')].map(e => [e.textContent.trim() || 'ball',
   { x: (parseFloat(e.style.left) - (parseFloat(canvas.style.left) || 0)) / canvasW, y: (parseFloat(e.style.top) - (parseFloat(canvas.style.top) || 0)) / canvasH, see: +getComputedStyle(e).opacity }])));
 const kept = page => page.evaluate(() => { saveCurrentPhase(); return state.phases.map(p => p.tokens[0].pct[0].toFixed(3)).join(' '); });
+// The time stands still, and goes on only with runFor: a slow computer sees the same.
+const still = async page => { await page.clock.install({ time: 0 }); await page.clock.pauseAt(60000); };
 const near = (a, b, d = .02) => Math.abs(a - b) <= d;
 const held = page => page.evaluate(() => [state.currentPhase, document.getElementById('btn-play-anim').classList.contains('playing')].join());
 
 for (const size of ['computer', 'phone']) test(`${size}: the players and the ball glide to their next place, and the lines wait for them`, async () => {
-  const { ctx, page } = await open(size, { phases: 2 }); await page.clock.install(); const asked = await kept(page);
+  const { ctx, page } = await open(size, { phases: 2 }); await still(page); const asked = await kept(page);
   await page.evaluate(() => toggleAnimation());
   const line = () => page.evaluate(() => state.objects[0].y1);
   await page.clock.runFor(400); let now = await seen(page); assert(near(now.A.x, .2), `it left at once: ${now.A.x}`);
@@ -98,7 +100,7 @@ for (const size of ['computer', 'phone']) test(`${size}: the players and the bal
 });
 
 test('five phases, one after the other, and over again with Loop', async () => {
-  const { ctx, page } = await open('computer', { phases: 5 }); await page.clock.install(); const asked = await kept(page);
+  const { ctx, page } = await open('computer', { phases: 5 }); await still(page); const asked = await kept(page);
   await page.evaluate(() => { toggleLoop(); toggleAnimation(); });
   for (let i = 0; i < 5; i++) { await page.clock.runFor(100); assert(await held(page) === `${i},true`, `${i}: ${await held(page)}`); assert(near((await seen(page)).A.x, .2 + .15 * i, .001), `phase ${i}`); await page.clock.runFor(1900); }
   await page.clock.runFor(100); assert(await held(page) === '0,true', `Loop: ${await held(page)}`); assert(near((await seen(page)).A.x, .2, .001), 'Loop starts elsewhere');
@@ -113,7 +115,7 @@ for (const [what, stop] of Object.entries({
   'saving': page => page.evaluate(() => saveTactic()),
   'the next phase': page => page.evaluate(() => { document.querySelectorAll('.phase-dot')[0].click(); }),
 })) test(`stopped half-way by ${what}: a real phase, and nothing half-way is kept`, async () => {
-  const { ctx, page } = await open('computer', { phases: 3 }); await page.clock.install(); const asked = await kept(page);
+  const { ctx, page } = await open('computer', { phases: 3 }); await still(page); const asked = await kept(page);
   await page.evaluate(() => toggleAnimation()); await page.clock.runFor(1300); assert(near((await seen(page)).A.x, .35), 'not half-way');
   await stop(page); await page.clock.runFor(50);
   assert(await held(page) === '0,false', await held(page)); assert(near((await seen(page)).A.x, .2, .001), `A stays between two phases: ${(await seen(page)).A.x}`);
@@ -124,7 +126,7 @@ for (const [what, stop] of Object.entries({
 });
 
 test('who joins fades in, who leaves fades out, and a new name is the same player', async () => {
-  const { ctx, page } = await open('computer', { phases: 2 }); await page.clock.install();
+  const { ctx, page } = await open('computer', { phases: 2 }); await still(page);
   await page.evaluate(() => { const [a, b] = state.phases; a.tokens.push({ team: 'red', label: 'OUT', pct: [.1, .1] }, { team: 'blue', label: 'B', pct: [.3, .9] });
     b.tokens = [{ team: 'blue', label: 'NEW', pct: [.9, .9] }, { team: 'blue', label: 'C', pct: [.5, .9] }, { team: 'blue', label: 'A', pct: [.8, .5] }, { team: 'red', label: 'X', pct: [.5, .2] }, b.tokens[2]];
     state.tokenPositions = structuredClone(a.tokens); renderTokensFromState(); toggleAnimation(); });
@@ -138,13 +140,13 @@ test('who joins fades in, who leaves fades out, and a new name is the same playe
 });
 
 test('with less motion asked for, the players jump', async () => {
-  const { ctx, page } = await open('computer', { phases: 2, reducedMotion: 'reduce' }); await page.clock.install(); await page.evaluate(() => toggleAnimation());
+  const { ctx, page } = await open('computer', { phases: 2, reducedMotion: 'reduce' }); await still(page); await page.evaluate(() => toggleAnimation());
   await page.clock.runFor(1300); assert(near((await seen(page)).A.x, .2, .001), 'they glide'); await page.clock.runFor(800); assert(near((await seen(page)).A.x, .8, .001), 'they stay');
   await ctx.close();
 });
 
 test('presentation mode plays the same way', async () => {
-  const { ctx, page } = await open('computer', { phases: 2, plan: 'club' }); await page.evaluate(() => enterPresentation()); await page.waitForTimeout(300); await page.clock.install();
+  const { ctx, page } = await open('computer', { phases: 2, plan: 'club' }); await page.evaluate(() => enterPresentation()); await page.waitForTimeout(300); await still(page);
   await page.evaluate(() => document.getElementById('pres-play-btn').click()); assert(/Stop/.test(await page.textContent('#pres-play-btn')), 'the button does not say Stop');
   await page.clock.runFor(1300); assert(near((await seen(page)).A.x, .5), 'no motion'); await page.clock.runFor(1000);
   assert(/Play/.test(await page.textContent('#pres-play-btn')), 'the button stays on Stop'); await ctx.close();
@@ -179,6 +181,13 @@ for (const files of [true, false]) test(`on a phone the finished clip ${files ? 
   if (files) assert(got.up && /clip/i.test(got.says) && got.sent.join() === 'courtdraw-play.mp4 video/mp4' && !got.saved.length, JSON.stringify(got));
   else assert(!got.up && got.saved.join() === 'courtdraw-play.mp4', JSON.stringify(got));
   await ctx.close();
+});
+
+for (const [what, stop] of Object.entries({ 'never ends': '', 'is empty': 'this.onstop();' })) test(`a recording that ${what} is said, and gives no file`, async () => {
+  const { ctx, page } = await open('computer', { phases: 2 });
+  await page.evaluate(stop => { setAnimSpeed(1000); window.saved = []; HTMLAnchorElement.prototype.click = function () { saved.push(this.download); };
+    window.MediaRecorder = class { static isTypeSupported() { return true; } start() {} }; MediaRecorder.prototype.stop = new Function(stop); HTMLCanvasElement.prototype.captureStream = () => ({}); exportClip(); }, stop);
+  await page.waitForFunction(() => said.some(m => /Clip export failed/.test(m)), null, { timeout: 12000 }); assert(!await page.evaluate(() => saved.length), 'an empty file'); await ctx.close();
 });
 
 // ── The print ────────────────────────────────────────────────────────────────
@@ -237,7 +246,9 @@ for (const engine of ['chromium', 'webkit']) {
     console.log(`  – WebKit is not installed here: its ${wanted.length} tests did NOT run`);
     continue;
   }
-  const queue = [...wanted];
+  // Printing to a file, and reading a clip back, work in Chromium only.
+  const queue = wanted.filter(t => !t.only || t.only === engine), left = wanted.length - queue.length;
+  if (left) console.log(`  – [${engine}] ${left} tests are for Chromium only`);
   await Promise.all([1, 2, 3].map(async () => {
     for (let t; (t = queue.shift());) {
       try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
