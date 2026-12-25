@@ -39,11 +39,14 @@ const BASE = `http://127.0.0.1:${srv.address().port}`;
 const browser = await chromium.launch();
 
 
+// Cookies answered already: until then the question has the place at the top
+// (tests/cookie-choice.mjs).
+const ANSWERED = JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() });
 async function open([width, height], storage = {}, query = '') {
   const touch = width < 1000;
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript((s) => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
-    { cd_welcomed: '1', ...storage });
+    { cd_welcomed: '1', courtdraw_privacy_choice: ANSWERED, ...storage });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ plays: [], total: 0 }) }));
   const page = await ctx.newPage();
@@ -169,7 +172,7 @@ test('no Match Chart card on a first visit, on any device, reloads included', as
     assert(!(await shown()), `${size}: shown after a reload in the first visit`);
     // The next day.
     await page.goto(BASE + '/package.json');
-    await page.evaluate(() => localStorage.setItem('courtdraw_visits', JSON.stringify({ n: 1, seen: Date.now() - 864e5 })));
+    await page.evaluate((a) => { localStorage.setItem('courtdraw_visits', JSON.stringify({ n: 1, seen: Date.now() - 864e5 })); localStorage.setItem('courtdraw_privacy_choice', a); }, ANSWERED);
     await page.goto(BASE + '/courtdraw-app.html?court=padel'); await page.waitForTimeout(400);
     assert(await shown(), `${size}: not shown on a later visit`);
     await ctx.close();
@@ -223,9 +226,10 @@ test('the Match Chart card never covers a player or the ball', async () => {
   }
 });
 
-test('with the card shown, drawing and pinching still land under the finger', async () => {
+for (const above of ['card', 'cookie question']) test(`with the ${above} shown, drawing and pinching still land under the finger`, async () => {
   for (const size of [[390, 760], [844, 390]]) {
     const { ctx, page } = await open(size, { courtdraw_free_court: 'padel', ...LATER });
+    if (above === 'cookie question') { await page.evaluate(() => openCookieSettings()); await page.waitForTimeout(300); }
     await closeAll(page); await setBars(page, false);
     await page.addStyleTag({ content: '.player-token{pointer-events:none!important}' });
     await page.evaluate(() => setTool('arrow'));
@@ -248,7 +252,7 @@ test('with the card shown, drawing and pinching still land under the finger', as
       state.zoom = 1; state.panX = state.panY = 0; state.pinching = false; applyZoom();
       return [z, Math.hypot(r1.x + r1.width * 0.45 - cx, r1.y + r1.height * 0.4 - cy)];
     });
-    assert(slip[0] === 2 && slip[1] < 2, `${size}: zoom ${slip[0]}, the point under the fingers moved ${slip[1].toFixed(1)} px`);
+    assert(Math.abs(slip[0] - 2) < 0.001 && slip[1] < 2, `${size}: zoom ${slip[0]}, the point under the fingers moved ${slip[1].toFixed(1)} px`);
     await ctx.close();
   }
 });

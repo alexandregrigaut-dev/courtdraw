@@ -3,27 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9NZSFKFV1N"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-9NZSFKFV1N');
-  </script>
-  <!-- Meta Pixel -->
-  <script>
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-    document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1749822116171334');
-    fbq('track', 'PageView');
-  </script>
-  <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1749822116171334&ev=PageView&noscript=1"/></noscript>
-  <!-- End Meta Pixel -->
+  <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <script src="/src/privacy-choice.js" data-meta></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CourtDraw — The Tactics Board for Every Coach | 38 Sports, Draw in 30 Seconds</title>
   <meta name="description" content="The tactics board for every coach. 38 sports — football, basketball, tennis, padel and 34 more. Draw plays and share strategy in 30 seconds. Free, no install, works on any device." />
@@ -307,6 +289,7 @@
       border-bottom: 1px solid var(--border);
       padding: 16px 20px 24px;
       position: absolute; top: 64px; left: 0; right: 0; z-index: 99;
+      max-height: calc(100vh - 64px); max-height: calc(100dvh - 64px); overflow-y: auto;
     }
     .nav-mobile-menu.open { display: flex; }
     .nav-mobile-menu a, .nav-mobile-menu button.mob-link {
@@ -318,8 +301,10 @@
     .nav-mobile-menu a:hover, .nav-mobile-menu button.mob-link:hover { color: var(--text); }
     .nav-mobile-menu .mob-cta { margin-top: 16px; display: flex; gap: 10px; }
     .nav-mobile-menu .mob-cta a { flex: 1; text-align: center; padding: 12px; border-radius: 10px; font-weight: 700; }
-    @media (max-width: 680px) {
+    /* Below this the links no longer fit on one line. */
+    @media (max-width: 1023px) {
       .nav-links { display: none; }
+      .nav-cta, .nav-user-wrap { margin-left: auto; margin-right: 12px; }
       .nav-hamburger { display: flex; align-items: center; justify-content: center; }
       nav { position: sticky; }
     }
@@ -917,8 +902,11 @@
   <!-- Mobile drawer — sits inside <nav> so it inherits sticky positioning -->
   <div class="nav-mobile-menu" id="nav-mobile-menu">
     <a href="/sports/" onclick="closeMobileNav()">All Sports</a>
+    <a href="/guides/" onclick="closeMobileNav()">Guides</a>
     <a href="#features" onclick="closeMobileNav()">Features</a>
     <a href="#how" onclick="closeMobileNav()">How It Works</a>
+    <a href="/compare/" onclick="closeMobileNav()">Compare</a>
+    <a href="/clubs/" onclick="closeMobileNav()">For Clubs</a>
     <a href="#pricing" onclick="closeMobileNav()">Pricing</a>
     <a href="#faq" onclick="closeMobileNav()">FAQ</a>
     <div class="mob-cta">
@@ -1980,7 +1968,7 @@
         <ul>
           <li><a href="/privacy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms of Service</a></li>
-          <li><a href="/privacy.html#cookies">Cookie Policy</a></li>
+          <li><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a></li>
         </ul>
       </div>
     </div>
@@ -1989,6 +1977,7 @@
       <div class="footer-legal">
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
+        <a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a>
         <a href="mailto:hello@courtdraw.app">Contact</a>
       </div>
     </div>
