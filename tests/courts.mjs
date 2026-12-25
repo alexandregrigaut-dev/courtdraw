@@ -1,0 +1,227 @@
+// Every court, line-up and formation against the rules of its sport.
+//
+// The drawings live in courtdraw-app.html; src/court-svgs.js and the boards on
+// the homepage are copies that scripts/sync-courts.js makes. The board is
+// 1000 x 600, and a position is a share of that.
+//
+// Run: node tests/courts.mjs [part of a test name]
+
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+const all = (problems) => assert(!problems.length, `${problems.length}: ${problems.join(' | ')}`);
+
+const app = read('courtdraw-app.html');
+const from = app.indexOf('const COURTS = ['), COURTS = vm.runInNewContext(app.slice(from, app.indexOf('\n];', from) + 3).replace('const COURTS =', 'C =') + '; C', { C: null });
+const svg = id => COURTS.find(c => c.id === id).svg();
+// A module that is imported by its text, so that no package.json is needed.
+const { SPORT_TOKENS, FORMATIONS, getDefaultTokens, getFormations } = await import('data:text/javascript;base64,' + Buffer.from(read('src/sports-config.js')).toString('base64'));
+
+// Every line-up and every formation, in board units.
+const px = t => ({ team: t.team, label: t.label, x: t.pct[0] * 1000, y: t.pct[1] * 600 });
+const BOARDS = [];
+for (const { id } of COURTS) {
+  if (id === 'whiteboard') continue;
+  BOARDS.push({ id, name: `${id}, line-up`, start: true, tokens: getDefaultTokens(id).map(px) });
+  for (const f of getFormations(id) || []) BOARDS.push({ id, name: `${id}, ${f.name}`, tokens: f.tokens.map(px) });
+}
+const players = b => b.tokens.filter(t => t.team !== 'ball');
+const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
+const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// The playing area: the largest unfilled rectangle or ellipse of the drawing.
+function outline(id) {
+  const s = svg(id), n = (tag, k) => Number((tag.match(new RegExp(`\\b${k}="([\\d.]+)"`)) || [])[1]);
+  const el = s.match(/<ellipse[^>]*fill="none"[^>]*>/);
+  if (el) return { inside: (t) => ((t.x - n(el[0], 'cx')) / n(el[0], 'rx')) ** 2 + ((t.y - n(el[0], 'cy')) / n(el[0], 'ry')) ** 2 <= 1 };
+  const r = [...s.matchAll(/<rect[^>]*>/g)].map(m => m[0]).filter(m => n(m, 'width') < 1000 && n(m, 'x') !== undefined)
+    .map(m => ({ x: n(m, 'x'), y: n(m, 'y'), w: n(m, 'width'), h: n(m, 'height') })).sort((a, b) => b.w * b.h - a.w * a.h)[0];
+  return { ...r, inside: t => t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h };
+}
+
+test('every player stands inside the lines', () => {
+  const wrong = [];
+  for (const b of BOARDS) {
+    if (b.id === 'table_tennis') continue;   // they stand behind the table
+    const o = outline(b.id);
+    for (const t of players(b)) if (t.label !== 'P' && !o.inside(t)) wrong.push(`${b.name}: ${at(t)}`);   // P: the penalised player beside the rink
+  }
+  all(wrong);
+});
+
+// Players of one team on the court.
+const TEAM = { tennis_singles: 1, tennis_doubles: 2, padel: 2, pickleball: 2, badminton_singles: 1, badminton_doubles: 2, squash: 1, table_tennis: 1, racquetball: 1, beach_tennis: 2,
+  handball: 7, futsal: 5, futsal_mini: 5, basketball_full: 5, basketball_half: 5, volleyball: 6, floorball: 6, korfball: 8, netball: 7, football_full: 11,
+  rugby_union: 15, rugby_league: 13, field_hockey: 11, gaelic_football: 15, hurling: 15, american_football: 11, australian_rules: 18, ice_hockey: 6, roller_hockey: 5,
+  beach_volleyball: 2, beach_handball: 4, beach_soccer: 5, padbol: 2, indoor_hockey: 6, lacrosse: 10, water_polo: 7, fistball: 5 };
+test('every team has the number of players of its sport', () => {
+  const wrong = [];
+  for (const b of BOARDS) {
+    const [blue, red] = ['blue', 'red'].map(k => b.tokens.filter(t => t.team === k).length);
+    // Half a pitch shows an attack against a goal: ten without their keeper
+    // against the keeper and the back four, or the eight nearest of each.
+    const want = b.id === 'football_half' ? (b.start ? [8, 8] : [10, 5]) : [TEAM[b.id], TEAM[b.id]];
+    if (blue !== want[0] || red !== want[1]) wrong.push(`${b.name}: ${blue} and ${red}, not ${want.join(' and ')}`);
+  }
+  all(wrong);
+});
+
+test('no two players stand on top of each other', () => {
+  const wrong = [];
+  for (const b of BOARDS) { const p = players(b); p.forEach((a, i) => p.slice(i + 1).forEach(c => { if (gap(a, c) < 40 - 1e-6) wrong.push(`${b.name}: ${at(a)} and ${at(c)}, ${gap(a, c).toFixed(0)}`); })); }
+  all(wrong);
+});
+
+// L and R from the player's own eyes. Blue attacks to the right, so its left is
+// the upper side of the board; red comes the other way. On half a court blue
+// attacks to the left.
+const PAIRS = [['LB', 'RB'], ['LM', 'RM'], ['LW', 'RW'], ['LWB', 'RWB'], ['LD', 'RD'], ['LF', 'RF'], ['LT', 'RT'], ['LG', 'RG'], ['AL', 'AR'], ['FL', 'FR'], ['L1', 'R1'], ['L2', 'R2'],
+  ['BL', 'BR'], ['1', '3'], ['4', '5'], ['6', '7'], ['11', '14'], ['5', '2'], ['4', '3']];
+const NUMBERS = { rugby_union: ['1', '4', '6', '11'], rugby_league: ['5', '4'] };
+test('left is left and right is right, for both teams', () => {
+  const wrong = [];
+  for (const b of BOARDS) for (const team of ['blue', 'red']) for (const [l, r] of PAIRS) {
+    if (/^\d/.test(l) && !(NUMBERS[b.id] || []).includes(l)) continue;
+    if (b.id === 'rugby_league' && l === '4' && r === '5') continue;
+    if (b.id === 'rugby_union' && (l === '5' || (l === '4' && r === '3'))) continue;
+    if (b.id === 'american_football' && l === 'LB') continue;   // linebacker and running back
+    const L = b.tokens.filter(t => t.team === team && t.label === l), R = b.tokens.filter(t => t.team === team && t.label === r);
+    if (!L.length || !R.length) continue;
+    const up = (team === 'blue') !== (b.id === 'football_half');
+    if (!(up ? Math.max(...L.map(t => t.y)) < Math.min(...R.map(t => t.y)) : Math.min(...L.map(t => t.y)) > Math.max(...R.map(t => t.y)))) wrong.push(`${b.name}: ${team} ${l} and ${r}`);
+  }
+  all(wrong);
+});
+
+test('netball: only the two Centres in the centre third at the start', () => {
+  const b = BOARDS.find(b => b.id === 'netball' && b.start);
+  assert(b.tokens.filter(t => t.team !== 'ball' && t.x > 357 && t.x < 643).map(t => t.label).join() === 'C,C', b.tokens.filter(t => t.x > 357 && t.x < 643).map(at).join());
+});
+
+test('volleyball: a setter in position 1, its opposite in 4, and the front row at the net', () => {
+  for (const f of getFormations('volleyball')) {
+    const p = f.tokens.map(px).filter(t => t.team === 'blue'), front = p.filter(t => t.x > 357);
+    if (/^(5-1|6-2)$/.test(f.name)) {
+      const one = p.find(t => t.x < 357 && t.y > 400), four = p.find(t => t.x > 357 && t.y < 200);
+      assert(one.label === 'S', `${f.name}: ${one.label} in 1`); assert(four.label === (f.name === '5-1' ? 'OPP' : 'S'), `${f.name}: ${four.label} in 4`);
+    }
+    if (f.name !== 'Receive (W)') assert(front.length === 3, `${f.name}: ${front.length} at the net`);
+  }
+  const start = getDefaultTokens('volleyball').map(px).filter(t => t.team === 'blue' && t.x > 357).map(t => t.label).sort().join();
+  assert(start === 'P2,P3,P4', `line-up: ${start}`);
+});
+
+test('basketball, half court: every attacker has a defender nearer the basket', () => {
+  for (const b of BOARDS.filter(b => b.id === 'basketball_half')) {
+    const hoop = { x: 324, y: 300 }, D = b.tokens.filter(t => t.team === 'red');
+    b.tokens.filter(t => t.team === 'blue').forEach((a, i) => {
+      if (/Zone|1-3-1/.test(b.name)) return assert(D.some(d => gap(d, hoop) < gap(a, hoop) + 40), `${b.name}: ${at(a)}`);
+      const d = D[i];   // the same place in the list is the player's own defender
+      assert(gap(d, hoop) < gap(a, hoop) && gap(a, d) + gap(d, hoop) < gap(a, hoop) * 1.12, `${b.name}: ${at(d)} is not between ${at(a)} and the basket`);
+    });
+  }
+});
+
+test('football, half pitch: strikers nearest the goal, defenders furthest from it', () => {
+  for (const b of BOARDS.filter(b => b.id === 'football_half')) {
+    const blue = b.tokens.filter(t => t.team === 'blue'), line = re => blue.filter(t => re.test(t.label)).map(t => t.x);
+    const st = line(/^(ST|LW|RW)$/), mid = line(/^(CM|LM|RM|DM|AM)$/), def = line(/^(CB|LB|RB|LWB|RWB)$/).concat();
+    assert(Math.max(...st) < Math.min(...mid), `${b.name}: a striker behind the midfield`);
+    const backs = line(/^(CB|LB|RB)$/); assert(Math.max(...mid) < Math.min(...(backs.length ? backs : def)), `${b.name}: a midfielder behind the defence`);
+  }
+});
+
+test('American football: eleven at the line of scrimmage with the snap at 500', () => {
+  for (const b of BOARDS.filter(b => b.id === 'american_football')) {
+    const T = l => b.tokens.find(t => t.team === 'blue' && t.label === l), row = ['LT', 'LG', 'C', 'RG', 'RT'].map(T);
+    row.slice(1).forEach((t, i) => assert(Math.abs(t.y - row[i].y - 44) < 1, `${b.name}: ${at(row[i])} ${at(t)}`));
+    assert(b.tokens.filter(t => t.team === 'blue').every(t => t.x < 500) && b.tokens.filter(t => t.team === 'red').every(t => t.x > 500), `${b.name}: a player on the wrong side of 500`);
+    const on = b.tokens.filter(t => t.team === 'blue' && t.x > 460).length; assert(on >= 7, `${b.name}: ${on} on the line`);
+  }
+});
+
+test('the ball starts where the game does', () => {
+  const near = (id, x, y) => { const t = getDefaultTokens(id).map(px).find(t => t.team === 'ball'); assert(Math.hypot(t.x - x, t.y - y) < 30, `${id}: ${at(t)}`); return t; };
+  near('american_football', 500, 300);
+  const c = getDefaultTokens('netball').map(px).find(t => t.team === 'blue' && t.label === 'C'), ball = getDefaultTokens('netball').map(px).find(t => t.team === 'ball');
+  assert(gap(c, ball) > 15 && gap(c, ball) < 45, `netball: the ball is ${gap(c, ball).toFixed(0)} from the Centre`);
+});
+
+// ── The lines ────────────────────────────────────────────────────────────────
+const lines = id => [...svg(id).matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/g)].map(m => m.slice(1).map(Number));
+const upright = id => lines(id).filter(l => l[0] === l[2] && Math.abs(l[3] - l[1]) > 100).map(l => l[0]);
+test('padel: service lines 6.95 m from the net, and nothing where the kitchen of pickleball is', () => {
+  assert(upright('padel').filter(x => x !== 500).sort().join() === '201,799', upright('padel').join());
+  assert(lines('padel').some(l => l.join() === '192,300,808,300') || (lines('padel').some(l => l.join() === '192,300,500,300')), 'no centre service line');
+});
+test('basketball: the three-point line is 6.75 m from the basket, straight along the sides', () => {
+  for (const [id, hoopX] of [['basketball_full', 118], ['basketball_half', 324]]) {
+    const s = svg(id), m = s.match(/<path d="M(\d+),98 H(\d+) A207,207 0 0,1 \d+,502 H\d+"([^>]*)>/);
+    assert(m, `${id}: no such line`); assert(!/dasharray/.test(m[3]), `${id}: dashed`);
+    assert(Math.abs(Math.hypot(m[2] - hoopX, 98 - 300) - 207) < 1, `${id}: ${Math.hypot(m[2] - hoopX, 98 - 300)}`);
+    assert(s.includes(`<circle cx="${hoopX}" cy="300"`), `${id}: the basket is not at ${hoopX}`);
+  }
+});
+test('squash: a floor plan, front wall on the left, short line and two service boxes', () => {
+  const s = svg('squash');
+  assert(upright('squash').includes(546) && lines('squash').some(l => l.join() === '546,300,865,300'), JSON.stringify(lines('squash')));
+  assert(/x="546" y="60" width="120" height="120"/.test(s) && /x="546" y="420" width="120" height="120"/.test(s), 'service boxes');
+  assert(/FRONT WALL/.test(s) && !/OUT LINE|SERVICE LINE|TIN</.test(s), 'labels of the front wall seen from the court');
+});
+test('the other lines the rules give', () => {
+  const has = (id, re, what) => assert(re.test(svg(id)), `${id}: ${what}`), not = (id, re, what) => assert(!re.test(svg(id)), `${id}: still ${what}`);
+  has('netball', /<circle cx="500" cy="300" r="13"/, 'centre circle');
+  const six = /M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461/;
+  has('handball', six, '6 m line'); has('futsal', six, 'penalty area'); not('futsal', /<line x1="(199|801)"/, 'upright lines');
+  has('handball', /M150,85 A199,199 0 0,1 269,268 L269,332 A199,199 0 0,1 150,515/, '9 m line'); has('handball', /M850,85 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 850,515/, '9 m line, right');
+  not('lacrosse', /<rect x="70" y="292"/, 'a goal on the end line'); assert(['344', '656'].every(x => upright('lacrosse').includes(+x)) && !upright('lacrosse').includes(310), `lacrosse: ${upright('lacrosse')}`);
+  has('australian_rules', /<rect x="370" y="170" width="260" height="260"/, 'centre square'); has('australian_rules', /M194,132 A260,260 0 0,1 194,468/, '50 m arc'); has('australian_rules', /M806,132 A260,260 0 0,0 806,468/, '50 m arc, right');
+  has('australian_rules', /width="46" height="34"/, 'goal square'); not('australian_rules', /rx="215"/, 'an inner ellipse');
+  assert(upright('racquetball').includes(500) && !/x1="500"[^>]*dasharray/.test(svg('racquetball')), 'racquetball: short line'); not('racquetball', /SERVICE BOX/, 'a service box'); has('racquetball', /SERVICE ZONE/, 'service zone');
+  has('floorball', /<rect x="131" y="246" width="86" height="108"/, 'goal area'); has('floorball', /<rect x="783" y="246" width="86" height="108"/, 'goal area, right'); not('floorball', /A97,97/, 'arcs');
+});
+test('American football: a line every five yards, the 50 in the middle, numbers both ways', () => {
+  const x = [...new Set(upright('american_football').map(Math.round))].sort((a, b) => a - b);
+  assert(x.length === 21 && x[0] === 142 && x[10] === 500 && x[20] === 858, x.join());
+  x.slice(1).forEach((v, i) => assert(Math.abs(v - x[i] - 35.8) < 1, `${x[i]} to ${v}`));
+  const n = [...svg('american_football').matchAll(/<text [^>]*>(\d0)<\/text>/g)].map(m => m[1]);
+  assert(n.slice(0, 9).join(' ') === '10 20 30 40 50 40 30 20 10', n.join(' '));
+  for (const y of [236, 364]) assert(svg('american_football').includes(`y1="${y}"`), `no hash marks at ${y}`);
+});
+
+// ── The copies ───────────────────────────────────────────────────────────────
+test('every copy of a court is the drawing of the app', async () => {
+  const { files } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-courts.mjs')));
+  for (const [file, text] of files(ROOT)) assert(read(file) === text, `${file} is not up to date: run node scripts/sync-courts.mjs`);
+});
+test('no drawing has program code in it, on any page', () => {
+  const lib = createRequire(import.meta.url)(path.join(ROOT, 'src/court-svgs.js'));
+  assert(COURTS.length === 39 && COURTS.every(c => lib[c.id]), 'a court is missing');
+  for (const [id, s] of Object.entries(lib)) if (typeof s === 'string') { const code = s.match(/.{0,20}(\$\{|`|\\).{0,20}/); assert(!code, `${id}: ${code}`); }
+});
+test('the boards on the homepage have a full team at most, and nobody on the net', () => {
+  const html = read('index.html');
+  for (const [svg] of html.matchAll(/<svg viewBox="0 0 1000 600"[\s\S]*?<\/svg>/g)) {
+    const t = [...svg.matchAll(/<circle cx="(\d+)" cy="(\d+)" r="2[02]" fill="(#60a5fa|#dc2626)"/g)].map(m => ({ x: +m[1], y: +m[2], team: m[3] }));
+    const max = /FOOTBALL/.test(svg) ? 11 : /BASKETBALL/.test(svg) ? 5 : 2;
+    for (const c of ['#60a5fa', '#dc2626']) assert(t.filter(x => x.team === c).length <= max, `${t.filter(x => x.team === c).length} players in one team`);
+    t.forEach((a, i) => t.slice(i + 1).forEach(b => assert(gap(a, b) >= 40, `two players ${gap(a, b).toFixed(0)} apart`)));
+    if (/TENNIS/.test(svg)) assert(t.length === 2 && t.every(a => Math.abs(a.x - 500) > 60), `tennis: players at ${t.map(a => a.x)}`);
+  }
+});
+
+let passed = 0, failed = 0;
+for (const { name, fn } of tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()))) {
+  try { await fn(); console.log(`  ✓ ${name}`); passed++; }
+  catch (e) { console.log(`  ✗ ${name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+}
+console.log(`\n${passed}/${passed + failed} passed`);
+process.exit(failed ? 1 : 0);
