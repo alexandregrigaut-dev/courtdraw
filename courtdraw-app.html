@@ -7173,7 +7173,9 @@ function layoutTopStrip() {
   scheduleSyncCanvas();
 }
 // Turning the phone, pinning the bars or adding a photo changes the height.
-const _stripWatcher = new ResizeObserver(layoutTopStrip);
+// In the next frame: moving the board from inside the observer makes the browser
+// report "ResizeObserver loop" as a page error.
+const _stripWatcher = new ResizeObserver(() => requestAnimationFrame(layoutTopStrip));
 _stripWatcher.observe(document.getElementById('mc-card'));
 function onCookieBar() {
   const bar = document.getElementById('pc-bar');
