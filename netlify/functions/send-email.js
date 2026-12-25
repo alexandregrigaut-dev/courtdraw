@@ -208,12 +208,13 @@ const templates = {
     const data = {
       label: 'Account created',
       title: 'Welcome to CourtDraw',
-      body: `Your account is ready. Start building your tactics library — draw plays, annotate courts, and save diagrams for every sport.`,
+      body: `Your account is ready. The free plan gives you the court of your choice, three saved plays and sharing by link.<br><br>
+             Pro adds all 38+ sports, unlimited saves, animated phases, exports without a watermark, and PDF.`,
       ctaText: 'Open the app',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       features: [
-        { icon: '🏀', label: '38+ courts' },
         { icon: '✏️', label: 'Draw & annotate' },
+        { icon: '🔗', label: 'Share by link' },
         { icon: '📤', label: 'Export PNG' },
       ],
       footerNote: "You're receiving this because you created a CourtDraw account."
@@ -484,7 +485,7 @@ const templates = {
       features: [
         { icon: '📐', label: 'Phases' },
         { icon: '▶️',  label: 'Playback' },
-        { icon: '🔗', label: 'Share link' },
+        { icon: '📄', label: 'PDF export' },
       ],
       footerNote: "You're receiving this because you created a free CourtDraw account."
     };
@@ -520,7 +521,7 @@ const templates = {
       title: 'Your 7-day Pro trial — no charge until day 8',
       body: `You've been using CourtDraw for a few days now. If you're serious about your coaching prep, Pro is worth trying.<br><br>
              <strong>Everything unlocked for 7 days — completely free:</strong><br>
-             All 38+ courts, unlimited saves, phase animation, video overlay, clean PNG exports, 200+ play templates, and shareable board links.<br><br>
+             All 38+ courts, unlimited saves, phase animation, video overlay, clean PNG and PDF exports, and 200+ play templates.<br><br>
              Card required upfront. No charge until day 8. Cancel before then and you won't be billed — no questions asked.`,
       ctaText: 'Claim my free 7-day trial →',
       ctaUrl: `${APP_URL}/#pricing`,
