@@ -3708,8 +3708,9 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   state.clubId = clubId || null;
   state.clubName = clubName || localStorage.getItem('courtdraw_club_name') || '';
   state.clubLogoUrl = clubLogoUrl || null;
-  state.teamColorA = teamColorA || null;
-  state.teamColorB = teamColorB || null;
+  // The club's colors first, then the ones picked on this device.
+  state.teamColorA = safeColor(teamColorA, null) || safeColor(localStorage.getItem('courtdraw_color_a'), null);
+  state.teamColorB = safeColor(teamColorB, null) || safeColor(localStorage.getItem('courtdraw_color_b'), null);
   applyTeamColors();
   localStorage.setItem('courtdraw_pro', isPro ? '1' : '0');
   if (state.clubName) localStorage.setItem('courtdraw_club_name', state.clubName);
@@ -7728,7 +7729,9 @@ function applyTeamColors() {
   if (pB) pB.value = colorB;
 }
 
+let _teamColorPicked = false;   // picked by hand since the page opened
 function setTeamColor(team, color) {
+  _teamColorPicked = true;
   if (team === 'blue') {
     state.teamColorA = color;
     localStorage.setItem('courtdraw_color_a', color);
@@ -7754,6 +7757,45 @@ function setTeamColor(team, color) {
       el.style.background = color;
     }
   });
+}
+
+// ── The club's look: name, logo and team colors ─────────────────────────────
+// They come from the server, for the owner and the club's coaches. The last
+// answer is kept on the device so the board does not open in the default
+// colors first; it belongs to one account and goes when that account signs out
+// or leaves the club.
+const CLUB_LOOK_KEY = 'courtdraw_club_look';
+function savedClubLook(uid) {
+  try {
+    const l = JSON.parse(localStorage.getItem(CLUB_LOOK_KEY) || 'null');
+    return l && l.uid === uid ? l : {};
+  } catch { return {}; }
+}
+function forgetClubLook() {
+  try { localStorage.removeItem(CLUB_LOOK_KEY); } catch {}
+}
+async function loadClubLook(user) {
+  const mine = () => state.isClub && window.__currentUser && window.__currentUser.uid === user.uid;
+  try {
+    const token = await user.getIdToken();
+    const res = await fetch('/.netlify/functions/get-club-look', { headers: { Authorization: 'Bearer ' + token } });
+    if (res.status === 403) forgetClubLook();
+    if (!res.ok || !mine()) return;   // keep what is on screen
+    const look = await res.json();
+    if (!mine()) return;
+    try { localStorage.setItem(CLUB_LOOK_KEY, JSON.stringify({ uid: user.uid, ...look })); } catch {}
+    if (look.clubName) {
+      state.clubName = look.clubName;
+      localStorage.setItem('courtdraw_club_name', look.clubName);
+    }
+    if (look.logoUrl) state.clubLogoUrl = look.logoUrl;
+    updateHeaderLogo();
+    // A color picked while this was loading is the coach's latest wish.
+    if (_teamColorPicked) return;
+    state.teamColorA = safeColor(look.teamColorA, null) || safeColor(localStorage.getItem('courtdraw_color_a'), null);
+    state.teamColorB = safeColor(look.teamColorB, null) || safeColor(localStorage.getItem('courtdraw_color_b'), null);
+    applyTeamColors();
+  } catch { /* offline: keep what is on screen */ }
 }
 
 // ── Header logo: swap CourtDraw logo for club logo when one is set ──────────
@@ -10819,6 +10861,7 @@ onAuthStateChanged(auth, async user => {
       // Signed out — clear stale plan data immediately
       localStorage.removeItem('courtdraw_pro');
       localStorage.removeItem('courtdraw_club_name');
+      forgetClubLook();
       localStorage.removeItem('courtdraw_open_club_tactic'); // clean up any stale deep-link
       window.__planState = null;
       if (typeof window.__updatePro === 'function')
@@ -10842,21 +10885,10 @@ onAuthStateChanged(auth, async user => {
       const isClubOwner = plan === 'club';
       // isClub is true for club owners AND for invited coaches with clubMember:true
       const isClub = isClubOwner || (data.clubMember === true && !!data.clubId);
-      // Load club-level settings (colors, logo) for all club users
-      let clubLogoUrl = data.clubLogoUrl || null;
-      let teamColorA = null, teamColorB = null;
-      if (isClub && data.clubId) {
-        try {
-          const clubSnap = await getDoc(doc(db, 'clubs', data.clubId));
-          if (clubSnap.exists()) {
-            const cd = clubSnap.data();
-            clubLogoUrl = cd.logoUrl || clubLogoUrl;
-            teamColorA  = cd.teamColorA || null;
-            teamColorB  = cd.teamColorB || null;
-          }
-        } catch {}
-      }
-      if (myGen !== _authGen) return; // guard again after inner club fetch
+      // Name, logo and colors from last time; fresh ones follow below, so a
+      // slow answer never holds up the plan.
+      if (!isClub) forgetClubLook();
+      const look = isClub ? savedClubLook(user.uid) : {};
       // Published for anything that might take money. Keyed by uid so it
       // cannot be read as an answer about a different account.
       window.__planState = {
@@ -10864,7 +10896,8 @@ onAuthStateChanged(auth, async user => {
         clubMember: data.clubMember === true,
       };
       if (typeof window.__updatePro === 'function')
-        window.__updatePro(isPro, isClub, data.clubId || null, data.clubName || data.clubId || '', isClubOwner, clubLogoUrl, teamColorA, teamColorB);
+        window.__updatePro(isPro, isClub, data.clubId || null, look.clubName || data.clubName || data.clubId || '', isClubOwner, look.logoUrl || data.clubLogoUrl || null, look.teamColorA, look.teamColorB);
+      if (isClub) loadClubLook(user);
 
       // Trial notice — after __updatePro, which sets the plan state the
       // banner's Manage button depends on.
