@@ -178,28 +178,6 @@ body.portrait-mode #trial-banner {
   position: relative; z-index: 8;
   flex: none;
 }
-/* On a phone the board fills the screen and the bars float over it, so the card
-   floats too: under the top bar, and narrower than the screen when sideways, so
-   it never sits on the account button, Upgrade or the "..." that opens the bars. */
-body.portrait-mode #mc-card {
-  position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 8px; right: 8px; z-index: 19;
-  border: 1px solid var(--border); border-radius: 12px;
-  background: rgba(15, 23, 42, 0.94);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  transition: top 0.22s ease;
-}
-body.portrait-mode.pt-chrome-visible #mc-card { top: calc(var(--header-h) + env(safe-area-inset-top) + 6px); }
-[data-theme="light"] body.portrait-mode #mc-card { background: rgba(248, 250, 252, 0.96); }
-@media (max-width: 900px) and (orientation: landscape) {
-  #mc-card {
-    position: fixed; top: calc(var(--header-h) + env(safe-area-inset-top) + 6px); z-index: 19;
-    left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 150px));
-    border: 1px solid var(--border); border-radius: 12px;
-    background: rgba(15, 23, 42, 0.94);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  }
-  [data-theme="light"] #mc-card { background: rgba(248, 250, 252, 0.96); }
-}
 #mc-card.show { display: flex; }
 #mc-card .mc-text { flex: 1; min-width: 0; }
 #mc-card .mc-text strong { font-weight: 700; }
@@ -215,9 +193,36 @@ body.portrait-mode.pt-chrome-visible #mc-card { top: calc(var(--header-h) + env(
   width: 40px; height: 40px; margin: -4px -8px -4px -4px;
 }
 #mc-card .mc-x:hover { color: var(--text); }
+/* The card has a strip of its own and the board starts below it, so no player
+   and no ball can be under it, wherever they are dragged. The small gap is for
+   players standing on the edge of the court. --mc-h is the card's height, set
+   by layoutMatchChartCard(). */
+body.mc-on #board-area { padding-top: 18px; }
+body.media-active #mc-card, body.presentation-mode #mc-card { display: none; }
+/* On a phone the bars float over the board. While they are open the top bar
+   takes the card's place. The right end is kept free for the "..." button. */
+body.portrait-mode #mc-card {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 19;
+  padding-top: calc(8px + env(safe-area-inset-top)); padding-right: 58px;
+}
+body.portrait-mode.toolbar-pinned #mc-card { display: none; }
+body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
+@media (max-width: 900px) and (orientation: landscape) {
+  #mc-card {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 19;
+    padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px;
+    padding-left: calc(12px + env(safe-area-inset-left));
+    padding-right: calc(58px + env(safe-area-inset-right));
+  }
+  body.toolbar-pinned #mc-card { display: none; }
+  body.ls-chrome-visible #mc-card { visibility: hidden; }
+  body.mc-on #ls-top-hint { display: none; }
+}
 @media (max-width: 480px) {
-  #mc-card { font-size: 12.5px; gap: 8px; padding: 7px 10px; }
+  #mc-card { font-size: 12.5px; gap: 4px 8px; }
   #mc-card .mc-btn { padding: 5px 10px; font-size: 12px; }
+  body.portrait-mode #mc-card { flex-wrap: wrap; justify-content: flex-end; padding-right: 12px; padding-bottom: 4px; }
+  body.portrait-mode #mc-card .mc-text { flex: 0 0 100%; padding-right: 46px; }
 }
 #logo-wrap { display: flex; align-items: center; gap: 8px; }
 #logo-svg { width: 28px; height: 28px; }
@@ -1401,7 +1406,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
 
   /* Court gets the full screen */
   #board-area {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    position: fixed; top: var(--mc-h, 0px); left: 0; right: 0; bottom: 0;
   }
 
   /* Glass header */
@@ -1486,7 +1491,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
   will-change: transform;
 }
 body.portrait-mode #board-area {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  position: fixed; top: var(--mc-h, 0px); left: 0; right: 0; bottom: 0;
 }
 /* When a photo overlay is active, board-area expands to cover the full
    viewport in every layout (portrait, landscape mobile, desktop/tablet).
@@ -1607,7 +1612,7 @@ body.portrait-mode.pt-chrome-visible #toolbar-pin-btn {
   color: #ffffff;
 }
 /* Shrink phase bar content so it doesn't slide under the pin button */
-body.portrait-mode.pt-chrome-visible #phase-bar { padding-right: 108px; }
+body.portrait-mode.pt-chrome-visible #phase-bar { padding-right: 128px; }
 
 /* Pinned state — brighter blue in both positions */
 body.toolbar-pinned #toolbar-pin-btn {
@@ -1640,7 +1645,26 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
     padding: 0 14px;
     color: #ffffff;
   }
-  body.ls-chrome-visible #phase-bar { padding-right: 108px; }
+  body.ls-chrome-visible #phase-bar { padding-right: 128px; }
+}
+/* "+ Phase" stays whole beside the pin button however many phase controls
+   there are: the others scroll, it does not. */
+@media (max-width: 900px) {
+  #phase-bar { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  #phase-bar::-webkit-scrollbar { display: none; }
+  #phase-bar > * { flex-shrink: 0; }
+  #phase-bar > :first-child { margin-left: auto; }
+  #btn-add-phase {
+    position: sticky; right: 0; z-index: 1; margin-right: auto; white-space: nowrap;
+    background: linear-gradient(var(--accent-dim), var(--accent-dim)), var(--bg);
+  }
+}
+@media (max-width: 480px) {
+  #phase-bar { gap: 6px; padding-left: 8px; }
+  #phase-label { min-width: 0; }
+  body.portrait-mode.pt-chrome-visible #phase-bar { padding-right: 78px; }
+  body.portrait-mode.pt-chrome-visible #toolbar-pin-btn { width: 70px; padding: 0 6px; gap: 5px; justify-content: center; }
+  #toolbar-pin-label { white-space: normal; font-size: 11px; line-height: 1.15; text-align: left; }
 }
 /* Counter-rotate player tokens so their labels read upright in portrait */
 body.portrait-mode .player-token {
@@ -3877,6 +3901,15 @@ let previewObj = null;
 // its long axis fills the full viewport height (immersive — like landscape mode).
 // The container is given explicit pixel dimensions (H×W) and a CSS transform.
 let _ptWelcomeTimer = null;
+// Where the board starts on a phone held upright: below the Match Chart card
+// when it is shown, at the top of the screen when it is not. `gap` is the space
+// left for players standing on the edge of the court.
+function portraitBoard() {
+  const on  = document.body.classList.contains('mc-on');
+  const gap = on ? 18 : 0;
+  const top = (on ? _mcHeight : 0) + gap;
+  return { W: window.innerWidth, H: window.innerHeight - top, top, gap };
+}
 function updatePortraitLayout() {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -3888,7 +3921,7 @@ function updatePortraitLayout() {
     container.style.position        = 'absolute';
     container.style.top             = '0';
     container.style.left            = '0';
-    container.style.width           = H + 'px';
+    container.style.width           = portraitBoard().H + 'px';
     container.style.height          = W + 'px';
     container.style.transformOrigin = '0 0';
     // Reset zoom/pan only on first entry into portrait; preserve during pinch-zoom
@@ -7078,15 +7111,42 @@ const MATCH_CHART_COURTS = new Set([
 ]);
 const MATCH_CHART_DISMISS_KEY = 'courtdraw_matchchart_dismissed';
 let _mcShownThisSession = false;
+// `var`: the first layout pass can run before this line does.
+var _mcHeight = 0;
+
+// Is this a later visit? A visit ends after 30 minutes away, so a reload or a
+// trip to the sign-in page is still the first one. Kept on this device only.
+const VISIT_KEY = 'courtdraw_visits';
+const _laterVisit = (() => {
+  try {
+    const now = Date.now();
+    let v = JSON.parse(localStorage.getItem(VISIT_KEY) || 'null');
+    if (!v || !Number.isFinite(v.n) || !Number.isFinite(v.seen)) {
+      // Coaches who were here before visits were counted.
+      const knownBefore = ['cd_welcomed', 'courtdraw_free_court'].some(k => localStorage.getItem(k));
+      v = { n: knownBefore ? 2 : 1, seen: now };
+    } else if (now - v.seen > 30 * 60 * 1000) {
+      v.n++;
+    }
+    const save = () => {
+      try { localStorage.setItem(VISIT_KEY, JSON.stringify({ n: v.n, seen: Date.now() })); } catch {}
+    };
+    save();
+    document.addEventListener('visibilitychange', save);
+    window.addEventListener('pagehide', save);
+    return v.n > 1;
+  } catch { return false; }   // storage blocked: we cannot tell, so no card
+})();
 
 function matchChartDismissed() {
   try { return localStorage.getItem(MATCH_CHART_DISMISS_KEY) === '1'; }
-  catch { return false; }   // private mode — show it rather than suppress it
+  catch { return false; }
 }
 
 function dismissMatchChartCard() {
   const el = document.getElementById('mc-card');
   if (el) el.classList.remove('show');
+  layoutMatchChartCard();
   // Permanent, unlike the trial banner's day-long dismissal. This is a
   // suggestion; someone who has said no to it has said no.
   try { localStorage.setItem(MATCH_CHART_DISMISS_KEY, '1'); } catch {}
@@ -7096,6 +7156,19 @@ function dismissMatchChartCard() {
 function trackMatchChartClick() {
   try { gtag('event', 'match_chart_click'); } catch {}
 }
+
+// Gives the card its own strip and starts the board below it.
+function layoutMatchChartCard() {
+  const el = document.getElementById('mc-card');
+  const h = el ? el.offsetHeight : 0;
+  if (h === _mcHeight) return;
+  _mcHeight = h;
+  document.body.classList.toggle('mc-on', h > 0);
+  document.body.style.setProperty('--mc-h', h + 'px');
+  scheduleSyncCanvas();
+}
+// Turning the phone, pinning the bars or adding a photo changes its height.
+new ResizeObserver(layoutMatchChartCard).observe(document.getElementById('mc-card'));
 
 function maybeShowMatchChartCard(courtId) {
   const el = document.getElementById('mc-card');
@@ -7107,12 +7180,15 @@ function maybeShowMatchChartCard(courtId) {
   const blocked = document.body.classList.contains('share-view')
     || (document.getElementById('trial-banner') || {}).classList?.contains('show');
 
-  if (!MATCH_CHART_COURTS.has(courtId) || matchChartDismissed() || blocked) {
+  if (!_laterVisit || !MATCH_CHART_COURTS.has(courtId) || matchChartDismissed() || blocked) {
     el.classList.remove('show');
+    layoutMatchChartCard();
     return;
   }
 
   el.classList.add('show');
+  layoutMatchChartCard();
+  if (!_mcHeight) return;   // a pinned toolbar or a photo has its place
   // Once per page load, not once per court switch: flipping between tennis and
   // padel would otherwise report several impressions to one pair of eyes.
   if (!_mcShownThisSession) {
@@ -7145,6 +7221,8 @@ function maybeShowTrialBanner(data) {
     ? `Your ${planName} trial ends <strong>${when}</strong>, then <strong>${amount}</strong> will be charged. Cancel before then and nothing is charged.`
     : `Your ${planName} trial ends <strong>${when}</strong>. Cancel before then and nothing is charged.`;
   el.classList.add('show');
+  document.getElementById('mc-card').classList.remove('show');   // never both
+  layoutMatchChartCard();
 }
 
 async function openBillingPortal() {
@@ -10072,24 +10150,25 @@ function applyZoom() {
     //   maps container (cx,cy) → screen (tx - z*cy, ty + z*cx)
     // For court centre (cx=H/2, cy=W/2) → screen (W/2, H/2):
     //   tx = W*(1+z)/2 + panX,  ty = H*(1-z)/2 + panY
-    const W = window.innerWidth, H = window.innerHeight;
+    // W and H are the board's own size; it starts below the Match Chart card
+    // when that is shown, and `gap` is the part of that inside #board-area.
+    const { W, H, gap } = portraitBoard();
     // Clamp pan so the court edge never moves more than halfway off-screen
     const maxPX = W * (z - 1) / 2, minPX = -maxPX;
     const maxPY = H * (z - 1) / 2, minPY = -maxPY;
     state.panX = Math.max(minPX, Math.min(maxPX, state.panX));
     state.panY = Math.max(minPY, Math.min(maxPY, state.panY));
     const tx = W * (1 + z) / 2 + state.panX;
-    const ty = H * (1 - z) / 2 + state.panY;
+    const ty = gap + H * (1 - z) / 2 + state.panY;
     container.style.transform = `translateX(${tx}px) translateY(${ty}px) rotate(90deg) scale(${z})`;
     if (btn) btn.style.display = z > 1.01 ? 'flex' : 'none';
     return;
   }
   // Landscape mode
-  const boardArea = container.parentElement;
   const maxPanX = 0;
-  const minPanX = Math.min(0, boardArea.clientWidth  * (1 - z));
+  const minPanX = Math.min(0, container.clientWidth  * (1 - z));
   const maxPanY = 0;
-  const minPanY = Math.min(0, boardArea.clientHeight * (1 - z));
+  const minPanY = Math.min(0, container.clientHeight * (1 - z));
   state.panX = Math.max(minPanX, Math.min(maxPanX, state.panX));
   state.panY = Math.max(minPanY, Math.min(maxPanY, state.panY));
   container.style.transform = z === 1
@@ -10138,11 +10217,11 @@ function applyZoom() {
         // Transform: sx = tx - z*cy,  sy = ty + z*cx
         // where tx = W*(1+z)/2 + panX,  ty = H*(1-z)/2 + panY
         // Inverse: cx = (sy - ty)/z,  cy = (tx - sx)/z
-        const W = window.innerWidth, H = window.innerHeight;
+        const { W, H, top } = portraitBoard();
         const z = state.zoom;
         const tx = W * (1 + z) / 2 + state.panX;
         const ty = H * (1 - z) / 2 + state.panY;
-        pinchMidX = (m.y - ty) / z;   // cx (container X axis → screen Y)
+        pinchMidX = (m.y - top - ty) / z;   // cx (container X axis → screen Y)
         pinchMidY = (tx - m.x) / z;   // cy (container Y axis → −screen X)
       } else {
         const rect = container.getBoundingClientRect();
@@ -10188,13 +10267,13 @@ function applyZoom() {
         // We want: m.x = newTx - newZ*pinchMidY,  m.y = newTy + newZ*pinchMidX
         // newTx = W*(1+newZoom)/2 + panX  →  panX = m.x - W*(1+newZoom)/2 + newZoom*pinchMidY
         // newTy = H*(1-newZoom)/2 + panY  →  panY = m.y - H*(1-newZoom)/2 - newZoom*pinchMidX
-        const W = window.innerWidth, H = window.innerHeight;
+        const { W, H, top } = portraitBoard();
         state.panX = m.x - W * (1 + newZoom) / 2 + newZoom * pinchMidY;
-        state.panY = m.y - H * (1 - newZoom) / 2 - newZoom * pinchMidX;
+        state.panY = m.y - top - H * (1 - newZoom) / 2 - newZoom * pinchMidX;
       } else {
         // Landscape: anchor the pinch midpoint in screen space to also pan during zoom
         const boardRect = container.parentElement.getBoundingClientRect();
-        const mRelBoard = { x: m.x - boardRect.left, y: m.y - boardRect.top };
+        const mRelBoard = { x: m.x - boardRect.left, y: m.y - boardRect.top - container.offsetTop };
         state.panX = mRelBoard.x - pinchMidX * newZoom;
         state.panY = mRelBoard.y - pinchMidY * newZoom;
       }
@@ -10861,6 +10940,7 @@ onAuthStateChanged(auth, async user => {
     // Touch handler: edge zones reveal chrome; chrome touches extend the timer.
     document.addEventListener('touchstart', function(e) {
       if (!isLandscapeMobile()) return;
+      if (e.target.closest('#mc-card')) return;   // its own link and X
       const y = e.touches[0].clientY;
       const h = window.innerHeight;
 
