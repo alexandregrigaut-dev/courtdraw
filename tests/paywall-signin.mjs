@@ -250,6 +250,37 @@ test('it names the chosen plan and the trial terms', async () => {
   await ctx.close();
 });
 
+// The day a trial started now is first paid for. It is worked out here from the
+// number of days the server gives Stripe.
+const SERVER = fs.readFileSync(path.join(ROOT, 'netlify/functions/create-checkout-session.js'), 'utf8');
+const firstPayment = (plan) => new Date(Date.now() + 86400000 * SERVER.match(new RegExp(`const ${plan === 'club' ? 'CLUB' : 'PRO'}_TRIAL_DAYS\\s*= (\\d+)`))[1])
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const PAID = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' };
+
+for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a locked court', () => openCourtPaywall('Tennis')]]) {
+  test(`${how}: each plan button gives the price and the date of the first payment`, async () => {
+    const { ctx, page } = await open('desktop');
+    await page.goto(`${base}/courtdraw-app.html`, { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    await page.evaluate(openIt);
+    for (const plan of Object.keys(PAID)) {
+      const said = (await page.locator(`#modal-paywall button[onclick="startCheckout('${plan}')"]`).innerText()).replace(/\s+/g, ' ');
+      assert(said.toLowerCase().includes(`free until ${firstPayment(plan)}, then ${PAID[plan]}`.toLowerCase()), `${plan}: ${said}`);
+    }
+    await ctx.close();
+  });
+}
+
+test('the account step gives the price and the date for the plan they picked', async () => {
+  for (const plan of Object.keys(PAID)) {
+    const { ctx, page } = await open('desktop');
+    await openPanel(page, plan);
+    const said = await page.locator('#paywall-signin-sub').innerText();
+    assert(said.includes(`No charge until day 8 (${firstPayment(plan)}), then ${PAID[plan]}. Cancel anytime.`), said);
+    await ctx.close();
+  }
+});
+
 test('switching to Sign in reveals password reset', async () => {
   const { ctx, page } = await open('desktop');
   await openPanel(page);

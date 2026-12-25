@@ -406,9 +406,12 @@
       const h1 = document.querySelector('.card-header h1');
       const sub = document.querySelector('.card-header p');
       if (h1) h1.textContent = isClub ? 'Start your Club trial' : 'Start your free Pro trial';
-      if (sub) sub.innerHTML = isClub
-        ? 'Create an account or sign in to activate your <strong>7-day Club trial</strong> — no charge until day 8, cancel anytime.'
-        : 'Create an account or sign in to activate your <strong>7-day Pro trial</strong> — no charge until day 8, cancel anytime.';
+      // The trial is 7 days, as set in create-checkout-session.js.
+      const firstPayment = new Date(Date.now() + 7 * 86400000)
+        .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const paid = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' }[pendingPlan];
+      if (sub) sub.innerHTML = `Create an account or sign in to activate your <strong>7-day ${isClub ? 'Club' : 'Pro'} trial</strong>: `
+        + `no charge until day 8 (${firstPayment}), then ${paid}. Cancel anytime.`;
       // switchTab rewrites this heading, and its sign-up copy says "Free to
       // start — no credit card required". For someone starting a trial that is
       // the wrong promise: a card IS needed, and it is charged on day 8 unless
