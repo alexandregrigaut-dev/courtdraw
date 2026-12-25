@@ -203,11 +203,13 @@ test('running a page generator brings no tracker back', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'generators-'));
   try {
     fs.cpSync(path.join(ROOT, 'scripts'), path.join(dir, 'scripts'), { recursive: true });
+    const APP = 'courtdraw-app.html';   // the generators count the courts in it
+    fs.copyFileSync(path.join(ROOT, APP), path.join(dir, APP));
     for (const [cmd, file] of [['node', 'generate-seo-pages.js'], ['python3', 'generate-seo-pages.py'], ['python3', 'generate-guides.py']]) {
       if (!fs.existsSync(path.join(dir, 'scripts', file))) continue;
-      for (const f of fs.readdirSync(dir)) if (f !== 'scripts') fs.rmSync(path.join(dir, f), { recursive: true });
+      for (const f of fs.readdirSync(dir)) if (f !== 'scripts' && f !== APP) fs.rmSync(path.join(dir, f), { recursive: true });
       execFileSync(cmd, [path.join(dir, 'scripts', file)], { cwd: dir, stdio: 'pipe' });
-      const pages = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.html'));
+      const pages = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.html') && f !== APP);
       assert(pages.length >= 3, `${file} wrote ${pages.length} pages`);
       for (const p of pages) {
         const html = fs.readFileSync(path.join(dir, p), 'utf8');
