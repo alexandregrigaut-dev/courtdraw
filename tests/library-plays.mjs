@@ -115,8 +115,8 @@ const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d));
 test('the page of a sport lists its own plays, each with a link that opens it; the others have no such list', () => {
   for (const d of pages) {
     const html = read(`${d}/index.html`).replace(/&#39;/g, "'"), sport = Object.keys(PAGE).find(s => `${PAGE[s]}-tactics-board` === d);
-    const opened = [...html.matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]), want = PLAYS.filter(p => p.sport === sport);
-    assert([...new Set(opened)].join() === want.map(p => p.id).join(), `${d}: ${opened}`);
+    const opened = [...(html.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/) || [''])[0].matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]), want = PLAYS.filter(p => p.sport === sport);
+    assert([...new Set(opened)].sort().join() === want.map(p => p.id).sort().join(), `${d}: ${opened}`);
     assert(want.every(p => html.includes(`href="/play/${p.id}"`) && html.includes(p.description)), `${d}: a play without its page or its words`);
     assert(/class="[^"]*sp-plays/.test(html) === !!want.length && !/Load in Board/.test(html), `${d}: the section`);
   }
@@ -138,7 +138,7 @@ test('every play on the page of its sport has its board, drawn in the page itsel
 
 test('the lists on the pages are the ones the data gives', async () => {
   const { files } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs')));
-  for (const [file, text] of files(ROOT)) assert(read(file) === text, `${file} is not up to date: run node scripts/sync-plays.mjs`);
+  for (const [file, text] of await files(ROOT)) assert(read(file) === text, `${file} is not up to date: run node scripts/sync-plays.mjs`);
 });
 
 test('the homepage shows plays that are in the library, and all its sports', () => {

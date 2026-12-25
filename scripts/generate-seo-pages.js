@@ -1570,7 +1570,7 @@ function buildPage(sport) {
     .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
     .nav-links a:hover, .nav-links a.active { color: var(--text); }
     .nav-cta { display: flex; align-items: center; gap: 10px; }
-    @media (max-width: 680px) { .nav-links { display: none; } }
+    @media (max-width: 820px) { .nav-links { display: none; } }
 
     /* Page hero */
     .sp-hero { padding: 72px 0 56px; text-align: center; position: relative; overflow: hidden; }
@@ -1954,7 +1954,7 @@ function buildHubPage() {
     .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
     .nav-links a.active { color: var(--text); }
     .nav-cta { display: flex; align-items: center; gap: 10px; }
-    @media (max-width: 680px) { .nav-links { display: none; } }
+    @media (max-width: 820px) { .nav-links { display: none; } }
     .hub-hero { padding: 72px 0 56px; text-align: center; }
     .hub-hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -0.04em; margin: 16px 0; }
     .hub-hero p { color: var(--muted); max-width: 520px; margin: 0 auto; font-size: 1.05rem; }
@@ -2109,7 +2109,10 @@ ${sportUrls}
 
 let generated = 0;
 
+// These two are written by scripts/ad-pages.mjs.
+const AD_PAGES = ['basketball', 'football'];
 for (const sport of SPORTS) {
+  if (AD_PAGES.includes(sport.slug)) continue;
   const dir = path.join(BASE, `${sport.slug}-tactics-board`);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), fill(buildPage(sport)), 'utf8');

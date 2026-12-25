@@ -1288,7 +1288,7 @@ SHARED_CSS = '''    *, *::before, *::after { box-sizing: border-box; margin: 0; 
     .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
     .nav-links a:hover, .nav-links a.active { color: var(--text); }
     .nav-cta { display: flex; align-items: center; gap: 10px; }
-    @media (max-width: 680px) { .nav-links { display: none; } }
+    @media (max-width: 820px) { .nav-links { display: none; } }
     footer { border-top: 1px solid var(--border); padding: 48px 0 32px; }
     .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 32px; }
     @media (max-width: 780px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
@@ -1828,7 +1828,11 @@ def build_sitemap():
 
 # ─── GENERATE ────────────────────────────────────────────────────────────────
 
+# These two are written by scripts/ad-pages.mjs.
+AD_PAGES = ('basketball', 'football')
 for sport in SPORTS:
+  if sport['slug'] in AD_PAGES:
+    continue
   d = os.path.join(BASE, f"{sport['slug']}-tactics-board")
   os.makedirs(d, exist_ok=True)
   with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:

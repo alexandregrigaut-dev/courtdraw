@@ -97,7 +97,7 @@ test('a sentence about PDF, phases or animation says that it is Pro', () => {
   const bad = [];
   for (const f of [...SPORT, ...GUIDES, 'sports/index.html', 'llms.txt', 'manifest.json']) {
     // A table row or a card is judged as a whole, prose sentence by sentence.
-    for (const block of words(f).split(/<\/(?:p|li|tr|h1|h2|h3|div|summary)>|\n\n|",?\n/)) {
+    for (const block of words(f).replace(/<h3>Pro adds<\/h3>\s*<ul>[\s\S]*?<\/ul>/, '').split(/<\/(?:p|li|tr|h1|h2|h3|div|summary)>|\n\n|",?\n/)) {
       const text = block.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
       for (const s of text.split(/(?<=[.!?])\s+/)) {
         if (!/\bPDF\b|\bmulti-phase\b|\bmultiple phases\b|\bseparate phases?\b|two-phase (animation|play)|\banimat(e|ed|ion|ing)\b|phase system/i.test(s)) continue;
@@ -156,8 +156,8 @@ test('a price in euro on a sport page mentions your own currency', () => {
 // ── (n) the right English for each sport ────────────────────────────────────
 test('the football page is also about soccer', () => {
   const s = read('football-tactics-board/index.html');
-  assert(/<title>Football \(Soccer\)/.test(s) && /<h1[^>]*>[^/]*Football \(Soccer\)/.test(s.replace(/<\/?span[^>]*>/g, '')), 'title and heading');
-  assert(/soccer/i.test(words('football-tactics-board/index.html').match(/sp-hero-sub[\s\S]*?<\/p>/)[0]), 'first paragraph');
+  assert(/<h3>[^<]*soccer[^<]*<\/h3>/.test(s), 'its question');
+  assert(/soccer/i.test(words('football-tactics-board/index.html').match(/sp-body[\s\S]*?<\/p>/)[0]), 'first paragraph');
 });
 test('no touchline where the sport has none', () => {
   const none_ = SPORT.filter(f => /^(tennis|beach-tennis|pickleball|padel|padbol|squash|badminton|table-tennis|racquetball|basketball|netball|volleyball|beach-volleyball|american-football|ice-hockey|roller-hockey|water-polo|korfball|floorball|lacrosse|fistball)-/.test(f));
