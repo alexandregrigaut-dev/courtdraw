@@ -422,9 +422,8 @@ const boardIsClear = page => page.evaluate(() => {
 for (const size of [[390, 760], [844, 390], [1280, 760]]) {
   test(`the notice at ${size}: once, in its own strip above the board`, async () => {
     const { ctx, page } = await openApp(size, true);
-    const seen = () => page.evaluate(() => localStorage.getItem('courtdraw_new_terms_seen'));
-    if (size[0] < 1000) assert(!(await page.isVisible(NOTICE)) && !(await seen()), 'on a phone the bars are there first');
     await page.waitForSelector(NOTICE, { state: 'visible' });
+    if (size[0] < 1000) assert(await page.evaluate((n) => document.querySelector(n).getBoundingClientRect().top >= document.getElementById('app-header').getBoundingClientRect().bottom - 1, NOTICE), 'on a phone it is under the top bar');
     assert(/We updated our Terms: you can now withdraw from a new Pro or Club subscription within 14 days\./.test(await page.textContent(NOTICE)));
     const link = page.locator(NOTICE + ' a');
     assert(await link.getAttribute('href') === '/terms#withdrawal' && await link.getAttribute('target') === '_blank', 'the board stays open');
