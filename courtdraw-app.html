@@ -4159,7 +4159,7 @@ function drawObject(ctx, obj, preview) {
   ctx.fillStyle = obj.color;
   ctx.lineWidth = obj.lineWidth * (canvasW / 1000);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (obj.type === 'dashed-arrow') ctx.setLineDash([8,5]);
+  if (obj.type === 'dashed-arrow') ctx.setLineDash([8, 5].map(d => d * Math.max(1, canvasW / 1000)));   // a large picture has longer dashes
   else ctx.setLineDash([]);
 
   switch(obj.type) {
@@ -4976,6 +4976,7 @@ document.getElementById('text-input-field').addEventListener('blur', () => {
 // go when another play or another court comes on the board (forgetSteps).
 let _stepNo = 0;
 function boardNow() {
+  stopAnimation();   // whoever asks is about to change something
   return JSON.stringify({ objects: state.objects, tokens: state.tokenPositions, formation: _activeFormationId });
 }
 function steps() {
@@ -4993,6 +4994,7 @@ function remember(before, all) {
   updateUndoButtons();
 }
 function forgetSteps() {
+  stopAnimation();
   state.steps = [];
   state.beforeGesture = null;
   updateUndoButtons();
@@ -5003,6 +5005,7 @@ function wholeBoard() {
   return { phases: state.phases, currentPhase: state.currentPhase, steps: state.steps };
 }
 function takeStep(from, to) {
+  stopAnimation();
   const step = steps()[from].pop();
   document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
   deselectObject(false);
@@ -5248,8 +5251,7 @@ function sizeTokens() {
     Math.min(window.innerWidth, window.innerHeight) >= 600 || most < 5 ? '' : most < 8 ? 'some' : 'many';
 }
 
-function createTokenEl(i) {
-  const t = state.tokenPositions[i];
+function tokenEl(t) {
   const el = document.createElement('div');
   if (t.team === 'ball') {
     el.className = 'player-token ball-token';
@@ -5258,6 +5260,10 @@ function createTokenEl(i) {
     el.className = `player-token team-${t.team}`;
     setTokenLabel(el, t.label);
   }
+  return el;
+}
+function createTokenEl(i) {
+  const t = state.tokenPositions[i], el = tokenEl(t);
   el.dataset.idx = i;
   document.getElementById('token-layer').appendChild(el);
   makeDraggable(el, i);
@@ -5860,6 +5866,7 @@ function setLibFilter(tag) {
 }
 
 function saveTactic() {
+  stopAnimation();
   let name = document.getElementById('tactic-name-input').value.trim();
   if (!name) {
     const court = COURTS.find(c => c.id === state.courtId);
@@ -6288,123 +6295,21 @@ function exitSessionPresent() {
 }
 
 // ── Export session as PDF ────────────────────
-async function exportSessionPDF() {
-  if (!_presentSession) return;
-  const plays = _presentSession.plays;
-  if (!plays.length) return;
-  showToast('Rendering session PDF…');
-
-  const W = 2400, H = 1440;
-  const dataUrls = [];
-
-  for (const p of plays) {
-    const tactic = asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId));
-    if (!tactic) continue;
-    try {
-      const url = await _renderTacticDataUrl(tactic, W, H);
-      dataUrls.push({ url, name: tactic.name, duration: p.duration });
-    } catch(err) {
-      console.warn('Session PDF: failed to render play', tactic.name, err);
+function exportSessionPDF() {
+  if (!_presentSession || !_presentSession.plays.length) return;
+  return printPlays(_presentSession.name || 'Session', async () => {
+    const plays = [];
+    for (const [i, p] of _presentSession.plays.entries()) {
+      const tactic = asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId));
+      if (!tactic) continue;
+      const phases = tactic.phases?.length ? tactic.phases
+        : [{ objects: tactic.objects, tokens: tactic.tokens?.length ? tactic.tokens : getDefaultTokensForCourt(tactic.courtId) }];
+      try {
+        plays.push({ name: `${i + 1}. ${tactic.name}${p.duration ? ` · ${p.duration} min` : ''}`, notes: tactic.notes,
+          pictures: await phasePictures(tactic.courtId, phases) });
+      } catch (err) { console.warn('Session PDF: failed to render play', tactic.name, err); }
     }
-  }
-
-  if (!dataUrls.length) { showToast('No plays could be rendered.'); return; }
-
-  const win = window.open('', '_blank');
-  if (!win) { showToast('Allow pop-ups to export session PDF.'); return; }
-  const sessionTitle = escHtml(_presentSession.name || 'Session');
-  const e = escHtml;
-  const imgBlocks = dataUrls.map((d, i) => {
-    const dur = d.duration ? ` · ${d.duration} min` : '';
-    return `<div class="play-page"><div class="play-label">${i+1}. ${e(d.name)}${e(dur)}</div><img src="${d.url}" alt="${e(d.name)}"></div>`;
-  }).join('');
-
-  win.document.write(`<!DOCTYPE html><html><head><title>${sessionTitle}</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#fff;font-family:system-ui,sans-serif}
-.action-bar{display:flex;gap:12px;padding:12px 20px;background:#1d4ed8;align-items:center;position:sticky;top:0;z-index:10}
-.action-bar span{color:rgba(255,255,255,0.8);font-size:14px;font-weight:700;margin-right:auto}
-.btn-print{padding:8px 18px;border:none;border-radius:8px;background:#fff;color:#1d4ed8;font-size:14px;font-weight:700;cursor:pointer}
-.play-page{page-break-after:always;padding:0 0 32px;}
-.play-label{padding:10px 20px 6px;font-size:15px;font-weight:700;color:#0a1628;border-bottom:2px solid #e2e8f0;margin-bottom:0;}
-img{width:100%;height:auto;display:block}
-@media print{.action-bar{display:none}.play-page{page-break-after:always;padding:0}@page{margin:0;size:landscape}}
-</style></head><body>
-<div class="action-bar"><span>${sessionTitle}</span><button class="btn-print" onclick="window.print()">🖨 Print / Save PDF</button></div>
-${imgBlocks}
-</body></html>`);
-  win.document.close();
-  showToast('Session PDF ready!');
-}
-
-async function _renderTacticDataUrl(tactic, W, H) {
-  return new Promise((resolve, reject) => {
-    const off = document.createElement('canvas');
-    off.width = W; off.height = H;
-    const oc = off.getContext('2d');
-    const court = COURTS.find(c => c.id === tactic.courtId) || COURTS[0];
-    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`;
-    const blob = new Blob([svgStr], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Court SVG load failed')); };
-    img.onload = () => {
-      oc.drawImage(img, 0, 0, W, H);
-      URL.revokeObjectURL(url);
-
-      const savedW = canvasW, savedH = canvasH;
-      canvasW = W; canvasH = H;
-      const sc = savedH > 0 ? H / savedH : 6;
-      const pRad  = Math.round(16 * sc);
-      const pFont = Math.round(10 * sc);
-      const pStk  = Math.max(1, Math.round(2 * sc));
-      const bDiam = Math.round(16 * sc);
-
-      const objs   = tactic.objects || [];
-      const tokens = (tactic.tokens && tactic.tokens.length)
-        ? tactic.tokens
-        : (window.__getDefaultTokens ? window.__getDefaultTokens(tactic.courtId) : []);
-
-      // Temporarily swap global state for drawObject
-      const _savedObjs   = state.objects;
-      const _savedTokens = state.tokenPositions;
-      const _savedCourt  = state.courtId;
-      state.objects         = objs;
-      state.tokenPositions  = tokens;
-      state.courtId         = tactic.courtId;
-
-      for (const obj of objs) drawObject(oc, obj);
-
-      state.objects        = _savedObjs;
-      state.tokenPositions = _savedTokens;
-      state.courtId        = _savedCourt;
-      canvasW = savedW; canvasH = savedH;
-
-      for (const t of tokens) {
-        if (t.team === 'ball') continue;
-        const x = t.pct[0] * W, y = t.pct[1] * H;
-        oc.beginPath(); oc.arc(x, y, pRad, 0, Math.PI * 2);
-        oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
-        oc.fill();
-        oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = pStk; oc.stroke();
-        oc.fillStyle = labelInk(teamFill(t.team));
-        oc.font = `bold ${pFont}px system-ui`; oc.textAlign = 'center'; oc.textBaseline = 'middle';
-        oc.fillText(t.label, x, y);
-      }
-
-      const ballPromises = tokens.filter(t => t.team === 'ball').map(t => new Promise(res => {
-        const bsvg = getBallSvg(tactic.courtId);
-        const burl = URL.createObjectURL(new Blob([bsvg], { type: 'image/svg+xml' }));
-        const bi = new Image();
-        bi.onload = () => { oc.drawImage(bi, t.pct[0]*W - bDiam/2, t.pct[1]*H - bDiam/2, bDiam, bDiam); URL.revokeObjectURL(burl); res(); };
-        bi.onerror = () => { URL.revokeObjectURL(burl); res(); };
-        bi.src = burl;
-      }));
-
-      Promise.all(ballPromises).then(() => resolve(off.toDataURL('image/png')));
-    };
-    img.src = url;
+    return plays;
   });
 }
 
@@ -7593,315 +7498,221 @@ function drawQrOnCanvas(ctx, url, x, y, boxSize) {
 }
 
 // ══════════════════════════════════════════════
+// THE BOARD AS A PICTURE: PNG, print, session and clip
+// ══════════════════════════════════════════════
+// Every picture is drawn here, with sizes that only follow the picture, so it is
+// the same from a phone, a tablet and a computer.
+const PICTURE_PLAYER = 0.055;   // across, as a part of the picture's height
+function svgPicture(svg) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), img = new Image();
+    img.onload  = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Court render failed')); };
+    img.src = url;
+  });
+}
+// The court and the ball are made once, however many times they are drawn.
+async function boardArt(courtId, W, H) {
+  const court = COURTS.find(c => c.id === courtId) || COURTS[0], ground = document.createElement('canvas');
+  ground.width = W; ground.height = H;
+  const [img, ball] = await Promise.all([
+    svgPicture(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`),
+    svgPicture(getBallSvg(courtId)).catch(() => null)]);
+  ground.getContext('2d').drawImage(img, 0, 0, W, H);
+  return { W, H, ground, ball };
+}
+// `over` draws between the court and the play: a photo or a video.
+function paintBoard(oc, { W, H, ground, ball }, objects, tokens, over) {
+  oc.clearRect(0, 0, W, H);
+  oc.drawImage(ground, 0, 0);
+  if (over) over();
+  // drawObject works in the size and the direction of the board on screen.
+  const screen = [canvasW, canvasH, state.portraitRotated];
+  canvasW = W; canvasH = H; state.portraitRotated = false;
+  try { for (const obj of objects) drawObject(oc, obj); }
+  finally { [canvasW, canvasH, state.portraitRotated] = screen; }
+
+  const size = H * PICTURE_PLAYER;
+  oc.save();
+  oc.textAlign = 'center'; oc.textBaseline = 'middle';
+  oc.font = `bold ${Math.round(size * 0.32)}px system-ui`; oc.lineWidth = size / 16;
+  // The ball last, so that it is never under a player.
+  for (const t of [...tokens].sort((a, b) => (a.team === 'ball') - (b.team === 'ball'))) {
+    const x = t.pct[0] * W, y = t.pct[1] * H;
+    oc.globalAlpha = t.see ?? 1;
+    if (t.team === 'ball') { if (ball) oc.drawImage(ball, x - size / 4, y - size / 4, size / 2, size / 2); continue; }
+    oc.beginPath(); oc.arc(x, y, size / 2, 0, Math.PI * 2);
+    oc.fillStyle = teamFill(t.team); oc.fill();
+    oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.stroke();
+    oc.fillStyle = labelInk(teamFill(t.team));
+    oc.fillText(t.label, x, y);
+  }
+  oc.restore();
+}
+// A club's pictures carry its name and logo along the lower edge.
+async function paintClub(oc, W, H) {
+  if (!state.isClub || !(state.clubLogoUrl || state.clubName)) return;
+  const high = H / 15, side = high / 3;
+  oc.save();
+  oc.fillStyle = 'rgba(0,0,0,0.55)'; oc.fillRect(0, H - high, W, high);
+  oc.font = `bold ${Math.round(high * 0.38)}px system-ui`;
+  oc.fillStyle = '#ffffff'; oc.globalAlpha = 0.95; oc.textAlign = 'right'; oc.textBaseline = 'middle';
+  oc.fillText(state.clubName || '', W - side, H - high / 2);
+  oc.restore();
+  if (!state.clubLogoUrl) return;
+  const logo = new Image();
+  await new Promise(done => { logo.onload = logo.onerror = done; logo.src = state.clubLogoUrl; });
+  if (!logo.naturalWidth) return;
+  const h = high * 0.7, w = Math.min(logo.naturalWidth * h / logo.naturalHeight, high * 5);
+  oc.drawImage(logo, side, H - high * 0.85, w, h);
+}
+// One picture for every phase of a play.
+async function phasePictures(courtId, phases, club) {
+  const W = phases.length > 1 ? 1600 : 2400, H = W * 0.6, sheet = document.createElement('canvas'), oc = sheet.getContext('2d');
+  sheet.width = W; sheet.height = H;
+  const art = await boardArt(courtId, W, H), pictures = [];
+  for (const ph of phases) {
+    paintBoard(oc, art, ph.objects || [], ph.tokens || []);
+    if (club) await paintClub(oc, W, H);
+    pictures.push(sheet.toDataURL('image/png'));
+  }
+  return pictures;
+}
+// The page to print, in a window of its own. It opens at the click, because a
+// browser stops a window that comes later. `plays` gives [{ name, notes, pictures }];
+// a play with several phases gets four of them on a page, numbered.
+async function printPlays(title, plays) {
+  const win = window.open('', '_blank'), e = escHtml;
+  if (!win) { showToast('Allow pop-ups to use Print / PDF'); return; }
+  win.document.write('<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px system-ui;padding:20px">Preparing your print…</p>');
+  let made;
+  try { made = (await plays()).filter(p => p.pictures.length); if (!made.length) throw new Error('nothing to print'); }
+  catch (err) { console.warn('[CourtDraw] print:', err); win.close(); showToast('Export failed — could not render court.'); return; }
+  const sheets = made.flatMap(p => {
+    const many = p.pictures.length > 1, list = [];
+    for (let i = 0; i < p.pictures.length; i += 4) {
+      const head = i ? '' : (p.name ? `<h1>${e(p.name)}</h1>` : '') + (p.notes ? `<p>${e(p.notes)}</p>` : '');
+      list.push(`<section class="${many ? 'many' : 'one'}">${head}<div>${p.pictures.slice(i, i + 4).map((src, j) =>
+        `<figure>${many ? `<figcaption>Phase ${i + j + 1}</figcaption>` : ''}<img src="${src}" alt="${e(p.name || title)}${many ? `, phase ${i + j + 1}` : ''}"></figure>`).join('')}</div></section>`);
+    }
+    return list;
+  });
+  const single = made.length === 1 && made[0].pictures.length === 1;
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;color:#0a1628;font-family:system-ui,sans-serif}
+.action-bar{display:flex;flex-wrap:wrap;gap:8px 12px;padding:10px 16px;background:#1d4ed8;align-items:center;position:sticky;top:0}
+.action-bar span{color:#fff;font-size:14px;font-weight:700;margin-right:auto;overflow-wrap:anywhere}
+button{min-height:44px;padding:8px 16px;border:1.5px solid #fff;border-radius:8px;font:700 14px system-ui,sans-serif;cursor:pointer;background:#fff;color:#1d4ed8}
+.btn-dl{background:none;color:#fff}
+section{padding:12px 16px}
+h1{font-size:16px;margin-bottom:4px} p{font-size:13px;line-height:1.4;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+figcaption{font-size:13px;font-weight:700;margin-bottom:3px}
+img{width:100%;height:auto;display:block}
+.many div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+@page{size:landscape;margin:10mm}
+@media print{
+.action-bar{display:none} section{padding:0;break-after:page} section:last-child{break-after:auto}
+.one figure{max-width:260mm;margin:auto}
+.many div{grid-template-columns:1fr 1fr;gap:4mm 6mm;max-width:250mm;margin:auto} figure{break-inside:avoid}
+}
+</style></head><body>
+<div class="action-bar"><span>${e(title)}</span>${single ? '<button class="btn-dl">⬇ Download PNG</button>' : ''}<button onclick="window.print()">🖨 Print / Save PDF</button></div>
+${sheets.join('\n')}
+</body></html>`);
+  win.document.close();
+  const save = win.document.querySelector('.btn-dl');
+  if (save) save.onclick = () => {
+    const a = win.document.createElement('a');
+    a.href = made[0].pictures[0]; a.download = title.replace(/[^a-z0-9]/gi, '-') + '.png'; a.click();
+  };
+  win.focus();
+}
+
+// ══════════════════════════════════════════════
 // EXPORT PNG
 // ══════════════════════════════════════════════
-function exportPNG() {
+async function exportPNG() {
   gtag('event', 'export_play', { event_category: 'engagement', format: 'png', court_id: state.courtId });
   if (typeof window.__trackActivation === 'function') window.__trackActivation('exportedPNG');
   const W = 1200, H = 720;
   const off = document.createElement('canvas');
   off.width = W; off.height = H;
   const oc = off.getContext('2d');
-  const court = COURTS.find(c => c.id === state.courtId) || COURTS[0];
-  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`;
-  const blob = new Blob([svgStr], {type:'image/svg+xml'});
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.onerror = () => { URL.revokeObjectURL(url); showToast('Export failed — could not render court.'); };
-  img.onload = () => {
-    oc.drawImage(img, 0, 0, W, H);
-    URL.revokeObjectURL(url);
-
-    // Draw video/image overlay if one is currently loaded (same layer order as on screen)
-    const _vidEl = document.getElementById('video-overlay');
-    const _imgEl = document.getElementById('image-overlay');
-    if (_vidEl && _vidEl.style.display !== 'none' && _vidEl.readyState >= 2) {
-      const iw = _vidEl.videoWidth || W, ih = _vidEl.videoHeight || H;
-      const scale = Math.min(W / iw, H / ih);
-      const dw = iw * scale, dh = ih * scale;
-      oc.save();
-      oc.globalAlpha = parseFloat(_vidEl.style.opacity) || 0.75;
-      oc.drawImage(_vidEl, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      oc.restore();
-    } else if (_imgEl && _imgEl.style.display !== 'none' && _imgEl.complete && _imgEl.naturalWidth) {
-      const iw = _imgEl.naturalWidth, ih = _imgEl.naturalHeight;
-      const scale = Math.min(W / iw, H / ih);
-      const dw = iw * scale, dh = ih * scale;
-      oc.save();
-      oc.globalAlpha = parseFloat(_imgEl.style.opacity) || 0.75;
-      oc.drawImage(_imgEl, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      oc.restore();
-    }
-
-    const savedW = canvasW, savedH = canvasH;
-    canvasW = W; canvasH = H;
-
-    // Scale factor: how much larger the export canvas is vs the live canvas.
-    // e.g. live canvasH≈234px, export H=720 → scale≈3.08
-    // All token sizes are derived from this so the export matches the live app exactly.
-    const exportScale  = savedH > 0 ? H / savedH : 3;
-    const playerRadius = Math.round(16 * exportScale);          // live CSS radius = 16px (32px token)
-    const playerFont   = Math.round(10 * exportScale);          // live CSS font = 10px
-    const playerStroke = Math.max(1, Math.round(2 * exportScale)); // live CSS border = 2px
-    const ballDiam     = Math.round(16 * exportScale);          // live CSS ball = 16px × 16px
-
-    for (const obj of state.objects) drawObject(oc, obj);
-    // Draw player tokens (non-ball) synchronously; ball tokens need async SVG load
-    for (const t of state.tokenPositions) {
-      if (t.team === 'ball') continue;
-      const x = t.pct[0] * W, y = t.pct[1] * H;
-      oc.beginPath(); oc.arc(x, y, playerRadius, 0, Math.PI*2);
-      oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
-      oc.fill();
-      oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = playerStroke; oc.stroke();
-      oc.fillStyle = labelInk(teamFill(t.team)); oc.font = `bold ${playerFont}px system-ui`;
-      oc.textAlign = 'center'; oc.textBaseline = 'middle';
-      oc.fillText(t.label, x, y);
-    }
-    canvasW = savedW; canvasH = savedH;
-
-    // ── Draw ball tokens async (SVG → canvas image) ─────────────────────────
-    const ballTokens = state.tokenPositions.filter(t => t.team === 'ball');
-    const ballPromises = ballTokens.map(t => new Promise(resolve => {
-      const svgStr = getBallSvg(state.courtId);
-      const ballBlob = new Blob([svgStr], { type: 'image/svg+xml' });
-      const ballUrl  = URL.createObjectURL(ballBlob);
-      const bi = new Image();
-      bi.onload = () => {
-        const bx = t.pct[0] * W, by = t.pct[1] * H;
-        oc.drawImage(bi, bx - ballDiam / 2, by - ballDiam / 2, ballDiam, ballDiam);
-        URL.revokeObjectURL(ballUrl);
-        resolve();
-      };
-      bi.onerror = () => { URL.revokeObjectURL(ballUrl); resolve(); };
-      bi.src = ballUrl;
-    }));
-
-    Promise.all(ballPromises).then(() => {
-    // ── Branding / watermark ────────────────────────────────────────────────
-    const FOOT_H = 48, FOOT_PAD = 16;
-    const finalizePng = () => {
-      const filename = `courtdraw-${state.courtId}.png`;
-      off.toBlob(blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.download = filename; a.href = url; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        // On mobile with Web Share API: show share button instead of plain toast
-        if (window.innerWidth < 768 && navigator.share) {
-          _showExportShareBanner(blob, filename);
-        } else {
-          showToast('Play exported!');
-        }
-      }, 'image/png');
-    };
-
-    if (state.isClub && (state.clubLogoUrl || state.clubName)) {
-      // Club branding: footer bar matching PDF style
-      oc.save();
-      oc.fillStyle = 'rgba(0,0,0,0.55)';
-      oc.fillRect(0, H - FOOT_H, W, FOOT_H);
-      if (state.clubName) {
-        oc.font = `bold ${Math.round(FOOT_H * 0.38)}px system-ui`;
-        oc.fillStyle = '#ffffff'; oc.globalAlpha = 0.95;
-        oc.textAlign = 'right'; oc.textBaseline = 'middle';
-        oc.fillText(state.clubName, W - FOOT_PAD, H - FOOT_H / 2);
-      }
-      oc.restore();
-      if (state.clubLogoUrl) {
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          const logoH = FOOT_H - 14;
-          const logoW = Math.min(logoImg.naturalWidth * (logoH / logoImg.naturalHeight), 240);
-          oc.drawImage(logoImg, FOOT_PAD, H - FOOT_H + 7, logoW, logoH);
-          finalizePng();
-        };
-        logoImg.onerror = finalizePng;
-        logoImg.src = state.clubLogoUrl;
-      } else {
-        finalizePng();
-      }
-    } else if (!state.isPro && !state.isClub) {
-      // Free watermark — domain plus an explicit value prop, so a diagram
-      // forwarded in a group chat reads as an invitation, not just a logo.
-      oc.save();
-      oc.globalAlpha = 0.55; oc.fillStyle = 'rgba(0,0,0,0.4)';
-      oc.fillRect(W - 190, H - 46, 180, 38);
-      oc.globalAlpha = 0.85; oc.fillStyle = '#ffffff';
-      oc.font = '600 10px system-ui'; oc.textAlign = 'right'; oc.textBaseline = 'middle';
-      oc.fillText('FREE TACTICS BOARD', W - 14, H - 34);
-      oc.globalAlpha = 0.9;
-      oc.font = 'bold 15px system-ui';
-      oc.fillText('courtdraw.app', W - 14, H - 17);
-      oc.restore();
-      // QR code — a printed/forwarded free export is a passive distribution
-      // channel; a scannable link back costs nothing and works even when the
-      // text watermark isn't legible (low-res forward, printed handout).
-      // Never blocks the export: if the QR lib fails to load, we still export.
-      loadQrLib()
-        .then(() => drawQrOnCanvas(oc, 'https://courtdraw.app?utm_source=export_qr&utm_medium=png&utm_campaign=viral_loop', 14, H - 78, 64))
-        .catch(() => {})
-        .then(finalizePng);
-      successMomentUpsell('export', "That's a great play. Share it clean — no watermark — with Pro.");
-    } else {
-      finalizePng(); // Pro/Club — clean export, no watermark, no QR
-    }
-    }); // end Promise.all(ballPromises).then
+  // A photo or a video that lies over the court on screen lies there too.
+  const media = () => {
+    const vid = document.getElementById('video-overlay'), photo = document.getElementById('image-overlay');
+    const el = vid.style.display !== 'none' && vid.readyState >= 2 ? vid
+      : photo.style.display !== 'none' && photo.complete && photo.naturalWidth ? photo : null;
+    if (!el) return;
+    const w = el.videoWidth || el.naturalWidth || W, h = el.videoHeight || el.naturalHeight || H, scale = Math.min(W / w, H / h);
+    oc.save();
+    oc.globalAlpha = parseFloat(el.style.opacity) || 0.75;
+    oc.drawImage(el, (W - w * scale) / 2, (H - h * scale) / 2, w * scale, h * scale);
+    oc.restore();
   };
-  img.src = url;
+  try { paintBoard(oc, await boardArt(state.courtId, W, H), state.objects, state.tokenPositions, media); }
+  catch { showToast('Export failed — could not render court.'); return; }
+
+  // ── Branding / watermark ────────────────────────────────────────────────
+  const finalizePng = () => {
+    const filename = `courtdraw-${state.courtId}.png`;
+    off.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = filename; a.href = url; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      // On mobile with Web Share API: show share button instead of plain toast
+      if (window.innerWidth < 768 && navigator.share) {
+        _showExportShareBanner(blob, filename);
+      } else {
+        showToast('Play exported!');
+      }
+    }, 'image/png');
+  };
+
+  if (!state.isPro && !state.isClub) {
+    // Free watermark — domain plus an explicit value prop, so a diagram
+    // forwarded in a group chat reads as an invitation, not just a logo.
+    oc.save();
+    oc.globalAlpha = 0.55; oc.fillStyle = 'rgba(0,0,0,0.4)';
+    oc.fillRect(W - 190, H - 46, 180, 38);
+    oc.globalAlpha = 0.85; oc.fillStyle = '#ffffff';
+    oc.font = '600 10px system-ui'; oc.textAlign = 'right'; oc.textBaseline = 'middle';
+    oc.fillText('FREE TACTICS BOARD', W - 14, H - 34);
+    oc.globalAlpha = 0.9;
+    oc.font = 'bold 15px system-ui';
+    oc.fillText('courtdraw.app', W - 14, H - 17);
+    oc.restore();
+    // QR code — a printed/forwarded free export is a passive distribution
+    // channel; a scannable link back costs nothing and works even when the
+    // text watermark isn't legible (low-res forward, printed handout).
+    // Never blocks the export: if the QR lib fails to load, we still export.
+    loadQrLib()
+      .then(() => drawQrOnCanvas(oc, 'https://courtdraw.app?utm_source=export_qr&utm_medium=png&utm_campaign=viral_loop', 14, H - 78, 64))
+      .catch(() => {})
+      .then(finalizePng);
+    successMomentUpsell('export', "That's a great play. Share it clean — no watermark — with Pro.");
+  } else {
+    await paintClub(oc, W, H); // Pro/Club — no watermark, no QR
+    finalizePng();
+  }
 }
 
 // ══════════════════════════════════════════════
 // PDF EXPORT
 // ══════════════════════════════════════════════
+// Every phase of the play, on as few pages as it takes.
 function exportPDF() {
   if (!state.isPro && !state.isClub) { showFeaturePreview('export', 'Print / PDF export is a Pro feature. Upgrade to unlock clean PDF exports.'); return; }
   gtag('event', 'export_play', { event_category: 'engagement', format: 'pdf', court_id: state.courtId });
-  const W = 2400, H = 1440;
-  const off = document.createElement('canvas');
-  off.width = W; off.height = H;
-  const oc = off.getContext('2d');
+  saveCurrentPhase();
   const court = COURTS.find(c => c.id === state.courtId) || COURTS[0];
-  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`;
-  const blob = new Blob([svgStr], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.onerror = () => { URL.revokeObjectURL(url); showToast('Export failed — could not render court.'); };
-  img.onload = () => {
-    oc.drawImage(img, 0, 0, W, H);
-    URL.revokeObjectURL(url);
-    const savedW = canvasW, savedH = canvasH;
-    canvasW = W; canvasH = H;
-
-    // Same scale-factor approach as PNG export — sizes match the live app exactly
-    const pdfScale      = savedH > 0 ? H / savedH : 6;
-    const pdfPlayerRad  = Math.round(16 * pdfScale);
-    const pdfPlayerFont = Math.round(10 * pdfScale);
-    const pdfStroke     = Math.max(1, Math.round(2 * pdfScale));
-    const pdfBallDiam   = Math.round(16 * pdfScale);
-
-    for (const obj of state.objects) drawObject(oc, obj);
-    // Draw player tokens synchronously; ball tokens rendered async below
-    for (const t of state.tokenPositions) {
-      if (t.team === 'ball') continue;
-      const x = t.pct[0] * W, y = t.pct[1] * H;
-      oc.beginPath(); oc.arc(x, y, pdfPlayerRad, 0, Math.PI * 2);
-      oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
-      oc.fill();
-      oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = pdfStroke; oc.stroke();
-      oc.fillStyle = labelInk(teamFill(t.team));
-      oc.font = `bold ${pdfPlayerFont}px system-ui`; oc.textAlign = 'center'; oc.textBaseline = 'middle';
-      oc.fillText(t.label, x, y);
-    }
-    // Draw ball tokens as proper SVG images
-    const pdfBallPromises = state.tokenPositions.filter(t => t.team === 'ball').map(t => new Promise(resolve => {
-      const bsvg = getBallSvg(state.courtId);
-      const burl = URL.createObjectURL(new Blob([bsvg], { type: 'image/svg+xml' }));
-      const bi = new Image();
-      bi.onload = () => {
-        oc.drawImage(bi, t.pct[0]*W - pdfBallDiam/2, t.pct[1]*H - pdfBallDiam/2, pdfBallDiam, pdfBallDiam);
-        URL.revokeObjectURL(burl); resolve();
-      };
-      bi.onerror = () => { URL.revokeObjectURL(burl); resolve(); };
-      bi.src = burl;
-    }));
-    Promise.all(pdfBallPromises).then(() => {
-    // ── Branding footer drawn directly onto the canvas ──────────────────────
-    // Free users: subtle watermark centre. Club: logo BL + name BR. Pro: clean.
-    const FOOT_H   = 90;          // footer bar height in px (at W×H resolution)
-    const FOOT_PAD = 36;
-
-    const openPrintWindow = (dataUrl) => {
-      canvasW = savedW; canvasH = savedH;
-      const win = window.open('', '_blank');
-      if (!win) { showToast('Allow pop-ups to use Print / PDF'); return; }
-      const title = (state.isClub && state.clubName)
-        ? `${state.clubName} — ${court.name}`
-        : `CourtDraw — ${court.name}`;
-      const safeTitle = escHtml(title);
-      const dlFilename = title.replace(/[^a-z0-9]/gi,'-') + '.png';
-      win.document.write(`<!DOCTYPE html><html><head><title>${safeTitle}</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#fff;display:flex;flex-direction:column;min-height:100vh}
-.action-bar{display:flex;gap:12px;padding:12px 20px;background:#1d4ed8;align-items:center}
-.action-bar span{color:rgba(255,255,255,0.7);font-family:system-ui,sans-serif;font-size:13px;margin-right:auto}
-.btn-print,.btn-dl{padding:8px 18px;border:none;border-radius:8px;font-family:system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer}
-.btn-print{background:#fff;color:#1d4ed8}
-.btn-dl{background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.4)}
-img.court-img{width:100%;height:auto;display:block}
-@media print{.action-bar{display:none}img.court-img{width:100%;height:auto}@page{margin:0;size:landscape}}
-</style>
-</head>
-<body>
-<div class="action-bar">
-  <span>${safeTitle}</span>
-  <button class="btn-dl" onclick="dl()">&#x2B07; Download PNG</button>
-  <button class="btn-print" onclick="window.print()">&#x1F5A8; Print</button>
-</div>
-<img class="court-img" src="${dataUrl}" alt="${safeTitle}">
-<script>
-function dl(){
-  var a=document.createElement('a');
-  a.href=document.querySelector('img.court-img').src;
-  a.download='${dlFilename}';
-  a.click();
-}
-<\/script>
-</body></html>`);
-      win.document.close();
-      win.addEventListener('load', () => { win.focus(); });
-      showToast('Print dialog opened.');
-    };
-
-    const finalizePdf = () => {
-      const dataUrl = off.toDataURL('image/png');
-      openPrintWindow(dataUrl);
-    };
-
-    if (state.isClub && (state.clubLogoUrl || state.clubName)) {
-      // Club branding: semi-transparent footer bar
-      oc.save();
-      oc.fillStyle = 'rgba(0,0,0,0.55)';
-      oc.fillRect(0, H - FOOT_H, W, FOOT_H);
-      // Club name — bottom right
-      if (state.clubName) {
-        oc.font = `bold ${Math.round(FOOT_H * 0.38)}px system-ui`;
-        oc.fillStyle = '#ffffff';
-        oc.globalAlpha = 0.95;
-        oc.textAlign = 'right';
-        oc.textBaseline = 'middle';
-        oc.fillText(
-          state.clubName,
-          W - FOOT_PAD,
-          H - FOOT_H / 2
-        );
-      }
-      oc.restore();
-      // Club logo — bottom left (load async since it's a base64 data URL)
-      if (state.clubLogoUrl) {
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          const logoH = FOOT_H - 20;
-          const logoW = Math.min(logoImg.naturalWidth * (logoH / logoImg.naturalHeight), 320);
-          oc.drawImage(logoImg, FOOT_PAD, H - FOOT_H + 10, logoW, logoH);
-          canvasW = savedW; canvasH = savedH;
-          finalizePdf();
-        };
-        logoImg.onerror = () => { canvasW = savedW; canvasH = savedH; finalizePdf(); };
-        logoImg.src = state.clubLogoUrl;
-      } else {
-        canvasW = savedW; canvasH = savedH;
-        finalizePdf();
-      }
-    } else {
-      // Pro — clean, no watermark
-      canvasW = savedW; canvasH = savedH;
-      finalizePdf();
-    }
-    }); // end Promise.all(pdfBallPromises).then
-  };
-  img.src = url;
+  const phases = state.phases?.length ? state.phases : [{ objects: state.objects, tokens: state.tokenPositions }];
+  return printPlays(`${(state.isClub && state.clubName) || 'CourtDraw'} — ${court.name}`,
+    async () => [{ pictures: await phasePictures(state.courtId, structuredClone(phases), true) }]);
 }
 
 // ══════════════════════════════════════════════
@@ -8504,6 +8315,10 @@ function saveCurrentPhase() {
 }
 
 function loadPhase(idx) {
+  stopAnimation();
+  showPhase(idx);
+}
+function showPhase(idx) {
   deselectObject(false);
   saveCurrentPhase();
   state.currentPhase = idx;
@@ -8531,8 +8346,8 @@ function addPhase() {
   showToast(`Phase ${state.phases.length} added.`);
 }
 
-function prevPhase() { stopAnimation(); if (state.currentPhase > 0) loadPhase(state.currentPhase - 1); }
-function nextPhase() { stopAnimation(); if (state.phases && state.currentPhase < state.phases.length - 1) loadPhase(state.currentPhase + 1); }
+function prevPhase() { if (state.currentPhase > 0) loadPhase(state.currentPhase - 1); }
+function nextPhase() { if (state.phases && state.currentPhase < state.phases.length - 1) loadPhase(state.currentPhase + 1); }
 
 function updatePhaseUI() {
   if (!state.phases) return;
@@ -8580,8 +8395,47 @@ function updatePhaseUI() {
 // ══════════════════════════════════════════════
 // ANIMATED PLAYBACK
 // ══════════════════════════════════════════════
-let animInterval = null;
-let animSpeedMs  = 2000; // ms per phase — configurable via speed selector
+// One phase lasts animSpeedMs. First everybody holds, so that the lines can be
+// read; then the players and the ball glide to their place in the next phase, and
+// its lines come when they are there. The board, presentation mode and the clip
+// all play from frameAt().
+let animInterval = null;   // the next frame while playing
+let animSpeedMs  = 2000;   // ms per phase — configurable via speed selector
+const HOLD = 0.3;          // the part of a phase before they go
+
+// Who is who in the next phase: the same team and label, then the order in the team.
+function samePlayers(from, to) {
+  const pairs = from.map(() => -1), taken = new Set();
+  const pair = same => from.forEach((a, i) => {
+    if (pairs[i] >= 0) return;
+    const j = to.findIndex((b, n) => !taken.has(n) && b.team === a.team && same(a, b));
+    if (j >= 0) { pairs[i] = j; taken.add(j); }
+  });
+  pair((a, b) => a.label === b.label);
+  pair(() => true);
+  return { pairs, joining: to.filter((_, n) => !taken.has(n)) };
+}
+// What is on the board at a time counted in phases: 1.5 is between the second and
+// the third. The players come in the order of the phase, then those who join.
+function frameAt(phases, time, glide = true) {
+  const phase = Math.min(phases.length - 1, Math.floor(time)), { objects = [], tokens = [] } = phases[phase], next = phases[phase + 1];
+  const part = next && glide ? Math.max(0, time - phase - HOLD) / (1 - HOLD) : 0;
+  if (!part) return { phase, objects, tokens };
+  const k = part * part * (3 - 2 * part), { pairs, joining } = samePlayers(tokens, next.tokens || []);
+  return { phase, objects, tokens: [
+    ...tokens.map((t, i) => { const to = next.tokens[pairs[i]]; return to ? { ...t, pct: t.pct.map((v, n) => v + (to.pct[n] - v) * k) } : { ...t, see: 1 - k }; }),
+    ...joining.map(t => ({ ...t, see: k }))] };
+}
+// Puts the players of a frame on the board on screen. state keeps their real places.
+function showFrame(frame) {
+  const layer = document.getElementById('token-layer');
+  frame.tokens.forEach((t, i) => {
+    const el = layer.children[i] || tokenEl(t);
+    if (!el.parentNode) layer.appendChild(el);
+    positionToken(el, ...t.pct);
+    el.style.opacity = t.see ?? '';
+  });
+}
 
 function setAnimSpeed(val) {
   animSpeedMs = parseInt(val, 10) || 2000;
@@ -8602,44 +8456,44 @@ function toggleAnimation() {
 }
 
 function startAnimation() {
-  const btn = document.getElementById('btn-play-anim');
-  if (btn) { btn.textContent = '⏹'; btn.classList.add('playing'); }
-  const speedSel = document.getElementById('anim-speed-select');
-  if (speedSel) speedSel.style.display = '';
-
-  // Always start from beginning for auto-play
-  if (state.currentPhase >= state.phases.length - 1) loadPhase(0);
-
-  animInterval = setInterval(() => {
-    const tokenLayer = document.getElementById('token-layer');
-    const flash = () => {
-      if (tokenLayer) {
-        tokenLayer.style.transition = 'opacity 0.18s';
-        tokenLayer.style.opacity = '0.4';
-        setTimeout(() => { tokenLayer.style.opacity = '1'; tokenLayer.style.transition = ''; }, 180);
-      }
-    };
-    if (state.currentPhase < state.phases.length - 1) {
-      loadPhase(state.currentPhase + 1);
-      flash();
-    } else if (state.loopAnimation) {
-      loadPhase(0);
-      flash();
-    } else {
-      stopAnimation();
-    }
-  }, animSpeedMs);
+  const btn = document.getElementById('btn-play-anim'), last = state.phases.length - 1;
+  btn.textContent = '⏹'; btn.classList.add('playing');
+  deselectObject(false);
+  saveCurrentPhase();
+  // From the phase on screen, and from the start when that is the last one
+  if (state.currentPhase >= last) showPhase(0);
+  const glide = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let began = performance.now() - state.currentPhase * animSpeedMs;
+  const step = () => {
+    const now = performance.now();
+    let time = (now - began) / animSpeedMs;
+    if (state.loopAnimation && time >= last + 1) { began = now; time = 0; }
+    const frame = frameAt(state.phases, time, glide);
+    if (frame.phase !== state.currentPhase) showPhase(frame.phase);
+    if (time >= last && !state.loopAnimation) { stopAnimation(); return; }
+    showFrame(frame);
+    animInterval = requestAnimationFrame(step);
+  };
+  animInterval = requestAnimationFrame(step);
+  updatePhaseUI();
 }
 
+// Leaves the phase it was in on the board, with everybody at their real place.
 function stopAnimation() {
-  if (animInterval) { clearInterval(animInterval); animInterval = null; }
+  if (!animInterval) return;
+  cancelAnimationFrame(animInterval);
+  animInterval = null;
   const btn = document.getElementById('btn-play-anim');
-  if (btn) { btn.textContent = '▶'; btn.classList.remove('playing'); }
-  const canvas = document.getElementById('drawing-canvas');
-  const tokenLayer = document.getElementById('token-layer');
-  if (canvas) canvas.style.opacity = '1';
-  if (tokenLayer) { tokenLayer.style.opacity = '1'; tokenLayer.style.transition = ''; }
+  btn.textContent = '▶'; btn.classList.remove('playing');
+  [...document.getElementById('token-layer').children].forEach((el, i) => {
+    el.style.opacity = '';
+    if (i >= state.tokenPositions.length) el.remove();   // was only joining
+  });
+  repositionTokens();
+  updatePhaseUI();
 }
+// Whoever touches the board wants to change it.
+document.getElementById('board-area').addEventListener('pointerdown', stopAnimation, true);
 
 function toggleCumulative() {
   state.cumulativePhases = !state.cumulativePhases;
@@ -8805,67 +8659,6 @@ function closeMedia() {
 function closeVideo() { closeMedia(); }
 
 // ── Clip export ──────────────────────────────────────────────────────────
-// Renders one board frame (court + objects + tokens) to an offscreen canvas.
-// Returns a Promise that resolves once all async SVG drawing is done.
-function renderFrameToCanvas(oc, W, H, objects, tokens) {
-  return new Promise((resolve, reject) => {
-    const court = COURTS.find(c => c.id === state.courtId) || COURTS[0];
-    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="${W}" height="${H}">${court.svg()}</svg>`;
-    const blob = new Blob([svgStr], { type: 'image/svg+xml' });
-    const url  = URL.createObjectURL(blob);
-    const img  = new Image();
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Court render failed')); };
-    img.onload  = () => {
-      oc.clearRect(0, 0, W, H);
-      oc.drawImage(img, 0, 0, W, H);
-      URL.revokeObjectURL(url);
-
-      // Temporarily override canvasW/H so drawObject scales correctly
-      const savedW = canvasW, savedH = canvasH;
-      canvasW = W; canvasH = H;
-      for (const obj of objects) drawObject(oc, obj);
-
-      const exportScale  = savedH > 0 ? H / savedH : 3;
-      const playerRadius = Math.round(16 * exportScale);
-      const playerFont   = Math.round(10 * exportScale);
-      const playerStroke = Math.max(1, Math.round(2 * exportScale));
-      const ballDiam     = Math.round(16 * exportScale);
-
-      for (const t of tokens) {
-        if (t.team === 'ball') continue;
-        const x = t.pct[0] * W, y = t.pct[1] * H;
-        oc.beginPath(); oc.arc(x, y, playerRadius, 0, Math.PI * 2);
-        oc.fillStyle = t.team === 'red' ? (state.teamColorB || '#dc2626') : (state.teamColorA || '#60a5fa');
-        oc.fill();
-        oc.strokeStyle = 'rgba(255,255,255,0.7)'; oc.lineWidth = playerStroke; oc.stroke();
-        oc.fillStyle = labelInk(teamFill(t.team)); oc.font = `bold ${playerFont}px system-ui`;
-        oc.textAlign = 'center'; oc.textBaseline = 'middle';
-        oc.fillText(t.label, x, y);
-      }
-      canvasW = savedW; canvasH = savedH;
-
-      // Ball tokens require async SVG load
-      const balls = tokens.filter(t => t.team === 'ball');
-      if (!balls.length) { resolve(); return; }
-      const ballSvgStr = getBallSvg(state.courtId);
-      const ballBlob   = new Blob([ballSvgStr], { type: 'image/svg+xml' });
-      const ballUrl    = URL.createObjectURL(ballBlob);
-      const bi = new Image();
-      bi.onload = () => {
-        for (const t of balls) {
-          const bx = t.pct[0] * W, by = t.pct[1] * H;
-          oc.drawImage(bi, bx - ballDiam / 2, by - ballDiam / 2, ballDiam, ballDiam);
-        }
-        URL.revokeObjectURL(ballUrl);
-        resolve();
-      };
-      bi.onerror = () => { URL.revokeObjectURL(ballUrl); resolve(); };
-      bi.src = ballUrl;
-    };
-    img.src = url;
-  });
-}
-
 async function exportClip() {
   if (!state.isPro && !state.isClub) {
     showFeaturePreview('export', 'Clip export is a Pro feature. Export your phase animation as a shareable video.');
@@ -8887,56 +8680,49 @@ async function exportClip() {
     return;
   }
 
-  const W = 1200, H = 720;
+  const W = 1200, H = 720, FPS = 30;
   const off = document.createElement('canvas');
   off.width = W; off.height = H;
   const oc = off.getContext('2d');
-
-  let stream;
-  try { stream = off.captureStream(10); } catch {
-    showToast('Clip export failed — canvas capture not supported in this browser.');
-    return;
-  }
-
-  const chunks = [];
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3000000 });
-  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-
-  const ext = mimeType.startsWith('video/mp4') ? 'mp4' : 'webm';
-  recorder.onstop = () => {
-    const blob = new Blob(chunks, { type: mimeType });
-    const dlUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = dlUrl; a.download = `courtdraw-play.${ext}`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(dlUrl), 2000);
-    showToast('Clip downloaded!');
-  };
-  recorder.onerror = () => showToast('Clip export failed — try again.');
-
-  showToast('Exporting clip…');
-  recorder.start();
-
-  const savedPhase = state.currentPhase;
-  const MS_PER_PHASE = 1500; // hold each phase for 1.5 s
+  saveCurrentPhase();
+  const phases = structuredClone(state.phases), last = phases.length - 1, ms = animSpeedMs;
 
   try {
-    for (let i = 0; i < state.phases.length; i++) {
-      const ph = state.phases[i];
-      await renderFrameToCanvas(oc, W, H, ph.objects || [], ph.tokens || state.tokenPositions);
-      await new Promise(r => setTimeout(r, MS_PER_PHASE));
+    const art = await boardArt(state.courtId, W, H), stream = off.captureStream(FPS), chunks = [];
+    const paint = time => { const f = frameAt(phases, time); paintBoard(oc, art, f.objects, f.tokens); };
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000 });
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    const finished = new Promise((done, fail) => { recorder.onstop = done; recorder.onerror = e => fail(e.error || e); });
+    showToast('Exporting clip…', (last + 1) * ms);
+    paint(0);
+    recorder.start();
+    const began = performance.now();
+    // The last phase stays as long as the others.
+    for (let time = 0; time < last + 1; time = (performance.now() - began) / ms) {
+      paint(time);
+      await new Promise(r => setTimeout(r, 1000 / FPS));
     }
-    await new Promise(r => setTimeout(r, 400)); // brief hold on last frame
+    recorder.stop();
+    await finished;
+    const type = mimeType.split(';')[0];
+    offerClip(new Blob(chunks, { type }), `courtdraw-play.${type === 'video/mp4' ? 'mp4' : 'webm'}`);
   } catch (e) {
-    console.warn('[CourtDraw] Clip render error:', e);
-    try { recorder.stop(); } catch {}
+    console.warn('[CourtDraw] Clip:', e);
     showToast('Clip export failed — try again.');
-    loadPhase(savedPhase);
-    return;
   }
-
-  recorder.stop();
-  loadPhase(savedPhase); // restore original phase
+}
+// On a phone or tablet the clip goes to the share sheet, from where it can also be
+// saved. That needs a new tap: the first one is too long ago when the clip is done.
+function offerClip(blob, filename) {
+  const file = new File([blob], filename, { type: blob.type });
+  let share = false;
+  try { share = window.matchMedia('(pointer: coarse)').matches && !!navigator.share && navigator.canShare({ files: [file] }); } catch {}
+  if (share) { _showExportShareBanner(blob, filename, '✓ Your clip is ready', 60000); return; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast('Clip downloaded!');
 }
 
 // ── Presentation Mode ─────────────────────────────────────────────────────
@@ -9110,12 +8896,12 @@ function applyFormation(formationId) {
 function _resetActiveFormation() { _activeFormationId = null; }
 
 let _exportShareBlob = null, _exportShareFilename = null, _exportShareTimer = null;
-function _showExportShareBanner(blob, filename) {
+function _showExportShareBanner(blob, filename, says = '✓ PNG saved', ms = 7000) {
   _exportShareBlob = blob; _exportShareFilename = filename;
   const b = document.getElementById('export-share-banner');
-  if (b) b.classList.add('show');
+  if (b) { b.firstElementChild.textContent = says; b.classList.add('show'); }
   clearTimeout(_exportShareTimer);
-  _exportShareTimer = setTimeout(_dismissExportShareBanner, 7000);
+  _exportShareTimer = setTimeout(_dismissExportShareBanner, ms);
 }
 function _dismissExportShareBanner() {
   const b = document.getElementById('export-share-banner');
@@ -9127,7 +8913,7 @@ function doExportShare() {
   _dismissExportShareBanner();
   if (!blob || !navigator.share) return;
   gtag('event', 'share_play_native', { event_category: 'engagement', court_id: state.courtId });
-  const file = new File([blob], filename, { type: 'image/png' });
+  const file = new File([blob], filename, { type: blob.type });
   let canShare = false;
   try { canShare = !!navigator.canShare && navigator.canShare({ files: [file] }); } catch {}
   (canShare
@@ -10930,10 +10716,10 @@ document.addEventListener('DOMContentLoaded', init);
     <button class="pres-btn pres-exit" onclick="exitPresentation()">✕ Exit</button>
   </div>
   <div id="pres-bottom-bar">
-    <button class="pres-btn" onclick="stopAnimation(); prevPhase();">◀</button>
+    <button class="pres-btn" onclick="prevPhase()">◀</button>
     <button class="pres-btn" id="pres-play-btn" onclick="toggleAnimation()">▶ Play</button>
     <span id="pres-phase-label">Phase 1 / 1</span>
-    <button class="pres-btn" onclick="stopAnimation(); nextPhase();">▶</button>
+    <button class="pres-btn" onclick="nextPhase()">▶</button>
   </div>
 </div>
 
