@@ -470,7 +470,7 @@
         .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       const paid = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' }[pendingPlan];
       if (sub) sub.innerHTML = `Create an account or sign in to activate your <strong>7-day ${isClub ? 'Club' : 'Pro'} trial</strong>: `
-        + `no charge until the trial ends (${firstPayment}), then ${paid}. Cancel before then and you pay nothing. You see the final price, in your own currency where available, before you confirm.`;
+        + `no charge until the trial ends (${firstPayment}), then ${paid}. Cancel before then and you pay nothing. You see the final price before you confirm.`;
       // switchTab rewrites this heading, and its sign-up copy says "Free to
       // start — no credit card required". For someone starting a trial that is
       // the wrong promise: a card IS needed, and it is charged on day 8 unless

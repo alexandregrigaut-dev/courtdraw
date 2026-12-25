@@ -1772,7 +1772,7 @@ ${playsSection}
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free ${sport.faqSport} tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the ${sport.name} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month, in your own currency where available) unlocks all %%SPORTS%% sports, unlimited saves, animated phases, clean exports, and PDF.</p>
+        <p>Yes — CourtDraw is completely free to start. Open the ${sport.name} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animated phases, clean exports, and PDF.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>
@@ -1806,7 +1806,7 @@ ${playsSection}
     <h2>Start Drawing <span class="gradient-text">${sport.name} Plays</span> Free</h2>
     <p>No install. No credit card. Works on every device, even offline.</p>
     <a href="/courtdraw-app.html?court=${sport.primaryCourtId}" class="btn btn-primary btn-lg">Open ${sport.name} Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year, in your own currency where available</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 

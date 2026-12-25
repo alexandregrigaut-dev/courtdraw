@@ -157,6 +157,17 @@ test('the link carries the name of the saved play, and no old one', async () => 
   await page.evaluate(() => loadTactic(0)); await page.waitForTimeout(500); await page.evaluate(() => loadLibraryPlay(TACTICS_LIBRARY[0].id)).catch(() => 0);
 });
 
+test('a ready-made play that is shared unchanged keeps its name, a changed one is the coach\'s own', async () => {
+  const { page } = await open('computer', { plan: 'pro', court: 'basketball_half' });
+  const sent = () => page.evaluate(async () => { let url; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async u => { url = u; } } }); shareBoard(); await new Promise(r => setTimeout(r, 50)); return JSON.parse(decodeURIComponent(atob(new URL(url).searchParams.get('p')))).name; });
+  const load = async () => { await page.evaluate(() => loadCommunityPlay(TACTICS_LIBRARY.find(t => t.id === 'basketball_pick_and_roll'))); await page.waitForTimeout(500); };
+  await load(); assert(await sent() === 'Pick and Roll', `unchanged: ${await sent()}`);
+  await draw(page); assert(await sent() === undefined, 'after a line'); await page.evaluate(() => undo()); assert(await sent() === 'Pick and Roll', 'after undo');
+  await page.evaluate(() => addPhase()); assert(await sent() === undefined, 'with one more phase');
+  await load(); await page.evaluate(() => clearBoard()); await draw(page); assert(await sent() === undefined, 'after clearing');
+  await load(); await page.evaluate(() => { openSaveDialog(); document.getElementById('tactic-name-quick').value = 'Ours'; quickSaveTactic(); }); assert(await sent() === 'Ours', 'the name it was saved under');
+});
+
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of ['chromium', 'webkit']) {

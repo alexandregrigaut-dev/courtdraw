@@ -296,7 +296,7 @@ def render(g):
     <h2>{g["cta_heading"]}</h2>
     <p>{g["cta_sub"]}</p>
     <a href="/courtdraw-app.html" class="btn btn-primary btn-lg">Open CourtDraw →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year, in your own currency where available</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 

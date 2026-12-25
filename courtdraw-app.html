@@ -2649,7 +2649,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <div class="pw-sec-terms" data-trial-terms="club">7 days free, then €99 every year</div>
           <div class="pw-sec-badge club-badge">€10/coach/yr</div>
         </button>
-        <p class="pw-price-note">You see the final price, in your own currency where available, before you confirm.</p>
+        <p class="pw-price-note">You see the final price before you confirm.</p>
       </div>
 
       <div class="pw-grid">
@@ -3775,6 +3775,7 @@ const state = {
   teamColorB: null,  // Club custom "red" team color (hex)
   freeCourt: null,
   savedTactics: [],
+  readyPlay: null,  // { name, phases } of the ready-made play that was opened
   openPlay: null,   // { id, name } of the saved play that is on the board
   playsKey: null,   // the list on the device that savedTactics was read from
   savedSessions: [],
@@ -5050,7 +5051,7 @@ function remember(before, all) {
   if (!before || (!all && before === boardNow())) return;
   const list = steps();
   list.undo.push({ no: ++_stepNo, board: before, all });
-  if (list.undo.length > 50) list.undo.shift();
+  if (list.undo.length > 50) { list.undo.shift(); state.readyPlay = null; }
   list.redo = [];
   saveCurrentPhase();
   updateUndoButtons();
@@ -5059,7 +5060,7 @@ function forgetSteps() {
   stopAnimation();
   state.steps = [];
   state.beforeGesture = null;
-  state.openPlay = null;
+  state.openPlay = state.readyPlay = null;
   updateUndoButtons();
 }
 // `all` is for the one action that takes every phase: clearing the board.
@@ -6713,7 +6714,7 @@ function showPaywallSignIn(planKey, source) {
   if (sub) {
     const terms = PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro;
     sub.innerHTML = `Creating your account starts a <strong>7-day free ${terms.name} trial</strong>.`
-      + ` No charge until the trial ends (${firstPaymentDate()}), then ${terms.then}. Cancel before then and you pay nothing. You see the final price, in your own currency where available, before you confirm.`
+      + ` No charge until the trial ends (${firstPaymentDate()}), then ${terms.then}. Cancel before then and you pay nothing. You see the final price before you confirm.`
       + ' Your board is still here; you won\u2019t lose it.';
   }
   // The panel replaces a list that may have been scrolled, and it is taller
@@ -7335,7 +7336,7 @@ let _trialBannerDayKey = null;
 let _billingDeepLinkHandled = false;
 let _sessionsDeepLinkHandled = false;
 
-// Minor units -> the customer's own currency. Returns null rather than guessing:
+// Minor units -> the currency the customer pays in. Returns null rather than guessing:
 // checkout bills in five currencies, and a wrong figure is worse than none.
 function formatTrialAmount(amount, currency) {
   if (typeof amount !== 'number' || !currency) return null;
@@ -7844,7 +7845,9 @@ function shareBoard() {
     tokens: state.tokenPositions,
     positions: POSITIONS,
   };
-  if (state.openPlay) payload.name = state.openPlay.name;   // the title of the page that opens
+  // The title of the page that opens. A ready-made play keeps its name until it is changed.
+  const ready = state.readyPlay, same = ready && ready.phases === state.phases.length && !state.steps.some(s => s?.undo.length);
+  if (state.openPlay || same) payload.name = (state.openPlay || ready).name;
   // A single-phase board is the common case, and for it phases[0] is a
   // byte-for-byte copy of objects and tokens above — every player and every
   // arrow travelling twice. That doubling is what put the full-squad sports
@@ -8826,7 +8829,9 @@ async function exportClip() {
       await new Promise(r => setTimeout(r, 1000 / FPS));
     }
     recorder.stop();
-    await finished;
+    // A browser that never hands the recording over must not keep the coach waiting.
+    await Promise.race([finished, new Promise((_, fail) => setTimeout(() => fail(new Error('the recording did not end')), 5000))]);
+    if (!chunks.length) throw new Error('the recording is empty');
     const type = mimeType.split(';')[0];
     offerClip(new Blob(chunks, { type }), `courtdraw-play.${type === 'video/mp4' ? 'mp4' : 'webm'}`);
   } catch (e) {
@@ -10310,6 +10315,7 @@ function handleCommPlayClick(sliceIdx) {
 function loadCommunityPlay(t) {
   // All community plays accessible to all tiers — no gate
   loadLibTactic(t._source === 'club' ? asOwnerSawIt(t) : t);
+  state.readyPlay = { name: t.name, phases: state.phases.length };
   if (t.authorName && t.authorName !== 'CourtDraw Team') {
     showAuthorCredit(t.authorName);
   }
@@ -11536,10 +11542,14 @@ onAuthStateChanged(auth, async user => {
     window.addEventListener('cd-play-kept', () => {
       if (!ready || localStorage.getItem(DISMISSED_KEY)) return;
       setTimeout(() => {
+        // One note at a time: this one waits for the next save or share.
+        if (document.querySelector('#toast.show.upgrade-toast, #export-share-banner.show')) return;
         banner.classList.add('ready');
         requestAnimationFrame(() => banner.classList.add('visible'));
-      }, 600);
+      }, 1500);
     });
+    new MutationObserver(() => { if (banner.classList.contains('visible') && document.querySelector('#toast.show.upgrade-toast')) hideBanner(false); })
+      .observe(document.getElementById('toast'), { attributes: true, attributeFilter: ['class'] });
     document.getElementById('board-area').addEventListener('pointerdown', () => { if (banner.classList.contains('visible')) hideBanner(false); }, true);
     function hideBanner(permanent) {
       banner.classList.remove('visible');

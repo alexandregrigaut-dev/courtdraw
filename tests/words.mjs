@@ -149,8 +149,9 @@ test('the library links on the sport pages open the library', () => {
   for (const f of SPORT) for (const m of read(f).matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*Community Librar[^<]*)<\/a>/g)) if (m[1] !== '/community') bad.push(`${f}: ${m[2].trim()} → ${m[1]}`);
   none(bad);
 });
-test('a price in euro on a sport page mentions your own currency', () => {
-  none(SPORT.concat(GUIDES).filter(f => /Pro from €6/.test(read(f)) && !/Pro from €6\/month[^<]*own currency where available/.test(read(f))));
+test('no page promises a price in your own currency: Stripe holds euro only', () => {
+  none(found([...PAGES, ...MADE], /\bown currency|local currency|currency where available/gi, f => read(f).replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')));
+  assert(/Free forever · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('padel-tactics-board/index.html')), 'the line of prices');
 });
 
 // ── (n) the right English for each sport ────────────────────────────────────

@@ -255,7 +255,7 @@ test('it names the chosen plan and the trial terms', async () => {
 const SERVER = fs.readFileSync(path.join(ROOT, 'netlify/functions/create-checkout-session.js'), 'utf8');
 const firstPayment = (plan) => new Date(Date.now() + 86400000 * SERVER.match(new RegExp(`const ${plan === 'club' ? 'CLUB' : 'PRO'}_TRIAL_DAYS\\s*= (\\d+)`))[1])
   .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const FINAL_PRICE = 'You see the final price, in your own currency where available, before you confirm.';
+const FINAL_PRICE = 'You see the final price before you confirm.';
 const PAID = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' };
 
 for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a locked court', () => openCourtPaywall('Tennis')]]) {

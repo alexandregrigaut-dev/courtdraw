@@ -206,7 +206,7 @@ for (const how of ['email', 'Google']) for (const [asked, plan] of
     assert(!/no credit card/i.test(said) && /no charge until the trial ends/i.test(said), `the page says: ${said}`);
     const date = new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     const paid = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' }[plan];
-    assert(said.includes(`no charge until the trial ends (${date}), then ${paid}. Cancel before then and you pay nothing. You see the final price, in your own currency where available, before you confirm.`), `the price and the date of the first payment: ${said}`);
+    assert(said.includes(`no charge until the trial ends (${date}), then ${paid}. Cancel before then and you pay nothing. You see the final price before you confirm.`), `the price and the date of the first payment: ${said}`);
     await page.locator('#tab-signin').click(); await page.locator('#tab-signup').click();
     assert(!/no credit card/i.test(await headline(page)), 'switching tabs brought back "no credit card required"');
     await signUp(page, how);

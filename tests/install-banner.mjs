@@ -62,21 +62,22 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebK
 const BANNER = '#pwa-banner';
 let base, browser;
 
-async function open({ welcomed = true, width = 390, height = 844 } = {}) {
+async function open({ welcomed = true, told = true, width = 390, height = 844 } = {}) {
   const ctx = await browser.newContext({
     viewport: { width, height }, userAgent: IPHONE, hasTouch: true, isMobile: true, serviceWorkers: 'block',
   });
   await ctx.route(u => u.origin !== base, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', r =>
     r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
-  await ctx.addInitScript(w => { 
+  await ctx.addInitScript(([w, told]) => {
     // Cookies answered already: until then the banner waits (tests/cookie-choice.mjs).
     localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
+    if (told) localStorage.setItem('cd_guest_note', '1');   // the note after a guest's first save
     if (!w) return;
     localStorage.setItem('cd_welcomed', '1');
     // They chose a court before, so the court picker does not open first.
     localStorage.setItem('courtdraw_free_court', 'padel');
-  }, welcomed);
+  }, [welcomed, told]);
   const page = await ctx.newPage();
   await page.goto(`${base}/courtdraw-app.html`);
   await page.waitForFunction(() => typeof window.__signInWithGoogleInline === 'function');
@@ -132,10 +133,21 @@ test('it comes after a play is saved, and goes when they draw on', async () => {
   await save(page); await inView(page);
 });
 
+test('it waits while another note is open, and comes with the next save or share', async () => {
+  const page = await open({ told: false });
+  await save(page); await page.waitForFunction(() => document.querySelector('#toast.show.upgrade-toast'));
+  await page.waitForTimeout(1500); assert(!await shown(page), 'both at once after the first save');
+  await page.evaluate(() => document.getElementById('toast').classList.remove('show')); await page.waitForTimeout(800); assert(!await shown(page), 'it came by itself');
+  await save(page); await inView(page);
+  await page.evaluate(() => showUpgradeToast('A note', 'Go', () => {}, 0)); await page.waitForTimeout(600); assert(!await shown(page), 'a later note comes on top of it');
+});
+
 test('it comes after a play is shared', async () => {
   const page = await open();
-  await page.evaluate(() => { navigator.share = async () => {}; return sendShareLink('https://example.com/', 'x'); });
-  await inView(page);
+  const share = () => page.evaluate(() => { navigator.share = async () => {}; return sendShareLink('https://example.com/', 'x'); });
+  await share(); await page.waitForFunction(() => document.querySelector('#toast.show.upgrade-toast'));   // the first share has a note of its own
+  await page.evaluate(() => document.getElementById('toast').classList.remove('show'));
+  await share(); await inView(page);
 });
 
 test('it goes away the moment the paywall opens, and Club can be tapped', async () => {

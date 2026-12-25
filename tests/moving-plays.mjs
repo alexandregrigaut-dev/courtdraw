@@ -183,6 +183,13 @@ for (const files of [true, false]) test(`on a phone the finished clip ${files ? 
   await ctx.close();
 });
 
+for (const [what, stop] of Object.entries({ 'never ends': '', 'is empty': 'this.onstop();' })) test(`a recording that ${what} is said, and gives no file`, async () => {
+  const { ctx, page } = await open('computer', { phases: 2 });
+  await page.evaluate(stop => { setAnimSpeed(1000); window.saved = []; HTMLAnchorElement.prototype.click = function () { saved.push(this.download); };
+    window.MediaRecorder = class { static isTypeSupported() { return true; } start() {} }; MediaRecorder.prototype.stop = new Function(stop); HTMLCanvasElement.prototype.captureStream = () => ({}); exportClip(); }, stop);
+  await page.waitForFunction(() => said.some(m => /Clip export failed/.test(m)), null, { timeout: 12000 }); assert(!await page.evaluate(() => saved.length), 'an empty file'); await ctx.close();
+});
+
 // ── The print ────────────────────────────────────────────────────────────────
 async function print(page, ask = () => exportPDF()) {
   const [sheet] = await Promise.all([page.context().waitForEvent('page'), page.evaluate(ask)]);
