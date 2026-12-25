@@ -255,6 +255,7 @@ test('it names the chosen plan and the trial terms', async () => {
 const SERVER = fs.readFileSync(path.join(ROOT, 'netlify/functions/create-checkout-session.js'), 'utf8');
 const firstPayment = (plan) => new Date(Date.now() + 86400000 * SERVER.match(new RegExp(`const ${plan === 'club' ? 'CLUB' : 'PRO'}_TRIAL_DAYS\\s*= (\\d+)`))[1])
   .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const FINAL_PRICE = 'You see the final price, in your own currency where available, before you confirm.';
 const PAID = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' };
 
 for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a locked court', () => openCourtPaywall('Tennis')]]) {
@@ -263,6 +264,10 @@ for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a
     await page.goto(`${base}/courtdraw-app.html`, { waitUntil: 'load' });
     await page.waitForTimeout(500);
     await page.evaluate(openIt);
+    const note = page.locator('#modal-paywall .pw-price-note');
+    assert(await note.isVisible() && (await note.innerText()) === FINAL_PRICE, 'the note on the final price');
+    const [under, over] = [await note.boundingBox(), await page.locator('#modal-paywall .pw-sec-btn').first().boundingBox()];
+    assert(under.y >= over.y + over.height, 'the note stands under the plan buttons');
     for (const plan of Object.keys(PAID)) {
       const said = (await page.locator(`#modal-paywall button[onclick="startCheckout('${plan}')"]`).innerText()).replace(/\s+/g, ' ');
       assert(said.toLowerCase().includes(`free until ${firstPayment(plan)}, then ${PAID[plan]}`.toLowerCase()), `${plan}: ${said}`);
@@ -276,9 +281,25 @@ test('the account step gives the price and the date for the plan they picked', a
     const { ctx, page } = await open('desktop');
     await openPanel(page, plan);
     const said = await page.locator('#paywall-signin-sub').innerText();
-    assert(said.includes(`No charge until day 8 (${firstPayment(plan)}), then ${PAID[plan]}. Cancel anytime.`), said);
+    assert(said.includes(`No charge until day 8 (${firstPayment(plan)}), then ${PAID[plan]}. Cancel anytime. ${FINAL_PRICE}`), said);
+    assert(!(await page.locator('#modal-paywall .pw-price-note').isVisible()), 'said once');
     await ctx.close();
   }
+});
+
+test('on a 390x760 phone the main button needs no scrolling', async () => {
+  const { ctx, page } = await open('desktop');
+  await page.setViewportSize({ width: 390, height: 760 });
+  const inView = async (sel) => { const b = await page.locator(sel).boundingBox(); assert(b && b.y >= 0 && b.y + b.height <= 760, `${sel}: ${JSON.stringify(b)}`); };
+  await openPanel(page, 'proYearly');
+  await inView('#paywall-google-btn'); await inView('#paywall-email-btn');
+  await page.evaluate(() => { closeModal('modal-paywall'); openCourtPaywall('Tennis'); });
+  await page.waitForTimeout(500);
+  await inView(`#modal-paywall button[onclick="startCheckout('proMonthly')"]`);
+  await page.goto(`${base}/login.html?checkout=proYearly`, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  await inView('#signup-btn');
+  await ctx.close();
 });
 
 test('switching to Sign in reveals password reset', async () => {

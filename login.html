@@ -200,6 +200,12 @@
       font-size: 0.85rem; margin-bottom: 18px; display: none;
     }
     .success-msg.visible { display: block; }
+    /* On a phone the button to create an account is in view without scrolling. */
+    @media (max-width: 480px) {
+      .logo-wrap { margin-bottom: 16px; }
+      .card { padding-top: 24px; }
+      .card-header, .tabs { margin-bottom: 20px; }
+    }
   </style>
 </head>
 <body>
@@ -411,7 +417,7 @@
         .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       const paid = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' }[pendingPlan];
       if (sub) sub.innerHTML = `Create an account or sign in to activate your <strong>7-day ${isClub ? 'Club' : 'Pro'} trial</strong>: `
-        + `no charge until day 8 (${firstPayment}), then ${paid}. Cancel anytime.`;
+        + `no charge until day 8 (${firstPayment}), then ${paid}. Cancel anytime. You see the final price, in your own currency where available, before you confirm.`;
       // switchTab rewrites this heading, and its sign-up copy says "Free to
       // start — no credit card required". For someone starting a trial that is
       // the wrong promise: a card IS needed, and it is charged on day 8 unless
