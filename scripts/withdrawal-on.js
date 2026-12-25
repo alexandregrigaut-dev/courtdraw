@@ -4,8 +4,8 @@
 //   node scripts/withdrawal-on.js
 //
 // Run it only after Alex has approved the final texts. Take out each
-// "[for review]" mark as its text is approved and fill in each
-// "[... to be added]". While one is left, this refuses and changes nothing.
+// "[for Alex's approval]" mark as its text is approved and fill in each
+// "[... to be added]" or "[... to be checked]". While one is left, this refuses and changes nothing.
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -18,7 +18,7 @@ function stop(lines) { console.error(lines.join('\n')); process.exit(1); }
 
 if (/const WITHDRAWAL_ON = true;/.test(read('courtdraw-app.html'))) stop(['Withdrawals are already on. Nothing changed.']);
 
-const open = TEXTS.flatMap(f => (read(f).match(/\[for review\]|\[[^\]\n]*to be added\]/gi) || []).map(m => `  ${f}: ${m}`));
+const open = TEXTS.flatMap(f => (read(f).match(/\[for Alex's approval\]|\[[^\]\n]*to be (?:added|checked)\]/gi) || []).map(m => `  ${f}: ${m}`));
 if (open.length) stop(['Not switched on. Still open:', ...open]);
 
 // Everything is worked out first and written at the end, so a problem halfway

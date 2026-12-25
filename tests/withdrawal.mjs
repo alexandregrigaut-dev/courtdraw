@@ -34,7 +34,7 @@ function copy(name) {
 const IS_ON = /const WITHDRAWAL_ON = true;/.test(read(ROOT, 'courtdraw-app.html'));
 const whileOff = (name, fn) => { if (!IS_ON) test(name, fn); };
 const TEXTS = ['drafts/withdraw.html', 'drafts/terms.html', 'netlify/functions/_withdrawal.js'];
-const REVIEW = /\[for review\]/gi, OPEN = /\[[^\]\n]*to be added\]/gi;
+const REVIEW = /\[for Alex's approval\]/gi, OPEN = /\[[^\]\n]*to be (added|checked)\]/gi;
 function edit(root, f, fn) { fs.writeFileSync(path.join(root, f), fn(read(root, f))); }
 const turnOn = root => spawnSync('node', [path.join(root, 'scripts/withdrawal-on.js')], { cwd: root, encoding: 'utf8' });
 
@@ -109,16 +109,18 @@ whileOff('off: the page and the draft terms are not served, and nothing links to
   assert(/non-refundable/.test(read(ROOT, 'terms.html')), 'the live terms are unchanged');
 });
 
-whileOff('every legal text is marked for review, and the name and address are a placeholder', async () => {
+whileOff('every legal text waits for approval, and the name and address are a placeholder', async () => {
   for (const f of TEXTS) assert(read(ROOT, f).match(REVIEW)?.length >= 2, f);
   assert(/\[Business name and business address: to be added\]/.test(read(ROOT, 'drafts/terms.html')));
 });
 
 whileOff('the draft terms: 14 days from the start of the trial, full refund, Hungarian law', async () => {
   const terms = read(ROOT, 'drafts/terms.html').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
-  assert(/The 14 days start on the day your free trial starts\./.test(terms) && /They do not start again when the trial becomes a paid subscription\./.test(terms), 'when the 14 days start');
+  assert(/The 14 days start on the day your free trial starts\./.test(terms) && /They do not start again when the trial becomes a paid subscription, as long as we clearly showed you the price and the date of the first payment before you ordered\./.test(terms), 'when the 14 days start');
   assert(/refund in full what you paid/.test(terms), 'full refund');
   assert(/in accordance with the laws of Hungary\./.test(terms), 'the law');
+  assert((terms.match(/Nothing in this section limits the rights that the law gives you as a consumer\./g) || []).length === 2, 'warranties and liability');
+  assert(/Complaints .*We answer by email within 30 days.*Budapesti Békéltető Testület, 1016 Budapest, Krisztina krt\. 99\..*1253 Budapest, Pf\. 10\./.test(terms), 'complaints and the conciliation board');
   assert(!/lawyer/i.test(TEXTS.map(f => read(ROOT, f)).join('')), 'the texts are no longer reviewed by a lawyer');
 });
 
@@ -132,6 +134,16 @@ whileOff('the switch refuses while a review mark or a blank remains, and changes
   const withoutMarks = FILES.map(f => read(root, f)).join('');
   assert(turnOn(root).status === 1, 'the address is still a blank');
   assert(FILES.map(f => read(root, f)).join('') === withoutMarks && before !== withoutMarks);
+});
+
+whileOff('one mark of any kind is enough to refuse', async () => {
+  for (const mark of ["[for Alex's approval]", '[address: to be added]', '[address: to be checked]']) {
+    const root = copy('one-mark');
+    for (const f of TEXTS) edit(root, f, s => s.replace(REVIEW, '').replace(OPEN, 'filled in'));
+    edit(root, 'drafts/terms.html', s => s.replace('</h1>', `</h1> ${mark}`));
+    const r = turnOn(root);
+    assert(r.status === 1 && r.stderr.includes(mark), mark);
+  }
 });
 
 test('switched on: new terms, the page is served, and every Terms link has a withdrawal link', async () => {
