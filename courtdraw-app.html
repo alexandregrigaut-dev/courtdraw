@@ -4259,6 +4259,7 @@ function onDown(e) {
   if (!_gaFirstDrawFired && state.tool !== 'eraser' && state.tool !== 'text') {
     _gaFirstDrawFired = true;
     gtag('event', 'first_draw', { event_category: 'engagement', court_id: state.courtId });
+    tellMeta('FirstDraw');   // once per browser
   }
   if (state.tool !== 'eraser') trackFirstAction('draw');
   // Save undo snapshot before the first erase so the whole drag gesture is one undo unit
@@ -6448,6 +6449,10 @@ function openCourtPaywall(freeName) {
 function acceptedCookies() {
   return typeof cookieChoice === 'function' && cookieChoice() === 'yes';
 }
+// See src/privacy-choice.js, which drops it unless the visitor accepted.
+function tellMeta(event) {
+  if (typeof reportToMeta === 'function') reportToMeta(event);
+}
 function ga4ClientId() {
   if (!acceptedCookies()) return '';
   try {
@@ -7079,6 +7084,7 @@ async function startCheckout(planKey, sourceOverride) {
       plan: planKey, source, event_category: 'ecommerce',
       flow: flow === 'subscription_update' ? 'subscription_update' : 'checkout',
     });
+    tellMeta('InitiateCheckout');
     paywallClearCheckoutWatchdog();
     // The board is about to be destroyed by leaving the page. Stripe returns
     // people to the app on both success and cancel, and the draft is what is

@@ -13,6 +13,8 @@
 //       has no trackers and does not ask, but offers "Cookie settings"
 //
 // Any element with data-cookie-settings opens the question again.
+//
+// reportToMeta(event) tells Meta about a step before a trial.
 (function () {
   var GA_ID = 'G-9NZSFKFV1N', META_ID = '1749822116171334';
   var KEY = 'courtdraw_privacy_choice', ASK_AGAIN_MS = 180 * 24 * 60 * 60 * 1000;
@@ -20,6 +22,10 @@
   var wantsMeta = tag.hasAttribute('data-meta'), wantsNone = tag.hasAttribute('data-none');
   var isApp = tag.hasAttribute('data-app');
   var started = false, bar = null, thisPageOnly = null;
+  // Kept for Meta, only after "Accept": a new account to report from the next
+  // page with the pixel (this tab), and that this browser's first drawing was
+  // reported.
+  var SIGNUP_NOTE = 'courtdraw_meta_signup', DREW = 'courtdraw_meta_first_draw';
 
   // ── The record: on this device, with its date ──────────────────────────────
   function record() {
@@ -56,14 +62,39 @@
     load('https://connect.facebook.net/en_US/fbevents.js');
     f('init', META_ID);
     f('track', 'PageView');
+    try {
+      if (playInAddress() || !sessionStorage.getItem(SIGNUP_NOTE)) return;
+      sessionStorage.removeItem(SIGNUP_NOTE);
+      f('track', 'CompleteRegistration');
+    } catch (e) { /* storage blocked: there is no note */ }
+  }
+  // No step is reported while the address holds a shared play.
+  function playInAddress() { return location.hash.indexOf('#s=') === 0; }
+  // 'CompleteRegistration', 'InitiateCheckout' or 'FirstDraw'. The name is all
+  // that is sent. Without an "Accept" the step is dropped, not kept for later.
+  // Never throws: a missing or broken pixel must not stop what people are doing.
+  function reportToMeta(event) {
+    try {
+      if (choice() !== 'yes') return;
+      if (!window.fbq || playInAddress()) {
+        if (event === 'CompleteRegistration') sessionStorage.setItem(SIGNUP_NOTE, '1');
+        return;
+      }
+      if (event !== 'FirstDraw') return window.fbq('track', event);
+      if (localStorage.getItem(DREW)) return;
+      localStorage.setItem(DREW, '1');
+      window.fbq('trackCustom', event);
+    } catch (e) { /* storage blocked, or the pixel is broken */ }
   }
   function stop() {
     window['ga-disable-' + GA_ID] = true;
     if (window.fbq) window.fbq('consent', 'revoke');
     removeCookies();
   }
-  // They sit on this address or on the domain above it, and a page is not told which.
+  // And what was kept for Meta. The cookies sit on this address or on the domain
+  // above it, and a page is not told which.
   function removeCookies() {
+    try { sessionStorage.removeItem(SIGNUP_NOTE); localStorage.removeItem(DREW); } catch (e) { /* storage blocked */ }
     document.cookie.split(';').forEach(function (c) {
       var name = c.split('=')[0].trim();
       if (!/^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(name)) return;
@@ -139,6 +170,7 @@
   }
 
   window.cookieChoice = choice;               // 'yes', 'no' or null
+  window.reportToMeta = reportToMeta;
   window.openCookieSettings = function () { show(true); };
   document.addEventListener('click', function (e) {
     var link = e.target.closest && e.target.closest('[data-cookie-settings]');

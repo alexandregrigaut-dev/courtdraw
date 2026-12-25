@@ -69,15 +69,15 @@ const GTAG = `(() => {
 })()`;
 const FBQ = `(() => {
   let revoked = false;
-  const run = (a) => { if (a[0] === 'consent') revoked = a[1] === 'revoke'; if (a[0] !== 'track' || revoked) return;
+  const run = (a) => { if (a[0] === 'consent') revoked = a[1] === 'revoke'; if (!/^track/.test(a[0]) || revoked) return;
     document.cookie = '_fbp=fb.1.1.1; path=/' + (${parent});
-    new Image().src = 'https://facebook.test/tr?ev=' + a[1]; };
+    new Image().src = 'https://facebook.test/tr?with=' + encodeURIComponent(JSON.stringify([a[0], ...a.slice(2)])) + '&ev=' + a[1]; };
   fbq.callMethod = (...a) => run(a); fbq.queue.forEach(a => run([...a])); fbq.queue.length = 0;
 })()`;
 const AUTH = `
 const user = () => { const u = localStorage.getItem('test_uid'); return u && { uid: u, email: 'coach@example.com', providerData: [], getIdToken: async () => 'tok' }; };
 const cbs = [];
-const signIn = async () => { localStorage.setItem('test_uid', 'u1'); cbs.forEach(f => f(user())); return { user: user(), isNew: false }; };
+const signIn = async () => { localStorage.setItem('test_uid', 'u1'); cbs.forEach(f => f(user())); return { user: user(), isNew: localStorage.getItem('test_new') === '1' }; };
 export const getAuth = () => ({ get currentUser() { return user(); }, authStateReady: async () => {} });
 export const onAuthStateChanged = (a, f) => { cbs.push(f); setTimeout(() => f(user()), 0); return () => {}; };
 export const createUserWithEmailAndPassword = signIn, signInWithEmailAndPassword = signIn, signInWithPopup = signIn;
@@ -133,7 +133,7 @@ async function visitor(o = {}) {
   page.on('pageerror', e => errors.push(e.message));
   const go = async (p) => { await page.goto(base + p, { waitUntil: 'load' }); await wait(150); };
   const trackers = async () => (await ctx.cookies()).map(c => c.name).filter(n => /^_(ga|gid|gat|gcl|fb)/.test(n)).sort();
-  const events = () => hits.filter(u => /collect\?en=|\/tr\?ev=/.test(u)).map(u => u.split('=').pop());
+  const events = () => hits.filter(u => /collect\?en=|\/tr\?/.test(u)).map(u => u.split('=').pop());
   return { ctx, page, hits, calls, errors, go, trackers, events };
 }
 const appReady = page => page.waitForFunction(() => document.querySelector('.player-token') && typeof window.__signInWithGoogleInline === 'function');
@@ -374,6 +374,188 @@ test('a trial start still reaches both, for someone who accepted', async () => {
   await v.go('/success.html?session_id=cs_test&plan=pro&trial=true&interval=year&value=49'); await wait(200);
   assert(v.events().includes('pro_trial_start') && v.events().includes('StartTrial'), String(v.events()));
   await v.ctx.close();
+});
+
+// ── The steps before a trial, for Meta ───────────────────────────────────────
+// Only what happens after "Accept" is reported, without any detail.
+/** What Meta was sent besides page views: [name, call, anything added to it]. */
+const toMeta = v => v.hits.filter(u => u.includes('facebook.test/tr?')).map(u => { const q = new URL(u).searchParams; return [q.get('ev'), ...JSON.parse(q.get('with'))]; }).filter(e => e[0] !== 'PageView');
+const SIGNED_UP = ['CompleteRegistration', 'track'], CHECKOUT = ['InitiateCheckout', 'track'], DREW = ['FirstDraw', 'trackCustom'];
+const stored = page => page.evaluate(() => [localStorage, sessionStorage].flatMap(x => Object.keys(x)).filter(k => /meta|fbq/i.test(k)));
+const NEW = { test_new: '1' }, SAID_YES = { [KEY]: choice('yes') };
+async function openApp(v) { await v.go('/courtdraw-app.html'); await appReady(v.page); await wait(200); }
+async function stroke(page) {
+  await page.addStyleTag({ content: '.player-token{pointer-events:none!important}#mc-card{display:none!important}' });
+  await page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id)); setTool('arrow'); });
+  const n = await page.evaluate(() => state.objects.length), b = await page.locator('#drawing-canvas').boundingBox();
+  const x = b.x + b.width * 0.4, y = b.y + b.height * 0.4;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 60, y + 50, { steps: 5 }); await page.mouse.up(); await wait(150);
+  same(await page.evaluate(() => state.objects.length), n + 1, 'set-up: a drawing');
+}
+const SIGN_UPS = {
+  'login page, email': async (v) => {
+    await v.go('/login.html?mode=signup');
+    await v.page.fill('#signup-email', 'coach@example.com'); await v.page.fill('#signup-password', 'a-long-password');
+    await v.page.locator('#signup-form input[type=checkbox], #terms-check, .terms-row input').first().check();
+    await v.page.click('#signup-btn'); await v.page.waitForURL(u => !u.pathname.includes('login'), { waitUntil: 'load' });
+  },
+  'login page, Google': async (v) => { await v.go('/login.html'); await v.page.evaluate(() => handleGoogleSignin()); await v.page.waitForURL(u => !u.pathname.includes('login'), { waitUntil: 'load' }); },
+  'invitation link': async (v) => { await v.go('/join-club.html?c=club1'); await v.page.evaluate(() => handleJoin()); },
+  'invitation code': async (v) => { await v.go('/join-club.html'); await v.page.evaluate(() => { document.querySelector('#code-input').value = 'ABC123'; return handleCodeJoin(); }); },
+  'app, email': async (v) => { await openApp(v); await v.page.evaluate(() => window.__createAccountWithEmail('coach@example.com', 'a-long-password')); },
+  'app, Google': async (v) => { await openApp(v); await v.page.evaluate(() => window.__signInWithGoogleInline()); },
+};
+const each = fn => inParallel(Object.keys(SIGN_UPS), 3, fn);
+
+test('Meta: a new account is reported once, wherever it was made', async () => {
+  await each(async (how) => {
+    const v = await visitor({ storage: { ...SAID_YES, ...NEW } });
+    await SIGN_UPS[how](v); await wait(200);
+    if (how.startsWith('invitation')) {
+      assert(!v.hits.some(u => /fbevents|facebook\.test/.test(u)), 'the pixel must not be loaded on this page');
+      same(await stored(v.page), ['courtdraw_meta_signup'], 'the note for the next page');
+      await v.go('/terms'); same(toMeta(v), [], 'a page without the pixel');
+      await v.go('/');
+    }
+    same(toMeta(v), [SIGNED_UP], 'reported');
+    same(await stored(v.page), [], 'the note is used up');
+    await v.go('/'); await v.page.reload(); await wait(150);
+    same(toMeta(v), [SIGNED_UP], 'and not again');
+    same(v.errors, [], 'page errors');
+    await v.ctx.close();
+  });
+});
+
+test('Meta: the sign-in page itself never loads the pixel', async () => {
+  const v = await visitor({ storage: { ...SAID_YES, ...NEW } });
+  await v.page.route(u => u.pathname === '/', r => r.fulfill({ contentType: 'text/html', body: 'home, without scripts' }));
+  await SIGN_UPS['login page, email'](v); await wait(150);
+  assert(v.events().includes('sign_up'), 'set-up: Google is told on the page itself');
+  assert(!v.hits.some(u => /fbevents|facebook\.test/.test(u)), 'Meta was contacted');
+  same(await v.page.evaluate(() => sessionStorage.getItem('courtdraw_meta_signup')), '1', 'the note says nothing about the person');
+  await v.ctx.close();
+});
+
+test('Meta: signing in to an account that exists is not a new account', async () => {
+  await inParallel(Object.keys(SIGN_UPS).filter(k => !k.includes('email')), 3, async (how) => {
+    const v = await visitor({ storage: SAID_YES });
+    await SIGN_UPS[how](v); await wait(150);
+    same(await stored(v.page), [], 'note');
+    await v.go('/');
+    same(toMeta(v), [], 'events');
+    await v.ctx.close();
+  });
+  const v = await visitor({ storage: { ...SAID_YES, ...NEW } });
+  await v.go('/login.html');
+  await v.page.fill('#signin-email', 'coach@example.com'); await v.page.fill('#signin-password', 'a-long-password');
+  await v.page.click('#signin-btn'); await v.page.waitForURL(u => !u.pathname.includes('login'), { waitUntil: 'load' }); await wait(150);
+  same(toMeta(v), [], 'signed in with a password');
+  await v.ctx.close();
+});
+
+test('Meta: the first drawing is reported once per browser', async () => {
+  const v = await visitor({ storage: SAID_YES });
+  await openApp(v);
+  await stroke(v.page); await stroke(v.page);
+  same(toMeta(v), [DREW], 'two drawings');
+  await v.page.reload(); await appReady(v.page); await wait(200);
+  await stroke(v.page);
+  same(toMeta(v), [DREW], 'after a reload');
+  same(v.events().filter(e => e === 'first_draw').length, 2, 'Google stays once per page load');
+  same(v.errors, [], 'page errors');
+  await v.ctx.close();
+});
+
+test('Meta: a checkout is reported when it opens, and not when it is refused', async () => {
+  const signedIn = { test_uid: 'u1', 'doc_users/u1': JSON.stringify({ plan: 'free', username: 'c' }) };
+  for (const refused of [false, true]) {
+    const v = await visitor({ storage: { ...SAID_YES, ...signedIn } });
+    if (refused) await v.ctx.route('**/api/create-checkout-session', r => r.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"already_subscribed","plan":"pro"}' }));
+    await openApp(v); await v.page.waitForFunction(() => window.__currentUser);
+    await v.page.evaluate(() => startCheckout('proYearly'));
+    if (!refused) await v.page.waitForURL('https://stripe.test/**'); else await wait(200);
+    same(toMeta(v), refused ? [] : [CHECKOUT], refused ? 'refused' : 'opened');
+    same(v.events().includes('begin_checkout'), !refused, 'as for Google');
+    await v.ctx.close();
+  }
+});
+
+test('Meta: without a yes nothing is sent or kept, also not after a later yes', async () => {
+  for (const c of [null, 'no']) await each(async (how) => {
+    const v = await visitor({ storage: { ...NEW, ...(c ? { [KEY]: choice(c) } : {}) } });
+    await SIGN_UPS[how](v); await wait(150);
+    same(await stored(v.page), [], 'kept after the sign-up');
+    await openApp(v); await stroke(v.page);
+    same(await stored(v.page), [], 'kept after the drawing');
+    await v.page.waitForFunction(() => window.__currentUser);
+    await v.page.evaluate(() => startCheckout('club')); await v.page.waitForURL('https://stripe.test/**');
+    await openApp(v);
+    await clean(v, `answer: ${c}`);
+    same(await v.page.evaluate(() => typeof window.fbq), 'undefined', 'a queue');
+    if (c) await v.page.evaluate(() => openCookieSettings());
+    await v.page.click(YES); await wait(200);
+    await v.go('/'); await openApp(v);
+    same(toMeta(v), [], 'after a later yes');
+    same(v.errors, [], 'page errors');
+    await v.ctx.close();
+  });
+});
+
+test('Meta: a drawing from before the yes is not reported in the same visit', async () => {
+  const v = await visitor();
+  await openApp(v); await stroke(v.page);
+  await v.page.click(YES); await wait(200);
+  await stroke(v.page);
+  same(toMeta(v), [], 'events');
+  await v.ctx.close();
+});
+
+test('Meta: nothing is reported from an address that holds a play', async () => {
+  const v = await visitor({ storage: { ...SAID_YES, ...NEW } });
+  await openApp(v);
+  await v.page.evaluate(() => { location.hash = '#s=a-play'; });
+  await stroke(v.page);
+  await v.page.evaluate(() => window.__createAccountWithEmail('coach@example.com', 'a-long-password'));
+  await v.page.evaluate(() => startCheckout('club')); await v.page.waitForURL('https://stripe.test/**');
+  same(toMeta(v), [], 'events');
+  await v.go('/courtdraw-app.html#s=a-play');
+  same(toMeta(v), [], 'opened from a shared link');
+  await v.go('/');
+  same(toMeta(v), [SIGNED_UP], 'the new account, from the next page');
+  await v.ctx.close();
+});
+
+test('Meta: changed to refuse, what was kept is deleted', async () => {
+  const v = await visitor({ storage: { ...SAID_YES, ...NEW } });
+  await openApp(v); await stroke(v.page);
+  same(await stored(v.page), ['courtdraw_meta_first_draw'], 'set-up: known in this browser');
+  await SIGN_UPS['invitation link'](v); await wait(100);
+  same((await stored(v.page)).length, 2, 'set-up: and a note for the next page');
+  await v.page.evaluate(() => openCookieSettings());
+  await v.page.click(NO); await wait(400);
+  same(await stored(v.page), [], 'kept');
+  v.hits.length = 0;
+  await v.go('/'); await openApp(v); await stroke(v.page);
+  await clean(v, 'afterwards'); same(await stored(v.page), [], 'kept afterwards');
+  await v.ctx.close();
+});
+
+test('Meta: a blocked, missing or broken pixel stops nothing', async () => {
+  const broken = () => { window.addEventListener('DOMContentLoaded', () => { window.fbq = () => { throw new Error('broken'); }; }); };
+  const cases = { blocked: { block: '**://connect.facebook.net/**' }, missing: { block: '**/src/privacy-choice.js' }, broken: { init: broken },
+    'no sessionStorage': { init: () => Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }) } };
+  await inParallel(Object.keys(cases), 2, async (name) => {
+    for (const how of ['login page, email', 'invitation link', 'app, email']) {
+      const v = await visitor({ storage: { ...SAID_YES, ...NEW }, ...cases[name] });
+      await SIGN_UPS[how](v); await wait(150);
+      if (how === 'invitation link') assert(await visible(v.page, '#success-card'), `${how}: not joined`);
+      await openApp(v); await v.page.waitForFunction(() => window.__currentUser);
+      await stroke(v.page);
+      await v.page.evaluate(() => startCheckout('proMonthly')); await v.page.waitForURL('https://stripe.test/**');
+      same(v.errors, [], `${how}: page errors`);
+      await v.ctx.close();
+    }
+  });
 });
 
 // ── After a refusal everything works ─────────────────────────────────────────

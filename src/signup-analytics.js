@@ -40,6 +40,9 @@ export function trackSignUp({ method, isNewUser, uid, source } = {}) {
     reported.add(uid);
   }
 
+  // Meta, by the same rule. It drops this unless the visitor accepted.
+  if (typeof globalThis.reportToMeta === 'function') globalThis.reportToMeta('CompleteRegistration');
+
   // The page defines gtag inline before the tag loads, so it is normally
   // present even when an ad blocker eats googletagmanager. Still guarded:
   // analytics must never be the reason an account creation errors out.
