@@ -211,7 +211,7 @@ test('no player and no ball is under the open bars, wherever they stand', async 
 
 test('nor under a notice, the cookie question or the install banner, and none of those covers a tool', async () => {
   for (const size of [[390, 760], [375, 667], [844, 390]]) {
-    const { ctx, page } = await ready(size, { ...KNOWN, pwa_banner_dismissed: null }, { iphone: true });
+    const { ctx, page } = await ready(size, { ...KNOWN, pwa_banner_dismissed: null, cd_guest_note: '1' }, { iphone: true });   // the note about an account comes before the banner
     const check = async (what, tools = true) => {
       if (tools) assert(!(await barsWrong(page)), `${size}, ${what}: ${await barsWrong(page)}`);
       const u = await page.evaluate(() => onTheEdges()); assert(!u, `${size}, ${what}: ${u}`);
