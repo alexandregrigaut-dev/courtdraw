@@ -1590,6 +1590,13 @@ test('embed: a plain line is left headless', async (page) => {
 // outbound link has to stay clean.
 
 async function openCourt(page, courtId) {
+  // The card is for later visits only, so these tests are somebody's second.
+  // Set from another page: on file://, storage touched as a page starts can
+  // hide what the page before it stored.
+  if (page.url() === 'about:blank') {
+    await page.goto(url('privacy.html'), { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => localStorage.setItem('courtdraw_visits', JSON.stringify({ n: 2, seen: Date.now() })));
+  }
   await page.goto(url('courtdraw-app.html') + '?court=' + courtId, { waitUntil: 'domcontentloaded' });
   // The welcome overlay is first-visit only, so on the second and later
   // navigations in one test it is simply not there. Waiting for it
