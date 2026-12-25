@@ -8733,9 +8733,7 @@ async function exportClip() {
       await new Promise(r => setTimeout(r, 1000 / FPS));
     }
     recorder.stop();
-    // A browser that never hands the recording over must not keep the coach waiting.
-    await Promise.race([finished, new Promise((_, fail) => setTimeout(() => fail(new Error('the recording did not end')), 5000))]);
-    if (!chunks.length) throw new Error('the recording is empty');
+    await finished;
     const type = mimeType.split(';')[0];
     offerClip(new Blob(chunks, { type }), `courtdraw-play.${type === 'video/mp4' ? 'mp4' : 'webm'}`);
   } catch (e) {
