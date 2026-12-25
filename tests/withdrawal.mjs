@@ -109,9 +109,9 @@ whileOff('off: the page and the draft terms are not served, and nothing links to
   assert(/non-refundable/.test(read(ROOT, 'terms.html')), 'the live terms are unchanged');
 });
 
-whileOff('every legal text waits for approval, and the name and address are a placeholder', async () => {
+whileOff('every legal text waits for approval, and the terms say who sells', async () => {
   for (const f of TEXTS) assert(read(ROOT, f).match(REVIEW)?.length >= 2, f);
-  assert(/\[Business name and business address: to be added\]/.test(read(ROOT, 'drafts/terms.html')));
+  assert(read(ROOT, 'drafts/terms.html').split('Alexandre Grigaut e.v., 1118 Budapest, Csíki-hegyek utca').length === 3, 'in section 1 and in the model form');
 });
 
 whileOff('the draft terms: 14 days from the start of the trial, full refund, Hungarian law', async () => {
