@@ -35,6 +35,7 @@ jobs:
           path: |
             node_modules
             ~/.cache/ms-playwright
+            ~/ubuntu-packages
           key: playwright-${{ runner.os }}-${{ hashFiles('.github/workflows/smoke.yml', 'package.json') }}
 
       # Playwright is installed here rather than in package.json so Netlify
@@ -46,9 +47,15 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: npm install --no-save playwright@^1.47 firebase@10.12.2
 
-      # The browsers come from the cache; what they need from Ubuntu does not.
+      # WebKit needs 140 MB of Ubuntu packages, and their server is sometimes very
+      # slow. apt keeps what it downloads in a folder that goes into the cache.
+      # It still asks for the current versions, and fetches what has changed.
       - name: Install the browsers
-        run: npx playwright install --with-deps chromium webkit
+        run: |
+          mkdir -p ~/ubuntu-packages/partial
+          printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' ~/ubuntu-packages | sudo tee /etc/apt/apt.conf.d/99-keep-packages
+          npx playwright install --with-deps chromium webkit
+          sudo rm -rf ~/ubuntu-packages/partial ~/ubuntu-packages/lock
 
       - name: Run this part
         run: node tests/run.mjs --part=${{ matrix.part }}/5 --report=${{ matrix.part }}.json
