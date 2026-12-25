@@ -139,8 +139,13 @@ test('a signed-in coach has the saved plays and the plan without a connection', 
     for (const f of files) await c.put(f, new Response(body, { headers: { 'content-type': 'text/javascript' } })); }, [files, stub, /'(courtdraw-v\d+)'/.exec(sw)[1]]);
   await page.goto(BASE + '/app'); await works(page); await boardKept(page);
   await page.evaluate(() => localStorage.setItem('courtdraw_pro', '1'));   // as the account said the last time
+  await ctx.unrouteAll();   // in WebKit a route comes before the service worker
   set('down');
   await page.goto(BASE + '/app'); await works(page);
+  for (const f of files) {
+    const got = await page.evaluate(f => fetch(f).then(r => r.text()).then(t => /'u1'/.test(t) || t.slice(0, 80), String), f);
+    assert(got === true, `${f} does not come from this device: ${got}`);
+  }
   await page.waitForFunction(() => window.__currentUser && state.savedTactics.length === 1);
   assert(await page.evaluate(() => state.isPro), 'the plan is gone');
   await ctx.close();
