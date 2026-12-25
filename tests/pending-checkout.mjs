@@ -215,11 +215,11 @@ for (const how of ['email', 'Google']) for (const [asked, plan] of
   });
 }
 
-test('the homepage button "Publish Your Plays" leads to a checkout that works', async () => {
+test('the Pro button on the homepage leads to a checkout that works', async () => {
   const { page, checkouts } = await visitor({ desktop: true });
   await page.goto(`${base}/index.html`);
-  await page.locator('a[href="login.html?checkout=pro"]').click();
-  await page.waitForURL(/login\.html\?checkout=pro/);
+  await page.click('#btn-pro-plan');
+  await page.waitForURL(/login\.html\?checkout=proMonthly/);
   await signUp(page, 'email');
   await page.waitForURL('https://stripe.test/**', { timeout: 10000 });
   assert(checkouts[0] === PRICE.proMonthly, `asked for ${checkouts}`);

@@ -1,7 +1,7 @@
 // The courts are drawn once, in COURTS in courtdraw-app.html. This writes the
 // copies: src/court-svgs.js (library thumbnails, the pages of shared and public
-// plays, embeds) and the boards on the homepage. The balls go the same way, from
-// getBallSvg to src/ball-svgs.js.
+// plays, embeds). The balls go the same way, from getBallSvg to src/ball-svgs.js.
+// The homepage is drawn from these copies: run sync-plays.mjs afterwards.
 //
 //   node scripts/sync-courts.mjs
 //
@@ -24,8 +24,6 @@ export function files(root) {
   const courts = drawings(root), read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const lib = read('src/court-svgs.js'), open = 'const COURT_SVGS = {\n', from = lib.indexOf(open) + open.length;
   const list = courts.map(([id, lines]) => `  ${id}: \`${lines.join('\n      ')}\`,\n`).join('');
-  const home = read('index.html').replace(/([ ]*)<!-- court:(\w+) -->[\s\S]*?<!-- \/court -->/g, (_, pad, id) =>
-    `${pad}<!-- court:${id} -->\n${new Map(courts).get(id).map(l => pad + l).join('\n')}\n${pad}<!-- /court -->`);
   const app = read('courtdraw-app.html'), cut = (a, b) => app.slice(app.indexOf(a), app.indexOf(b, app.indexOf(a)) + b.length);
   const balls = `// Made by scripts/sync-courts.mjs from the balls in courtdraw-app.html: change them there.
 ${cut('const SPORT_BALL_TYPE = {', '\n};')}
@@ -34,7 +32,7 @@ ${cut('function getBallSvg(courtId) {', '\n}').replace('getBallSvg', 'ballSvg').
 
 module.exports = { ballSvg };
 `;
-  return [['src/ball-svgs.js', balls], ['src/court-svgs.js', lib.slice(0, from) + list + lib.slice(lib.indexOf('\n};', from) + 1)], ['index.html', home]];
+  return [['src/ball-svgs.js', balls], ['src/court-svgs.js', lib.slice(0, from) + list + lib.slice(lib.indexOf('\n};', from) + 1)]];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -340,12 +340,12 @@ test('neither Google nor Meta can read the play from the address or from the pag
 // ── What the texts say ───────────────────────────────────────────────────────
 const text = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 test('the plans on the homepage: share links are free, and Pro says what it adds', async () => {
-  const cards = text('index.html').split('<div class="plan-name">').slice(1);
+  const cards = text('index.html').split('<h3 class="plan-name">').slice(1);
   assert(cards.length === 3, `${cards.length} plans`);
   const [free, pro] = cards.map(c => c.slice(0, c.indexOf('</ul>')));
-  assert(/check">✓<\/span> <span><strong>Share a play by link<\/strong>/.test(free), 'not in the Free list');
+  assert(/<li>Share a one-step play by link<\/li>/.test(free), 'not in the Free list');
   assert(!/share(able)? (board )?link|share a play/i.test(pro), 'still in the Pro list');
-  for (const [what, words] of [['courts', /All 38 courts/], ['saves', /Unlimited saved plays/], ['phases', /Phase animation/], ['watermark and PDF', /PNG &amp; PDF export<\/strong> — no watermark/]]) assert(words.test(pro), `Pro does not say: ${what}`);
+  for (const [what, words] of [['courts', /All 38 courts/], ['saves', /Unlimited saved plays/], ['phases', /Plays in several steps, with animation/], ['watermark and PDF', /Pictures without the mark, and PDF/]]) assert(words.test(pro), `Pro does not say: ${what}`);
   assert(!/Shareable board links/.test(text('index.html')), 'the account card still lists it');
 });
 

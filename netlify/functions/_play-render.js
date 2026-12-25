@@ -214,4 +214,4 @@ function playToSvg(play, { title = '' } = {}) {
        + `<title>${esc(title)}</title>${courtSvg}${objects}${tokens}</svg>`;
 }
 
-module.exports = { playToSvg, uprightSvg, bothSvgs, UPRIGHT_CSS, playHasContent, esc, COURT_SVGS };
+module.exports = { courtBox, playToSvg, uprightSvg, bothSvgs, UPRIGHT_CSS, playHasContent, esc, COURT_SVGS };
