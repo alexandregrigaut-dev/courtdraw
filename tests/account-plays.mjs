@@ -145,6 +145,16 @@ test('Save as new makes a second play, and that one is then open', async () => {
   await page.evaluate(() => openSaveDialog()); same(await page.evaluate(() => document.querySelector('#modal-save-quick .save-update').textContent.trim()), 'Update “b”', 'offered');
   await ctx.close();
 });
+test('whoever is quick with the name keeps the field, the window does not take the focus back', async () => {
+  const { ctx, page } = await device(somebody(play('a')));
+  await openIt(page, 'a'); await arrow(page);
+  await page.evaluate(() => { openSaveDialog(); document.getElementById('tactic-name-quick').focus(); });
+  await page.waitForTimeout(250); await page.keyboard.type('b');
+  same(await page.inputValue('#tactic-name-quick'), 'b', 'the name');
+  await page.evaluate(() => closeModal('modal-save-quick')); await page.waitForTimeout(100); await page.evaluate(() => openSaveDialog()); await page.waitForTimeout(250);
+  same(await page.evaluate(() => document.activeElement.className), 'save-update', 'the focus of somebody who does nothing');
+  await ctx.close();
+});
 test('the window with notes offers Update too: what was typed is taken, the rest stays', async () => {
   const { ctx, page } = await device(somebody(play('a', { notes: 'old', tags: 'press' })));
   await openIt(page, 'a'); await page.evaluate(() => openSaveDialogFull()); await page.fill('#tactic-notes-input', 'new note'); await press(page, 'Update “a”');
