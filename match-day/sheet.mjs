@@ -1,0 +1,177 @@
+// Match Day: the sheet. One drawing for the printer and for the picture, and the
+// link that carries it. A sheet is what the coach saw, not how it was made: an
+// old link shows the same plan when plan.mjs has changed.
+//
+//   { game, formation, periods, minutes, changes, names, notes, courts }
+//   courts  for each block a name or null for each spot; notes as in teams.mjs
+import { possibleChanges } from './plan.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, onPage, roomFor, spotsOf } from './teams.mjs';
+import { blocksFrom, blocksOf, lengthOf, minutes, schedule, shortTime, timeThere } from './schedule.mjs';
+
+export function sheetOf(s) {
+  const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
+  const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
+    .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court) };
+}
+// What there is to read on it: { title, blocks, players }, who is only in goal last.
+export function readSheet(x) {
+  const length = lengthOf(x), all = blocksOf(x), goal = GAMES[x.game].sport === 'football';
+  const players = x.names.map(name => {
+    const total = x.courts.filter(c => c.includes(name)).length, inGoal = goal ? x.courts.filter(c => c[0] === name).length : 0, { from, to } = timeThere(x, name);
+    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : ''].filter(Boolean) };
+  });
+  return {
+    title: `${goal ? `${x.game}, ${x.formation}` : 'Basketball'}, ${x.periods} × ${x.minutes} minutes`,
+    blocks: blocksFrom(x, x.courts), players: [...players.filter(p => !p.keeper), ...players.filter(p => p.keeper)],
+  };
+}
+
+// ── The link ─────────────────────────────────────────────────────────────────
+// A shirt number, or initials: "7 Sam" is 7, "Mary Ann" is MA, a second M is M2.
+export function withoutNames(names) {
+  const taken = new Set();
+  return names.map(name => {
+    const label = name.match(/^\d{1,3}(?=\s|$)/)?.[0] ?? (name.match(/\p{L}+/gu) ?? ['?']).slice(0, 3).map(w => [...w][0].toUpperCase()).join('');
+    let one = label; for (let k = 2; taken.has(one); k++) one = /\d$/.test(label) ? `${label} (${k})` : `${label}${k}`;
+    taken.add(one);
+    return one;
+  });
+}
+export function relabel(x, labels) {
+  const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
+  return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)) };
+}
+
+// Numbers of a few bits each, then the names, as letters that every messenger
+// leaves in a link, and two at the end that show when a part is missing.
+// Links are out there: the order of the games and formations stays.
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', NOBODY = 31, LINK = 1;
+const sum = text => { let h = 7; for (const c of text) h = (h * 31 + c.charCodeAt(0)) % 1296; return h.toString(36).padStart(2, '0'); };
+export function pack(x) {
+  let bits = '';
+  const put = (n, size) => { bits += n.toString(2).padStart(size, '0'); }, who = name => (name === null ? NOBODY : x.names.indexOf(name)), length = lengthOf(x);
+  put(LINK, 4); put(Object.keys(GAMES).indexOf(x.game), 3); put(Object.keys(GAMES[x.game].formations).indexOf(x.formation), 4);
+  put(x.periods, 3); put(x.minutes, 6); put(x.changes, 3); put(x.names.length, 5); put(x.notes.length, 5);
+  for (const n of x.notes) { put(who(n.name), 5); put(n.from / length, 5); put(n.to === null ? blocksOf(x) : n.to / length, 5); }
+  for (const name of x.courts.flat()) put(who(name), 5);
+  for (const byte of new TextEncoder().encode(x.names.join('\n'))) put(byte, 8);
+  const text = bits.match(/.{1,6}/g).map(b => LETTERS[parseInt(b.padEnd(6, '0'), 2)]).join('');
+  return text + sum(text);
+}
+// The sheet, or null: cut short, changed, or not ours. It comes from anybody.
+export function unpack(packed) {
+  const text = packed.slice(0, -2);
+  if (packed.length > 4000 || !/^[\w-]{8,}$/.test(packed) || sum(text) !== packed.slice(-2)) return null;
+  const bits = [...text].map(c => LETTERS.indexOf(c).toString(2).padStart(6, '0')).join('');
+  let at = 0; const take = size => { const n = parseInt(bits.slice(at, at + size) || '0', 2); at += size; return n; };
+  if (take(4) !== LINK) return null;
+  const game = Object.keys(GAMES)[take(3)], formation = game && Object.keys(GAMES[game].formations)[take(4)];
+  if (formation === undefined) return null;
+  const x = { game, formation, periods: take(3), minutes: take(6), changes: take(3) }, count = take(5), late = take(5);
+  if (!x.periods || x.periods > MOST_PERIODS || !x.minutes || x.minutes > MOST_MINUTES || !possibleChanges(x.periods, x.minutes).includes(x.changes) || !count || count > MOST || late > count) return null;
+  const blocks = blocksOf(x), length = lengthOf(x), notes = Array.from({ length: late }, () => [take(5), take(5), take(5)]);
+  const courts = Array.from({ length: blocks }, () => spotsOf(x).map(() => take(5)));
+  const bytes = []; while (at + 8 <= bits.length) bytes.push(take(8));
+  const names = new TextDecoder().decode(new Uint8Array(bytes)).split('\n'), known = i => i < count;
+  if (names.length !== count || new Set(names).size !== count || names.some(n => !n.trim() || n.length > 40)) return null;
+  if (!notes.every(([p, from, to]) => known(p) && from < to && to <= blocks) || new Set(notes.map(n => n[0])).size !== late) return null;
+  if (!courts.every(c => c.every(i => i === NOBODY || known(i)) && new Set(c.filter(known)).size === c.filter(known).length)) return null;
+  return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })) };
+}
+
+// ── The drawing ──────────────────────────────────────────────────────────────
+// In points. It fits on A4 and on US Letter with the usual margins, so nobody has
+// to choose. Times and names in the changes never have less than 14 points; with
+// very many changes they go on on a second page.
+export const PAPER = { width: 536, height: 716 };
+// Sizes to try, with the room between two rows.
+const SIDE = 206, GAP = 20, FOOT = 18, FONT = 'Helvetica, Arial, sans-serif', SIZES = [[21, 16], [19.5, 14], [18, 13], [16.5, 12], [15, 11], [14, 10], [14, 6]];
+const clean = text => String(text).replace(/[\p{Cc}\p{Cs}\ufffe\uffff]/gu, '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+// court: the drawing of the page, { box, inside }; measure(text, size, bold): its width.
+export function drawSheet(x, court, measure) {
+  const { title, blocks, players } = readSheet(x), { width: W, height: H } = PAPER, n = v => Math.round(v * 100) / 100;
+  const write = (px, y, text, size, { bold = false, end = '' } = {}) => (text === '' ? '' : `<text x="${n(px)}" y="${n(y)}" font-size="${size}"${bold ? ' font-weight="700"' : ''}${end ? ` text-anchor="${end}"` : ''}>${clean(text)}</text>`);
+  const rule = (x1, y, x2, wide) => `<path d="M${n(x1)} ${n(y)}H${n(x2)}" stroke="#000" stroke-width="${wide}"/>`;
+  const cut = (text, size, bold, room) => {
+    if (measure(text, size, bold) <= room) return text;
+    let all = [...text]; while (all.length > 1 && measure(`${all.join('').trim()}…`, size, bold) > room) all.pop();
+    return `${all.join('').trim()}…`;
+  };
+
+  // The changes, in one size: rows with their height.
+  const changesIn = (size, apart, width) => {
+    const second = Math.max(14, size * 0.8), high = size * 1.24, big = size * 1.3, times = Math.max(...blocks.slice(1).map(b => Math.max(measure(b.time[0], big, true), measure(b.time[1], second, true)))) + 12;
+    const word = measure('MOVE', size * 0.7, true) + 8, room = width - times - word, small = size * 0.72;
+    return blocks.slice(1).map(b => {
+      const lines = [];
+      for (const [kind, all] of [['IN', b.in], ['OUT', b.out.map(name => ({ name }))], ['MOVE', b.moves]]) {
+        let left = room, first = true, line = null;
+        all.forEach((p, i) => {
+          const bold = kind === 'IN', pos = p.pos ? ` ${p.pos}` : '', tail = `${pos}${i < all.length - 1 ? ',' : ''}`, wide = measure(tail, small, false), name = cut(p.name, size, bold, room - wide - 4), all_ = measure(name, size, bold) + wide;
+          if (!line || all_ > left) { line = { kind: first ? kind : '', parts: [] }; lines.push(line); left = room; first = false; }
+          line.parts.push({ at: room - left, name, bold, tail, after: measure(name, size, bold) });
+          left -= all_ + size * 0.35;
+        });
+      }
+      const timeHigh = big + (b.time[1] ? second * 1.3 : 0), height = Math.max(timeHigh, (lines.length || 1) * high) + apart;
+      const draw = (x0, y) => [
+        write(x0, y + big * 0.98, b.time[0], big, { bold: true }), b.time[1] ? write(x0, y + big + second * 1.13, b.time[1], second, { bold: true }) : '',
+        ...(lines.length ? lines.map((l, i) => { const base = y + size + i * high; return [l.kind ? write(x0 + times, base, l.kind, size * 0.7, { bold: true }) : '', ...l.parts.map(p => write(x0 + times + word + p.at, base, p.name, size, { bold: p.bold }) + write(x0 + times + word + p.at + p.after, base, p.tail, small).replace('<text ', '<text xml:space="preserve" '))].join(''); }) : [write(x0 + times, y + size, 'No change', size)]),
+        rule(x0, y + height - apart * 0.42, x0 + width, 0.75),
+      ].join('');
+      return { height, draw };
+    });
+  };
+
+  const top = 58, left = W - SIDE - GAP, end = H - FOOT, still = blocks.length < 2 || blocks.slice(1).every(b => !b.in.length && !b.out.length && !b.moves.length);
+  const high = rows => rows.reduce((sum_, r) => sum_ + r.height, 0);
+  let rows = []; if (!still) for (const [size, apart] of SIZES) { rows = changesIn(size, apart, left); if (high(rows) <= end - top) break; }
+  const page = [], pages = [page];
+  const head = (to, more) => to.push(write(0, 20, 'Match Day', 22, { bold: true }), write(W, 20, title, 12, { bold: true, end: 'end' }), rule(0, 29, W, 1.5), write(0, 46, more, 12, { bold: true }));
+  head(page, 'Changes');
+  let y = top, to = page;
+  if (still) page.push(write(0, y + 14, 'Nobody changes.', 14));
+  const fits = high(rows) <= end - top;
+  if (fits) for (const r of rows) { page.push(r.draw(0, y)); y += r.height; }
+  else {
+    const wide = changesIn(14, 10, W);
+    rows.forEach((r, i) => {
+      let use = to === page ? r : wide[i];
+      if (y + use.height > end) { to = []; pages.push(to); head(to, 'Changes, page ' + pages.length); y = top; use = wide[i]; }
+      to.push(use.draw(0, y)); y += use.height;
+    });
+    page.push(write(0, H - 3, 'The changes go on on page 2.', 10, { bold: true }));
+  }
+
+  // On the right: the start on the court, the bench, and the minutes.
+  const x0 = W - SIDE, spots = spotsOf(x), start = blocks[0], courtHigh = SIDE * court.box[3] / court.box[2];
+  page.push(write(x0, 46, 'Start', 12, { bold: true }), `<svg x="${x0}" y="54" width="${SIDE}" height="${n(courtHigh)}" viewBox="${court.box.join(' ')}">${court.inside.replace(/<rect width="1000"[^>]*>(<\/rect>)?/, '').replace(/fill="(?!none|white)[^"]*"/g, 'fill="none"').replace(/"white"/g, '"#000"')}</svg>`);
+  spots.forEach((spot, i) => {
+    const at = onPage(x.game, spot), cx = x0 + SIDE * at.left / 100, cy = 54 + courtHigh * at.top / 100 - 3, name = start.court[i], shown = name === null ? '' : cut(name, 9.5, true, roomFor(x, i) / 100 * SIDE), wide = measure(shown, 9.5, true) + 4;
+    page.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="10" fill="#fff" stroke="#000" stroke-width="1.5"${name === null ? ' stroke-dasharray="3 2"' : ''}/>`, write(cx, cy + 2.8, spot[0], 8, { bold: true, end: 'middle' }));
+    if (shown) page.push(`<rect x="${n(cx - wide / 2)}" y="${n(cy + 10.5)}" width="${n(wide)}" height="11" fill="#fff"/>`, write(cx, cy + 19.5, shown, 9.5, { bold: true, end: 'middle' }));
+  });
+  let down = 54 + courtHigh + 16;
+  // Never more than five lines, so that the minutes below keep their room.
+  const each = SIDE / Math.ceil(start.bench.length / 5) - 8, bench = [[]];
+  for (const name of start.bench) { const text = start.bench.length < 6 || measure(start.bench.join(', '), 11, false) < 4 * SIDE ? cut(name, 11, false, SIDE - 8) : cut(name, 11, false, each); if (measure([...bench.at(-1), text].join(', '), 11, false) > SIDE - 6) bench.push([]); bench.at(-1).push(text); }
+  page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
+  (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
+  down += 9; page.push(write(x0, down, 'Minutes', 12, { bold: true })); down += 5;
+  const step = Math.min(16, (end - down) / players.length), size = Math.min(11.5, n(step * 0.74));
+  for (const p of players) {
+    const note = [p.goal ? (p.keeper ? 'in goal' : `${minutes(p.goal)} in goal`) : '', ...p.notes].filter(Boolean).join(', '), small = size * 0.8, wide = note ? measure(note, small, false) + 8 : 0;
+    page.push(rule(x0, down, W, 0.4), write(x0, down + step * 0.74, cut(p.name, size, false, SIDE - 28 - wide), size), note ? write(W - 26, down + step * 0.74, note, small, { end: 'end' }) : '', write(W, down + step * 0.74, minutes(p.total), size, { bold: true, end: 'end' }));
+    down += step;
+  }
+  for (const p of pages) p.push(write(W, H - 3, 'courtdraw.app/match-day', 9, { end: 'end' }));
+  return pages.map(p => p.join(''));
+}
+// One page, or all of them below each other with a margin, for a picture.
+export function asSvg(pages, title, { margin = 0, scale = 0 } = {}) {
+  const w = PAPER.width + 2 * margin, h = (PAPER.height + margin) * pages.length + margin;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${scale ? ` width="${w * scale}" height="${h * scale}"` : ''} role="img" aria-label="${clean(title)}" font-family="${FONT}" fill="#000"><rect width="${w}" height="${h}" fill="#fff"/>${pages.map((p, i) => `<g transform="translate(${margin} ${margin + i * (PAPER.height + margin)})">${p}</g>`).join('')}</svg>`;
+}
+export const pictureSize = (pages, margin, scale) => [(PAPER.width + 2 * margin) * scale, ((PAPER.height + margin) * pages + margin) * scale];

@@ -217,6 +217,19 @@ test('real teams, everybody there: never more than one block apart, and the same
 });
 
 // ── Around it ────────────────────────────────────────────────────────────────
+// About 0.2 s where it was written, and more than 3 s before the work was limited.
+// The limit is a count of steps; the clock here is only an alarm.
+test('the largest teams, 16 blocks, late and early players: quick, fair, and the same plan again', () => {
+  const D = 'DDDMMAAA', E = 'DDDDMMMMAA';
+  for (const [n, lines] of [[14, D], [18, D], [24, D], [24, E]]) {
+    const input = { blocks: 16, goal: Array(16).fill(0), spots: [...lines].map((line, i) => ({ line, pos: `${line}${i % 3}` })), start: [...lines].map((_, i) => i + 1),
+      players: Array.from({ length: n }, (_, p) => ({ from: p > n - 4 ? 2 + p % 5 : 0, to: p > 1 && p < 5 ? 11 + p : 16, noDouble: p % 4 === 1 })) };
+    const times = [], plans = [0, 1].map(() => { const t = performance.now(), plan = fairPlan(input); times.push(performance.now() - t); return plan; });
+    assert(Math.min(...times) < 1500, `${n} players, ${lines.length} places: ${Math.round(Math.min(...times))} ms`); same(plans[0], plans[1], 'the second time');
+    plans[0].players.forEach((x, p) => assert(p === 0 || Math.abs(x.total - x.target) <= 1.5, `${n} players: player ${p} has ${x.total}, not ${x.target}`));
+  }
+});
+
 test('names that appear twice are two players, and can be told apart', () => {
   same(tellApart(['Leo', 'Mia', 'Leo', '7', 'Leo', '7']), ['Leo', 'Mia', 'Leo (2)', '7', 'Leo (3)', '7 (2)'], 'names');
   same(tellApart(['Leo', 'Leo', 'Leo (2)']), ['Leo', 'Leo (3)', 'Leo (2)'], 'a name that is taken');
