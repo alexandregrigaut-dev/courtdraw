@@ -2980,6 +2980,26 @@ function atStart(fn) { _atStart.push(fn); }
 function startApp() { while (_atStart.length) _atStart.shift()(); }
 document.addEventListener('DOMContentLoaded', startApp);
 
+// Whoever has begun is not interrupted: no window opens by itself over their
+// board in this visit. Begun is a player or the board touched, a button or a
+// key pressed. The answer to the cookie question is not.
+let hasBegun = false, _handDown = false;
+const _begins = e => {
+  const at = e.target.closest ? e.target : document.body;
+  if (at.closest('#pc-bar')) return;
+  if (e.type === 'keydown' ? !/^(Tab|Escape|Shift|Control|Alt|Meta)$/.test(e.key)
+    : at.closest('button, a, input, select, label') || (at.closest('#board-area') && document.querySelector('.player-token'))) hasBegun = true;
+};
+window.addEventListener('keydown', _begins, true);
+window.addEventListener('pointerdown', e => { _handDown = true; _begins(e); }, true);
+for (const up of ['pointerup', 'pointercancel']) window.addEventListener(up, () => { _handDown = false; }, true);
+// What has to be said all the same waits until the line is finished.
+function whenHandIsFree(fn) {
+  if (!_handDown) return fn();
+  const go = () => { for (const up of ['pointerup', 'pointercancel']) window.removeEventListener(up, go, true); setTimeout(() => whenHandIsFree(fn), 0); };
+  for (const up of ['pointerup', 'pointercancel']) window.addEventListener(up, go, true);
+}
+
 // ══════════════════════════════════════════════
 // COURTS DATA
 // ══════════════════════════════════════════════
@@ -6567,9 +6587,9 @@ function checkReturnVisitor() {
   localStorage.setItem('cd_visit_count', count);
   // Show on visits 2 and 3 — return visitors are highest-intent
   if (count >= 2 && count <= 3) {
-    localStorage.setItem('cd_return_prompt_shown', '1');
     setTimeout(() => {
-      if (state.isPro || state.isClub) return;
+      if (state.isPro || state.isClub || hasBegun) return;
+      localStorage.setItem('cd_return_prompt_shown', '1');
       // Build personalised message from actual save count
       const saved = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
       const limit = FREE_SAVES;
@@ -6675,7 +6695,7 @@ function closePhaseTeaser() {
 function showWelcomeOverlay() {
   // Never show for: returning visitors, shared board viewers, logged-in users
   if (localStorage.getItem('cd_welcomed')) return;
-  if (window.__currentUser) return;
+  if (window.__currentUser || hasBegun) return;
   openModal('modal-welcome');
   gtag('event', 'welcome_overlay_shown', { event_category: 'engagement' });
 }
@@ -9861,7 +9881,7 @@ function init() {
   // Load court (from share link, ?court= URL param, or default)
   // Auto-open community library when arriving from courtdraw.app/community
   if (new URLSearchParams(location.search).get('community') === '1') {
-    window.addEventListener('load', function() { setTimeout(openCommunityLibrary, 1200); });
+    onceThePlayersAreThere.push(openCommunityLibrary);
   }
   // Deep-link: load a specific play queued from the /community public page
   if (new URLSearchParams(location.search).get('loadplay') === '1') {
@@ -9983,6 +10003,11 @@ function init() {
   document.getElementById('court-svg').innerHTML = court.svg();
   setCourtChip(court);
   syncCanvas();        // in its place from the first moment it is seen
+  // On an upright phone the card above the board has another height than it was measured
+  // before: with the new height at once, not when somebody holds a player.
+  const strip = _stripHeight;
+  layoutTopStrip();
+  if (_stripHeight !== strip) syncCanvas();
   updateUndoButtons();
   // Update Pro badge (pre-Firebase: set text/class/onclick from localStorage)
   if (state.isPro) {
@@ -10033,8 +10058,8 @@ function init() {
     // A drawing is about to come back, or already has: nothing may cover it.
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the court their link names: the sport is chosen. Nor over a play
-    // they asked for.
-    if (!sharedBoard && !_namedCourt && !_wantsQueuedPlay && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    // or the library they asked for. Nor over a board they have begun to use.
+    if (!hasBegun && !sharedBoard && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -11559,8 +11584,11 @@ onAuthStateChanged(auth, async user => {
 
       // Trial notice — after __updatePro, which sets the plan state the
       // banner's Manage button depends on.
-      if (typeof maybeShowTrialBanner === 'function') maybeShowTrialBanner(data);
-      if (typeof maybeShowTermsNotice === 'function') maybeShowTermsNotice();
+      whenHandIsFree(() => {
+        if (myGen !== _authGen) return;
+        if (typeof maybeShowTrialBanner === 'function') maybeShowTrialBanner(data);
+        if (typeof maybeShowTermsNotice === 'function') maybeShowTermsNotice();
+      });
       showWithdrawLink(data);
 
       // ?billing=1 — where the failed-payment email lands. Open the portal once
@@ -11569,7 +11597,7 @@ onAuthStateChanged(auth, async user => {
       if (!_billingDeepLinkHandled && new URLSearchParams(location.search).get('billing') === '1') {
         _billingDeepLinkHandled = true;
         history.replaceState(null, '', adKept(location.pathname));
-        if (typeof openBillingPortal === 'function') openBillingPortal();
+        if (typeof openBillingPortal === 'function') whenHandIsFree(openBillingPortal);
       }
 
       // ?sessions=1 — where the "Start a session" re-engagement email lands.
@@ -11582,7 +11610,7 @@ onAuthStateChanged(auth, async user => {
         history.replaceState(null, '', adKept(location.pathname));
         // Safe on any plan: openSessionBuilder shows the Pro feature preview to
         // free users rather than opening an empty planner.
-        if (typeof openSessionBuilder === 'function') openSessionBuilder();
+        if (typeof openSessionBuilder === 'function') whenHandIsFree(openSessionBuilder);
       }
     } catch {
       // Firestore unavailable — keep localStorage state as fallback
@@ -11757,10 +11785,12 @@ onAuthStateChanged(auth, async user => {
     // Only when somebody has just saved or shared a play, never while they draw:
     // it takes a third of the board on a phone. The next touch on the board
     // puts it away until the next time.
-    let ready = false;
+    let ready = false, drawsOn = false;
     window.addEventListener('cd-play-kept', () => {
       if (!ready || localStorage.getItem(DISMISSED_KEY)) return;
+      drawsOn = false;
       setTimeout(() => {
+        if (drawsOn) return;   // the next save or share is as good
         // One note at a time: this one waits for the next save or share.
         if (document.querySelector('#toast.show.upgrade-toast, #export-share-banner.show')) return;
         banner.classList.add('ready');
@@ -11769,7 +11799,7 @@ onAuthStateChanged(auth, async user => {
     });
     new MutationObserver(() => { if (banner.classList.contains('visible') && document.querySelector('#toast.show.upgrade-toast')) hideBanner(false); })
       .observe(document.getElementById('toast'), { attributes: true, attributeFilter: ['class'] });
-    document.getElementById('board-area').addEventListener('pointerdown', () => { if (banner.classList.contains('visible')) hideBanner(false); }, true);
+    document.getElementById('board-area').addEventListener('pointerdown', () => { drawsOn = true; if (banner.classList.contains('visible')) hideBanner(false); }, true);
     function hideBanner(permanent) {
       banner.classList.remove('visible');
       setTimeout(() => banner.classList.remove('ready'), 400); // after transition ends
