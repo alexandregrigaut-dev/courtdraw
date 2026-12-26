@@ -150,8 +150,8 @@ const PAGES = execSync("git ls-files '*.html'", { cwd: ROOT, encoding: 'utf8' })
   .filter(f => f && !f.startsWith('tests/') && !f.startsWith('drafts/')).map(f => '/' + f.replace(/index\.html$/, ''));
 const NO_TRACKERS = ['/community.html', '/profile.html', '/withdraw.html'];   // they never had any, and do not get any now
 const NOT_A_PAGE = ['/embed.html'];                         // shown inside other people's sites, sets nothing
-const META = ['/', '/pe-teachers/', '/courtdraw-app.html', '/club-admin.html', '/success.html'];
-const TYPES = ['/', '/padel-tactics-board/', '/sports/', '/guides/', '/guides/tennis-drill-diagrams-for-coaches/', '/compare/', '/clubs/',
+const META = ['/', '/courtdraw-app.html', '/club-admin.html', '/success.html'];
+const TYPES = ['/', '/padel-tactics-board/', '/pe-teachers/', '/sports/', '/guides/', '/guides/tennis-drill-diagrams-for-coaches/', '/compare/', '/clubs/',
   '/login.html', '/privacy', '/terms', '/courtdraw-app.html', '/success.html?session_id=cs_test&plan=pro&trial=true', '/club-admin.html', '/join-club.html', '/404.html'];
 async function inParallel(list, n, fn) {
   const q = [...list], bad = [];
@@ -218,6 +218,10 @@ test('running a page generator brings no tracker back', async () => {
       }
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the Meta pixel is only on the pages the privacy page names', () => {
+  same(PAGES.filter(p => /<script[^>]*privacy-choice\.js[^>]*data-meta/.test(fs.readFileSync(path.join(ROOT, p.replace(/\/$/, '/index.html')), 'utf8'))).sort(), [...META].sort(), 'pages with the pixel');
 });
 
 test('each page type: accept loads what the page had before, and it lasts', async () => {

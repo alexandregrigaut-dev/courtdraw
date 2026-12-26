@@ -153,8 +153,6 @@ ${FAQ.map(([q, a]) => `      <div class="faq-item">\n        <h3>${esc(q)}</h3>\
   for (const [name, value] of [['og:title', TITLE], ['twitter:title', TITLE], ['og:description', about], ['twitter:description', about], ['name="description', about], ['og:url', ADDRESS]])
     page = put(page, new RegExp(`(${name}" content=")[^"]*`), (_, a) => a + esc(value));
   page = put(page, /(rel="canonical" href=")[^"]*/, (_, a) => a + ADDRESS);
-  // The ads for this page run on Meta: the pixel, after "Accept", as on the homepage.
-  page = put(page, /<script src="\/src\/privacy-choice\.js">/, '<script src="/src/privacy-choice.js" data-meta>');
   page = put(page, /(ld\+json">)([\s\S]*?)(<\/script>)/, (_, a, json, z) => {
     const data = JSON.parse(json), of = type => data['@graph'].find(g => g['@type'] === type), crumbs = of('BreadcrumbList');
     Object.assign(of('WebApplication'), { name: 'CourtDraw — Tactics Board for PE Teachers', description: about });
