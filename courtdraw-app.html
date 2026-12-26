@@ -5909,7 +5909,8 @@ function offerUpdate() {
 function openSaveDialog(source) {
   const update = offerUpdate();
   const quickInp = document.getElementById('tactic-name-quick');
-  if (quickInp) quickInp.value = '';
+  // Still in use from before, though hidden: that is not somebody being quicker now.
+  if (quickInp) { quickInp.value = ''; quickInp.blur(); }
   const counter = document.getElementById('save-quick-counter');
   if (counter) {
     if (!state.isPro && !state.isClub && !planUnknown()) {
