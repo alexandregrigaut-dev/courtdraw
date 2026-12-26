@@ -103,6 +103,9 @@ test('the button is 44 px, inside the right end, and leaves the text its room, o
       const pen = document.createElement('canvas').getContext('2d'); pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
       return { i: r(i), b: r(b), pad: parseFloat(c.paddingRight), room: i.getBoundingClientRect().width - parseFloat(c.borderLeftWidth) - parseFloat(c.borderRightWidth) - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), hint: pen.measureText(i.placeholder).width, font: parseFloat(c.fontSize), wide: document.documentElement.scrollWidth <= innerWidth, colour: getComputedStyle(b).color }; }).catch(async e => { throw new Error(at + e.message); });
     assert(m.b.w >= 44 && m.b.h >= 44, at + `${m.b.w} x ${m.b.h}`); assert(m.b.r <= m.i.r + .5 && m.b.l > m.i.l && Math.abs((m.b.t + m.b.b) / 2 - (m.i.t + m.i.b) / 2) < 1, at + 'its place ' + JSON.stringify(m));
+    // The font of the sign-in page does not load here, and a machine's own can be wider: "At least 8 characters"
+    // is 152.6 px in Plus Jakarta Sans at 16 px. The field in the paywall has the font of the device.
+    if (place === 'create account') m.hint = 152.6 * m.font / 16;
     assert(m.i.r - m.pad <= m.b.l + 1.5, at + 'over the text'); assert(m.hint <= m.room, at + `the words in the field are cut: ${m.hint} in ${m.room}`); assert(m.font >= 16 && m.wide, at + `${m.font}px, page fits: ${m.wide}`);
     if (process.env.SHOTS && size[0] < 800) { await page.tap(p.field); await page.keyboard.type(SECRET); await eye.tap(); await page.screenshot({ path: path.join(process.env.SHOTS, `eye-${place.replace(/ /g, '-')}-${size[0]}-${theme || 'x'}.png`) }); }
     await ctx.close();
