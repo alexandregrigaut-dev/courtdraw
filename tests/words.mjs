@@ -82,6 +82,9 @@ test('the site says how many courts and sports the app really has', () => {
 test('the privacy page says that training sessions are copied to the account', () => {
   assert(read('privacy.html').includes('When you are signed in, your training sessions are copied to our database too, so that you find them on your other devices.'), 'it does not');
 });
+test('the privacy page says where the reference of an ad goes', () => {
+  assert(read('privacy.html').includes('If you come from an ad, its reference in the address goes with you to our next page. We do not save it in our database. Google Analytics and Meta get it only if you accept. If you sign in with Google, Google Firebase receives the address of the page, including this reference.'), 'it does not');
+});
 
 test('the generators take the numbers from the list of courts', async () => {
   const file = path.join(ROOT, 'scripts/court-count.js');
