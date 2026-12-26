@@ -56,6 +56,20 @@
   status = 301
   force = true
 
+# The short address of Match Chart. It is printed in posts, so it must stay for
+# good. 302 and not 301: what is behind it may move, and a browser remembers a
+# 301. Netlify hands the query on by itself. sw.js leaves the address alone.
+[[redirects]]
+  from = "/match-chart"
+  to = "https://match-chart.vercel.app/"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/match-chart/"
+  to = "https://match-chart.vercel.app/"
+  status = 302
+  force = true
+
 # Sport tactics-board pages: force the trailing-slash canonical URL.
 # GSC showed non-trailing-slash variants (e.g. /basketball-tactics-board)
 # earning impressions separately from the canonical /basketball-tactics-board/

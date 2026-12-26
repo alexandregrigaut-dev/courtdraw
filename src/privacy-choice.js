@@ -120,14 +120,15 @@
     });
     return found;
   }
-  // The address with the reference, or as it was: for another site, a file, a
-  // shared play, and for what the address says itself. One utm_ of its own is
-  // enough, because half of one campaign and half of another says nothing.
+  // The address with the reference, or as it was: for another site (also behind
+  // /match-chart, which gets no tracking from us), a file, a shared play, and
+  // for what the address says itself. One utm_ of its own is enough, because
+  // half of one campaign and half of another says nothing.
   function keepAd(address) {
     try {
       var found = adReference(), to = new URL(address, location.href), own = to.searchParams;
       if (!found.length || choice() === 'no' || playInAddress() || window.sharedPlay) return address;
-      if (to.origin !== location.origin || /^\/(s|api|embed|\.netlify)(\/|\.html|$)/.test(to.pathname) || /\.(?!html$)[a-z0-9]+$/i.test(to.pathname) || to.hash.indexOf('#s=') === 0) return address;
+      if (to.origin !== location.origin || /^\/(s|api|embed|match-chart|\.netlify)(\/|\.html|$)/.test(to.pathname) || /\.(?!html$)[a-z0-9]+$/i.test(to.pathname) || to.hash.indexOf('#s=') === 0) return address;
       var ownUtm = false; own.forEach(function (value, name) { if (/^utm_/.test(name)) ownUtm = true; });
       var more = found.filter(function (f) { return !own.has(f[0]) && !(ownUtm && /^utm_/.test(f[0])); })
         .map(function (f) { return f.join('='); }).join('&');

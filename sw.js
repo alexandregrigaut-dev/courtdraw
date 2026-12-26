@@ -76,6 +76,9 @@ self.addEventListener('fetch', event => {
   // would be shown in place of another. No other page is made that way.
   if (/^\/s(\/|$)/.test(url.pathname)) return;
 
+  // Leads to Match Chart, another app (netlify.toml). Nothing here to keep.
+  if (/^\/match-chart\/?$/.test(url.pathname)) return;
+
   const isPage = req.mode === 'navigate'
     || url.pathname.endsWith('.html')
     || url.pathname === '/';

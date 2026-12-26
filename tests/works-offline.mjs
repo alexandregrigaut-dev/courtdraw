@@ -39,6 +39,8 @@ const srv = http.createServer((q, r) => {
   if (u.pathname === '/enter') { r.writeHead(200, { 'content-type': 'text/html', 'set-cookie': `who=${u.searchParams.get('who')}` }); return r.end('in'); }
   if (/^\/(api|\.netlify)\//.test(u.pathname)) { r.writeHead(200, { 'content-type': 'application/json' }); return r.end('{"plays":[],"total":0}'); }
   if (/^\/s(\/|$)/.test(u.pathname)) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<body>play ${q.url}</body>`); }
+  if (/^\/match-chart\/?$/.test(u.pathname)) { r.writeHead(302, { location: `http://localhost:${srv.address().port}/elsewhere${u.search}` }); return r.end(); }
+  if (u.pathname === '/elsewhere') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<body>Match Chart</body>'); }
   if (u.pathname === '/moved') { r.writeHead(301, { location: '/privacy.html' }); return r.end(); }
   const f = path.join(ROOT, ({ '/': 'index.html', '/app': 'courtdraw-app.html', '/courtdraw-app': 'courtdraw-app.html' })[u.pathname] || decodeURIComponent(u.pathname));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('Not found'); }
@@ -180,6 +182,18 @@ test('a shared play at /s is never kept, so nobody sees another play in its plac
   set('down'); await page.goto(BASE + '/s?p=second').catch(() => {});
   assert(!/^play /.test(await text().catch(() => '')), 'offline: another play');
   await ctx.close();
+});
+
+test('the address of Match Chart leads there, also from a kept board, and never shows the board', async () => {
+  const { ctx, page, set } = await visitor();
+  await page.goto(BASE + '/app'); await works(page); await boardKept(page);
+  for (const at of ['/match-chart', '/match-chart/', '/match-chart?utm_source=post&a=1']) {
+    await page.goto(BASE + at); const to = new URL(page.url());
+    assert(to.hostname === 'localhost' && to.pathname + to.search === '/elsewhere' + new URL(BASE + at).search, `${at}: ${page.url()}`);
+  }
+  await page.goto(BASE + '/privacy.html'); assert(!(await kept(page)).some(k => /match-chart|elsewhere/.test(k)), `kept: ${await kept(page)}`);
+  set('down'); await page.goto(BASE + '/match-chart').catch(() => {});
+  assert(!await page.locator('#court-svg').count(), 'offline: the board'); await ctx.close();
 });
 
 test('a visitor of the homepage does not load the board', async () => {
