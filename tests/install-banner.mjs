@@ -62,14 +62,17 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebK
 const BANNER = '#pwa-banner';
 let base, browser;
 
-async function open({ welcomed = true, told = true, width = 390, height = 844 } = {}) {
+async function open({ welcomed = true, told = true, width = 390, height = 844, visits = 0 } = {}) {
   const ctx = await browser.newContext({
     viewport: { width, height }, userAgent: IPHONE, hasTouch: true, isMobile: true, serviceWorkers: 'block',
   });
   await ctx.route(u => u.origin !== base, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', r =>
     r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
-  await ctx.addInitScript(([w, told]) => {
+  await ctx.addInitScript(([w, told, visits]) => {
+    if (visits && !localStorage.getItem('cd_visit_count')) localStorage.setItem('cd_visit_count', visits);
+    // The note for returning coaches waits 5 seconds. Here one.
+    const wait = window.setTimeout; window.setTimeout = (f, ms, ...x) => wait(f, ms === 5000 ? 1000 : ms, ...x);
     // Cookies answered already: until then the banner waits (tests/cookie-choice.mjs).
     localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
     if (told) localStorage.setItem('cd_guest_note', '1');   // the note after a guest's first save
@@ -77,7 +80,7 @@ async function open({ welcomed = true, told = true, width = 390, height = 844 } 
     localStorage.setItem('cd_welcomed', '1');
     // They chose a court before, so the court picker does not open first.
     localStorage.setItem('courtdraw_free_court', 'padel');
-  }, [welcomed, told]);
+  }, [welcomed, told, visits]);
   const page = await ctx.newPage();
   await page.goto(`${base}/courtdraw-app.html`);
   await page.waitForFunction(() => typeof window.__signInWithGoogleInline === 'function');
@@ -122,6 +125,68 @@ test('nobody gets it while they draw, on the first visit or the next', async () 
     assert(!await shown(page), `visit ${visit}: it came with the first touch`);
     if (visit === 1) { await page.reload(); await page.waitForFunction(() => typeof window.__signInWithGoogleInline === 'function'); }
   }
+});
+
+// The note for returning coaches, on the second and third visit.
+const NOTE = '#return-visitor-banner';
+const note = page => page.evaluate(() => ({ on: document.querySelector('#return-visitor-banner').classList.contains('visible'), says: document.getElementById('rv-message').textContent, used: !!localStorage.getItem('cd_return_prompt_shown') }));
+const noteComes = page => page.waitForSelector(NOTE + '.visible', { timeout: 9000 });
+const others = page => page.evaluate(() => ['#toast.show', '#export-share-banner.show', '#pwa-banner.visible', '.modal-backdrop.open'].filter(q => document.querySelector(q)).join());
+const touchBoard = async page => { await page.waitForSelector('.player-token'); await page.touchscreen.tap(195, 400); };
+
+test('a returning coach: an untouched board gets the note after 5 seconds, a first visit does not', async () => {
+  const page = await open({ visits: 1 });
+  assert(!(await note(page)).on, 'too early'); await noteComes(page);
+  const n = await note(page); assert(n.used && n.says === 'You have 3 free saves waiting — start building your playbook.', JSON.stringify(n));
+  const first = await open(); await first.waitForTimeout(1800); assert(!(await note(first)).on, 'on the first visit');
+});
+
+test('a returning coach who has begun and saves nothing sees no note, and it is not used up', async () => {
+  const page = await open({ visits: 1 }); await touchBoard(page); await page.waitForTimeout(2500);
+  const n = await note(page); assert(!n.on && !n.used, JSON.stringify(n));
+});
+
+test('a returning coach who has begun gets the note after the next save, alone, once, and before the install banner', async () => {
+  const page = await open({ visits: 1 }); await touchBoard(page); await page.waitForTimeout(1300);
+  await page.evaluate(() => { window.together = []; new MutationObserver(() => {
+    const on = ['#return-visitor-banner.visible', '#toast.show.upgrade-toast', '#export-share-banner.show', '#pwa-banner.visible'].filter(q => document.querySelector(q)); if (on.length > 1) together.push(on.join(' + '));
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); });
+  await save(page); await page.waitForTimeout(2000); assert(!(await note(page)).on, 'over the word about the save');
+  await noteComes(page); const n = await note(page), o = await others(page);
+  assert(n.used && /^You've saved 1 of your 3 free plays — unlock unlimited with a 7-day free trial\.$/.test(n.says) && !o, `${JSON.stringify(n)} with ${o}`);
+  await touchBoard(page); await page.waitForTimeout(300); assert((await note(page)).on, 'a touch on the board closes it');
+  await save(page); await page.waitForTimeout(2000); assert(!await shown(page), 'the install banner came as well');
+  await tap(page, NOTE + ' .rv-dismiss'); await page.waitForTimeout(3500);
+  await save(page); await page.waitForTimeout(2600); assert(!(await note(page)).on, 'a second time');
+  assert(!(await page.evaluate(() => together.join())), await page.evaluate(() => together.join()));
+});
+
+test('the note waits for the hand, and for the note about the account', async () => {
+  const page = await open({ visits: 1, told: false }); await touchBoard(page); await save(page);
+  await page.waitForSelector('#toast.show.upgrade-toast'); await page.waitForTimeout(1500); assert(!(await note(page)).on, 'together with the other note');
+  await page.mouse.move(195, 400); await page.mouse.down(); await page.evaluate(() => document.getElementById('toast-dismiss-btn').onclick());
+  await page.waitForTimeout(1200); assert(!(await note(page)).on, 'under the hand'); await page.mouse.up(); await noteComes(page);
+});
+
+test('after the third save the note speaks of the limit, and the word about sharing waits until it is closed', async () => {
+  const page = await open({ visits: 1 }); await touchBoard(page);
+  await page.evaluate(() => { for (const n of [1, 2]) state.savedTactics.push({ id: 'x' + n, name: 'x', courtId: 'padel', objects: [], tokens: [], ts: n }); });
+  await save(page); await noteComes(page); assert(/^You've hit your 3-play limit\. Go unlimited with a 7-day free trial\.$/.test((await note(page)).says), (await note(page)).says);
+  await page.waitForTimeout(3000); assert(!await others(page), `with ${await others(page)}`);
+  await tap(page, NOTE + ' .rv-dismiss'); await page.waitForSelector('#toast.show.upgrade-toast', { timeout: 2000 });
+});
+
+test('Pro and Club never get the note', async () => {
+  for (const plan of ['isPro', 'isClub']) for (const begun of [false, true]) {
+    const page = await open({ visits: 1 }); await page.evaluate(p => { state[p] = true; }, plan);
+    if (begun) { await touchBoard(page); await page.evaluate(() => window.dispatchEvent(new Event('cd-play-kept'))); }
+    await page.waitForTimeout(2000); const n = await note(page); assert(!n.on && !n.used, `${plan}, begun ${begun}: ${JSON.stringify(n)}`);
+  }
+});
+
+test('what the note promises is what the paywall offers', async () => {
+  const page = await open(); const offer = await page.evaluate(() => [FREE_SAVES, document.querySelector('#modal-paywall .pw-cta-text').textContent, ...[...document.querySelectorAll('#modal-paywall [data-trial-terms]')].map(e => e.textContent)]);
+  assert(offer[0] === 3 && /7-Day Free Trial/.test(offer[1]) && offer.length === 5 && offer.slice(2).every(t => /^7 days free/.test(t)), offer.join(' | '));
 });
 
 test('it does not come when they have drawn on since the save, and comes after the next one', async () => {
