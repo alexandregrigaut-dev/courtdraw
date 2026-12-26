@@ -117,7 +117,7 @@ exports.handler = async (event) => {
 
         await Promise.all(batch.map(async ({ uid, email }) => {
           if (dryRun) {
-            log(`[dry-run] Would send to ${email}`);
+            log(`[dry-run] Would send to ${uid}`);
             sent++;
             return;
           }
@@ -128,11 +128,11 @@ exports.handler = async (event) => {
               { merge: true }
             );
             sent++;
-            log(`Sent to ${email}`);
+            log(`Sent to ${uid}`);
           } catch (err) {
             failed++;
             errors.push({ email, error: err.message });
-            log(`FAILED for ${email}: ${err.message}`);
+            log(`FAILED for ${uid}: ${err.message}`);
           }
         }));
 

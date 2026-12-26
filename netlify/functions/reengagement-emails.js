@@ -135,9 +135,9 @@ exports.handler = async () => {
             sent++; budget--;
             await recordBulkSend(db);
             sentAnything = true;
-            log(`Sent reengageZeroPlays (${plan}) to ${user.email}`);
+            log(`Sent reengageZeroPlays (${plan}) to ${user.uid}`);
           } catch (e) {
-            console.error(`Failed reengageZeroPlays for ${user.email}:`, e.message);
+            console.error(`Failed reengageZeroPlays for ${user.uid}:`, e.message);
           }
         }
 
@@ -161,9 +161,9 @@ exports.handler = async () => {
               }, { merge: true });
               sent++; budget--;
               await recordBulkSend(db);
-              log(`Sent ${template} to ${user.email}`);
+              log(`Sent ${template} to ${user.uid}`);
             } catch (e) {
-              console.error(`Failed ${template} for ${user.email}:`, e.message);
+              console.error(`Failed ${template} for ${user.uid}:`, e.message);
             }
           }
         }

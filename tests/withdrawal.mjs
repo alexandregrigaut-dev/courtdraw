@@ -307,13 +307,14 @@ const FIREBASE = `
   export const getDocs = async () => ({ forEach() {}, docs: [], empty: true });
   export const browserLocalPersistence = {}, browserSessionPersistence = {};
   export class GoogleAuthProvider { setCustomParameters() {} }`;
-async function open(size, signedIn = true, file = '/withdraw.html', storage = {}) {
+async function open(size, signedIn = true, file = '/withdraw.html', storage = {}, day) {
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: size[0] < 1000, deviceScaleFactor: process.env.SHOTS ? 2 : 1 });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('**://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: FIREBASE }));
   if (signedIn) await ctx.addInitScript(() => { localStorage.testUser = '1'; });
   await ctx.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, storage);
   const page = await ctx.newPage();
+  if (day) await page.clock.setFixedTime(new Date(day + 'T12:00:00Z'));
   page.setDefaultTimeout(5000);
   page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
   await page.goto(BASE + file);
@@ -397,15 +398,15 @@ test('the app menu shows the link when it is on, and not when it is off', async 
   }
 });
 
-// ── The notice in the app ────────────────────────────────────────────────────
-const NOTICE = '#terms-notice', MATCH_CARD = '#mc-card';
+// ── The line in the account menu ────────────────────────────────────────────────────
+const LINE = '#acct-terms-line', MATCH_CARD = '#mc-card', WORDS = 'Terms updated 25 December: 14 days to withdraw';
 const OLD_ACCOUNT = {
   testMadeOn: 'Tue, 01 Dec 2026 10:00:00 GMT', testAccount: JSON.stringify({ plan: 'free', username: 'coach' }),
   courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }),
   cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'tennis_singles', courtdraw_visits: JSON.stringify({ n: 5, seen: 0 }),
 };
-async function openApp(size, signedIn, storage) {
-  const o = await open(size, signedIn, '/courtdraw-app.html', { ...OLD_ACCOUNT, ...storage });
+async function openApp(size, signedIn, storage, day = '2026-12-28') {
+  const o = await open(size, signedIn, '/courtdraw-app.html', { ...OLD_ACCOUNT, ...storage }, day);
   await ready(o.page);
   return o;
 }
@@ -415,71 +416,55 @@ async function ready(page) {
   if (await page.evaluate(() => !!localStorage.testUser)) await page.waitForFunction(() => window.__planState);
   await page.waitForTimeout(400);
 }
-const boardIsClear = page => page.evaluate(() => {
-  const bottom = Math.max(...['pc-bar', 'terms-notice'].map(id => document.getElementById(id)?.getBoundingClientRect().bottom || 0));
-  return [...document.querySelectorAll('.player-token')].every(t => t.getBoundingClientRect().top >= bottom) && document.documentElement.scrollWidth <= innerWidth;
-});
+const lineIsOn = page => page.evaluate(l => getComputedStyle(document.querySelector(l)).display !== 'none', LINE);
 
 for (const size of [[390, 760], [844, 390], [1280, 760]]) {
-  test(`the notice at ${size}: once, in its own strip above the board`, async () => {
-    const { ctx, page } = await openApp(size, true);
-    await page.waitForSelector(NOTICE, { state: 'visible' });
-    if (size[0] < 1000) assert(await page.evaluate((n) => document.querySelector(n).getBoundingClientRect().top >= document.getElementById('app-header').getBoundingClientRect().bottom - 1, NOTICE), 'on a phone it is under the top bar');
-    assert(/We updated our Terms: you can now withdraw from a new Pro or Club subscription within 14 days\./.test(await page.textContent(NOTICE)));
-    const link = page.locator(NOTICE + ' a');
-    assert(await link.getAttribute('href') === '/terms#withdrawal' && await link.getAttribute('target') === '_blank', 'the board stays open');
-    assert(await boardIsClear(page), 'nothing of the board is under it');
-    assert(!(await page.isVisible(MATCH_CARD)), 'one at a time');
-    const x = await page.locator(NOTICE + ' button').boundingBox();
-    assert(x.width >= 40 && x.height >= 40 && x.x + x.width <= size[0], 'the X');
-    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `notice-${size.join('x')}.png`) });
-    if (size[0] === 844) await page.waitForFunction(() => localStorage.getItem('courtdraw_new_terms_seen'));   // left open: once is enough
-    else {
-      await page.click(NOTICE + ' button');
-      assert(!(await page.isVisible(NOTICE)), 'closed');
-    }
-    await page.reload(); await ready(page);
-    assert(await page.locator(NOTICE + '.show').count() === 0, 'not a second time');
+  test(`the new terms at ${size}: nothing on the board, one quiet line in the account menu`, async () => {
+    const { ctx, page } = await openApp(size, true, { testAccount: JSON.stringify({ plan: 'pro', username: 'coach', stripeCustomerId: 'cus_test1' }) });
+    await page.waitForTimeout(1500);
+    const said = await page.evaluate(() => document.body.innerText);
+    assert(!/Terms/.test(said) && !await page.locator('#terms-notice').count(), 'on the board: ' + said.match(/.*Terms.*/)?.[0]);
+    assert(await page.evaluate(() => document.getElementById('btn-account').childElementCount === document.getElementById('btn-account').querySelectorAll('svg, span').length && !document.querySelector('#btn-account :is(.dot, .badge)')), 'a mark on the button');
+    await page.evaluate(() => openAccountMenu());
+    const link = page.locator(LINE);
+    assert((await link.innerText()).trim() === WORDS && await link.getAttribute('href') === '/withdraw', await link.innerText());
+    assert(await page.evaluate(l => document.querySelector(l).previousElementSibling.id, LINE) === 'acct-withdraw-btn', 'beside "Withdraw from contract"');
+    await link.scrollIntoViewIfNeeded();
+    const b = await link.boundingBox();
+    assert(b.x >= 0 && b.y >= 0 && b.x + b.width <= size[0] && b.y + b.height <= size[1] && b.height >= 32, `${size}: ${JSON.stringify(b)}`);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `terms-line-${size.join('x')}.png`) });
+    await page.reload(); await ready(page); await page.evaluate(() => openAccountMenu());
+    assert(await link.isVisible(), 'it stays, not only once');
     assert(!page.errors.length, page.errors.join());
     await ctx.close();
   });
 }
 
-test('the notice is not for new accounts or people who are signed out', async () => {
-  for (const [signedIn, storage] of [[false, {}], [true, { testMadeOn: 'Fri, 25 Dec 2026 09:00:00 GMT' }], [true, { testMadeOn: 'Sat, 02 Jan 2027 09:00:00 GMT' }]]) {
-    const { ctx, page } = await openApp([390, 760], signedIn, storage);
-    assert(await page.locator(NOTICE + '.show').count() === 0, JSON.stringify([signedIn, storage]));
+test('the line is for accounts from before 25 December, for 90 days', async () => {
+  for (const [want, signedIn, madeOn, day] of [
+    [true, true, 'Thu, 24 Dec 2026 23:00:00 GMT', '2026-12-26'], [true, true, 'Tue, 01 Dec 2026 10:00:00 GMT', '2027-03-24'],
+    [false, true, 'Tue, 01 Dec 2026 10:00:00 GMT', '2027-03-26'], [false, true, 'Fri, 25 Dec 2026 09:00:00 GMT', '2026-12-26'],
+    [false, true, 'Sat, 02 Jan 2027 09:00:00 GMT', '2027-01-03'], [false, false, 'Tue, 01 Dec 2026 10:00:00 GMT', '2026-12-26']]) {
+    const { ctx, page } = await openApp([390, 760], signedIn, { testMadeOn: madeOn }, day);
+    assert(await lineIsOn(page) === want, JSON.stringify([want, signedIn, madeOn, day]));
     await ctx.close();
   }
 });
 
-test('the notice waits for the cookie question, and is still shown afterwards', async () => {
-  for (const size of [[390, 760], [844, 390]]) {
-    const { ctx, page } = await openApp(size, true, { courtdraw_privacy_choice: '{}' });
-    assert(await page.isVisible('#pc-bar') && await page.locator(NOTICE + '.show').count() === 0, 'the question first');
-    await page.click('#pc-no');
-    await page.waitForSelector(NOTICE, { state: 'visible' });
-    await page.waitForTimeout(200);
-    assert(await boardIsClear(page));
-    await page.evaluate(() => openCookieSettings());
-    assert(await page.isVisible('#pc-bar') && !(await page.isVisible(NOTICE)), 'also when the question is opened again');
-    await ctx.close();
-  }
+test('the page behind the line shows no name and no address', () => {
+  assert(!/Grigaut|Csíki|1118/.test(read(ON, 'withdraw.html')), 'it does');
 });
 
-test('the notice waits for the end-of-trial message', async () => {
-  const trial = JSON.stringify({ plan: 'pro', username: 'coach', stripeCustomerId: 'cus_test1', isTrialing: true, trialEndsAt: new Date(Date.now() + 864e5).toISOString() });
-  const { ctx, page } = await openApp([390, 760], true, { testAccount: trial });
-  assert(await page.isVisible('#trial-banner') && await page.locator(NOTICE + '.show').count() === 0, 'the charge first');
-  await page.click('#trial-banner .tb-x');
-  await page.reload(); await ready(page);
-  await page.waitForSelector(NOTICE, { state: 'visible' });
+test('the Match Chart card keeps its strip, also for accounts from before', async () => {
+  const { ctx, page } = await openApp([390, 760], true, {}, new Date().toISOString().slice(0, 10));
+  await page.waitForSelector(MATCH_CARD, { state: 'visible' });
+  assert(await page.evaluate(() => { const bottom = document.getElementById('mc-card').getBoundingClientRect().bottom; return [...document.querySelectorAll('.player-token')].every(t => t.getBoundingClientRect().top >= bottom); }), 'a player is under it');
   await ctx.close();
 });
 
 test('the menu link in the app, for a customer', async () => {
   for (const size of [[390, 760], [844, 390], [1280, 760]]) {
-    const { ctx, page } = await openApp(size, true, { courtdraw_new_terms_seen: '1', testAccount: JSON.stringify({ plan: 'pro', username: 'coach', stripeCustomerId: 'cus_test1' }) });
+    const { ctx, page } = await openApp(size, true, { testAccount: JSON.stringify({ plan: 'pro', username: 'coach', stripeCustomerId: 'cus_test1' }) });
     await page.evaluate(() => openAccountMenu());
     const link = page.locator('#acct-withdraw-btn');
     assert(await link.isVisible() && await link.getAttribute('href') === '/withdraw', String(size));

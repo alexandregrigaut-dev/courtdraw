@@ -179,10 +179,9 @@ test('the link to the library opens it together with the players, and no welcome
 });
 
 test('a note of the account waits until the line is finished', async b => {
-  const old = () => { window.__user = { uid: 'u1', email: 'a@example.com', metadata: { creationTime: '2026-01-05T10:00:00Z' }, getIdToken: async () => 't' }; };
   const trial = () => { window.__user = { uid: 'u1', email: 'a@example.com', metadata: {}, getIdToken: async () => 't' }; window.__account = { plan: 'pro', username: 'c', isTrialing: true, trialEndsAt: new Date(Date.now() + 864e5).toISOString() }; };
   const planner = () => { window.__user = { uid: 'u1', email: 'a@example.com', metadata: {}, getIdToken: async () => 't' }; window.__account = { plan: 'pro', username: 'c' }; };
-  for (const [first, note, address] of [[old, '#terms-notice.show', ''], [trial, '#trial-banner.show', ''], [planner, '#modal-session.open', '&sessions=1']]) {
+  for (const [first, note, address] of [[trial, '#trial-banner.show', ''], [planner, '#modal-session.open', '&sessions=1']]) {
     const { ctx, p, release } = await open(b, '/app?court=padel' + address, { first }); await players(p); await line(p);
     release(); await p.waitForFunction(() => window.__planState); await p.waitForTimeout(300);
     assert(!await p.locator(note).count(), `${note} in the middle of the line`); await p.mouse.up();

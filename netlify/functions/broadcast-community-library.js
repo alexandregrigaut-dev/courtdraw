@@ -107,7 +107,7 @@ exports.handler = async (event) => {
 
         await Promise.all(batch.map(async ({ uid, email, isPaid }) => {
           if (dryRun) {
-            log(`[dry-run] Would send to ${email} (${isPaid ? 'paid' : 'free'})`);
+            log(`[dry-run] Would send to ${uid} (${isPaid ? 'paid' : 'free'})`);
             sent++;
             return;
           }
@@ -118,11 +118,11 @@ exports.handler = async (event) => {
               { merge: true }
             );
             sent++;
-            log(`Sent to ${email} (${isPaid ? 'paid' : 'free'})`);
+            log(`Sent to ${uid} (${isPaid ? 'paid' : 'free'})`);
           } catch (err) {
             failed++;
             errors.push({ email, error: err.message });
-            log(`FAILED for ${email}: ${err.message}`);
+            log(`FAILED for ${uid}: ${err.message}`);
           }
         }));
 

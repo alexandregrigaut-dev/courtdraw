@@ -103,9 +103,9 @@ exports.handler = async () => {
           );
           sent++; budget--;
           await recordBulkSend(db);
-          console.log(`Sent ${template} to ${user.email}`);
+          console.log(`Sent ${template} to ${user.uid}`);
         } catch (e) {
-          console.error(`Failed to send ${template} to ${user.email}:`, e.message);
+          console.error(`Failed to send ${template} to ${user.uid}:`, e.message);
         }
       }
     } while (pageToken);
@@ -133,9 +133,9 @@ exports.handler = async () => {
         await doc.ref.set({ dripEmailsSent: [...dripEmailsSent, matchDay] }, { merge: true });
         sent++; budget--;
         await recordBulkSend(db);
-        console.log(`Sent ${template} (anon) to ${data.email}`);
+        console.log(`Sent ${template} (anon)`);
       } catch (e) {
-        console.error(`Failed to send ${template} (anon) to ${data.email}:`, e.message);
+        console.error(`Failed to send ${template} (anon):`, e.message);
       }
     }
 
