@@ -35,16 +35,16 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${srv.address().port}`;
 
 const AUTH = `
-export const getAuth = () => ({ currentUser: null, authStateReady: async () => {} }), onAuthStateChanged = (a, f) => { setTimeout(() => f(null), 0); return () => {}; };
+export const getAuth = () => ({ currentUser: null, authStateReady: async () => {} }), onAuthStateChanged = (a, f) => { setTimeout(() => f(globalThis.__user || null), 0); return () => {}; };
 export const createUserWithEmailAndPassword = async () => {}, signInWithEmailAndPassword = async () => {}, signInWithPopup = async () => {}, getAdditionalUserInfo = () => ({}), signOut = async () => {};
 export const setPersistence = async () => {}, sendPasswordResetEmail = async () => {}, updateProfile = async () => {}, browserLocalPersistence = {}, browserSessionPersistence = {};
 export class GoogleAuthProvider { setCustomParameters() {} }`;
 const STORE = `
 export const getFirestore = () => ({}), collection = () => ({}), onSnapshot = () => () => {}, arrayUnion = () => ({}), doc = () => ({});
-export const getDoc = async () => ({ exists: () => false, data: () => ({}) }), getDocs = async () => ({ forEach() {}, docs: [], empty: true }), setDoc = async () => {}, deleteDoc = async () => {};`;
+export const getDoc = async () => ({ exists: () => true, data: () => globalThis.__account || {} }), getDocs = async () => ({ forEach() {}, docs: [], empty: true }), setDoc = async () => {}, deleteDoc = async () => {};`;
 
 /** The app on a phone. The sign-in files and the font wait until release(). */
-async function open(b, address, { storage = {}, broken } = {}) {
+async function open(b, address, { storage = {}, broken, first } = {}) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), errors = [];
   let release; const later = new Promise(r => { release = r; });
   await ctx.route(u => u.origin !== BASE, async r => {
@@ -54,6 +54,7 @@ async function open(b, address, { storage = {}, broken } = {}) {
     return r.abort();
   });
   await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: '{"plays":[]}' }));
+  if (first) await ctx.addInitScript(first);
   if (broken) await ctx.route(broken, r => r.abort());
   await ctx.addInitScript(s => {
     for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]);
@@ -66,7 +67,7 @@ async function open(b, address, { storage = {}, broken } = {}) {
   await p.goto(BASE + address, { waitUntil: 'commit' });
   return { ctx, p, release, errors };
 }
-const players = p => p.waitForFunction(() => document.querySelectorAll('.player-token').length > 3);
+const players = p => p.waitForFunction(() => document.querySelectorAll('.player-token').length > 2);
 async function drag(p) {
   const place = () => p.evaluate(() => { const b = document.querySelector('.player-token').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
   const [x, y] = await place(); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 20, y + 30, { steps: 4 }); await p.mouse.up();
@@ -122,6 +123,62 @@ test('a drawing and a play that come back are there together with the players, n
     }, [{ pwa_banner_dismissed: '1', cd_welcomed: '1', ...storage }, address.includes('loadplay') && queued]);
     const p = await ctx.newPage(); await p.goto(BASE + address); await p.waitForFunction(() => window.__back, null, { timeout: 6000 });
     const gap = await p.evaluate(() => __back - __seen); assert(gap < 200, `${address}: ${Math.round(gap)} ms after the players`); await ctx.close();
+  }
+});
+
+// The welcome comes 600 ms after the players. Here later, so that a slow
+// machine is as quick as a person.
+const LATER = () => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...x) => wait(f, ms === 600 ? 2000 : ms, ...x); };
+const opened = p => p.evaluate(() => [...document.querySelectorAll('.modal-backdrop.open, #community-library-modal.open')].map(e => e.id).join());
+const line = async p => { const b = await p.locator('#drawing-canvas').boundingBox(); await p.mouse.move(b.x + 40, b.y + b.height * .45); await p.mouse.down(); await p.mouse.move(b.x + 90, b.y + b.height * .5, { steps: 3 }); };
+
+test('whoever has begun is not interrupted by the welcome; whoever has not, gets it', async b => {
+  const NEW = { courtdraw_free_court: '' }, asked = { courtdraw_privacy_choice: '' };
+  const ways = {
+    'a player moved': [drag, ''], 'a line started': [line, ''], 'a tool chosen': [p => p.click('[data-tool="dashed-arrow"]'), ''],
+    'a button pressed': [p => p.click('#btn-theme'), ''], 'a key pressed': [p => p.keyboard.press('l'), ''],
+    'nothing': [() => {}, 'modal-welcome'], 'only the cookie question answered': [p => p.click('#pc-bar button >> nth=0'), 'modal-welcome', asked],
+  };
+  await Promise.all(Object.entries(ways).map(async ([name, [act, over, more]]) => {
+    const { ctx, p, release } = await open(b, '/app', { storage: { ...NEW, ...more }, first: LATER }); release(); await players(p);
+    assert(!await opened(p), `${name}: too early`); await act(p); await p.waitForTimeout(2600);
+    const now = await opened(p); assert(now === over, `${name}: open is "${now}"`); await ctx.close();
+  }));
+});
+
+test('nor by the list of sports, when a button was pressed before the players were there', async b => {
+  for (const begun of [true, false]) {
+    const { ctx, p, release } = await open(b, '/app', { storage: { cd_welcomed: '1' }, first: () => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...x) => wait(f, ms === 80 ? 1500 : ms, ...x); } });
+    release(); await p.waitForFunction(() => document.getElementById('court-svg')?.children.length); if (begun) await p.click('[data-tool="dashed-arrow"]');
+    await players(p); await p.waitForTimeout(400); const now = await opened(p); assert(now === (begun ? '' : 'modal-court-picker'), `begun ${begun}: open is "${now}"`); await ctx.close();
+  }
+});
+
+test('the link to the library opens it together with the players, and no welcome on top', async b => {
+  const { ctx, p } = await open(b, '/app?community=1'); await players(p);
+  await p.waitForFunction(() => document.getElementById('community-library-modal').classList.contains('open'), null, { timeout: 1000 });
+  await p.waitForTimeout(1000); assert(await opened(p) === 'community-library-modal', await opened(p)); await ctx.close();
+});
+
+test('a note of the account waits until the line is finished', async b => {
+  const old = () => { window.__user = { uid: 'u1', email: 'a@example.com', metadata: { creationTime: '2026-01-05T10:00:00Z' }, getIdToken: async () => 't' }; };
+  const trial = () => { window.__user = { uid: 'u1', email: 'a@example.com', metadata: {}, getIdToken: async () => 't' }; window.__account = { plan: 'pro', username: 'c', isTrialing: true, trialEndsAt: new Date(Date.now() + 864e5).toISOString() }; };
+  const planner = () => { window.__user = { uid: 'u1', email: 'a@example.com', metadata: {}, getIdToken: async () => 't' }; window.__account = { plan: 'pro', username: 'c' }; };
+  for (const [first, note, address] of [[old, '#terms-notice.show', ''], [trial, '#trial-banner.show', ''], [planner, '#modal-session.open', '&sessions=1']]) {
+    const { ctx, p, release } = await open(b, '/app?court=padel' + address, { first }); await players(p); await line(p);
+    release(); await p.waitForFunction(() => window.__planState); await p.waitForTimeout(300);
+    assert(!await p.locator(note).count(), `${note} in the middle of the line`); await p.mouse.up();
+    await p.waitForSelector(note, { state: 'attached', timeout: 2000 }); assert(await p.evaluate(() => state.objects.length) === 1, `${note}: the line is not there`); await ctx.close();
+  }
+});
+
+test('the banner for a second visit does not come over a board in use, and is kept for the next visit', async b => {
+  const soon = () => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...x) => wait(f, ms === 5000 ? 2000 : ms, ...x); };
+  for (const begun of [true, false]) {
+    const { ctx, p, release } = await open(b, '/app?court=padel', { storage: { cd_visit_count: '1', cd_welcomed: '1' }, first: soon }); release(); await players(p);
+    if (begun) await drag(p); await p.waitForTimeout(2500);
+    const [shown, spent] = await p.evaluate(() => [document.getElementById('return-visitor-banner').classList.contains('visible'), !!localStorage.getItem('cd_return_prompt_shown')]);
+    assert(shown === !begun && spent === !begun, `begun ${begun}: shown ${shown}, used up ${spent}`); await ctx.close();
   }
 });
 

@@ -124,6 +124,14 @@ test('nobody gets it while they draw, on the first visit or the next', async () 
   }
 });
 
+test('it does not come when they have drawn on since the save, and comes after the next one', async () => {
+  const page = await open();
+  await save(page); await page.touchscreen.tap(195, 400);
+  await page.waitForTimeout(2300);
+  assert(!await shown(page), 'it came over a board in use');
+  await save(page); await inView(page);
+});
+
 test('it comes after a play is saved, and goes when they draw on', async () => {
   const page = await open();
   await save(page); await inView(page);
