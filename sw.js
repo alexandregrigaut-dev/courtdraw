@@ -1,4 +1,4 @@
-const CACHE_NAME = 'courtdraw-v11';
+const CACHE_NAME = 'courtdraw-v12';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/assets/icons/icon-192.png',
@@ -72,6 +72,9 @@ self.addEventListener('fetch', event => {
   if (url.pathname.startsWith('/__/auth/')) return;
   // Answers of our server are for one person and one moment.
   if (/^\/(api|\.netlify)\//.test(url.pathname)) return;
+  // A shared play: the page is made from the parameters. Kept by path, one play
+  // would be shown in place of another. No other page is made that way.
+  if (/^\/s(\/|$)/.test(url.pathname)) return;
 
   const isPage = req.mode === 'navigate'
     || url.pathname.endsWith('.html')

@@ -228,6 +228,35 @@ test('clearing several phases says that the phases go too', async () => {
   await ctx.close();
 });
 
+test('on a touch screen every text field has letters of 16px, so an iPhone does not zoom in, and all of it still fits', async () => {
+  const small = page => page.evaluate(() => [...document.querySelectorAll('input, select, textarea')]
+    .filter(e => !['range', 'file', 'color', 'checkbox', 'radio'].includes(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id || e.outerHTML.slice(0, 60)));
+  const wide = await open({ size: { width: 1280, height: 800 } }); await wide.go();
+  assert((await small(wide.page)).includes('library-search'), 'a computer keeps its smaller letters'); await wide.ctx.close();
+  const { ctx, page, go } = await open({ size: { width: 360, height: 640 } }); await go();
+  await user(page);
+  // What sticks out of the window to the side, or is cut?
+  const out = id => page.evaluate(id => {
+    const w = document.getElementById(id), wrong = [];
+    for (const e of w.querySelectorAll('input, select, textarea, button, label, h2, h3')) {
+      const b = e.getBoundingClientRect(); if (!b.width || e.closest('[data-scrolls], .filter-row')) continue;
+      if (b.left < -0.5 || b.right > innerWidth + 0.5) wrong.push(`${e.id || e.textContent.trim().slice(0, 20)} from ${Math.round(b.left)} to ${Math.round(b.right)}`);
+    }
+    for (const e of w.querySelectorAll('*')) if (e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY) && getComputedStyle(e).overflowX !== 'hidden' && getComputedStyle(e).flexWrap !== 'nowrap') wrong.push(`${e.id || e.className} scrolls to the side`);
+    return wrong.join(', ');
+  }, id);
+  assert(!(await small(page)).length, `smaller: ${await small(page)}`);
+  await page.evaluate(() => openModal('modal-save-quick')); await page.waitForTimeout(300);
+  assert(!(await out('modal-save-quick')), `save: ${await out('modal-save-quick')}`);
+  await page.evaluate(() => { closeModal('modal-save-quick'); document.getElementById('tactic-name-input').value = 'Corner 1'; saveTactic(); openLibrary(); }); await page.waitForTimeout(300);
+  assert(!(await out('modal-library')), `library: ${await out('modal-library')}`);
+  assert(!(await small(page)).length, `smaller with a play in the library: ${await small(page)}`);
+  await page.evaluate(() => { closeModal('modal-library'); openSessionBuilder(); openNewSession(); addPlayToSession(state.savedTactics[0].id); }); await page.waitForTimeout(300);
+  assert(await page.locator('.spi-dur').count() === 1 && !(await small(page)).length, `smaller in a training session: ${await small(page)}`);
+  assert(!(await out('modal-session')), `training: ${await out('modal-session')}`);
+  await ctx.close();
+});
+
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of ['chromium', 'webkit']) {

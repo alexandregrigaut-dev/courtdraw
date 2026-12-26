@@ -38,6 +38,7 @@ const srv = http.createServer((q, r) => {
   if (mode[who] === 'broken') { r.writeHead(503, { 'content-type': 'text/html' }); return r.end('<h1>Service unavailable</h1>'); }
   if (u.pathname === '/enter') { r.writeHead(200, { 'content-type': 'text/html', 'set-cookie': `who=${u.searchParams.get('who')}` }); return r.end('in'); }
   if (/^\/(api|\.netlify)\//.test(u.pathname)) { r.writeHead(200, { 'content-type': 'application/json' }); return r.end('{"plays":[],"total":0}'); }
+  if (/^\/s(\/|$)/.test(u.pathname)) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<body>play ${q.url}</body>`); }
   if (u.pathname === '/moved') { r.writeHead(301, { location: '/privacy.html' }); return r.end(); }
   const f = path.join(ROOT, ({ '/': 'index.html', '/app': 'courtdraw-app.html', '/courtdraw-app': 'courtdraw-app.html' })[u.pathname] || decodeURIComponent(u.pathname));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('Not found'); }
@@ -164,6 +165,20 @@ test('with a connection the board is the newest one', async () => {
   const before = asked().filter(p => p === '/app' || p === '/src/sports-config.js').length;
   await page.goto(BASE + '/app'); await works(page);
   assert(asked().filter(p => p === '/app' || p === '/src/sports-config.js').length >= before + 2, 'it came from this device');
+  await ctx.close();
+});
+
+test('a shared play at /s is never kept, so nobody sees another play in its place', async () => {
+  const { ctx, page, set } = await visitor();
+  await page.goto(BASE + '/app'); await works(page); await boardKept(page);
+  const text = () => page.evaluate(() => document.body.textContent.trim());
+  for (const at of ['/s?p=first', '/s/first', '/s/?p=first']) { await page.goto(BASE + at); assert(await text() === `play ${at}`, `${at}: ${await text()}`); }
+  await page.waitForTimeout(300);
+  assert(!(await kept(page)).some(k => /^\/s(\/|\?|$)/.test(k)), `kept: ${await kept(page)}`);
+  set('broken'); await page.goto(BASE + '/s?p=second');
+  assert(/Service unavailable/.test(await text()), `on a server error: ${await text()}`);
+  set('down'); await page.goto(BASE + '/s?p=second').catch(() => {});
+  assert(!/^play /.test(await text().catch(() => '')), 'offline: another play');
   await ctx.close();
 });
 

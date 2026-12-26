@@ -372,8 +372,59 @@ test('presentation mode has the whole screen between its own two bars, and the b
   }
 });
 
-test('tablets and narrow windows on a computer keep the bars that hide themselves', async () => {
-  for (const [size, options] of [[[768, 1024]], [[744, 1133]], [[507, 1000], { screen: { width: 1024, height: 1366 } }], [[390, 760], { touch: false, screen: { width: 1440, height: 900 } }]]) {
+// iPads, an Android tablet, and a tablet that shows two apps side by side.
+const TABLETS = [[[768, 1024]], [[820, 1180]], [[600, 960]], [[1024, 1366]], [[507, 1000], { screen: { width: 1024, height: 1366 } }]];
+
+test('an upright tablet starts with them open, the board fits between them, and they stay', async () => {
+  for (const [size, options] of TABLETS) {
+    const { ctx, page } = await ready(size, KNOWN, options);
+    await page.waitForTimeout(LONGER);
+    assert(!(await barsWrong(page)), `${size}: ${await barsWrong(page)}`);
+    assert(await label(page) === 'Hide', `${size}: the button says ${await label(page)}`);
+    for (const court of ['football_full', 'padel']) {
+      await page.evaluate(c => { state.isPro = true; switchCourt(c, false); }, court); await page.waitForTimeout(350);
+      const u = await page.evaluate(() => hiddenPlayers() || onTheEdges()); assert(!u, `${size} ${court}: ${u}`);
+    }
+    await ctx.close();
+  }
+});
+
+test('on an upright tablet Hide closes them, the dots open them, and both are remembered', async () => {
+  for (const [size, options] of [TABLETS[1], TABLETS[2]]) {
+    const { ctx, page } = await ready(size, KNOWN, options);
+    const again = async () => { await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token') && window._showPtChrome); await page.waitForTimeout(600); };
+    await tap(page, '#toolbar-pin-btn');
+    assert(!(await cleanWrong(page)), `${size}, Hide: ${await cleanWrong(page)}`);
+    await again(); assert(!(await cleanWrong(page)), `${size}, closed, next time: ${await cleanWrong(page)}`);
+    await tap(page, '#pt-bottom-hint'); await page.waitForTimeout(LONGER);
+    assert(!(await barsWrong(page)), `${size}, the dots: ${await barsWrong(page)}`);
+    await again(); assert(!(await barsWrong(page)), `${size}, open, next time: ${await barsWrong(page)}`);
+    await ctx.close();
+  }
+});
+
+test('turning a tablet: upright the bars follow the choice, on its side it is as before', async () => {
+  for (const stored of [null, '0']) {
+    const { ctx, page } = await ready([1180, 820], { ...KNOWN, toolbar_pinned: stored });
+    const turn = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(700); };
+    const side = () => page.evaluate(() => { const b = document.getElementById('app-header').getBoundingClientRect(), t = document.getElementById('toolbar').getBoundingClientRect();
+      return b.top >= -1 && t.bottom <= innerHeight + 1 && !document.body.classList.contains('bars-fit') && !document.body.classList.contains('toolbar-pinned'); });
+    assert(await side(), `${stored}: on its side`);
+    for (let i = 0; i < 2; i++) {
+      await turn(820, 1180);
+      const r = stored === '0' ? await cleanWrong(page) : await barsWrong(page); assert(!r, `${stored}, upright: ${r}`);
+      await turn(1180, 820); assert(await side(), `${stored}: on its side again`);
+    }
+    await ctx.close();
+  }
+});
+
+test('a shared play on a tablet, and a narrow window on a computer, keep the bars that hide themselves', async () => {
+  const { ctx, page } = await open([820, 1180], KNOWN, { hash: SHARED });
+  await page.waitForTimeout(LONGER);
+  assert(await label(page) === 'Keep open' && await page.evaluate(() => document.getElementById('toolbar').getBoundingClientRect().top >= innerHeight), 'the bars of a shared play stay');
+  await ctx.close();
+  for (const [size, options] of [[[390, 760], { touch: false, screen: { width: 1440, height: 900 } }], [[820, 1180], { touch: false, screen: { width: 1440, height: 1200 } }]]) {
     const { ctx, page } = await open(size, KNOWN, options); await closeAll(page);
     assert(await label(page) === 'Keep open', `${size}: the button says ${await label(page)}`);
     const whole = await page.evaluate(() => Math.round(document.getElementById('board-area').getBoundingClientRect().height) === innerHeight);
