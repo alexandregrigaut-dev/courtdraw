@@ -32,7 +32,6 @@ export function files(root) {
   <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex" />
   <title>Free Soccer &amp; Basketball Substitution Planner | CourtDraw</title>
   <meta name="description" content="Set your line-up and get a substitution plan with fair playing time. Print one sheet or share a link. Free for youth football, soccer and basketball." />
   <link rel="canonical" href="https://courtdraw.app/match-day/" />

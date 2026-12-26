@@ -8,7 +8,6 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from '../match-day/teams.mjs';
@@ -146,12 +145,10 @@ test('an edit: fairness in plain words, back again, and gone when the plan is ma
 });
 
 // ── The file ─────────────────────────────────────────────────────────────────
-test('the page is up to date, with noindex, and nothing leads to it yet', () => {
+test('the page is up to date, and search engines may find it', () => {
   for (const [file, text] of files(ROOT)) assert(read(file) === text, `${file} is old: run node scripts/match-day-page.mjs`);
   const page = read('match-day/index.html');
-  assert(/<meta name="robots" content="noindex"/.test(page), 'no noindex'); assert(!/data-meta/.test(page.match(/<script src="\/src\/privacy-choice[^>]*>/)[0]), 'the pixel');
-  const all = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /\.(html|xml|txt|toml|js|mjs|json)$/.test(f) && !/^(match-day\/|tests\/|scripts\/match-day-page|node_modules\/)/.test(f) && fs.existsSync(path.join(ROOT, f)));
-  same(all.filter(f => /\/match-day(?![\w-])/.test(read(f))), [], 'files with its address');
+  assert(!/noindex/.test(page) && read('sitemap.xml').includes('<loc>https://courtdraw.app/match-day/</loc>'), 'hidden, or not in the sitemap'); assert(!/data-meta/.test(page.match(/<script src="\/src\/privacy-choice[^>]*>/)[0]), 'the pixel');
 });
 
 // ── The page ─────────────────────────────────────────────────────────────────
