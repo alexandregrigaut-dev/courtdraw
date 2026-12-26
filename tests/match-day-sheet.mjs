@@ -172,15 +172,20 @@ test('print: one page on A4 and on US Letter, and the page is as it was afterwar
 }, 'browser');
 
 // An iPhone does not take the margins of the page: it has its own, with a line of
-// its own above and below. Measured: 0.85 inch and 0.6 inch.
-test('print with the margins of an iPhone: one page on US Letter and A4, and 14 points stay 14 points', async (b, engine) => {
+// its own above and below, and draws the sheet a little larger. Measured on US
+// Letter: 0.5 inch above, 1.36 below, 0.63 at the sides, and 1.026 times as large.
+test('print on an iPhone: one page on US Letter and A4, with room to spare, and 14 points stay 14 points', async (b, engine) => {
   if (engine !== 'chromium') return;      // only Chromium makes a PDF
-  for (const [what, x] of [['18 players, 4 blocks', team('11v11', 18, [2, 40, 1])], ['basketball, 10 players, 8 blocks', team('5v5', 10, [4, 8, 1])], ['12 players, 6 blocks', team('9v9', 12, [2, 30, 2])]]) {
-    const { ctx, p } = await open(b, { to: `/match-day/#m=${pack(sheetOf(x))}` }); await p.waitForSelector('#shared-minutes .row'); await p.addStyleTag({ content: '@media print { @page { margin: 0.85in 0.6in !important; } }' });
-    for (const [format, wide] of [['Letter', 612], ['A4', 595]]) {
-      const pdf = (await p.pdf({ format, margin: { top: '0.85in', bottom: '0.85in', left: '0.6in', right: '0.6in' } })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `${what}, pages on ${format}`);
-      assert(PAPER.width <= wide - 2 * 0.6 * 72 && PAPER.height <= 670 - 20, `${PAPER.width} x ${PAPER.height} is too large for ${format}`);
+  for (const [what, x] of [['7v7, 11 players', team('7v7', 11, [2, 25, 2])], ['11v11, 18 players', team('11v11', 18, [2, 40, 1])], ['basketball, 10 players, 8 blocks', team('5v5', 10, [4, 8, 1])]]) {
+    const { ctx, p } = await open(b, { to: `/match-day/#m=${pack(sheetOf(x))}` }); await p.waitForSelector('#shared-minutes .row');
+    for (const [format, [top, side, bottom], larger] of [['Letter', [0.5, 0.63, 1.36], 1.03], ['Letter', [0.85, 0.6, 0.85], 1], ['A4', [0.85, 0.6, 0.85], 1]]) {
+      const style = await p.addStyleTag({ content: `@media print { @page { margin: ${top}in ${side}in ${bottom}in !important; } #paper > svg { width: ${PAPER.width * larger}pt !important; max-width: none !important; } }` });
+      const pdf = (await p.pdf({ format, preferCSSPageSize: false, margin: { top: `${top}in`, bottom: `${bottom}in`, left: `${side}in`, right: `${side}in` } })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `${what}, pages on ${format}, ${larger} times as large`);
+      const [wide, high] = format === 'A4' ? [595, 842] : [612, 792]; assert(PAPER.width * larger <= wide - 2 * side * 72 + 0.5 && PAPER.height * larger <= (high - (top + bottom) * 72) * 0.95, `${PAPER.width} x ${PAPER.height} leaves no room on ${format}`);
+      await style.evaluate(e => e.remove());
     }
+    await p.emulateMedia({ media: 'print' }); await p.evaluate(() => dispatchEvent(new Event('beforeprint')));
+    const [page, drawing] = await p.evaluate(() => [document.documentElement.getBoundingClientRect().height, document.querySelector('#paper > svg').getBoundingClientRect().height]); assert(Math.abs(page - drawing) < 1, `${what}: the page is ${page} high, the drawing ${drawing}`);
     await ctx.close();
   }
 }, 'browser');
