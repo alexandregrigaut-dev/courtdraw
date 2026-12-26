@@ -185,6 +185,37 @@ test('the emails say how many courts, sports and ready-made plays there really a
   assert(seen.courts && seen.sports && seen.plays, JSON.stringify(seen));
 });
 
+// Some of these go to coaches who never saved a play, and the monthly one goes
+// out in the first days of a month and looks back at the last 30 days.
+test('an email does not speak of plays that may not exist, and names the right plan', async () => {
+  const mail = async (template, data) => { sent = []; const r = await server({ template, templateData: data }); assert(r.statusCode === 200, template);
+    return { subject: sent[0].subject, words: `${sent[0].subject}\n${sent[0].html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')}`, text: sent[0].text }; };
+  const saved = { _opts: { count: 4, spotlightName: 'Corner', spotlightSport: 'Football' } }, paid = { isPaid: true };
+  const cases = [
+    ['weeklyDigestFree', undefined, 'Your CourtDraw board is ready', ['Your free plan', 'You have 3 free saves', 'Draw a play for your next session and save it, or open one of the 60 ready-made plays.'], ['waiting', 'saved plays']],
+    ['weeklyDigestActive', saved, 'You saved 4 plays in the last 30 days — keep it up', ['because you have CourtDraw Pro or Club.'], ['plays this month', 'active CourtDraw Pro']],
+    ['weeklyDigestActive', { _opts: { count: 1 } }, 'You saved 1 play in the last 30 days — keep it up', [], ['play this month']],
+    ['weeklyDigestLapsed', { _opts: {} }, "What's on this month? Your CourtDraw board is ready", ['No new plays saved in the last 30 days.', "Jump back in whenever you're ready — your board is waiting.", 'because you have CourtDraw Pro or Club.'], ['plays are waiting', 'library', 'active CourtDraw Pro']],
+    ['reengageEmptySessionsPaid', paid, 'Chain your plays into a session plan', ['Put your plays to work in a session.', 'Save 3 plays, tap Sessions , add them, set drill durations, and you', 'Present a session'], ["You've been saving", 'your library', 'Present mode']],
+    ['reengageEmptySessionsFree', undefined, 'Chain your plays into a session plan — Pro feature', ['Present a session'], ['Present mode']],
+    ['reengageZeroPlays', undefined, 'Your CourtDraw board is waiting', ['Your board is ready', 'Draw a play →', 'save up to 3'], ['in a while', 'left off']],
+    ['reengageZeroPlays', paid, 'Your CourtDraw board is waiting', ['Your board is ready', 'Draw a play →'], ['in a while', 'left off', 'saved plays', 'save up to 3']],
+    ['dripDay10', undefined, 'Your 7-day CourtDraw Pro trial is waiting', ['video overlay, and clean PNG and PDF exports. You can draw on and change all 60 ready-made plays.'], []],
+    ['proTrialStarted', undefined, 'Your 7-day CourtDraw Pro trial has started', ['clean PNG exports, and video overlay. You can draw on and change every ready-made play.'], ['tactics library']],
+    ['communityLibraryAnnouncement', undefined, 'New: Browse 60 plays in the Community Library 🌐', ['Open any play. On your own free court you can change it too.'], ['make it yours']],
+    ['communityLibraryAnnouncement', paid, 'New: Browse 60 plays in the Community Library 🌐', ['Find a play you like, load it, and make it yours.'], ['free court']],
+  ];
+  const wrong = [];
+  for (const [template, data, subject, there, gone] of cases) {
+    const m = await mail(template, data), at = `${template}${data?.isPaid ? ' (paid)' : ''}`;
+    if (m.subject !== subject) wrong.push(`${at}: subject "${m.subject}"`);
+    for (const w of there) if (!m.words.includes(w)) wrong.push(`${at}: missing "${w}"`);
+    for (const w of gone) if (m.words.includes(w) || m.text.includes(w)) wrong.push(`${at}: still "${w}"`);
+    if (/undefined|<br><br>\s*<\/p>/.test(m.words + m.text)) wrong.push(`${at}: an empty part`);
+  }
+  assert(!wrong.length, `${wrong.length}: ${wrong.join(' | ')}`);
+});
+
 test('an email that invites to the trial says how it works, as the site does', async () => {
   const wrong = [];
   for (const [name, text] of await allEmails()) {

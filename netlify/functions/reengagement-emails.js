@@ -12,7 +12,7 @@
  *
  * Email 2 — "Zero plays" (emailSentZeroPlays)
  *   Trigger: zero plays drawn (recentActivity empty or missing)
- *   Copy:    same for all plans — "You haven't drawn in a while."
+ *   Copy:    same for all plans — "Your board is ready"
  *
  * Send-once guard: Firestore flags emailSentEmptySessions / emailSentZeroPlays
  * Staggering: if a user qualifies for both, Email 2 fires first; Email 1 only

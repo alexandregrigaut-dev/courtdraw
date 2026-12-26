@@ -521,7 +521,7 @@ const templates = {
       title: 'Your 7-day Pro trial — nothing to pay before it ends',
       body: `You've been using CourtDraw for a few days now. If you're serious about your coaching prep, Pro is worth trying.<br><br>
              <strong>Everything unlocked for 7 days — completely free:</strong><br>
-             All 38 courts, unlimited saves, phase animation, video overlay, clean PNG and PDF exports, and 60 ready-made plays.<br><br>
+             All 38 courts, unlimited saves, phase animation, video overlay, and clean PNG and PDF exports. You can draw on and change all 60 ready-made plays.<br><br>
              You need a card to start. Cancel before the trial ends and you pay nothing.`,
       ctaText: 'Claim my free 7-day trial →',
       ctaUrl: `${APP_URL}/#pricing`,
@@ -541,7 +541,7 @@ const templates = {
       label: '7-day free trial started',
       labelColor: '#f59e0b',
       title: 'Your Pro trial has started',
-      body: `You have 7 full days to explore every Pro feature — all 38 courts, unlimited saves, multi-phase plays, clean PNG exports, video overlay, and the tactics library.<br><br>
+      body: `You have 7 full days to explore every Pro feature — all 38 courts, unlimited saves, multi-phase plays, clean PNG exports, and video overlay. You can draw on and change every ready-made play.<br><br>
              <strong>No charge until your trial ends.</strong> Cancel anytime before then and you won't be billed — no questions asked.<br><br>
              Head to the app and start building plays.`,
       ctaText: 'Open the app',
@@ -622,13 +622,13 @@ const templates = {
     const data = {
       label: 'Your month in CourtDraw',
       labelColor: '#3b82f6',
-      title: `You saved ${count} ${count === 1 ? 'play' : 'plays'} this month`,
+      title: `You saved ${count} ${count === 1 ? 'play' : 'plays'} in the last 30 days`,
       body: `Good work. Here's your latest:${spotlight}Keep building — consistent prep is what separates good coaches from great ones.${suggestionLine}${matchChartBlock(showMatchChart)}`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      footerNote: "You're receiving this monthly digest because you have an active CourtDraw Pro subscription."
+      footerNote: "You're receiving this monthly digest because you have CourtDraw Pro or Club."
     };
-    return buildEmail(email, `You saved ${count} ${count === 1 ? 'play' : 'plays'} this month — keep it up`, data);
+    return buildEmail(email, `You saved ${count} ${count === 1 ? 'play' : 'plays'} in the last 30 days — keep it up`, data);
   },
 
   // ── Monthly digest: Pro/Club user who saved nothing since the last one ───────
@@ -645,21 +645,21 @@ const templates = {
       label: 'Monthly check-in',
       labelColor: '#f59e0b',
       title: "Quiet month — what's on the schedule?",
-      body: `No new plays saved this month.${recapLine}${suggestionLine}<br><br>Jump back in whenever you're ready — your library is waiting.${matchChartBlock(showMatchChart)}`,
+      body: `No new plays saved in the last 30 days.${recapLine}${suggestionLine}<br><br>Jump back in whenever you're ready — your board is waiting.${matchChartBlock(showMatchChart)}`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      footerNote: "You're receiving this monthly digest because you have an active CourtDraw Pro subscription."
+      footerNote: "You're receiving this monthly digest because you have CourtDraw Pro or Club."
     };
-    return buildEmail(email, "Your CourtDraw plays are waiting — what's on this month?", data);
+    return buildEmail(email, "What's on this month? Your CourtDraw board is ready", data);
   },
 
   // ── Monthly digest: Free user re-engagement ──────────────────────────────────
   weeklyDigestFree: (email) => {
     const data = {
-      label: 'Your saved plays',
+      label: 'Your free plan',
       labelColor: '#3b82f6',
-      title: 'Your 3 saves are waiting',
-      body: `Your saved plays are ready whenever you need them — load one up and build on it before your next session.<br><br>
+      title: 'You have 3 free saves',
+      body: `Draw a play for your next session and save it, or open one of the 60 ready-made plays.<br><br>
              On the free plan you get 3 saves. When you're ready to build a full library, Pro gives you unlimited saves, all 38 courts, phase animation, and more. First 7 days are free.`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
@@ -670,7 +670,7 @@ const templates = {
       ],
       footerNote: "You're receiving this because you have a CourtDraw account."
     };
-    return buildEmail(email, 'Your CourtDraw plays are waiting', data);
+    return buildEmail(email, 'Your CourtDraw board is ready', data);
   },
 
   // ── Re-engagement: Email 1 — zero sessions, Pro/Club user ───────────────────
@@ -679,14 +679,14 @@ const templates = {
       label: 'Training Sessions',
       labelColor: '#3b82f6',
       title: 'Chain 3 plays into a session plan',
-      body: `You've been saving plays — now put them to work in a session.<br><br>
-             In the app, tap <strong>Sessions</strong>, pick 3 plays from your library, set drill durations, and you'll have a full training plan ready to present on the sideline.<br><br>
+      body: `Put your plays to work in a session.<br><br>
+             Save 3 plays, tap <strong>Sessions</strong>, add them, set drill durations, and you'll have a full training plan ready to present on the sideline.<br><br>
              Your players will know exactly what's coming — no re-explaining between drills.`,
       ctaText: 'Start a session →',
       ctaUrl: `${APP_URL}/courtdraw-app.html?sessions=1`,
       features: [
         { icon: '📅', label: 'Session plans' },
-        { icon: '▶️', label: 'Present mode' },
+        { icon: '▶️', label: 'Present a session' },
         { icon: '📤', label: 'PDF export' },
       ],
       footerNote: "You're receiving this because you have a CourtDraw account."
@@ -706,7 +706,7 @@ const templates = {
       ctaUrl: `${APP_URL}/#pricing`,
       features: [
         { icon: '📅', label: 'Session plans' },
-        { icon: '▶️', label: 'Present mode' },
+        { icon: '▶️', label: 'Present a session' },
         { icon: '💾', label: 'Unlimited saves' },
       ],
       footerNote: "You're receiving this because you have a CourtDraw account."
@@ -716,16 +716,15 @@ const templates = {
 
   // ── Re-engagement: Email 2 — zero plays, all users ──────────────────────────
   reengageZeroPlays: (email, isPaid) => {
-    const ctaText = "Pick up where you left off →";
+    const ctaText = "Draw a play →";
     const ctaUrl  = `${APP_URL}/courtdraw-app.html`;
     const data = {
-      label: 'You haven\'t drawn in a while',
+      label: 'Your board is ready',
       labelColor: '#f59e0b',
-      title: 'You haven\'t drawn in a while.',
-      body: `Your board is ready whenever you are — pick a court, sketch your next play, and save it before your next session.<br><br>
-             ${isPaid
-               ? 'All your saved plays and settings are still there.'
-               : 'On the free plan you can draw plays and save up to 3. When you\'re ready for more, Pro gives you unlimited saves, phase animation, and session planning.'}`,
+      title: 'Your board is ready',
+      body: `Your board is ready whenever you are — pick a court, sketch your next play, and save it before your next session.${isPaid
+               ? ''
+               : '<br><br>On the free plan you can draw plays and save up to 3. When you\'re ready for more, Pro gives you unlimited saves, phase animation, and session planning.'}`,
       ctaText,
       ctaUrl,
       footerNote: "You're receiving this because you have a CourtDraw account."
@@ -746,7 +745,7 @@ const templates = {
       title: 'Your tactics library just got a lot bigger',
       body: `We just shipped the <strong>Community Library</strong> — a shared collection of 60 ready-made plays across 14 sports, built into CourtDraw.<br><br>
              Open the app, hit the <strong>🌐 Community</strong> button in the toolbar, and you'll find plays for football, basketball, volleyball, tennis, handball, and more — all ready to load onto your board in one click.<br><br>
-             No drawing from scratch. No starting from a blank court. Find a play you like, load it, and make it yours.<br><br>
+             No drawing from scratch. No starting from a blank court. ${isPaid ? 'Find a play you like, load it, and make it yours.' : 'Open any play. On your own free court you can change it too.'}<br><br>
              ${proNote}`,
       ctaText,
       ctaUrl,
