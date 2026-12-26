@@ -1622,7 +1622,7 @@ test('match chart: the card appears on the racket courts', async (page) => {
 
 test('match chart: the card stays away from every other sport', async (page) => {
   // A handball coach has no use for a tennis match charter.
-  for (const court of ['basketball_full', 'futsal_mini', 'handball']) {
+  for (const court of ['volleyball', 'futsal_mini', 'handball']) {
     await openCourt(page, court);
     assert(await page.locator('#mc-card.show').count() === 0,
       `the card must not show on ${court}`);
@@ -1663,9 +1663,9 @@ test('match chart: the impression is counted once, not per court switch', async 
   // Flipping tennis → padel → tennis is one pair of eyes, not three.
   await openCourt(page, 'tennis_singles');
   await page.evaluate(() => {
-    maybeShowMatchChartCard('padel');
-    maybeShowMatchChartCard('tennis_singles');
-    maybeShowMatchChartCard('pickleball');
+    maybeShowToolCard('padel');
+    maybeShowToolCard('tennis_singles');
+    maybeShowToolCard('pickleball');
   });
   const shown = (await firedEvents(page)).filter(e => e === 'match_chart_shown');
   assertEq(shown.length, 1, `expected one impression, got ${shown.length}`);
@@ -1676,7 +1676,7 @@ test('match chart: it stays off a shared board', async (page) => {
   await openCourt(page, 'tennis_singles');
   await page.evaluate(() => {
     document.body.classList.add('share-view');
-    maybeShowMatchChartCard('tennis_singles');
+    maybeShowToolCard('tennis_singles');
   });
   assert(await page.locator('#mc-card.show').count() === 0,
     'the card must not appear on a shared board');
@@ -1685,9 +1685,9 @@ test('match chart: it stays off a shared board', async (page) => {
 test('match chart: the tennis-family landing pages link to it', async (page) => {
   for (const slug of ['tennis', 'padel', 'pickleball', 'table-tennis', 'beach-tennis']) {
     await page.goto(url(`${slug}-tactics-board/index.html`), { waitUntil: 'domcontentloaded' });
-    const links = await page.locator('a[href="https://match-chart.vercel.app"]').count();
+    const links = await page.locator('a[href="/match-chart"]').count();
     assert(links >= 1, `${slug}-tactics-board should link to Match Chart`);
-    const rel = await page.locator('a[href="https://match-chart.vercel.app"]').first().getAttribute('rel');
+    const rel = await page.locator('a[href="/match-chart"]').first().getAttribute('rel');
     assert((rel || '').includes('noreferrer'), `${slug}: rel must include noreferrer, got ${rel}`);
   }
 });
