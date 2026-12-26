@@ -1651,7 +1651,7 @@ test('match chart: the link is clean and carries no tracking', async (page) => {
     const a = document.getElementById('mc-link');
     return { href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target') };
   });
-  assertEq(link.href, 'https://match-chart.vercel.app', 'the href must be bare');
+  assertEq(link.href, '/match-chart', 'the href must be bare');
   assert(!link.href.includes('?') && !link.href.includes('utm'),
     `no parameters may ride along: ${link.href}`);
   assert((link.rel || '').includes('noreferrer'), `rel must include noreferrer, got ${link.rel}`);

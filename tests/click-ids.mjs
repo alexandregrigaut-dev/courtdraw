@@ -159,7 +159,7 @@ test('only our own pages, nothing that a link has already, and nothing strange',
     ['/app?utm_source=shared_board&utm_medium=x', `/app?utm_source=shared_board&utm_medium=x&${IDS}`],
     ['/app?fbclid=OWN', `/app?fbclid=OWN&${OK.replace('&fbclid=TEST123', '')}`],
     ['/app?note=a%20b+c&x', `/app?note=a%20b+c&x&${OK}`],
-    ['/s?p=abc', '/s?p=abc'], ['/s/abc', '/s/abc'], ['/app#s=abc', '/app#s=abc'], ['#prices', null], ['/assets/og.png', '/assets/og.png'], ['/api/x', '/api/x'], ['/.netlify/functions/x', '/.netlify/functions/x'],
+    ['/s?p=abc', '/s?p=abc'], ['/s/abc', '/s/abc'], ['/app#s=abc', '/app#s=abc'], ['#prices', null], ['/assets/og.png', '/assets/og.png'], ['/api/x', '/api/x'], ['/match-chart', '/match-chart'], ['/match-chart/', '/match-chart/'], ['/.netlify/functions/x', '/.netlify/functions/x'],
     ['https://example.com/app', 'https://example.com/app'], ['mailto:a@example.com', 'mailto:a@example.com'],
   ];
   for (const [href, want] of cases) for (const [type, button] of [['click', 0], ['auxclick', 1]]) {
