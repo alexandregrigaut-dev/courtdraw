@@ -146,7 +146,7 @@ ${read('match-day/page.css')}  </style>
 <div id="bar"><p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button><button type="button" class="btn main" data-go="plan">See the plan</button>
   <div id="out" hidden>
     <div id="ways"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="picture">Picture</button><button type="button" class="btn ghost" id="share">Share</button></div>
-    <div id="ask-names" role="group" aria-labelledby="ask-words" hidden><p id="ask-words">Show names in the link?</p><button type="button" class="btn ghost" id="no-names">Initials only</button><button type="button" class="btn ghost" id="with-names">Show names</button><button type="button" id="no-share" aria-label="Do not share">✕</button></div>
+    <div id="ask-names" role="group" aria-labelledby="ask-words" hidden><p id="ask-words">Show names in the link?</p><button type="button" id="no-share" aria-label="Do not share">✕</button><button type="button" class="btn ghost" id="no-names">Initials only</button><button type="button" class="btn ghost" id="with-names">Show names</button></div>
     <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
   </div>
 </div>

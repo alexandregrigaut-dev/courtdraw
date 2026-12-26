@@ -187,10 +187,11 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #ways, #ask-names { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; max-width: 480px; margin: 0 auto; }
 #say:not(:empty) ~ #out { margin-top: 6px; }
 #out .btn { flex: 1 1 auto; padding: 6px 10px; }
-#ask-words { flex: 1 0 100%; font-weight: 700; }
-#ask-names { gap: 6px; }
-#ask-names .btn { padding: 6px 4px; }
-#no-share { flex: none; width: 44px; min-height: 48px; font-weight: 700; }
+/* The question with its cross, and the two answers below. */
+#ask-words { flex: 1 0 calc(100% - 52px); font-weight: 700; }
+#ask-names { gap: 0 8px; }
+#ask-names .btn { flex-basis: calc(50% - 4px); padding: 6px 4px; }
+#no-share { flex: none; width: 44px; min-height: 44px; font-weight: 700; }
 #link { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; font-size: max(1rem, 16px); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; }
 #about { max-width: 700px; margin: 0 auto; padding: 24px 14px 0; }
 #about p { margin-top: 6px; color: var(--soft); }
@@ -218,6 +219,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   #say:not(:empty) ~ #out { margin: 0; }
   #ask-names { max-width: none; }
   #ask-words { flex: 0 1 auto; }
+  #ask-names .btn { flex-basis: auto; padding: 6px 22px; }
+  #no-share { order: 1; }
   #out .btn { padding: 6px 22px; }
   body[data-step] #bar .main { display: none; }
   body[data-step] #say { display: block; flex: 0 1 auto; margin: 0; min-height: 1.5em; }
@@ -347,7 +350,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 <div id="bar"><p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button><button type="button" class="btn main" data-go="plan">See the plan</button>
   <div id="out" hidden>
     <div id="ways"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="picture">Picture</button><button type="button" class="btn ghost" id="share">Share</button></div>
-    <div id="ask-names" role="group" aria-labelledby="ask-words" hidden><p id="ask-words">Show names in the link?</p><button type="button" class="btn ghost" id="no-names">Initials only</button><button type="button" class="btn ghost" id="with-names">Show names</button><button type="button" id="no-share" aria-label="Do not share">✕</button></div>
+    <div id="ask-names" role="group" aria-labelledby="ask-words" hidden><p id="ask-words">Show names in the link?</p><button type="button" id="no-share" aria-label="Do not share">✕</button><button type="button" class="btn ghost" id="no-names">Initials only</button><button type="button" class="btn ghost" id="with-names">Show names</button></div>
     <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
   </div>
 </div>
