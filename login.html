@@ -22,7 +22,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <script src="/src/kept-session.js"></script>
+  <script>
+  // Somebody who is signed in already goes on by itself, further down, and does
+  // not see the form. It comes back if that takes too long.
+  (function () {
+    var page = document.documentElement.classList;
+    window.showForm = function () { page.remove('asking', 'going-on'); };
+    if (!window.keptSession) return;
+    page.add('asking');
+    keptSession.then(function (uid) {
+      showForm();
+      if (uid) { page.add('going-on'); setTimeout(showForm, 10000); }
+    });
+  })();
+  </script>
   <style>
+    .asking .card { visibility: hidden; }
+    #going-on { display: none; text-align: center; }
+    .going-on #going-on { display: block; }
+    .going-on .card > :not(#going-on) { display: none !important; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --bg: #0a1628; --bg2: #0d1f3c; --bg3: #1a2d4a;
@@ -235,6 +254,7 @@
 
   <main>
   <div class="card">
+    <p id="going-on" role="status">You are signed in. One moment…</p>
     <!-- Quick escape for users who just want to draw — shown before the sign-in form -->
     <a href="/courtdraw-app.html"
        onclick="localStorage.removeItem('courtdraw_pending_checkout')"
@@ -297,24 +317,6 @@
           document.getElementById('tab-' + x).classList.toggle('active', x === t);
         });
       };
-      // Safari on iPhone and iPad can offer a saved password by itself as soon as
-      // the page is there, with the keyboard, over the Google button. The fields
-      // open with the first touch on the form instead, and then it offers it.
-      var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-      window.__closeFields = function (form) {
-        if (!apple) return;
-        var fields = form.querySelectorAll('input[type=email], input[type=password]');
-        var open = function (e) {
-          if (!e.target.matches('input, button[type=submit], label') || e.target.type === 'checkbox') return;
-          var first = e.target.readOnly;
-          fields.forEach(function (i) { i.readOnly = false; });
-          ['pointerdown', 'touchstart', 'focusin'].forEach(function (n) { form.removeEventListener(n, open, true); });
-          // In use before it was open (a keyboard, VoiceOver): once more, for the keyboard on the screen.
-          if (first && e.type === 'focusin') { e.target.blur(); e.target.focus(); }
-        };
-        fields.forEach(function (i) { i.readOnly = true; });
-        ['pointerdown', 'touchstart', 'focusin'].forEach(function (n) { form.addEventListener(n, open, true); });
-      };
       // Called once the real ones have taken their places.
       window.__formsReady = function () {
         if (tab) window.switchTab(tab);
@@ -344,7 +346,6 @@
       </div>
       <button type="submit" class="btn-submit" id="signin-btn">Sign in</button>
     </form>
-    <script>__closeFields(document.getElementById('form-signin'));</script>
 
     <!-- Sign up form -->
     <form id="form-signup" method="post" style="display:none" onsubmit="handleSignup(event)">
@@ -364,7 +365,6 @@
       </div>
       <button type="submit" class="btn-submit" id="signup-btn">Create account</button>
     </form>
-    <script>__closeFields(document.getElementById('form-signup'));</script>
 
     <div class="divider" id="google-divider">or</div>
     <button class="btn-google" id="google-btn" onclick="handleGoogleSignin()">
@@ -512,25 +512,27 @@
     // Snapshot of Google button inner HTML so we can restore it after a cancelled popup
     const googleBtnInner = `<svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/><path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg> Continue with Google`;
 
-    async function resolveRedirect(user) {
+    async function resolveRedirect(user, go = address => { window.location.href = address; }) {
       // Again, because the page may have been open for a while: the time starts
       // now, and anything another tab stored since does not count.
       storePendingPlan();
-      if (explicitNext) { window.location.href = adKept(explicitNext); return; }
+      if (explicitNext) { go(adKept(explicitNext)); return; }
       if (pendingPlan) {
-        window.location.href = adKept('/courtdraw-app.html'); return;
+        go(adKept('/courtdraw-app.html')); return;
       }
       try {
-        const snap = await getDoc(doc(db, 'users', user.uid));
+        const snap = await Promise.race([getDoc(doc(db, 'users', user.uid)),
+                                         new Promise((_, late) => setTimeout(late, 4000))]);
         const plan = snap.exists() ? (snap.data().plan || 'free') : 'free';
-        window.location.href = adKept(plan === 'club' ? '/club-admin.html' : '/');
+        go(adKept(plan === 'club' ? '/club-admin.html' : '/'));
       } catch {
-        window.location.href = adKept('/');
+        go(adKept('/'));
       }
     }
 
     onAuthStateChanged(auth, user => {
-      if (user && !handlingAuth) resolveRedirect(user);
+      if (!user) window.showForm();
+      else if (!handlingAuth) resolveRedirect(user, address => location.replace(address));   // "back" must not lead here again
     });
 
     function showError(msg) {

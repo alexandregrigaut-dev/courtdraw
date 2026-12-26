@@ -47,7 +47,8 @@ function world() {
 }
 const ref = (p) => ({
   async get() { if (down) throw new Error('database is down'); return { exists: !!docs[p], data: () => docs[p] }; },
-  collection: (c) => ({ doc: (id) => ref(`${p}/${c}/${id}`) }),
+  collection: (c) => ({ doc: (id) => ref(`${p}/${c}/${id}`), orderBy: (field) => ({ get: async () => { const at = `${p}/${c}/`;
+    return { docs: Object.keys(docs).filter(k => k.startsWith(at)).map(k => ({ id: k.slice(at.length), data: () => docs[k] })).sort((x, y) => x.data()[field].localeCompare(y.data()[field])) }; } }) }),
 });
 const Module = require('module'), realLoad = Module._load;
 Module._load = function (request) {
@@ -89,6 +90,15 @@ test('the club is the one on record, whatever the request asks for', async () =>
   same(r.body, { clubName: '', logoUrl: null, teamColorA: '#00ff00', teamColorB: null }, 'an owner who also coaches elsewhere');
   docs['users/coach'].clubId = 'club_owner/members';
   same((await call('coach')).status, 403, 'an id that is not one');
+});
+
+test('the list of coaches: in the order they joined, with their own email, for the owner and for a coach', async () => {
+  world(); const list = require(path.join(ROOT, 'netlify/functions/get-club-members.js')).handler;
+  docs['users/late'] = { email: 'late@example.com', displayName: 'Late' }; docs['clubs/club_owner/members/late'] = { joinedAt: '2026-03-01' };
+  docs['clubs/club_owner/members/both'] = { joinedAt: '2026-02-01', email: 'kept@example.com' }; docs['clubs/club_owner/members/owner'] = { joinedAt: '2025-12-01' };
+  const ask = async uid => { const r = await list({ httpMethod: 'GET', headers: { authorization: 'Bearer token-' + uid } }); return r.statusCode === 200 ? JSON.parse(r.body).members.map(m => [m.uid, m.email, m.name, m.role]) : r.statusCode; };
+  const coaches = [['coach', 'coach@example.com', '', 'coach'], ['both', 'kept@example.com', '', 'coach'], ['late', 'late@example.com', 'Late', 'coach']];
+  same(await ask('owner'), coaches, 'owner'); same(await ask('coach'), [['owner', 'owner@example.com', '', 'admin'], ...coaches], 'coach'); same(await ask('pro'), 403);
 });
 
 test('a value that is not a color is left out, and a failure says so', async () => {
@@ -233,6 +243,47 @@ test('the club look goes when the account signs out, changes or leaves the club'
   await page.reload(); await page.waitForTimeout(700);
   await shows(page, BLUE, DEFAULT_RED, 'after leaving'); assert(!(await kept()), 'kept after leaving');
   await ctx.close();
+});
+
+// `plan` holds back what the server says about the account. `kept` is the account
+// Firebase kept in this browser, in the form it keeps it.
+async function again(plan, { kept = 'coach', storage = {} } = {}) {
+  world(); const { ctx, page } = await open('coach');
+  await page.evaluate(([k, s]) => { if (k) localStorage.setItem('firebase:authUser:x:[DEFAULT]', JSON.stringify({ uid: k })); for (const n in s) localStorage.setItem(n, s[n]); }, [kept, storage]);
+  await ctx.route(/\/test-doc/, async r => { await new Promise(k => setTimeout(k, 1500)); await r.fulfill({ contentType: 'application/json', body: JSON.stringify(plan) }).catch(() => {}); });
+  // Every color the players had, from the first one drawn.
+  await page.addInitScript(() => { window.had = new Set(); const look = () => { const t = document.querySelector('.player-token.team-blue'); if (t) had.add(getComputedStyle(t).backgroundColor); requestAnimationFrame(look); }; requestAnimationFrame(look); });
+  await page.reload(); await page.waitForSelector('.player-token'); await page.waitForTimeout(200);
+  const now = () => page.evaluate(() => ({ label: document.getElementById('pro-badge').textContent, logo: document.getElementById('club-header-logo').style.display === 'block', club: state.isClub, locked: document.getElementById('btn-present').classList.contains('pro-lock') }));
+  return { ctx, page, now, had: () => page.evaluate(() => [...had]) };
+}
+test('the next visit starts with the label, logo and colors of the club, and nothing changes when the plan arrives', async () => {
+  const { ctx, page, now, had } = await again({ plan: 'free', clubId: 'club_owner', clubMember: true, username: 'x' });
+  same(await now(), { label: 'CLUB ✦', logo: true, club: false, locked: true }, 'before the plan is known'); same(await had(), [rgb(NAVY)], 'the colors so far');
+  await page.waitForFunction(() => state.isClub); await page.waitForTimeout(200);
+  same(await now(), { label: 'CLUB ✦', logo: true, club: true, locked: false }, 'after'); same(await had(), [rgb(NAVY)], 'all colors'); await ctx.close();
+});
+test('the early label opens nothing, and goes when the club is gone', async () => {
+  const { ctx, page, now } = await again({ plan: 'free', username: 'x' }, { storage: { courtdraw_pro: '0' } });
+  same(await now(), { label: 'CLUB ✦', logo: true, club: false, locked: true }, 'before'); assert(!await page.evaluate(() => state.isPro), 'paid features');
+  await page.waitForFunction(() => window.__planState); await page.waitForTimeout(200); same(await now(), { label: 'Upgrade ✦', logo: false, club: false, locked: true }, 'after'); await shows(page, BLUE, DEFAULT_RED, 'after'); await ctx.close();
+});
+test('a logo the club has removed since goes when the server answers, also in "My club"', async () => {
+  for (const uid of ['owner', 'coach']) {
+    world(); const { ctx, page } = await open(uid);
+    await page.evaluate(k => localStorage.setItem('firebase:authUser:x:[DEFAULT]', JSON.stringify({ uid: k })), uid); docs['clubs/club_owner'].logoUrl = null; lookDelay = 1200;
+    await ctx.route('**/get-club-members', async r => { await new Promise(k => setTimeout(k, 1200)); await r.fulfill({ contentType: 'application/json', body: JSON.stringify({ members: [], clubName: 'Riverside', logoUrl: null }) }).catch(() => {}); });
+    const now = () => page.evaluate(() => [document.getElementById('club-header-logo').style.display === 'block', document.getElementById('logo-svg').style.display !== 'none', state.clubLogoUrl]);
+    await page.reload(); await page.waitForTimeout(500); same((await now()).slice(0, 2), [true, false], `${uid}, the kept logo`);
+    await page.waitForTimeout(1300); same(await now(), [false, true, null], `${uid}, after the answer`); same(await page.evaluate(() => document.getElementById('my-club-logo').style.display === 'inline'), false, `${uid}, My club`);
+    lookDelay = 0; await page.reload(); await page.waitForTimeout(700); same(await now(), [false, true, null], `${uid}, the next visit`); await ctx.close();
+  }
+});
+test('an owner whose logo is only on the account keeps it', async () => {
+  world(); docs['clubs/club_owner'].logoUrl = null; docs['users/owner'].clubLogoUrl = LOGO; const { ctx, page } = await open('owner'); same(await page.evaluate(() => state.clubLogoUrl), LOGO); await ctx.close();
+});
+test('the look of one account is never shown to another, or to nobody', async () => {
+  for (const kept of ['pro', null]) { const { ctx, page, now } = await again({ plan: 'pro', username: 'x' }, { kept }); const n = await now(); assert(n.label !== 'CLUB ✦' && !n.logo, `${kept}: ${JSON.stringify(n)}`); await shows(page, BLUE, DEFAULT_RED, String(kept)); await ctx.close(); }
 });
 
 test('an account without a club never asks', async () => {

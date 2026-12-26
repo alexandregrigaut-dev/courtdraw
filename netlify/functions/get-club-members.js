@@ -44,16 +44,16 @@ exports.handler = async (event) => {
 
   const clubId = userData.clubId || ('club_' + uid);
 
-  // Fetch club doc for name + logo
-  const clubSnap = await db.collection('clubs').doc(clubId).get();
+  // The club doc (name + logo) and the member documents from the subcollection
+  const club = db.collection('clubs').doc(clubId);
+  const [clubSnap, membersSnap] = await Promise.all([
+    club.get(),
+    club.collection('members').orderBy('joinedAt', 'asc').get(),
+  ]);
   const clubData = clubSnap.exists ? clubSnap.data() : {};
   const clubName = clubData.clubName || clubData.name || userData.clubName || '';
   const logoUrl  = clubData.logoUrl  || null;
   const ownerId  = clubData.ownerId  || null;
-
-  // Fetch all member documents from the subcollection
-  const membersSnap = await db.collection('clubs').doc(clubId)
-    .collection('members').orderBy('joinedAt', 'asc').get();
 
   const members = [];
 
@@ -71,14 +71,16 @@ exports.handler = async (event) => {
     });
   }
 
-  for (const docSnap of membersSnap.docs) {
-    const memberUid = docSnap.id;
-    if (memberUid === uid && isOwner) continue; // owners don't see themselves in the list
-    if (memberUid === ownerId) continue;         // already added above for coaches
+  const coaches = membersSnap.docs.filter(({ id }) =>
+    !(id === uid && isOwner) &&   // owners don't see themselves in the list
+    id !== ownerId);              // already added above for coaches
+  // Enrich with user profile data (email may be more up-to-date there)
+  const profiles = await Promise.all(coaches.map(({ id }) => db.collection('users').doc(id).get()));
 
+  coaches.forEach((docSnap, i) => {
+    const memberUid = docSnap.id;
     const memberData = docSnap.data();
-    // Enrich with user profile data (email may be more up-to-date there)
-    const profileSnap = await db.collection('users').doc(memberUid).get();
+    const profileSnap = profiles[i];
     const profileData = profileSnap.exists ? profileSnap.data() : {};
 
     members.push({
@@ -89,7 +91,7 @@ exports.handler = async (event) => {
       role:     'coach',
       status:   'active'
     });
-  }
+  });
 
   return {
     statusCode: 200,
