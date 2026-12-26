@@ -98,7 +98,7 @@ test('very many changes go on on a second page, never in small type; long names 
   const late = sheetOf(setNote(team('5v5', 9, [4, 8, 1]), 'Eli', { from: 12, to: 28 })); assert(drawn(late)[0].includes('from Q2 4:00, until Q4 4:00'), 'late and early');
 });
 function check(pages, x, what) {
-  const { blocks } = readSheet(x), side = PAPER.width - 206, all = pages.map(texts);
+  const { blocks } = readSheet(x), side = PAPER.width - 190, all = pages.map(texts);
   all.forEach((list, i) => { for (const t of list) { const wide = measure(t.text, t.size, t.bold); assert(t.y <= PAPER.height && t.y > 0 && t.x >= 0 && (t.end || t.x + (t.middle ? wide / 2 : wide) <= PAPER.width + 1), `${what}: "${t.text}" is outside: ${JSON.stringify(t)}`); } });
   // A time or name of the changes: left of the start, below the headings.
   const changes = all.flatMap((list, i) => list.filter(t => t.y > 50 && t.y < PAPER.height - 16 && (i || t.x < side)));
@@ -165,10 +165,24 @@ test('print: one page on A4 and on US Letter, and the page is as it was afterwar
   const { ctx, p } = await plan(b, { init: () => { window.print = () => { window.printed = (window.printed || 0) + 1; dispatchEvent(new Event('beforeprint')); window.onPaper = document.querySelector('#paper').textContent; dispatchEvent(new Event('afterprint')); }; } });
   await p.click('#print'); same(await p.evaluate(() => [window.printed, /10'.*Ruby.*Minutes.*Leo/s.test(window.onPaper), document.querySelector('#paper').children.length, document.body.classList.contains('on-paper')]), [1, true, 0, false], 'the button');
   await p.emulateMedia({ media: 'print' }); await p.evaluate(() => dispatchEvent(new Event('beforeprint'))); same(await p.$$eval('body > *', all => all.filter(e => e.offsetParent || e.getClientRects().length).map(e => e.id)), ['paper'], 'only the sheet');
-  // 536 points wide, so that 14 points stay 14 points.
+  // As wide as it is drawn, so that 14 points stay 14 points.
   await p.setViewportSize({ width: 740, height: 1000 }); const wide = await p.$eval('#paper > svg', e => e.getBoundingClientRect().width); assert(Math.abs(wide * 0.75 - PAPER.width) < 1, `${wide * 0.75} points`); await p.evaluate(() => dispatchEvent(new Event('afterprint'))); await p.emulateMedia({ media: null });
   if (engine === 'chromium') for (const format of ['A4', 'Letter']) { const pdf = (await p.pdf({ format })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `pages on ${format}`); }
   assert(await p.isVisible('#changes') && !p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
+
+// An iPhone does not take the margins of the page: it has its own, with a line of
+// its own above and below. Measured: 0.85 inch and 0.6 inch.
+test('print with the margins of an iPhone: one page on US Letter and A4, and 14 points stay 14 points', async (b, engine) => {
+  if (engine !== 'chromium') return;      // only Chromium makes a PDF
+  for (const [what, x] of [['18 players, 4 blocks', team('11v11', 18, [2, 40, 1])], ['basketball, 10 players, 8 blocks', team('5v5', 10, [4, 8, 1])], ['12 players, 6 blocks', team('9v9', 12, [2, 30, 2])]]) {
+    const { ctx, p } = await open(b, { to: `/match-day/#m=${pack(sheetOf(x))}` }); await p.waitForSelector('#shared-minutes .row'); await p.addStyleTag({ content: '@media print { @page { margin: 0.85in 0.6in !important; } }' });
+    for (const [format, wide] of [['Letter', 612], ['A4', 595]]) {
+      const pdf = (await p.pdf({ format, margin: { top: '0.85in', bottom: '0.85in', left: '0.6in', right: '0.6in' } })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `${what}, pages on ${format}`);
+      assert(PAPER.width <= wide - 2 * 0.6 * 72 && PAPER.height <= 670 - 20, `${PAPER.width} x ${PAPER.height} is too large for ${format}`);
+    }
+    await ctx.close();
+  }
 }, 'browser');
 
 test('a picture of the same sheet: the share sheet on a phone, a download on a computer', async b => {
@@ -204,6 +218,18 @@ test('small phones, large text and a computer: the shared page and the question 
     await p.click('#shared a'); await p.waitForFunction(() => document.body && !document.body.dataset.shared); await large(); await p.fill('#names', x.names.join('\n')); if (size[0] < 900) await p.click('.steps [data-go="plan"]'); await p.waitForSelector('#changes .row'); assert(await wide() <= 0, `${what}: the plan is too wide`); same(await low('#out button, #to-board, #also a'), [], `${what}: small`);
     await p.click('#share'); assert(await wide() <= 0, `${what}: the question is too wide`); same(await low('#out button'), [], `${what}: small`); const high = await p.$eval('#bar', e => e.offsetHeight / innerHeight); assert(high < (big ? 0.5 : 0.25), `${what}: the bar takes ${high}: ${await p.$$eval('#bar *', all => all.filter(e => e.offsetParent).map(e => `${e.id} ${e.offsetTop} ${e.offsetWidth}x${e.offsetHeight}`).join(', '))}`); assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
+}, 'browser');
+
+test('the shared page: the minutes stay on the row of the player at every width', async b => {
+  const names = ['7 Maximilian-Alexander', 'Leo', 'Charlotte Montgomery', ...ALL.slice(3, 18)], s = { ...team('11v11', 18, [2, 40, 1], names), keeperChanges: true, second: 'Isla' }, x = sheetOf(setNote(s, 'Leo', { from: 20 }));
+  assert(readSheet(x).players.some(p => p.goal && !p.keeper) && readSheet(x).players.some(p => p.notes.length), 'nobody with minutes in goal, or late');
+  const { ctx, p } = await open(b, { size: [1400, 900], to: `/match-day/#m=${pack(x)}` }); await p.waitForSelector('#shared-minutes .row');
+  for (const width of [320, 360, 390, 480, 600, 700, 820, 899, 900, 940, 1000, 1100, 1179, 1180, 1280, 1400]) {
+    await p.setViewportSize({ width, height: 900 });
+    const off = await p.$$eval('#shared-minutes .row', all => all.flatMap(row => { const box = e => e?.getBoundingClientRect(), r = box(row), name = box(row.querySelector('.name')), bar = box(row.querySelector('.bar')), min = box(row.querySelector('.min')), mid = (min.top + min.bottom) / 2; return min.left >= name.right && mid > name.top && mid < name.bottom + 1 && (!bar || (bar.left >= name.right && bar.right <= min.left && bar.width >= 12 && mid > bar.top - 14 && mid < bar.bottom + 14)) && min.right <= r.right + 1 && name.width >= 60 ? [] : [`${row.textContent}: ${[name, bar, min].map(q => q && [q.left, q.right, q.top, q.bottom].map(Math.round))}`]; }));
+    assert(!off.length, `${width}: ${off.length} rows: ${off[0]}`); assert(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, `${width}: too wide`);
+  }
+  await ctx.close();
 }, 'browser');
 
 const only = process.argv[2];
