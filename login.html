@@ -426,6 +426,8 @@
     import { doc, getDoc } from 'firebase/firestore';
 
     const params = new URLSearchParams(location.search);
+    // With the reference of an advertisement: see src/privacy-choice.js, which a blocker may stop.
+    const adKept = window.keepAd || (address => address);
     // Where to go after signing in: a page of this site, or else the app.
     function returnPage(value) {
       if (!value) return null;
@@ -488,16 +490,16 @@
       // Again, because the page may have been open for a while: the time starts
       // now, and anything another tab stored since does not count.
       storePendingPlan();
-      if (explicitNext) { window.location.href = explicitNext; return; }
+      if (explicitNext) { window.location.href = adKept(explicitNext); return; }
       if (pendingPlan) {
-        window.location.href = '/courtdraw-app.html'; return;
+        window.location.href = adKept('/courtdraw-app.html'); return;
       }
       try {
         const snap = await getDoc(doc(db, 'users', user.uid));
         const plan = snap.exists() ? (snap.data().plan || 'free') : 'free';
-        window.location.href = plan === 'club' ? '/club-admin.html' : '/';
+        window.location.href = adKept(plan === 'club' ? '/club-admin.html' : '/');
       } catch {
-        window.location.href = '/';
+        window.location.href = adKept('/');
       }
     }
 

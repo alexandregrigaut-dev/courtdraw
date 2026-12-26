@@ -15,6 +15,9 @@
 // Any element with data-cookie-settings opens the question again.
 //
 // reportToMeta(event) tells Meta about a step before a trial.
+//
+// It also passes the reference of an advertisement on to our own pages, see
+// keepAd() below.
 (function () {
   var GA_ID = 'G-9NZSFKFV1N', META_ID = '1749822116171334';
   var KEY = 'courtdraw_privacy_choice', ASK_AGAIN_MS = 180 * 24 * 60 * 60 * 1000;
@@ -103,6 +106,57 @@
       for (; host.length > 1; host.shift()) document.cookie = gone + '; domain=.' + host.join('.');
     });
   }
+
+  // ── From an advertisement to the board ────────────────────────────────────
+  // Google and Meta read their reference from the address of the page they run
+  // on. The visitor of an ad often says "Accept" only on the board, so the
+  // reference goes there with the click. It is nowhere but in the address:
+  // nothing is stored, and after a refusal it is not passed on.
+  var FROM_AD = /^(fbclid|gclid|gbraid|wbraid|utm_[a-z_]{1,30})$/, PLAIN = /^[A-Za-z0-9._-]{1,500}$/;
+  function adReference() {
+    var found = [];
+    new URLSearchParams(location.search).forEach(function (value, name) {
+      if (FROM_AD.test(name) && PLAIN.test(value) && !found.some(function (f) { return f[0] === name; })) found.push([name, value]);
+    });
+    return found;
+  }
+  // The address with the reference, or as it was: for another site, a file, a
+  // shared play, and for what the address says itself. One utm_ of its own is
+  // enough, because half of one campaign and half of another says nothing.
+  function keepAd(address) {
+    try {
+      var found = adReference(), to = new URL(address, location.href), own = to.searchParams;
+      if (!found.length || choice() === 'no' || playInAddress() || window.sharedPlay) return address;
+      if (to.origin !== location.origin || /^\/(s|api|embed|\.netlify)(\/|\.html|$)/.test(to.pathname) || /\.(?!html$)[a-z0-9]+$/i.test(to.pathname) || to.hash.indexOf('#s=') === 0) return address;
+      var ownUtm = false; own.forEach(function (value, name) { if (/^utm_/.test(name)) ownUtm = true; });
+      var more = found.filter(function (f) { return !own.has(f[0]) && !(ownUtm && /^utm_/.test(f[0])); })
+        .map(function (f) { return f.join('='); }).join('&');
+      if (!more) return address;
+      to.search += (to.search ? '&' : '?') + more;
+      return to.href;
+    } catch (e) { return address; }          // not an address
+  }
+  // Only for the click itself, also with the middle button. The link is then
+  // what it was, so that one that is copied never carries it.
+  function passOn(e) {
+    var link = e.target.closest && e.target.closest('a[href]'), was = link && link.getAttribute('href');
+    if (!was || was.charAt(0) === '#') return;
+    var now = keepAd(link.href);
+    if (now === link.href) return;
+    link.setAttribute('href', now);
+    setTimeout(function () { if (link.getAttribute('href') === now) link.setAttribute('href', was); }, 0);
+  }
+  window.addEventListener('click', passOn, true);
+  window.addEventListener('auxclick', passOn, true);
+  window.keepAd = keepAd;                    // for a page that goes on by script
+  // For an address that somebody is going to copy.
+  window.withoutAd = function (address) {
+    var u = new URL(address, location.href), names = [];
+    u.searchParams.forEach(function (value, name) { if (FROM_AD.test(name)) names.push(name); });
+    if (!names.length) return address;
+    names.forEach(function (name) { u.searchParams.delete(name); });
+    return u.pathname + u.search + u.hash;
+  };
 
   // ── The question ───────────────────────────────────────────────────────────
   // It has a place of its own at the top and pushes the page down, so there is
