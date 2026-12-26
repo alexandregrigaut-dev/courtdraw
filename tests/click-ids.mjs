@@ -81,6 +81,9 @@ async function visit(b, address, { storage = {}, block } = {}) {
 }
 const boardReady = page => page.waitForFunction(() => location.pathname === '/app' && document.querySelector('.player-token') && document.readyState === 'complete');
 const given = address => [...new URL(address).searchParams].filter(([k]) => /^(utm_|fbclid|gclid|gbraid|wbraid)/.test(k)).map(p => p.join('=')).join('&');
+// The page of the sign-in finds an account and goes on at once, so there is no
+// finished reload to wait for.
+const signedIn = page => page.evaluate(() => { localStorage.setItem('test_uid', 'u1'); setTimeout(() => location.reload(), 0); });
 // The first link in sight that leads to the board: with a court, or to a play.
 const toBoard = (page, how) => page.locator(`a[href^="/app?${how}"]:visible`).first();
 // Where a link leads at the moment of a click, without going there.
@@ -177,14 +180,14 @@ test('the middle button opens the board in a new tab, with the reference', async
 test('to a price, sign in and on to the board', async b => {
   const { ctx, page } = await visit(b, `/pe-teachers/?${AD}`);
   await page.click('.plans a[href*="checkout=pro"]'); await page.waitForURL(/login\.html/); same(given(page.url()), AD, 'sign-in page');
-  await page.evaluate(() => localStorage.setItem('test_uid', 'u1')); await page.reload();
+  await signedIn(page);
   await page.waitForURL(/courtdraw-app|\/app/); same(given(page.url()), AD, 'the board after it'); await ctx.close();
 });
 
 test('sign in from the board and back', async b => {
   const { ctx, page } = await visit(b, `/app?court=padel&${AD}`); await boardReady(page);
   await page.evaluate(() => openAccountMenu()); await page.waitForURL(/login\.html/);
-  await page.evaluate(() => localStorage.setItem('test_uid', 'u1')); await page.reload(); await page.waitForURL(/\/app\?/);
+  await signedIn(page); await page.waitForURL(/\/app\?/);
   const u = new URL(page.url()); same([u.searchParams.get('court'), given(u.href)], ['padel', AD], 'back on the board'); await ctx.close();
 });
 
@@ -208,7 +211,7 @@ test('a blocker stops the script of the cookie question: plays, sharing and sign
   await page.waitForFunction(() => !new URLSearchParams(location.search).has('play') && state.courtId === 'basketball_half');
   await page.evaluate(() => { window.__noClipboard = true; shareBoard(); }); await page.waitForFunction(() => location.hash.startsWith('#s='));
   await page.evaluate(() => { location.href = signInPage(); }); await page.waitForURL(/login\.html/);
-  await page.evaluate(() => localStorage.setItem('test_uid', 'u1')); await page.reload(); await page.waitForURL(/\/app\?court=basketball_half/);
+  await signedIn(page); await page.waitForURL(/\/app\?court=basketball_half/);
   assert(!errors.length, errors.join()); await ctx.close();
 });
 
