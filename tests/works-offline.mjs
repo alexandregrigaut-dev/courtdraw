@@ -29,10 +29,11 @@ function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed
 
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png' };
 // What the server does for one visitor: nothing (offline), an error, or its job.
-const mode = {}; const asked = {};
+const mode = {}, asked = {}, signIn = {};   // signIn: the sign-in scripts of a visitor, when not the usual stub
 const srv = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), who = /who=(\w+)/.exec(q.headers.cookie || '')?.[1];
   if (mode[who] === 'down') return q.socket.destroy();
+  if (u.pathname === '/sign-in-stub.js') { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(signIn[who] || FIREBASE); }
   (asked[who] ||= []).push(u.pathname);
   if (mode[who] === 'broken') { r.writeHead(503, { 'content-type': 'text/html' }); return r.end('<h1>Service unavailable</h1>'); }
   if (u.pathname === '/enter') { r.writeHead(200, { 'content-type': 'text/html', 'set-cookie': `who=${u.searchParams.get('who')}` }); return r.end('in'); }
@@ -41,6 +42,9 @@ const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, ({ '/': 'index.html', '/app': 'courtdraw-app.html', '/courtdraw-app': 'courtdraw-app.html' })[u.pathname] || decodeURIComponent(u.pathname));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('Not found'); }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain', 'cache-control': 'public,max-age=0,must-revalidate' });
+  // A route does not reach what a service worker fetches in WebKit, so the
+  // worker gets its sign-in scripts from here: the tests need no internet.
+  if (u.pathname === '/sw.js') r.write("{ const go = self.fetch.bind(self); self.fetch = q => go(/gstatic\\.com\\/firebasejs/.test(q.url || q) ? '/sign-in-stub.js' : q); }\n");
   fs.createReadStream(f).pipe(r);
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -64,11 +68,11 @@ async function visitor(init) {
   const who = `v${++visitors}`, ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, serviceWorkers: init ? 'block' : 'allow' });
   await ctx.addInitScript(init || (s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }), KNOWN);
   await ctx.route(u => u.origin !== BASE, r => mode[who] ? r.abort() : /gstatic\.com\/firebasejs/.test(r.request().url())
-    ? r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }) : r.abort());
+    ? r.fulfill({ contentType: 'text/javascript', body: signIn[who] || FIREBASE, headers: { 'access-control-allow-origin': '*' } }) : r.abort());
   const page = await ctx.newPage(); page.setDefaultTimeout(15000);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   if (!init) await page.goto(`${BASE}/enter?who=${who}`);
-  return { ctx, page, errors, set: m => { mode[who] = m; }, asked: () => asked[who] || [] };
+  return { ctx, page, errors, who, set: m => { mode[who] = m; }, asked: () => asked[who] || [] };
 }
 const works = page => page.waitForFunction(() => document.querySelector('.player-token') && document.querySelector('#court-svg').childElementCount);
 const kept = page => page.evaluate(async () => {
@@ -125,7 +129,7 @@ test('an error page is never kept, and does not take the place of the board', as
 });
 
 test('a signed-in coach has the saved plays and the plan without a connection', async () => {
-  const { ctx, page, set } = await visitor();
+  const { ctx, page, set, who } = await visitor();
   const play = { id: 1, name: 'Corner', courtId: 'padel', objects: [], tokens: [{ team: 'blue', label: 'A', pct: [.5, .5] }], phases: [], currentPhase: 0, positions: 2, ts: Date.now() };
   await page.evaluate(p => { localStorage.setItem('courtdraw_tactics_u1', JSON.stringify([p])); }, play);
   // Sign-in as it is on this device, where the account cannot be reached.
@@ -135,10 +139,9 @@ test('a signed-in coach has the saved plays and the plan without a connection', 
   const stub = FIREBASE.replace('currentUser: null', "currentUser: { uid: 'u1', email: 'coach@example.com', getIdToken: async () => 'x' }")
     .replace('cb(null)', "cb({ uid: 'u1', email: 'coach@example.com', getIdToken: async () => 'x' })").replace("({ exists: () => false, data: none, docs: [], forEach() {}, empty: true })", "{ throw Object.assign(new Error('offline'), { code: 'unavailable' }); }");
   assert(/u1/.test(stub) && /unavailable/.test(stub), 'the stub is not signed in');
+  signIn[who] = stub;
   await page.goto(BASE + '/app'); await works(page); await boardKept(page);
-  // Only now: WebKit's service worker fetches past a route, and would put the real scripts in their place.
-  await page.evaluate(async ([files, body, name]) => { const c = await caches.open(name);
-    for (const f of files) await c.put(f, new Response(body, { headers: { 'content-type': 'text/javascript' } })); }, [files, stub, /'(courtdraw-v\d+)'/.exec(sw)[1]]);
+  for (let i = 0; i < 80 && (await kept(page)).filter(k => files.includes(k)).length < 3; i++) await page.waitForTimeout(100);
   await page.evaluate(() => localStorage.setItem('courtdraw_pro', '1'));   // as the account said the last time
   await ctx.unrouteAll();   // in WebKit a route comes before the service worker
   set('down');
