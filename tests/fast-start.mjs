@@ -107,6 +107,24 @@ test('an unfinished drawing is back before somebody can start another one', asyn
   await p.waitForFunction(() => document.getElementById('toast')?.classList.contains('show')); assert(await p.evaluate(() => !boardIsUntouched()), 'it is not back'); await ctx.close();
 });
 
+test('a drawing and a play that come back are there together with the players, not a moment into the next line', async b => {
+  const line = { type: 'arrow', x1: 100, y1: 100, x2: 200, y2: 200, color: '#fff', width: 3 };
+  const first = await open(b, '/app?court=padel'); await players(first.p);
+  const kept = await first.p.evaluate(l => { state.objects.push(l); saveBoardDraft(); return JSON.stringify({ ...localStorage }); }, line);
+  const tokens = await first.p.evaluate(() => state.tokenPositions); await first.ctx.close(); assert(tokens.length > 3, 'no players to queue');
+  const queued = JSON.stringify({ id: 'x1', name: 'Queued', courtId: 'padel', objects: [line], tokens });
+  for (const [address, storage] of [['/app?court=padel', JSON.parse(kept)], ['/app?court=padel&loadplay=1', {}]]) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'block' });
+    await ctx.route(u => u.origin !== BASE, r => r.abort()); await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: '{"plays":[]}' }));
+    await ctx.addInitScript(([s, q]) => {
+      for (const k in s) localStorage.setItem(k, s[k]); if (q) sessionStorage.setItem('courtdraw_queued_play', q);
+      const look = () => { if (!window.__seen && document.querySelector('.player-token')) window.__seen = performance.now(); if (window.__seen && !window.__back && state.objects.length) window.__back = performance.now(); requestAnimationFrame(look); }; requestAnimationFrame(look);
+    }, [{ pwa_banner_dismissed: '1', cd_welcomed: '1', ...storage }, address.includes('loadplay') && queued]);
+    const p = await ctx.newPage(); await p.goto(BASE + address); await p.waitForFunction(() => window.__back, null, { timeout: 6000 });
+    const gap = await p.evaluate(() => __back - __seen); assert(gap < 200, `${address}: ${Math.round(gap)} ms after the players`); await ctx.close();
+  }
+});
+
 test('without the file of the courts the app still starts', async b => {
   const { ctx, p, release } = await open(b, '/app?court=padel', { broken: '**/src/sports-config.js' }); release();
   await p.waitForFunction(() => document.getElementById('court-svg')?.children.length && /Padel/.test(document.getElementById('court-name-chip').textContent)); await ctx.close();

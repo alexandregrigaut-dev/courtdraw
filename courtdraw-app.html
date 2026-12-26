@@ -9835,6 +9835,8 @@ function loadFromStorage() {
 function init() {
   loadFromStorage();
   const sharedBoard = loadFromHash();
+  // What comes back or was asked for lands together with the players: a moment
+  // later somebody may be in the middle of a line.
   const onceThePlayersAreThere = [];
   const _query = new URLSearchParams(location.search);
   if (sharedBoard) {
@@ -9869,12 +9871,10 @@ function init() {
         sessionStorage.removeItem('courtdraw_queued_play');
         // Defer until the app is fully initialised so the court SVG and tokens are ready
         onceThePlayersAreThere.push(function() {
-          setTimeout(function() {
-            loadCommunityPlay(_queuedPlay);
-            // Clean URL without reload
-            const _clean = location.pathname;
-            history.replaceState(null, '', adKept(_clean));
-          }, 1400);
+          loadCommunityPlay(_queuedPlay);
+          // Clean URL without reload
+          const _clean = location.pathname;
+          history.replaceState(null, '', adKept(_clean));
         });
       }
     } catch(e) {}
@@ -9883,7 +9883,7 @@ function init() {
   const _playId = new URLSearchParams(location.search).get('play');
   // One of our own is here already: its court is the first one they see.
   const _ownPlay = _playId && _libraryPlays().find(t => t.id === _playId);
-  if (_playId) onceThePlayersAreThere.push(() => _ownPlay ? openPlayById(_playId) : setTimeout(() => openPlayById(_playId), 300));
+  if (_playId) onceThePlayersAreThere.push(() => openPlayById(_playId));
   // Bring back a board that a navigation destroyed — the trip to Stripe, or
   // the fallback to the sign-in page. Like the community play
   // above it waits for the court and the players, and for nothing else: by the
@@ -9894,61 +9894,59 @@ function init() {
   const _wantsQueuedPlay = !!_playId || new URLSearchParams(location.search).get('loadplay') === '1';
   findDraftsInUse();
   if (!sharedBoard && !_wantsQueuedPlay) {
-    onceThePlayersAreThere.push(function() {
-      setTimeout(async function() {
-        await findDraftsInUse();
-        const params    = new URLSearchParams(location.search);
-        const cancelled = params.get('checkout_cancelled') === '1';
-        const drafts    = readBoardDrafts();
+    onceThePlayersAreThere.push(async function() {
+      await findDraftsInUse();
+      const params    = new URLSearchParams(location.search);
+      const cancelled = params.get('checkout_cancelled') === '1';
+      const drafts    = readBoardDrafts();
 
-        // Coming back from a cancelled checkout is about the board they were
-        // on, not about a sport, so the newest drawing wins and the court is
-        // not consulted at all.
-        //
-        // The return URL carries no court, so state.courtId is whatever the
-        // app opens with — the free court. Choosing by court here handed
-        // someone who had drawn on padel and gone to checkout their older
-        // tennis board instead.
-        //
-        // No offer is put on top of the message saying no money was taken:
-        // the next load offers the other one.
-        if (cancelled) {
-          const newest  = drafts[0];
-          const restored = restoreBoardDraft(
-            'No charge was made — your board is where you left it.', newest, false);
-          if (!restored) showToast('No charge was made.', 3500);
-          history.replaceState(null, '', adKept(location.pathname));
-          return;
-        }
+      // Coming back from a cancelled checkout is about the board they were
+      // on, not about a sport, so the newest drawing wins and the court is
+      // not consulted at all.
+      //
+      // The return URL carries no court, so state.courtId is whatever the
+      // app opens with — the free court. Choosing by court here handed
+      // someone who had drawn on padel and gone to checkout their older
+      // tennis board instead.
+      //
+      // No offer is put on top of the message saying no money was taken:
+      // the next load offers the other one.
+      if (cancelled) {
+        const newest  = drafts[0];
+        const restored = restoreBoardDraft(
+          'No charge was made — your board is where you left it.', newest, false);
+        if (!restored) showToast('No charge was made.', 3500);
+        history.replaceState(null, '', adKept(location.pathname));
+        return;
+      }
 
-        // A drawing for the court already on screen belongs to this court,
-        // however the court was chosen — ?court=, the free court, or the
-        // default. It is preferred over a newer one for another sport, unless
-        // nobody asked for this court and the drawing is more than a day old.
-        //
-        // state.courtId rather than the raw parameter, because an unknown
-        // ?court= value falls back to a real court and never won anything.
-        const onThisCourt = drafts.find(e => e.draft.courtId === state.courtId
-          && (params.get('court') || Date.now() - e.draft.ts < DAY_MS));
-        const found = onThisCourt || drafts[0];
-        if (!found) return;
+      // A drawing for the court already on screen belongs to this court,
+      // however the court was chosen — ?court=, the free court, or the
+      // default. It is preferred over a newer one for another sport, unless
+      // nobody asked for this court and the drawing is more than a day old.
+      //
+      // state.courtId rather than the raw parameter, because an unknown
+      // ?court= value falls back to a real court and never won anything.
+      const onThisCourt = drafts.find(e => e.draft.courtId === state.courtId
+        && (params.get('court') || Date.now() - e.draft.ts < DAY_MS));
+      const found = onThisCourt || drafts[0];
+      if (!found) return;
 
-        if (onThisCourt) {
-          restoreBoardDraft(undefined, found);
-          return;
-        }
-
-        // Nothing here is for this court. ?court= asked for it explicitly and
-        // asking is explicit, so the link keeps the court and the drawing is
-        // offered rather than imposed.
-        if (params.get('court')) {
-          if (boardIsUntouched() && !found.draft.unchanged) offerBoardDraft(found.key);
-          return;
-        }
-
-        // Nobody asked for a court, so the drawing decides, as it always has.
+      if (onThisCourt) {
         restoreBoardDraft(undefined, found);
-      }, 250);
+        return;
+      }
+
+      // Nothing here is for this court. ?court= asked for it explicitly and
+      // asking is explicit, so the link keeps the court and the drawing is
+      // offered rather than imposed.
+      if (params.get('court')) {
+        if (boardIsUntouched() && !found.draft.unchanged) offerBoardDraft(found.key);
+        return;
+      }
+
+      // Nobody asked for a court, so the drawing decides, as it always has.
+      restoreBoardDraft(undefined, found);
     });
   }
 
