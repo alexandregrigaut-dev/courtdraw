@@ -2863,7 +2863,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <div id="return-visitor-banner" role="alert" aria-live="polite">
   <p id="rv-message">You've saved 2 of your 3 free plays — unlock unlimited with a 7-day free trial.</p>
   <button class="rv-cta" onclick="closeReturnBanner(); openPaywall('Try Pro free for 7 days — unlock all courts, unlimited saves, and clean exports.')">Try Pro free →</button>
-  <button class="rv-dismiss" onclick="closeReturnBanner()" aria-label="Dismiss">✕</button>
+  <button class="rv-dismiss" onclick="closeReturnBanner(true)" aria-label="Dismiss">✕</button>
 </div>
 
 <!-- Point 7: Feature preview modal -->
@@ -6577,44 +6577,59 @@ function updateSaveCounter() {
 // ══════════════════════════════════════════════
 // POINT 6 — Return visitor prompt
 // ══════════════════════════════════════════════
+// On visits 2 and 3, once ever, for free users: after 5 seconds on a board that
+// nobody has touched. Whoever has begun by then is not interrupted: they get it
+// after the next save or share of this visit.
+let _returnNote = '', _returnTimer = null;   // in this visit: 'no', 'due' or 'shown'
+const _afterReturnNote = [];
 function checkReturnVisitor() {
-  // Only trigger for non-Pro, non-Club users
-  if (state.isPro || state.isClub) return;
-  // Only show once ever
-  if (localStorage.getItem('cd_return_prompt_shown')) return;
-  // Increment visit count
+  if (_returnNote || state.isPro || state.isClub || localStorage.getItem('cd_return_prompt_shown')) return;
   const count = parseInt(localStorage.getItem('cd_visit_count') || '0', 10) + 1;
   localStorage.setItem('cd_visit_count', count);
-  // Show on visits 2 and 3 — return visitors are highest-intent
-  if (count >= 2 && count <= 3) {
-    setTimeout(() => {
-      if (state.isPro || state.isClub || hasBegun) return;
-      localStorage.setItem('cd_return_prompt_shown', '1');
-      // Build personalised message from actual save count
-      const saved = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-      const limit = FREE_SAVES;
-      let msg;
-      if (saved === 0) {
-        msg = 'You have ' + limit + ' free saves waiting — start building your playbook.';
-      } else if (saved >= limit) {
-        msg = 'You\'ve hit your ' + limit + '-play limit. Go unlimited with a 7-day free trial.';
-      } else {
-        msg = 'You\'ve saved ' + saved + ' of your ' + limit + ' free plays — unlock unlimited with a 7-day free trial.';
-      }
-      const msgEl = document.getElementById('rv-message');
-      if (msgEl) msgEl.textContent = msg;
-      const banner = document.getElementById('return-visitor-banner');
-      if (banner) {
-        banner.classList.add('visible');
-        gtag('event', 'return_visitor_prompt_shown', { event_category: 'engagement', visit: count, saves: saved });
-      }
-    }, 5000);
+  _returnNote = 'no';                        // counted: once a visit
+  if (count < 2 || count > 3) return;
+  _returnNote = 'due';
+  setTimeout(() => { if (!hasBegun) returnNoteSoon(count, () => !hasBegun); }, 5000);
+  window.addEventListener('cd-play-kept', () => returnNoteSoon(count, () => true));
+}
+const returnNoteDue = () => _returnNote === 'due' && !state.isPro && !state.isClub;
+const returnNoteOpen = () => document.getElementById('return-visitor-banner').classList.contains('visible');
+// As soon as nothing else is said and no hand is on the board. After half a
+// minute it waits for the next save or share instead.
+function returnNoteSoon(visit, fits) {
+  clearInterval(_returnTimer);
+  const until = Date.now() + 30000;
+  _returnTimer = setInterval(() => {
+    if (!returnNoteDue() || !fits() || Date.now() > until) { clearInterval(_returnTimer); return; }
+    if (_handDown || planUnknown() || document.querySelector('#toast.show, #export-share-banner.show, #pwa-banner.visible, #pc-bar, #terms-notice.show')
+      || [...document.querySelectorAll(WINDOWS)].some(isOpen)) return;
+    clearInterval(_returnTimer);
+    showReturnNote(visit);
+  }, 250);
+}
+function showReturnNote(visit) {
+  _returnNote = 'shown';
+  localStorage.setItem('cd_return_prompt_shown', '1');
+  const saved = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
+  const limit = FREE_SAVES;
+  let msg;
+  if (saved === 0) {
+    msg = 'You have ' + limit + ' free saves waiting — start building your playbook.';
+  } else if (saved >= limit) {
+    msg = 'You\'ve hit your ' + limit + '-play limit. Go unlimited with a 7-day free trial.';
+  } else {
+    msg = 'You\'ve saved ' + saved + ' of your ' + limit + ' free plays — unlock unlimited with a 7-day free trial.';
   }
+  document.getElementById('rv-message').textContent = msg;
+  document.getElementById('return-visitor-banner').classList.add('visible');
+  gtag('event', 'return_visitor_prompt_shown', { event_category: 'engagement', visit, saves: saved });
 }
 
-function closeReturnBanner() {
-  const banner = document.getElementById('return-visitor-banner');
-  if (banner) banner.classList.remove('visible');
+// `dismissed`: with its own X. Then what waited for it may speak.
+function closeReturnBanner(dismissed) {
+  document.getElementById('return-visitor-banner').classList.remove('visible');
+  const waiting = _afterReturnNote.splice(0);
+  if (dismissed) waiting.forEach(fn => fn());
 }
 
 // ══════════════════════════════════════════════
@@ -9169,6 +9184,7 @@ function _resetActiveFormation() { _activeFormationId = null; }
 
 let _exportShareBlob = null, _exportShareFilename = null, _exportShareTimer = null;
 function _showExportShareBanner(blob, filename, says = '✓ PNG saved', ms = 7000) {
+  closeReturnBanner();
   _exportShareBlob = blob; _exportShareFilename = filename;
   const b = document.getElementById('export-share-banner');
   if (b) { b.firstElementChild.textContent = says; b.classList.add('show'); }
@@ -9207,6 +9223,7 @@ function successMomentUpsell(key, msg) {
   clearTimeout(_successUpsellTimer);
   _successUpsellTimer = setTimeout(() => {
     if (state.isPro || state.isClub) return; // upgraded during the wait
+    if (_returnNote === 'shown') return;     // the same offer, a moment ago
     showUpgradeToast(msg, 'Try Pro free →', () => openPaywall(msg), 0);
   }, 20000);
 }
@@ -9229,13 +9246,15 @@ function shareMomentPrompt(key, msg, ctaLabel, ctaFn) {
   sessionStorage.setItem(guardKey, '1');
   clearTimeout(_shareMomentTimer);
   _shareMomentTimer = setTimeout(() => {
-    showUpgradeToast(msg, ctaLabel, ctaFn, 0);
+    const say = () => showUpgradeToast(msg, ctaLabel, ctaFn, 0);
+    if (returnNoteOpen()) _afterReturnNote.push(say); else say();
   }, 4000);
 }
 
 // Point 2: upgrade toast with inline CTA + dismiss button
 // Pass ms=0 to make it persistent (no auto-dismiss) — user must tap ✕ or the CTA.
 function showUpgradeToast(msg, ctaLabel, ctaFn, ms = 6000, onDismiss) {
+  closeReturnBanner();   // one note at a time, and this one answers what they just did
   const t = document.getElementById('toast');
   // One toast, one outcome. Without this latch the ✕ handler hid the toast but
   // left the auto-hide timer armed, so a dismissed nudge reported itself twice
@@ -11792,7 +11811,8 @@ onAuthStateChanged(auth, async user => {
       setTimeout(() => {
         if (drawsOn) return;   // the next save or share is as good
         // One note at a time: this one waits for the next save or share.
-        if (document.querySelector('#toast.show.upgrade-toast, #export-share-banner.show')) return;
+        // The note for returning coaches goes first.
+        if (returnNoteDue() || returnNoteOpen() || document.querySelector('#toast.show.upgrade-toast, #export-share-banner.show')) return;
         banner.classList.add('ready');
         requestAnimationFrame(() => banner.classList.add('visible'));
       }, 1500);
