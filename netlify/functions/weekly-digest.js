@@ -15,7 +15,7 @@
  *
  * For each user with an email address:
  *   Pro/Club  → personalised digest (plays saved last month, spotlight, stale-sport nudge)
- *   Free      → static "your saves are waiting" re-engagement
+ *   Free      → static "you have 3 free saves" re-engagement
  *
  * Firestore fields read/written on users/<uid>:
  *   recentActivity[]  — { name, sport, savedAt } — written by the app on each save
