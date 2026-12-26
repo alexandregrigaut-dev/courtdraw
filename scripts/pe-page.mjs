@@ -52,6 +52,20 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
     }
 `;
 
+// Which currency: from the time zone of the device. Nothing is sent anywhere.
+const ZONES = `  // The time zone of the device tells the country well enough for "about £5".
+  // Nothing is asked from another site; a zone that is not here sees euro.
+  (function currencyFromTimeZone() {
+    let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* euro */ }
+    const country = [
+      ['GB', /^(GB|Europe\\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
+      ['US', /^(US\\/.+|America\\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\\/.+)|Pacific\\/Honolulu)$/],
+      ['CA', /^(Canada\\/.+|America\\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
+      ['AU', /^Australia\\//], ['NZ', /^(NZ|Pacific\\/(Auckland|Chatham))$/]].find(c => c[1].test(zone));
+    if (country) { currentCurrency = COUNTRY_TO_CURRENCY[country[0]]; renderPricing(); }
+  })();
+`;
+
 export function pePage(root, basketball, home, plays, list, { esc, playToSvg, courtBox, COURT_SVGS }) {
   const { fill } = createRequire(path.join(root, 'x.js'))('./scripts/court-count.js'), about = fill(ABOUT);
   const get = (text, re, what) => { const m = text.match(re); if (!m) throw new Error(`pe-page: ${what} is not there`); return m[0]; };
@@ -68,7 +82,9 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
   // The price block, its styles and its script, as they stand on the homepage.
   const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login');
   const planStyle = get(home, / {4}\.switch \{[\s\S]*?\.plan li::before[^\n]*\n/, 'the style of the price block') + get(home, / {4}@media \(min-width: 860px\) \{ \.plans[^\n]*\n/, 'the style of the plans');
-  const planScript = get(home, /<script>\s*\/\/ Localized display pricing[\s\S]*?<\/script>/, 'the script of the prices').replace(/'login\.html/g, "'/login.html");
+  // Only the homepage may ask GeoJS for the country: the privacy page says so.
+  const planScript = put(get(home, /<script>\s*\/\/ Localized display pricing[\s\S]*?<\/script>/, 'the script of the prices').replace(/'login\.html/g, "'/login.html"),
+    / {2}\/\/ Best-effort geo-IP[\s\S]*?\n {2}\}\)\(\);\n/, ZONES);
 
   const main = `<main>
 <section class="sp-hero ad-hero">

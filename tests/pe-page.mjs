@@ -88,11 +88,11 @@ test('the page is linked: sitemap, homepage, guide, and its address without a sl
 });
 
 const NO = { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }) };
-async function open(b, [width, height], { storage = NO, country } = {}) {
-  const phone = width < 600, ctx = await b.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: 'block' });
+async function open(b, [width, height], { storage = NO, zone = 'Europe/Budapest' } = {}) {
+  const phone = width < 600, ctx = await b.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: 'block', timezoneId: zone }), asked = [];
   await ctx.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, storage);
-  await ctx.route(u => u.origin !== BASE, r => (country && /geojs/.test(r.request().url()) ? r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ country }) }) : r.abort()));
-  const p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); p.setDefaultTimeout(10000);
+  await ctx.route(u => u.origin !== BASE, r => { asked.push(new URL(r.request().url()).hostname); return r.abort(); });
+  const p = await ctx.newPage(); p.errors = []; p.asked = asked; p.on('pageerror', e => p.errors.push(e.message)); p.setDefaultTimeout(10000);
   await p.goto(`${BASE}/pe-teachers/`); await p.waitForTimeout(300); return { ctx, p };
 }
 
@@ -122,10 +122,13 @@ test('every button opens what it says', async b => {
   await ctx.close();
 }, 'browser');
 
-test('the prices follow the country, and each plan has its checkout', async b => {
-  const { ctx, p } = await open(b, [1280, 760], { country: 'GB' }); await p.waitForFunction(() => /£/.test(document.getElementById('price-lines').textContent));
-  assert(/about £5 a month or about £45 a year/.test(await p.textContent('#price-lines')), await p.textContent('#price-lines')); await p.click('#toggle-annual');
-  const to = await p.evaluate(() => [...document.querySelectorAll('.plans a.btn')].map(a => new URL(a.href).pathname + new URL(a.href).search).join(' ')); assert(to === '/app?courts=1 /login.html?checkout=proYearly /login.html?checkout=club', to); await ctx.close();
+test('the prices follow the time zone, without asking another site, and each plan has its checkout', async b => {
+  for (const [zone, want] of [['Europe/London', 'about £5 a month or about £45 a year'], ['America/New_York', 'about $7 a month or about $59 a year'], ['America/Indiana/Knox', 'about $7 '], ['America/Toronto', 'about C$9 '], ['Australia/Perth', 'about A$10 '], ['Europe/Budapest', 'then €6 a month or €49 a year'], ['America/Mexico_City', 'then €6 a month']]) {
+    const { ctx, p } = await open(b, [1280, 760], { zone }), words = await p.textContent('#price-lines');
+    assert(words.includes(want), `${zone}: ${words}`); assert(!p.asked.filter(h => !/^fonts\./.test(h)).length, `asked: ${p.asked}`);
+    if (zone === 'Europe/London') { await p.click('#toggle-annual'); const to = await p.evaluate(() => [...document.querySelectorAll('.plans a.btn')].map(a => new URL(a.href).pathname + new URL(a.href).search).join(' ')); assert(to === '/app?courts=1 /login.html?checkout=proYearly /login.html?checkout=club', to); }
+    assert(!p.errors.length, p.errors.join()); await ctx.close();
+  }
 }, 'browser');
 
 const only = process.argv[2];
