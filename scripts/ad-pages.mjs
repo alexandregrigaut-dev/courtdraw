@@ -117,11 +117,11 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
 
 // One drawing of the library cut to the court, lying down and standing up. The
 // app turns the board the same way on an upright phone.
-function picture(svg, [x, y, w, h], alt, big) {
+export function picture(svg, [x, y, w, h], alt, big, on = '') {
   // Eleven players on a full pitch: drawn larger, so their names can be read on a phone.
   if (big) svg = svg.replace(/<circle cx="([\d.]+)" cy="([\d.]+)" r="22"[^>]*><text[\s\S]*?<\/text>/g, (t, a, b) => `<g transform="translate(${a} ${b}) scale(${big}) translate(${-a} ${-b})">${t}</g>`);
   const inner = svg.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<title>[\s\S]*?<\/title>/, '').replace(/<text x="500" y="574"[\s\S]*?<\/text>/, '');
-  const own = (s, name) => s.replace(/(\bid="|url\(#)/g, `$1${name}-`);
+  const own = (s, name) => s.replace(/(\bid="|url\(#)/g, `$1${on}${name}-`);
   const open = (name, box) => `<svg class="${name}" viewBox="${box.join(' ')}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${alt}">`;
   const straight = inner.replace(/<text x="([\d.]+)" y="([\d.]+)"/g, (t, a, b) => `${t} transform="rotate(-90 ${a} ${+(b - 6).toFixed(1)})"`);
   return `${open('upright', [600 - y - h, x, h, w])}<g transform="translate(600 0) rotate(90)">${own(straight, 'up')}</g></svg>

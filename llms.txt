@@ -23,6 +23,7 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 - [How to Plan a Junior Tennis Lesson](https://courtdraw.app/guides/how-to-plan-a-junior-tennis-lesson/): A repeatable four-block structure for a 60-minute junior lesson.
 - [Free vs. Pro Tactics Board: What Actually Matters](https://courtdraw.app/guides/free-vs-pro-tactics-board-comparison/): What's actually different on the free plan, feature by feature.
 - [CourtDraw for Clubs](https://courtdraw.app/clubs/): One tactics board for a whole coaching staff — 33 sports, shared play library, club branding. 99 euros a year for up to ten coaches.
+- [Tactics Board for PE Teachers](https://courtdraw.app/pe-teachers/): One board for a whole PE class, with beginner plays from six sports. Free on one court, no account needed.
 - [Tactics Board Apps Compared](https://courtdraw.app/compare/): What to check before choosing a tactics board, what CourtDraw answers, and links to other tools.
 - [Coaching a Sport You've Never Played](https://courtdraw.app/guides/coaching-a-sport-you-have-never-played/): A four-block first practice plan for PE teachers and volunteer coaches assigned a sport outside their own background.
 - [Padel Positioning Drills for Beginners](https://courtdraw.app/guides/padel-positioning-drills-for-beginners/): The positioning habits that separate beginner padel players from intermediate ones.

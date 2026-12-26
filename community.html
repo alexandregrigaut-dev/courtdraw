@@ -290,7 +290,7 @@
       // the title should follow that link rather than be swallowed here.
       if (ev.target.closest('.play-card-link')) return;
       // Store the specific play in sessionStorage so the app loads it directly
-      if (play.ours) { window.location.href = '/app?play=' + play.id; return; }
+      if (play.ours) { window.location.href = (window.keepAd || String)('/app?play=' + play.id); return; }
       try {
         sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
           id:           play.id,
@@ -306,7 +306,7 @@
           _source:      'published',
         }));
       } catch(e) {}
-      window.location.href = '/app?loadplay=1';
+      window.location.href = (window.keepAd || String)('/app?loadplay=1');
     });
     return card;
   }

@@ -6736,6 +6736,9 @@ function acceptedCookies() {
 function tellMeta(event) {
   if (typeof reportToMeta === 'function') reportToMeta(event);
 }
+// The address with the reference of the advertisement somebody came from, for
+// when they accept later. Also src/privacy-choice.js, which a blocker may stop.
+function adKept(address) { return window.keepAd ? window.keepAd(address) : address; }
 function ga4ClientId() {
   if (!acceptedCookies()) return '';
   try {
@@ -7962,7 +7965,7 @@ async function sendShareLink(url, encoded) {
   try {
     await navigator.clipboard.writeText(url);
   } catch {
-    location.hash = '#s=' + encoded;
+    history.replaceState(null, '', (window.withoutAd || String)(location.pathname + location.search) + '#s=' + encoded);
     showToast('Link set — copy from address bar.');
     told('address_bar');
     return;
@@ -9855,7 +9858,7 @@ function init() {
             loadCommunityPlay(_queuedPlay);
             // Clean URL without reload
             const _clean = location.pathname;
-            history.replaceState(null, '', _clean);
+            history.replaceState(null, '', adKept(_clean));
           }, 1400);
         });
       }
@@ -9896,7 +9899,7 @@ function init() {
           const restored = restoreBoardDraft(
             'No charge was made — your board is where you left it.', newest, false);
           if (!restored) showToast('No charge was made.', 3500);
-          history.replaceState(null, '', location.pathname);
+          history.replaceState(null, '', adKept(location.pathname));
           return;
         }
 
@@ -10057,7 +10060,7 @@ function signInPage() {
       sessionStorage.setItem('courtdraw_shared', JSON.stringify({ ...shared, back: true }));
     } catch { /* storage blocked: they come back to an empty board */ }
   }
-  return '/login.html?next=' + encodeURIComponent(back);
+  return adKept('/login.html?next=' + encodeURIComponent(back));
 }
 function openAccountMenu() {
   if (!window.__currentUser) { window.location.href = signInPage(); return; }
@@ -10504,7 +10507,7 @@ function loadCommunityPlay(t) {
 // A play of the library, or one a coach has published. An address that leads to
 // neither opens the library, which has something for them.
 async function openPlayById(id) {
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', adKept(location.pathname));
   let play = _libraryPlays().find(t => t.id === id);
   if (!play) {
     await loadCommPlaysFromServer();
@@ -11546,7 +11549,7 @@ onAuthStateChanged(auth, async user => {
       // or back-navigation cannot fire it again.
       if (!_billingDeepLinkHandled && new URLSearchParams(location.search).get('billing') === '1') {
         _billingDeepLinkHandled = true;
-        history.replaceState(null, '', location.pathname);
+        history.replaceState(null, '', adKept(location.pathname));
         if (typeof openBillingPortal === 'function') openBillingPortal();
       }
 
@@ -11557,7 +11560,7 @@ onAuthStateChanged(auth, async user => {
       // One account out of 119 has ever used it.
       if (!_sessionsDeepLinkHandled && new URLSearchParams(location.search).get('sessions') === '1') {
         _sessionsDeepLinkHandled = true;
-        history.replaceState(null, '', location.pathname);
+        history.replaceState(null, '', adKept(location.pathname));
         // Safe on any plan: openSessionBuilder shows the Pro feature preview to
         // free users rather than opening an empty planner.
         if (typeof openSessionBuilder === 'function') openSessionBuilder();

@@ -1,6 +1,6 @@
 // Writes the plays of the library into the pages that show them: the list on the
 // page of each sport, and the drawings of the homepage (home-page.mjs). The pages
-// our ads lead to are written as a whole: see ad-pages.mjs.
+// our ads lead to are written as a whole: see ad-pages.mjs and pe-page.mjs.
 //
 // Run after build-library.mjs or sync-courts.mjs: node scripts/sync-plays.mjs
 import fs from 'node:fs';
@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AD, adPage } from './ad-pages.mjs';
 import { homePage } from './home-page.mjs';
+import { PE_FILE, pePage } from './pe-page.mjs';
 
 const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
@@ -16,17 +17,18 @@ const PAGES = { 'American Football': 'american-football', Badminton: 'badminton'
 // The names inside a drawing are its own on the whole page.
 const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`);
 
-const list = (sport, plays, esc, playToSvg, line = 'Every play is free to open on the board. With Pro you change plays in every sport.') => `<section class="sp-section sp-plays">
+// `title` is for a page with plays of several sports: each card then says which.
+const list = (sport, plays, esc, playToSvg, line = 'Every play is free to open on the board. With Pro you change plays in every sport.', title) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
-        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
-        <h2 class="gradient-text">Ready-Made ${esc(sport)} Plays</h2>
+        ${title ? `<h2>${esc(title)}</h2>` : `<span class="badge"><span class="badge-dot"></span>Tactics Library</span>
+        <h2 class="gradient-text">Ready-Made ${esc(sport)} Plays</h2>`}
         <p>${line}</p>
       </div>
       <div class="plays-grid">
 ${plays.map((p, i) => `        <div class="play-card">
           <a href="/app?play=${p.id}" class="play-card-board" tabindex="-1" aria-hidden="true">${board(p, `p${i + 1}`, playToSvg)}</a>
-          <div class="play-card-name"><a href="/play/${p.id}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a></div>
+          <div class="play-card-name"><a href="/play/${p.id}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a>${title ? `<span class="play-card-sport">${esc(p.sport === 'Football' ? 'Football / Soccer' : p.sport)}</span>` : ''}</div>
           <p class="play-card-desc">${esc(p.description)}</p>
           <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open this play: ${esc(p.name)}">Open this play →</a>
         </div>`).join('\n')}
@@ -44,7 +46,9 @@ export async function files(root) {
     if (AD[sport]) return [file, await adPage(root, sport, read(file), plays, (own, line) => list(sport, own, esc, playToSvg, line), { esc, playToSvg })];
     return [file, read(file).replace(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/, () => list(sport, plays.filter(p => p.sport === sport), esc, playToSvg))];
   }));
-  return [...out, ...homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'))];
+  const home = homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'));
+  const pe = pePage(root, out.find(([f]) => f === AD.Basketball.file)[1], home[0][1], plays, (title, own, line) => list('', own, esc, playToSvg, line, title), require('./netlify/functions/_play-render.js'));
+  return [...out, ...home, [PE_FILE, pe]];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -61,6 +61,10 @@
 # earning impressions separately from the canonical /basketball-tactics-board/
 # — both served 200 with no redirect, splitting ranking signal.
 [[redirects]]
+  from = "/pe-teachers"
+  to   = "/pe-teachers/"
+  status = 301
+[[redirects]]
   from = "/american-football-tactics-board"
   to   = "/american-football-tactics-board/"
   status = 301
