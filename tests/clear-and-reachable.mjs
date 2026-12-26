@@ -257,6 +257,12 @@ test('on a touch screen every text field has letters of 16px, so an iPhone does 
   await ctx.close();
 });
 
+test('the club dashboard: the same 16px on a touch screen', async () => {
+  const { ctx, page } = await open({ to: '/club-admin.html' }); await page.goto(BASE + '/club-admin.html', { waitUntil: 'domcontentloaded' });
+  const sizes = await page.evaluate(() => [...document.querySelectorAll('input[type=text], input[type=url], select, textarea')].map(e => [e.id, parseFloat(getComputedStyle(e).fontSize)]));
+  assert(sizes.length >= 3 && sizes.every(s => s[1] >= 16), JSON.stringify(sizes)); await ctx.close();
+});
+
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of ['chromium', 'webkit']) {

@@ -107,8 +107,9 @@ test('opening a play says what it is; the word about Pro waits for the third pla
   const PRO = /Publish your own/;
   const { ctx, page, go } = await open('/app?play=basketball_give_and_go', 'phone', ANSWERED);
   const openPlay = async id => { await page.evaluate(i => openPlayById(i), id); await page.waitForTimeout(1300); };
-  await page.waitForTimeout(1800);
-  assert(/Loaded/.test((await seen(page)).said) && /Loaded/.test(await page.locator('#toast').textContent()), `said "${(await seen(page)).said}"`);
+  // Said before go() listens: a play of ours opens together with the board.
+  const first = await page.evaluate(() => { const t = document.getElementById('toast'); return t.classList.contains('show') ? t.textContent : ''; });
+  assert(/Loaded: Give and Go/.test(first), `said "${first}"`);
   for (const id of ['padel_bandeja', 'icehockey_umbrella', 'football_give_and_go'].map(i => LIBRARY.some(p => p.id === i) ? i : LIBRARY[0].id)) await openPlay(id);
   assert(!PRO.test((await seen(page)).said), 'on the first visit');
   await page.evaluate(() => sessionStorage.clear());   // a new visit
