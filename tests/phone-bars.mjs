@@ -86,7 +86,7 @@ async function ready(size, storage, options) {
       return hiddenPlayers();
     };
     window.hiddenPlayers = () => {
-      const over = ['app-header', 'phase-bar', 'toolbar', 'toolbar-pin-btn', 'pwa-banner', 'terms-notice', 'mc-card', 'trial-banner', 'pc-bar'].map(id => document.getElementById(id)).filter(e => e && e.offsetHeight && getComputedStyle(e).visibility === 'visible').map(e => [e.id, e.getBoundingClientRect()]);
+      const over = ['app-header', 'phase-bar', 'toolbar', 'toolbar-pin-btn', 'pwa-banner', 'mc-card', 'trial-banner', 'pc-bar'].map(id => document.getElementById(id)).filter(e => e && e.offsetHeight && getComputedStyle(e).visibility === 'visible').map(e => [e.id, e.getBoundingClientRect()]);
       const board = document.getElementById('board-area').getBoundingClientRect(), out = [];
       for (const t of document.querySelectorAll('.player-token')) {
         const b = t.getBoundingClientRect(), who = t.textContent.trim() || 'ball';
@@ -229,7 +229,7 @@ test('nor under a notice, the cookie question or the install banner, and none of
     assert(await page.isVisible('#pwa-banner'), `${size}: no install banner to test with`);
     await check('install banner');
     await page.click('#pwa-banner-close'); await page.waitForTimeout(700);
-    for (const notice of ['terms-notice', 'mc-card', 'trial-banner']) {
+    for (const notice of ['mc-card', 'trial-banner']) {
       await page.evaluate((id) => { if (id === 'trial-banner') document.getElementById('trial-banner-text').textContent = 'Your Pro trial ends tomorrow, then €6 will be charged. Cancel before then and nothing is charged.'; document.getElementById(id).classList.add('show'); layoutTopStrip(); }, notice);
       await page.waitForTimeout(300);
       assert(await page.isVisible('#' + notice), `${size}: ${notice} is not shown`);

@@ -295,6 +295,24 @@
           document.getElementById('tab-' + x).classList.toggle('active', x === t);
         });
       };
+      // Safari on iPhone and iPad can offer a saved password by itself as soon as
+      // the page is there, with the keyboard, over the Google button. The fields
+      // open with the first touch on the form instead, and then it offers it.
+      var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      window.__closeFields = function (form) {
+        if (!apple) return;
+        var fields = form.querySelectorAll('input[type=email], input[type=password]');
+        var open = function (e) {
+          if (!e.target.matches('input[type=email], input[type=password], button, label')) return;
+          var first = e.target.readOnly;
+          fields.forEach(function (i) { i.readOnly = false; });
+          ['pointerdown', 'touchstart', 'focusin'].forEach(function (n) { form.removeEventListener(n, open, true); });
+          // In use before it was open (a keyboard, VoiceOver): once more, for the keyboard on the screen.
+          if (first && e.type === 'focusin') { e.target.blur(); e.target.focus(); }
+        };
+        fields.forEach(function (i) { i.readOnly = true; });
+        ['pointerdown', 'touchstart', 'focusin'].forEach(function (n) { form.addEventListener(n, open, true); });
+      };
       // Called once the real ones have taken their places.
       window.__formsReady = function () {
         if (tab) window.switchTab(tab);
@@ -322,6 +340,7 @@
       </div>
       <button type="submit" class="btn-submit" id="signin-btn">Sign in</button>
     </form>
+    <script>__closeFields(document.getElementById('form-signin'));</script>
 
     <!-- Sign up form -->
     <form id="form-signup" method="post" style="display:none" onsubmit="handleSignup(event)">
@@ -339,6 +358,7 @@
       </div>
       <button type="submit" class="btn-submit" id="signup-btn">Create account</button>
     </form>
+    <script>__closeFields(document.getElementById('form-signup'));</script>
 
     <div class="divider" id="google-divider">or</div>
     <button class="btn-google" id="google-btn" onclick="handleGoogleSignin()">

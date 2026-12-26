@@ -182,9 +182,9 @@ exports.handler = async () => {
           );
           sent++;
           await recordBulkSend(db);
-          console.log(`Sent ${template} to ${user.email}`);
+          console.log(`Sent ${template} to ${user.uid}`);
         } catch (e) {
-          console.error(`Failed to send digest to ${user.email}:`, e.message);
+          console.error(`Failed to send digest to ${user.uid}:`, e.message);
         }
       }
     } while (pageToken);
