@@ -84,7 +84,7 @@ export const onAuthStateChanged = (a, f) => { cbs.push(f); setTimeout(() => f(us
 export const createUserWithEmailAndPassword = signIn, signInWithEmailAndPassword = signIn, signInWithPopup = signIn;
 export const getAdditionalUserInfo = r => ({ isNewUser: r.isNew }), signOut = async () => localStorage.removeItem('test_uid');
 export const setPersistence = async () => {}, sendPasswordResetEmail = async () => {}, updateProfile = async () => {};
-export const browserLocalPersistence = {}, browserSessionPersistence = {};
+export const browserLocalPersistence = {}, browserSessionPersistence = {}, indexedDBLocalPersistence = {}, initializeAuth = getAuth;
 export class GoogleAuthProvider { setCustomParameters() {} }`;
 const STORE = `
 const read = k => JSON.parse(localStorage.getItem('doc_' + k) || 'null');
