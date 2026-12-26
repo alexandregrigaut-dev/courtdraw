@@ -5927,7 +5927,10 @@ function openSaveDialog(source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   openModal('modal-save-quick');
-  setTimeout(() => (update ? document.querySelector('#modal-save-quick .save-update') : quickInp)?.focus(), 80);
+  setTimeout(() => {
+    if (document.activeElement === quickInp) return;   // somebody was quicker
+    (update ? document.querySelector('#modal-save-quick .save-update') : quickInp)?.focus();
+  }, 80);
 }
 
 function quickSaveTactic() {
