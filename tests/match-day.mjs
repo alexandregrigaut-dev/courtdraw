@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from '../match-day/teams.mjs';
-import { backToFair, minutes, schedule, secondKeeper, settle, swapInBlock } from '../match-day/schedule.mjs';
+import { backToFair, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from '../match-day/schedule.mjs';
 import { files } from '../scripts/match-day-page.mjs';
 import { FORMATIONS } from '../src/sports-config.js';
 
@@ -118,13 +118,14 @@ test('a new formation: the same position, then the same line, then the nearest s
 
 const BASE_TEAM = () => setText(fresh(), TWELVE.join('\n')), total = (s, name) => schedule(s).players.find(p => p.name === name).total;
 test('the plan in minutes: the usual team, the goalkeeper apart, one who changes, and late or early players', () => {
-  let s = BASE_TEAM(), x = schedule(s); same(x.blocks.map(b => `${b.minute} ${b.when}`.trim()), ['0', '10', '20', '30 half-time', '40', '50'], 'the times'); same(x.blocks[0].court, s.court, 'the start');
+  let s = BASE_TEAM(), x = schedule(s); same(x.blocks.map(b => b.time.join(' ').trim()), ['Start', "10'", "20'", "30' half-time", "40'", "50'"], 'the times'); same(x.blocks[0].court, s.court, 'the start');
   same(x.players.filter(p => p.keeper).map(p => [p.name, p.goal]), [['Max', 60]], 'the goalkeeper'); same(x.players.filter(p => !p.keeper).map(p => p.total).sort(), [40, 40, 40, 40, 40, 40, 40, 50, 50, 50, 50], 'the others'); same(x.words, [], 'nothing to say');
   x.blocks.forEach((b, i) => { same([...b.court, ...b.bench].sort(), [...TWELVE].sort(), `block ${i}`); if (i) same(x.blocks[i - 1].court.filter(n => !b.out.includes(n)).concat(b.in.map(p => p.name)).sort(), [...b.court].sort(), `in and out at ${b.minute}`); });
   s = { ...s, keeperChanges: true }; same(secondKeeper(s), 'Ruby', 'the second goalkeeper is from the bench'); x = schedule({ ...s, second: 'Leo' }); same(x.blocks.map(b => b.court[0]), ['Max', 'Max', 'Max', 'Leo', 'Leo', 'Leo'], 'in goal'); assert(!x.players.some(p => p.keeper) && x.players[0].goal === 30 && x.players.every(p => [40, 50].includes(p.total)), 'goal minutes count');
   s = setNote(BASE_TEAM(), 'Isla', { from: 30 }); x = schedule(s); assert(x.blocks.slice(0, 3).every(b => !b.court.includes('Isla') && !b.bench.includes('Isla')) && [20, 30].includes(total(s, 'Isla')), 'late'); same(schedule(setTime(s, { minutes: 35 })).players.at(-1).from, 2, 'another time: from the next change on');
   s = setNote(BASE_TEAM(), 'Max', { to: 30 }); x = schedule(s); assert(x.blocks.every(b => b.court[0]) && x.blocks.slice(3).every(b => !b.court.includes('Max')), 'the goalkeeper leaves: somebody else is in goal');
-  same(schedule(setGame(BASE_TEAM(), '5v5')).blocks.map(b => b.when).filter(Boolean), ['quarter 2', 'half-time', 'quarter 4'], 'basketball'); same([minutes(7.5), minutes(0.5), minutes(10), minutes(0)], ['7½', '½', '10', '0'], 'half minutes');
+  { const bb = setGame(BASE_TEAM(), '5v5'), clock = (periods, minutes_, changes) => schedule({ ...setTime(bb, { periods, minutes: minutes_ }), changes }).blocks.map(b => b.time.join(' ').trim());
+    same(clock(4, 8, 1), ['Start', 'Q1 4:00 left', 'Q2 start', 'Q2 4:00 left', 'Q3 start', 'Q3 4:00 left', 'Q4 start', 'Q4 4:00 left'], 'quarters'); same(clock(2, 15, 1), ['Start', 'H1 7:30 left', 'H2 start', 'H2 7:30 left'], 'halves'); same(clock(3, 9, 2), ['Start', 'P1 6:00 left', 'P1 3:00 left', 'P2 start', 'P2 6:00 left', 'P2 3:00 left', 'P3 start', 'P3 6:00 left', 'P3 3:00 left'], 'three periods'); same([longTime(bb, 1), longTime(bb, 2), shortTime(bb, 1), shortTime(bb, 2), longTime(BASE_TEAM(), 1)], ['Q1, 4:00 left', 'Q2 start', 'Q1 4:00', 'Q2', "10'"], 'in a list, and beside a name'); } same([minutes(7.5), minutes(0.5), minutes(10), minutes(0)], ['7½', '½', '10', '0'], 'half minutes');
   same(schedule(setText(fresh(), 'Max\nLeo\nMia')).words, ['You are 6 players short: some spots stay empty.'], 'too few'); same(schedule(setNote(setText(fresh(), TWELVE.slice(0, 9).join('\n')), 'Leo', { from: 10 })).words, ['You are one player short: a spot stays empty.'], 'one is late'); schedule(fresh());
 });
 
@@ -274,7 +275,7 @@ async function plan(b, size, options) { const x = await lineUp(b, size, options)
 const row = (p, i) => p.locator(`#changes > li:nth-child(${i + 1}) > .row`), player = (p, name) => p.locator(`#minutes-of .row[data-player="${name}"]`);
 const inBlock = (p, name) => p.locator('#block-panel [data-at]', { has: p.locator(`b:text-is("${name}")`) }), told = p => p.$$eval('#words p', all => all.map(x => x.textContent)), rowsNow = p => p.$$eval('#changes .row', all => all.map(x => x.textContent));
 test('the plan: one row for each change, a tap opens the court, an edit is marked, and all edits go back', async b => {
-  const { ctx, p } = await plan(b); const fair = await rowsNow(p); same(fair.length, 6, 'the rows'); assert(/^10'IN.+OUT.+/.test(fair[1]) && /^30'half-time/.test(fair[3]), fair.join(' | '));
+  const { ctx, p } = await plan(b); const fair = await rowsNow(p); same(fair.length, 6, 'the rows'); assert(/^10'IN.+OUT.+/.test(fair[1]) && /^30' half-time/.test(fair[3]), fair.join(' | '));
   assert(await p.evaluate(() => getComputedStyle(document.querySelector('#plan')).backgroundColor) === 'rgb(255, 255, 255)' && parseFloat(await p.$eval('.time-of', e => getComputedStyle(e.closest('ol').children[1].querySelector('.time-of')).fontSize)) >= 26, 'white, with the time in large type');
   assert(!await p.isVisible('#block-panel') && !await p.isVisible('#comes') && await p.locator('#minutes-of .keeper').count() === 1 && /^Max60 in goal/.test(await p.textContent('#minutes-of li:last-child')), 'the goalkeeper is apart');
   await row(p, 1).tap(); assert(await p.isVisible('#plan-men') && await row(p, 1).getAttribute('aria-expanded') === 'true', 'the court'); const out = await p.$$eval('#plan-bench b', all => all.map(x => x.textContent)); same(out.length, 3, 'the bench');
