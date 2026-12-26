@@ -44,7 +44,8 @@ export function homePage(html, plays, { esc, playToSvg, uprightSvg, courtBox, CO
   const standing = (id, name) => own(uprightSvg(play(id)).replace(/<svg[^>]*?(viewBox="[^"]*")[^>]*>/, '<svg class="board" $1 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">').replace(/<title>[\s\S]*?<\/title>/, ''), name).replace(/\n\s*/g, '');
   const lying = (id, ratio, name, by) => own(picture(id, ratio, by), name).replace('<svg', '<svg class="board" aria-hidden="true"');
 
-  const files = SPORTS.map(([, , id]) => [`assets/courts/${id}.svg`, cut(COURT_SVGS[id], id, 5 / 3, '', 14) + '\n']);
+  // The half court is for the page for PE teachers.
+  const files = [...SPORTS, [, , 'basketball_half']].map(([, , id]) => [`assets/courts/${id}.svg`, cut(COURT_SVGS[id], id, 5 / 3, '', 14) + '\n']);
   for (const id of PLAYS) files.push([`assets/plays/${id}.svg`, picture(id, 5 / 3) + '\n']);
   const roll = play('basketball_pick_and_roll');
   files.push(['assets/steps/1.svg', cut(playToSvg({ ...roll, objects: [] }), roll.courtId, 1) + '\n'], ['assets/steps/2.svg', picture(roll.id, 1, 1) + '\n'], ['assets/steps/3.svg', standing(roll.id, 'x').replace(' class="board"', '').replace(' aria-hidden="true"', '') + '\n']);
