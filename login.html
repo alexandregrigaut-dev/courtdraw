@@ -6,6 +6,7 @@
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <script src="/src/privacy-choice.js"></script>
+  <script src="/src/password-eye.js" defer></script>
   <meta charset="UTF-8">
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -290,6 +291,7 @@
       });
       window.switchTab = function (t) {
         tab = t;
+        if (window.hidePasswords) hidePasswords();
         ['signin', 'signup'].forEach(function (x) {
           document.getElementById('form-' + x).style.display = x === t ? '' : 'none';
           document.getElementById('tab-' + x).classList.toggle('active', x === t);
@@ -303,7 +305,7 @@
         if (!apple) return;
         var fields = form.querySelectorAll('input[type=email], input[type=password]');
         var open = function (e) {
-          if (!e.target.matches('input[type=email], input[type=password], button, label')) return;
+          if (!e.target.matches('input, button[type=submit], label') || e.target.type === 'checkbox') return;
           var first = e.target.readOnly;
           fields.forEach(function (i) { i.readOnly = false; });
           ['pointerdown', 'touchstart', 'focusin'].forEach(function (n) { form.removeEventListener(n, open, true); });
@@ -329,7 +331,9 @@
       </div>
       <div class="form-group">
         <label for="signin-password">Password</label>
-        <input type="password" id="signin-password" name="password" placeholder="••••••••" required autocomplete="current-password">
+        <div class="pw-field">
+          <input type="password" id="signin-password" name="password" placeholder="••••••••" required autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+        </div>
       </div>
       <div class="forgot-link">
         <a href="#" onclick="handleReset(event)">Forgot password?</a>
@@ -350,7 +354,9 @@
       </div>
       <div class="form-group">
         <label for="signup-password">Password</label>
-        <input type="password" id="signup-password" name="password" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password">
+        <div class="pw-field">
+          <input type="password" id="signup-password" name="password" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+        </div>
       </div>
       <div class="terms-row">
         <input type="checkbox" id="terms-accepted" name="terms-accepted" required>
@@ -548,6 +554,7 @@
 
     window.switchTab = (tab) => {
       clearMessages();
+      window.hidePasswords?.();
       document.getElementById('form-signin').style.display = tab === 'signin' ? '' : 'none';
       document.getElementById('form-signup').style.display = tab === 'signup' ? '' : 'none';
       document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');

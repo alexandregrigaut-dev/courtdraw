@@ -2738,9 +2738,11 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <form id="paywall-email-form" method="post" onsubmit="return paywallEmailSubmit(event)" novalidate>
           <input type="email" id="paywall-email" autocomplete="email" required
                  placeholder="coach@example.com" aria-label="Email">
-          <input type="password" id="paywall-password" required minlength="8"
-                 autocomplete="new-password" placeholder="Password (8+ characters)"
-                 aria-label="Password">
+          <div class="pw-field">
+            <input type="password" id="paywall-password" required minlength="8"
+                   autocomplete="new-password" placeholder="Password (8+ characters)"
+                   aria-label="Password" autocapitalize="off" autocorrect="off" spellcheck="false">
+          </div>
           <button type="submit" class="pw-email-submit" id="paywall-email-btn">Create account</button>
         </form>
 
@@ -6795,6 +6797,15 @@ let _checkoutInFlight = false;
 // swaps its plan list for a sign-in step, and __updatePro's pending-checkout
 // branch takes over the instant auth resolves, with no reload.
 
+// The eye in the password field. Only with this form: the board does not wait for it.
+function loadPasswordEye() {
+  if (document.getElementById('password-eye')) return;
+  const s = document.createElement('script');
+  s.id = 'password-eye'; s.src = '/src/password-eye.js';
+  s.onerror = () => s.remove();   // the next time the form opens
+  document.head.appendChild(s);
+}
+
 function showPaywallSignIn(planKey, source) {
   _paywallPlan = planKey || pendingCheckout();
   _paywallSource = source || 'direct';
@@ -6812,6 +6823,7 @@ function showPaywallSignIn(planKey, source) {
   // startCheckout can be reached from CTAs outside the paywall, so make sure
   // the modal this panel lives in is actually open.
   openModal('modal-paywall');
+  loadPasswordEye();
   body.classList.add('signin-mode');
   panel.hidden = false;
   // Name the plan and the terms here: this panel is now where someone decides,
@@ -6920,6 +6932,7 @@ function paywallShowPlans() {
 }
 
 function hidePaywallSignIn() {
+  window.hidePasswords?.();
   const panel = document.getElementById('paywall-signin');
   if (!panel) return;
   const body = panel.closest('.modal-body');
@@ -7100,6 +7113,7 @@ function paywallApplyEnv() {
 
 function paywallSetMode(mode) {
   _paywallMode = mode;
+  window.hidePasswords?.();
   const btn    = document.getElementById('paywall-email-btn');
   const toggle = document.getElementById('paywall-mode-toggle');
   const reset  = document.getElementById('paywall-reset-row');
@@ -7276,6 +7290,7 @@ async function paywallEmailSubmit(e) {
 // plan goes with it. startCheckout also closes the paywall, but by then it is
 // carrying the plan itself.
 function paywallClosed() {
+  window.hidePasswords?.();
   forgetPendingCheckout();
   _paywallPlan = null;
 }
