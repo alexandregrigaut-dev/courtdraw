@@ -108,7 +108,7 @@ test('club page: everything is asked for side by side, the plays once, and each 
   const v = await visitor(PHONE, { record: { plan: 'club' } }), let_ = club(v); await v.go('/club-admin.html'); await wait(1500);
   same([...v.asked].sort(), ['get-club-data', 'get-club-members', 'get-club-tactics']); assert(!(await seen(v.page)).open, 'open before the server said whose club it is');
   let_['get-club-data'](); await v.page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code').textContent)); same(await seen(v.page), { open: true, usable: true, title: 'Riverside — Admin', coaches: '—', tactics: '—', code: 'ABC123' });
-  let_['get-club-members'](); await v.page.waitForFunction(() => document.getElementById('stat-coaches').textContent === '1 / 10'); assert(await v.page.getByText('b@example.com', { exact: true }).isVisible(), 'the coach'); same((await seen(v.page)).tactics, '—');
+  let_['get-club-members'](); await v.page.waitForFunction(() => document.getElementById('stat-coaches').textContent === '1 / 10'); assert(await v.page.locator('.coach-email').evaluate(e => e.textContent === 'b@example.com' && e.clientWidth >= 150 && e.scrollWidth <= e.clientWidth), 'the email of the coach cannot be read'); same((await seen(v.page)).tactics, '—');
   let_['get-club-tactics'](); await v.page.waitForFunction(() => document.getElementById('stat-tactics').textContent === '1'); assert(await v.page.locator('#roster-list').getByText('1 play', { exact: true }).isVisible(), 'the plays of the coach');
   same(v.asked.length, 3); same(v.errors, []); await v.ctx.close();
 });

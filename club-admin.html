@@ -190,6 +190,8 @@ header {
 .coach-info { flex: 1; min-width: 0; }
 .coach-email { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .coach-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+/* On a phone the labels and the button go below the email, which had no room. */
+@media (max-width: 540px) { .coach-card { flex-wrap: wrap; } .coach-info { flex-basis: calc(100% - 60px); } }
 .coach-badge {
   font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
   padding: 3px 9px; border-radius: 100px; flex-shrink: 0;
