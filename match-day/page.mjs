@@ -1,18 +1,22 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, canChangeKeeper, complete, fresh, isState, noteOf, onPage, parseNames, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from './teams.mjs';
-import { backToFair, blocksOf, isReady, lengthOf, minutes, schedule, secondKeeper, settle, swapInBlock } from './schedule.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, canChangeKeeper, complete, fresh, isState, noteOf, onPage, parseNames, roomFor, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from './teams.mjs';
+import { backToFair, blocksOf, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from './schedule.mjs';
+import { asSvg, drawSheet, pack, pictureSize, readSheet, relabel, sheetOf, unpack, withoutNames } from './sheet.mjs';
 
 const KEY = 'courtdraw_match_day', KEPT = 40;
 const $ = id => document.getElementById(id);
 const STEPS = ['match', 'line-up', 'plan'];
 let state = fresh(), undo = [], step = 'match', chosen = null, canKeep = true;
 let openBlock = null, openPlayer = null;      // what is open on the plan screen
+// Somebody opened a link: the first script of the page has taken the sheet out of
+// the address. Then nothing here reads or changes the team kept on this device.
+const isShared = typeof window.sharedSheet === 'string', shared = isShared ? unpack(window.sharedSheet) : null;
 
 // ── On this device ───────────────────────────────────────────────────────────
 try {
-  const kept = JSON.parse(localStorage.getItem(KEY));
+  const kept = isShared ? null : JSON.parse(localStorage.getItem(KEY));
   const mine = s => !!s && isState(complete(s));
   if (kept?.v === 1 && mine(kept.state)) {
     state = complete(kept.state); step = STEPS.includes(kept.step) ? kept.step : 'match';
@@ -20,9 +24,17 @@ try {
   }
 } catch { /* nothing there, or not ours */ }
 function keep() {
+  if (isShared) return;
   try { localStorage.setItem(KEY, JSON.stringify({ v: 1, state, undo, step })); canKeep = true; }
   catch { canKeep = false; }
   $('not-kept').hidden = canKeep;
+}
+
+// ?sport= chooses the sport while there are no players yet, and leaves the address.
+{
+  const here = new URL(location.href), game = { football: '9v9', basketball: '5v5' }[here.searchParams.get('sport')];
+  if (game && !isShared && !state.names.length && GAMES[state.game].sport !== GAMES[game].sport) { state = setGame(state, game); undo = []; keep(); }
+  if (here.searchParams.has('sport')) { here.searchParams.delete('sport'); history.replaceState(history.state, '', here); }
 }
 
 function change(next, what, { sameStep = false, say = '' } = {}) {
@@ -72,6 +84,7 @@ function buttons(box, count, make) {
   [...box.children].forEach(make);
 }
 function show() {
+  if (isShared) return;
   const { sport, formations } = GAMES[state.game], football = sport === 'football';
   document.body.dataset.step = step;
   for (const b of document.querySelectorAll('[data-go]')) if (b.dataset.go === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
@@ -101,6 +114,8 @@ function show() {
 
   team('line-up', $('men'), $('bench'));
   $('nobody').hidden = !!state.bench.length;
+  $('out').hidden = $('to-board').hidden = !state.names.length;
+  if (!state.names.length) askNames(false);
   showPlan();
 }
 function options(select, all, value) {
@@ -116,7 +131,7 @@ function team(on, men, benchBox) {
     paint(b, at, name, `${name ?? 'Empty spot'}, ${pos}`);
     b.style.left = `${left}%`; b.style.top = `${top}%`;
     b.classList.toggle('empty', name === null);
-    b.style.width = `max(var(--man), ${roomFor(spots, i)}%)`;
+    b.style.width = `max(var(--man), ${roomFor(state, i)}%)`;
     b.firstChild.textContent = pos;
   });
   buttons(benchBox, bench.length, (b, i) => paint(b, { on, bench: i }, bench[i], `${bench[i]}, on the bench`));
@@ -149,7 +164,17 @@ function showPlan() {
   if (isReady(state)) return drawPlan();
   soon = setTimeout(() => { drawPlan(); tell($('say').textContent); }, typing ? 300 : 0);
 }
+function changeRow(x, i) {
+  const line = (word, all, pos) => (all.length ? [el('span', `line ${word.toLowerCase()}`, el('i', '', word), el('span', '', ...all.flatMap((p, k) => [el('span', 'one', el('b', '', pos ? p.name : p), pos ? el('small', '', ` ${p.pos}`) : '', k < all.length - 1 ? ',' : ''), ' '])))] : []);
+  const [large, small] = x.time, who = i ? [...line('IN', x.in, true), ...line('OUT', x.out), ...line('MOVE', x.moves, true)] : [el('span', 'line', el('span', '', x.court.filter(Boolean).join(', ')))];
+  return [el('span', 'time-of', large, ...(small ? [' ', el('small', '', small)] : [])), el('span', 'who', ...(who.length ? who : [el('span', 'line', 'No change')]), ...(x.edited ? [el('span', 'edited', 'Changed by you')] : []))];
+}
+function minutesRow(p, all, notes) {
+  const bar = el('span', 'bar', el('span', '')); bar.firstChild.style.width = `${p.total / all * 100}%`;
+  return [el('span', 'name', p.name, ...(notes ? [el('small', '', notes)] : [])), ...(p.keeper ? [] : [bar]), el('span', 'min', minutes(p.total), ...(p.keeper ? [' in goal'] : p.goal ? [el('small', '', `${minutes(p.goal)} in goal`)] : []))];
+}
 function drawPlan() {
+  if (state.names.length && !state.court.includes(null)) countOnce();
   const { blocks, players, words } = schedule(state), length = lengthOf(state), still = blocks.length > 1 && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
   $('making').hidden = true;
   if (openBlock >= blocks.length) openBlock = null;
@@ -162,10 +187,7 @@ function drawPlan() {
 
   $('nothing-changes').hidden = blocks.length > 1 && !still;
   rows($('changes'), still ? 1 : blocks.length, (b, i) => {
-    const x = blocks[i], line = (word, all, pos) => (all.length ? [el('span', `line ${word.toLowerCase()}`, el('i', '', word), el('span', '', ...all.flatMap((p, k) => [el('span', 'one', el('b', '', pos ? p.name : p), pos ? el('small', '', ` ${p.pos}`) : '', k < all.length - 1 ? ',' : ''), ' '])))] : []);
-    const time = el('span', 'time-of', i ? `${minutes(x.minute)}'` : 'Start', ...(x.when ? [el('small', '', x.when)] : []));
-    const who = i ? [...line('IN', x.in, true), ...line('OUT', x.out), ...line('MOVE', x.moves, true)] : [el('span', 'line', el('span', '', x.court.filter(Boolean).join(', ')))];
-    b.replaceChildren(time, el('span', 'who', ...(who.length ? who : [el('span', 'line', 'No change')]), ...(x.edited ? [el('span', 'edited', 'Changed by you')] : [])));
+    b.replaceChildren(...changeRow(blocks[i], i));
     b.dataset.block = i; b.setAttribute('aria-expanded', i === openBlock);
   });
   if (still && openBlock) openBlock = null;
@@ -179,25 +201,20 @@ function drawPlan() {
   const apart = players.filter(p => p.keeper), rest = players.filter(p => !p.keeper), all = blocks.length * length, order = [...rest, ...apart];
   $('late').hidden = !state.notes.some(x => x.from || x.to !== null);
   rows($('minutes-of'), order.length, (b, i) => {
-    const p = order[i], bar = el('span', 'bar', el('span', '')); bar.firstChild.style.width = `${p.total / all * 100}%`;
-    const notes = [p.from ? `from ${minutes(p.from * length)}'` : '', p.to < blocks.length ? `until ${minutes(p.to * length)}'` : '', p.note.noDouble ? 'not twice in a row' : ''].filter(Boolean).join(', ');
-    b.replaceChildren(el('span', 'name', p.name, ...(notes ? [el('small', '', notes)] : [])), ...(p.keeper ? [] : [bar]), el('span', 'min', minutes(p.total), ...(p.keeper ? [' in goal'] : p.goal ? [el('small', '', `${minutes(p.goal)} in goal`)] : [])));
+    const p = order[i];
+    const notes = [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : ''].filter(Boolean).join(', ');
+    b.replaceChildren(...minutesRow(p, all, notes));
     b.classList.toggle('keeper', p.keeper);
     b.dataset.player = p.name; b.setAttribute('aria-expanded', p.name === openPlayer);
     b.setAttribute('aria-label', `${p.name}, ${minutes(p.total)} minutes${p.goal ? `, ${p.keeper ? 'all' : minutes(p.goal)} in goal` : ''}${notes ? `, ${notes}` : ''}`);
   });
   panel($('player-panel'), $('minutes-of'), openPlayer === null ? null : order.findIndex(p => p.name === openPlayer));
   if (openPlayer !== null) {
-    const p = players.find(x => x.name === openPlayer), at = b => [b, `${minutes(b * length)}'`], inner = blocks.slice(1).map((_, b) => b + 1);
+    const p = players.find(x => x.name === openPlayer), at = b => [b, longTime(state, b)], inner = blocks.slice(1).map((_, b) => b + 1);
     options($('comes'), [[0, 'At the start'], ...inner.filter(b => b < p.to).map(at)], p.from);
     options($('leaves'), [...inner.filter(b => b > p.from).map(at), [blocks.length, 'At the end']], p.to);
     $('no-double').checked = p.note.noDouble;
   }
-}
-// A long name may be as wide as the next player on its height allows.
-function roomFor(spots, i) {
-  const all = spots.map(s => onPage(state.game, s)), me = all[i];
-  return Math.min(34, 2 * me.left, 2 * (100 - me.left), ...all.filter(o => o !== me && Math.abs(o.top - me.top) < 17).map(o => Math.abs(o.left - me.left) - 1));
 }
 function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
@@ -314,6 +331,106 @@ $('comes').addEventListener('change', e => note({ from: +e.target.value * length
 $('leaves').addEventListener('change', e => note({ to: +e.target.value === blocksOf(state) ? null : +e.target.value * lengthOf(state) }, 'the time a player leaves'));
 $('no-double').addEventListener('change', e => note({ noDouble: e.target.checked }, 'not twice in a row'));
 
+// ── The sheet: on paper, as a picture, as a link ─────────────────────────────
+// Only counts, with the sport and nothing else, and only after "Accept".
+function count(what) {
+  if (window.cookieChoice?.() !== 'yes') return false;
+  gtag('event', what, { sport: GAMES[state.game].sport });
+  return true;
+}
+let planCounted = false;
+function countOnce() { if (!planCounted) planCounted = count('match_day_plan'); }
+
+const brush = document.createElement('canvas').getContext('2d');
+const measure = (text, size, bold) => { brush.font = `${bold ? 700 : 400} ${size}px Helvetica, Arial, sans-serif`; return brush.measureText(text).width; };
+function draw(sheet) {
+  const svg = document.querySelector(`.court svg[data-sport="${GAMES[sheet.game].sport}"]`);
+  return drawSheet(sheet, { box: svg.getAttribute('viewBox').split(' ').map(Number), inside: svg.innerHTML }, measure);
+}
+const theSheet = () => (isShared ? shared : state.names.length ? sheetOf(state) : null), called = sheet => `Match Day: ${readSheet(sheet).title}`;
+// Also when somebody prints from the menu of the browser.
+const usualTitle = document.title;
+addEventListener('beforeprint', () => {
+  const sheet = theSheet(); if (!sheet) return;
+  $('paper').innerHTML = draw(sheet).map(page => asSvg([page], called(sheet))).join('');      // names are escaped in sheet.mjs
+  document.body.classList.add('on-paper'); document.title = 'Match Day';
+});
+addEventListener('afterprint', () => { document.body.classList.remove('on-paper'); document.title = usualTitle; $('paper').replaceChildren(); });
+$('print').addEventListener('click', () => { count('match_day_print'); print(); });
+
+async function picture() {
+  const sheet = theSheet(), pages = draw(sheet), scale = 3, margin = 26, image = new Image(), canvas = document.createElement('canvas');
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(asSvg(pages, called(sheet), { margin, scale }))}`;
+  await image.decode();
+  [canvas.width, canvas.height] = pictureSize(pages.length, margin, scale);
+  canvas.getContext('2d').drawImage(image, 0, 0);
+  return new Promise((done, fail) => { canvas.toBlob(blob => (blob ? done(new File([blob], 'match-day.png', { type: 'image/png' })) : fail(new Error('no picture'))), 'image/png'); });
+}
+$('picture').addEventListener('click', async () => {
+  count('match_day_picture');
+  try {
+    const file = await picture();
+    // On a phone the share sheet has "Save Image"; a download would hide it in Files.
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const link = document.createElement('a'), url = URL.createObjectURL(file);
+    link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    tell('The picture is saved in your downloads.');
+  } catch { tell('This browser cannot make the picture. Print the sheet instead.'); }
+});
+
+// Asked each time: the link goes to other people.
+function askNames(open, focus) {
+  const numbers = state.names.filter(n => /^\d{1,3}(\s|$)/.test(n)).length;
+  $('no-names').textContent = numbers === 0 ? 'Initials only' : numbers === state.names.length ? 'Numbers only' : 'No names';
+  $('ask-names').hidden = !open; $('ways').hidden = open; $('link-box').hidden = true;
+  if (focus) (open ? $('no-names') : $('share')).focus();
+}
+$('share').addEventListener('click', () => { tell(''); askNames(true, true); });
+$('no-share').addEventListener('click', () => askNames(false, true));
+async function share(withNames) {
+  const sheet = sheetOf(state), url = `${location.origin}/match-day/#m=${pack(withNames ? sheet : relabel(sheet, withoutNames(sheet.names)))}`;
+  count('match_day_share'); askNames(false, true);
+  if (navigator.share) try { return await navigator.share({ url }); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); tell('The link is copied.'); }
+  catch { $('link-box').hidden = false; $('link').value = url; $('link').focus(); $('link').select(); tell('Copy this link.'); }
+}
+$('no-names').addEventListener('click', () => share(false));
+$('with-names').addEventListener('click', () => share(true));
+
+// To the board, with positions and no names. It takes a waiting play from here.
+$('to-board').addEventListener('click', () => {
+  const football = GAMES[state.game].sport === 'football';
+  count('match_day_board');
+  try {
+    sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
+      name: football ? `${state.game}, ${state.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
+      tokens: spotsOf(state).map(([label, x, y]) => ({ team: 'blue', label, pct: [x / 1000, y / 600] })), objects: [], phases: [], currentPhase: 0,
+    }));
+  } catch { /* storage blocked: the board opens as usual */ }
+});
+
+// Who opens the link reads the sheet, and can go on to a page of their own.
+function showShared() {
+  document.body.dataset.shared = shared ? 'sheet' : 'broken'; delete document.body.dataset.step;
+  $('shared').hidden = false; $('broken').hidden = !!shared; $('shared-sheet').hidden = !shared;
+  if (!shared) return;
+  const { title, blocks, players } = readSheet(shared), all = blocksOf(shared) * lengthOf(shared), spots = spotsOf(shared), item = (className, inside) => el('li', '', el('div', className, ...inside));
+  $('shared-title').textContent = title;
+  for (const c of $('shared-court').querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== GAMES[shared.game].sport);
+  $('shared-men').replaceChildren(...spots.map((spot, i) => {
+    const name = blocks[0].court[i], man = el('div', name === null ? 'empty' : '', el('i', '', spot[0]), ' ', el('b', '', name ?? '')), { left, top } = onPage(shared.game, spot);
+    man.style.left = `${left}%`; man.style.top = `${top}%`; man.style.width = `max(var(--man), ${roomFor(shared, i)}%)`;
+    return man;
+  }));
+  $('shared-bench').textContent = `Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
+  const still = blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
+  $('shared-changes').replaceChildren(...(still ? [] : blocks.slice(1).map((b, i) => item('row', changeRow(b, i + 1)))));
+  $('shared-still').hidden = !still;
+  $('shared-minutes').replaceChildren(...players.map(p => item(p.keeper ? 'row keeper' : 'row', minutesRow(p, all, p.notes.join(', ')))));
+}
+
 // ── The rest ─────────────────────────────────────────────────────────────────
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, true); });
 document.addEventListener('change', e => {
@@ -336,7 +453,7 @@ $('undo').addEventListener('click', takeBack);
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); takeBack(); }
   if (e.key !== 'Escape') return;
-  if (drag) endDrag(false); else if (chosen) { chosen = null; show(); tell(''); }
+  if (!$('ask-names').hidden) askNames(false, true); else if (drag) endDrag(false); else if (chosen) { chosen = null; show(); tell(''); }
 });
 $('names').addEventListener('beforeinput', e => { if (e.inputType === 'historyUndo') { e.preventDefault(); takeBack(); } });
 
@@ -349,9 +466,18 @@ $('yes').addEventListener('click', () => {
   ask(false); tell('Everything is deleted.'); $('names').focus();
 });
 
-for (const c of document.querySelectorAll('.court svg')) $('plan-court').prepend(c.cloneNode(true));
-wide.addEventListener?.('change', () => { show(); tell($('say').textContent); });
-show(); tell('');
+for (const c of document.querySelectorAll('#line-up .court svg')) { $('plan-court').prepend(c.cloneNode(true)); $('shared-court').prepend(c.cloneNode(true)); }
+wide.addEventListener?.('change', () => { if (isShared) return; show(); tell($('say').textContent); });
+if (isShared) showShared(); else { show(); tell(''); }
+// Another link in the same tab changes only the end of the address, and the way
+// to a page of one's own not even that: a new entry in the history, so that
+// "back" shows the sheet again.
+addEventListener('hashchange', () => { if (location.hash.startsWith('#m=')) location.reload(); });
+addEventListener('popstate', e => { if (!location.hash && (typeof e.state?.sheet === 'string') !== isShared) location.reload(); });
+$('own').addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); history.pushState(null, '', $('own').href); location.reload();
+});
 try { localStorage.setItem(`${KEY}_try`, '1'); localStorage.removeItem(`${KEY}_try`); } catch { $('not-kept').hidden = false; }
 // Opens without a connection from the second visit on: sw.js keeps every page.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
