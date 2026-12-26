@@ -41,8 +41,8 @@ async function picture(page, name, top) {
 const day = await open(`http://127.0.0.1:${server.address().port}/match-day/`);
 await day.locator('input[value="7v7"]').check({ force: true });
 await day.fill('#names', ['Leo', 'Mia', 'Sam', 'Emma', 'Noah', 'Lily', 'Max', 'Zoe', 'Finn'].join('\n'));
-await day.locator('#bar .main').click();
-await picture(day, 'match-day', await day.locator('.court').evaluate(e => e.getBoundingClientRect().top - 5));
+await day.locator('#bar [data-go="line-up"]').first().click();
+await picture(day, 'match-day', await day.locator('.court').first().evaluate(e => e.getBoundingClientRect().top - 5));
 
 const chart = await open(CHART), tap = (words, i = 0) => chart.getByRole('button', { name: words, exact: true }).nth(i).click();
 await tap('New match'); await chart.getByPlaceholder('Your player').fill('Mia'); await chart.getByPlaceholder('Opponent').fill('Emma');
