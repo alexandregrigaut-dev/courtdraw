@@ -2,6 +2,8 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+  <!-- A browser that blocks storage throws at the first word about it. The page then works with a memory of its own, until it is closed. -->
+  <script>['localStorage','sessionStorage'].forEach(function(n){try{window[n].length;}catch(e){if(n==='localStorage')window.storageBlocked=true;var m=new Map();try{Object.defineProperty(window,n,{configurable:true,value:{getItem:function(k){return m.has(k+'')?m.get(k+''):null;},setItem:function(k,v){m.set(k+'',v+'');},removeItem:function(k){m.delete(k+'');},clear:function(){m.clear();},key:function(i){return Array.from(m.keys())[i]||null;},get length(){return m.size;}}});}catch(e2){}}});</script>
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <!-- A shared play leaves the address before anything else can read it. -->
@@ -10,7 +12,7 @@
   <script src="/src/privacy-choice.js" data-meta data-app></script>
   <!-- A phone whose bars were closed starts without them: see phoneBars(). -->
   <script>try{if(Math.min(screen.width,screen.height)<600&&localStorage.getItem('toolbar_pinned')==='0'&&!window.sharedPlay)document.documentElement.classList.add('bars-closed');}catch(e){}</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CourtDraw — Tactics Board for Coaches | 33 Sports</title>
 <meta name="robots" content="noindex">
 <!-- noindex: the app itself is not a search result — someone arriving cold
@@ -260,7 +262,7 @@ body.portrait-mode.pt-chrome-visible :is(#mc-card, #terms-notice) { visibility: 
 .hdr-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 #pro-badge {
   background: var(--accent-dim); border: 1px solid var(--accent);
-  border-radius: 20px; padding: 3px 10px;
+  border-radius: 20px; padding: 3px 10px; min-height: 24px; white-space: nowrap;
   font-size: 11px; font-weight: 700; color: var(--accent-text);
   letter-spacing: 0.05em; cursor: pointer;
 }
@@ -425,6 +427,7 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 @media (min-width: 600px) {
   .modal-backdrop { align-items: center; }
 }
+.modal-sheet:focus, #community-lib-panel:focus { outline: none; }   /* a window takes the focus so that the keyboard is in it */
 .modal-sheet {
   background: var(--surface); border-radius: 20px 20px 0 0;
   width: 100%; max-width: 640px;
@@ -1428,8 +1431,8 @@ body.presentation-mode #presentation-overlay { display: flex; }
 .acct-btn.danger { color: var(--danger-text); }
 .acct-btn.danger:hover { background: rgba(239,68,68,0.1); color: var(--danger-text); }
 /* Responsive */
-@media (max-width: 480px) {
-  .app-title { display: none; }
+@media (max-width: 767px) { .app-title { display: none; } }   /* the court name needs the room */
+@media (max-width: 480px), (max-width: 599px) and (orientation: portrait) {
   /* The buttons leave the court name about 60px on their row, so on a phone it
      has a row of its own and is always readable in full. */
   :root { --header-h: 94px; }
@@ -1921,6 +1924,8 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
   background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
   flex-direction: column; align-items: center; justify-content: center;
 }
+#community-lib-failed { padding: 10px 16px; font-size: 13px; color: #cbd5e1; text-align: center; }   /* the library is dark in both themes */
+#community-lib-failed button { background: none; border: none; padding: 6px; color: #93c5fd; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 #community-library-modal.open { display: flex; animation: fadein 0.18s ease; }
 #community-lib-panel {
   background: #0f1c35; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
@@ -2208,7 +2213,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="sel-action-btn" onclick="deselectObject()" title="Done" aria-label="Deselect">✕</button>
 </div>
 
-<button id="toolbar-pin-btn" onclick="toggleToolbarPin()" aria-label="Keep toolbar visible">
+<button id="toolbar-pin-btn" onclick="toggleToolbarPin()" aria-label="Keep open: the toolbar stays">
   <span id="toolbar-pin-icon">📌</span>
   <span id="toolbar-pin-label">Keep open</span>
 </button>
@@ -2485,10 +2490,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div id="pro-fields-label" style="display:none;font-size:11px;font-weight:700;color:var(--accent-text);letter-spacing:0.04em;margin-bottom:6px;cursor:pointer;" onclick="openPaywall('Unlock notes, tags and ratings with Pro — keep every play organised and searchable.')">🔒 PRO FEATURES — tap to unlock</div>
       <textarea id="tactic-notes-input" rows="2" maxlength="400"
         placeholder="📝 Coach notes — e.g. 'Works vs high press, use in final third'"
-        onfocus="onNotesFocus()"></textarea>
+        onfocus="_byTab || onNotesFocus()" onbeforeinput="onNotesFocus()"></textarea>
       <input type="text" id="tactic-tags-input" maxlength="100"
         placeholder="🏷 Tags — comma separated, e.g. 'set play, press, U14'"
-        onfocus="onTagsFocus()">
+        onfocus="_byTab || onTagsFocus()" onbeforeinput="onTagsFocus()">
       <div class="save-rating-row">
         <span class="save-rating-label">Rate this play:</span>
         <span class="save-star" data-v="1" onclick="onRatingClick(1)">☆</span>
@@ -2810,7 +2815,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <div class="modal-body">
       <div class="confirm-body">
         <div style="font-size:36px">🗑</div>
-        <p>Clear all drawings? Player tokens will stay in place.</p>
+        <p>Clear all drawings? The players stay in place.</p>
       </div>
       <div class="confirm-actions">
         <button class="btn-cancel" onclick="closeModal('modal-confirm')">Cancel</button>
@@ -2830,7 +2835,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 </div>
 
 <!-- Toast -->
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <!-- Formations panel -->
 <div id="formations-panel" role="dialog" aria-label="Formation presets">
@@ -5144,7 +5149,9 @@ function confirmClear() {
       const freeCourtName = COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your court';
       msgEl.textContent = `Clear this play? You'll be returned to your free ${freeCourtName} court.`;
     } else {
-      msgEl.textContent = 'Clear all drawings? Player tokens will stay in place.';
+      const phases = (state.phases || []).length;
+      msgEl.textContent = phases > 1 ? `Clear all ${phases} phases? The players stay where they are now. Undo brings everything back.`
+        : 'Clear all drawings? The players stay in place.';
     }
   }
   openModal('modal-confirm');
@@ -7206,7 +7213,16 @@ function paywallClosed() {
   _paywallPlan = null;
 }
 
-const CHECKOUT_LIMIT_MS = 15000;
+// Checkout and billing open at Stripe. On a bad connection the answer may never
+// come. An answer after the limit is dropped: nobody is taken away who is doing
+// something else by then.
+const STRIPE_LIMIT_MS = 15000;
+function timeLimit() {
+  const limit = new AbortController(), timer = setTimeout(() => limit.abort(), STRIPE_LIMIT_MS);
+  const tooLate = new Promise((_, no) => limit.signal.addEventListener('abort', () => no(new Error('no answer'))));
+  tooLate.catch(() => {});
+  return { signal: limit.signal, within: p => Promise.race([p, tooLate]), end: () => clearTimeout(timer) };
+}
 
 // `again` is a click that has been counted: this function runs once more after
 // the sign-in, and after Try again.
@@ -7240,17 +7256,12 @@ async function startCheckout(planKey, sourceOverride, again) {
   }
 
   _checkoutInFlight = true;
-  // On a bad connection the answer may never come. An answer after the limit
-  // is dropped: nobody is taken to Stripe who is doing something else by then.
-  const limit = new AbortController();
-  const tooLate = new Promise((_, no) => limit.signal.addEventListener('abort', () => no(new Error('no answer'))));
-  tooLate.catch(() => {});
-  const timer = setTimeout(() => limit.abort(), CHECKOUT_LIMIT_MS);
+  const limit = timeLimit();
 
   closeModal('modal-paywall');
   try {
-    showToast('Opening checkout…', CHECKOUT_LIMIT_MS + 1000);
-    const token = await Promise.race([user.getIdToken(), tooLate]);
+    showToast('Opening checkout…', STRIPE_LIMIT_MS + 1000);
+    const token = await limit.within(user.getIdToken());
     const res = await fetch('/api/create-checkout-session', {
       method: 'POST',
       signal: limit.signal,
@@ -7330,7 +7341,7 @@ async function startCheckout(planKey, sourceOverride, again) {
     showUpgradeToast('Checkout did not open. Nothing was charged.', 'Try again',
       () => startCheckout(planKey, source, true), 20000);
   } finally {
-    clearTimeout(timer);
+    limit.end();
   }
 }
 
@@ -7566,18 +7577,22 @@ async function openBillingPortal() {
     showToast("You're a club member — billing is managed by your club owner.");
     return;
   }
+  const limit = timeLimit();
   try {
-    showToast('Opening billing portal…');
-    const token = await user.getIdToken();
+    showToast('Opening the billing page…', STRIPE_LIMIT_MS + 1000);
+    const token = await limit.within(user.getIdToken());
     const res = await fetch('/api/create-portal-session', {
       method: 'POST',
+      signal: limit.signal,
       headers: { 'Authorization': 'Bearer ' + token }
     });
     if (!res.ok) throw new Error('server error');
     const { url } = await res.json();
     window.location.href = url;
   } catch {
-    showToast('Could not open billing portal — please try again.');
+    showUpgradeToast('The billing page did not open.', 'Try again', openBillingPortal, 20000);
+  } finally {
+    limit.end();
   }
 }
 
@@ -8940,6 +8955,53 @@ function closeModal(id) {
   document.getElementById(id).classList.remove('open');
   if (id === 'modal-paywall') paywallClosed();
 }
+// Windows, for keyboards and screen readers: one that opens has a name and
+// takes the focus, Tab stays in it, and the focus goes back to where it was
+// when the last one closes. The account menu does the same, without Tab.
+const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal';
+const isOpen = w => w.classList.contains('open') || w.classList.contains('visible');
+const openWindow = () => [...document.querySelectorAll(WINDOWS)].filter(isOpen).pop();
+let _focusBefore = null;
+// Walking past a Pro field with Tab is not asking for it: a tap or typing is.
+let _byTab = false;
+document.addEventListener('keydown', e => { _byTab = e.key === 'Tab'; }, true);
+document.addEventListener('pointerdown', () => { _byTab = false; }, true);
+function windowChanged(w) {
+  const at = document.activeElement;
+  if (isOpen(w)) {
+    if (w.contains(at)) return;
+    if (!_focusBefore) _focusBefore = at;
+    const menu = w.id === 'account-menu', box = menu ? w : w.firstElementChild;
+    if (!menu) {
+      const dialog = w.matches('[role=dialog]') ? w : box;
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      const title = [...w.querySelectorAll('.modal-title, h2, h3')].map(e => e.textContent.trim()).find(Boolean);
+      if (title && w !== dialog) dialog.setAttribute('aria-label', title);
+    }
+    box.tabIndex = -1;
+    box.focus({ preventScroll: true });
+  } else if (_focusBefore) {
+    const under = openWindow();
+    // Not when they went on to something else by themselves.
+    if (at === document.body || w.contains(at)) (under ? under.firstElementChild : _focusBefore).focus({ preventScroll: true });
+    if (!under) _focusBefore = null;
+  }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const watch = new MutationObserver(list => new Set(list.map(m => m.target)).forEach(windowChanged));
+  document.querySelectorAll(WINDOWS + ', #account-menu').forEach(w => watch.observe(w, { attributes: true, attributeFilter: ['class'] }));
+});
+document.addEventListener('keydown', e => {
+  const w = e.key === 'Tab' && openWindow();
+  if (!w) return;
+  const stops = [...w.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length);
+  const at = document.activeElement, i = stops.indexOf(at), last = stops.length - 1;
+  const leaves = !w.contains(at) || (e.shiftKey ? i === 0 || at.tabIndex < 0 : i === last);
+  if (!leaves) return;
+  e.preventDefault();
+  stops[e.shiftKey ? last : 0]?.focus();
+});
 document.querySelectorAll('.modal-backdrop').forEach(m => {
   m.addEventListener('click', e => {
     if (e.target !== m) return;
@@ -9691,6 +9753,7 @@ function replaceBoardWithDraft(key) {
 function saveToStorage() {
   const key = state.playsKey || tacticsKey();
   state.savedTactics = withPlays(state.savedTactics, storedPlays(key));
+  if (window.storageBlocked) return false;
   try {
     localStorage.setItem(key, JSON.stringify(state.savedTactics));
   } catch { return false; }   // full or blocked: the caller says what that means
@@ -9940,8 +10003,14 @@ function init() {
   });
   // PWA
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+    // One visit is enough to use the board without a connection. Again when a
+    // new version takes over, because it starts with nothing kept.
+    const keepForOffline = () => navigator.serviceWorker.ready.then(r => r.active.postMessage('keep-board')).catch(() => {});
+    keepForOffline();
+    navigator.serviceWorker.addEventListener('controllerchange', keepForOffline);
   }
+  if (window.storageBlocked) setTimeout(() => showToast('Your browser blocks storage: you can draw and share, but nothing is kept on this device.', 9000), 1500);
   // Show formations button if the starting court has presets
   // Delay slightly to let the sports-config module bridge initialise
   setTimeout(_updateFormationsButton, 800);
@@ -10051,6 +10120,7 @@ function updateAccountUI(user, isPro, isClub, isClubOwner) {
 let commLibState = { sport: 'All', filter: 'All', page: 0, tab: 'community', sort: 'recent' };
 const COMM_PAGE_SIZE = 10;
 window.__communityPlays = null;  // null = not fetched yet; [] = fetched (empty ok)
+const _commFailed = {};          // which plays did not load: seed, community, club
 let _commClubPlays = null;       // cached club plays for community lib Club tab
 window.__currentUsername = null; // set from Firestore on login; used as authorName
 
@@ -10270,6 +10340,18 @@ function renderCommunityGrid() {
     return (b.saveCount || 0) - (a.saveCount || 0);
   });
 
+  // What did not load is said, above the plays that did.
+  const missing = isClubTab ? _commFailed.club && 'The plays of your club'
+    : !window.TACTICS_LIBRARY ? 'The plays' : _commFailed.community && 'The plays of other coaches';
+  const failed = document.getElementById('community-lib-failed');
+  failed.hidden = !missing;
+  failed.firstElementChild.textContent = missing ? `${missing} did not load. Check your connection.` : '';
+  if (missing && !plays.length) {
+    grid.innerHTML = '';
+    if (pagEl) pagEl.style.display = 'none';
+    return;
+  }
+
   // Loading state — seed data always available for community tab
   if (notLoaded && !plays.length) {
     grid.innerHTML = '<div class="comm-empty"><div class="comm-empty-icon">⏳</div><div class="comm-empty-title">Loading plays…</div></div>';
@@ -10403,16 +10485,40 @@ async function openPlayById(id) {
     play = (window.__communityPlays || []).map(t => ({ ...t, _source: 'published' })).find(t => t.id === id);
   }
   if (play) return loadCommunityPlay(play);
+  if (_commFailed.community) {
+    showUpgradeToast('That play did not load. Check your connection.', 'Try again', () => openPlayById(id), 20000);
+    return;
+  }
   showToast('That play is no longer here. These are the ones you can open.', 4000);
   openCommunityLibrary();
 }
 
 // ── Server data loading ───────────────────────────────────────────────────────
 
+// Our own plays come with the page. When that file did not load, once more.
+function loadOwnPlays() {
+  return new Promise(done => {
+    const s = document.createElement('script');
+    s.src = document.querySelector('script[src*="tactics-library.js"]').src;
+    s.onload = s.onerror = done;
+    document.head.appendChild(s);
+  });
+}
+
+async function retryLibrary() {
+  if (!window.TACTICS_LIBRARY) await loadOwnPlays();
+  if (_commFailed.community) await loadCommPlaysFromServer();
+  if (_commFailed.club) await _loadCommClubPlays();
+  _renderCommSportTabs();
+  _renderCommFilterBar();
+  renderCommunityGrid();
+}
+
 async function loadCommPlaysFromServer() {
+  _commFailed.community = false;
   try {
     const res = await fetch('/.netlify/functions/get-community-plays');
-    if (!res.ok) { window.__communityPlays = window.__communityPlays || []; return; }
+    if (!res.ok) throw new Error('server error');
     const data = await res.json();
     window.__communityPlays = data.plays || [];
     // Re-render grid if modal is still open on community tab
@@ -10423,19 +10529,22 @@ async function loadCommPlaysFromServer() {
       renderCommunityGrid();
     }
   } catch {
+    _commFailed.community = true;
     if (window.__communityPlays === null) window.__communityPlays = [];
+    renderCommunityGrid();
   }
 }
 
 async function _loadCommClubPlays() {
   const user = window.__currentUser;
   if (!user || !state.isClub) { _commClubPlays = []; renderCommunityGrid(); return; }
+  _commFailed.club = false;
   try {
     const token = await user.getIdToken();
     const res = await fetch('/.netlify/functions/get-club-tactics', {
       headers: { 'Authorization': 'Bearer ' + token }
     });
-    if (!res.ok) { _commClubPlays = []; renderCommunityGrid(); return; }
+    if (!res.ok) throw new Error('server error');
     const data = await res.json();
     _commClubPlays = (data.tactics || []).map(t => {
       const court = COURTS.find(c => c.id === t.courtId);
@@ -10455,6 +10564,7 @@ async function _loadCommClubPlays() {
       renderCommunityGrid();
     }
   } catch {
+    _commFailed.club = true;
     _commClubPlays = [];
     renderCommunityGrid();
   }
@@ -10474,15 +10584,15 @@ async function unpublishCommunityPlay(playId, btnEl) {
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ playId }),
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) throw new Error('server error');
     // Remove from local cache and re-render
     if (window.__communityPlays) {
       window.__communityPlays = window.__communityPlays.filter(p => p.id !== playId);
     }
     renderCommunityGrid();
-  } catch (err) {
+  } catch {
     if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Unpublish'; }
-    alert('Failed to unpublish: ' + (err.message || 'Unknown error'));
+    showToast('Still published. Check your connection and try again.', 6000);
   }
 }
 
@@ -10514,8 +10624,9 @@ async function publishCommunityPlay(tactic) {
       })
     });
     if (!res.ok) {
-      const msg = await res.text().catch(() => '');
-      throw new Error(msg || 'Server error');
+      // 4xx is about this play or this plan, in words for the coach.
+      const msg = res.status === 401 || res.status >= 500 ? '' : await res.text().catch(() => '');
+      return showToast(msg ? 'Not published. ' + msg : 'Not published: our server has a problem. Please try again later.', 6000);
     }
     // Inline success state
     const successEl = document.getElementById('pub-success-msg');
@@ -10526,8 +10637,8 @@ async function publishCommunityPlay(tactic) {
     // Invalidate cache so next open re-fetches
     window.__communityPlays = null;
     showToast('Published to Community Library ✓');
-  } catch (err) {
-    showToast('Publish failed — ' + (err.message || 'please try again.'), 4000);
+  } catch {
+    showToast('Not published. Check your connection and try again.', 6000);
   }
 }
 
@@ -10676,7 +10787,7 @@ document.addEventListener('keydown', e => {
   if ((typing?.tagName === 'INPUT' || typing?.tagName === 'TEXTAREA')
       && !(e.key === 'Escape' && !e.isComposing && typing.closest('.modal-backdrop'))) return;
 
-  const anyModal = document.querySelector('.modal-backdrop.open');
+  const anyModal = [...document.querySelectorAll('.modal-backdrop.open')].pop();   // the one on top
 
   // Escape closes account menu or any open modal
   if (e.key === 'Escape') {
@@ -10690,8 +10801,8 @@ document.addEventListener('keydown', e => {
     return;
   }
 
-  // Ignore other shortcuts while a modal is open
-  if (anyModal) return;
+  // Ignore other shortcuts while a window is open
+  if (openWindow()) return;
 
   // Ctrl/Cmd+Z → undo, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y → redo
   if ((e.metaKey || e.ctrlKey) && !e.altKey) {
@@ -10944,6 +11055,7 @@ function toggleToolbarPin() {
   if (phoneBars()) { choosePhoneBars(!document.body.classList.contains('toolbar-pinned')); return; }
   const isPinned = document.body.classList.toggle('toolbar-pinned');
   localStorage.setItem('toolbar_pinned', isPinned ? '1' : '0');
+  const pin   = document.getElementById('toolbar-pin-btn');
   const label = document.getElementById('toolbar-pin-label');
   const icon  = document.getElementById('toolbar-pin-icon');
   if (isPinned) {
@@ -10952,7 +11064,9 @@ function toggleToolbarPin() {
     document.body.classList.add('ls-chrome-visible');
     if (label) label.textContent = 'Pinned';
     if (icon)  icon.textContent  = '✓';
+    pin.setAttribute('aria-label', 'Pinned: the toolbar stays');
   } else {
+    pin.setAttribute('aria-label', 'Keep open: the toolbar stays');
     if (label) label.textContent = 'Keep open';
     if (icon)  icon.textContent  = '📌';
     // Restart auto-hide timer using the correct orientation's helper
@@ -11055,6 +11169,7 @@ document.addEventListener('DOMContentLoaded', init);
     <div id="community-lib-tab-bar"></div>
     <div id="community-lib-sport-tabs"></div>
     <div id="community-lib-filter-bar"></div>
+    <div id="community-lib-failed" role="status" hidden><span></span> <button onclick="retryLibrary()">Try again</button></div>
     <div id="community-lib-grid"></div>
     <div id="community-lib-pagination"></div>
   </div>

@@ -28,7 +28,7 @@ ${plays.map((p, i) => `        <div class="play-card">
           <a href="/app?play=${p.id}" class="play-card-board" tabindex="-1" aria-hidden="true">${board(p, `p${i + 1}`, playToSvg)}</a>
           <div class="play-card-name"><a href="/play/${p.id}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a></div>
           <p class="play-card-desc">${esc(p.description)}</p>
-          <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open ${esc(p.name)} on the board">Open this play →</a>
+          <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open this play: ${esc(p.name)}">Open this play →</a>
         </div>`).join('\n')}
       </div>
       <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>

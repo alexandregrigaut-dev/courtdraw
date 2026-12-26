@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- A browser that blocks storage throws at the first word about it. The page then works with a memory of its own, until it is closed. -->
+  <script>['localStorage','sessionStorage'].forEach(function(n){try{window[n].length;}catch(e){if(n==='localStorage')window.storageBlocked=true;var m=new Map();try{Object.defineProperty(window,n,{configurable:true,value:{getItem:function(k){return m.has(k+'')?m.get(k+''):null;},setItem:function(k,v){m.set(k+'',v+'');},removeItem:function(k){m.delete(k+'');},clear:function(){m.clear();},key:function(i){return Array.from(m.keys())[i]||null;},get length(){return m.size;}}});}catch(e2){}}});</script>
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <script src="/src/privacy-choice.js"></script>
@@ -434,7 +436,7 @@
       return '/courtdraw-app.html';
     }
     const explicitNext = returnPage(params.get('next'));
-    const FROM_BOARD = /^\/(app|courtdraw-app\.html)$/.test(explicitNext ? new URL(explicitNext, location.origin).pathname : '');
+    const FROM_BOARD = /^\/(app|courtdraw-app(\.html)?)$/.test(explicitNext ? new URL(explicitNext, location.origin).pathname : '');
     // The only thing that may lead from this page to Stripe is its own
     // ?checkout= link. A plan left in storage by a paywall someone closed is
     // not one: this page says "no credit card required", and used to open a

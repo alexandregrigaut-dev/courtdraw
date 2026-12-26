@@ -115,6 +115,24 @@ test('the court name is shown in full, whatever the court', async () => {
   }
 });
 
+test('at every width the court name is whole and Upgrade is on one line', async () => {
+  const wrong = [];
+  for (const [w, h] of [[320, 640], [480, 800], [500, 800], [560, 800], [599, 900], [600, 900], [680, 900], [767, 1000], [768, 1000], [568, 320], [667, 375], [844, 390]]) {
+    const { ctx, page } = await open([w, h], { courtdraw_free_court: 'football_full' });
+    wrong.push(...await page.evaluate(size => {
+      const chip = document.getElementById('court-name-chip'), up = document.getElementById('pro-badge'), out = [], was = chip.textContent;
+      for (const c of COURTS) { setCourtChip(c); if (chip.scrollWidth > chip.clientWidth + 1) out.push(`${size}: "${chip.textContent.trim()}" is cut`); }
+      chip.textContent = was;
+      const line = parseFloat(getComputedStyle(up).fontSize) * 2.4, b = up.getBoundingClientRect(), head = document.getElementById('app-header');
+      if (b.height > line) out.push(`${size}: Upgrade is ${b.height} high`);
+      if (b.right > innerWidth || head.scrollWidth > head.clientWidth + 1) out.push(`${size}: the header is wider than the screen`);
+      return out;
+    }, `${w}x${h}`));
+    await ctx.close();
+  }
+  assert(!wrong.length, wrong.slice(0, 12).join(' | ') + ` (${wrong.length})`);
+});
+
 test('the Match Chart card leaves the account button, Upgrade, the menu and its own X clear', async () => {
   for (const size of [...PHONES, ...SIDEWAYS, [1280, 760]]) {
     const { ctx, page } = await open(size, { courtdraw_free_court: 'padel', ...LATER });

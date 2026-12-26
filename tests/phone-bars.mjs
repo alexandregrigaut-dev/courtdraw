@@ -122,8 +122,15 @@ const cleanWrong = (page) => page.evaluate((bars) => {
 }, BARS);
 async function tap(page, sel) {
   const b = await page.locator(sel).boundingBox();
-  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-  await page.waitForTimeout(450);
+  await page.evaluate(() => { window.__came = []; if (!window.__listens) for (const t of ['touchstart', 'click']) addEventListener(t, () => window.__came.push(t), true); window.__listens = true; });
+  // A tap that the browser never gave to the page says nothing about the page:
+  // once more. A touch that came and did nothing is a fault, and is not repeated.
+  for (let i = 0; i < 2; i++) {
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(450);
+    if (await page.evaluate(() => window.__came.length)) return;
+    console.log(`      (the browser did not deliver a tap on ${sel})`);
+  }
 }
 const label = (page) => page.evaluate(() => document.getElementById('toolbar-pin-label').textContent);
 const LONGER = 3600;   // than any of the old timers
@@ -187,7 +194,7 @@ test('the three dots open them, they stay, and that is remembered too', async ()
     assert(!(await cleanWrong(page)), `${size}: ${await cleanWrong(page)}`);
     await tap(page, dots);
     await page.waitForTimeout(LONGER);
-    assert(!(await barsWrong(page)), `${size} ${dots}: ${await barsWrong(page)}`);
+    assert(!(await barsWrong(page)), `${size} ${dots}: ${await barsWrong(page)} (after ${await page.evaluate(() => window.__came)})`);
     await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token') && window._showPtChrome); await page.waitForTimeout(600);
     assert(!(await barsWrong(page)), `${size} ${dots}, next time: ${await barsWrong(page)}`);
     await ctx.close();

@@ -474,8 +474,9 @@ test('Meta: a checkout is reported when it opens, and not when it is refused', a
     const v = await visitor({ storage: { ...SAID_YES, ...signedIn } });
     if (refused) await v.ctx.route('**/api/create-checkout-session', r => r.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"already_subscribed","plan":"pro"}' }));
     await openApp(v); await v.page.waitForFunction(() => window.__currentUser);
-    await v.page.evaluate(() => startCheckout('proYearly'));
-    if (!refused) await v.page.waitForURL('https://stripe.test/**'); else await wait(200);
+    await v.page.evaluate(() => { startCheckout('proYearly'); });
+    if (!refused) await v.page.waitForURL('https://stripe.test/**');
+    await wait(300);   // the pixel's request may be noted a moment after the page is there
     same(toMeta(v), refused ? [] : [CHECKOUT], refused ? 'refused' : 'opened');
     same(v.events().includes('begin_checkout'), !refused, 'as for Google');
     await v.ctx.close();
@@ -490,7 +491,7 @@ test('Meta: without a yes nothing is sent or kept, also not after a later yes', 
     await openApp(v); await stroke(v.page);
     same(await stored(v.page), [], 'kept after the drawing');
     await v.page.waitForFunction(() => window.__currentUser);
-    await v.page.evaluate(() => startCheckout('club')); await v.page.waitForURL('https://stripe.test/**');
+    await v.page.evaluate(() => { startCheckout('club'); }); await v.page.waitForURL('https://stripe.test/**');
     await openApp(v);
     await clean(v, `answer: ${c}`);
     same(await v.page.evaluate(() => typeof window.fbq), 'undefined', 'a queue');
@@ -518,7 +519,7 @@ test('Meta: nothing is reported from an address that holds a play', async () => 
   await v.page.evaluate(() => { location.hash = '#s=a-play'; });
   await stroke(v.page);
   await v.page.evaluate(() => window.__createAccountWithEmail('coach@example.com', 'a-long-password'));
-  await v.page.evaluate(() => startCheckout('club')); await v.page.waitForURL('https://stripe.test/**');
+  await v.page.evaluate(() => { startCheckout('club'); }); await v.page.waitForURL('https://stripe.test/**');
   same(toMeta(v), [], 'events');
   await v.go('/courtdraw-app.html#s=a-play');
   same(toMeta(v), [], 'opened from a shared link');
@@ -553,7 +554,7 @@ test('Meta: a blocked, missing or broken pixel stops nothing', async () => {
       if (how === 'invitation link') assert(await visible(v.page, '#success-card'), `${how}: not joined`);
       await openApp(v); await v.page.waitForFunction(() => window.__currentUser);
       await stroke(v.page);
-      await v.page.evaluate(() => startCheckout('proMonthly')); await v.page.waitForURL('https://stripe.test/**');
+      await v.page.evaluate(() => { startCheckout('proMonthly'); }); await v.page.waitForURL('https://stripe.test/**');
       same(v.errors, [], `${how}: page errors`);
       await v.ctx.close();
     }
@@ -579,7 +580,7 @@ test('after a refusal: sign in, draw, save, reload, check out', async () => {
   await v.page.reload(); await appReady(v.page); await wait(300);
   same(await v.page.evaluate(() => state.savedTactics.filter(t => !t._tutorial).length), 1, 'saved, after a reload');
   assert(v.calls.some(c => c.name === 'forget-analytics-id' && c.method === 'POST'), 'the analytics number kept from an earlier checkout must be dropped');
-  await v.page.evaluate(() => startCheckout('proYearly'));
+  await v.page.evaluate(() => { startCheckout('proYearly'); });
   await v.page.waitForURL('https://stripe.test/**', { timeout: 8000 });
   const sent = JSON.parse(v.calls.find(c => c.name === 'create-checkout-session').body);
   same([sent.priceId?.startsWith('price_'), sent.gaClientId, sent.analyticsConsent], [true, '', false], 'checkout');
@@ -591,7 +592,7 @@ test('after a refusal: sign in, draw, save, reload, check out', async () => {
 test('after accepting, the checkout carries the visit number', async () => {
   const v = await visitor({ storage: { [KEY]: choice('yes'), test_uid: 'u1', 'doc_users/u1': JSON.stringify({ plan: 'free', username: 'c', gaClientId: '1.1' }) } });
   await v.go('/courtdraw-app.html'); await appReady(v.page); await v.page.waitForFunction(() => window.__currentUser); await wait(300);
-  await v.page.evaluate(() => startCheckout('club'));
+  await v.page.evaluate(() => { startCheckout('club'); });
   await v.page.waitForURL('https://stripe.test/**', { timeout: 8000 });
   const sent = JSON.parse(v.calls.find(c => c.name === 'create-checkout-session').body);
   same([sent.gaClientId, sent.analyticsConsent], ['1234567890.1700000000', true], 'checkout');

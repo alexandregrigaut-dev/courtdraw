@@ -136,6 +136,7 @@ test('no window of the app is missing from this list', async () => {
 test('Escape closes a window while its text field has the focus', async () => {
   for (const [id, field] of [['modal-save-quick', 'input'], ['modal-library', 'input,textarea'], ['modal-court-picker', 'input']]) {
     const { ctx, page } = await open(COMPUTER);
+    await page.evaluate(() => { state.isPro = true; });   // the notes of a play are a field to type in
     await show(page, id); await page.waitForTimeout(300);
     const typed = await page.evaluate(([id, field]) => { const f = [...document.getElementById(id).querySelectorAll(field)].find(e => e.offsetParent && /^(text|search|)$/.test(e.getAttribute('type') || '')); if (f) f.focus(); return !!f && document.activeElement === f; }, [id, field]);
     if (typed) { await page.keyboard.type('abc'); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
