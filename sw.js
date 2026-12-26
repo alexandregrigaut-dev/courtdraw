@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
 const BOARD = '/app';
 const BOARD_FILES = [
   '/src/privacy-choice.js',
+  '/src/kept-session.js',
   '/src/sports-config.js',
   '/src/firebase.js',
   '/src/auth.js',

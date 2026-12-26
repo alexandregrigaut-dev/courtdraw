@@ -6,6 +6,22 @@
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <script src="/src/privacy-choice.js" data-meta></script>
+  <script src="/src/kept-session.js"></script>
+  <!-- Before anything that loads a module, or the browser does not find Firebase -->
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app":       "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+    "firebase/auth":      "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
+  }
+}
+</script>
+  <!-- What the page waits for, asked for at once instead of one after the other -->
+  <link rel="modulepreload" href="/src/firebase-session.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+  <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CourtDraw — Club Admin</title>
 <meta name="robots" content="noindex">
@@ -105,7 +121,7 @@ header {
 /* ── Inputs ── */
 .field-row { display: flex; gap: 8px; }
 .input {
-  flex: 1; padding: 10px 12px; border-radius: 8px;
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 8px;
   background: var(--bg3); border: 1px solid var(--border2);
   color: var(--text); font-size: 15px; font-family: inherit; outline: none;
   transition: border-color .15s;
@@ -404,17 +420,44 @@ header {
   <p style="margin:20px 0 0;font-size:0.78rem;text-align:center;"><a href="/privacy.html#cookies" data-cookie-settings style="color:var(--muted);text-decoration:underline;">Cookie settings</a></p>
 </main>
 
-<script type="importmap">
-{
-  "imports": {
-    "firebase/app":       "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
-    "firebase/auth":      "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
-    "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+<script>
+  // The club's name, logo and colors, as the server gave them last time (the
+  // board keeps the same: courtdraw_club_look). They stand at once when the same
+  // owner comes back. Nothing can be pressed until the server has answered.
+  const CLUB_LOOK_KEY = 'courtdraw_club_look';
+  function keptLook() { try { return JSON.parse(localStorage.getItem(CLUB_LOOK_KEY)) || {}; } catch { return {}; } }
+  function keepLook(changes) { try { localStorage.setItem(CLUB_LOOK_KEY, JSON.stringify({ ...keptLook(), ...changes })); } catch { /* no storage */ } }
+
+  function showClub(club) {
+    document.getElementById('loading-gate').style.display  = 'none';
+    document.getElementById('auth-gate').style.display     = 'none';
+    document.getElementById('admin-content').style.display = 'block';
+    document.getElementById('page-title').textContent      = (club.clubName || 'My Club') + ' — Admin';
+    document.getElementById('club-name-field').value       = club.clubName || '';
+    if (club.logoUrl) {
+      showLogoPreview(club.logoUrl);
+      document.getElementById('club-logo-url').value = club.logoUrl;
+    }
+    if (club.teamColorA) document.getElementById('color-team-a').value = club.teamColorA;
+    if (club.teamColorB) document.getElementById('color-team-b').value = club.teamColorB;
   }
-}
+  function showLogoPreview(url) {
+    const img = document.getElementById('logo-preview');
+    img.src = url;
+    img.style.display = 'block';
+    document.getElementById('btn-remove-logo').style.display = '';
+  }
+
+  if (window.keptSession) keptSession.then(uid => {
+    const look = keptLook();
+    const waiting = document.getElementById('loading-gate').style.display !== 'none';
+    if (!uid || look.uid !== uid || !look.owner || !waiting) return;
+    document.getElementById('admin-content').inert = true;
+    showClub(look);
+  });
 </script>
 <script type="module">
-  import { auth } from '/src/firebase.js';
+  import { auth } from '/src/firebase-session.js';
   import { onAuthStateChanged } from 'firebase/auth';
 
   let currentUser   = null;
@@ -430,26 +473,26 @@ header {
       const token = await user.getIdToken();
 
       // Use the server function to load club data — bypasses Firestore security rules
-      const res = await fetch('/api/get-club-data', {
+      const asked = fetch('/api/get-club-data', {
         headers: { 'Authorization': 'Bearer ' + token }
       });
+      // The coaches and the plays do not need that answer: the server looks up
+      // the club, and who may see it, for each of them.
+      loadRoster();
+      loadTactics();
+      const res = await asked;
 
       if (res.status === 401) { showAuthGate('Session expired — please sign in again.'); return; }
-      if (res.status === 403) { showAuthGate('Club plan required to access Club Admin.'); return; }
+      if (res.status === 403) { if (keptLook().owner) localStorage.removeItem(CLUB_LOOK_KEY); showAuthGate('Club plan required to access Club Admin.'); return; }
       if (!res.ok) throw new Error('server error ' + res.status);
 
       const club = await res.json();
       userClubId = club.clubId;
 
       // Show admin UI
-      document.getElementById('loading-gate').style.display  = 'none';
-      document.getElementById('auth-gate').style.display     = 'none';
-      document.getElementById('admin-content').style.display = 'block';
-
-      // Page title + club name field
-      const displayName = club.clubName || 'My Club';
-      document.getElementById('page-title').textContent     = displayName + ' — Admin';
-      document.getElementById('club-name-field').value      = club.clubName || '';
+      showClub(club);
+      document.getElementById('admin-content').inert = false;
+      keepLook({ uid: user.uid, owner: true, clubName: club.clubName, logoUrl: club.logoUrl, teamColorA: club.teamColorA, teamColorB: club.teamColorB });
 
       // Invite link
       document.getElementById('invite-link').value =
@@ -463,19 +506,6 @@ header {
         regenCode();
       }
 
-      // Logo
-      if (club.logoUrl) {
-        showLogoPreview(club.logoUrl);
-        document.getElementById('club-logo-url').value = club.logoUrl;
-      }
-
-      // Team colors
-      if (club.teamColorA) document.getElementById('color-team-a').value = club.teamColorA;
-      if (club.teamColorB) document.getElementById('color-team-b').value = club.teamColorB;
-
-      // Initial data loads + periodic refresh
-      loadRoster();
-      loadTactics();
       // Auto-refresh both every 15 s so new tactics appear without manual refresh
       clearInterval(_tacticsTimer);
       clearInterval(_rosterTimer);
@@ -556,6 +586,7 @@ header {
       });
       if (!res.ok) throw new Error();
       document.getElementById('page-title').textContent = name + ' — Admin';
+      keepLook({ clubName: name });
       showStatus('club-name-status', '✓ Club name saved!');
     } catch {
       showStatus('club-name-status', '✗ Could not save — try again.', true);
@@ -563,13 +594,6 @@ header {
   };
 
   // ── Club logo ─────────────────────────────────────────────────────────────
-  function showLogoPreview(url) {
-    const img = document.getElementById('logo-preview');
-    img.src = url;
-    img.style.display = 'block';
-    document.getElementById('btn-remove-logo').style.display = '';
-  }
-
   // ── Logo file upload (drag & drop / file picker) ──────────────────────────
   window.handleLogoDrop = (e) => {
     e.preventDefault();
@@ -604,6 +628,7 @@ header {
       }
       const { logoUrl } = await res.json();
       showLogoPreview(logoUrl);
+      keepLook({ logoUrl });
       document.getElementById('club-logo-url').value = logoUrl;
       showStatus('logo-status', '✓ Logo uploaded!');
     } catch {
@@ -635,6 +660,7 @@ header {
         showStatus('logo-status', '✗ ' + (err.error || 'Invalid URL'), true); return;
       }
       showLogoPreview(url);
+      keepLook({ logoUrl: url });
       showStatus('logo-status', '✓ Logo saved!');
     } catch {
       showStatus('logo-status', '✗ Could not save — try again.', true);
@@ -664,19 +690,8 @@ header {
     const el = document.getElementById('roster-list');
     try {
       const token = await currentUser.getIdToken();
-      const [membersRes, tacticsRes] = await Promise.all([
-        fetch('/.netlify/functions/get-club-members', { headers: { 'Authorization': 'Bearer ' + token } }),
-        fetch('/.netlify/functions/get-club-tactics',  { headers: { 'Authorization': 'Bearer ' + token } })
-      ]);
+      const membersRes = await fetch('/.netlify/functions/get-club-members', { headers: { 'Authorization': 'Bearer ' + token } });
       const { members } = await membersRes.json();
-      let tacticCounts = {};
-      try {
-        const { tactics } = await tacticsRes.json();
-        for (const t of tactics) {
-          const key = t.authorName || t.authorEmail || 'unknown';
-          tacticCounts[key] = (tacticCounts[key] || 0) + 1;
-        }
-      } catch {}
 
       document.getElementById('stat-coaches').textContent = members.length + ' / 10';
 
@@ -696,11 +711,7 @@ header {
         const joined   = m.joinedAt
           ? new Date(m.joinedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
           : '—';
-        const nameKey = m.displayName || m.email || 'unknown';
-        const playsCount = tacticCounts[nameKey] || 0;
-        const playsBadge = playsCount > 0
-          ? `<span style="font-size:11px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.3);border-radius:100px;padding:3px 9px;font-weight:700;flex-shrink:0;">${playsCount} play${playsCount !== 1 ? 's' : ''}</span>`
-          : '';
+        const playsBadge = `<span class="plays-badge" hidden style="font-size:11px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.3);border-radius:100px;padding:3px 9px;font-weight:700;flex-shrink:0;"></span>`;
         const card = document.createElement('article');
         card.className = 'coach-card';
         card.innerHTML = `
@@ -713,13 +724,25 @@ header {
           <span class="coach-badge badge-coach">Coach</span>
           <span class="coach-badge badge-active">Active</span>
           <button class="btn btn-danger btn-sm" title="Remove from club">✕ Remove</button>`;
+        card.querySelector('.plays-badge').dataset.name = m.displayName || m.email || 'unknown';
         card.querySelector('.btn-danger').addEventListener('click', () => kickMember(m.uid, m.email, card));
         el.appendChild(card);
       }
+      showPlayCounts();
     } catch {
       el.innerHTML = `<div class="empty">Could not load roster — check your connection.</div>`;
     }
   };
+
+  // How many of the club's plays are from each coach, as soon as both are there.
+  let _clubPlays = [];
+  function showPlayCounts() {
+    document.querySelectorAll('.plays-badge').forEach(badge => {
+      const n = _clubPlays.filter(t => (t.authorName || t.authorEmail || 'unknown') === badge.dataset.name).length;
+      badge.hidden = !n;
+      badge.textContent = `${n} play${n !== 1 ? 's' : ''}`;
+    });
+  }
 
   // ── Shared tactic library — fetched via Netlify function ─────────────────
   // (Direct Firestore client-side reads require permissive security rules;
@@ -736,6 +759,8 @@ header {
       const { tactics } = await res.json();
 
       document.getElementById('stat-tactics').textContent = tactics.length;
+      _clubPlays = tactics;
+      showPlayCounts();
       document.getElementById('live-badge').style.display = '';
 
       if (!tactics.length) {
@@ -818,6 +843,7 @@ header {
         body: JSON.stringify({ teamColorA: a, teamColorB: b })
       });
       if (!res.ok) throw new Error();
+      keepLook({ teamColorA: a, teamColorB: b });
       showStatus('logo-status', '✓ Team colors saved!');
     } catch { showStatus('logo-status', '✗ Could not save colors.', true); }
   };

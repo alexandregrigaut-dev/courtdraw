@@ -6,6 +6,17 @@
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <script src="/src/privacy-choice.js" data-meta></script>
+  <script src="/src/kept-session.js"></script>
+  <script>
+  // Nobody signed in: "Sign in" stands at once. Otherwise Firebase says who it is, below.
+  if (window.keptSession) (function (page) {
+    page.add('asking');
+    keptSession.then(function (uid) {
+      if (uid === null) page.remove('asking');
+      else if (!uid) setTimeout(function () { page.remove('asking'); }, 5000);
+    });
+  })(document.documentElement.classList);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CourtDraw | Free Online Tactics Board for Every Coach</title>
   <meta name="description" content="Free online tactics board and coaching board for 33 sports. Drag your players, draw the play and send it to your team by link. No download needed." />
@@ -232,7 +243,12 @@
       }
     .nav-mobile-menu a:hover, .nav-mobile-menu button.mob-link:hover { color: var(--text); }
     .nav-mobile-menu .mob-cta { margin-top: 16px; display: flex; gap: 10px; }
-    .nav-mobile-menu .mob-cta a { flex: 1; text-align: center; padding: 12px; border-radius: 10px; font-weight: 700; }
+    .nav-mobile-menu .mob-cta .btn { flex: 1; text-align: center; padding: 11px; border-radius: 10px; font-size: .9rem; font-weight: 700; }
+    .nav-mobile-menu .mob-cta .btn-primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+    /* Signed in or not: neither while it is not known. */
+    .asking #nav-cta-guest { visibility: hidden; }
+    .asking .mob-guest, .signed-in .mob-guest, .mob-user { display: none !important; }
+    .signed-in .mob-user { display: flex !important; }
     @media (max-width: 1023px) {
       .nav-links { display: none; }
       .nav-cta, .nav-user-wrap { margin-left: auto; margin-right: 12px; }
@@ -534,7 +550,7 @@
       <!-- Initials avatar — clicking toggles the dropdown -->
       <div class="nav-avatar" id="nav-avatar" onclick="toggleNavDropdown()" aria-haspopup="true" aria-expanded="false" title="My account">?</div>
       <!-- Plan tier pill -->
-      <span class="nav-plan-pill plan-free" id="nav-plan-pill" role="status" aria-label="Current plan">Free</span>
+      <span class="nav-plan-pill plan-free" id="nav-plan-pill" style="visibility:hidden" role="status" aria-label="Current plan">Free</span>
 
       <!-- Dropdown menu -->
       <div class="nav-dropdown" id="nav-dropdown" role="menu">
@@ -566,8 +582,12 @@
     <a href="/community" onclick="closeMobileNav()">Plays</a>
     <a href="#pricing" onclick="closeMobileNav()">Pricing</a>
     <a href="/clubs/" onclick="closeMobileNav()">For Clubs</a>
-    <div class="mob-cta">
-      <a href="login.html" class="btn btn-ghost" style="padding:11px;font-size:.9rem;">Sign in</a>
+    <div class="mob-cta mob-guest">
+      <a href="login.html" class="btn btn-ghost">Sign in</a>
+    </div>
+    <div class="mob-cta mob-user">
+      <a href="/app" class="btn btn-primary">Open the board</a>
+      <button type="button" class="btn btn-ghost" onclick="landingSignOut()">Sign out</button>
     </div>
   </div>
 </nav>
@@ -1067,8 +1087,9 @@
 
   // ── Nav update ────────────────────────────────────────────────────────────
 
-  function showLoggedInNav(user, plan) {
-    const cfg = PLAN_CONFIG[plan] || PLAN_CONFIG.free;
+  function showUserInNav(user) {
+    document.documentElement.classList.remove('asking');
+    document.documentElement.classList.add('signed-in');
 
     // Hide guest CTAs, show user area
     document.getElementById('nav-cta-guest').style.display = 'none';
@@ -1078,13 +1099,18 @@
     // Avatar initials
     document.getElementById('nav-avatar').textContent = initials(user.email);
 
-    // Plan pill
-    const pill = document.getElementById('nav-plan-pill');
-    pill.textContent = plan === 'club' ? 'Club' : plan === 'pro' ? 'Pro' : 'Free';
-    pill.className = 'nav-plan-pill ' + cfg.pillClass;
-
     // Dropdown email
     document.getElementById('ndd-email').textContent = user.email || '—';
+  }
+
+  function showLoggedInNav(plan) {
+    const cfg = PLAN_CONFIG[plan] || PLAN_CONFIG.free;
+
+    // Plan pill
+    const pill = document.getElementById('nav-plan-pill');
+    pill.style.visibility = '';
+    pill.textContent = plan === 'club' ? 'Club' : plan === 'pro' ? 'Pro' : 'Free';
+    pill.className = 'nav-plan-pill ' + cfg.pillClass;
 
     // Show billing button for paid plans
     document.getElementById('ndd-billing-btn').style.display =
@@ -1227,7 +1253,8 @@
   // ── Auth state listener ───────────────────────────────────────────────────
 
   onAuthStateChanged(auth, async user => {
-    if (!user) return; // guest — leave default UI as-is
+    if (!user) { document.documentElement.classList.remove('asking'); return; }
+    showUserInNav(user);   // now: the plan takes a moment longer
 
     // Show skeleton section immediately while Firestore loads
     document.getElementById('acct-section').style.display = 'block';
@@ -1242,11 +1269,11 @@
       const isClubMember = rawPlan !== 'club' && data.clubMember === true && !!data.clubId;
       const planKey = isClubMember ? 'clubMember' : rawPlan;
 
-      showLoggedInNav(user, rawPlan === 'club' ? 'club' : (isClubMember ? 'club' : rawPlan));
+      showLoggedInNav(rawPlan === 'club' ? 'club' : (isClubMember ? 'club' : rawPlan));
       showAccountSection(user, planKey, data);
     } catch {
       // Firestore unreachable — still show nav with free defaults
-      showLoggedInNav(user, 'free');
+      showLoggedInNav('free');
       showAccountSection(user, 'free', {});
     }
   });

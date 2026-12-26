@@ -1,6 +1,7 @@
-// The sign-in page on a touch screen: nothing is in use until somebody touches
-// it. On iPhone and iPad the fields also open only with the first touch, so
-// that the browser has nothing to fill in by itself over the Google button.
+// The sign-in page on a touch screen: we put the cursor nowhere until somebody
+// touches a field. The fields themselves are ordinary ones, for the browser and
+// for password managers. (Safari on an iPhone may still choose the first field by
+// itself when it has a password saved for us: one touch then signs in.)
 //
 // Run: node tests/login-focus.mjs
 import { createRequire } from 'module';
@@ -34,35 +35,19 @@ async function open(device, address = '/login.html') {
   const page = await ctx.newPage(); page.setDefaultTimeout(5000); await page.goto(BASE + address, { waitUntil: 'load' }); return { ctx, page };
 }
 const closed = page => page.evaluate(() => [...document.querySelectorAll('form input[type=email], form input[type=password]')].filter(i => i.readOnly).map(i => i.id).join());
-const ALL = 'signin-email,signin-password,signup-email,signup-password';
 
 for (const device of ['iPhone', 'open foldable iPhone', 'iPad', 'Android']) test(`${device}: nothing takes the focus by itself`, async () => {
   for (const address of ['/login.html', '/login.html?checkout=proMonthly']) {
     const { ctx, page } = await open(device, address); await page.waitForTimeout(1200);
     const [used, at] = await page.evaluate(() => [window.used.join(), document.activeElement.tagName]);
-    assert(!used && at === 'BODY', `${address}: ${used || at}`); assert(await closed(page) === (device === 'Android' ? '' : ALL), 'the fields: ' + await closed(page)); await ctx.close();
+    assert(!used && at === 'BODY', `${address}: ${used || at}`); assert(await closed(page) === '', 'closed fields: ' + await closed(page)); await ctx.close();
   }
 });
-test('iPhone: the first touch opens the fields of that form and starts typing at once', async () => {
-  for (const [tab, field, other, still] of [['signin', 'email', 'password', 'signup-email,signup-password'], ['signin', 'password', 'email', 'signup-email,signup-password'], ['signup', 'email', 'password', 'signin-email,signin-password']]) {
-    const { ctx, page } = await open('iPhone'); if (tab === 'signup') await page.tap('#tab-signup');
-    await page.tap(`#${tab}-${field}`); await page.keyboard.type('abc');
-    assert(await page.inputValue(`#${tab}-${field}`) === 'abc', `${tab} ${field}: "${await page.inputValue(`#${tab}-${field}`)}"`);
-    assert(await closed(page) === still, 'still closed: ' + await closed(page)); await page.fill(`#${tab}-${other}`, 'x'); await ctx.close();
+test('a touch on a field starts typing at once', async () => {
+  for (const [tab, field] of [['signin', 'email'], ['signin', 'password'], ['signup', 'email'], ['signup', 'password']]) {
+    const { ctx, page } = await open('iPhone'); if (tab === 'signup') await page.tap('#tab-signup'); await page.tap(`#${tab}-${field}`); await page.keyboard.type('abc');
+    assert(await page.inputValue(`#${tab}-${field}`) === 'abc', `${tab} ${field}: "${await page.inputValue(`#${tab}-${field}`)}"`); await ctx.close();
   }
-});
-test('iPhone: a touch on Google, on the tabs or on the page opens no field', async () => {
-  const { ctx, page } = await open('iPhone'); await page.tap('h1'); await page.tap('#google-btn', { force: true }); await page.tap('#tab-signup'); await page.tap('#tab-signin');
-  assert(await closed(page) === ALL, await closed(page)); await ctx.close();
-});
-test('iPhone: an empty form is still stopped, and the keyboard of an iPad gets in', async () => {
-  let { ctx, page } = await open('iPhone'); await page.evaluate(() => { window.sent = 0; window.handleSignin = e => { e.preventDefault(); sent++; }; });
-  await page.tap('#signin-btn'); assert(await page.evaluate(() => sent) === 0 && !/signin/.test(await closed(page)), 'an empty form went out'); await ctx.close();
-  ({ ctx, page } = await open('iPad')); await page.evaluate(() => document.getElementById('tab-signup').focus()); await page.keyboard.press('Tab'); await page.keyboard.type('abc');
-  assert(await page.inputValue('#signin-email') === 'abc', `"${await page.inputValue('#signin-email')}"`); await ctx.close();
-});
-test('computer: the fields are open from the start', async () => {
-  const { ctx, page } = await open('computer'); assert(await closed(page) === '', await closed(page)); await ctx.close();
 });
 
 let passed = 0, failed = 0;
