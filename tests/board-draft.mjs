@@ -181,7 +181,7 @@ test('the board is saved before the hand-off, not left to the unload handler', a
 
   await page.evaluate(() => {
     window.__currentUser = { uid:'u1', getIdToken: async () => 't' };
-    return startCheckout('proYearly', 'test');
+    startCheckout('proYearly', 'test');       // not waited for: it leaves the page
   });
   await page.waitForTimeout(1000);
 

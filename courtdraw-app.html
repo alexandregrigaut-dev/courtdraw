@@ -57,8 +57,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CourtDraw">
 <link rel="preconnect" href="https://fonts.bunny.net">
-<link rel="preload" href="https://fonts.bunny.net/css?family=cabinet-grotesk:700,900|satoshi:400,500,700" as="style">
-<link href="https://fonts.bunny.net/css?family=cabinet-grotesk:700,900|satoshi:400,500,700" rel="stylesheet">
+<link rel="preload" href="tactics-library.js?v=56" as="script">
+<!-- The font never holds the board up, and does not change under somebody's eyes: a first visit may stay with the letters of the device. -->
+<link rel="preload" href="https://fonts.bunny.net/css?family=cabinet-grotesk:700,900|satoshi:400,500,700&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.bunny.net/css?family=cabinet-grotesk:700,900|satoshi:400,500,700&display=optional" rel="stylesheet"></noscript>
 <style>
 :root {
   --bg: #1d4ed8; --surface: #2563eb; --surface2: #1d4ed8;
@@ -2144,7 +2146,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <span class="app-title" id="app-title-text">CourtDraw</span>
     <img id="club-header-logo" src="" alt="" style="display:none;height:28px;max-width:110px;object-fit:contain;border-radius:4px;">
   </div>
-  <button id="court-name-chip" onclick="openCourtPicker()">Tennis (Singles)</button>
+  <button id="court-name-chip" onclick="openCourtPicker()">&nbsp;</button>
   <span id="author-credit" role="status" aria-live="polite">
     by <span id="author-credit-name"></span>
     <button id="author-credit-dismiss" aria-label="Dismiss" onclick="clearAuthorCredit()">×</button>
@@ -2966,6 +2968,18 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 </div>
 
 <script>
+// ══════════════════════════════════════════════
+// STARTING
+// ══════════════════════════════════════════════
+// As soon as the page is complete. DOMContentLoaded comes later: it waits for
+// every module, also for the files of the sign-in, and on a phone that is a
+// second or two of an empty board. So the module of the courts, the first one,
+// starts the app; DOMContentLoaded does it when that file did not arrive.
+const _atStart = [];
+function atStart(fn) { _atStart.push(fn); }
+function startApp() { while (_atStart.length) _atStart.shift()(); }
+document.addEventListener('DOMContentLoaded', startApp);
+
 // ══════════════════════════════════════════════
 // COURTS DATA
 // ══════════════════════════════════════════════
@@ -9017,7 +9031,7 @@ function windowChanged(w) {
     if (!under) _focusBefore = null;
   }
 }
-document.addEventListener('DOMContentLoaded', () => {
+atStart(() => {
   const watch = new MutationObserver(list => new Set(list.map(m => m.target)).forEach(windowChanged));
   document.querySelectorAll(WINDOWS + ', #account-menu').forEach(w => watch.observe(w, { attributes: true, attributeFilter: ['class'] }));
 });
@@ -9821,6 +9835,9 @@ function loadFromStorage() {
 function init() {
   loadFromStorage();
   const sharedBoard = loadFromHash();
+  // What comes back or was asked for lands together with the players: a moment
+  // later somebody may be in the middle of a line.
+  const onceThePlayersAreThere = [];
   const _query = new URLSearchParams(location.search);
   if (sharedBoard) {
     document.body.classList.add('share-view');
@@ -9853,84 +9870,83 @@ function init() {
       if (_queuedPlay) {
         sessionStorage.removeItem('courtdraw_queued_play');
         // Defer until the app is fully initialised so the court SVG and tokens are ready
-        window.addEventListener('load', function() {
-          setTimeout(function() {
-            loadCommunityPlay(_queuedPlay);
-            // Clean URL without reload
-            const _clean = location.pathname;
-            history.replaceState(null, '', adKept(_clean));
-          }, 1400);
+        onceThePlayersAreThere.push(function() {
+          loadCommunityPlay(_queuedPlay);
+          // Clean URL without reload
+          const _clean = location.pathname;
+          history.replaceState(null, '', adKept(_clean));
         });
       }
     } catch(e) {}
   }
   // /app?play=<id>: the link to one play, on its page and on the page of its sport.
   const _playId = new URLSearchParams(location.search).get('play');
-  if (_playId) window.addEventListener('load', () => setTimeout(() => openPlayById(_playId), 300));
+  // One of our own is here already: its court is the first one they see.
+  const _ownPlay = _playId && _libraryPlays().find(t => t.id === _playId);
+  if (_playId) onceThePlayersAreThere.push(() => openPlayById(_playId));
   // Bring back a board that a navigation destroyed — the trip to Stripe, or
-  // the fallback to the sign-in page. Deferred to window load like the
-  // community play above, so the court SVG and tokens exist by the time it
-  // lands. Skipped when this visit is already about a particular board: a
+  // the fallback to the sign-in page. Like the community play
+  // above it waits for the court and the players, and for nothing else: by the
+  // time a slow sign-in is there, somebody may have drawn something new.
+  // Skipped when this visit is already about a particular board: a
   // share link or a queued community play are both explicit, both arrive
   // after this would, and both would otherwise be fighting the draft.
   const _wantsQueuedPlay = !!_playId || new URLSearchParams(location.search).get('loadplay') === '1';
   findDraftsInUse();
   if (!sharedBoard && !_wantsQueuedPlay) {
-    window.addEventListener('load', function() {
-      setTimeout(async function() {
-        await findDraftsInUse();
-        const params    = new URLSearchParams(location.search);
-        const cancelled = params.get('checkout_cancelled') === '1';
-        const drafts    = readBoardDrafts();
+    onceThePlayersAreThere.push(async function() {
+      await findDraftsInUse();
+      const params    = new URLSearchParams(location.search);
+      const cancelled = params.get('checkout_cancelled') === '1';
+      const drafts    = readBoardDrafts();
 
-        // Coming back from a cancelled checkout is about the board they were
-        // on, not about a sport, so the newest drawing wins and the court is
-        // not consulted at all.
-        //
-        // The return URL carries no court, so state.courtId is whatever the
-        // app opens with — the free court. Choosing by court here handed
-        // someone who had drawn on padel and gone to checkout their older
-        // tennis board instead.
-        //
-        // No offer is put on top of the message saying no money was taken:
-        // the next load offers the other one.
-        if (cancelled) {
-          const newest  = drafts[0];
-          const restored = restoreBoardDraft(
-            'No charge was made — your board is where you left it.', newest, false);
-          if (!restored) showToast('No charge was made.', 3500);
-          history.replaceState(null, '', adKept(location.pathname));
-          return;
-        }
+      // Coming back from a cancelled checkout is about the board they were
+      // on, not about a sport, so the newest drawing wins and the court is
+      // not consulted at all.
+      //
+      // The return URL carries no court, so state.courtId is whatever the
+      // app opens with — the free court. Choosing by court here handed
+      // someone who had drawn on padel and gone to checkout their older
+      // tennis board instead.
+      //
+      // No offer is put on top of the message saying no money was taken:
+      // the next load offers the other one.
+      if (cancelled) {
+        const newest  = drafts[0];
+        const restored = restoreBoardDraft(
+          'No charge was made — your board is where you left it.', newest, false);
+        if (!restored) showToast('No charge was made.', 3500);
+        history.replaceState(null, '', adKept(location.pathname));
+        return;
+      }
 
-        // A drawing for the court already on screen belongs to this court,
-        // however the court was chosen — ?court=, the free court, or the
-        // default. It is preferred over a newer one for another sport, unless
-        // nobody asked for this court and the drawing is more than a day old.
-        //
-        // state.courtId rather than the raw parameter, because an unknown
-        // ?court= value falls back to a real court and never won anything.
-        const onThisCourt = drafts.find(e => e.draft.courtId === state.courtId
-          && (params.get('court') || Date.now() - e.draft.ts < DAY_MS));
-        const found = onThisCourt || drafts[0];
-        if (!found) return;
+      // A drawing for the court already on screen belongs to this court,
+      // however the court was chosen — ?court=, the free court, or the
+      // default. It is preferred over a newer one for another sport, unless
+      // nobody asked for this court and the drawing is more than a day old.
+      //
+      // state.courtId rather than the raw parameter, because an unknown
+      // ?court= value falls back to a real court and never won anything.
+      const onThisCourt = drafts.find(e => e.draft.courtId === state.courtId
+        && (params.get('court') || Date.now() - e.draft.ts < DAY_MS));
+      const found = onThisCourt || drafts[0];
+      if (!found) return;
 
-        if (onThisCourt) {
-          restoreBoardDraft(undefined, found);
-          return;
-        }
-
-        // Nothing here is for this court. ?court= asked for it explicitly and
-        // asking is explicit, so the link keeps the court and the drawing is
-        // offered rather than imposed.
-        if (params.get('court')) {
-          if (boardIsUntouched() && !found.draft.unchanged) offerBoardDraft(found.key);
-          return;
-        }
-
-        // Nobody asked for a court, so the drawing decides, as it always has.
+      if (onThisCourt) {
         restoreBoardDraft(undefined, found);
-      }, 250);
+        return;
+      }
+
+      // Nothing here is for this court. ?court= asked for it explicitly and
+      // asking is explicit, so the link keeps the court and the drawing is
+      // offered rather than imposed.
+      if (params.get('court')) {
+        if (boardIsUntouched() && !found.draft.unchanged) offerBoardDraft(found.key);
+        return;
+      }
+
+      // Nobody asked for a court, so the drawing decides, as it always has.
+      restoreBoardDraft(undefined, found);
     });
   }
 
@@ -9961,11 +9977,12 @@ function init() {
   });
 
   const _urlCourt = new URLSearchParams(location.search).get('court');
-  const startCourtId = sharedBoard ? state.courtId : (_urlCourt || state.freeCourt || 'tennis_singles');
+  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || 'tennis_singles');
   const court = COURTS.find(c => c.id === startCourtId) || COURTS[0];
   state.courtId = court.id;
   document.getElementById('court-svg').innerHTML = court.svg();
   setCourtChip(court);
+  syncCanvas();        // in its place from the first moment it is seen
   updateUndoButtons();
   // Update Pro badge (pre-Firebase: set text/class/onclick from localStorage)
   if (state.isPro) {
@@ -10029,6 +10046,7 @@ function init() {
         openCourtPicker();
       }
     }
+    onceThePlayersAreThere.forEach(fn => fn());
   });
   // PWA
   if ('serviceWorker' in navigator) {
@@ -10803,7 +10821,7 @@ function loadLibTactic(t, toastMsg) {
   showToast(toastMsg || ('Loaded: ' + t.name));
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+atStart(function() {
   document.getElementById('community-library-modal').addEventListener('click', function(e) {
     if (e.target === this) closeCommunityLibrary();
   });
@@ -11067,7 +11085,7 @@ function toggleToolbarExpanded() {
   const isMobile = window.innerWidth < 900;
   const shouldExpand = saved === '1' || (saved === null && isMobile);
   if (shouldExpand) {
-    document.addEventListener('DOMContentLoaded', function() {
+    atStart(function() {
       const toolbar = document.getElementById('toolbar');
       if (toolbar) {
         toolbar.classList.add('tb-expanded');
@@ -11165,7 +11183,7 @@ function confirmResetPositions() {
   showToast('Players reset to default positions.');
 }
 
-document.addEventListener('DOMContentLoaded', init);
+atStart(init);
 </script>
 
 <!-- Expose sport token config to the non-module main script -->
@@ -11173,6 +11191,7 @@ document.addEventListener('DOMContentLoaded', init);
   import { getDefaultTokens, getFormations } from '/src/sports-config.js';
   window.__getDefaultTokens = getDefaultTokens;
   window.__getFormations    = getFormations;
+  startApp();
 </script>
 
 <!-- Presentation Mode Overlay -->
