@@ -212,6 +212,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 #paper { display: none; }
 @media print {
   @page { margin: 10mm; }
+  /* Nothing but the sheet has height, or a second page follows. */
+  html, body, #paper { height: auto; min-height: 0; margin: 0; padding: 0; }
   .on-paper { background: #fff; }
   .on-paper > *:not(#paper) { display: none !important; }
   .on-paper > #paper { display: block; }

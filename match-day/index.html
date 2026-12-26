@@ -243,6 +243,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 #paper { display: none; }
 @media print {
   @page { margin: 10mm; }
+  /* Nothing but the sheet has height, or a second page follows. */
+  html, body, #paper { height: auto; min-height: 0; margin: 0; padding: 0; }
   .on-paper { background: #fff; }
   .on-paper > *:not(#paper) { display: none !important; }
   .on-paper > #paper { display: block; }
@@ -856,7 +858,7 @@ function unpack(packed) {
   if (!courts.every(c => c.every(i => i === NOBODY || known(i)) && new Set(c.filter(known)).size === c.filter(known).length)) return null;
   return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })) };
 }
-const PAPER = { width: 506, height: 640 };
+const PAPER = { width: 506, height: 600 };
 const SIDE = 190, GAP = 16, FOOT = 18, FONT = 'Helvetica, Arial, sans-serif', SIZES = [[21, 16], [19.5, 14], [18, 13], [16.5, 12], [15, 11], [14, 10], [14, 6]];
 const clean = text => String(text).replace(/[\p{Cc}\p{Cs}\ufffe\uffff]/gu, '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 function drawSheet(x, court, measure) {

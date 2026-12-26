@@ -82,10 +82,11 @@ export function unpack(packed) {
 
 // ── The drawing ──────────────────────────────────────────────────────────────
 // In points. It fits on A4 and on US Letter, so nobody has to choose, also with the
-// wide margins of an iPhone, which leave 509 of the width of A4 and 670 of the
-// height of Letter. Times and names in the changes never have less than 14 points; with
-// very many changes they go on on a second page.
-export const PAPER = { width: 506, height: 640 };
+// wide margins of an iPhone: on A4 they leave 509 of the width, and on Letter 657 of
+// the height for a sheet that Safari draws 1.026 times as large. So 600 leaves clear
+// room. Times and names in the changes never have less than 14 points; with very many
+// changes they go on on a second page.
+export const PAPER = { width: 506, height: 600 };
 // Sizes to try, with the room between two rows.
 const SIDE = 190, GAP = 16, FOOT = 18, FONT = 'Helvetica, Arial, sans-serif', SIZES = [[21, 16], [19.5, 14], [18, 13], [16.5, 12], [15, 11], [14, 10], [14, 6]];
 const clean = text => String(text).replace(/[\p{Cc}\p{Cs}\ufffe\uffff]/gu, '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
