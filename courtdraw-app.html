@@ -10003,6 +10003,11 @@ function init() {
   document.getElementById('court-svg').innerHTML = court.svg();
   setCourtChip(court);
   syncCanvas();        // in its place from the first moment it is seen
+  // On an upright phone the card above the board has another height than it was measured
+  // before: with the new height at once, not when somebody holds a player.
+  const strip = _stripHeight;
+  layoutTopStrip();
+  if (_stripHeight !== strip) syncCanvas();
   updateUndoButtons();
   // Update Pro badge (pre-Firebase: set text/class/onclick from localStorage)
   if (state.isPro) {

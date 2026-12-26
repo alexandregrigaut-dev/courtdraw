@@ -100,8 +100,9 @@ test('the players can be moved while the sign-in and the font are still on their
 });
 
 test('the court is drawn once, in its place, and stays there', async b => {
-  for (const address of ['/app?court=basketball_half', '/app?court=football_full']) {
-    const { ctx, p, release } = await open(b, address); await players(p); release(); await p.waitForLoadState('load'); await p.waitForTimeout(500);
+  // On a later visit a card stands above the courts of the racket sports.
+  for (const [address, storage] of [['/app?court=basketball_half', {}], ['/app?court=football_full', {}], ['/app?court=padel', { cd_welcomed: '1' }]]) {
+    const { ctx, p, release } = await open(b, address, { storage }); await players(p); release(); await p.waitForLoadState('load'); await p.waitForTimeout(500);
     const places = await p.evaluate(() => window.__places); assert(places.length === 1, `${address}: ${places.join(' then ')}`); await ctx.close();
   }
 });
