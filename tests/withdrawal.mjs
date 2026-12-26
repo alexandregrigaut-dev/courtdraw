@@ -165,7 +165,8 @@ test('switched on: new terms, the page is served, and every Terms link has a wit
   assert(link.test(read(ON, 'index.html')) && link.test(read(ON, 'scripts/generate-seo-pages.js')));
   const [, effective, updated] = read(ON, 'terms.html').match(/Effective date: (\d+ \w+ \d{4}) · Last updated: (\d+ \w+ \d{4})</) || [];
   const [, since] = read(ON, 'courtdraw-app.html').match(/const NEW_TERMS_SINCE = '(\d{4}-\d\d-\d\d)';/) || [];
-  assert(since && effective === updated && Date.parse(effective + ' UTC') === Date.parse(since), `the notice and the terms have the same date: ${[effective, updated, since]}`);
+  // A correction later on moves only the second date, so nobody gets the notice twice.
+  assert(since && Date.parse(effective + ' UTC') === Date.parse(since) && Date.parse(updated + ' UTC') >= Date.parse(since), `the notice has the date the terms took effect: ${[effective, updated, since]}`);
   for (const f of ['terms.html', 'withdraw.html', 'netlify/functions/_withdrawal.js']) assert(!/class="review"|for Alex|to be (added|checked)/i.test(read(ON, f)), `${f}: a review mark is left`);
   const again = turnOn(ON);
   assert(again.status !== 0 && /already on/i.test(again.stderr), 'a second run does nothing');
