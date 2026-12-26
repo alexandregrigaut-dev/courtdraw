@@ -155,6 +155,18 @@ test('board: the card gives way to every other message and stays away', async ()
   }
 });
 
+test('board: a line-up from Match Day is no ready-made play: no word about Pro, and it is not counted', async () => {
+  const { ctx, page } = await open(PHONE, { storage: { ...later('football_full'), courtdraw_matchday_dismissed: '1' }, at: '/match-day/' });
+  await ctx.addInitScript(() => { if (!localStorage.getItem('courtdraw_plays_opened')) localStorage.setItem('courtdraw_plays_opened', '5'); addEventListener('DOMContentLoaded', () => { window.said = []; const f = window.showToast; if (f) window.showToast = (...a) => { said.push(a[0]); return f(...a); }; }); });
+  const now = () => page.evaluate(() => [localStorage.getItem('courtdraw_plays_opened'), said.filter(t => /Great taste/.test(t)).length, state.courtId, state.tokenPositions.filter(t => t.label === 'GK').length].join());
+  await page.fill('#names', ['Leo', 'Mia', 'Sam', 'Emma', 'Noah', 'Lily', 'Max', 'Zoe', 'Finn'].join('\n'));
+  await page.locator('#to-board').evaluate(b => b.click()); await page.waitForURL('**/app**'); await page.waitForTimeout(1800);
+  assert(await now() === '5,0,football_full,1', `the line-up: ${await now()}`);
+  // A play with an id is a ready-made one, as before.
+  await page.evaluate(() => sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({ id: 'x', name: 'Wall pass', courtId: 'football_full', tokens: [{ team: 'blue', label: 'GK', pct: [.1, .5] }], objects: [], phases: [], currentPhase: 0, authorName: 'Ana', _source: 'published' })));
+  await page.goto(`${BASE}/app?loadplay=1`); await page.waitForTimeout(1800);
+  assert(await now() === '6,1,football_full,1', `a ready-made play: ${await now()}`); await ctx.close();
+});
 test('sport pages: football and basketball lead to Match Day, the racket pages to /match-chart', async () => {
   for (const [slug, name, href, rel] of [['football', 'Match Day', '/match-day/?sport=football', 'noopener'], ['basketball', 'Match Day', '/match-day/?sport=basketball', 'noopener'], ...['tennis', 'padel', 'pickleball', 'table-tennis', 'beach-tennis'].map(s => [s, 'Match Chart', '/match-chart', 'noopener noreferrer'])]) {
     const { ctx, page } = await open(PHONE, { at: `/${slug}-tactics-board/` }); assert(await page.getByRole('heading', { name: `Also from CourtDraw: ${name}` }).count() === 1, `${slug}: no block`);

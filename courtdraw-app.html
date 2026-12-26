@@ -10635,9 +10635,11 @@ function loadCommunityPlay(t) {
     showAuthorCredit(t.authorName);
   }
   // A word about Pro, once a visit and for free users only: from the third play
-  // they open, and never on the visit on which they opened their first.
+  // they open, and never on the visit on which they opened their first. A
+  // line-up from Match Day comes the same way, without an id or an author: it
+  // is the coach's own and does not count.
   let opened = 0;
-  try {
+  if (t.id || t.authorName) try {
     opened = (Number(localStorage.getItem('courtdraw_plays_opened')) || 0) + 1;
     localStorage.setItem('courtdraw_plays_opened', opened);
     if (opened === 1) sessionStorage.setItem('_commFreeToast', '1');
