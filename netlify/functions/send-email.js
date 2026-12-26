@@ -209,7 +209,7 @@ const templates = {
       label: 'Account created',
       title: 'Welcome to CourtDraw',
       body: `Your account is ready. The free plan gives you the court of your choice, three saved plays and sharing by link.<br><br>
-             Pro adds all 38+ sports, unlimited saves, animated phases, exports without a watermark, and PDF.`,
+             Pro adds all 33 sports, unlimited saves, animated phases, exports without a watermark, and PDF.`,
       ctaText: 'Open the app',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       features: [
@@ -231,7 +231,7 @@ const templates = {
       ctaText: 'Open the app',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       features: [
-        { icon: '🏟', label: '38+ courts' },
+        { icon: '🏟', label: '38 courts' },
         { icon: '💾', label: 'Unlimited saves' },
         { icon: '📐', label: 'Multi-phase plays' },
       ],
@@ -479,7 +479,7 @@ const templates = {
       body: `A play doesn't have to stay a single picture.<br><br>
              CourtDraw Pro lets you build it in <strong>phases</strong> — Phase 1 shows the initial positions, Phase 2 shows the first movement, Phase 3 shows the finish. Tap through them during a timeout so your players see exactly what to do.<br><br>
              There's also <strong>animated playback</strong> — hit play and watch the whole sequence run automatically.<br><br>
-             Give it a try. Your first 7 days are free — no charge until day 8, cancel anytime.`,
+             Give it a try. Your first 7 days are free. You need a card to start. Cancel before the trial ends and you pay nothing.`,
       ctaText: 'Try Pro free for 7 days',
       ctaUrl: `${APP_URL}/#pricing`,
       features: [
@@ -500,12 +500,12 @@ const templates = {
       title: 'Save every play, not just three',
       body: `On the free plan you can save 3 plays. That fills up fast once you're building tactics for multiple opponents.<br><br>
              CourtDraw Pro gives you <strong>unlimited saves</strong> — every play, every sport, every opponent, organised in one place.<br><br>
-             Try Pro free for 7 days. No charge until day 8.`,
+             Try Pro free for 7 days. You need a card to start. Cancel before the trial ends and you pay nothing.`,
       ctaText: 'Start my 7-day free trial',
       ctaUrl: `${APP_URL}/#pricing`,
       features: [
         { icon: '💾', label: 'Unlimited saves' },
-        { icon: '🏟', label: '38+ courts' },
+        { icon: '🏟', label: '38 courts' },
         { icon: '📤', label: 'Clean exports' },
       ],
       footerNote: "You're receiving this because you created a free CourtDraw account."
@@ -518,15 +518,15 @@ const templates = {
     const data = {
       label: 'Your free trial is waiting',
       labelColor: '#10b981',
-      title: 'Your 7-day Pro trial — no charge until day 8',
+      title: 'Your 7-day Pro trial — nothing to pay before it ends',
       body: `You've been using CourtDraw for a few days now. If you're serious about your coaching prep, Pro is worth trying.<br><br>
              <strong>Everything unlocked for 7 days — completely free:</strong><br>
-             All 38+ courts, unlimited saves, phase animation, video overlay, clean PNG and PDF exports, and 200+ play templates.<br><br>
-             Card required upfront. No charge until day 8. Cancel before then and you won't be billed — no questions asked.`,
+             All 38 courts, unlimited saves, phase animation, video overlay, clean PNG and PDF exports, and 60 ready-made plays.<br><br>
+             You need a card to start. Cancel before the trial ends and you pay nothing.`,
       ctaText: 'Claim my free 7-day trial →',
       ctaUrl: `${APP_URL}/#pricing`,
       features: [
-        { icon: '🏟', label: '38+ courts' },
+        { icon: '🏟', label: '38 courts' },
         { icon: '💾', label: 'Unlimited saves' },
         { icon: '📹', label: 'Video overlay' },
       ],
@@ -541,13 +541,13 @@ const templates = {
       label: '7-day free trial started',
       labelColor: '#f59e0b',
       title: 'Your Pro trial has started',
-      body: `You have 7 full days to explore every Pro feature — all 38+ courts, unlimited saves, multi-phase plays, clean PNG exports, video overlay, and the tactics library.<br><br>
+      body: `You have 7 full days to explore every Pro feature — all 38 courts, unlimited saves, multi-phase plays, clean PNG exports, video overlay, and the tactics library.<br><br>
              <strong>No charge until your trial ends.</strong> Cancel anytime before then and you won't be billed — no questions asked.<br><br>
              Head to the app and start building plays.`,
       ctaText: 'Open the app',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       features: [
-        { icon: '🏟', label: '38+ courts' },
+        { icon: '🏟', label: '38 courts' },
         { icon: '💾', label: 'Unlimited saves' },
         { icon: '📐', label: 'Multi-phase plays' },
       ],
@@ -567,7 +567,7 @@ const templates = {
       ctaText: 'Open the app',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       features: [
-        { icon: '🏟', label: '38+ courts' },
+        { icon: '🏟', label: '38 courts' },
         { icon: '💾', label: 'Unlimited saves' },
         { icon: '📐', label: 'Multi-phase plays' },
       ],
@@ -660,12 +660,12 @@ const templates = {
       labelColor: '#3b82f6',
       title: 'Your 3 saves are waiting',
       body: `Your saved plays are ready whenever you need them — load one up and build on it before your next session.<br><br>
-             On the free plan you get 3 saves. When you're ready to build a full library, Pro gives you unlimited saves, all 38+ courts, phase animation, and more. First 7 days are free.`,
+             On the free plan you get 3 saves. When you're ready to build a full library, Pro gives you unlimited saves, all 38 courts, phase animation, and more. First 7 days are free.`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       features: [
         { icon: '💾', label: 'Unlimited saves' },
-        { icon: '🏟', label: '38+ courts' },
+        { icon: '🏟', label: '38 courts' },
         { icon: '📐', label: 'Phase animation' },
       ],
       footerNote: "You're receiving this because you have a CourtDraw account."
@@ -737,27 +737,27 @@ const templates = {
   communityLibraryAnnouncement: (email, isPaid) => {
     const proNote = isPaid
       ? `You're on Pro or Club, so you can also <strong>publish your own plays</strong> directly to the library. Hit the 🌐 Community button in the toolbar, load a play, customise it, and when you're ready, publish yours.`
-      : `Pro and Club coaches can also <strong>publish their own plays</strong> to the library. Your first 7 days are free — no charge until day 8.`;
+      : `Pro and Club coaches can also <strong>publish their own plays</strong> to the library. Your first 7 days are free. You need a card to start. Cancel before the trial ends and you pay nothing.`;
     const ctaText = isPaid ? 'Open the Community Library →' : 'Browse the Community Library →';
     const ctaUrl  = `${APP_URL}/courtdraw-app.html`;
     const data = {
       label: '🌐 New feature',
       labelColor: '#3b82f6',
       title: 'Your tactics library just got a lot bigger',
-      body: `We just shipped the <strong>Community Library</strong> — a shared collection of 200+ ready-made plays across 12 sports, built into CourtDraw.<br><br>
+      body: `We just shipped the <strong>Community Library</strong> — a shared collection of 60 ready-made plays across 14 sports, built into CourtDraw.<br><br>
              Open the app, hit the <strong>🌐 Community</strong> button in the toolbar, and you'll find plays for football, basketball, volleyball, tennis, handball, and more — all ready to load onto your board in one click.<br><br>
              No drawing from scratch. No starting from a blank court. Find a play you like, load it, and make it yours.<br><br>
              ${proNote}`,
       ctaText,
       ctaUrl,
       features: [
-        { icon: '🌐', label: '200+ plays' },
+        { icon: '🌐', label: '60 plays' },
         { icon: '⚡', label: 'Load in one click' },
         { icon: '✏️', label: 'Customise anything' },
       ],
       footerNote: "You're receiving this because you have a CourtDraw account."
     };
-    return buildEmail(email, 'New: Browse 200+ plays in the Community Library 🌐', data);
+    return buildEmail(email, 'New: Browse 60 plays in the Community Library 🌐', data);
   },
 
   // ── Broadcast: Android beta tester recruitment ───────────────────────────────

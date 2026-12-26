@@ -4,6 +4,7 @@
 // Run: node tests/email-send.mjs
 
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -153,6 +154,44 @@ test('a refusal is reported to the caller, so nothing is marked as sent', async 
   refuse = { name: 'application_error', statusCode: null };
   const res = await server();
   assert(res.statusCode === 502 && !res.body.includes('coach@'), res.body);
+});
+
+// ── The words in the emails ───────────────────────────────────────────────────
+// The numbers come from the app and its library. Nothing leaves this file.
+const file = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const NAMES = [...file('netlify/functions/send-email.js').split('const templates = {')[1].split('// ─── Handler')[0].matchAll(/^  (\w+): \(/gm)].map(m => m[1]);
+async function allEmails() {
+  const out = [];
+  for (const template of NAMES) for (const isPaid of [false, true]) {
+    sent = []; const res = await server({ template, templateData: isPaid ? { isPaid } : undefined });
+    assert(res.statusCode === 200 && sent.length === 1, `${template}: ${res.statusCode}`);
+    out.push([template, `${sent[0].subject}\n${sent[0].html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')}`]);
+  }
+  return out;
+}
+test('the emails say how many courts, sports and ready-made plays there really are', async () => {
+  const ids = [...file('courtdraw-app.html').match(/const COURTS = \[[\s\S]*?\n\];/)[0].matchAll(/^\s*\{\s*id:\s*'(\w+)'/gm)].map(m => m[1]).filter(id => id !== 'whiteboard');
+  const library = new Function('window', file('tactics-library.js') + '; return window.TACTICS_LIBRARY;')({});
+  const real = { courts: ids.length, sports: new Set(ids.map(id => id.replace(/_(singles|doubles|full|half|mini)$/, ''))).size, plays: library.length, librarySports: new Set(library.map(t => t.sport)).size };
+  assert(real.courts > 30 && real.plays > 50 && NAMES.length > 20, JSON.stringify([real, NAMES.length]));
+  const wrong = [], seen = { courts: 0, sports: 0, plays: 0 };
+  for (const [name, text] of await allEmails()) for (const m of text.matchAll(/(\d+)(\+?) (?:ready-made )?(courts|sports|plays)\b(?: across (\d+) sports)?/g)) {
+    if (+m[1] < 10) continue;                     // "save 3 plays"
+    const across = text.slice(0, m.index).endsWith('across ');
+    seen[m[3]]++;
+    if (m[2] || +m[1] !== (across ? real.librarySports : real[m[3]]) || (m[4] && +m[4] !== real.librarySports)) wrong.push(`${name}: ${m[0]}`);
+  }
+  assert(!wrong.length, `${wrong.length}: ${wrong.join(' | ')}`);
+  assert(seen.courts && seen.sports && seen.plays, JSON.stringify(seen));
+});
+
+test('an email that invites to the trial says how it works, as the site does', async () => {
+  const wrong = [];
+  for (const [name, text] of await allEmails()) {
+    if (/day (7|8)\b/i.test(text)) wrong.push(`${name}: counts days`);
+    if (/first 7 days are free|free for 7 days|completely free:/i.test(text) && name !== 'weeklyDigestFree' && !(/need a card to start/i.test(text) && /Cancel before the trial ends and you pay nothing\./.test(text))) wrong.push(`${name}: not all of it`);
+  }
+  assert(!wrong.length, [...new Set(wrong)].join(' | '));
 });
 
 test('an unknown email template is refused', async () => {

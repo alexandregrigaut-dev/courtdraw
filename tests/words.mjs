@@ -34,7 +34,7 @@ const dirs = (at, ends) => fs.readdirSync(path.join(ROOT, at)).filter(d => d.end
 const SPORT = dirs('.', '-tactics-board').filter(f => !f.startsWith('guides'));
 const GUIDES = dirs('guides', '');
 const PAGES = ['index.html', 'compare/index.html', 'clubs/index.html', 'sports/index.html', 'guides/index.html', 'pe-teachers/index.html', 'community.html', 'profile.html',
-  'login.html', 'success.html', 'join-club.html', '404.html', 'embed.html', 'courtdraw-app.html', 'manifest.json', 'llms.txt', 'package.json', ...SPORT, ...GUIDES];
+  'login.html', 'success.html', 'join-club.html', 'terms.html', '404.html', 'embed.html', 'courtdraw-app.html', 'manifest.json', 'llms.txt', 'package.json', ...SPORT, ...GUIDES];
 const MADE = ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py', 'scripts/generate-guides.py',
   // The emails are not in here: their words go to customers and are changed apart.
   'netlify/functions/play-page.js', 'netlify/functions/share-page.js'];
@@ -77,6 +77,10 @@ test('the site says how many courts and sports the app really has', () => {
   }
   none(wrong);
   assert(words('index.html').includes(`${n.sports} sports`) && words('index.html').includes(`${n.courts} `), 'the homepage names neither');
+});
+
+test('the privacy page says that training sessions are copied to the account', () => {
+  assert(read('privacy.html').includes('When you are signed in, your training sessions are copied to our database too, so that you find them on your other devices.'), 'it does not');
 });
 
 test('the generators take the numbers from the list of courts', async () => {
