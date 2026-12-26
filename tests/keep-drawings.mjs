@@ -97,7 +97,12 @@ const lines = page => page.evaluate(() => { saveCurrentPhase(); return state.pha
 const where = page => page.evaluate(() => state.courtId);
 const toast = page => page.evaluate(() => { const t = document.getElementById('toast'); return t.classList.contains('show') ? t.innerText : ''; });
 const PRO = { ...READY, courtdraw_pro: '1' };
-const settle = page => page.waitForTimeout(700);
+// Until the board is at rest: a slow machine may still be laying it out.
+const settle = async page => {
+  await page.waitForTimeout(700);
+  for (let i = 0, last = ''; i < 20; i++) { const is = await now(page); if (is === last) return; last = is; await page.waitForTimeout(100); }
+};
+const differs = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b); return Object.keys(x).filter(k => JSON.stringify(x[k]) !== JSON.stringify(y[k])).map(k => `${k} ${JSON.stringify(x[k])} became ${JSON.stringify(y[k])}`).join(', '); };
 // The page is gone without a word to it, as when a phone stops it in the background.
 const killed = page => page.evaluate(() => { for (const e of ['pagehide', 'beforeunload', 'visibilitychange']) window.addEventListener(e, x => x.stopImmediatePropagation(), true); }).then(() => page.close());
 const again = async (ctx, address = '/app') => {
@@ -193,7 +198,7 @@ for (const size of ['computer', 'phone']) test(`${size}: a drawing that makes wa
     await settle(page);
     if (await now(page) !== before) wrong.push(`${what}, ${how}: not brought back`);
     if (await lines(page) !== '1,0') wrong.push(`${what}, ${how}: phases ${await lines(page)}`);
-    if (how === 'button') { await page.evaluate(() => redo()); await settle(page); if (await now(page) !== after) wrong.push(`${what}: redo`); }
+    if (how === 'button') { await page.evaluate(() => redo()); await settle(page); const is = await now(page); if (is !== after) wrong.push(`${what}: redo: ${differs(after, is)}`); }
     if (asked.length) wrong.push(`${what}: also asked ${asked}`);
     if (broken.length) wrong.push(`${what}: ${broken[0]}`);
     await ctx.close();
