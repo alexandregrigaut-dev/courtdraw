@@ -72,7 +72,8 @@ const FBQ = `(() => {
   const run = (a) => { if (a[0] === 'consent') revoked = a[1] === 'revoke'; if (!/^track/.test(a[0]) || revoked) return;
     document.cookie = '_fbp=fb.1.1.1; path=/' + (${parent});
     new Image().src = 'https://facebook.test/tr?with=' + encodeURIComponent(JSON.stringify([a[0], ...a.slice(2)])) + '&ev=' + a[1]; };
-  fbq.callMethod = (...a) => run(a); fbq.queue.forEach(a => run([...a])); fbq.queue.length = 0;
+  // A test may have put a broken one in its place by now: then nobody is listening.
+  if (fbq.queue) { fbq.callMethod = (...a) => run(a); fbq.queue.forEach(a => run([...a])); fbq.queue.length = 0; }
 })()`;
 const AUTH = `
 const user = () => { const u = localStorage.getItem('test_uid'); return u && { uid: u, email: 'coach@example.com', providerData: [], getIdToken: async () => 'tok' }; };

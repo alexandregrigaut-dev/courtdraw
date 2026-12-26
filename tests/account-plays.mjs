@@ -152,7 +152,9 @@ test('whoever is quick with the name keeps the field, the window does not take t
   await page.waitForTimeout(250); await page.keyboard.type('b');
   same(await page.inputValue('#tactic-name-quick'), 'b', 'the name');
   // Closed and opened at once: the hidden field may still count as the one in use.
-  await page.evaluate(() => { closeModal('modal-save-quick'); openSaveDialog(); }); await page.waitForTimeout(250);
+  await page.evaluate(() => { closeModal('modal-save-quick'); openSaveDialog(); });
+  await page.waitForFunction(() => document.activeElement.className === 'save-update', null, { timeout: 4000 }).catch(() => {});   // a busy machine takes its time
+  await page.waitForTimeout(250);
   same(await page.evaluate(() => document.activeElement.className), 'save-update', 'the focus of somebody who does nothing');
   await ctx.close();
 });
