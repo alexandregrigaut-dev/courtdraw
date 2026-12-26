@@ -1,0 +1,101 @@
+// Writes the page of Match Day, /match-day/. It is one file with its styles, its
+// script and its two courts in it, so that sw.js keeps all of it and it opens on
+// a pitch without a connection. The code is in match-day/, the courts come from
+// src/court-svgs.js, the logo from the homepage.
+//
+//   node scripts/match-day-page.mjs      (tests/match-day.mjs fails while it is old)
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// The part of the court that is shown, turned: our goal at the bottom, and in
+// basketball the basket we attack at the top. onPage() in teams.mjs knows this.
+const COURTS = [['football', 'football_full', '-8 0 496 578', 'matrix(0 -1 1 0 -60 700)'], ['basketball', 'basketball_half', '-8 -8 476 464', 'matrix(0 1 -1 0 530 -276)']];
+
+export function files(root) {
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8'), drawings = createRequire(path.join(root, 'x.js'))('./src/court-svgs.js');
+  const logo = read('index.html').match(/<div class="nav-logo-mark">[\s\S]*?(<svg[\s\S]*?<\/svg>)/)[1].replace('<svg', '<svg aria-hidden="true"');
+  const court = ([sport, id, box, turn]) => `<svg data-sport="${sport}" viewBox="${box}" aria-hidden="true"><g transform="${turn}">${drawings[id].replace(/<text[\s\S]*?<\/text>/g, '').replace(/\n\s*/g, '')}</g></svg>`;
+  // The three files become one script: no import between them, and no comments.
+  const script = ['plan', 'teams', 'page'].map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
+  const stepper = (id, words) => `<div class="part"><label for="${id}">${words}</label><div class="stepper"><button type="button" data-more="${id}" data-by="-1" aria-label="Fewer ${id}">−</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="${id}" data-by="1" aria-label="More ${id}">+</button></div></div>`;
+  const choice = (name, all) => `<div class="choice"${name === 'size' ? ' id="sizes"' : ''}>${all.map(([value, words]) => `<label><input type="radio" name="${name}" value="${value}"><span>${words}</span></label>`).join('')}</div>`;
+  return [['match-day/index.html', `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Written by scripts/match-day-page.mjs: change the files in match-day/, then run it. -->
+  <!-- Google Analytics loads only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <script src="/src/privacy-choice.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Match Day | CourtDraw</title>
+  <meta name="description" content="Set your line-up on the court." />
+  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <meta name="theme-color" content="#0a1628" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <style>
+${read('match-day/page.css')}  </style>
+</head>
+<body data-step="match">
+<header class="top">
+  <a href="/" aria-label="CourtDraw, home">${logo}</a>
+  <h1>Match Day</h1>
+  <button type="button" id="undo" disabled>Undo</button>
+</header>
+<nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button></nav>
+<main>
+  <section id="match" aria-labelledby="h-match">
+    <h2 id="h-match" tabindex="-1" class="unseen">Match</h2>
+    <fieldset>
+      <legend>Sport</legend>
+      ${choice('sport', [['basketball', 'Basketball'], ['football', 'Football / Soccer']])}
+      ${choice('size', [['7v7', '7v7'], ['9v9', '9v9'], ['11v11', '11v11']])}
+    </fieldset>
+    <label class="label" for="names">Players <span id="count">0</span></label>
+    <textarea id="names" rows="8" placeholder="Leo&#10;Mia&#10;7 Sam" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="about-names"></textarea>
+    <p class="note" id="about-names">First names or numbers are enough, one per line. Names stay on this device. <span id="goal-first">The first one starts in goal.</span></p>
+    <p class="note warn" id="too-many" hidden>24 players is the most. Any after that are left out.</p>
+    <fieldset class="time">
+      <legend>Time</legend>
+      <div class="parts">${stepper('periods', 'Periods')}${stepper('minutes', 'Minutes each')}</div>
+      <div role="radiogroup" aria-labelledby="changes-words" aria-describedby="every"><p class="sub" id="changes-words">Changes in each period</p>${choice('changes', [0, 1, 2, 3, 4, 5].map(n => [n, n]))}</div>
+      <p class="note" id="every"></p>
+    </fieldset>
+    <fieldset id="keeper-box">
+      <legend>Goalkeeper</legend>
+      ${choice('keeper', [['stays', 'Stays'], ['changes', 'Changes at half-time']])}
+    </fieldset>
+    <button type="button" id="again">Start again</button>
+    <div id="sure" role="group" aria-labelledby="sure-words" hidden>
+      <p id="sure-words">Delete the players and the line-up from this device? You cannot undo this.</p>
+      <div><button type="button" class="btn ghost" id="no">Keep them</button><button type="button" class="btn" id="yes">Delete</button></div>
+    </div>
+  </section>
+  <section id="line-up" aria-labelledby="h-line-up">
+    <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
+    <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
+    <div class="court">${COURTS.map(court).join('')}<div id="men" role="group" aria-label="On the court"></div></div>
+    <h2 class="bench-title">On the bench</h2>
+    <div id="bench" role="group" aria-label="On the bench"></div>
+    <p class="note" id="nobody">Nobody.</p>
+  </section>
+</main>
+<div id="bar"><p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button></div>
+<footer><a href="/">CourtDraw</a><a href="/privacy">Privacy</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a></footer>
+<script type="module">
+${script}</script>
+</body>
+</html>
+`]];
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  for (const [file, text] of files(root)) fs.writeFileSync(path.join(root, file), text);
+}
