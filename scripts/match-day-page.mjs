@@ -17,8 +17,8 @@ export function files(root) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8'), drawings = createRequire(path.join(root, 'x.js'))('./src/court-svgs.js');
   const logo = read('index.html').match(/<div class="nav-logo-mark">[\s\S]*?(<svg[\s\S]*?<\/svg>)/)[1].replace('<svg', '<svg aria-hidden="true"');
   const court = ([sport, id, box, turn]) => `<svg data-sport="${sport}" viewBox="${box}" aria-hidden="true"><g transform="${turn}">${drawings[id].replace(/<text[\s\S]*?<\/text>/g, '').replace(/\n\s*/g, '')}</g></svg>`;
-  // The three files become one script: no import between them, and no comments.
-  const script = ['plan', 'teams', 'page'].map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
+  // The files become one script: no import between them, and no comments.
+  const script = ['plan', 'teams', 'schedule', 'page'].map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
   const stepper = (id, words) => `<div class="part"><label for="${id}">${words}</label><div class="stepper"><button type="button" data-more="${id}" data-by="-1" aria-label="Fewer ${id}">−</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="${id}" data-by="1" aria-label="More ${id}">+</button></div></div>`;
   const choice = (name, all) => `<div class="choice"${name === 'size' ? ' id="sizes"' : ''}>${all.map(([value, words]) => `<label><input type="radio" name="${name}" value="${value}"><span>${words}</span></label>`).join('')}</div>`;
   return [['match-day/index.html', `<!DOCTYPE html>
@@ -48,7 +48,7 @@ ${read('match-day/page.css')}  </style>
   <h1>Match Day</h1>
   <button type="button" id="undo" disabled>Undo</button>
 </header>
-<nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button></nav>
+<nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
 <main>
   <section id="match" aria-labelledby="h-match">
     <h2 id="h-match" tabindex="-1" class="unseen">Match</h2>
@@ -70,6 +70,7 @@ ${read('match-day/page.css')}  </style>
     <fieldset id="keeper-box">
       <legend>Goalkeeper</legend>
       ${choice('keeper', [['stays', 'Stays'], ['changes', 'Changes at half-time']])}
+      <div id="second-box"><label for="second">In goal after half-time</label><select id="second"></select></div>
     </fieldset>
     <button type="button" id="again">Start again</button>
     <div id="sure" role="group" aria-labelledby="sure-words" hidden>
@@ -77,16 +78,46 @@ ${read('match-day/page.css')}  </style>
       <div><button type="button" class="btn ghost" id="no">Keep them</button><button type="button" class="btn" id="yes">Delete</button></div>
     </div>
   </section>
-  <section id="line-up" aria-labelledby="h-line-up">
+  <section id="line-up" data-board aria-labelledby="h-line-up">
     <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
     <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
-    <div class="court">${COURTS.map(court).join('')}<div id="men" role="group" aria-label="On the court"></div></div>
+    <div class="court">${COURTS.map(court).join('')}<div id="men" class="men" role="group" aria-label="On the court"></div></div>
     <h2 class="bench-title">On the bench</h2>
-    <div id="bench" role="group" aria-label="On the bench"></div>
+    <div id="bench" class="bench" role="group" aria-label="On the bench"></div>
     <p class="note" id="nobody">Nobody.</p>
   </section>
+  <section id="plan" aria-labelledby="h-plan">
+    <h2 id="h-plan" tabindex="-1">Plan</h2>
+    <p id="no-players" class="note">Add your players first. The plan comes by itself.</p>
+    <p id="making" class="note" hidden>Making the plan…</p>
+    <div id="all-plan">
+      <p id="remade" class="told" hidden></p>
+      <div id="words"></div>
+      <button type="button" id="back-to-fair" class="btn ghost" hidden>Back to the fair plan</button>
+      <ol id="changes"></ol>
+      <p id="nothing-changes" class="note">Nobody changes.</p>
+      <h3>Minutes</h3>
+      <p class="note">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
+      <p class="note" id="late">Late players get a fair share of the time they are there.</p>
+      <ul id="minutes-of"></ul>
+    </div>
+    <div id="home-of-panels" hidden>
+      <div id="block-panel" data-board>
+        <p class="note" id="is-line-up">This is your line-up. When you change it, the plan is made again.</p>
+        <div class="court" id="plan-court"><div id="plan-men" class="men" role="group" aria-label="On the court in this block"></div></div>
+        <h3 class="bench-title">On the bench</h3>
+        <div id="plan-bench" class="bench" role="group" aria-label="On the bench in this block"></div>
+        <p class="note" id="plan-nobody">Nobody.</p>
+      </div>
+      <div id="player-panel">
+        <label for="comes">Comes</label><select id="comes"></select>
+        <label for="leaves">Leaves</label><select id="leaves"></select>
+        <label class="check"><input type="checkbox" id="no-double"> Never sits twice in a row</label>
+      </div>
+    </div>
+  </section>
 </main>
-<div id="bar"><p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button></div>
+<div id="bar"><p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button><button type="button" class="btn main" data-go="plan">See the plan</button></div>
 <footer><a href="/">CourtDraw</a><a href="/privacy">Privacy</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a></footer>
 <script type="module">
 ${script}</script>

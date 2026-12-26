@@ -1,5 +1,5 @@
-// Match Day, /match-day/: the list of players and the line-up. First the rules
-// without a page (match-day/teams.mjs), then the real page in Chromium and
+// Match Day, /match-day/: the list of players, the line-up and the plan. First
+// the rules without a page (teams.mjs, schedule.mjs), then the real page in Chromium and
 // WebKit: tapping, dragging, undo, reload, small phones and large text.
 // Who plays when is in tests/match-day-plan.mjs.
 //
@@ -11,7 +11,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { GAMES, MOST, fresh, isState, parseNames, setFormation, setGame, setText, setTime, swap } from '../match-day/teams.mjs';
+import { GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from '../match-day/teams.mjs';
+import { backToFair, minutes, schedule, secondKeeper, settle, swapInBlock } from '../match-day/schedule.mjs';
 import { files } from '../scripts/match-day-page.mjs';
 import { FORMATIONS } from '../src/sports-config.js';
 
@@ -98,6 +99,51 @@ test('every formation has the right number of players, and 11v11 is the one of t
   same(GAMES['5v5'].formations[''], FORMATIONS.basketball_half.find(f => f.id === 'man').tokens.filter(t => t.team === 'blue').map(t => [t.label, Math.round(t.pct[0] * 1000), Math.round(t.pct[1] * 600)]), 'basketball');
 });
 
+test('a new formation: the same position, then the same line, then the nearest spot; the goalkeeper stays', () => {
+  const s = setText(fresh(), TWELVE.join('\n')), who = x => Object.fromEntries(x.court.map((n, i) => [n, spotsOf(x)[i][0]]));
+  const to = setFormation(s, '3-4-1'); same(who(to), { Max: 'GK', Leo: 'LB', Ava: 'CB', Sam: 'RB', Eli: 'LM', Noah: 'CM', Mia: 'CM', Finn: 'RM', Zoe: 'ST' }, '3-2-3 to 3-4-1');
+  same(setFormation(to, '3-2-3').court, s.court, 'and back');
+  for (const [game, { formations }] of Object.entries(GAMES)) for (const a of Object.keys(formations)) for (const b of Object.keys(formations)) {
+    const one = setFormation(setGame(setText(fresh(), Array.from({ length: 14 }, (_, i) => `P${i}`).join('\n')), game), a), two = setFormation(one, b), is = who(one), now = who(two), la = linesOf(one), lb = linesOf(two);
+    same([...two.court].sort(), [...one.court].sort(), `${a} to ${b}: who plays`); same(two.bench, one.bench, `${a} to ${b}: the bench`); same(two.court[0], one.court[0], `${a} to ${b}: goal`);
+    const count = (x, pos) => Object.values(x).filter(p => p === pos).length;
+    for (const pos of new Set(Object.values(is))) { const kept = one.court.filter(n => is[n] === pos && now[n] === pos).length; assert(kept === Math.min(count(is, pos), count(now, pos)), `${a} to ${b}: only ${kept} stay ${pos}`); }
+    // Nobody changes his line while somebody from another line has a place in it.
+    for (const l of new Set(la)) { const off = one.court.filter((n, i) => la[i] === l && lb[two.court.indexOf(n)] !== l), into = two.court.filter((n, i) => lb[i] === l && la[one.court.indexOf(n)] !== l && now[n] !== is[n]); assert(!(off.length && into.length), `${a} to ${b}: ${off} leave ${l}, ${into} come`); }
+  }
+  const seven = setGame(s, '7v7'); same([seven.court[0], seven.court.at(-1), [...seven.court, ...seven.bench].sort()], ['Max', 'Zoe', [...TWELVE].sort()], '7v7'); assert(seven.court.every(n => s.court.includes(n)), 'somebody came from the bench');
+  const eleven = setGame(s, '11v11'); assert(s.court.every(n => eleven.court.includes(n)) && eleven.court.every(Boolean), '11v11'); same(who(eleven).Zoe, 'ST', 'the striker in 11v11');
+  const few = setFormation(setText(fresh(), 'Max\nLeo'), '3-4-1'); same([few.court[0], few.court[1]], ['Max', 'Leo'], 'two players'); assert(isState(few), 'with empty spots');
+});
+
+const BASE_TEAM = () => setText(fresh(), TWELVE.join('\n')), total = (s, name) => schedule(s).players.find(p => p.name === name).total;
+test('the plan in minutes: the usual team, the goalkeeper apart, one who changes, and late or early players', () => {
+  let s = BASE_TEAM(), x = schedule(s); same(x.blocks.map(b => `${b.minute} ${b.when}`.trim()), ['0', '10', '20', '30 half-time', '40', '50'], 'the times'); same(x.blocks[0].court, s.court, 'the start');
+  same(x.players.filter(p => p.keeper).map(p => [p.name, p.goal]), [['Max', 60]], 'the goalkeeper'); same(x.players.filter(p => !p.keeper).map(p => p.total).sort(), [40, 40, 40, 40, 40, 40, 40, 50, 50, 50, 50], 'the others'); same(x.words, [], 'nothing to say');
+  x.blocks.forEach((b, i) => { same([...b.court, ...b.bench].sort(), [...TWELVE].sort(), `block ${i}`); if (i) same(x.blocks[i - 1].court.filter(n => !b.out.includes(n)).concat(b.in.map(p => p.name)).sort(), [...b.court].sort(), `in and out at ${b.minute}`); });
+  s = { ...s, keeperChanges: true }; same(secondKeeper(s), 'Ruby', 'the second goalkeeper is from the bench'); x = schedule({ ...s, second: 'Leo' }); same(x.blocks.map(b => b.court[0]), ['Max', 'Max', 'Max', 'Leo', 'Leo', 'Leo'], 'in goal'); assert(!x.players.some(p => p.keeper) && x.players[0].goal === 30 && x.players.every(p => [40, 50].includes(p.total)), 'goal minutes count');
+  s = setNote(BASE_TEAM(), 'Isla', { from: 30 }); x = schedule(s); assert(x.blocks.slice(0, 3).every(b => !b.court.includes('Isla') && !b.bench.includes('Isla')) && [20, 30].includes(total(s, 'Isla')), 'late'); same(schedule(setTime(s, { minutes: 35 })).players.at(-1).from, 2, 'another time: from the next change on');
+  s = setNote(BASE_TEAM(), 'Max', { to: 30 }); x = schedule(s); assert(x.blocks.every(b => b.court[0]) && x.blocks.slice(3).every(b => !b.court.includes('Max')), 'the goalkeeper leaves: somebody else is in goal');
+  same(schedule(setGame(BASE_TEAM(), '5v5')).blocks.map(b => b.when).filter(Boolean), ['quarter 2', 'half-time', 'quarter 4'], 'basketball'); same([minutes(7.5), minutes(0.5), minutes(10), minutes(0)], ['7½', '½', '10', '0'], 'half minutes');
+  same(schedule(setText(fresh(), 'Max\nLeo\nMia')).words, ['You are 6 players short: some spots stay empty.'], 'too few'); same(schedule(setNote(setText(fresh(), TWELVE.slice(0, 9).join('\n')), 'Leo', { from: 10 })).words, ['You are one player short: a spot stays empty.'], 'one is late'); schedule(fresh());
+});
+
+test('an edit: fairness in plain words, back again, and gone when the plan is made again', () => {
+  const s = BASE_TEAM(), fair = schedule(s), on = (x, b, name) => ({ court: schedule(x).blocks[b].court.indexOf(name) }), off = (x, b, name) => ({ bench: schedule(x).blocks[b].bench.indexOf(name) });
+  // Somebody with 50 minutes for somebody with 40, in a block where that is possible.
+  const [b, rich, poor] = fair.blocks.flatMap((x, i) => (i ? x.bench.filter(n => total(s, n) === 50).flatMap(r => x.court.slice(1).filter(n => total(s, n) === 40).map(p => [i, r, p])) : []))[0];
+  const e = swapInBlock(s, b, on(s, b, poor), off(s, b, rich)), x = schedule(e); assert(isState(e), 'not a state');
+  same([total(e, rich), total(e, poor), x.blocks.map(y => y.edited).indexOf(true), x.words], [60, 30, b, [`${rich} now plays 30 minutes more than ${poor}.`]], 'after the edit');
+  same(schedule(swapInBlock(e, b, on(e, b, rich), off(e, b, poor))).words, [], 'the same swap back'); same(swapInBlock(e, b, on(e, b, rich), off(e, b, poor)).edits, [], 'is no edit'); same(schedule(backToFair(e)).blocks, fair.blocks, 'back to the fair plan');
+  const equal = fair.blocks[1].bench.find(n => total(s, n) === 40), high = fair.blocks[1].court.slice(1).find(n => total(s, n) === 50); if (equal && high) same(schedule(swapInBlock(s, 1, on(s, 1, high), off(s, 1, equal))).words, [], 'as fair as before');
+  const renamed = settle(e, setText(e, e.text.replace(rich, 'Bo'))); same([renamed.edits.length, schedule(renamed).words, renamed.remade], [1, [`Bo now plays 30 minutes more than ${poor}.`], false], 'a name that is corrected');
+  for (const [what, next] of [['formation', setFormation(e, '3-3-2')], ['players', setText(e, `${e.text}\nKim`)], ['time', setTime(e, { minutes: 35 })], ['line-up', swap(e, { court: 1 }, { court: 2 })], ['late', setNote(e, 'Leo', { from: 10 })]]) { const now = settle(e, next); same([now.edits, now.remade], [[], true], what); assert(isState(now), what); }
+  const start = swapInBlock(e, 0, { court: 1 }, { bench: 0 }); same([start.court[1], start.bench[0] === 'Leo' || start.bench.includes('Leo'), start.remade], ['Ruby', true, true], 'the start is the line-up');
+  const twice = setNote(s, 'Leo', { noDouble: true }), y = schedule(twice); for (let i = 1; i < 6; i++) if (!y.blocks[i].bench.includes('Leo') && (y.blocks[i - 1].bench.includes('Leo'))) { const z = swapInBlock(twice, i, on(twice, i, 'Leo'), { bench: 0 }); assert(schedule(z).words.includes('Leo now sits twice in a row.'), schedule(z).words.join()); }
+  const old = { ...s }; for (const k of ['second', 'notes', 'edits', 'remade']) delete old[k]; assert(!isState(old) && isState(complete(old)), 'kept by the page before the plan');
+  for (const bad of [{ notes: [{ name: 'Nobody', from: 0, to: null, noDouble: true }] }, { edits: [{ block: 0, court: s.court }] }, { edits: [{ block: 1, court: ['x'] }] }, { edits: [null] }, { second: 'Nobody' }]) assert(!isState({ ...s, ...bad }), `taken for ours: ${JSON.stringify(bad)}`);
+});
+
 // ── The file ─────────────────────────────────────────────────────────────────
 test('the page is up to date, with noindex, and nothing leads to it yet', () => {
   for (const [file, text] of files(ROOT)) assert(read(file) === text, `${file} is old: run node scripts/match-day-page.mjs`);
@@ -178,14 +224,14 @@ test('dragging with a finger: the page stays where it is, and moves along only a
 test('undo takes back everything, one step at a time, also after a reload', async b => {
   const { ctx, p } = await lineUp(b), first = await court(p), undo = () => p.click('#undo');
   await man(p, 'Leo').tap(); await man(p, 'Ruby').tap(); const swapped = await court(p);
-  await p.selectOption('#formation', '3-3-2'); await p.click('.steps [data-go="match"]');
+  await p.selectOption('#formation', '3-3-2'); const moved = await court(p); await p.click('.steps [data-go="match"]');
   await p.check('[value="11v11"]'); await p.check('[value="basketball"]');
   await p.fill('#names', ''); same(await p.textContent('#count'), '0', 'the list is deleted');
   await p.reload(); same(await p.inputValue('#names'), '', 'after a reload');
   await undo(); same([await p.inputValue('#names'), await p.textContent('#count')], [TWELVE.join('\n'), '12'], 'the list is back'); same(await say(p), 'Undone: the list of players.', 'what it says');
   await undo(); assert(await p.isChecked('[value="11v11"]') && (await court(p)).length === 11, 'the sport');
-  await undo(); assert(await p.isChecked('[value="9v9"]'), 'the number of players'); same([await p.inputValue('#formation'), await court(p)], ['3-3-2', swapped], 'as before');
-  await undo(); same(await p.inputValue('#formation'), '3-2-3', 'the formation');
+  await undo(); assert(await p.isChecked('[value="9v9"]'), 'the number of players'); same([await p.inputValue('#formation'), await court(p)], ['3-3-2', moved], 'as before');
+  await undo(); same([await p.inputValue('#formation'), await court(p)], ['3-2-3', swapped], 'the formation');
   await p.keyboard.press('Control+z'); same(await court(p), first, 'the swap');
   await undo(); same(await p.inputValue('#names'), '', 'the first list'); assert(await p.isDisabled('#undo'), 'there is nothing left'); await ctx.close();
 }, 'browser');
@@ -224,16 +270,56 @@ test('names are never sent, not in the address, and never run as code', async b 
   assert(!await p.evaluate(() => window.bad) && !await p.locator('#line-up img').count(), 'a name became code'); await ctx.close();
 }, 'browser');
 
+async function plan(b, size, options) { const x = await lineUp(b, size, options); if (size?.[0] !== 1280) await x.p.click('#bar [data-go="plan"]'); await x.p.waitForSelector('#changes .row'); return x; }
+const row = (p, i) => p.locator(`#changes > li:nth-child(${i + 1}) > .row`), player = (p, name) => p.locator(`#minutes-of .row[data-player="${name}"]`);
+const inBlock = (p, name) => p.locator('#block-panel [data-at]', { has: p.locator(`b:text-is("${name}")`) }), told = p => p.$$eval('#words p', all => all.map(x => x.textContent)), rowsNow = p => p.$$eval('#changes .row', all => all.map(x => x.textContent));
+test('the plan: one row for each change, a tap opens the court, an edit is marked, and all edits go back', async b => {
+  const { ctx, p } = await plan(b); const fair = await rowsNow(p); same(fair.length, 6, 'the rows'); assert(/^10'IN.+OUT.+/.test(fair[1]) && /^30'half-time/.test(fair[3]), fair.join(' | '));
+  assert(await p.evaluate(() => getComputedStyle(document.querySelector('#plan')).backgroundColor) === 'rgb(255, 255, 255)' && parseFloat(await p.$eval('.time-of', e => getComputedStyle(e.closest('ol').children[1].querySelector('.time-of')).fontSize)) >= 26, 'white, with the time in large type');
+  assert(!await p.isVisible('#block-panel') && !await p.isVisible('#comes') && await p.locator('#minutes-of .keeper').count() === 1 && /^Max60 in goal/.test(await p.textContent('#minutes-of li:last-child')), 'the goalkeeper is apart');
+  await row(p, 1).tap(); assert(await p.isVisible('#plan-men') && await row(p, 1).getAttribute('aria-expanded') === 'true', 'the court'); const out = await p.$$eval('#plan-bench b', all => all.map(x => x.textContent)); same(out.length, 3, 'the bench');
+  // Until it is less fair than it was.
+  const field = (await p.$$eval('#plan-men b', all => all.map(x => x.textContent))).slice(1), mins = n => player(p, n).locator('.min').textContent().then(Number); let rich, poor;
+  for (const n of out) if (await mins(n) === 50) rich = n; for (const n of field) if (await mins(n) === 40) poor = n;
+  if (!rich) { rich = out[0]; for (const n of field) if (await mins(n) === 40) poor = n; }
+  await inBlock(p, poor).tap(); await inBlock(p, rich).tap(); same([await mins(poor), await p.locator('.edited').count()], [30, 1], 'the minutes, and the mark'); const words = await told(p); assert(words.length === 1 && new RegExp(`now plays \\d+ minutes more than ${poor}\\.`).test(words[0]) && (await say(p)).includes(words[0]), `${words} / ${await say(p)}`);
+  await p.reload(); await p.waitForSelector('#changes .row'); same([await told(p), await p.locator('.edited').count()], [words, 1], 'after a reload'); await p.click('#back-to-fair'); same([await rowsNow(p), await p.isVisible('#back-to-fair')], [fair, false], 'back to the fair plan');
+  await p.click('#undo'); same(await told(p), words, 'undo brings the edit back'); await row(p, 2).focus(); await p.keyboard.press('Enter'); assert(await row(p, 2).getAttribute('aria-expanded') === 'true' && await p.evaluate(() => document.activeElement.dataset.block === '2'), 'by keyboard'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
+
+test('the line-up, the players or the time change after an edit: the page says that the plan is new, and undo brings the old one back', async b => {
+  const { ctx, p } = await plan(b); await row(p, 1).tap(); await p.locator('#plan-men button').nth(3).tap(); await p.locator('#plan-bench button').first().tap(); const edited = await rowsNow(p); assert(edited.some(x => x.includes('Changed by you')), 'no edit');
+  const steps = { 'line-up': async () => { await p.click('.steps [data-go="line-up"]'); await man(p, 'Leo').tap(); await man(p, 'Zoe').tap(); }, players: async () => { await p.click('.steps [data-go="match"]'); await p.fill('#names', `${TWELVE.join('\n')}\nKim`); }, time: async () => { await p.click('.steps [data-go="match"]'); await p.click('[aria-label="More minutes"]'); }, 'a late player': async () => { await player(p, 'Isla').tap(); await p.selectOption('#comes', { index: 2 }); } };
+  for (const [what, make] of Object.entries(steps)) {
+    await make(); assert(/The plan was made again, without your changes/.test(await say(p)), `${what}: ${await say(p)}`); if (what !== 'a late player') await p.click('.steps [data-go="plan"]');
+    await p.waitForFunction(() => !document.querySelector('.edited') && document.querySelector('#making').hidden); assert(await p.isVisible('#remade') && !await p.isVisible('#back-to-fair'), what); await p.click('#undo'); await p.waitForFunction(() => document.querySelector('.edited')); same([await rowsNow(p), await p.isVisible('#remade')], [edited, false], `${what}, undone`);
+  }
+  await row(p, 0).tap(); await inBlock(p, 'Leo').tap(); await inBlock(p, 'Ruby').tap(); await p.waitForFunction(() => /Ruby/.test(document.querySelector('#changes .row').textContent)); await p.click('.steps [data-go="line-up"]'); same((await court(p))[1], 'Ruby', 'the start is the line-up'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
+
+test('late, early and not twice are behind a tap on the player; the second goalkeeper; nobody on the bench', async b => {
+  const { ctx, p } = await plan(b); assert(!await p.isVisible('#late'), 'the sentence comes too early'); await player(p, 'Isla').tap(); await p.selectOption('#comes', { label: "30'" }); await p.check('#no-double'); await p.waitForFunction(() => document.querySelector('#making').hidden);
+  assert(/from 30', not twice in a row/.test(await player(p, 'Isla').textContent()) && await p.isVisible('#late') && [20, 30].includes(+await player(p, 'Isla').locator('.min').textContent()), await player(p, 'Isla').textContent()); same(await p.$$eval('#leaves option', all => all.map(o => o.textContent)), ["40'", "50'", 'At the end'], 'when to leave');
+  await p.click('.steps [data-go="match"]'); await p.check('[name="keeper"][value="changes"]'); await p.selectOption('#second', 'Leo'); await p.click('.steps [data-go="plan"]'); await p.waitForFunction(() => /30 in goal/.test(document.querySelector('[data-player="Leo"]').textContent)); same(await p.locator('.keeper').count(), 0, 'nobody is apart');
+  await p.click('.steps [data-go="match"]'); await p.check('[name="keeper"][value="stays"]'); await p.fill('#names', TWELVE.slice(0, 9).join('\n')); await p.click('.steps [data-go="plan"]'); await p.waitForFunction(() => document.querySelectorAll('#changes .row').length === 1); assert(await p.isVisible('#nothing-changes'), 'nobody changes'); await p.click('.steps [data-go="match"]'); await p.fill('#names', ''); await p.click('.steps [data-go="plan"]'); assert(await p.isVisible('#no-players') && !await p.isVisible('#changes'), 'without players'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
+
+test('on a computer the plan follows the line-up', async b => {
+  const { ctx, p } = await plan(b, [1280, 800]); const was = await rowsNow(p); await man(p, 'Leo').click(); await man(p, 'Jack').click(); await p.waitForFunction(() => /Jack/.test(document.querySelector('#changes .row').textContent)); assert((await rowsNow(p))[0] !== was[0], 'the start');
+  await row(p, 2).click(); await man(p, 'Zoe').click(); await p.locator('#plan-men button').nth(2).click(); same(await p.locator('[aria-pressed="true"]').count(), 1, 'a player of the line-up and one of the plan are not swapped'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
+
 const LONG = ['Bartholomew', '10 Maximiliana', ...TWELVE.slice(2), 'Christopher', 'Anastasia', 'Leo', 'Leo'];
 test('small phones and large text: nothing too wide, nothing on top of each other, everything large enough for a finger', async b => {
   for (const [size, text] of [[[320, 568], 16], [[320, 568], 24], [[320, 568], 32], [[390, 844], 16], [[390, 844], 32], [[844, 390], 16], [[1280, 800], 16]]) {
     const { ctx, p } = await open(b, size, { storage: size[0] === 320 && text === 16 ? {} : NO }); await p.addStyleTag({ content: `html{font-size:${text}px}` }); await p.fill('#names', LONG.join('\n'));
     const look = where => p.evaluate(where => {
       const box = e => e.getBoundingClientRect(), seen = [...document.querySelectorAll('body button, body select, body textarea, .choice label, header a, footer a')].filter(e => box(e).width && !e.closest('#pc-bar'));
-      const cut = seen.filter(e => !e.closest('#men, #bench') && (e.scrollWidth > e.clientWidth + 1 || box(e).left < 0 || box(e).right > innerWidth)).map(e => e.textContent.slice(0, 20));
+      const cut = seen.filter(e => !e.closest('.men, .bench') && (e.scrollWidth > e.clientWidth + 1 || box(e).left < 0 || box(e).right > innerWidth)).map(e => e.textContent.slice(0, 20));
       const small = seen.filter(e => box(e).height < 44 || box(e).width < 44).map(e => `${e.textContent.slice(0, 20)} ${Math.round(box(e).width)}x${Math.round(box(e).height)}`);
-      const men = [...document.querySelectorAll('#men button')].filter(e => box(e).width).map(e => ({ is: e.textContent, ...Object.fromEntries(['left', 'right', 'top', 'bottom'].map(k => [k, Math[k === 'left' || k === 'top' ? 'min' : 'max'](box(e.firstChild)[k], box(e.lastChild)[k])])) }));
+      const men = [...document.querySelectorAll('.men button')].filter(e => box(e).width).map(e => ({ is: e.textContent, ...Object.fromEntries(['left', 'right', 'top', 'bottom'].map(k => [k, Math[k === 'left' || k === 'top' ? 'min' : 'max'](box(e.firstChild)[k], box(e.lastChild)[k])])) }));
       const over = []; men.forEach((x, i) => men.slice(i + 1).forEach(y => { if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) over.push(`${x.is} and ${y.is}`); }));
+      for (const e of document.querySelectorAll('.line > span, .name')) if (box(e).width && box(e).width < 78) cut.push(`${e.textContent} in ${Math.round(box(e).width)} px`);
       return { where, wide: document.documentElement.scrollWidth - innerWidth, cut, small, over, out: men.filter(m => m.left < 0 || m.right > innerWidth).map(m => m.is) };
     }, where);
     const good = r => same([Math.max(0, r.wide), r.cut, r.small, r.over, r.out], [0, [], [], [], []], `${size} text ${text}, ${r.where}: too wide, cut off, too small, on top of each other, outside`);
@@ -244,6 +330,7 @@ test('small phones and large text: nothing too wide, nothing on top of each othe
       if (size[0] < 900) await p.click('.steps [data-go="line-up"]');
       for (const f of Object.keys(formations)) { if (f) await p.selectOption('#formation', f); good(await look(`${game} ${f}`)); }
     }
+    if (size[0] < 900) await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
     assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
 }, 'browser');

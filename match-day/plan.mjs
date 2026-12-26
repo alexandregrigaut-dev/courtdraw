@@ -15,6 +15,9 @@ const PLACE_IN_LINE = 1, FAIR = 1000;     // a fair minute always comes before a
 const MUST = 1e9, LINE = 1e6;             // what the exchanges at the end look at
 const LONG_REST = 200, REST_TWICE = 6;
 const TRIES = 4000;                       // small teams get many, large ones a few
+// The work is counted, not timed: the same team gets the same plan on every
+// device. Only large teams with many blocks reach these.
+const FILLS = 4e6, EXCHANGES = 5e6;
 
 // players  [{ from, to, noDouble }]  there from block `from` until before block `to`
 // spots    [{ pos, line }]           the places on the court, without the goal
@@ -24,6 +27,7 @@ const TRIES = 4000;                       // small teams get many, large ones a 
 // court[block][spot] is a player, or null when there are too few.
 export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const n = players.length, P = range(n), B = range(blocks);
+  let work = 0;
   const there = P.map(p => B.map(b => b >= (players[p].from ?? 0) && b < (players[p].to ?? blocks)));
   const keeper = B.map(b => (there[goal[b]]?.[b] ? goal[b] : null));
   const stays = blocks > 0 && keeper[0] !== null && keeper.every(k => k === keeper[0]) ? keeper[0] : null;
@@ -53,33 +57,42 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   // is the line of each player: a place in another line costs a little, too
   // little to make the minutes less fair.
   function fill(home) {
-    const line = empty(), done = played(line), free = B.map(() => [...room]);
-    P.forEach(p => { if (set[p]) free[0][line[p][0]]--; });
-    const cost = (p, l) => (home[p] !== l ? PLACE_IN_LINE : 0), N = n + blocks * L.length;
+    const K = L.length, N = n + blocks * K, line = empty(), done = played(line), free = new Int32Array(blocks * K);
+    for (const b of B) for (const l of L) free[b * K + l] = room[l];
+    for (const p of P) if (set[p]) free[line[p][0]]--;
+    // How far each place is, from where it was reached, and who gets which line there.
+    const far = new Float64Array(N), from = new Int32Array(N), who = new Int32Array(N), what = new Int32Array(N), waiting = new Uint8Array(N), queue = new Int32Array(N);
+    let head, size;
+    const go = (to, d, at, p, l) => {
+      if (d >= far[to]) return;
+      far[to] = d; from[to] = at; who[to] = p; what[to] = l;
+      if (!waiting[to]) { waiting[to] = 1; queue[(head + size++) % N] = to; }
+    };
     for (;;) {
-      const far = Array(N).fill(Infinity), by = Array(N).fill(null), queue = [], waiting = Array(N).fill(false);
-      const go = (to, d, step) => { if (d < far[to]) { far[to] = d; by[to] = step; if (!waiting[to]) { waiting[to] = true; queue.push(to); } } };
-      for (const p of P) if (p !== stays) go(p, FAIR * (2 * (done[p] * unit - target[p]) + unit), null);
-      for (let i = 0; i < queue.length; i++) {
-        const at = queue[i], d = far[at]; waiting[at] = false;
+      far.fill(Infinity); head = size = 0;
+      for (let p = 0; p < n; p++) if (p !== stays) go(p, FAIR * (2 * (done[p] * unit - target[p]) + unit), -1, p, -1);
+      while (size) {
+        const at = queue[head], d = far[at]; head = (head + 1) % N; size--; waiting[at] = 0;
+        work += at < n ? blocks * K : n;
         if (at < n) {
-          for (const b of B) if (line[at][b] < 0 && mayPlay[at][b]) for (const l of L) go(n + b * L.length + l, d + cost(at, l), { from: at, p: at, b, l });
+          for (let b = 0; b < blocks; b++) if (line[at][b] < 0 && mayPlay[at][b]) for (let l = 0; l < K; l++) go(n + b * K + l, d + (home[at] !== l ? PLACE_IN_LINE : 0), at, at, l);
           continue;
         }
-        const b = Math.floor((at - n) / L.length), m = (at - n) % L.length;
-        for (const p of P) if (line[p][b] === m && !fixed(p, b)) {
-          go(p, d - cost(p, m), { from: at, p, b, l: -1 });
-          for (const l of L) if (l !== m) go(n + b * L.length + l, d - cost(p, m) + cost(p, l), { from: at, p, b, l });
+        const b = Math.floor((at - n) / K), m = (at - n) % K;
+        for (let p = 0; p < n; p++) if (line[p][b] === m && !fixed(p, b)) {
+          const back = d - (home[p] !== m ? PLACE_IN_LINE : 0);
+          go(p, back, at, p, -1);
+          for (let l = 0; l < K; l++) if (l !== m) go(n + b * K + l, back + (home[p] !== l ? PLACE_IN_LINE : 0), at, p, l);
         }
       }
       let end = -1;
-      for (const b of B) for (const l of L) { const x = n + b * L.length + l; if (free[b][l] && far[x] < (end < 0 ? Infinity : far[end])) end = x; }
+      for (let x = n; x < N; x++) if (free[x - n] && far[x] < (end < 0 ? Infinity : far[end])) end = x;
       if (end < 0) break;
-      free[Math.floor((end - n) / L.length)][(end - n) % L.length]--;
+      free[end - n]--;
       const steps = []; let at = end;
-      while (by[at]) { steps.push(by[at]); at = by[at].from; }
+      for (; from[at] >= 0; at = from[at]) steps.push([who[at], Math.floor(((at < n ? from[at] : at) - n) / K), what[at]]);
       done[at]++;
-      for (const s of steps.reverse()) line[s.p][s.b] = s.l;
+      for (const [p, b, l] of steps.reverse()) line[p][b] = l;
     }
     return { line, away: P.reduce((a, p) => a + line[p].filter(l => l >= 0 && l !== home[p]).length, 0) };
   }
@@ -102,7 +115,7 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const found = [];
   for (const home of homes) {
     found.push(fill(home));
-    if (found.filter(x => !x.away).length >= 3) break;
+    if (work > FILLS || found.filter(x => !x.away).length >= 3) break;
   }
   found.sort((a, b) => a.away - b.away);
 
@@ -110,31 +123,38 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   function polish(line) {
     const on = (p, b) => line[p][b] >= 0 || keeper[b] === p;
     const ofPlayer = p => {
+      const row = line[p], here = there[p], again = players[p].noDouble ? MUST : REST_TWICE, more = players[p].noDouble ? MUST : LONG_REST;
       let sum = 0, rest = 0, last = -1;
-      for (const b of B) {
-        if (!there[p][b]) { rest = 0; continue; }
-        rest = on(p, b) ? 0 : rest + 1;
-        if (rest === 2) sum += players[p].noDouble ? MUST : REST_TWICE;
-        if (rest > 2) sum += players[p].noDouble ? MUST : LONG_REST;
-        if (line[p][b] >= 0) { if (last >= 0 && last !== line[p][b]) sum += LINE; last = line[p][b]; }
+      for (let b = 0; b < blocks; b++) {
+        if (!here[b]) { rest = 0; continue; }
+        const l = row[b];
+        if (l >= 0) { rest = 0; if (last >= 0 && last !== l) sum += LINE; last = l; }
+        else if (keeper[b] === p) rest = 0;
+        else if (++rest > 1) sum += rest === 2 ? again : more;
       }
       return sum;
     };
-    const joining = b => { let k = 0; for (const p of P) if (on(p, b) && !on(p, b - 1)) k++; return k * k; };
+    const joining = b => { let k = 0; for (let p = 0; p < n; p++) if (on(p, b) && !on(p, b - 1)) k++; return k * k; };
     const each = P.map(p => (p === stays ? 0 : ofPlayer(p))), joins = B.map(b => (b ? joining(b) : 0));
     let steps = moved(place(line));
     // Only what an exchange touches is counted again. The positions decide
     // between plans that are equal in everything else.
+    const newEach = [...each], newJoins = [...joins];
     const attempt = cells => {
-      const was = cells.map(([p, b]) => line[p][b]);
-      cells.forEach(([p, b, l]) => { line[p][b] = l; });
-      const who = new Set(cells.map(c => c[0])), when = new Set(cells.flatMap(c => [c[1], c[1] + 1]).filter(b => b > 0 && b < blocks));
-      let more = 0; const newEach = [], newJoins = [];
-      for (const p of who) { const x = ofPlayer(p); newEach.push([p, x]); more += x - each[p]; }
-      for (const b of when) { const x = joining(b); newJoins.push([b, x]); more += x - joins[b]; }
+      const was = cells.map(([p, b]) => line[p][b]), who = [], when = [];
+      for (const [p, b, l] of cells) {
+        line[p][b] = l;
+        if (!who.includes(p)) who.push(p);
+        if (b && !when.includes(b)) when.push(b);
+        if (b + 1 < blocks && !when.includes(b + 1)) when.push(b + 1);
+      }
+      work += who.length * blocks + when.length * n;
+      let more = 0;
+      for (const p of who) more += (newEach[p] = ofPlayer(p)) - each[p];
+      for (const b of when) more += (newJoins[b] = joining(b)) - joins[b];
       const then = more > 0 ? Infinity : moved(place(line));
       if (more < 0 || (more === 0 && then < steps)) {
-        steps = then; newEach.forEach(([p, x]) => { each[p] = x; }); newJoins.forEach(([b, x]) => { joins[b] = x; });
+        steps = then; for (const p of who) each[p] = newEach[p]; for (const b of when) joins[b] = newJoins[b];
         return true;
       }
       cells.forEach(([p, b], i) => { line[p][b] = was[i]; });
@@ -148,6 +168,7 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   function exchanges(line, attempt) {
     const done = played(line); let made = false;
     for (const p of P) for (const q of P) for (const b of B) {
+      if (work > end) return false;
       const l = line[p][b], m = line[q][b];
       if (p === q || l < 0 || fixed(p, b) || fixed(q, b)) continue;
       if (m >= 0) { if (p < q && l !== m && attempt([[p, b, m], [q, b, l]])) made = true; continue; }
@@ -179,7 +200,7 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   }
   function search(from) {
     let best = polish(from);
-    for (let tries = Math.ceil(TRIES / (n * n * blocks)); tries > 0 && best.cost >= LINE; tries--) {
+    for (let tries = Math.ceil(TRIES / (n * n * blocks)); tries > 0 && best.cost >= LINE && work < end; tries--) {
       const line = best.line.map(row => [...row]);
       for (let i = 0; i < 4; i++) {
         const all = i % 2 ? through(line) : [];
@@ -196,6 +217,7 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   // free, then one of the same name, then any in his line.
   function place(line) {
     const court = [], last = P.map(() => -1);
+    work += blocks * (n + 4 * spots.length);
     for (const b of B) {
       const row = spots.map(() => null), left = [];
       for (const p of P) if (line[p][b] >= 0) {
@@ -218,7 +240,8 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
     return k;
   }
 
-  const { line } = found.slice(0, 3).map(f => search(f.line)).reduce((a, b) => (b.cost < a.cost ? b : a));
+  let end = work;
+  const { line } = found.slice(0, 3).map(f => { end += EXCHANGES / 3; return search(f.line); }).reduce((a, b) => (b.cost < a.cost ? b : a));
   const court = place(line);
   return {
     court, goal: keeper,

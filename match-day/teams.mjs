@@ -5,6 +5,11 @@
 //   text   what the coach typed, names  one label for each player, all different
 //   court  a label or null for each spot, bench  the others in their order
 //   minutes  of one period, changes  in each period
+//   second   who is in goal after half-time, when the coach has chosen somebody
+//   notes    [{ name, from, to, noDouble }]  who comes late or leaves early, in
+//            minutes from the start (to: null is the end), who must not sit twice
+//   edits    [{ block, court }]  blocks of the plan the coach has changed: a
+//            label or null for each spot; remade  the plan lost its edits
 //
 // An empty spot on the court means that nobody is left on the bench.
 import { possibleChanges, tellApart } from './plan.mjs';
@@ -39,6 +44,13 @@ export const GAMES = {
     '4-1-4-1': [...BACK4, ['DM', 270, 300], ['LM', 360, 110], ['CM', 360, 230], ['CM', 360, 370], ['RM', 360, 490], ['ST', 440, 300]],
     '5-3-2': [['GK', 150, 300], ['LWB', 220, 80], ['CB', 200, 190], ['CB', 195, 300], ['CB', 200, 410], ['RWB', 220, 520], ['LM', 300, 170], ['CM', 300, 300], ['RM', 300, 430], ['ST', 420, 235], ['ST', 420, 365]] } },
 };
+// Defence, midfield and attack are in the name of the formation: a wing-back
+// belongs to the five of 3-5-2 and to the five of 5-3-2.
+export function linesOf({ game, formation }) {
+  if (GAMES[game].sport === 'basketball') return ['G', 'G', 'F', 'F', 'F'];
+  const rows = formation.split('-').map(Number);
+  return ['GK', ...rows.flatMap((k, i) => Array(k).fill(i === 0 ? 'D' : i === rows.length - 1 ? 'A' : 'M'))];
+}
 export const spotsOf = ({ game, formation }) => GAMES[game].formations[formation];
 
 // Where a spot is on the page, in percent of the drawing: the goal we defend is
@@ -66,7 +78,7 @@ export function parseNames(text) {
 const withNumber = part => part.trim().replace(/^#?\s*(\d{1,3})\s*[.):,;\t–-]?\s*(?=\p{L})/u, '$1 ').replace(/^#(?=\d+$)/, '');
 
 // ── The state, and what can be done to it ────────────────────────────────────
-export const fresh = () => ({ game: '9v9', formation: '3-2-3', text: '', names: [], court: Array(9).fill(null), bench: [], ...timeOf('9v9'), keeperChanges: false });
+export const fresh = () => ({ game: '9v9', formation: '3-2-3', text: '', names: [], court: Array(9).fill(null), bench: [], ...timeOf('9v9'), keeperChanges: false, second: null, notes: [], edits: [], remade: false });
 function timeOf(game) { const [periods, minutes, changes] = GAMES[game].time; return { periods, minutes, changes }; }
 
 const seated = s => {
@@ -80,18 +92,38 @@ export function setText(s, text) {
   const names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
   if (names.length === s.names.length) s.names.forEach((old, i) => { if (!now.has(old) && !before.has(names[i])) renamed.set(old, names[i]); });
   const keep = name => (now.has(name) ? name : renamed.get(name) ?? null);
+  const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second);
+  const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench]);
-  return seated({ ...s, text, names, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+  return seated({ ...s, text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
 
-export function setFormation(s, formation) { return { ...s, formation }; }
+// Everybody on the court finds a place in the new formation: his position, or one
+// in his line, or the nearest that is free. The goalkeeper stays. Where there is
+// room for fewer, who is left goes to the bench; where there is room for more,
+// the bench comes on.
+function moveTo(s, next) {
+  const was = spotsOf(s), spots = spotsOf(next), wasLine = linesOf(s), line = linesOf(next), court = spots.map(() => null);
+  let left = s.court.map((name, from) => ({ name, from })).filter(x => x.name !== null);
+  const rules = [(i, j) => was[i][0] === spots[j][0], (i, j) => wasLine[i] === line[j], (i, j) => spots[j][0] !== 'GK' || !left.some(x => x.from !== i)];
+  for (const fits of rules) {
+    const pairs = left.flatMap(({ name, from }) => spots.flatMap((to, j) => (court[j] === null && fits(from, j) ? [{ name, j, far: Math.hypot(to[1] - was[from][1], to[2] - was[from][2]) }] : [])));
+    for (const { name, j } of pairs.sort((a, b) => a.far - b.far)) if (court[j] === null && !court.includes(name)) court[j] = name;
+    left = left.filter(x => !court.includes(x.name));
+  }
+  return seated({ ...next, court, bench: [...left.map(x => x.name), ...s.bench] });
+}
+
+export function setFormation(s, formation) { return formation === s.formation ? s : moveTo(s, { ...s, formation }); }
 
 export function setGame(s, game) {
   if (game === s.game) return s;
   const formation = Object.keys(GAMES[game].formations)[0], size = GAMES[game].formations[formation].length;
-  const everybody = [...s.court.filter(Boolean), ...s.bench];
   const usual = timeOf(s.game), untouched = Object.keys(usual).every(k => usual[k] === s[k]);      // a time the coach has set stays
-  return { ...s, ...(untouched ? timeOf(game) : {}), game, formation, court: Array.from({ length: size }, (_, i) => everybody[i] ?? null), bench: everybody.slice(size) };
+  const next = { ...s, ...(untouched ? timeOf(game) : {}), game, formation };
+  if (GAMES[game].sport === GAMES[s.game].sport) return moveTo(s, next);
+  const everybody = [...s.court.filter(Boolean), ...s.bench];
+  return { ...next, court: Array.from({ length: size }, (_, i) => everybody[i] ?? null), bench: everybody.slice(size) };
 }
 
 // Without a time that divides well, the nearest smaller number of changes.
@@ -112,12 +144,24 @@ export function swap(s, a, b) {
   return next;
 }
 
-// What comes back from the device: may be old, or not ours.
+export const noteOf = (s, name) => s.notes.find(x => x.name === name) ?? { name, from: 0, to: null, noDouble: false };
+export function setNote(s, name, part) {
+  const note = { ...noteOf(s, name), ...part }, others = s.notes.filter(x => x.name !== name);
+  return { ...s, notes: note.from || note.to !== null || note.noDouble ? [...others, note] : others };
+}
+
+// What comes back from the device: may be old, or not ours. What is new since
+// then is added first.
+export const complete = s => ({ second: null, notes: [], edits: [], remade: false, ...s });
 export function isState(s) {
   const text = x => typeof x === 'string';
   if (!s || !GAMES[s.game]?.formations[s.formation] || !text(s.text) || ![s.names, s.court, s.bench].every(Array.isArray)) return false;
   const whole = (n, most) => Number.isInteger(n) && n >= 1 && n <= most;
   if (!whole(s.periods, MOST_PERIODS) || !whole(s.minutes, MOST_MINUTES) || !possibleChanges(s.periods, s.minutes).includes(s.changes) || typeof s.keeperChanges !== 'boolean') return false;
+  const ours = n => n === null || s.names.includes(n), minute = m => Number.isInteger(m * 2) && m >= 0, blocks = s.periods * (s.changes + 1);
+  if (!Array.isArray(s.notes) || !Array.isArray(s.edits) || typeof s.remade !== 'boolean' || !ours(s.second)) return false;
+  if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;
+  if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench];
   return s.court.length === spotsOf(s).length && placed.every(text) && [...placed].sort().join('\n') === [...s.names].sort().join('\n')
     && new Set(placed).size === placed.length && !(s.court.includes(null) && s.bench.length);
