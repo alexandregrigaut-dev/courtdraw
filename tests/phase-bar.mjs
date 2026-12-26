@@ -82,12 +82,14 @@ const reach = (page, list) => page.evaluate(list => Object.fromEntries(list.map(
   const top = [[.5, .5], [.1, .5], [.9, .5]].map(([x, y]) => document.elementFromPoint(b.x + b.width * x, b.y + b.height * y)).find(t => !e.contains(t));
   return [sel, b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight ? `outside: ${b.left}-${b.right}, ${b.top}-${b.bottom}` : b.height < 39.5 ? `${b.height} px high` : top !== undefined ? `under ${top?.id || top?.className || top}` : 'ok']; })), list);
 const fine = (got, where) => { for (const [k, v] of Object.entries(got)) assert(v === 'ok', `${where}: ${k} ${v}`); };
+// The bars slide in when they open, on a busy machine later than expected. One that never arrives is still found.
+const atRest = page => page.waitForFunction(() => { const y = document.getElementById('btn-phase-prev').getBoundingClientRect().bottom, same = y === window.lastY; window.lastY = y; return same && y <= innerHeight; }, null, { timeout: 4000, polling: 100 }).catch(() => {});
 const ALWAYS = ['#btn-phase-prev', '#btn-phase-next', '#btn-play-anim', '#btn-add-phase'], MORE = ['#anim-speed-select', '#btn-cumulative', '#btn-loop'];
 
 for (const size of ['small phone', 'phone', 'small phone sideways', 'phone sideways', 'tablet']) test(`${size}: every phase control can be reached, with 2 to 10 phases`, async () => {
   for (const n of [2, 7, 10]) {
     const { ctx, page } = await open(size, { phases: n }); await page.waitForTimeout(500); const where = `${n} phases`;
-    assert(await page.locator('#toolbar-pin-btn').isVisible(), 'Hide is not there'); await page.evaluate(() => { loadPhase(1); }); await page.waitForTimeout(100);
+    assert(await page.locator('#toolbar-pin-btn').isVisible(), 'Hide is not there'); await page.evaluate(() => { loadPhase(1); }); await page.waitForTimeout(100); await atRest(page);
     fine(await reach(page, [...ALWAYS, '#btn-phase-more', '#toolbar-pin-btn']), where);
     assert((await page.locator('#phase-label').innerText()).replace(/\s|phase/gi, '') === `2/${n}`, await page.locator('#phase-label').innerText());
     assert((await reach(page, MORE))['#btn-loop'] === 'not there', 'the menu is open'); await page.click('#btn-phase-more'); fine(await reach(page, MORE), `${where}, menu`);
