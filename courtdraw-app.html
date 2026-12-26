@@ -154,7 +154,8 @@ body.portrait-mode #trial-banner {
   #trial-banner { font-size: 12.5px; gap: 8px; padding: 7px 10px; }
   #trial-banner .tb-btn { padding: 5px 10px; font-size: 12px; }
 }
-/* Match Chart card — shown on the racket-sport courts only. Deliberately a
+/* The card for Match Chart (racket courts) or Match Day (football and
+   basketball), see TOOL_CARDS. Deliberately a
    quieter sibling of #trial-banner: that one is about money the customer is
    about to be charged, this one is a suggestion. Lower z-index,
    so the trial banner always wins if both would show. */
@@ -485,6 +486,12 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
   outline: none; margin-bottom: 16px;
 }
 #court-search:focus { border-color: var(--accent); }
+.ft-tool { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; padding: 12px; margin-bottom: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; }
+.ft-tool img { width: 100%; height: auto; border-radius: 8px; }
+.ft-tool strong { font-size: 16px; }
+.ft-tool p { margin: 2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--text2); }
+.ft-tool a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; text-decoration: none; }
+.ft-free { text-align: center; font-size: 14px; color: var(--text2); }
 .court-category { margin-bottom: 20px; }
 .cat-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text2); margin-bottom: 8px; }
 .court-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
@@ -2176,9 +2183,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 </div>
 
 <div id="mc-card" role="status" aria-live="polite">
-  <span class="mc-text"><strong>Match Chart</strong> — our new free app. A parent charts the match from the stands and sends you the stats.</span>
-  <a class="mc-btn" id="mc-link" href="/match-chart" target="_blank" rel="noopener noreferrer" onclick="trackMatchChartClick()">Take a look</a>
-  <button class="mc-x" type="button" aria-label="Dismiss" onclick="dismissMatchChartCard()">&#10005;</button>
+  <span class="mc-text" id="mc-text"><strong>Match Chart</strong> — our new free app. A parent charts the match from the stands and sends you the stats.</span>
+  <a class="mc-btn" id="mc-link" href="/match-chart" target="_blank" rel="noopener noreferrer" onclick="trackToolCardClick()">Take a look</a>
+  <button class="mc-x" type="button" aria-label="Dismiss" onclick="dismissToolCard()">&#10005;</button>
 </div>
 
 <!-- Account dropdown -->
@@ -2379,6 +2386,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn tb-advanced" title="Training Sessions — chain plays into a plan" onclick="openSessionBuilder()">
     <span class="icon">📅</span><span>Sessions</span>
   </button>
+  <button class="tb-btn tb-advanced" id="btn-free-tools" title="Free tools: Match Day and Match Chart" onclick="openFreeTools()">
+    <span class="icon">🧰</span><span>Free tools</span>
+  </button>
   <button class="tb-btn tb-advanced" title="Cookie settings" data-cookie-settings>
     <span class="icon">🍪</span><span>Cookies</span>
   </button>
@@ -2548,6 +2558,35 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div id="pub-success-msg">✓ Published to Community Library!</div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Free tools. Both open in a new tab, so the drawing stays. -->
+<div class="modal-backdrop" id="modal-free-tools">
+  <div class="modal-sheet" style="max-width:480px;">
+    <div class="modal-header">
+      <span class="modal-title">Free tools</span>
+      <button class="modal-close" aria-label="Close" onclick="closeModal('modal-free-tools')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ft-tool" id="ft-match-day">
+        <img src="/assets/tools/match-day.webp" width="480" height="640" alt="" loading="lazy">
+        <div>
+          <strong>Match Day</strong>
+          <p>Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.</p>
+          <a class="btn-accent" id="ft-match-day-link" href="/match-day/" target="_blank" rel="noopener" onclick="openedTool('match_day', 'board')">Open Match Day</a>
+        </div>
+      </div>
+      <div class="ft-tool" id="ft-match-chart">
+        <img src="/assets/tools/match-chart.webp" width="480" height="640" alt="" loading="lazy">
+        <div>
+          <strong>Match Chart</strong>
+          <p>Chart a tennis match point by point and send the numbers to the coach.</p>
+          <a class="btn-accent" href="/match-chart" target="_blank" rel="noopener noreferrer" onclick="openedTool('match_chart', 'board')">Open Match Chart</a>
+        </div>
+      </div>
+      <p class="ft-free">Free for everyone. No account.</p>
     </div>
   </div>
 </div>
@@ -3022,7 +3061,7 @@ function setCourtChip(court) {
   document.title = `${emoji} ${court.name} — CourtDraw`;
   // Every path that sets a court runs through here — startup, the picker and
   // the share view — so this is the one place the card has to be decided.
-  maybeShowMatchChartCard(court.id);
+  maybeShowToolCard(court.id);
 }
 
 const COURTS = [
@@ -7473,16 +7512,41 @@ function dismissTrialBanner() {
   } catch {}
 }
 
-// ── Match Chart card ─────────────────────────────────────────────────────────
+// ── Free tools: the window and the card ─────────────────────────────────────
 // Match Chart is a separate, free app with no backend, no accounts and no
 // analytics — players are often minors. Nothing here may put tracking into it:
 // the outbound link carries no parameters and sends no referrer, and every
 // measurement below happens on CourtDraw's own GA4 property.
-const MATCH_CHART_COURTS = new Set([
-  'tennis_singles', 'tennis_doubles', 'padel', 'pickleball', 'table_tennis', 'beach_tennis',
-]);
-const MATCH_CHART_DISMISS_KEY = 'courtdraw_matchchart_dismissed';
-let _mcShownThisSession = false;
+// Match Day is a page of ours. It is told the sport of this court, nothing else.
+const TOOL_CARDS = {
+  match_chart: {
+    courts: new Set(['tennis_singles', 'tennis_doubles', 'padel', 'pickleball', 'table_tennis', 'beach_tennis']),
+    dismissed: 'courtdraw_matchchart_dismissed', rel: 'noopener noreferrer',
+    text: document.getElementById('mc-text').innerHTML,   // the card as it stands in the page
+  },
+  match_day: {
+    courts: new Set(['football_full', 'football_half', 'basketball_full', 'basketball_half']),
+    dismissed: 'courtdraw_matchday_dismissed', rel: 'noopener',
+    text: '<strong>Match Day</strong> — our new free tool. Set the line-up and get a fair substitution plan.',
+  },
+};
+const cardFor = courtId => Object.keys(TOOL_CARDS).find(tool => TOOL_CARDS[tool].courts.has(courtId));
+const matchDayAddress = courtId => '/match-day/' + (TOOL_CARDS.match_day.courts.has(courtId) ? '?sport=' + courtId.split('_')[0] : '');
+function openedTool(tool, place) {
+  try { gtag('event', 'free_tool_open', { tool, place }); } catch {}
+}
+function openFreeTools() {
+  // The one that fits this court stands first.
+  const day = document.getElementById('ft-match-day'), chart = document.getElementById('ft-match-chart');
+  if (COURTS.find(c => c.id === state.courtId)?.category === 'racket') day.before(chart); else chart.before(day);
+  document.getElementById('ft-match-day-link').href = matchDayAddress(state.courtId);
+  openModal('modal-free-tools');
+}
+let _mcTool = 'match_chart';
+// Any other message on the board: the card is never there together with one.
+const OTHER_MESSAGES = '#pc-bar, #trial-banner.show, #return-visitor-banner.visible, #pwa-banner.visible, #export-share-banner.show';
+let _mcGaveWay = false;
+const _mcShownThisSession = new Set();
 // `var`: the first layout pass can run before this line does.
 var _mcHeight = 0, _stripHeight = 0;
 
@@ -7510,23 +7574,26 @@ const _laterVisit = (() => {
   } catch { return false; }   // storage blocked: we cannot tell, so no card
 })();
 
-function matchChartDismissed() {
-  try { return localStorage.getItem(MATCH_CHART_DISMISS_KEY) === '1'; }
+function toolCardDismissed(tool) {
+  try { return localStorage.getItem(TOOL_CARDS[tool].dismissed) === '1'; }
   catch { return false; }
 }
 
-function dismissMatchChartCard() {
-  const el = document.getElementById('mc-card');
-  if (el) el.classList.remove('show');
+function hideToolCard() {
+  document.getElementById('mc-card').classList.remove('show');
   layoutTopStrip();
-  // Permanent, unlike the trial banner's day-long dismissal. This is a
-  // suggestion; someone who has said no to it has said no.
-  try { localStorage.setItem(MATCH_CHART_DISMISS_KEY, '1'); } catch {}
-  try { gtag('event', 'match_chart_dismissed'); } catch {}
 }
 
-function trackMatchChartClick() {
-  try { gtag('event', 'match_chart_click'); } catch {}
+function dismissToolCard() {
+  hideToolCard();
+  // Permanent, unlike the trial banner's day-long dismissal. This is a
+  // suggestion; someone who has said no to it has said no.
+  try { localStorage.setItem(TOOL_CARDS[_mcTool].dismissed, '1'); } catch {}
+  try { gtag('event', _mcTool + '_dismissed'); } catch {}
+}
+
+function trackToolCardClick() {
+  openedTool(_mcTool, 'board_card');
 }
 
 // Gives the card or the cookie question its own strip and starts the board below it.
@@ -7559,33 +7626,40 @@ function onCookieBar() {
 window.addEventListener('cookie-bar', onCookieBar);
 onCookieBar();
 
-function maybeShowMatchChartCard(courtId) {
-  const el = document.getElementById('mc-card');
-  if (!el) return;
+function maybeShowToolCard(courtId) {
+  const el = document.getElementById('mc-card'), tool = cardFor(courtId);
 
   // A shared play opened by a stranger is somebody else's board, not a place
-  // to advertise. The trial banner outranks this: two stacked banners would
-  // cover the board in portrait, and a charge about to land matters more.
-  const blocked = document.body.classList.contains('share-view')
-    || document.getElementById('pc-bar')
-    || (document.getElementById('trial-banner') || {}).classList?.contains('show');
+  // to advertise. And two stacked messages would cover the board.
+  const blocked = document.body.classList.contains('share-view') || _mcGaveWay || document.querySelector(OTHER_MESSAGES);
 
-  if (!_laterVisit || !MATCH_CHART_COURTS.has(courtId) || matchChartDismissed() || blocked) {
-    el.classList.remove('show');
-    layoutTopStrip();
-    return;
+  if (!_laterVisit || !tool || toolCardDismissed(tool) || blocked) { hideToolCard(); return; }
+
+  if (_mcTool !== tool) {
+    const link = document.getElementById('mc-link');
+    document.getElementById('mc-text').innerHTML = TOOL_CARDS[tool].text;
+    link.rel = TOOL_CARDS[tool].rel;
+    _mcTool = tool;
   }
-
+  document.getElementById('mc-link').href = tool === 'match_day' ? matchDayAddress(courtId) : '/match-chart';
   el.classList.add('show');
   layoutTopStrip();
   if (!_mcHeight) return;   // a pinned toolbar or a photo has its place
   // Once per page load, not once per court switch: flipping between tennis and
   // padel would otherwise report several impressions to one pair of eyes.
-  if (!_mcShownThisSession) {
-    _mcShownThisSession = true;
-    try { gtag('event', 'match_chart_shown', { court: courtId }); } catch {}
+  if (!_mcShownThisSession.has(tool)) {
+    _mcShownThisSession.add(tool);
+    try { gtag('event', tool + '_shown', { court: courtId }); } catch {}
   }
 }
+// Whatever comes later goes first. The card then stays away in this visit, so
+// that the board does not move again when the other message closes.
+const _otherMessage = new MutationObserver(() => {
+  if (!document.getElementById('mc-card').classList.contains('show') || !document.querySelector(OTHER_MESSAGES)) return;
+  _mcGaveWay = true;
+  hideToolCard();
+});
+for (const id of ['trial-banner', 'return-visitor-banner', 'pwa-banner', 'export-share-banner']) _otherMessage.observe(document.getElementById(id), { attributes: true, attributeFilter: ['class'] });
 
 function maybeShowTrialBanner(data) {
   const el = document.getElementById('trial-banner');
@@ -7611,8 +7685,6 @@ function maybeShowTrialBanner(data) {
     ? `Your ${planName} trial ends <strong>${when}</strong>, then <strong>${amount}</strong> will be charged. Cancel before then and nothing is charged.`
     : `Your ${planName} trial ends <strong>${when}</strong>. Cancel before then and nothing is charged.`;
   el.classList.add('show');
-  document.getElementById('mc-card').classList.remove('show');   // never both
-  layoutTopStrip();
 }
 
 async function openBillingPortal() {

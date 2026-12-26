@@ -182,7 +182,7 @@ test('no Match Chart card on a first visit, on any device, reloads included', as
     const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
     await ctx.route(u => u.origin !== BASE, r => r.abort());
     const page = await ctx.newPage();
-    const shown = async () => page.evaluate(() => { maybeShowMatchChartCard('padel'); return document.getElementById('mc-card').classList.contains('show'); });
+    const shown = async () => page.evaluate(() => { maybeShowToolCard('padel'); return document.getElementById('mc-card').classList.contains('show'); });
     await page.goto(BASE + '/courtdraw-app.html?court=padel'); await page.waitForTimeout(900);
     assert(!(await shown()), `${size}: shown on the first visit`);
     await page.evaluate(() => dismissWelcome());

@@ -75,6 +75,10 @@
 # earning impressions separately from the canonical /basketball-tactics-board/
 # — both served 200 with no redirect, splitting ranking signal.
 [[redirects]]
+  from = "/match-day"
+  to   = "/match-day/"
+  status = 301
+[[redirects]]
   from = "/pe-teachers"
   to   = "/pe-teachers/"
   status = 301

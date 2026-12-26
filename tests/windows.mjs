@@ -89,10 +89,10 @@ async function appReady(page) {
   await page.waitForTimeout(300);
 }
 
-const WINDOWS = ['modal-court-picker', 'modal-save-quick', 'modal-library', 'modal-session', 'modal-pro-upgrade', 'modal-paywall', 'modal-welcome',
+const WINDOWS = ['modal-court-picker', 'modal-save-quick', 'modal-library', 'modal-session', 'modal-free-tools', 'modal-pro-upgrade', 'modal-paywall', 'modal-welcome',
   'modal-confirm', 'modal-feature-preview', 'modal-phase-teaser', 'pwa-ios-modal', 'community-library-modal'];
 const show = (page, id) => page.evaluate((id) => {
-  const own = { 'modal-court-picker': () => openCourtPicker(), 'modal-library': () => openLibrary(), 'modal-paywall': () => openPaywall(), 'modal-session': () => openModal(id),
+  const own = { 'modal-court-picker': () => openCourtPicker(), 'modal-library': () => openLibrary(), 'modal-paywall': () => openPaywall(), 'modal-free-tools': () => openFreeTools(), 'modal-session': () => openModal(id),
     'modal-feature-preview': () => showFeaturePreview('video', 'Video overlay is a Pro feature.'), 'modal-phase-teaser': () => openPhaseTeaser(), 'community-library-modal': () => openCommunityLibrary() }[id];
   own ? own() : document.getElementById(id).classList.contains('modal-backdrop') ? openModal(id) : document.getElementById(id).classList.add('visible');
 }, id);
