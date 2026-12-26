@@ -137,6 +137,11 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #shared-minutes li { border-bottom: 1px solid #cbd5e1; font-size: 1.0625rem; }
 #shared .row { padding-right: 0; }
 #shared .row::after { display: none; }
+/* The minutes stay beside the name, however narrow the column is. */
+#shared-minutes .row { flex-wrap: nowrap; }
+#shared-minutes .name { min-width: min(5rem, 45%); }
+#shared-minutes .bar { flex: 2 1 0; min-width: 0; }
+#shared-minutes .min { flex: 0 1 auto; }
 #shared .main { max-width: 480px; margin: 24px auto 0; text-decoration: none; }
 .told { margin-bottom: 8px; padding: 10px 12px; font-weight: 700; background: #fef3c7; border-left: 5px solid #b45309; border-radius: 6px; }
 
@@ -179,7 +184,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   .court { max-width: 380px; }
   [data-shared] main { display: block; }
   #shared { margin: 0; padding: 20px 24px 28px; border-radius: 16px; }
-  .sheet { display: grid; grid-template-columns: 300px 1.4fr 1fr; gap: 0 36px; }
+  .sheet { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1.3fr) minmax(230px, 1fr); gap: 0 clamp(20px, 3vw, 36px); }
   #shared .men { --man: 64px; }
   .men { --man: 78px; }
   body[data-step] #bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; padding: 8px 14px 10px; border-top: 1px solid var(--line); }
@@ -210,6 +215,6 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   .on-paper { background: #fff; }
   .on-paper > *:not(#paper) { display: none !important; }
   .on-paper > #paper { display: block; }
-  #paper > svg { display: block; width: 536pt; max-width: 100%; height: auto; margin: 0 auto; break-inside: avoid; }
+  #paper > svg { display: block; width: 506pt; max-width: 100%; height: auto; margin: 0 auto; break-inside: avoid; }
   #paper > svg + svg { break-before: page; }
 }
