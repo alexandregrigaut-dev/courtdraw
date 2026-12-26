@@ -151,7 +151,7 @@ test('the first line they draw on a play chooses their free court; with a court 
     await page.waitForTimeout(1000);
     const b = await board(page), said = await page.evaluate(() => said.join(' | '));
     assert(b.arrows.length === play.objects.length + drawn && b.free === after, `${own || 'none'}: ${b.arrows.length} arrows, free court ${b.free}`);
-    assert(drawn ? /court is yours/.test(said) : /paywall/.test(b.over), `${own || 'none'}: said "${said}", over it ${b.over}`);
+    assert(drawn ? /courts? (is|are) yours/.test(said) : /paywall/.test(b.over), `${own || 'none'}: said "${said}", over it ${b.over}`);
     await ctx.close();
   }
 });

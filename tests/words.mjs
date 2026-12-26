@@ -92,6 +92,19 @@ test('the free plan is one court everywhere, never one sport', () => {
   none(found([...PAGES, ...MADE], /\bone sport\b(?! still| and stretched)[^.<]{0,40}\bfree|\bfree[^.<]{0,60}\b(one|1|single) sport\b|limited to one sport|one sport is free|all court variants[^.<]*|switch sport in one tap/gi, f => f.endsWith('.html') ? words(f) + (f === 'courtdraw-app.html' ? read(f) : '') : read(f)));
 });
 
+test('half and full court are promised for basketball and football only, and where the free plan is explained', () => {
+  const says = { 'index.html': 'Basketball and football: half and full court.', 'pe-teachers/index.html': 'Basketball and football: half and full court.', 'courtdraw-app.html': 'Basketball and football: half and full court.',
+    'basketball-tactics-board/index.html': 'Basketball: half and full court.', 'football-tactics-board/index.html': 'Football: half and full pitch.' };
+  const wrong = Object.keys(says).filter(f => !read(f).includes(says[f]));
+  for (const f of [...PAGES, ...MADE]) for (const m of read(f).matchAll(/(.{0,26})\bhalf and full (court|pitch)(?! are)/gi)) {
+    if (!/(Basketball and football|Basketball|Football): $/.test(m[1])) wrong.push(`${f}: ${m[0]}`);
+    if (!says[f]) wrong.push(`${f} is about another sport: ${m[0]}`);
+  }
+  // In the questions too, for people and for search engines.
+  for (const f of Object.keys(says).filter(f => /index/.test(f) && !/pe-/.test(f))) if (read(f).split(says[f]).length < 4) wrong.push(`${f}: plan, question and search data`);
+  none(wrong);
+});
+
 // ── (c) (d) what is Pro says so ─────────────────────────────────────────────
 test('a sentence about PDF, phases or animation says that it is Pro', () => {
   const bad = [];

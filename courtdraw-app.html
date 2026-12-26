@@ -5197,11 +5197,8 @@ function confirmClear() {
   // For free users on a locked court (e.g. loaded a community play): warn that
   // clearing will return them to their free court, not give them a blank locked canvas.
   const msgEl = document.querySelector('#modal-confirm .confirm-body p');
-  const isOnLockedCourt = !state.isPro && !state.isClub && state.freeCourt
-    && state.courtId !== state.freeCourt
-    && !COURTS.find(c => c.id === state.courtId)?.free;
   if (msgEl) {
-    if (isOnLockedCourt) {
+    if (courtIsLocked()) {
       const freeCourtName = COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your court';
       msgEl.textContent = `Clear this play? You'll be returned to your free ${freeCourtName} court.`;
     } else {
@@ -5229,13 +5226,9 @@ function clearBoard() {
   // Guard: free users must not end up with a blank canvas on a locked court.
   // If they cleared a community play that was on a court they don't own,
   // silently redirect them back to their free court.
-  if (!state.isPro && !state.isClub && state.freeCourt) {
-    const isOnLockedCourt = state.courtId !== state.freeCourt
-      && !COURTS.find(c => c.id === state.courtId)?.free;
-    if (isOnLockedCourt) {
-      boardIsKept();   // cleared on purpose: nothing to bring back
-      switchCourt(state.freeCourt, false);
-    }
+  if (courtIsLocked()) {
+    boardIsKept();   // cleared on purpose: nothing to bring back
+    switchCourt(state.freeCourt, false);
   }
 }
 
@@ -5509,12 +5502,7 @@ function makeDraggable(el, idx) {
     const near = nearestToken(el, e.clientX, e.clientY);
     if (near !== el && near._pull) return near._pull(e);
     // Free users on a locked court: token drag is also blocked
-    if (!state.isPro && !state.isClub && state.freeCourt
-        && state.courtId !== state.freeCourt
-        && !COURTS.find(c => c.id === state.courtId)?.free) {
-      openCourtPaywall(COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your sport');
-      return;
-    }
+    if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
     dragging = true; hasMoved = false; before = boardNow();
     ox = e.clientX; oy = e.clientY;
     startL = parseFloat(el.style.left) || 0;
@@ -5670,7 +5658,7 @@ function renderCourtGrid(filter) {
   if (!state.isPro && !state.isClub && !state.freeCourt) {
     const banner = document.createElement('div');
     banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
-    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you draw on is yours, free. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.';
+    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you draw on is yours, free. Basketball and football: half and full court. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.';
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
@@ -5692,8 +5680,8 @@ function renderCourtGrid(filter) {
     for (const c of grouped[cat]) {
       const card = document.createElement('div');
       const isActive = c.id === state.courtId;
-      const isLocked = !state.isPro && !state.isClub && !!state.freeCourt && c.id !== state.freeCourt && !c.free;
-      const isFree = !state.isPro && !state.isClub && c.id === state.freeCourt;
+      const isLocked = courtIsLocked(c.id);
+      const isFree = !state.isPro && !state.isClub && isTheirFreeCourt(c.id);
       card.className = `court-card${isActive?' active':''}${isLocked?' locked':''}`;
       // Point 3: locked courts show full color with lock overlay instead of faded
       const lockOverlay = isLocked ? '<div class="court-lock-overlay"><span class="court-lock-badge">🔒 Pro</span></div>' : '';
@@ -5712,10 +5700,17 @@ function renderCourtGrid(filter) {
 
 function filterCourts(q) { renderCourtGrid(q); }
 
+// Basketball and football: half and full court are one free court. What is
+// stored stays the one they began on, so it also holds for those who have one.
+const ONE_FREE_COURT = [['basketball_half', 'basketball_full'], ['football_half', 'football_full']];
+const freeCourtPair = () => ONE_FREE_COURT.find(pair => pair.includes(state.freeCourt));
+function isTheirFreeCourt(id) {
+  return !!state.freeCourt && (freeCourtPair() || [state.freeCourt]).includes(id);
+}
 // A board on a court that is not theirs: they can look at it, not draw on it.
-function courtIsLocked() {
-  return !state.isPro && !state.isClub && !!state.freeCourt && state.courtId !== state.freeCourt
-    && !COURTS.find(c => c.id === state.courtId)?.free;
+function courtIsLocked(id = state.courtId) {
+  return !state.isPro && !state.isClub && !!state.freeCourt && !isTheirFreeCourt(id)
+    && !COURTS.find(c => c.id === id)?.free;
 }
 function freeCourtName() {
   return COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your sport';
@@ -5732,7 +5727,7 @@ function claimFreeCourt() {
   state.freeCourt = court.id;
   saveToStorage();
   setTimeout(() => showToast(
-    'This court is yours, free. Tap Share to send your play.',
+    `${freeCourtPair() ? 'Half and full court are' : 'This court is'} yours, free. Tap Share to send your play.`,
     5000
   ), 800);
 }
@@ -5750,8 +5745,7 @@ function showCourt() {
 function switchCourt(id, locked, skipReset) {
   if (locked) {
     closeModal('modal-court-picker');
-    const freeName = COURTS.find(c => c.id === state.freeCourt)?.name || 'your sport';
-    openCourtPaywall(freeName);
+    openCourtPaywall(freeCourtPair() ? freeCourtName() : COURTS.find(c => c.id === state.freeCourt)?.name);
     return;
   }
   // Clear attribution whenever the court changes (user is leaving the loaded tactic)
@@ -6768,7 +6762,7 @@ function openCourtPaywall(freeName) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   document.getElementById('paywall-hero-icon').textContent  = '🏟';
-  document.getElementById('paywall-hero-title').textContent = `You're on your free ${sport} court`;
+  document.getElementById('paywall-hero-title').textContent = `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}`;
   document.getElementById('paywall-reason').textContent     = 'Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.';
   paywallShowPlans();
   openModal('modal-paywall');
