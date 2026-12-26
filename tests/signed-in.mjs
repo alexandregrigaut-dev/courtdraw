@@ -65,15 +65,15 @@ test('homepage, signed out: "Sign in" is there at once, without waiting for Fire
 test('homepage, signed in: neither while it is not known, then the board and "Sign out"', async () => {
   for (const session of ['form', 'kept']) { const v = await visitor(PHONE, { session }); v.slow = 1500; v.recordSlow = 800; await v.go('/'); await v.page.waitForFunction(() => window.toggleNavDropdown);
     same(await menu(v.page), [], `${session}, not known yet:`); assert(!(await top(v.page))[1], 'the initials came too early');
-    await v.page.waitForFunction(() => document.getElementById('nav-user-wrap').style.display === 'flex'); same(await menu(v.page), ['Open the board', 'Sign out'], `${session}, known, the plan not yet:`);
+    await v.page.waitForFunction(() => document.getElementById('nav-user-wrap')?.style.display === 'flex'); same(await menu(v.page), ['Open the board', 'Sign out'], `${session}, known, the plan not yet:`);
     same(await v.page.locator('#nav-avatar').textContent(), 'CO'); assert(!await v.page.locator('#nav-plan-pill').isVisible(), 'a plan before it is known');
-    await v.page.waitForFunction(() => document.getElementById('nav-plan-pill').textContent === 'Pro'); assert(await v.page.locator('#nav-plan-pill').isVisible(), 'the plan');
-    same(await v.page.locator('.mob-cta a:visible').getAttribute('href'), '/app'); await v.page.tap('.mob-cta button'); await v.page.waitForLoadState('load'); await v.page.waitForFunction(() => !document.getElementById('nav-mobile-menu').classList.contains('open')); await wait(500);
+    await v.page.waitForFunction(() => document.getElementById('nav-plan-pill')?.textContent === 'Pro'); assert(await v.page.locator('#nav-plan-pill').isVisible(), 'the plan');
+    same(await v.page.locator('.mob-cta a:visible').getAttribute('href'), '/app'); await v.page.tap('.mob-cta button'); await v.page.waitForLoadState('load'); await v.page.waitForFunction(() => !document.getElementById('nav-mobile-menu')?.classList.contains('open')); await wait(500);
     same(await menu(v.page), ['Sign in'], 'signed out:'); same(v.errors, []); await v.ctx.close(); }
 });
 test('homepage on a computer: no "Sign in" for somebody who is signed in, at no moment', async () => {
   const v = await visitor(COMPUTER); v.slow = 800; await v.go('/'); await v.page.waitForFunction(() => window.toggleNavDropdown); same(await top(v.page), [false, false], 'not known yet:');
-  await v.page.waitForFunction(() => document.getElementById('nav-user-wrap').style.display === 'flex'); same(await top(v.page), [false, true], 'known:'); await v.ctx.close();
+  await v.page.waitForFunction(() => document.getElementById('nav-user-wrap')?.style.display === 'flex'); same(await top(v.page), [false, true], 'known:'); await v.ctx.close();
 });
 test('homepage, the session has ended: "Sign in" comes back', async () => {
   const v = await visitor(PHONE); v.ended = true; await v.go('/'); await v.page.waitForFunction(() => window.toggleNavDropdown); await wait(700); same(await menu(v.page), ['Sign in']); await v.ctx.close();
@@ -107,15 +107,30 @@ function club(v) { const gate = {}; for (const [name, a] of [['get-club-data', C
 test('club page: everything is asked for side by side, the plays once, and each number shows as it comes', async () => {
   const v = await visitor(PHONE, { record: { plan: 'club' } }), let_ = club(v); await v.go('/club-admin.html'); await wait(1500);
   same([...v.asked].sort(), ['get-club-data', 'get-club-members', 'get-club-tactics']); assert(!(await seen(v.page)).open, 'open before the server said whose club it is');
-  let_['get-club-data'](); await v.page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code').textContent)); same(await seen(v.page), { open: true, usable: true, title: 'Riverside — Admin', coaches: '—', tactics: '—', code: 'ABC123' });
-  let_['get-club-members'](); await v.page.waitForFunction(() => document.getElementById('stat-coaches').textContent === '1 / 10'); assert(await v.page.locator('.coach-email').evaluate(e => e.textContent === 'b@example.com' && e.clientWidth >= 150 && e.scrollWidth <= e.clientWidth), 'the email of the coach cannot be read'); same((await seen(v.page)).tactics, '—');
-  let_['get-club-tactics'](); await v.page.waitForFunction(() => document.getElementById('stat-tactics').textContent === '1'); assert(await v.page.locator('#roster-list').getByText('1 play', { exact: true }).isVisible(), 'the plays of the coach');
+  let_['get-club-data'](); await v.page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code')?.textContent)); same(await seen(v.page), { open: true, usable: true, title: 'Riverside — Admin', coaches: '—', tactics: '—', code: 'ABC123' });
+  let_['get-club-members'](); await v.page.waitForFunction(() => document.getElementById('stat-coaches')?.textContent === '1 / 10'); assert(await v.page.locator('.coach-email').evaluate(e => e.textContent === 'b@example.com' && e.clientWidth >= 150 && e.scrollWidth <= e.clientWidth), 'the email of the coach cannot be read'); same((await seen(v.page)).tactics, '—');
+  let_['get-club-tactics'](); await v.page.waitForFunction(() => document.getElementById('stat-tactics')?.textContent === '1'); assert(await v.page.locator('#roster-list').getByText('1 play', { exact: true }).isVisible(), 'the plays of the coach');
   same(v.asked.length, 3); same(v.errors, []); await v.ctx.close();
 });
 test('club page: the name stands at once on the next visit, and nothing can be pressed before the answer', async () => {
-  const v = await visitor(PHONE, { record: { plan: 'club' } }); let let_ = club(v); for (const k in let_) let_[k](); await v.go('/club-admin.html'); await v.page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code').textContent));
+  const v = await visitor(PHONE, { record: { plan: 'club' } }); let let_ = club(v); for (const k in let_) let_[k](); await v.go('/club-admin.html'); await v.page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code')?.textContent));
   let_ = club(v); v.slow = 1500; await v.go('/club-admin.html'); await v.page.waitForFunction(() => document.getElementById('admin-content')?.checkVisibility(), null, { timeout: 1200 }); same(await seen(v.page), { open: true, usable: false, title: 'Riverside — Admin', coaches: '—', tactics: '—', code: '——' });
   let_['get-club-data']({ ...CLUB, clubName: 'Harbor' }); await v.page.waitForFunction(() => !document.getElementById('admin-content').inert); same((await seen(v.page)).title, 'Harbor — Admin'); same(await v.page.inputValue('#club-name-field'), 'Harbor'); await v.ctx.close();
+});
+const LOGO = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22/%3E', STANDARD = ['#60a5fa', '#dc2626'];
+const logo = page => page.evaluate(() => { const e = id => document.getElementById(id); return { shown: e('logo-preview').checkVisibility(), address: e('club-logo-url').value, button: e('btn-remove-logo').checkVisibility(), colors: [e('color-team-a').value, e('color-team-b').value] }; });
+const answered = page => page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code')?.textContent));
+test('club page: a logo and colors removed on another device go when the server answers', async () => {
+  const v = await visitor(PHONE, { storage: LOOK({ logoUrl: LOGO }) }), let_ = club(v); await v.go('/club-admin.html'); await v.page.waitForFunction(() => document.getElementById('admin-content')?.checkVisibility());
+  same(await logo(v.page), { shown: true, address: LOGO, button: true, colors: ['#112244', '#aa1122'] }, 'kept:'); let_['get-club-data']({ ...CLUB, teamColorA: null, teamColorB: null }); await answered(v.page);
+  same(await logo(v.page), { shown: false, address: '', button: false, colors: STANDARD }, 'after the answer:'); await v.ctx.close();
+});
+test('club page: a logo removed here is gone on the next visit too, and only if the server took it', async () => {
+  const v = await visitor(PHONE); let let_ = club(v); for (const k in let_) k === 'get-club-data' ? let_[k]({ ...CLUB, logoUrl: LOGO }) : let_[k](); await v.go('/club-admin.html'); await answered(v.page);
+  const kept = () => v.page.evaluate(() => JSON.parse(localStorage.getItem('courtdraw_club_look')).logoUrl), says = () => v.page.locator('#logo-status').textContent();
+  v.functions['update-club-logo'] = async () => [{}, 500]; await v.page.tap('#btn-remove-logo'); await v.page.waitForFunction(() => document.getElementById('logo-status')?.textContent); assert(/Could not remove/.test(await says()), await says()); same([(await logo(v.page)).shown, await kept()], [true, LOGO], 'refused:');
+  v.functions['update-club-logo'] = async () => [{ ok: true }]; await v.page.tap('#btn-remove-logo'); await v.page.getByText('Logo removed').waitFor(); same([(await logo(v.page)).shown, await kept()], [false, null], 'removed:');
+  let_ = club(v); await v.go('/club-admin.html'); await v.page.waitForFunction(() => document.getElementById('admin-content')?.checkVisibility()); const next = await logo(v.page); same([next.shown, next.address, next.button], [false, '', false], 'the next visit, before the answer:'); await v.ctx.close();
 });
 test('club page: only the owner of the club gets that far', async () => {
   for (const look of [{ owner: undefined }, { uid: 'u2' }]) { const v = await visitor(PHONE, { storage: LOOK(look) }), let_ = club(v); await v.go('/club-admin.html'); await wait(1200); assert(!(await seen(v.page)).open, JSON.stringify(look)); let_['get-club-members']({}, 403); let_['get-club-tactics']({}, 403); let_['get-club-data']({}, 403); await v.page.getByText('Club plan required').waitFor(); await v.ctx.close(); }

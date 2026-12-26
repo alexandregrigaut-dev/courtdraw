@@ -8137,7 +8137,7 @@ function showKeptClub() {
   };
   if (window.keptSession) show(); else s.onload = show;
 }
-async function loadClubLook(user) {
+async function loadClubLook(user, ownLogo) {   // ownLogo: on the owner's account, for a club without one
   const mine = () => state.isClub && window.__currentUser && window.__currentUser.uid === user.uid;
   try {
     const token = await user.getIdToken();
@@ -8146,13 +8146,14 @@ async function loadClubLook(user) {
     if (!res.ok || !mine()) return;   // keep what is on screen
     const look = await res.json();
     if (!mine()) return;
-    try { localStorage.setItem(CLUB_LOOK_KEY, JSON.stringify({ uid: user.uid, owner: state.isClubOwner, ...look })); } catch {}
+    try { localStorage.setItem(CLUB_LOOK_KEY, JSON.stringify({ uid: user.uid, owner: state.isClubOwner, ...look })); } catch { forgetClubLook(); }
     if (look.clubName) {
       state.clubName = look.clubName;
       localStorage.setItem('courtdraw_club_name', look.clubName);
     }
-    if (look.logoUrl) state.clubLogoUrl = look.logoUrl;
+    state.clubLogoUrl = look.logoUrl || ownLogo || null;   // none: the kept one has been removed
     updateHeaderLogo();
+    showMyClubLogo();
     // A color picked while this was loading is the coach's latest wish.
     if (_teamColorPicked) return;
     state.teamColorA = safeColor(look.teamColorA, null) || safeColor(localStorage.getItem('courtdraw_color_a'), null);
@@ -8198,6 +8199,16 @@ function updateClubUI() {
   if (state.isClub && !state.isClubOwner) loadMyClub();
 }
 
+function showMyClubLogo() {
+  const logoEl = document.getElementById('my-club-logo');
+  if (!logoEl) return;
+  if (state.clubLogoUrl) {
+    logoEl.src = state.clubLogoUrl;
+    logoEl.alt = (state.clubName || 'Club') + ' logo';
+  }
+  logoEl.style.display = state.clubLogoUrl ? 'inline' : 'none';
+}
+
 // ── My Club panel (coaches only) ──────────────────────────────────────────
 async function loadMyClub() {
   const user = window.__currentUser;
@@ -8207,17 +8218,7 @@ async function loadMyClub() {
   const nameEl = document.getElementById('my-club-name');
   if (nameEl && state.clubName) nameEl.textContent = state.clubName;
 
-  // Show club logo if available
-  const logoEl = document.getElementById('my-club-logo');
-  if (logoEl) {
-    if (state.clubLogoUrl) {
-      logoEl.src = state.clubLogoUrl;
-      logoEl.alt = (state.clubName || 'Club') + ' logo';
-      logoEl.style.display = 'inline';
-    } else {
-      logoEl.style.display = 'none';
-    }
-  }
+  showMyClubLogo();
 
   // Fetch roster
   const rosterEl = document.getElementById('my-club-roster');
@@ -8234,10 +8235,10 @@ async function loadMyClub() {
 
     // Update name + logo from server data (may be more current)
     if (clubName && nameEl) nameEl.textContent = clubName;
-    if (logoUrl && !state.clubLogoUrl) {
+    if (logoUrl !== undefined) {   // null: the club has none, or no longer
       state.clubLogoUrl = logoUrl;
       updateHeaderLogo();
-      if (logoEl) { logoEl.src = logoUrl; logoEl.style.display = 'inline'; }
+      showMyClubLogo();
     }
 
     if (!members || !members.length) {
@@ -11592,7 +11593,7 @@ onAuthStateChanged(auth, async user => {
       };
       if (typeof window.__updatePro === 'function')
         window.__updatePro(isPro, isClub, data.clubId || null, look.clubName || data.clubName || data.clubId || '', isClubOwner, look.logoUrl || data.clubLogoUrl || null, look.teamColorA, look.teamColorB);
-      if (isClub) loadClubLook(user);
+      if (isClub) loadClubLook(user, isClubOwner && data.clubLogoUrl);
 
       // Cookies refused since their last checkout: drop the analytics number
       // kept from it. Tried again on the next visit if it does not get through.

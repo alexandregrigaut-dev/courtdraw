@@ -268,6 +268,20 @@ test('the early label opens nothing, and goes when the club is gone', async () =
   same(await now(), { label: 'CLUB ✦', logo: true, club: false, locked: true }, 'before'); assert(!await page.evaluate(() => state.isPro), 'paid features');
   await page.waitForFunction(() => window.__planState); await page.waitForTimeout(200); same(await now(), { label: 'Upgrade ✦', logo: false, club: false, locked: true }, 'after'); await shows(page, BLUE, DEFAULT_RED, 'after'); await ctx.close();
 });
+test('a logo the club has removed since goes when the server answers, also in "My club"', async () => {
+  for (const uid of ['owner', 'coach']) {
+    world(); const { ctx, page } = await open(uid);
+    await page.evaluate(k => localStorage.setItem('firebase:authUser:x:[DEFAULT]', JSON.stringify({ uid: k })), uid); docs['clubs/club_owner'].logoUrl = null; lookDelay = 1200;
+    await ctx.route('**/get-club-members', async r => { await new Promise(k => setTimeout(k, 1200)); await r.fulfill({ contentType: 'application/json', body: JSON.stringify({ members: [], clubName: 'Riverside', logoUrl: null }) }).catch(() => {}); });
+    const now = () => page.evaluate(() => [document.getElementById('club-header-logo').style.display === 'block', document.getElementById('logo-svg').style.display !== 'none', state.clubLogoUrl]);
+    await page.reload(); await page.waitForTimeout(500); same((await now()).slice(0, 2), [true, false], `${uid}, the kept logo`);
+    await page.waitForTimeout(1300); same(await now(), [false, true, null], `${uid}, after the answer`); same(await page.evaluate(() => document.getElementById('my-club-logo').style.display === 'inline'), false, `${uid}, My club`);
+    lookDelay = 0; await page.reload(); await page.waitForTimeout(700); same(await now(), [false, true, null], `${uid}, the next visit`); await ctx.close();
+  }
+});
+test('an owner whose logo is only on the account keeps it', async () => {
+  world(); docs['clubs/club_owner'].logoUrl = null; docs['users/owner'].clubLogoUrl = LOGO; const { ctx, page } = await open('owner'); same(await page.evaluate(() => state.clubLogoUrl), LOGO); await ctx.close();
+});
 test('the look of one account is never shown to another, or to nobody', async () => {
   for (const kept of ['pro', null]) { const { ctx, page, now } = await again({ plan: 'pro', username: 'x' }, { kept }); const n = await now(); assert(n.label !== 'CLUB ✦' && !n.logo, `${kept}: ${JSON.stringify(n)}`); await shows(page, BLUE, DEFAULT_RED, String(kept)); await ctx.close(); }
 });
