@@ -150,7 +150,7 @@ for (const size of ['phone', 'phone sideways']) test(`${size}: a message covers 
 
 // ── Basketball and football: half and full court are one free court ─────────
 const PAIRS = [['basketball_half', 'basketball_full'], ['football_half', 'football_full']], WAYS = PAIRS.flatMap(([a, b]) => [[a, b], [b, a]]);
-const theirs = court => ({ ...ANSWERED, cd_welcomed: '1', courtdraw_free_court: court });   // an old device: only the one name is stored
+const theirs = court => ({ ...ANSWERED, cd_welcomed: '1', courtdraw_free_court: court, courtdraw_matchday_dismissed: '1' });   // an old device: only the one name is stored
 const paywall = page => page.evaluate(() => document.getElementById('modal-paywall').classList.contains('open') && document.getElementById('paywall-hero-title').textContent);
 const drawLine = async page => {
   await page.evaluate(() => setTool('arrow'));

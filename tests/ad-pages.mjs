@@ -55,7 +55,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
     const h1 = [...s.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)]; assert(h1.length === 1 && text(h1[0][1]) === want.h1, 'H1');
     const h2 = [...s.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => text(m[1])); none(want.kept.filter(h => !h2.includes(h)));
     const h3 = [...s.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map(m => text(m[1])); none([`Is there a free ${sport} tactics board?`, `How do I draw ${sport} plays online?`, 'Does it work on iPad and offline?'].filter(h => !h3.includes(h)));
-    assert((s.match(/class="related-link"/g) || []).length === 12, 'a related link is lost');
+    assert((s.match(/class="related-link"/g) || []).length === 13, 'a related link is lost');
   });
   test(`${sport}: the parts come in the agreed order`, () => {
     const s = main(), at = ['sp-hero', 'sp-benefits', 'sp-how', 'sp-plays', 'sp-plans', 'sp-content', 'sp-faq', 'sp-related', 'sp-cta'].map(c => s.search(new RegExp(`<section class="[^"]*${c}`))); assert(at.every((a, i) => a > (at[i - 1] ?? -1)), at.join());

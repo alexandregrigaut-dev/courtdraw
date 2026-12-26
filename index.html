@@ -475,6 +475,13 @@
     .plays { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 24px; }
     .play strong { display: block; padding: 8px 10px 0; font-size: 0.92rem; line-height: 1.25; }
     .play span { display: block; padding: 2px 10px 10px; color: #cbd5e1; font-size: 0.8rem; }
+    .tools { display: grid; gap: 14px; margin-top: 24px; }
+    .tool { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); }
+    .tool img { width: 100%; height: auto; border-radius: 10px; }
+    .tool h3 { font-size: 1.1rem; margin-bottom: 4px; }
+    .tool p { color: #cbd5e1; font-size: 0.97rem; line-height: 1.45; margin-bottom: 12px; }
+    .tool .btn { padding: 11px 12px; text-align: center; }
+    @media (max-width: 379px) { .tool { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 12px; } .tool .btn { padding: 11px 8px; font-size: 0.92rem; } }
 
     .switch { display: flex; width: fit-content; margin: 20px auto 0; padding: 4px; border: 1px solid #475569; border-radius: 12px; }
     .switch button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 9px; background: none; color: #cbd5e1; font: inherit; font-weight: 700; cursor: pointer; }
@@ -501,6 +508,8 @@
       .steps img { width: 200px; height: 200px; }
       .plays { grid-template-columns: repeat(3, 1fr); gap: 16px; }
     }
+    @media (min-width: 860px) { .tools { grid-template-columns: 1fr 1fr; gap: 20px; } .tool { grid-template-columns: 130px minmax(0, 1fr); padding: 16px; } .tool .btn { padding: 11px 18px; } }
+    @media (min-width: 1000px) { .tool { grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: 20px; } }
     @media (min-width: 860px) { .plans { grid-template-columns: repeat(3, 1fr); gap: 20px; } .plan { padding: 26px; } }
 
     footer { padding: 36px 0 28px; }
@@ -537,6 +546,7 @@
     <div class="nav-links">
       <a href="/sports/">Sports</a>
       <a href="/community">Plays</a>
+      <a href="/#free-tools">Free Tools</a>
       <a href="#pricing">Pricing</a>
       <a href="/clubs/">For Clubs</a>
     </div>
@@ -580,6 +590,7 @@
   <div class="nav-mobile-menu" id="nav-mobile-menu">
     <a href="/sports/" onclick="closeMobileNav()">Sports</a>
     <a href="/community" onclick="closeMobileNav()">Plays</a>
+    <a href="/#free-tools" onclick="closeMobileNav()">Free Tools</a>
     <a href="#pricing" onclick="closeMobileNav()">Pricing</a>
     <a href="/clubs/" onclick="closeMobileNav()">For Clubs</a>
     <div class="mob-cta mob-guest">
@@ -593,6 +604,8 @@
 </nav>
 
 <script>
+  // Counted only after "Accept": see src/privacy-choice.js.
+  function openedTool(tool, place) { gtag('event', 'free_tool_open', { tool, place }); }
   function toggleMobileNav() {
     const menu = document.getElementById('nav-mobile-menu');
     const btn  = document.getElementById('nav-hamburger');
@@ -799,7 +812,34 @@
   </div>
 </section>
 
-<section class="part" id="pricing" data-marketing>
+<!-- Also for coaches who are signed in: without data-marketing it stays. The
+     pictures are taken by scripts/tool-pictures.mjs. -->
+<section class="part" id="free-tools">
+  <div class="container">
+    <h2>Two Free Tools for the Match</h2>
+    <div class="tools">
+      <div class="tool">
+        <img src="/assets/tools/match-day.webp" width="480" height="640" alt="" loading="lazy">
+        <div>
+          <h3>Match Day</h3>
+          <p>Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.</p>
+          <a class="btn btn-ghost" href="/match-day/" onclick="openedTool('match_day', 'homepage')">Open Match Day</a>
+        </div>
+      </div>
+      <div class="tool">
+        <img src="/assets/tools/match-chart.webp" width="480" height="640" alt="" loading="lazy">
+        <div>
+          <h3>Match Chart</h3>
+          <p>Chart a tennis match point by point and send the numbers to the coach.</p>
+          <a class="btn btn-ghost" href="/match-chart" rel="noreferrer" onclick="openedTool('match_chart', 'homepage')">Open Match Chart</a>
+        </div>
+      </div>
+    </div>
+    <p>Free for everyone. No account.</p>
+  </div>
+</section>
+
+<section class="part dark" id="pricing" data-marketing>
   <div class="container">
     <h2>Free for One Court. Pro for All of Them.</h2>
     <div class="switch" role="group" aria-label="Pro is paid">
@@ -817,6 +857,7 @@
           <li>Every ready-made play to open</li>
           <li>Share a one-step play by link</li>
           <li>Pictures with a small CourtDraw mark</li>
+          <li>Match Day and Match Chart</li>
         </ul>
       </div>
       <div class="plan pro">
@@ -847,7 +888,7 @@
   </div>
 </section>
 
-<section class="part dark" id="clubs" data-marketing>
+<section class="part" id="clubs" data-marketing>
   <div class="container">
     <h2>One Plan for Your Whole Staff</h2>
     <p>Up to 10 coaches share their plays and use the club's kit and logo.</p>
@@ -855,7 +896,7 @@
   </div>
 </section>
 
-<section class="part faq" id="faq" data-marketing>
+<section class="part dark faq" id="faq" data-marketing>
   <div class="container">
     <h2>Questions</h2>
     <div class="list">
@@ -869,7 +910,7 @@
   </div>
 </section>
 
-<section class="part dark last" data-marketing>
+<section class="part last" data-marketing>
   <div class="container">
     <h2>Draw Your First Play</h2>
     <div class="middle"><a href="/app?courts=1" class="btn btn-primary">Start Drawing Free</a></div>
@@ -922,7 +963,8 @@
           <li><a href="/compare/">Compare</a></li>
           <li><a href="/clubs/">Clubs</a></li>
           <li><a href="/pe-teachers/">PE teachers</a></li>
-          <li><a href="/match-chart" rel="noreferrer">Match Chart (free)</a></li>
+          <li><a href="/match-day/" onclick="openedTool('match_day', 'homepage_footer')">Match Day (free)</a></li>
+          <li><a href="/match-chart" rel="noreferrer" onclick="openedTool('match_chart', 'homepage_footer')">Match Chart (free)</a></li>
         </ul>
       </div>
       <div class="footer-col">

@@ -57,7 +57,7 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const ANSWERED = JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() });
 // Somebody who has been here and closed the install banner.
-const KNOWN = { cd_welcomed: '1', courtdraw_free_court: 'football_full', pwa_banner_dismissed: '1' };
+const KNOWN = { cd_welcomed: '1', courtdraw_free_court: 'football_full', pwa_banner_dismissed: '1', courtdraw_matchday_dismissed: '1' };   // with a card the board starts lower: tests/phone-board.mjs
 
 let browser;
 async function open([width, height], storage = KNOWN, { hash = '', iphone = false, touch = true, screen } = {}) {
