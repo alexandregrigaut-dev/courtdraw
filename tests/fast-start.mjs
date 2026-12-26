@@ -43,6 +43,23 @@ const STORE = `
 export const getFirestore = () => ({}), collection = () => ({}), onSnapshot = () => () => {}, arrayUnion = () => ({}), doc = () => ({});
 export const getDoc = async () => ({ exists: () => true, data: () => globalThis.__account || {} }), getDocs = async () => ({ forEach() {}, docs: [], empty: true }), setDoc = async () => {}, deleteDoc = async () => {};`;
 
+// Four pages at a time: with all of them at once a small machine takes longer
+// to open them than a test waits.
+let free = 4; const waiting = [];
+/** A browser for one test. done() closes what the test left open. */
+function browserFor(b) {
+  const mine = [];
+  return {
+    async newContext(options) {
+      if (free) free--; else await new Promise(r => waiting.push(r));
+      const ctx = await b.newContext(options); mine.push(ctx);
+      ctx.on('close', () => { const next = waiting.shift(); if (next) next(); else free++; });
+      return ctx;
+    },
+    done: () => Promise.all(mine.map(c => c.close())),
+  };
+}
+
 /** The app on a phone. The sign-in files and the font wait until release(). */
 async function open(b, address, { storage = {}, broken, first } = {}) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), errors = [];
@@ -201,7 +218,7 @@ const say = (ok, name, e) => { ran++; if (!ok) bad++; console.log(`${ok ? '  ✓
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
   let b;
   try { b = await pw[engine].launch(); } catch (e) { if (process.env.CI) say(0, engine, e); else console.log(`  – ${engine} is not here`); continue; }
-  await Promise.all(run.map(async t => { try { await t.fn(b); say(1, `${engine}: ${t.name}`); } catch (e) { say(0, `${engine}: ${t.name}`, e); } }));
+  await Promise.all(run.map(async t => { const own = browserFor(b); try { await t.fn(own); say(1, `${engine}: ${t.name}`); } catch (e) { say(0, `${engine}: ${t.name}`, e); } finally { await own.done(); } }));
   await b.close();
 }
 srv.close();
