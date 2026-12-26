@@ -44,29 +44,44 @@ export function settle(before, after) {
   return after.edits.length && JSON.stringify(inputOf(before)) !== JSON.stringify(inputOf(after)) ? { ...after, edits: [], remade: true } : after;
 }
 
-// { blocks: [{ court, bench, minute, when, edited, in, out, moves }], players, words }
+// { blocks: [{ court, bench, time, edited, in, out, moves }], players, words }
 //   court    a name or null for each spot, the goalkeeper first
 //   players  [{ name, goal, field, total, fair, keeper, note }]  in minutes
 export function schedule(s) {
-  const plan = fair(s), length = lengthOf(s), spots = spotsOf(s), goal = hasGoal(s), name = p => (p === null ? null : s.names[p]), perPeriod = s.changes + 1;
+  const plan = fair(s), length = lengthOf(s), goal = hasGoal(s), name = p => (p === null ? null : s.names[p]);
   const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name));
   const courts = base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court);
-  const blocks = courts.map((court, b) => {
-    const before = courts[b - 1], { in: on, out } = b ? changesBetween(before, court) : { in: [], out: [] };
-    const spot = (row, who) => spots[row.indexOf(who)][0];
-    return {
-      court, bench: s.names.filter(n => !court.includes(n) && isThere(s, n, b)), minute: b * length, edited: courts[b] !== base[b],
-      when: b && b % perPeriod === 0 ? (b * 2 === blocksOf(s) ? 'half-time' : s.periods === 4 ? `quarter ${b / perPeriod + 1}` : `period ${b / perPeriod + 1}`) : '',
-      in: on.map(who => ({ name: who, pos: spot(court, who) })), out,
-      moves: b ? court.filter(who => who !== null && before.includes(who) && spot(before, who) !== spot(court, who)).map(who => ({ name: who, pos: spot(court, who) })) : [],
-    };
-  });
+  const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: courts[b] !== base[b] }));
   const players = s.names.map((who, p) => {
     const inGoal = goal ? courts.filter(c => c[0] === who).length : 0, all = courts.filter(c => c.includes(who)).length, x = plan.players[p];
     return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null ? null : x.target * length, keeper: x.target === null && all === inGoal, ...timeThere(s, who), note: noteOf(s, who) };
   });
   return { blocks, players, words: s.names.length ? words(s, courts, base, players) : [] };
 }
+// From who is where in each block: who comes, who goes, who moves. Also for a
+// sheet that was shared.
+export function blocksFrom(s, courts) {
+  const spot = (row, who) => spotsOf(s)[row.indexOf(who)][0];
+  return courts.map((court, b) => {
+    const before = courts[b - 1], { in: on, out } = b ? changesBetween(before, court) : { in: [], out: [] };
+    return {
+      court, bench: s.names.filter(n => !court.includes(n) && isThere(s, n, b)), time: timeOfBlock(s, b),
+      in: on.map(who => ({ name: who, pos: spot(court, who) })), out,
+      moves: b ? court.filter(who => who !== null && before.includes(who) && spot(before, who) !== spot(court, who)).map(who => ({ name: who, pos: spot(court, who) })) : [],
+    };
+  });
+}
+// In football the minutes count up: ["30'", 'half-time']. In basketball the clock
+// counts down in each period: ['Q1', '4:00 left'], ['Q2', 'start'].
+export function timeOfBlock(s, b) {
+  const perPeriod = s.changes + 1, period = Math.floor(b / perPeriod) + 1, inside = b % perPeriod, left = s.minutes - inside * lengthOf(s);
+  if (!b) return ['Start', ''];
+  if (!hasGoal(s)) return [`${{ 4: 'Q', 2: 'H' }[s.periods] ?? 'P'}${period}`, inside ? `${Math.floor(left)}:${left % 1 ? '30' : '00'} left` : 'start'];
+  return [`${minutes(b * lengthOf(s))}'`, inside ? '' : b * 2 === blocksOf(s) ? 'half-time' : s.periods === 4 ? `quarter ${period}` : `period ${period}`];
+}
+// In a list, and beside a name: "Q1, 4:00 left" and "Q1 4:00".
+export const longTime = (s, b) => (hasGoal(s) ? timeOfBlock(s, b)[0] : timeOfBlock(s, b).join(', ').replace(', start', ' start'));
+export const shortTime = (s, b) => (hasGoal(s) ? timeOfBlock(s, b)[0] : timeOfBlock(s, b).join(' ').replace(/ (left|start)$/, ''));
 const isThere = (s, name, b) => { const { from, to } = timeThere(s, name); return b >= from && b < to; };
 
 // 7.5 is "7½".

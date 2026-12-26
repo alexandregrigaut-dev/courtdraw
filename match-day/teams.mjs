@@ -61,6 +61,12 @@ export function onPage(game, [pos, x, y]) {
   return { left: Math.min(91, Math.max(9, (y - 52) / 496 * 100)), top: pos === 'GK' ? 91 : 73 - (x - 190) / 250 * 62 };
 }
 
+// A long name may be as wide as the next player on its height allows, in percent.
+export function roomFor(s, i) {
+  const all = spotsOf(s).map(spot => onPage(s.game, spot)), me = all[i];
+  return Math.min(34, 2 * me.left, 2 * (100 - me.left), ...all.filter(o => o !== me && Math.abs(o.top - me.top) < 17).map(o => Math.abs(o.left - me.left) - 1));
+}
+
 // ── The list ─────────────────────────────────────────────────────────────────
 // One player on each line, or several with commas between them. A shirt number
 // before a name stays with it: "7 Leo", "#7 Leo", "7. Leo", "7, Leo".
