@@ -59,7 +59,7 @@ test('homepage: the section stands between the plays and the pricing, with both 
     const got = await page.evaluate(() => { const s = document.getElementById('free-tools'), box = e => e.getBoundingClientRect(), cards = [...s.querySelectorAll('.tool')];
       return { before: s.previousElementSibling.id, after: s.nextElementSibling.id, words: s.innerText.replace(/\s+/g, ' '), links: [...s.querySelectorAll('a')].map(a => `${a.textContent.trim()} ${a.getAttribute('href')} ${box(a).height >= 44}`), beside: Math.abs(box(cards[0]).top - box(cards[1]).top) < 2, below: box(cards[1]).top >= box(cards[0]).bottom }; });
     assert(got.before === 'plays' && got.after === 'pricing', `between ${got.before} and ${got.after}`);
-    for (const w of ['Free Tools for Match Day', 'Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.', 'Chart a tennis match point by point and send the numbers to the coach.', 'Free for everyone. No account.']) assert(got.words.includes(w), `"${w}" is missing: ${got.words}`);
+    for (const w of ['Two Free Tools for the Match', 'Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.', 'Chart a tennis match point by point and send the numbers to the coach.', 'Free for everyone. No account.']) assert(got.words.includes(w), `"${w}" is missing: ${got.words}`);
     assert(got.links.join() === 'Open Match Day /match-day/ true,Open Match Chart /match-chart true', got.links.join());
     assert(size === COMPUTER ? got.beside : got.below, `${size}: how the cards stand`); await ctx.close();
   }
@@ -132,6 +132,18 @@ test('board: closing the card of one tool is for good, and leaves the other', as
   await page.reload(); await page.waitForTimeout(400); assert(await card(page) === '', 'it came back');
   await nowOn(page, 'basketball_half'); assert(await card(page) === '', 'on the other sport'); await nowOn(page, 'padel'); assert(await card(page) === 'Match Chart', 'Match Chart went too'); await ctx.close();
   const old = await board('football_full', PHONE, { courtdraw_matchchart_dismissed: '1' }); assert(await card(old.page) === 'Match Day', 'closed with Match Chart'); await nowOn(old.page, 'tennis_singles'); assert(await card(old.page) === '', 'Match Chart came back'); await old.ctx.close();
+});
+test('board: the Match Day card comes on three later visits at most, the Match Chart card as before', async () => {
+  for (const [court, want] of [['football_full', 'Match Day,Match Day,Match Day,,'], ['tennis_singles', 'Match Chart,Match Chart,Match Chart,Match Chart,Match Chart']]) {
+    const { courtdraw_visits, ...storage } = later(court), { ctx, page } = await open(PHONE, { storage, at: `/app?court=${court}` }), seen = [];
+    await ctx.addInitScript(() => { if (!localStorage.getItem('next_visit')) return; localStorage.removeItem('next_visit'); const v = JSON.parse(localStorage.getItem('courtdraw_visits')); v.seen = 0; localStorage.setItem('courtdraw_visits', JSON.stringify(v)); });
+    for (let i = 0; i < 5; i++) {
+      if (i) { await page.evaluate(() => localStorage.setItem('next_visit', '1')); await page.reload(); await page.waitForTimeout(300); }
+      seen.push(await card(page)); await page.reload(); await page.waitForTimeout(300);
+      assert(await card(page) === seen[i], `${court}, visit ${i + 1}: another card after a reload`);
+    }
+    assert(seen.join() === want, `${court}: ${seen.join()}`); await ctx.close();
+  }
 });
 test('board: the card gives way to every other message and stays away', async () => {
   for (const court of ['football_full', 'padel']) for (const [id, on] of [['return-visitor-banner', 'visible'], ['pwa-banner', 'visible'], ['export-share-banner', 'show'], ['trial-banner', 'show']]) {

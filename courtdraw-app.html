@@ -7553,7 +7553,7 @@ var _mcHeight = 0, _stripHeight = 0;
 // Is this a later visit? A visit ends after 30 minutes away, so a reload or a
 // trip to the sign-in page is still the first one. Kept on this device only.
 const VISIT_KEY = 'courtdraw_visits';
-const _laterVisit = (() => {
+const _visit = (() => {
   try {
     const now = Date.now();
     let v = JSON.parse(localStorage.getItem(VISIT_KEY) || 'null');
@@ -7570,13 +7570,26 @@ const _laterVisit = (() => {
     save();
     document.addEventListener('visibilitychange', save);
     window.addEventListener('pagehide', save);
-    return v.n > 1;
-  } catch { return false; }   // storage blocked: we cannot tell, so no card
+    return v.n;
+  } catch { return 0; }   // storage blocked: we cannot tell, so no card
 })();
+const _laterVisit = _visit > 1;
 
 function toolCardDismissed(tool) {
   try { return localStorage.getItem(TOOL_CARDS[tool].dismissed) === '1'; }
   catch { return false; }
+}
+
+// The Match Day card comes on three visits at most: the numbers of those visits.
+const MATCH_DAY_VISITS = 'courtdraw_matchday_visits';
+function matchDayVisits() {
+  try { return JSON.parse(localStorage.getItem(MATCH_DAY_VISITS) || '[]').filter(Number.isFinite); }
+  catch { return []; }
+}
+function seenOften(tool) {
+  if (tool !== 'match_day') return false;
+  const seen = matchDayVisits();
+  return seen.length >= 3 && !seen.includes(_visit);
 }
 
 function hideToolCard() {
@@ -7633,7 +7646,7 @@ function maybeShowToolCard(courtId) {
   // to advertise. And two stacked messages would cover the board.
   const blocked = document.body.classList.contains('share-view') || _mcGaveWay || document.querySelector(OTHER_MESSAGES);
 
-  if (!_laterVisit || !tool || toolCardDismissed(tool) || blocked) { hideToolCard(); return; }
+  if (!_laterVisit || !tool || toolCardDismissed(tool) || seenOften(tool) || blocked) { hideToolCard(); return; }
 
   if (_mcTool !== tool) {
     const link = document.getElementById('mc-link');
@@ -7649,6 +7662,9 @@ function maybeShowToolCard(courtId) {
   // padel would otherwise report several impressions to one pair of eyes.
   if (!_mcShownThisSession.has(tool)) {
     _mcShownThisSession.add(tool);
+    if (tool === 'match_day' && !matchDayVisits().includes(_visit)) {
+      try { localStorage.setItem(MATCH_DAY_VISITS, JSON.stringify([...matchDayVisits(), _visit])); } catch {}
+    }
     try { gtag('event', tool + '_shown', { court: courtId }); } catch {}
   }
 }
