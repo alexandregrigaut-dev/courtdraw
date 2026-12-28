@@ -113,7 +113,8 @@ test('club page: everything is asked for side by side, the plays once, and each 
   same(v.asked.length, 3); same(v.errors, []); await v.ctx.close();
 });
 test('club page: the name stands at once on the next visit, and nothing can be pressed before the answer', async () => {
-  const v = await visitor(PHONE, { record: { plan: 'club' } }); let let_ = club(v); for (const k in let_) let_[k](); await v.go('/club-admin.html'); await v.page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code')?.textContent));
+  const v = await visitor(PHONE, { record: { plan: 'club' } }); let let_ = club(v); for (const k in let_) let_[k](); await v.go('/club-admin.html');
+  await v.page.waitForFunction(() => ['stat-coaches', 'stat-tactics', 'stat-code'].every(id => !/—/.test(document.getElementById(id)?.textContent ?? '—')));   // only what has come can be kept
   let_ = club(v); v.slow = 1500; await v.go('/club-admin.html'); await v.page.waitForFunction(() => document.getElementById('admin-content')?.checkVisibility(), null, { timeout: 1200 }); same(await seen(v.page), { open: true, usable: false, title: 'Riverside — Admin', coaches: '1 / 10', tactics: '1', code: 'ABC123' }, 'with its three numbers:');
   let_['get-club-data']({ ...CLUB, clubName: 'Harbor' }); await v.page.waitForFunction(() => !document.getElementById('admin-content').inert); same((await seen(v.page)).title, 'Harbor — Admin'); same(await v.page.inputValue('#club-name-field'), 'Harbor'); await v.ctx.close();
 });
