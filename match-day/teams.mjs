@@ -61,6 +61,17 @@ export function onPage(game, [pos, x, y]) {
   return { left: Math.min(91, Math.max(9, (y - 52) / 496 * 100)), top: pos === 'GK' ? 91 : 73 - (x - 190) / 250 * 62 };
 }
 
+// Where he stands on the board, in parts of it: on the same grass as on the page,
+// which shows the pitch from our goal line to x 700. The board turns the pitch by
+// a quarter when it stands upright, and our goal would be at the top: then the
+// team is turned half round. In basketball the basket we attack is at the top
+// already, and the places are those of the board.
+export function onBoard(game, spot, upright) {
+  if (GAMES[game].sport === 'basketball') return [spot[1] / 1000, spot[2] / 600];
+  const { left, top } = onPage(game, spot), at = [(700 - top * 5.78) / 1000, (52 + left * 4.96) / 600];
+  return upright ? at.map(n => 1 - n) : at;
+}
+
 // A long name may be as wide as the next player on its height allows, in percent.
 export function roomFor(s, i) {
   const all = spotsOf(s).map(spot => onPage(s.game, spot)), me = all[i];

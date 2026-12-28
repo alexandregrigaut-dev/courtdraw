@@ -666,6 +666,11 @@ function onPage(game, [pos, x, y]) {
   if (GAMES[game].sport === 'basketball') return { left: (538 - y) / 476 * 100, top: (x - 268) / 464 * 100 };
   return { left: Math.min(91, Math.max(9, (y - 52) / 496 * 100)), top: pos === 'GK' ? 91 : 73 - (x - 190) / 250 * 62 };
 }
+function onBoard(game, spot, upright) {
+  if (GAMES[game].sport === 'basketball') return [spot[1] / 1000, spot[2] / 600];
+  const { left, top } = onPage(game, spot), at = [(700 - top * 5.78) / 1000, (52 + left * 4.96) / 600];
+  return upright ? at.map(n => 1 - n) : at;
+}
 function roomFor(s, i) {
   const all = spotsOf(s).map(spot => onPage(s.game, spot)), me = all[i];
   return Math.min(34, 2 * me.left, 2 * (100 - me.left), ...all.filter(o => o !== me && Math.abs(o.top - me.top) < 17).map(o => Math.abs(o.left - me.left) - 1));
@@ -1392,11 +1397,11 @@ async function share(withNames) {
 $('no-names').addEventListener('click', () => share(false));
 $('with-names').addEventListener('click', () => share(true));
 function queuePlay(s) {
-  const football = GAMES[s.game].sport === 'football';
+  const football = GAMES[s.game].sport === 'football', upright = innerHeight > innerWidth * 1.1;      // the rule of the board
   try {
     sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
       name: football ? `${s.game}, ${s.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
-      tokens: spotsOf(s).map(([label, x, y]) => ({ team: 'blue', label, pct: [x / 1000, y / 600] })), objects: [], phases: [], currentPhase: 0,
+      tokens: spotsOf(s).map(spot => ({ team: 'blue', label: spot[0], pct: onBoard(s.game, spot, upright) })), objects: [], phases: [], currentPhase: 0,
     }));
   } catch { /* storage blocked: the board opens as usual */ }
 }

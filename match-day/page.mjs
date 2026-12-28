@@ -1,7 +1,7 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, canChangeKeeper, complete, fresh, isState, noteOf, onPage, parseNames, roomFor, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from './teams.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, canChangeKeeper, complete, fresh, isState, noteOf, onBoard, onPage, parseNames, roomFor, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from './teams.mjs';
 import { backToFair, blocksOf, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from './schedule.mjs';
 import { asSvg, drawSheet, pack, pictureSize, readSheet, relabel, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
@@ -412,11 +412,11 @@ $('with-names').addEventListener('click', () => share(true));
 
 // To the board, with positions and no names. It takes a waiting play from here.
 function queuePlay(s) {
-  const football = GAMES[s.game].sport === 'football';
+  const football = GAMES[s.game].sport === 'football', upright = innerHeight > innerWidth * 1.1;      // the rule of the board
   try {
     sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
       name: football ? `${s.game}, ${s.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
-      tokens: spotsOf(s).map(([label, x, y]) => ({ team: 'blue', label, pct: [x / 1000, y / 600] })), objects: [], phases: [], currentPhase: 0,
+      tokens: spotsOf(s).map(spot => ({ team: 'blue', label: spot[0], pct: onBoard(s.game, spot, upright) })), objects: [], phases: [], currentPhase: 0,
     }));
   } catch { /* storage blocked: the board opens as usual */ }
 }
