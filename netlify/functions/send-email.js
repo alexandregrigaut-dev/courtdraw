@@ -126,12 +126,16 @@ function layout({ label, labelColor = '#3b82f6', title, body, ctaText, ctaUrl, f
 </html>`;
 }
 
+// The last line of the two emails about the start of a trial.
+const WITHDRAW_LINE = `<br><br><span style="font-size:13px;">You can also withdraw from the contract within 14 days of today, without giving a reason: <a href="${APP_URL}/withdraw" style="color:#3b82f6;">Withdraw from contract</a></span>`;
+
 // Strip HTML tags for the plain-text alternative.
 // Sending only HTML with no text part is a strong spam signal.
 function toPlainText({ title, body, ctaText, ctaUrl, features, footerNote, unsubscribeUrl }) {
   const bodyText = body
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<strong>(.*?)<\/strong>/gi, '$1')
+    .replace(/<a href="([^"]*\/withdraw)"[^>]*>(.*?)<\/a>/g, '$2 ($1)')
     .replace(/<[^>]+>/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -543,7 +547,7 @@ const templates = {
       title: 'Your Pro trial has started',
       body: `You have 7 full days to explore every Pro feature — all 38 courts, unlimited saves, multi-phase plays, clean PNG exports, and video overlay. You can draw on and change every ready-made play.<br><br>
              <strong>No charge until your trial ends.</strong> Cancel anytime before then and you won't be billed — no questions asked.<br><br>
-             Head to the app and start building plays.`,
+             Head to the app and start building plays.${WITHDRAW_LINE}`,
       ctaText: 'Open the app',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
       features: [
@@ -584,7 +588,7 @@ const templates = {
       title: 'Your Club trial has started',
       body: `You have 7 full days to explore every Club feature — shared tactic library, club branding on exports, presentation mode, and everything in Pro.<br><br>
              <strong>No charge until your trial ends.</strong> Cancel anytime before then and you won't be billed — no questions asked.<br><br>
-             Head to Club Admin to set your club name and invite your coaches.`,
+             Head to Club Admin to set your club name and invite your coaches.${WITHDRAW_LINE}`,
       ctaText: 'Open Club Admin',
       ctaUrl: `${APP_URL}/club-admin.html`,
       features: [

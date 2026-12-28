@@ -142,6 +142,12 @@
     <p>Only want to stop the next payment? Use “Manage billing” in the app. You keep your plan until the end of the period.</p>
   </form>
 
+  <section id="step-late" hidden>
+    <h1 tabindex="-1">Withdraw from contract</h1>
+    <p>This form is for the first 14 days of a subscription. Yours started on <span id="late-start"></span>.</p>
+    <p>To stop the next payment, use Manage billing in the app. You keep your plan until the end of the period.</p>
+  </section>
+
   <section id="step-confirm" hidden>
     <h1 tabindex="-1">Confirm your withdrawal</h1>
     <div class="card">
@@ -198,7 +204,7 @@
 </script>
 <script type="module">
   const $ = id => document.getElementById(id);
-  const steps = ['loading', 'signin', 'none', 'error', 'form', 'confirm', 'done'];
+  const steps = ['loading', 'signin', 'none', 'error', 'form', 'late', 'confirm', 'done'];
   function show(step, moveFocus = true) {
     for (const s of steps) $('step-' + s).hidden = s !== step;
     if (!moveFocus) return;
@@ -214,6 +220,12 @@
     });
     if (!res.ok) throw new Error('withdraw ' + res.status);
     return res.json();
+  }
+  // Day 14 counts to its end, on the clock of whoever looks. Without a start
+  // date the form stays.
+  function after14Days(start) {
+    const d = new Date(start || NaN);
+    return Date.now() >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 15).getTime();
   }
   function done(request) {
     $('done-when').textContent = request.when;
@@ -253,7 +265,9 @@
     else {
       const me = await call('GET');
       const plan = { pro: 'CourtDraw Pro', club: 'CourtDraw Club' }[me.plan] || 'CourtDraw subscription';
-      contract = plan + (me.subscribedAt ? ', started on ' + new Date(me.subscribedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
+      const start = me.subscribedAt ? new Date(me.subscribedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+      contract = plan + (start ? ', started on ' + start : '');
+      $('late-start').textContent = start;
       $('contract').textContent = $('c-contract').textContent = contract;
       $('c-plan').textContent = plan;
       $('email').value = $('c-email').textContent = me.email || '';
@@ -263,7 +277,7 @@
         : 'There is no Pro or Club subscription on ' + (me.email || 'this account') + '. If you subscribed with another account, sign out and sign in with that one.';
       if (!me.customer) show('none', false);
       else if (me.request) done(me.request);
-      else show('form', false);
+      else show(after14Days(me.subscribedAt) ? 'late' : 'form', false);
     }
   } catch (e) { console.error(e); show('error', false); }
 </script>
