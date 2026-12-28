@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Written by scripts/match-day-page.mjs: change the files in match-day/, then run it. -->
+  <meta charset="UTF-8" />
+  <script>(function () {  var h = location.hash, n = navigator, team = h.indexOf('#t=') === 0;  if (n.standalone === true || matchMedia('(display-mode: standalone)').matches) { location.replace('/' + (team ? h : '')); return; }  window.hasTeam = team;  if (/iphone|ipad|ipod|FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter|LinkedInApp|Pinterest|\bLine\/|GSA\/|; wv\)/i.test(n.userAgent) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1)) return;  if (team) { try { localStorage.setItem('courtdraw_match_day_carried', h.slice(3)); } catch (e) { window.hasTeam = false; } history.replaceState(null, '', location.pathname + location.search); }  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };  [['link', { rel: 'manifest', href: '/manifest.json?match-day' }], ['script', { src: '/src/privacy-choice.js' }]].forEach(function (x) { document.head.appendChild(Object.assign(document.createElement(x[0]), x[1])); });})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Install Match Day</title>
+  <meta name="description" content="Put Match Day on the home screen of your phone or tablet. It works without a connection." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Match Day" />
+  <meta name="theme-color" content="#0a1628" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #0a1628; --bg2: #0d1f3c; --line: #3b5273; --text: #f1f5f9; --soft: #cbd5e1; --blue: #2563eb; --light: #93c5fd; }
+html { scroll-padding-bottom: 8rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; touch-action: manipulation; }
+a { color: var(--light); }
+:focus-visible { outline: 3px solid var(--light); outline-offset: 2px; }
+h1:focus, h2:focus { outline: none; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; padding: 4px 14px; }
+.top a { display: flex; align-items: center; min-width: 44px; min-height: 48px; }
+.top svg { display: block; width: 34px; height: 34px; }
+.top h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+#undo { margin-left: auto; min-height: 48px; padding: 0 12px; font-weight: 700; border-radius: 12px; }
+#undo:disabled { color: #8a9bb3; cursor: default; }
+.steps { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.steps button { flex: 1 0 auto; padding: 0 6px; min-height: 48px; font-weight: 700; color: var(--soft); }
+.steps [aria-current] { color: #fff; box-shadow: inset 0 -4px #3b82f6; }
+
+main { max-width: 1000px; margin: 0 auto; padding: 14px 14px 20px; }
+@media not all and (min-width: 900px) { [data-step="match"] main > :not(#match, #carried), [data-step="line-up"] main > :not(#line-up, #carried), [data-step="plan"] main > :not(#plan, #carried) { display: none; } }
+h2 { font-size: 1.15rem; line-height: 1.3; font-weight: 800; }
+fieldset { border: 0; min-width: 0; margin-bottom: 16px; }
+legend, .label { font-weight: 800; margin-bottom: 6px; }
+.choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice + .choice { margin-top: 8px; }
+.choice label { flex: 1 1 auto; min-width: 44px; position: relative; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.choice span { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 12px; text-align: center; font-weight: 700; border: 1.5px solid var(--line); border-radius: 12px; }
+.choice input:checked + span { background: var(--blue); border-color: #60a5fa; }
+.choice input:focus-visible + span { outline: 3px solid var(--light); outline-offset: 2px; }
+.label { display: flex; align-items: baseline; gap: 8px; }
+#count { color: var(--light); }
+textarea { display: block; width: 100%; min-height: 13.5rem; padding: 10px 12px; font-size: max(1.0625rem, 16px); line-height: 1.5; background: var(--bg2); border: 1.5px solid var(--line); border-radius: 12px; resize: vertical; }
+textarea::placeholder { color: #94a3b8; opacity: 1; }
+.note { margin-top: 6px; color: var(--soft); font-size: 0.9375rem; }
+.warn { color: #fcd34d; }
+.time { margin-top: 18px; }
+[role="radiogroup"] .choice { gap: 5px; }
+[role="radiogroup"] span { padding: 0 4px; }
+.parts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.part { flex: 1 1 8rem; min-width: 0; }
+.part label, .sub { display: block; margin-bottom: 4px; color: var(--soft); font-weight: 600; }
+.stepper { display: flex; border: 1.5px solid var(--line); border-radius: 12px; }
+.stepper button { flex: 0 0 48px; min-height: 48px; font-size: 1.375rem; font-weight: 700; color: var(--light); }
+.stepper [aria-disabled="true"] { color: #8a9bb3; cursor: default; }
+.stepper input { flex: 1; width: 0; min-width: 44px; min-height: 48px; text-align: center; font-weight: 700; font-size: max(1.0625rem, 16px); background: none; border: 0; border-radius: 8px; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; font-weight: 700; border-radius: 12px; }
+.main { width: 100%; background: var(--blue); color: #fff; }
+.ghost { border: 1.5px solid var(--line); }
+#again { margin-top: 16px; min-height: 48px; color: var(--light); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#sure { margin-top: 16px; padding: 14px; background: var(--bg2); border: 1.5px solid var(--line); border-radius: 12px; }
+#sure div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#sure .btn { flex: 1 1 auto; }
+#yes { background: #b91c1c; color: #fff; }
+
+#second-box { margin-top: 10px; }
+#second-box label { display: block; margin-bottom: 4px; color: var(--soft); font-weight: 600; }
+#second-box select { width: 100%; }
+#formation-box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 10px; font-weight: 700; }
+select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size: max(1rem, 16px); background: var(--bg2); border: 1.5px solid var(--line); border-radius: 12px; }
+.court { position: relative; width: 100%; max-width: 330px; margin: 0 auto; }
+.court svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+.men { position: absolute; inset: 0; }
+.men { --man: 58px; }
+.men button, .men div { position: absolute; margin-top: -28px; --x: -50%; }
+.men div { transform: translateX(-50%); text-align: center; }
+.men button, .bench button { --dx: 0px; --dy: 0px; transform: translate(calc(var(--x, 0px) + var(--dx)), var(--dy)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.men i { display: block; width: 40px; height: 40px; margin: 0 auto; border: 2px solid #fff; border-radius: 50%; background: #60a5fa; color: #0b1220; font: 800 13px/36px 'Plus Jakarta Sans', system-ui, sans-serif; }
+/* Names on the court grow with the text size of the phone, as far as there is room. */
+.men b { display: block; width: fit-content; max-width: 100%; margin: -3px auto 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; background: #0b1220; color: #fff; border-radius: 5px; font-weight: 700; font-size: min(0.8125rem, 16px); line-height: 1.4; }
+.men .empty i { background: rgba(11, 18, 32, 0.55); color: #fff; border-style: dashed; }
+.men .empty b { visibility: hidden; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bench-title { margin: 12px 0 6px; }
+.bench { display: flex; flex-wrap: wrap; gap: 8px; }
+.bench button { min-height: 48px; min-width: 48px; max-width: 100%; padding: 6px 14px; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border: 2px solid #60a5fa; border-radius: 24px; font-weight: 700; }
+.bench i { display: none; }
+[aria-pressed="true"] { z-index: 2; }
+.men [aria-pressed="true"] i, .bench [aria-pressed="true"], .men .over i, .bench .over { background: #fde047; color: #0b1220; border-color: #fff; }
+.men [aria-pressed="true"] i, .men .over i { box-shadow: 0 0 0 4px #0b1220; }
+.men .dragged, .bench .dragged { z-index: 5; opacity: 0.9; cursor: grabbing; }
+
+/* The plan is white, to be read in the sun. */
+#plan { --bg2: #fff; --line: #64748b; --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
+#plan h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#plan h3 { font-size: 1.15rem; line-height: 1.3; font-weight: 800; }
+#all-plan > h3 { margin-top: 22px; }
+#plan ol, #plan ul { list-style: none; }
+#words p { margin-bottom: 8px; padding: 10px 12px; font-weight: 700; background: #fef3c7; border-left: 5px solid #b45309; border-radius: 6px; }
+#back-to-fair { width: 100%; margin-bottom: 8px; color: var(--light); border-color: var(--light); }
+#changes li { border-bottom: 2px solid #0b1220; }
+.row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; min-height: 48px; padding: 9px 28px 9px 0; text-align: left; }
+.row::after { content: ''; position: absolute; right: 5px; top: calc(50% - 7px); width: 9px; height: 9px; border: solid var(--light); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.row[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.time-of { flex: none; min-width: 4.1rem; font-size: 1.75rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
+#changes li:first-child .time-of { font-size: 1.25rem; }
+.time-of small { display: block; font-size: 0.8125rem; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+/* With large text the names go below the time. */
+.who { flex: 1 1 10rem; min-width: 0; font-size: 1.0625rem; line-height: 1.35; }
+.line { display: flex; align-items: baseline; gap: 8px; }
+.line > i { flex: none; width: 2.6rem; font-style: normal; font-weight: 800; font-size: 0.8125rem; }
+.line > span { min-width: 0; overflow-wrap: anywhere; }
+.line b { font-weight: 800; }
+.line .one { display: inline-block; max-width: 100%; }
+.line small { font-size: 0.8125rem; font-weight: 600; color: var(--soft); }
+.out b, .move b { font-weight: 500; color: var(--soft); }
+.edited { display: inline-block; margin-top: 4px; padding: 1px 8px; font-size: 0.8125rem; font-weight: 700; background: #fde047; border-radius: 6px; }
+#block-panel { padding: 4px 0 16px; }
+#block-panel .court { margin-top: 8px; }
+#minutes-of { margin-top: 8px; }
+#minutes-of li { border-bottom: 1px solid #cbd5e1; }
+#minutes-of .row { font-size: 1.0625rem; }
+.name { flex: 1 1 5rem; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.name small, .min small { display: block; font-size: 0.8125rem; line-height: 1.3; font-weight: 600; color: var(--soft); }
+.bar { flex: 2 1 5rem; height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--blue); }
+.min { flex: none; min-width: 2.6rem; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.keeper .name { flex: 0 1 auto; }
+#minutes-of li:has(.keeper) { border-top: 2px solid #0b1220; }
+#player-panel { display: grid; gap: 4px; padding: 2px 0 14px; font-weight: 700; }
+#player-panel select { width: 100%; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.check input { flex: none; width: 24px; height: 24px; accent-color: var(--blue); }
+
+#to-board { margin: 24px auto 0; max-width: 480px; text-decoration: none; }
+
+/* A sheet that was shared: to read, in the colors of the plan. */
+[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] #carried { display: none !important; }
+#shared { --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
+#shared ol, #shared ul { list-style: none; }
+#shared h3 { margin: 18px 0 6px; font-size: 1.15rem; line-height: 1.3; }
+#shared-bench { margin-top: 10px; font-weight: 600; overflow-wrap: anywhere; }
+#shared-changes li { border-bottom: 2px solid #0b1220; }
+#shared-minutes li { border-bottom: 1px solid #cbd5e1; font-size: 1.0625rem; }
+#shared .row { padding-right: 0; }
+#shared .row::after { display: none; }
+/* The minutes stay beside the name, however narrow the column is. */
+#shared-minutes .row { flex-wrap: nowrap; }
+#shared-minutes .name { min-width: min(5rem, 45%); }
+#shared-minutes .bar { flex: 2 1 0; min-width: 0; }
+#shared-minutes .min { flex: 0 1 auto; }
+#shared .main { max-width: 480px; margin: 24px auto 0; text-decoration: none; }
+.told { margin-bottom: 8px; padding: 10px 12px; font-weight: 700; background: #fef3c7; border-left: 5px solid #b45309; border-radius: 6px; }
+
+/* What just happened, and the way on: always in sight. */
+#bar { position: sticky; bottom: 0; z-index: 3; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--bg2); border-top: 1px solid var(--line); }
+#say { max-width: 972px; margin: 0 auto; font-weight: 600; min-height: 1.5em; }
+[data-step="match"] #say:empty { display: none; }
+#bar .main { max-width: 480px; margin: 0 auto; }
+#say:not(:empty) + .main { margin-top: 6px; }
+[data-step="match"] #bar [data-go="plan"], [data-step="line-up"] #bar [data-go="line-up"], [data-step="plan"] #bar .main { display: none; }
+[data-step="line-up"] #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+[data-step="line-up"] #say { flex: 1 1 8rem; margin: 0; line-height: 1.3; }
+[data-step="line-up"] #bar .main { flex: 0 1 auto; width: auto; margin: 0; }
+[data-step="line-up"] #not-kept { flex: 1 0 100%; }
+[data-step="plan"] #say:empty { min-height: 0; }
+#ways, #ask-names { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; max-width: 480px; margin: 0 auto; }
+#say:not(:empty) ~ #out { margin-top: 6px; }
+#out .btn { flex: 1 1 auto; padding: 6px 10px; }
+/* The question with its cross, and the two answers below. */
+#ask-words { flex: 1 0 calc(100% - 52px); font-weight: 700; }
+#ask-names { gap: 0 8px; }
+#ask-names .btn { flex-basis: calc(50% - 4px); padding: 6px 4px; }
+#no-share { flex: none; width: 44px; min-height: 44px; font-weight: 700; }
+#link { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; font-size: max(1rem, 16px); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; }
+/* The app for the home screen: the card, the small line, a line-up that came along. */
+/* On a small phone or with large text the button goes below the words. */
+#offer { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 480px; margin: 2px auto 8px; padding: 6px 48px 6px 10px; background: linear-gradient(135deg, #1d4ed8, #1e40af); border-radius: 12px; color: #fff; line-height: 1.3; }
+#bar #offer { width: 100%; }
+#offer p { flex: 1 1 104px; min-width: 0; overflow-wrap: anywhere; }
+#offer strong { display: block; font-size: 0.9375rem; }
+#offer span { display: block; font-size: 0.875rem; }
+#offer-go { flex: none; max-width: 100%; min-height: 44px; padding: 6px 12px; font-weight: 700; background: #fff; color: #1d4ed8; border-radius: 22px; }
+#offer-no { position: absolute; inset: 0 2px 0 auto; width: 44px; min-height: 44px; font-weight: 700; color: #fff; }
+#install-entry { text-align: center; font-size: 0.9375rem; }
+#install-entry a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
+#carried { grid-column: 1 / -1; width: 100%; max-width: 640px; margin: 0 auto 14px; color: #0b1220; }
+#carried div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#carried .btn { flex: 1 1 auto; max-width: 240px; }
+#carried-yes { background: var(--blue); color: #fff; }
+#carried .ghost { color: #1d4ed8; border-color: #1d4ed8; }
+#carried p { overflow-wrap: anywhere; }
+
+/* /install, a page of the app. */
+.install main { display: block; max-width: 480px; border: 0; margin: 0 auto; padding-top: calc(24px + env(safe-area-inset-top)); text-align: center; }
+.install h1 { margin-top: 12px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.install h1 + p { margin: 6px 0 18px; color: var(--soft); }
+.install img { border-radius: 21px; }
+.install #steps { list-style: none; text-align: left; }
+.install #steps li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.install #steps svg { flex: none; width: 48px; height: 48px; padding: 10px; background: var(--blue); border-radius: 12px; color: #fff; }
+.install #steps strong, .install #steps span { display: block; }
+.install #steps span { color: var(--soft); }
+.install #along { margin-top: 14px; }
+#back { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; color: var(--light); }
+[data-app] .top { padding-top: calc(4px + env(safe-area-inset-top)); }
+[data-app] { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+#about { max-width: 700px; margin: 0 auto; padding: 24px 14px 0; }
+#about p { margin-top: 6px; color: var(--soft); }
+#also { padding: 16px 14px 0; text-align: center; color: var(--soft); font-size: 0.9375rem; }
+#also a { display: inline-flex; align-items: center; min-height: 44px; }
+footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; padding: 10px 14px 20px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
+
+@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out { display: none; } }
+@media (min-width: 380px) { .men { --man: 64px; } .men b { font-size: min(0.875rem, 17px); } }
+@media (min-width: 900px) {
+  .top { max-width: 1000px; margin: 0 auto; padding: 10px 14px; }
+  .steps { display: none; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; align-items: start; border-top: 1px solid var(--line); padding-top: 24px; }
+  #plan { grid-column: 1 / -1; margin: 0; padding: 20px 24px 24px; border-radius: 16px; }
+  #plan h2 { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; }
+  .court { max-width: 380px; }
+  [data-shared] main { display: block; }
+  #shared { margin: 0; padding: 20px 24px 28px; border-radius: 16px; }
+  .sheet { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1.3fr) minmax(230px, 1fr); gap: 0 clamp(20px, 3vw, 36px); }
+  #shared .men { --man: 64px; }
+  .men { --man: 78px; }
+  body[data-step] #bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; padding: 8px 14px 10px; border-top: 1px solid var(--line); }
+  #bar #not-kept { flex: 1 0 100%; }
+  #say:not(:empty) ~ #out { margin: 0; }
+  #ask-names { max-width: none; }
+  #ask-words { flex: 0 1 auto; }
+  #ask-names .btn { flex-basis: auto; padding: 6px 22px; }
+  #no-share { order: 1; }
+  #out .btn { padding: 6px 22px; }
+  body[data-step] #bar .main { display: none; }
+  body[data-step] #say { display: block; flex: 0 1 auto; margin: 0; min-height: 1.5em; }
+}
+/* Three columns: the plan follows every change of the line-up. */
+@media (min-width: 1180px) {
+  .top, main { max-width: 1320px; }
+  body[data-step] #say { max-width: 1292px; }
+  main { grid-template-columns: 300px 340px 1fr; gap: 32px; }
+  #plan { grid-column: auto; }
+  #line-up { position: sticky; top: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) { .men i, .bench button { transition: background-color 0.12s; } }
+
+/* On paper: only the sheet. */
+#paper { display: none; }
+@media print {
+  @page { margin: 10mm; }
+  /* Nothing but the sheet has height, or a second page follows. */
+  html, body, #paper { height: auto; min-height: 0; margin: 0; padding: 0; }
+  .on-paper { background: #fff; }
+  .on-paper > *:not(#paper) { display: none !important; }
+  .on-paper > #paper { display: block; }
+  #paper > svg { display: block; width: 506pt; max-width: 100%; height: auto; margin: 0 auto; break-inside: avoid; }
+  #paper > svg + svg { break-before: page; }
+}
+  </style>
+</head>
+<body data-app class="install">
+<main>
+  <img src="/icons/icon.svg" alt="" width="96" height="96">
+  <h1>Install Match Day</h1>
+  <p>On your home screen, and without a connection too. No App Store, no account.</p>
+  <button type="button" class="btn main" id="button" hidden>Install</button>
+  <ol id="steps"></ol>
+  <p id="done" class="note" hidden>Match Day is installed. Open it from your home screen.</p>
+  <p id="elsewhere" class="note" hidden>Open matchday.courtdraw.app/install on your phone or tablet.</p>
+  <p id="along" class="note"></p>
+  <a id="back" href="https://courtdraw.app/match-day/">Back to Match Day in the browser</a>
+</main>
+<footer><a href="https://courtdraw.app/privacy">Privacy</a><a href="https://courtdraw.app/privacy#cookies" data-cookie-settings>Cookie settings</a><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --></footer>
+<script type="module">
+const APP = 'https://matchday.courtdraw.app';
+const NO_OFFER = 'courtdraw_match_day_no_install', INSTALLED = 'courtdraw_match_day_installed';
+function deviceOf({ userAgent: ua = '', platform = '', maxTouchPoints = 0 }) {
+  const small = /iphone|ipod/i.test(ua), ipad = !small && (/ipad/i.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1)), apple = small || ipad;
+  const inside = /FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter|LinkedInApp|Pinterest|\bLine\/|GSA\/|; wv\)/i.test(ua);
+  return { apple, ipad, inside, browser: /CriOS/.test(ua) ? 'chrome' : /FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo/.test(ua) ? 'other' : 'safari' };
+}
+function stepsFor({ apple, ipad, inside, browser }) {
+  const add = [['add', 'Tap Add to Home Screen', 'Not in sight? Scroll down, or tap View More.'], ['done', 'Tap Add', 'If you see “Open as Web App”, leave it on.']];
+  const menu = [['dots', 'Open the menu of your browser', 'The three dots.'], ['add', 'Tap Install app or Add to Home screen', 'Then confirm.']];
+  if (inside) return [['dots', `Open this page in ${apple ? 'Safari' : 'Chrome'} first`, `You are inside another app. Tap its menu, then Open in ${apple ? 'Safari' : 'Chrome'} or Open in browser.`], ...(apple ? [['share', 'Then tap Share', 'And follow the steps that you see there.']] : [['add', 'Then tap Install', 'You find the button on this page.']])];
+  if (!apple) return menu;
+  if (browser === 'chrome') return [['share', 'Tap Share', 'In the address bar of Chrome.'], ...add];
+  if (browser === 'other') return [['share', 'Tap Share', 'In the address bar or the menu of your browser.'], ...add];
+  return [['share', 'Tap Share', ipad ? 'At the top right of Safari.' : 'At the bottom of Safari. Not there? Tap the three dots first.'], ...add];
+}
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isHandheld = () => matchMedia('(pointer: coarse)').matches;
+const flag = (key, on) => { try { if (on === undefined) return localStorage.getItem(key) === '1'; if (on) localStorage.setItem(key, '1'); else localStorage.removeItem(key); } catch { /* storage blocked */ } return false; };
+const offerIsClosed = () => flag(NO_OFFER), closeOffer = () => flag(NO_OFFER, true), isOnThisPhone = () => flag(INSTALLED);
+function countInstall(what, more = {}) { if (window.cookieChoice?.() === 'yes') gtag('event', what, { event_category: 'install', app: 'match_day', ...more }); }
+let installer = null;
+function watchInstall(ready, installed) {
+  let told = false;
+  const done = () => { if (told) return; told = true; flag(INSTALLED, true); countInstall('app_install', { platform: 'android' }); installed(); };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = { event: e, done }; flag(INSTALLED, false); ready(true); });
+  addEventListener('appinstalled', done);
+}
+const canInstall = () => !!installer;
+async function askToInstall() {
+  const { event, done } = installer; installer = null;
+  event.prompt();
+  const yes = (await event.userChoice).outcome === 'accepted';
+  if (yes) done();
+  return yes;
+}
+const $ = id => document.getElementById(id);
+const PICTURES = {
+  share: '<path d="M12 15V3.5M8 7l4-3.8L16 7M8.5 10.5H6V21h12V10.5h-2.5"/>',
+  add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
+  dots: '<g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g>',
+  done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+};
+const device = deviceOf(navigator);
+function showSteps() {
+  $('steps').replaceChildren(...stepsFor(device).map(([picture, words, where]) => {
+    const li = document.createElement('li'), text = document.createElement('div'), strong = document.createElement('strong'), more = document.createElement('span');
+    li.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICTURES[picture]}</svg>`;
+    strong.textContent = words; more.textContent = where; text.append(strong, ' ', more); li.append(text);
+    return li;
+  }));
+}
+function showOnly(what) { for (const id of ['button', 'steps', 'done', 'elsewhere']) $(id).hidden = id !== what; }
+$('along').textContent = window.hasTeam
+  ? 'Your line-up comes along as a copy. The app asks once if you want to keep it. What you change later in the browser stays in the browser.'
+  : 'The app starts empty. What you make in the browser stays in the browser.';
+showSteps();
+showOnly(!isHandheld() ? 'elsewhere' : isOnThisPhone() ? 'done' : 'steps');
+$('along').hidden = $('steps').hidden;
+if (!device.apple && isHandheld()) watchInstall(() => { showOnly('button'); $('along').hidden = false; }, () => { showOnly('done'); $('along').hidden = true; });
+$('button').addEventListener('click', async () => { if (!await askToInstall()) showOnly('steps'); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>

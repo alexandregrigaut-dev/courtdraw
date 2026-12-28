@@ -94,6 +94,12 @@
     if (window.fbq) window.fbq('consent', 'revoke');
     removeCookies();
   }
+  // The Match Day app has an address of its own and asks for itself. The cookies
+  // it finds can come from an "Accept" on courtdraw.app, so while the question is
+  // open there, they stay. After a refusal they go, as everywhere.
+  function removeUnlessOpen() {
+    if (location.hostname !== 'matchday.courtdraw.app' || choice()) removeCookies();
+  }
   // And what was kept for Meta. The cookies sit on this address or on the domain
   // above it, and a page is not told which.
   function removeCookies() {
@@ -248,10 +254,10 @@
     hide();
     if (choice() === 'no' && started) location.reload();
   });
-  window.addEventListener('pagehide', function () { if (choice() !== 'yes') removeCookies(); });
+  window.addEventListener('pagehide', function () { if (choice() !== 'yes') removeUnlessOpen(); });
 
   if (choice() === 'yes') return start();
-  removeCookies();
+  removeUnlessOpen();
   if (choice() || wantsNone) return;
   if (document.body) return show();
   // As soon as there is a body, so that the page is laid out once, below it.

@@ -56,6 +56,46 @@
   status = 301
   force = true
 
+# Match Day as an app for the home screen, at its own address on this same site.
+# Inside courtdraw.app a phone that has CourtDraw installed never offers it. Only
+# what the app needs is here; every other page is at home on courtdraw.app. The
+# files are in match-day/app/. Does nothing until the address exists.
+[[redirects]]
+  from = "https://matchday.courtdraw.app/"
+  to = "/match-day/app/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://matchday.courtdraw.app/install"
+  to = "/match-day/app/install.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://matchday.courtdraw.app/manifest.json"
+  to = "/match-day/app/manifest.json"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://matchday.courtdraw.app/sw.js"
+  to = "/match-day/app/sw.js"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://matchday.courtdraw.app/icons/*"
+  to = "/match-day/app/icons/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://matchday.courtdraw.app/src/privacy-choice.js"
+  to = "/src/privacy-choice.js"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://matchday.courtdraw.app/*"
+  to = "https://courtdraw.app/:splat"
+  status = 302
+  force = true
+
 # The short address of Match Chart. It is printed in posts, so it must stay for
 # good. 302 and not 301: what is behind it may move, and a browser remembers a
 # 301. Netlify hands the query on by itself. sw.js leaves the address alone.

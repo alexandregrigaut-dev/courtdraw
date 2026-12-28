@@ -51,7 +51,7 @@ h1:focus, h2:focus { outline: none; }
 .steps [aria-current] { color: #fff; box-shadow: inset 0 -4px #3b82f6; }
 
 main { max-width: 1000px; margin: 0 auto; padding: 14px 14px 20px; }
-@media not all and (min-width: 900px) { [data-step="match"] main > :not(#match), [data-step="line-up"] main > :not(#line-up), [data-step="plan"] main > :not(#plan) { display: none; } }
+@media not all and (min-width: 900px) { [data-step="match"] main > :not(#match, #carried), [data-step="line-up"] main > :not(#line-up, #carried), [data-step="plan"] main > :not(#plan, #carried) { display: none; } }
 h2 { font-size: 1.15rem; line-height: 1.3; font-weight: 800; }
 fieldset { border: 0; min-width: 0; margin-bottom: 16px; }
 legend, .label { font-weight: 800; margin-bottom: 6px; }
@@ -159,7 +159,7 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #to-board { margin: 24px auto 0; max-width: 480px; text-decoration: none; }
 
 /* A sheet that was shared: to read, in the colors of the plan. */
-[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also { display: none !important; }
+[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] #carried { display: none !important; }
 #shared { --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
 #shared ol, #shared ul { list-style: none; }
 #shared h3 { margin: 18px 0 6px; font-size: 1.15rem; line-height: 1.3; }
@@ -197,6 +197,39 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #ask-names .btn { flex-basis: calc(50% - 4px); padding: 6px 4px; }
 #no-share { flex: none; width: 44px; min-height: 44px; font-weight: 700; }
 #link { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; font-size: max(1rem, 16px); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; }
+/* The app for the home screen: the card, the small line, a line-up that came along. */
+/* On a small phone or with large text the button goes below the words. */
+#offer { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 480px; margin: 2px auto 8px; padding: 6px 48px 6px 10px; background: linear-gradient(135deg, #1d4ed8, #1e40af); border-radius: 12px; color: #fff; line-height: 1.3; }
+#bar #offer { width: 100%; }
+#offer p { flex: 1 1 104px; min-width: 0; overflow-wrap: anywhere; }
+#offer strong { display: block; font-size: 0.9375rem; }
+#offer span { display: block; font-size: 0.875rem; }
+#offer-go { flex: none; max-width: 100%; min-height: 44px; padding: 6px 12px; font-weight: 700; background: #fff; color: #1d4ed8; border-radius: 22px; }
+#offer-no { position: absolute; inset: 0 2px 0 auto; width: 44px; min-height: 44px; font-weight: 700; color: #fff; }
+#install-entry { text-align: center; font-size: 0.9375rem; }
+#install-entry a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
+#carried { grid-column: 1 / -1; width: 100%; max-width: 640px; margin: 0 auto 14px; color: #0b1220; }
+#carried div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#carried .btn { flex: 1 1 auto; max-width: 240px; }
+#carried-yes { background: var(--blue); color: #fff; }
+#carried .ghost { color: #1d4ed8; border-color: #1d4ed8; }
+#carried p { overflow-wrap: anywhere; }
+
+/* /install, a page of the app. */
+.install main { display: block; max-width: 480px; border: 0; margin: 0 auto; padding-top: calc(24px + env(safe-area-inset-top)); text-align: center; }
+.install h1 { margin-top: 12px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.install h1 + p { margin: 6px 0 18px; color: var(--soft); }
+.install img { border-radius: 21px; }
+.install #steps { list-style: none; text-align: left; }
+.install #steps li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.install #steps svg { flex: none; width: 48px; height: 48px; padding: 10px; background: var(--blue); border-radius: 12px; color: #fff; }
+.install #steps strong, .install #steps span { display: block; }
+.install #steps span { color: var(--soft); }
+.install #along { margin-top: 14px; }
+#back { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; color: var(--light); }
+[data-app] .top { padding-top: calc(4px + env(safe-area-inset-top)); }
+[data-app] { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
 #about { max-width: 700px; margin: 0 auto; padding: 24px 14px 0; }
 #about p { margin-top: 6px; color: var(--soft); }
 #also { padding: 16px 14px 0; text-align: center; color: var(--soft); font-size: 0.9375rem; }
@@ -353,7 +386,9 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
     <a class="btn main" id="own" href="/match-day/">Make your own</a>
   </section>
 </main>
-<div id="bar"><p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button><button type="button" class="btn main" data-go="plan">See the plan</button>
+<div id="bar">
+  <div id="offer" role="region" aria-label="Install Match Day" hidden><img id="offer-icon" alt="" width="40" height="40"><p><strong>Install Match Day</strong> <span>Works offline, no App Store</span></p><button type="button" id="offer-go">Install</button><button type="button" id="offer-no" aria-label="Close, and do not offer it again">✕</button></div>
+  <p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button><button type="button" class="btn main" data-go="plan">See the plan</button>
   <div id="out" hidden>
     <div id="ways"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="picture">Picture</button><button type="button" class="btn ghost" id="share">Share</button></div>
     <div id="ask-names" role="group" aria-labelledby="ask-words" hidden><p id="ask-words">Show names in the link?</p><button type="button" id="no-share" aria-label="Do not share">✕</button><button type="button" class="btn ghost" id="no-names">Initials only</button><button type="button" class="btn ghost" id="with-names">Show names</button></div>
@@ -362,6 +397,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 </div>
 <section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>Match Day is a free substitution planner for youth football, soccer and basketball coaches. Type your players, set the line-up on the court and get a plan with fair playing time for everyone. Print one sheet, save a picture or share a link. No account needed. Names stay on your device unless you share them.</p></section>
 <p id="also">Also free: <a href="/match-chart">Match Chart, for tennis matches</a></p>
+<p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="/">CourtDraw</a><a href="/privacy">Privacy</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --></footer>
 <div id="paper"></div>
 <script type="module">
@@ -939,11 +975,70 @@ function asSvg(pages, title, { margin = 0, scale = 0 } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${scale ? ` width="${w * scale}" height="${h * scale}"` : ''} role="img" aria-label="${clean(title)}" font-family="${FONT}" fill="#000"><rect width="${w}" height="${h}" fill="#fff"/>${pages.map((p, i) => `<g transform="translate(${margin} ${margin + i * (PAPER.height + margin)})">${p}</g>`).join('')}</svg>`;
 }
 const pictureSize = (pages, margin, scale) => [(PAPER.width + 2 * margin) * scale, ((PAPER.height + margin) * pages + margin) * scale];
+const VERSION = 1;
+function packTeam(s) {
+  const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
+  const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
+    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade];
+  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unpackTeam(text) {
+  try {
+    const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    const name = i => (i === -1 ? null : names[i]);
+    const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade });
+    return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
+  } catch { return null; }
+}
+function markOf(text) {
+  let n = 5381;
+  for (const c of text) n = (n * 33 + c.charCodeAt(0)) % 4294967296;
+  return `${text.length}-${n.toString(36)}`;
+}
+const APP = 'https://matchday.courtdraw.app';
+const NO_OFFER = 'courtdraw_match_day_no_install', INSTALLED = 'courtdraw_match_day_installed';
+function deviceOf({ userAgent: ua = '', platform = '', maxTouchPoints = 0 }) {
+  const small = /iphone|ipod/i.test(ua), ipad = !small && (/ipad/i.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1)), apple = small || ipad;
+  const inside = /FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter|LinkedInApp|Pinterest|\bLine\/|GSA\/|; wv\)/i.test(ua);
+  return { apple, ipad, inside, browser: /CriOS/.test(ua) ? 'chrome' : /FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo/.test(ua) ? 'other' : 'safari' };
+}
+function stepsFor({ apple, ipad, inside, browser }) {
+  const add = [['add', 'Tap Add to Home Screen', 'Not in sight? Scroll down, or tap View More.'], ['done', 'Tap Add', 'If you see “Open as Web App”, leave it on.']];
+  const menu = [['dots', 'Open the menu of your browser', 'The three dots.'], ['add', 'Tap Install app or Add to Home screen', 'Then confirm.']];
+  if (inside) return [['dots', `Open this page in ${apple ? 'Safari' : 'Chrome'} first`, `You are inside another app. Tap its menu, then Open in ${apple ? 'Safari' : 'Chrome'} or Open in browser.`], ...(apple ? [['share', 'Then tap Share', 'And follow the steps that you see there.']] : [['add', 'Then tap Install', 'You find the button on this page.']])];
+  if (!apple) return menu;
+  if (browser === 'chrome') return [['share', 'Tap Share', 'In the address bar of Chrome.'], ...add];
+  if (browser === 'other') return [['share', 'Tap Share', 'In the address bar or the menu of your browser.'], ...add];
+  return [['share', 'Tap Share', ipad ? 'At the top right of Safari.' : 'At the bottom of Safari. Not there? Tap the three dots first.'], ...add];
+}
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isHandheld = () => matchMedia('(pointer: coarse)').matches;
+const flag = (key, on) => { try { if (on === undefined) return localStorage.getItem(key) === '1'; if (on) localStorage.setItem(key, '1'); else localStorage.removeItem(key); } catch { /* storage blocked */ } return false; };
+const offerIsClosed = () => flag(NO_OFFER), closeOffer = () => flag(NO_OFFER, true), isOnThisPhone = () => flag(INSTALLED);
+function countInstall(what, more = {}) { if (window.cookieChoice?.() === 'yes') gtag('event', what, { event_category: 'install', app: 'match_day', ...more }); }
+let installer = null;
+function watchInstall(ready, installed) {
+  let told = false;
+  const done = () => { if (told) return; told = true; flag(INSTALLED, true); countInstall('app_install', { platform: 'android' }); installed(); };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = { event: e, done }; flag(INSTALLED, false); ready(true); });
+  addEventListener('appinstalled', done);
+}
+const canInstall = () => !!installer;
+async function askToInstall() {
+  const { event, done } = installer; installer = null;
+  event.prompt();
+  const yes = (await event.userChoice).outcome === 'accepted';
+  if (yes) done();
+  return yes;
+}
 const KEY = 'courtdraw_match_day', KEPT = 40;
 const $ = id => document.getElementById(id);
 const STEPS = ['match', 'line-up', 'plan'];
 let state = fresh(), undo = [], step = 'match', chosen = null, canKeep = true;
 let openBlock = null, openPlayer = null;      // what is open on the plan screen
+const isApp = document.body.hasAttribute('data-app'), HOME = isApp ? 'https://courtdraw.app' : location.origin;
 const isShared = typeof window.sharedSheet === 'string', shared = isShared ? unpack(window.sharedSheet) : null;
 try {
   const kept = isShared ? null : JSON.parse(localStorage.getItem(KEY));
@@ -964,8 +1059,12 @@ function keep() {
   if (game && !isShared && !state.names.length && GAMES[state.game].sport !== GAMES[game].sport) { state = setGame(state, game); undo = []; keep(); }
   if (here.searchParams.has('sport')) { here.searchParams.delete('sport'); history.replaceState(history.state, '', here); }
 }
+{
+  const [, game, formation] = /^#board=(\w+),([\w-]*)$/.exec(location.hash) || [];
+  if (!isApp && Object.hasOwn(GAMES, game ?? '') && Object.hasOwn(GAMES[game].formations, formation)) { queuePlay({ game, formation }); location.replace('/app?loadplay=1'); }
+}
 function change(next, what, { sameStep = false, say = '' } = {}) {
-  next = settle(state, next);
+  next = settle(state, next); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
   if (!sameStep) undo = [...undo, { state, what }].slice(-KEPT);
@@ -976,7 +1075,7 @@ const REMADE = 'The plan was made again, without your changes. Undo brings them 
 function takeBack() {
   const last = undo.pop();
   if (!last) return;
-  state = last.state; chosen = null; typing = null;
+  state = last.state; chosen = null; typing = null; hideOffer();
   keep(); show(); tell(`Undone: ${last.what}.`);
 }
 function hint() {
@@ -1129,7 +1228,7 @@ function paint(b, at, name, label) {
   b.setAttribute('aria-pressed', isChosen(at));
 }
 function go(to, focus) {
-  step = to; chosen = null; typing = null; openBlock = openPlayer = null; keep(); show(); tell('');
+  hideOffer(); step = to; chosen = null; typing = null; openBlock = openPlayer = null; keep(); show(); tell('');
   if (!wide.matches) scrollTo(0, 0);
   if (focus) $(`h-${to}`).focus({ preventScroll: true });
 }
@@ -1242,7 +1341,7 @@ addEventListener('beforeprint', () => {
   $('paper').innerHTML = draw(sheet).map(page => asSvg([page], called(sheet))).join('');      // names are escaped in sheet.mjs
   document.body.classList.add('on-paper'); document.title = 'Match Day';
 });
-addEventListener('afterprint', () => { document.body.classList.remove('on-paper'); document.title = usualTitle; $('paper').replaceChildren(); });
+addEventListener('afterprint', () => { document.body.classList.remove('on-paper'); document.title = usualTitle; $('paper').replaceChildren(); if (theSheet()) sheetIsOut(); });
 $('print').addEventListener('click', () => { count('match_day_print'); print(); });
 async function picture() {
   const sheet = theSheet(), pages = draw(sheet), scale = 3, margin = 26, image = new Image(), canvas = document.createElement('canvas');
@@ -1257,11 +1356,11 @@ $('picture').addEventListener('click', async () => {
   try {
     const file = await picture();
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-      try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file] }); return sheetIsOut(); } catch (e) { if (e.name === 'AbortError') return; }
     }
     const link = document.createElement('a'), url = URL.createObjectURL(file);
     link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-    tell('The picture is saved in your downloads.');
+    tell('The picture is saved in your downloads.'); sheetIsOut();
   } catch { tell('This browser cannot make the picture. Print the sheet instead.'); }
 });
 function askNames(open, focus) {
@@ -1273,24 +1372,76 @@ function askNames(open, focus) {
 $('share').addEventListener('click', () => { tell(''); askNames(true, true); });
 $('no-share').addEventListener('click', () => askNames(false, true));
 async function share(withNames) {
-  const sheet = sheetOf(state), url = `${location.origin}/match-day/#m=${pack(withNames ? sheet : relabel(sheet, withoutNames(sheet.names)))}`;
+  const sheet = sheetOf(state), url = `${HOME}/match-day/#m=${pack(withNames ? sheet : relabel(sheet, withoutNames(sheet.names)))}`;
   count('match_day_share'); askNames(false, true);
-  if (navigator.share) try { return await navigator.share({ url }); } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); tell('The link is copied.'); }
+  if (navigator.share) try { await navigator.share({ url }); return sheetIsOut(); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); tell('The link is copied.'); sheetIsOut(); }
   catch { $('link-box').hidden = false; $('link').value = url; $('link').focus(); $('link').select(); tell('Copy this link.'); }
 }
 $('no-names').addEventListener('click', () => share(false));
 $('with-names').addEventListener('click', () => share(true));
-$('to-board').addEventListener('click', () => {
-  const football = GAMES[state.game].sport === 'football';
-  count('match_day_board');
+function queuePlay(s) {
+  const football = GAMES[s.game].sport === 'football';
   try {
     sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
-      name: football ? `${state.game}, ${state.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
-      tokens: spotsOf(state).map(([label, x, y]) => ({ team: 'blue', label, pct: [x / 1000, y / 600] })), objects: [], phases: [], currentPhase: 0,
+      name: football ? `${s.game}, ${s.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
+      tokens: spotsOf(s).map(([label, x, y]) => ({ team: 'blue', label, pct: [x / 1000, y / 600] })), objects: [], phases: [], currentPhase: 0,
     }));
   } catch { /* storage blocked: the board opens as usual */ }
+}
+$('to-board').addEventListener('click', e => {
+  count('match_day_board');
+  if (!isApp) return queuePlay(state);
+  e.preventDefault(); location.assign(`${HOME}/match-day/#board=${state.game},${state.formation}`);
 });
+const mayInstall = !isShared && isHandheld() && !isInstalled(), device = deviceOf(navigator);
+let installable = false, offerTimer = null;
+function offerInstall(can) {
+  installable = can && !isOnThisPhone(); $('install-entry').hidden = !installable;
+  if (!installable) hideOffer();
+}
+function hideOffer() { clearTimeout(offerTimer); $('offer').hidden = true; }
+function sheetIsOut() {
+  clearTimeout(offerTimer);
+  if (!installable || offerIsClosed()) return;
+  offerTimer = setTimeout(() => { if ($('ask-names').hidden && $('link-box').hidden && !document.getElementById('pc-bar')) $('offer').hidden = false; }, 1500);
+}
+if (mayInstall) {
+  const icon = $('offer-icon');
+  icon.onload = () => offerInstall(true);
+  const ask = () => { icon.src = `${isApp ? '' : APP}/icons/icon-192.png`; };
+  if (document.readyState === 'complete') ask(); else addEventListener('load', ask);
+  if (isApp) watchInstall(() => offerInstall(true), () => { offerInstall(false); tell('Match Day is on your home screen now.'); });
+}
+$('offer-go').textContent = device.apple ? 'Show how' : 'Install';
+async function install() {
+  closeOffer(); hideOffer();
+  if (isApp && canInstall()) return askToInstall();
+  if (device.apple) countInstall('pwa_ios_prompt_tapped');
+  const along = state.names.length && (!isApp || device.apple) ? `#t=${packTeam(state)}` : '';
+  location.assign(`${isApp ? '' : APP}/install${along}`);
+}
+$('offer-go').addEventListener('click', install);
+$('offer-no').addEventListener('click', () => { closeOffer(); hideOffer(); $('print').focus(); });
+$('install-entry').addEventListener('click', e => { if (e.target.closest('a')) { e.preventDefault(); install(); } });
+const CARRIED = `${KEY}_carried`, ANSWERED = `${KEY}_answered`;
+function forgetCarried(text) { try { localStorage.removeItem(CARRIED); if (text) localStorage.setItem(ANSWERED, markOf(text)); } catch { /* storage blocked */ } }
+if (isApp && !isShared) {
+  let text = null, known = null;
+  try { text = window.carriedTeam ?? localStorage.getItem(CARRIED); known = localStorage.getItem(ANSWERED); } catch { text = window.carriedTeam ?? null; }
+  const team = text && markOf(text) !== known ? unpackTeam(text) : null;
+  if (team?.names.length && packTeam(team) !== packTeam(state)) {
+    const { names, game } = team, first = names.slice(0, 3).join(', '), own = state.names.length;
+    $('carried-words').textContent = `Keep the line-up from your browser? ${GAMES[game].sport === 'football' ? game : 'Basketball'}, ${names.length} ${names.length === 1 ? 'player' : 'players'}: ${first}${names.length > 3 ? '…' : ''}${own ? ' It takes the place of the one here.' : ''}`;
+    $('carried').hidden = false;
+    const answer = yes => {
+      forgetCarried(text); $('carried').hidden = true;
+      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
+      else $(`h-${step}`).focus({ preventScroll: true });
+    };
+    $('carried-yes').addEventListener('click', () => answer(true)); $('carried-no').addEventListener('click', () => answer(false));
+  } else if (text) forgetCarried(text);
+}
 function showShared() {
   document.body.dataset.shared = shared ? 'sheet' : 'broken'; delete document.body.dataset.step;
   $('shared').hidden = false; $('broken').hidden = !!shared; $('shared-sheet').hidden = !shared;
@@ -1337,7 +1488,7 @@ $('again').addEventListener('click', () => ask(true));
 $('no').addEventListener('click', () => ask(false));
 $('yes').addEventListener('click', () => {
   state = fresh(); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
-  show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+  hideOffer(); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
   ask(false); tell('Everything is deleted.'); $('names').focus();
 });
 for (const c of document.querySelectorAll('#line-up .court svg')) { $('plan-court').prepend(c.cloneNode(true)); $('shared-court').prepend(c.cloneNode(true)); }
