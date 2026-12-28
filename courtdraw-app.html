@@ -1455,6 +1455,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
   position: fixed; z-index: 300; display: flex; gap: 4px; padding: 4px; border-radius: 12px;
   background: #0f1e38; border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 6px 24px rgba(0,0,0,0.5);
 }
+.player-menu:focus { outline: none; }
 .player-menu button {
   min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 9px; cursor: pointer;
   background: rgba(255,255,255,0.1); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; touch-action: manipulation;
@@ -5943,6 +5944,7 @@ const lineIcon = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="non
 function openPlayerMenu(idx, token, byKeys) {
   const t = state.tokenPositions[idx], el = document.createElement('div'), ball = t.team === 'ball';
   el.className = 'player-menu';
+  el.tabIndex = -1;
   el.setAttribute('role', 'menu');
   el.setAttribute('aria-label', playerName(t));
   const item = (name, label, icon, act) => {
@@ -5964,7 +5966,8 @@ function openPlayerMenu(idx, token, byKeys) {
     else return;
     e.preventDefault(); e.stopPropagation();
   } });
-  items[0].focus({ preventScroll: true });
+  // After a tap no button is chosen yet; a screen reader still hears the menu.
+  (byKeys ? items[0] : el).focus({ preventScroll: true });
 }
 document.getElementById('token-layer').addEventListener('keydown', e => {
   const el = e.target.closest('.player-token'), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
