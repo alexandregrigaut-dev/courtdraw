@@ -342,9 +342,11 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 [data-players="many"] .player-token[data-letters="4"] { font-size: 7px; letter-spacing: -0.05em; }
 @media (max-width: 599px), (max-height: 599px) {
   .player-token::before { content: ''; position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; border-radius: 50%; transform: translate(-50%, -50%); }
-  .ball-token::before { width: 30px; height: 30px; }
 }
 .ball-token { background: transparent !important; border: none !important; box-shadow: none !important; width: 16px !important; height: 16px !important; }
+/* The ball is small: a finger that lands a little beside it still takes it. */
+.player-token.ball-token::before { content: ''; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); }
+@media (pointer: coarse), (max-width: 599px), (max-height: 599px) { .player-token.ball-token::before { width: 40px; height: 40px; } }
 .ball-token svg { width: 16px; height: 16px; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6)); }
 /* ── Toolbar ── */
 #toolbar {
@@ -1329,7 +1331,7 @@ body.portrait-mode #video-controls-bar {
 .tactic-comment-submit:hover { background: var(--accent); color: var(--on-accent); }
 /* ── Presentation mode ── */
 /* Only the board and what lies over it: no bars, banners, notices or toasts. */
-body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wrap, .token-rename-input) { display: none !important; }
+body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wrap, .token-rename) { display: none !important; }
 
 /* ── Select tool action bar ─────────────────────────────────────────────── */
 #select-action-bar {
@@ -1408,13 +1410,19 @@ body.presentation-mode #presentation-overlay { display: flex; }
 #pres-phase-label { color: #fff; font-size: 13px; min-width: 80px; text-align: center; }
 #pres-logo { height: 32px; max-width: 120px; object-fit: contain; border-radius: 4px; }
 #pres-club-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
-/* Token rename input */
+/* A player's name, with the bin beside it */
+.token-rename { position: fixed; z-index: 300; display: flex; gap: 6px; align-items: center; }
+.token-rename button {
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 2px solid #f87171; border-radius: 6px; background: #991b1b; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+.token-rename button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .token-rename-input {
-  position: fixed; border: 2px solid var(--accent); border-radius: 6px;
+  height: 44px; border: 2px solid var(--accent); border-radius: 6px;
   background: var(--surface); color: var(--text);
   font-size: 16px; font-family: inherit; font-weight: 700;
   padding: 4px 6px; text-align: center; outline: none;
-  width: 72px; z-index: 300;
+  width: 72px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.4);
 }
 /* Account button — lit up when signed in */
@@ -5265,7 +5273,7 @@ function offerBack(step, msg) {
 function takeStep(from, to) {
   stopAnimation();
   const step = steps()[from].pop();
-  document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
+  document.querySelectorAll('.token-rename').forEach(el => el.remove());
   deselectObject(false);
   const back = { no: step.no, board: boardNow(), all: step.all && wholeBoard() };
   if (step.all) {
@@ -5649,11 +5657,13 @@ function repositionTokens() {
 }
 
 // The areas that take a finger are larger than the players and lie over each
-// other, so the one whose middle is nearest wins.
+// other, so the one whose middle is nearest wins. On the ball itself it is the
+// ball, and on a player the player.
 function nearestToken(el, x, y) {
   let best = el, least = Infinity;
   for (const other of document.querySelectorAll('.player-token')) {
-    const b = other.getBoundingClientRect(), far = Math.hypot(b.x + b.width / 2 - x, b.y + b.height / 2 - y);
+    const b = other.getBoundingClientRect(), from = Math.hypot(b.x + b.width / 2 - x, b.y + b.height / 2 - y);
+    const on = from <= b.width / 2, far = from + (!on ? 1000 : other.classList.contains('ball-token') ? -100 : 0);
     if (far < least) { least = far; best = other; }
   }
   return best;
@@ -5728,7 +5738,8 @@ function makeDraggable(el, idx) {
     el.style.transition = '';
     if (!hasMoved) {
       const tok = state.tokenPositions[idx];
-      if (tok && tok.team !== 'ball') renameToken(idx, el);
+      if (!tok || tok.team === 'ball') return;
+      if (state.tool === 'eraser') removePlayer(idx); else renameToken(idx, el);
     } else {
       _resetActiveFormation(); // user dragged a token — formation is now custom
       remember(before);
@@ -5743,29 +5754,44 @@ function makeDraggable(el, idx) {
 
 function renameToken(idx, el) {
   const t = state.tokenPositions[idx];
-  const inp = document.createElement('input');
+  const box = document.createElement('div'), inp = document.createElement('input'), bin = document.createElement('button');
+  box.className = 'token-rename';
   inp.type = 'text';
   inp.maxLength = 4;
   inp.value = t.label;
   inp.className = 'token-rename-input';
-  const rect = el.getBoundingClientRect();
-  inp.style.left = Math.max(4, rect.left + rect.width / 2 - 32) + 'px';
-  inp.style.top = (rect.bottom + 6) + 'px';
-  document.body.appendChild(inp);
+  bin.type = 'button';
+  bin.setAttribute('aria-label', `Remove player ${t.label}`);
+  bin.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+  box.append(inp, bin);
+  document.body.appendChild(box);
+  const rect = el.getBoundingClientRect(), place = (v, room) => Math.max(4, Math.min(room - 4, v)) + 'px';
+  box.style.left = place(rect.left + rect.width / 2 - 36, window.innerWidth - box.offsetWidth);
+  box.style.top = place(rect.bottom + 6, window.innerHeight - box.offsetHeight);
   inp.focus(); inp.select();
   let committed = false;
+  function close() {
+    committed = true;
+    window.removeEventListener('pointerdown', beside, true);
+    box.remove();
+  }
   function commit() {
     if (committed) return;
-    committed = true;
-    const v = inp.value.trim().slice(0, 4);
+    const v = inp.value.trim().slice(0, 4);   // an empty one keeps the old name
     const before = boardNow();
-    if (v) { t.label = v; setTokenLabel(el, v); remember(before); }
-    inp.remove();
+    if (v && box.isConnected) { t.label = v; setTokenLabel(el, v); remember(before); }
+    close();
   }
-  inp.addEventListener('blur', commit);
-  inp.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { commit(); }
-    if (e.key === 'Escape') { committed = true; inp.remove(); }
+  function beside(e) { if (!box.contains(e.target)) commit(); }
+  window.addEventListener('pointerdown', beside, true);
+  box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) commit(); });
+  // A tap on the bin leaves the field and its keyboard alone until the player is gone.
+  bin.addEventListener('pointerdown', e => e.preventDefault());
+  bin.addEventListener('mousedown', e => e.preventDefault());
+  bin.addEventListener('click', () => { if (committed) return; close(); removePlayer(idx); });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target === inp) commit();
+    if (e.key === 'Escape') close();
   });
 }
 
@@ -5922,7 +5948,7 @@ function switchCourt(id, locked, skipReset) {
   // Clear attribution whenever the court changes (user is leaving the loaded tactic)
   if (!skipReset) clearAuthorCredit();
   // Dismiss any lingering rename inputs before switching
-  document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
+  document.querySelectorAll('.token-rename').forEach(el => el.remove());
 
   const prevCourtId = state.courtId;
   const before = !skipReset && id !== prevCourtId ? drawingAtRisk() : null;
@@ -9243,7 +9269,7 @@ function toggleTheme() {
 // ══════════════════════════════════════════════
 function openModal(id) {
   // Dismiss any active token-rename input so it can't bleed above the modal
-  document.querySelectorAll('.token-rename-input').forEach(el => el.remove());
+  document.querySelectorAll('.token-rename').forEach(el => el.remove());
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id) {
