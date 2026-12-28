@@ -3933,6 +3933,7 @@ const state = {
   teamColorA: null,  // Club custom "blue" team color (hex)
   teamColorB: null,  // Club custom "red" team color (hex)
   freeCourt: null,
+  courtChosen: false,        // somebody asked for this court; the first tennis board nobody did
   savedTactics: [],
   readyPlay: null,  // { name, phases } of the ready-made play that was opened
   openPlay: null,   // { id, name } of the saved play that is on the board
@@ -5312,6 +5313,7 @@ function remember(before, all) {
   updateUndoButtons();
   drawPlayersSheet();
   keepBoardSoon();
+  if (!all) claimFreeCourt(true);   // clearing the board is no use of it
 }
 function keepStep(list, step) {
   list.undo.push(step);
@@ -5341,8 +5343,8 @@ function forgetSteps() {
 // another court in its place.
 function wholeBoard() {
   saveCurrentPhase();
-  const { courtId, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs } = state;
-  return { courtId, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs };
+  const { courtId, courtChosen, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs } = state;
+  return { courtId, courtChosen, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs };
 }
 // A drawing that is saved nowhere does not disappear without a word. Take it
 // before something else comes on the board, and offer it when that is there.
@@ -5687,7 +5689,7 @@ function placeHint() {
     if (!state.tokenPositions.length) return;
     try { _hint = !localStorage.getItem('cd_board_hint') && !state.freeCourt && !state.savedTactics.length; } catch { _hint = false; }
   }
-  const alone = _hint && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay;
+  const alone = _hint && !playersSheetOpen() && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay;
   el.hidden = !alone;
   if (!alone) return;
   const board = canvas.parentElement.parentElement.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
@@ -5804,7 +5806,7 @@ function nearestToken(el, x, y) {
 }
 
 function makeDraggable(el, idx) {
-  let dragging = false, hasMoved = false, ox, oy, startL, startT, before;
+  let dragging = false, hasMoved = false, ox, oy, startL, startT, startPct, before;
   let longPressTimer = null;
   function start(e) {
     e.preventDefault(); e.stopPropagation();
@@ -5813,6 +5815,7 @@ function makeDraggable(el, idx) {
     // Free users on a locked court: token drag is also blocked
     if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
     dragging = true; hasMoved = false; before = boardNow();
+    startPct = state.tokenPositions[idx].pct;
     ox = e.clientX; oy = e.clientY;
     startL = parseFloat(el.style.left) || 0;
     startT = parseFloat(el.style.top) || 0;
@@ -5823,15 +5826,26 @@ function makeDraggable(el, idx) {
     // Held still for 600 ms: the menu, for the ball too and with every tool
     longPressTimer = setTimeout(() => {
       if (hasMoved || !dragging) return;
+      if (state.pinching) return letGo();
       el.style.zIndex = '';
       el.style.transition = '';
       dragging = false;   // letting go is no tap
       openPlayerMenu(idx, el);
     }, 600);
   }
+  // A second finger: they zoom, and nobody was meant to move.
+  function letGo() {
+    clearTimeout(longPressTimer);
+    dragging = false;
+    el.style.zIndex = '';
+    el.style.transition = '';
+    if (state.tokenPositions[idx]) state.tokenPositions[idx].pct = startPct;
+    repositionTokens();
+  }
   function move(e) {
     if (!dragging) return;
     e.preventDefault();
+    if (state.pinching) return letGo();
     if (Math.abs(e.clientX - ox) > 5 || Math.abs(e.clientY - oy) > 5) {
       hasMoved = true;
       clearTimeout(longPressTimer);
@@ -5861,6 +5875,7 @@ function makeDraggable(el, idx) {
   function end(e) {
     clearTimeout(longPressTimer);
     if (!dragging) return;
+    if (state.pinching) return letGo();
     dragging = false;
     el.style.zIndex = '';
     el.style.transition = '';
@@ -6084,7 +6099,7 @@ function renderCourtGrid(filter) {
   if (!state.isPro && !state.isClub && !state.freeCourt) {
     const banner = document.createElement('div');
     banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
-    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you draw on is yours, free. Basketball and football: half and full court. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.';
+    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.';
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
@@ -6126,6 +6141,7 @@ function renderCourtGrid(filter) {
 
 function filterCourts(q) { renderCourtGrid(q); }
 
+const FIRST_BOARD = 'tennis_singles';   // for who asked for no court
 // Basketball and football: half and full court are one free court. What is
 // stored stays the one they began on, so it also holds for those who have one.
 const ONE_FREE_COURT = [['basketball_half', 'basketball_full'], ['football_half', 'football_full']];
@@ -6142,20 +6158,38 @@ function freeCourtName() {
   return COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your sport';
 }
 
-// The first court someone draws on becomes their free court. Looking around the
-// picker costs nothing: only a finished drawing decides it.
-function claimFreeCourt() {
+// The first court someone uses becomes their free court. Looking around costs
+// nothing: the first change to the board decides (remember() and changePlayers()),
+// or the first save, share or picture that worked. On the tennis board of somebody
+// who has not chosen a sport yet, a change of the players alone (`bySmall`) does not.
+let _claimWaits = null;
+function claimFreeCourt(bySmall, id = state.courtId) {
   if (state.isPro || state.isClub || state.freeCourt) return;
   // A shared board is the sender's, not this visitor's choice of sport.
   if (document.body.classList.contains('share-view')) return;
-  const court = COURTS.find(c => c.id === state.courtId);
+  const court = COURTS.find(c => c.id === id);
   if (!court || court.free) return;   // the Whiteboard is free for everyone
+  if (bySmall && !state.courtChosen && id === FIRST_BOARD) return;
+  if (planUnknown()) {   // it may be Pro: decided when the plan is there
+    if (!_claimWaits) _claimWaits = setInterval(() => {
+      if (planUnknown()) return;
+      clearInterval(_claimWaits); _claimWaits = null;
+      claimFreeCourt(false, id);
+    }, 500);
+    return;
+  }
   state.freeCourt = court.id;
   saveToStorage();
-  setTimeout(() => showToast(
-    `${freeCourtPair() ? 'Half and full court are' : 'This court is'} yours, free. Tap Share to send your play.`,
-    5000
-  ), 800);
+  sayCourtIsTheirs(Date.now() + 20000);
+}
+// Not over another message, and only while their court is on the screen.
+function sayCourtIsTheirs(until) {
+  setTimeout(() => {
+    if (state.isPro || state.isClub) return;
+    const here = isTheirFreeCourt(state.courtId), busy = document.getElementById('toast').classList.contains('show');
+    if (here && !busy) showToast(`${freeCourtPair() ? 'Half and full court are' : 'This court is'} yours, free. Tap Share to send your play.`, 5000);
+    else if (Date.now() < until) sayCourtIsTheirs(until);
+  }, 800);
 }
 
 // The court of the board that is on screen, at once.
@@ -6178,6 +6212,7 @@ function switchCourt(id, locked, skipReset) {
   if (!skipReset) clearAuthorCredit();
   closePlayerMenu();
 
+  state.courtChosen = true;
   const prevCourtId = state.courtId;
   const before = !skipReset && id !== prevCourtId ? drawingAtRisk() : null;
   state.courtId = id;
@@ -6520,6 +6555,7 @@ function saveTactic(update = false) {
   }
   state.openPlay = { id: tactic.id, name };
   boardIsKept();
+  claimFreeCourt();
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
   const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
   if (!old) gtag('event', 'play_saved', {
@@ -8307,6 +8343,7 @@ ${sheets.join('\n')}
 // EXPORT PNG
 // ══════════════════════════════════════════════
 async function exportPNG() {
+  const { courtId } = state;
   gtag('event', 'export_play', { event_category: 'engagement', format: 'png', court_id: state.courtId });
   if (typeof window.__trackActivation === 'function') window.__trackActivation('exportedPNG');
   const W = 1200, H = 720;
@@ -8336,6 +8373,7 @@ async function exportPNG() {
       const a = document.createElement('a');
       a.download = filename; a.href = url; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      claimFreeCourt(false, courtId);
       // On mobile with Web Share API: show share button instead of plain toast
       if (window.innerWidth < 768 && navigator.share) {
         _showExportShareBanner(blob, filename);
@@ -8454,6 +8492,7 @@ async function sendShareLink(url, encoded) {
     gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId,
       plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
     if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
+    claimFreeCourt();
     window.dispatchEvent(new Event('cd-play-kept'));
   };
   if (navigator.share && Math.min(screen.width, screen.height) < 600) {
@@ -10120,6 +10159,7 @@ function boardDraftPayload() {
     phases: state.phases,
     currentPhase: state.currentPhase,
     openPlay: state.openPlay,
+    courtChosen: state.courtChosen,
     unchanged: !boardIsUnsaved(),   // a play that was only looked at
     ts: Date.now(),
   };
@@ -10195,7 +10235,7 @@ function setBoardAside() {
 
 // Put a draft on screen. The caller has already decided that it may.
 function applyBoardDraft(found, toastMsg, offerOther) {
-  const d = asOwnerSawIt(found.draft);
+  const d = asOwnerSawIt(found.draft), named = state.courtChosen && state.courtId === found.draft.courtId;
   // A draft is our own data, but it has been through localStorage, where
   // anything can happen to it. Rendering is where a malformed token would
   // throw, and a draft must never be able to take the board down with it.
@@ -10208,6 +10248,7 @@ function applyBoardDraft(found, toastMsg, offerOther) {
       name: 'your board',
     }, toastMsg || 'Your board is back — nothing was lost.');
     state.openPlay = d.openPlay || null;
+    state.courtChosen = named || !!d.courtChosen;
   } catch (e) {
     clearBoardDraft(found.key);
     showToast('That drawing could not be opened.', 3500);
@@ -10492,9 +10533,10 @@ function init() {
   });
 
   const _urlCourt = new URLSearchParams(location.search).get('court');
-  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || 'tennis_singles');
+  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || FIRST_BOARD);
   const court = COURTS.find(c => c.id === startCourtId) || COURTS[0];
   state.courtId = court.id;
+  state.courtChosen = _namedCourt || !!_ownPlay;
   document.getElementById('court-svg').innerHTML = court.svg();
   setCourtChip(court);
   syncCanvas();        // in its place from the first moment it is seen
@@ -11309,6 +11351,7 @@ function objToLibSvg(o) {
 }
 
 function loadLibTactic(t, toastMsg) {
+  state.courtChosen = true;
   const courtEntry = COURTS.find(c => c.id === t.courtId);
   if (courtEntry) {
     state.courtId = t.courtId;
@@ -11714,6 +11757,8 @@ function changePlayers(change) {
   forgetRedo();
   state.phases = state.phases.map((p, i) => ({ objects: p.objects, ...next[i] }));
   showPlayers();
+  claimFreeCourt(true);
+  _hint = false;
   return true;
 }
 // `isOn` says it for everybody of this phase; the same players follow in the others.
