@@ -198,7 +198,7 @@ function matchChartBlock(show) {
             A parent or assistant charts the match from the stands; you get the stats as a link or a PDF, and bring what matters back to the board. Free, no account, works offline, and everything stays on the phone that recorded it.
           </div>
           <div style="margin-top:12px;">
-            <a href="https://match-chart.vercel.app" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#3b82f6;text-decoration:none;">Open Match Chart &rarr;</a>
+            <a href="https://matchchart.courtdraw.app" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#3b82f6;text-decoration:none;">Open Match Chart &rarr;</a>
           </div>
         </td></tr>
       </table>`;

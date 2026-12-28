@@ -326,7 +326,7 @@ test('the block renders only when the flag is set', async () => {
 
     const on = await render(template, { showMatchChart: true });
     assert(on.html.includes('Match Chart'), `${template} must carry it when on`);
-    assert(on.html.includes('match-chart.vercel.app'), `${template} must link to it`);
+    assert(on.html.includes('matchchart.courtdraw.app'), `${template} must link to it`);
   }
 });
 
@@ -334,10 +334,10 @@ test('the digest link to Match Chart carries no tracking', async () => {
   // Nothing CourtDraw sends may push tracking into an app that records
   // children. The cost is accepted: clicks from this email are unattributable.
   const out = await render('weeklyDigestActive', { showMatchChart: true });
-  assert(out.html.includes('href="https://match-chart.vercel.app"'),
+  assert(out.html.includes('href="https://matchchart.courtdraw.app"'),
     'the href must be bare, with no query string');
-  assert(!/match-chart\.vercel\.app[^"]*[?&]/.test(out.html),
-    `no parameters may ride along: ${(out.html.match(/match-chart[^"]*/) || [])[0]}`);
+  assert(!/matchchart\.courtdraw\.app[^"]*[?&]/.test(out.html),
+    `no parameters may ride along: ${(out.html.match(/matchchart[^"]*/) || [])[0]}`);
   assert(!out.html.includes('undefined'), 'nothing may render as undefined');
 });
 
