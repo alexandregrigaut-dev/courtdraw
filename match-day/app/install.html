@@ -206,7 +206,7 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #carried p { overflow-wrap: anywhere; }
 
 /* /install, a page of the app. */
-.install main { max-width: 480px; padding-top: calc(24px + env(safe-area-inset-top)); text-align: center; }
+.install main { display: block; max-width: 480px; border: 0; margin: 0 auto; padding-top: calc(24px + env(safe-area-inset-top)); text-align: center; }
 .install h1 { margin-top: 12px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
 .install h1 + p { margin: 6px 0 18px; color: var(--soft); }
 .install img { border-radius: 21px; }
@@ -288,7 +288,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   <p id="along" class="note"></p>
   <a id="back" href="https://courtdraw.app/match-day/">Back to Match Day in the browser</a>
 </main>
-<footer><a href="https://courtdraw.app/privacy">Privacy</a><a href="https://courtdraw.app/privacy#cookies" data-cookie-settings>Cookie settings</a></footer>
+<footer><a href="https://courtdraw.app/privacy">Privacy</a><a href="https://courtdraw.app/privacy#cookies" data-cookie-settings>Cookie settings</a><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --></footer>
 <script type="module">
 const APP = 'https://matchday.courtdraw.app';
 const NO_OFFER = 'courtdraw_match_day_no_install', INSTALLED = 'courtdraw_match_day_installed';
