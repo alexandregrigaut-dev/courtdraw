@@ -5628,7 +5628,7 @@ function showZoomHint() {
 }
 atStart(() => {
   let said = true; try { said = !!localStorage.getItem(ZOOM_HINT); } catch { /* cannot be remembered: not said */ }
-  if (said || !navigator.maxTouchPoints || !window.matchMedia('(pointer: coarse)').matches) return;
+  if (said || !window.matchMedia('(pointer: coarse)').matches) return;
   let quiet = 0;
   _zoomHintTimer = setInterval(() => {
     quiet = _handDown || otherMessageOpen() ? 0 : quiet + 1;

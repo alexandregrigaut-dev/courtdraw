@@ -268,7 +268,7 @@ test('it goes by itself', async () => {
 test('it does not come with a mouse, nor together with another message', async () => {
   const mouse = await open([1440, 900], { storage: NEW }); await mouse.page.waitForTimeout(3200); assert(!(await hint(mouse.page)), 'with a mouse'); await mouse.ctx.close();
   const { ctx, page } = await open([390, 844], { storage: NEW });
-  await page.evaluate(() => { window.both = false; window.openBefore = [...document.querySelectorAll('.modal-backdrop.open')].map(e => e.id); showToast('Saved', 3000); const t = document.getElementById('toast'), h = document.getElementById('zoom-hint'); window.watch = setInterval(() => { if (!h.hidden && t.classList.contains('show')) window.both = true; }, 30); });
+  await page.evaluate(() => { window.both = false; showToast('Saved', 3000); const t = document.getElementById('toast'), h = document.getElementById('zoom-hint'); window.watch = setInterval(() => { if (!h.hidden && t.classList.contains('show')) window.both = true; }, 30); });
   await page.waitForTimeout(2200); assert(!(await hint(page)), 'with a toast');
   await page.waitForFunction(() => !document.getElementById('zoom-hint').hidden); await page.evaluate(() => showToast('Saved')); assert(!(await hint(page)), 'a toast came and it stayed');
   assert(!(await page.evaluate(() => window.both)), 'both at once'); await ctx.close();
