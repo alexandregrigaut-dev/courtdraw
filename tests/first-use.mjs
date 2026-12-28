@@ -259,6 +259,74 @@ test('"Drag a player or draw an arrow" is away while the Players panel is open',
   }
 });
 
+// ── A court that is not theirs: look, play, save as it is. Nothing changes it. ──
+const OFF = [{ team: 'blue', label: '9', pct: [0.4, 0.8], own: true }];   // somebody they added, and put off
+const FOREIGN = { ...PLAY, courtId: 'football_full', phases: [{ objects: PLAY.objects, tokens: PLAY.tokens, off: OFF }, { objects: [], tokens: PLAY.tokens, off: OFF }] };
+const board = page => page.evaluate(() => { saveCurrentPhase(); return JSON.stringify([state.courtId, state.phases]); });
+const wall = page => page.locator('#modal-paywall.open'), shut = page => page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id)); closePlayersSheet(); closeFormationsPanel(); });
+const foreign = async size => { const o = await open(size, '?court=handball', { courtdraw_free_court: 'handball' }); await load(o.page, FOREIGN); await o.page.evaluate(() => { _updateFormationsButton(); }); return o; };
+const TRIES = {
+  'a player is moved': CHANGES['a player is moved'], 'a player is switched off': CHANGES['a player is switched off in the panel'], 'only the ball': CHANGES['a quick choice in the panel'], 'a player is added': CHANGES['a player is added'],
+  'a drawing': draw, 'a formation': CHANGES['a formation'],
+  'an added player is deleted': async page => { await sheet(page); await page.locator('#players-sheet [data-gone]').first().click(); },
+  'Reset players': async page => { page.once('dialog', d => d.accept()); await page.evaluate(() => confirmResetPositions()); },
+  'a word': async page => { await page.evaluate(() => setTool('text')); await page.mouse.click(...await emptyPlace(page)); },
+};
+test('on a court that is not theirs every change asks for Pro, and the play stays as it is', async () => {
+  for (const size of BOTH) {
+    const { ctx, page } = await foreign(size), before = await board(page);
+    for (const [name, act] of Object.entries(TRIES)) { await act(page); await page.waitForTimeout(350); assert(await board(page) === before, `${name} changed it, ${size}`); assert(await wall(page).count(), `${name}: no word about Pro, ${size}`); await shut(page); await page.waitForTimeout(250); }
+    for (const keys of ['Control+z', 'Control+Shift+Z', 'Control+y', 'Delete', 'Backspace', 'e', '3']) { await page.keyboard.press(keys); assert(await board(page) === before, `${keys} changed it`); }
+    await is(page, 'handball', 'the free court'); fine(page); await ctx.close();
+  }
+});
+
+test('it can be saved as it is, and exported', async () => {
+  for (const size of BOTH) {
+    const { ctx, page } = await foreign(size); for (const name of ['a formation', 'Reset players']) { await TRIES[name](page); await page.waitForTimeout(300); await shut(page); await page.waitForTimeout(250); }
+    await save(page); const kept = await page.evaluate(() => state.savedTactics.map(x => ({ courtId: x.courtId, objects: x.objects, tokens: x.tokens, phases: x.phases })));
+    assert(JSON.stringify(kept) === JSON.stringify([{ courtId: 'football_full', objects: FOREIGN.objects, tokens: FOREIGN.tokens, phases: FOREIGN.phases }]), JSON.stringify(kept).slice(0, 300)); await png(page); await is(page, 'handball', size.join()); await ctx.close();
+  }
+});
+
+test('a drawing chosen on their own court does not stay chosen on the next board', async () => {
+  for (const size of BOTH) {
+    const { ctx, page } = await open(size, '?court=handball', { courtdraw_free_court: 'handball' }); await draw(page); await page.evaluate(() => { setTool('select'); state.selectedIdx = 0; updateSelectBar(); }); assert(await page.locator('#select-action-bar').isVisible(), 'nothing is chosen');
+    await load(page, FOREIGN); const before = await board(page); assert(!await page.locator('#select-action-bar').isVisible(), `the bar is still there, ${size}`);
+    await page.evaluate(() => { deleteSelected(); document.querySelector('.sel-color-dot').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); assert(await board(page) === before, 'the play was changed'); await ctx.close();
+  }
+});
+
+test('a word begun on their own court does not land on the next board', async () => {
+  for (const size of BOTH) {
+    const { ctx, page } = await open(size, '?court=handball', { courtdraw_free_court: 'handball' }); await page.evaluate(() => setTool('text')); await page.mouse.click(...await emptyPlace(page)); await page.locator('#text-input-field').fill('Go');
+    await load(page, FOREIGN); const before = await board(page); await page.evaluate(() => document.getElementById('text-input-wrap')._commit?.()); assert(await board(page) === before, `it did, ${size}`); await ctx.close();
+  }
+});
+
+test('Undo there brings their own board back whole, and Redo the play unchanged', async () => {
+  const { ctx, page } = await open(PHONE, '?court=handball', { courtdraw_free_court: 'handball' }); await draw(page); const own = await board(page);
+  await page.evaluate(p => { const step = drawingAtRisk(); loadLibTactic(p); boardIsKept(); offerBack(step, 'It is on the board.'); }, FOREIGN); await page.waitForTimeout(200); const play = await board(page);
+  await page.evaluate(() => undo()); await page.waitForTimeout(200); assert(await board(page) === own, 'their board is not back'); await page.evaluate(() => redo()); await page.waitForTimeout(200); assert(await board(page) === play, 'the play is another one'); assert(!await wall(page).count(), 'asked for Pro'); await ctx.close();
+});
+
+test('steps from before they had a free court do not change that board any more', async () => {
+  const { ctx, page } = await open(PHONE, ''); await page.evaluate(() => closeModal('modal-court-picker')); await page.waitForTimeout(250); await pull(page, PLAYER);
+  await pick(page, 'handball'); await pull(page, PLAYER); await page.evaluate(() => { while (state.courtId === 'handball' && nextStep('undo')) undo(); }); await page.waitForTimeout(250);
+  assert(await page.evaluate(() => state.courtId === 'tennis_singles' && courtIsLocked()), 'not on the board from before'); const before = await board(page); await page.evaluate(() => undo()); await page.waitForTimeout(250); assert(await board(page) === before, 'Undo changed it'); assert(await wall(page).count(), 'no word about Pro'); await ctx.close();
+});
+
+test('Clear there leads home, and leaves nothing behind', async () => {
+  for (const size of BOTH) { const { ctx, page } = await foreign(size); await page.evaluate(() => clearBoard()); await page.waitForTimeout(500); assert(await page.evaluate(() => state.courtId === 'handball' && boardIsUntouched() && !nextStep('undo')), 'not home on an empty board'); await is(page, 'handball', size.join()); await ctx.close(); }
+});
+
+test('Formations and Reset work as before: on their own court, and with Pro', async () => {
+  for (const pro of [false, true]) {
+    const o = pro ? await foreign(PHONE) : await open(PHONE, '?court=football_full', { courtdraw_free_court: 'football_half' }), { page } = o; if (pro) await page.evaluate(() => { state.isPro = true; });
+    const a = await board(page); await CHANGES['a formation'](page); const b = await board(page); assert(a !== b, 'no formation'); page.once('dialog', d => d.accept()); await page.evaluate(() => confirmResetPositions()); assert(await board(page) !== b, 'no reset'); assert(!await wall(page).count(), 'asked for Pro'); await o.ctx.close();
+  }
+});
+
 const only = process.argv[2]; let passed = 0, failed = 0;
 for (engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
   const mine = tests.filter(t => (!t.only || t.only === engine) && (!only || t.name.includes(only)));

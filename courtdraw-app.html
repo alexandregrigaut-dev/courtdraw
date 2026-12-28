@@ -4674,7 +4674,7 @@ function onDown(e) {
   // Suppress drawing during pinch-to-zoom
   if (state.pinching) return;
   // Free users viewing a community play on a locked court: canvas is read-only
-  if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
+  if (notTheirs()) return;
   if (state.tool === 'text') { handleTextTool(e); return; }
   const { nx, ny } = getPos(e);
   if (state.tool === 'select') { handleSelectDown(e, nx, ny); return; }
@@ -5161,7 +5161,7 @@ function deselectObject(redraw = true) {
 }
 
 function deleteSelected() {
-  if (state.selectedIdx < 0) return;
+  if (state.selectedIdx < 0 || notTheirs()) return;
   const before = boardNow();
   state.objects.splice(state.selectedIdx, 1);
   remember(before);
@@ -5194,7 +5194,7 @@ function buildSelectBar() {
     if (c === '#ffffff' || c === '#111827') d.style.border = '2.5px solid #64748b';
     d.addEventListener('pointerdown', (ev) => {
       ev.stopPropagation();
-      if (state.selectedIdx < 0 || state.selectedIdx >= state.objects.length) return;
+      if (state.selectedIdx < 0 || state.selectedIdx >= state.objects.length || notTheirs()) return;
       const before = boardNow();
       state.objects[state.selectedIdx].color = c;
       remember(before);
@@ -5236,7 +5236,7 @@ function handleTextTool(e) {
     wrap._commit = null;
     const text = field.value.trim();
     wrap.classList.remove('show');
-    if (text) {
+    if (text && !notTheirs()) {
       const before = boardNow();
       const fontSize = Math.max(14, state.lineWidth * 5) * 1.4;
       state.objects.push({ type:'text', color:penColor(), lineWidth:state.lineWidth, fontSize,
@@ -5334,6 +5334,7 @@ function nextStep(from) {
 }
 function forgetSteps() {
   stopAnimation();
+  deselectObject(false);   // what was chosen is not on this board
   state.steps = [];
   state.beforeGesture = null;
   state.openPlay = state.readyPlay = null;
@@ -5410,10 +5411,13 @@ function undo() {
     closeMedia(); return;
   }
   if (!last) { showToast('Nothing left to undo.'); return; }
+  if (!last.all && notTheirs()) return;
   takeStep('undo', 'redo');
 }
 function redo() {
-  if (!nextStep('redo')) { showToast('Nothing left to redo.'); return; }
+  const next = nextStep('redo')?.step;
+  if (!next) { showToast('Nothing left to redo.'); return; }
+  if (!next.all && notTheirs()) return;
   takeStep('redo', 'undo');
 }
 function updateUndoButtons() {
@@ -5813,7 +5817,7 @@ function makeDraggable(el, idx) {
     const near = nearestToken(el, e.clientX, e.clientY);
     if (near !== el && near._pull) return near._pull(e);
     // Free users on a locked court: token drag is also blocked
-    if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
+    if (notTheirs()) return;
     dragging = true; hasMoved = false; before = boardNow();
     startPct = state.tokenPositions[idx].pct;
     ox = e.clientX; oy = e.clientY;
@@ -5893,7 +5897,7 @@ function makeDraggable(el, idx) {
   el.addEventListener('pointermove', move, { passive: false });
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
-  el._tap = byKeys => { if (courtIsLocked()) openCourtPaywall(freeCourtName()); else openPlayerMenu(idx, el, byKeys); };
+  el._tap = byKeys => { if (!notTheirs()) openPlayerMenu(idx, el, byKeys); };
 }
 
 // ── The menu of a player ──
@@ -6153,6 +6157,13 @@ function isTheirFreeCourt(id) {
 function courtIsLocked(id = state.courtId) {
   return !state.isPro && !state.isClub && !!state.freeCourt && !isTheirFreeCourt(id)
     && !COURTS.find(c => c.id === id)?.free;
+}
+// Before every change to the board: true, and Pro is offered, when it is not on
+// their court. What brings another board instead (Undo, Clear) does not ask.
+function notTheirs() {
+  if (!courtIsLocked()) return false;
+  openCourtPaywall(freeCourtName());
+  return true;
 }
 function freeCourtName() {
   return COURTS.find(c => c.id === state.freeCourt)?.name?.replace(/ \(.*\)/, '') || 'your sport';
@@ -8432,7 +8443,7 @@ function exportPDF() {
 // goes to the phone's own share sheet, elsewhere to the clipboard.
 function shareBoard() {
   const paid = state.isPro || state.isClub;
-  if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
+  if (notTheirs()) return;
   if (!paid && state.phases && state.phases.length > 1) {
     openPaywall('Sharing a play with more than one phase is a Pro feature. A play with one phase is free to share.', 'share_phases');
     return;
@@ -9670,7 +9681,7 @@ function applyFormation(formationId) {
   const fms = _getFormationsForCourt(state.courtId);
   if (!fms) return;
   const formation = fms.find(f => f.id === formationId);
-  if (!formation) return;
+  if (!formation || notTheirs()) return;
   trackFirstAction('formation');
 
   // Rebuild token layer with formation positions and labels
@@ -11763,7 +11774,7 @@ function changePlayers(change) {
 }
 // `isOn` says it for everybody of this phase; the same players follow in the others.
 function putOnCourt(isOn) {
-  if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return false; }
+  if (notTheirs()) return false;
   const here = roster(), wanted = here.map(isOn);
   return changePlayers((all, phase) => {
     const pairs = phase === state.currentPhase ? all.map((_, n) => n) : samePlayers(all, here).pairs;
@@ -11778,7 +11789,7 @@ function removePlayer(idx) {
 // Only for somebody the coach added.
 function deletePlayer(which) {
   const here = roster();
-  if (!here[which]?.own) return;
+  if (!here[which]?.own || notTheirs()) return;
   changePlayers((all, phase) => {
     const pairs = phase === state.currentPhase ? all.map((_, n) => n) : samePlayers(all, here).pairs;
     return all.filter((t, n) => pairs[n] !== which || !t.own);
@@ -11787,7 +11798,7 @@ function deletePlayer(which) {
 // Somebody who is missing (removed for good, in a play from before) comes back to
 // the old position. Otherwise one more, with the next free number.
 function addPlayer(team) {
-  if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
+  if (notTheirs()) return;
   const all = roster(), count = t => all.filter(p => p.team === t).length, named = (list, label) => list.filter(p => p.label === label).length;
   if (state.phases.some(p => p.tokens.length + (p.off || []).length >= MOST_PIECES)) {
     showToast('Maximum player count reached.');
@@ -11928,6 +11939,7 @@ function placePlayersSheet() {
 }
 
 function confirmResetPositions() {
+  if (notTheirs()) return;
   if (!confirm('Reset all players to default positions for this sport?')) return;
   // The players of this phase; the drawings and the other phases stay.
   const before = boardNow();
