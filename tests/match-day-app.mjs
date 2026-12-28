@@ -233,6 +233,9 @@ test('phone, tablet and computer, 320 px and large text: nothing too wide, and e
   }
 }, 'browser');
 
+// For a condition with await in it: waitForFunction takes the promise for a yes.
+async function until(p, condition) { for (const end = Date.now() + 15000; !await p.evaluate(condition);) { assert(Date.now() < end, `never came: ${condition}`); await p.waitForTimeout(50); } }
+
 // ── Without a connection ─────────────────────────────────────────────────────
 // The app at an address of its own, as the phone sees it.
 let mode = '';
@@ -247,7 +250,7 @@ const LOCAL = `http://127.0.0.1:${srv.address().port}`;
 test('after one visit the app opens without a connection, on a weak one and when the server is broken', async b => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' }), p = await ctx.newPage(); p.setDefaultTimeout(15000); mode = '';
   await ctx.route(u => u.origin !== LOCAL, r => r.abort());
-  await p.goto(`${LOCAL}/`); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(async () => navigator.serviceWorker.controller && (await (await caches.open((await caches.keys())[0])).keys()).length === 9);
+  await p.goto(`${LOCAL}/`); await p.evaluate(() => navigator.serviceWorker.ready); await until(p, async () => navigator.serviceWorker.controller && (await (await caches.open((await caches.keys())[0])).keys()).length === 10);
   for (mode of ['down', 'broken', 'slow']) { const before = Date.now(); await p.goto(`${LOCAL}/?from=${mode}`); await p.waitForSelector('#names'); assert(Date.now() - before < 9000, `${mode}: ${Date.now() - before} ms`); if (mode !== 'slow') { await p.goto(`${LOCAL}/install`); await p.waitForSelector('h1'); } }
   same(await p.evaluate(async () => (await caches.keys()).length), 1, 'one store'); mode = ''; await ctx.close();
 }, 'browser');
@@ -255,9 +258,9 @@ test('after one visit the app opens without a connection, on a weak one and when
 test('who opened the address while it still showed the homepage of CourtDraw gets the app, with its own name, at once', async b => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' }), p = await ctx.newPage(); p.setDefaultTimeout(15000); mode = 'before';
   await ctx.route(u => u.origin !== LOCAL, r => r.abort());
-  await p.goto(`${LOCAL}/`); await p.waitForFunction(async () => navigator.serviceWorker.controller && await caches.match('/manifest.json')); assert((await p.evaluate(() => caches.keys()))[0].startsWith('courtdraw-'), 'not the worker of CourtDraw'); mode = '';
+  await p.goto(`${LOCAL}/`); await until(p, async () => navigator.serviceWorker.controller && await caches.match('/manifest.json')); assert((await p.evaluate(() => caches.keys()))[0].startsWith('courtdraw-'), 'not the worker of CourtDraw'); mode = '';
   await p.goto(`${LOCAL}/`); await p.waitForSelector('#names'); same(await p.evaluate(async () => (await (await fetch(document.querySelector('link[rel="manifest"]').href)).json()).name), 'Match Day', 'the name');
-  await p.waitForFunction(async () => (await caches.keys()).join() === 'match-day-v1'); await ctx.close();
+  await until(p, async () => (await caches.keys()).join() === 'match-day-v1'); mode = 'down'; await p.goto(`${LOCAL}/`); await p.waitForSelector('#names'); mode = ''; await ctx.close();
 }, 'browser');
 
 const only = process.argv[2];
