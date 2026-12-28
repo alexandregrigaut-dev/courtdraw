@@ -96,7 +96,7 @@ for (const size of [...SIZES, [1440, 900]]) test(`${size.join(' x ')}: a tap ope
   for (const [phase, tool] of [[0, 'arrow'], [1, 'select'], [2, 'text']]) {
     await page.evaluate(([i, t]) => { showPhase(i); setTool(t); }, [phase, tool]); await tap(page, await middle(page, 1)); same(await isUp(page), '1,0,1', tool);
     const r = await menu(page).evaluate(m => [...m.querySelectorAll('button')].map(b => { const q = b.getBoundingClientRect(); return [b.innerText.trim(), q.height >= 44, q.width >= 44, !!b.querySelector('svg')]; })); same(r, [['Rename', true, true, true], ['Remove', true, true, true]]);
-    same(await page.evaluate(() => document.querySelector('.picked').textContent), 'B', 'the ring:'); await press(page, 'Remove player B'); same([await names(page), await isUp(page)], ['A,ball', '0,0,0'], `phase ${phase + 1}:`);
+    same(await page.evaluate(() => [document.querySelector('.picked').textContent, document.activeElement.className]), ['B', 'player-menu'], 'the ring, and no button chosen yet:'); await press(page, 'Remove player B'); same([await names(page), await isUp(page)], ['A,ball', '0,0,0'], `phase ${phase + 1}:`);
     await page.evaluate(() => undo()); same(await names(page), 'A,B,ball', 'Undo:');
   }
   same(await page.evaluate(() => __fields), [], 'the keyboard:'); same(await page.evaluate(() => { saveCurrentPhase(); return state.phases.map(p => p.tokens.length); }), [3, 3, 3]); same(page.wrong, []); await ctx.close();

@@ -152,6 +152,12 @@ test('anything else is refused, and nothing is stored', async () => {
   for (const raw of ['null', '[]', '"x"', '{']) assert((await publish(raw)).statusCode === 400, raw);
 });
 
+test('who is not on the court is left out, with the marks the app keeps for itself', () => {
+  const off = [{ team: 'red', label: 'Secret', pct: [0.5, 0.5], at: 1 }], own = { team: 'blue', label: '12', pct: [0.4, 0.4], own: true }, { own: _, ...plain } = own;
+  const board = { objects: [], tokens: [own], off }, r = validatePlay(play({ tokens: [own], off, phases: [board, board] }));
+  assert(!r.error, r.error); const text = JSON.stringify(r); assert(!/Secret|"own"|"off"/.test(text) && text.includes(JSON.stringify(plain)), text);
+});
+
 test('publishing still needs Pro or Club', async () => {
   assert((await publish(play(), { plan: 'free' })).statusCode === 403, 'free');
   assert((await publish(play(), { plan: 'club' })).statusCode === 200, 'club');

@@ -1177,6 +1177,44 @@ body.dialog-open #pwa-banner { display: none; }
   .fp-chip { padding: 6px 12px; font-size: 12px; }
 }
 
+/* ── Who is on the court ──────────────────────────────────────────────
+   At the bottom, over the bars; at the side on a wide, low screen. The board
+   gets the room that is left: see placePlayersSheet(). */
+#players-sheet {
+  display: none; position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 760px; z-index: 280;
+  max-height: 47vh; max-height: 47dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: #1e293b; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); border-bottom: 0; border-radius: 16px 16px 0 0;
+  padding: 0 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 32px rgba(0,0,0,0.45); animation: fadein 0.15s ease;
+}
+#players-sheet.open { display: block; }
+#players-sheet:focus { outline: none; }
+#players-sheet.side { left: auto; top: 0; width: 290px; max-height: none; border-radius: 16px 0 0 16px; padding-right: calc(12px + env(safe-area-inset-right)); }
+.ps-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 1; background: #1e293b; padding: 6px 0; }
+.ps-head h2 { font-size: 15px; font-weight: 700; margin: 0; }
+.ps-done { min-height: 40px; padding: 0 16px; border-radius: 10px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 700; }
+.ps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.ps-chip { flex: 1 1 auto; min-height: 38px; padding: 0 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ps-chip i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 1px solid rgba(255,255,255,0.7); }
+.ps-chip[aria-pressed="true"] { background: rgba(59,130,246,0.32); border-color: #60a5fa; color: #fff; }
+.ps-one { position: relative; display: inline-flex; }
+.ps-player { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); font-size: 12px; font-weight: 700; line-height: 1; overflow: hidden; touch-action: manipulation; }
+.ps-player[data-letters="3"] { font-size: 10.5px; } .ps-player[data-letters="4"] { font-size: 9px; }
+.ps-player svg { width: 26px; height: 26px; display: block; margin: auto; }
+.team-blue.ps-player, .ps-chip .team-blue { background: var(--team-a-color); color: var(--team-a-ink); }
+.team-red.ps-player, .ps-chip .team-red { background: var(--team-b-color); color: var(--team-b-ink); }
+.ps-player[aria-pressed="false"] { background: transparent; color: #e2e8f0; border-style: dashed; border-color: #cbd5e1; }
+.ps-player.team-blue[aria-pressed="false"] { border-color: var(--team-a-color); } .ps-player.team-red[aria-pressed="false"] { border-color: var(--team-b-color); }
+.ps-player[aria-pressed="false"] svg { opacity: 0.4; }
+.ps-gone { position: absolute; top: -9px; right: -9px; width: 24px; height: 24px; border-radius: 50%; background: #475569; color: #fff; font-size: 12px; line-height: 1; border: 1px solid #1e293b; }
+.ps-add { font-size: 13px; color: #cbd5e1; margin-left: 4px; }
+.ps-row .ps-chip.ps-plus { flex: 0 0 auto; }
+#players-sheet button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+#players-hint {   /* once per device, over the button: see showPlayersHint() */
+  position: fixed; z-index: 60; max-width: calc(100vw - 16px); padding: 7px 12px; border-radius: 10px; background: #fff; color: #0f172a;
+  font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+#players-hint::after { content: ''; position: absolute; top: 100%; left: var(--at, 50%); margin-left: -7px; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+
 #export-share-banner {
   display: none; position: fixed;
   bottom: calc(var(--toolbar-h) + var(--phase-bar-h) + env(safe-area-inset-bottom) + 12px);
@@ -1417,6 +1455,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
   position: fixed; z-index: 300; display: flex; gap: 4px; padding: 4px; border-radius: 12px;
   background: #0f1e38; border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 6px 24px rgba(0,0,0,0.5);
 }
+.player-menu:focus { outline: none; }
 .player-menu button {
   min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 9px; cursor: pointer;
   background: rgba(255,255,255,0.1); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; touch-action: manipulation;
@@ -2310,6 +2349,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn" data-tool="select" title="Select & Move" onclick="setTool('select')">
     <span class="icon">☞</span><span>Select</span>
   </button>
+  <button class="tb-btn" id="btn-players" title="Who is on the court" aria-haspopup="dialog" aria-expanded="false" onclick="togglePlayersSheet()">
+    <span class="icon" aria-hidden="true">👥</span><span>Players</span>
+  </button>
   <div class="tool-sep"></div>
   <!-- Drawing tools -->
   <button class="tb-btn active" data-tool="arrow" title="Arrow" onclick="setTool('arrow')">
@@ -2354,9 +2396,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </div>
   <div class="tool-sep"></div>
   <!-- Player controls -->
-  <button class="tb-btn tb-advanced" title="Add player" onclick="addPlayer()">
-    <span class="icon">+&#x1F464;</span><span>Add</span>
-  </button>
   <button class="tb-btn tb-advanced" title="Reset player positions" onclick="confirmResetPositions()">
     <span class="icon">&#x27F3;</span><span>Reset</span>
   </button>
@@ -2912,6 +2951,13 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </div>
   <div id="fp-list" class="fp-list"></div>
 </div>
+
+<!-- Who is on the court: see drawPlayersSheet() -->
+<div id="players-sheet" role="dialog" aria-labelledby="ps-title" tabindex="-1">
+  <div class="ps-head"><h2 id="ps-title">Who is on the court?</h2><button type="button" class="ps-done" onclick="closePlayersSheet()">Done</button></div>
+  <div id="ps-body"></div>
+</div>
+<div id="players-hint" role="status" hidden>Need more space? Tap Players</div>
 
 <!-- Export share banner (mobile) -->
 <div id="export-share-banner">
@@ -3887,7 +3933,8 @@ const state = {
   playsKey: null,   // the list on the device that savedTactics was read from
   savedSessions: [],
   theme: 'dark',
-  tokenPositions: [],
+  tokenPositions: [],   // who is on the court in this phase
+  offPlayers: [],       // and who is not: see WHO IS ON THE COURT
   phases: null,       // array of {objects, tokens}
   currentPhase: 0,
   cumulativePhases: false,  // show prior phase drawings with decreasing opacity
@@ -4129,12 +4176,17 @@ let previewObj = null;
 // The container is given explicit pixel dimensions (H×W) and a CSS transform.
 let _ptWelcomeTimer = null;
 let _barTop = 0, _barBottom = 0, _bannerHeight = 0;   // see fitBars()
+let _sheetRoom = 0;   // see placePlayersSheet()
 // Where the board starts on a phone held upright: below the Match Chart card or
 // the cookie question when one is shown, at the top of the screen when not.
 // `gap` is the space left for players standing on the edge of the court. While
 // the cookie question is open the court fits between the bars, which would
 // otherwise hide the players at both ends.
 function portraitBoard() {
+  const b = portraitRoom();
+  return { ...b, H: b.H - _sheetRoom };
+}
+function portraitRoom() {
   if (document.body.classList.contains('presentation-mode'))
     return { W: window.innerWidth, H: window.innerHeight - _barTop - _barBottom - 36, top: _barTop + 18, gap: 18 };
   const on     = document.body.classList.contains('mc-on');
@@ -4222,6 +4274,7 @@ function updatePortraitLayout() {
   state.portraitRotated = H > W * 1.1;  // at least 10% taller than wide
   turnBars();
   fitBars();
+  placePlayersSheet();
 
   if (state.portraitRotated) {
     document.body.classList.add('portrait-mode');
@@ -4378,7 +4431,7 @@ const resizeObs = new ResizeObserver(scheduleSyncCanvas);
 resizeObs.observe(container);
 resizeObs.observe(container.parentElement);  // also watch board-area for portrait resize
 resizeObs.observe(document.getElementById('share-footer'));   // hidden once someone turns out to be signed in
-for (const id of ['app-header', 'phase-bar', 'toolbar', 'trial-banner', 'pwa-banner']) resizeObs.observe(document.getElementById(id));   // see fitBars()
+for (const id of ['app-header', 'phase-bar', 'toolbar', 'trial-banner', 'pwa-banner', 'players-sheet']) resizeObs.observe(document.getElementById(id));   // see fitBars()
 // Also sync on orientation change — iOS doesn't always fire resize
 window.addEventListener('orientationchange', () => { setTimeout(syncCanvas, 120); });
 
@@ -5233,7 +5286,7 @@ document.getElementById('text-input-field').addEventListener('blur', () => {
 let _stepNo = 0;
 function boardNow() {
   stopAnimation();   // whoever asks is about to change something
-  return JSON.stringify({ objects: state.objects, tokens: state.tokenPositions, formation: _activeFormationId });
+  return JSON.stringify({ objects: state.objects, tokens: state.tokenPositions, off: state.offPlayers, formation: _activeFormationId });
 }
 function steps() {
   return state.steps[state.currentPhase] || (state.steps[state.currentPhase] = { undo: [], redo: [] });
@@ -5243,12 +5296,31 @@ function steps() {
 function remember(before, all) {
   if (!before || (!all && before === boardNow())) return;
   const list = steps();
-  list.undo.push({ no: ++_stepNo, board: before, all });
-  if (list.undo.length > 50) list.undo.shift();
+  keepStep(list, { no: ++_stepNo, board: before, all });
+  // Whoever was put on or off in a step that waits for Redo: it no longer fits.
+  if (Object.values(state.steps).some(s => s.redo.some(x => x.who))) forgetRedo();
   list.redo = [];
   saveCurrentPhase();
   updateUndoButtons();
+  drawPlayersSheet();
   keepBoardSoon();
+}
+function keepStep(list, step) {
+  list.undo.push(step);
+  const gone = list.undo.length > 50 && list.undo.shift();
+  // Older steps of the other phases know the players from before it.
+  if (gone?.who) for (const s of Object.values(state.steps)) s.undo = s.undo.filter(x => x.no > gone.no);
+}
+function forgetRedo() { for (const s of Object.values(state.steps)) s.redo = []; }
+// Which step is next. Each phase has its own, but who is on the court counts for
+// all of them: such a step is taken back from every phase, and only after
+// everything that was done since, wherever that was.
+function nextStep(from) {
+  const undoing = from === 'undo', mine = state.steps[state.currentPhase]?.[from].at(-1);
+  const tops = Object.entries(state.steps).map(([phase, s]) => ({ phase: +phase, step: s[from].at(-1) })).filter(x => x.step);
+  const first = (a, b) => (undoing ? a.no > b.no : a.no < b.no);
+  if (!Object.values(state.steps).some(s => s[from].some(x => x.who && (!mine || first(x, mine))))) return mine && { phase: state.currentPhase, step: mine };
+  return tops.reduce((a, b) => (first(b.step, a.step) ? b : a));
 }
 function forgetSteps() {
   stopAnimation();
@@ -5284,10 +5356,19 @@ function offerBack(step, msg) {
 }
 function takeStep(from, to) {
   stopAnimation();
-  const step = steps()[from].pop();
+  const next = nextStep(from);
+  if (!next.step.who && next.phase !== state.currentPhase) showPhase(next.phase);
+  const step = state.steps[next.phase][from].pop();
   closePlayerMenu();
   deselectObject(false);
   const back = { no: step.no, board: boardNow(), all: step.all && wholeBoard() };
+  if (step.who) {
+    saveCurrentPhase();
+    state.steps[next.phase][to].push({ no: step.no, who: whoIsWhere() });
+    state.phases = state.phases.map((p, i) => ({ objects: p.objects, ...whoWas(step.who, i, p) }));
+    showPlayers();
+    return;
+  }
   if (step.all) {
     Object.assign(state, step.all);
     if (back.all.courtId !== state.courtId) showCourt();
@@ -5297,6 +5378,7 @@ function takeStep(from, to) {
   const board = JSON.parse(step.board);
   state.objects = board.objects;
   state.tokenPositions = board.tokens;
+  state.offPlayers = board.off;
   _activeFormationId = board.formation;
   saveCurrentPhase();
   redrawAll();
@@ -5311,7 +5393,7 @@ function undo() {
   const vidEl = document.getElementById('video-overlay');
   const mediaVisible = (imgEl && imgEl.style.display !== 'none') ||
                        (vidEl && vidEl.style.display !== 'none');
-  const last = steps().undo.at(-1);
+  const last = nextStep('undo')?.step;
   // If media is loaded and nothing was done since loading it, ↩ removes the
   // media. If something was, ↩ takes that back (the media stays visible).
   if (mediaVisible && (!last || last.no <= state.mediaLoadStep)) {
@@ -5321,12 +5403,12 @@ function undo() {
   takeStep('undo', 'redo');
 }
 function redo() {
-  if (!steps().redo.length) { showToast('Nothing left to redo.'); return; }
+  if (!nextStep('redo')) { showToast('Nothing left to redo.'); return; }
   takeStep('redo', 'undo');
 }
 function updateUndoButtons() {
-  document.getElementById('btn-undo').disabled = !steps().undo.length;
-  document.getElementById('btn-redo').disabled = !steps().redo.length;
+  document.getElementById('btn-undo').disabled = !nextStep('undo');
+  document.getElementById('btn-redo').disabled = !nextStep('redo');
 }
 
 // ── Clear ──
@@ -5352,7 +5434,7 @@ function clearBoard() {
   const before = boardNow(), all = wholeBoard();
   state.objects = [];
   // Reset all phases to empty, stay on phase 0
-  state.phases = [{ objects: [], tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
+  state.phases = [phaseNow([])];
   state.currentPhase = 0;
   state.steps = [];
   state.openPlay = state.readyPlay = null;
@@ -5393,12 +5475,13 @@ function buildTokens() {
   const layer = document.getElementById('token-layer');
   layer.innerHTML = '';
   state.tokenPositions = getDefaultTokensForCourt(state.courtId);
+  state.offPlayers = [];
   for (let i = 0; i < state.tokenPositions.length; i++) {
     createTokenEl(i);
   }
   showEverything();
   if (!state.phases) {
-    state.phases = [{ objects: [], tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
+    state.phases = [phaseNow([])];
     state.currentPhase = 0;
     updatePhaseUI();
   }
@@ -5410,10 +5493,12 @@ function resetTokensToDefaults() {
   const layer = document.getElementById('token-layer');
   layer.innerHTML = '';
   state.tokenPositions = getDefaultTokensForCourt(state.courtId);
+  state.offPlayers = [];
   for (let i = 0; i < state.tokenPositions.length; i++) createTokenEl(i);
   repositionTokens();
+  drawPlayersSheet();
   // Reset phases to a single phase with the new default positions
-  state.phases = [{ objects: JSON.parse(JSON.stringify(state.objects)), tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
+  state.phases = [phaseNow()];
   state.currentPhase = 0;
   updatePhaseUI();
 }
@@ -5621,10 +5706,10 @@ let _zoomHintTimer = null;
 const ZOOM_HINT = 'cd_zoom_hint';
 function otherMessageOpen() {
   return _hint !== false || document.body.matches('.presentation-mode, .media-active')
-    || !!document.querySelector(OTHER_MESSAGES + ', #toast.show, #mc-card.show, #export-share-banner.show, #text-input-wrap.show, .token-rename-input, .player-menu')
+    || !!document.querySelector(OTHER_MESSAGES + ', #toast.show, #mc-card.show, #players-sheet.open, #players-hint:not([hidden]), #export-share-banner.show, #text-input-wrap.show, .token-rename-input, .player-menu')
     || [...document.querySelectorAll(WINDOWS)].some(isOpen);
 }
-function hideZoomHint() { document.getElementById('zoom-hint').hidden = true; }
+function hideZoomHint() { for (const id of ['zoom-hint', 'players-hint']) document.getElementById(id).hidden = true; }
 function showZoomHint() {
   const el = document.getElementById('zoom-hint');
   if (_handDown || state.isDrawing || !isStartView() || otherMessageOpen()) return false;
@@ -5655,7 +5740,33 @@ atStart(() => {
   let quiet = 0;
   _zoomHintTimer = setInterval(() => {
     quiet = _handDown || otherMessageOpen() ? 0 : quiet + 1;
-    if (quiet >= 4 && showZoomHint()) clearInterval(_zoomHintTimer);
+    if (quiet >= 4 && !_playersHintDue && showZoomHint()) clearInterval(_zoomHintTimer);
+  }, 500);
+});
+// "Need more space? Tap Players": once per device, on a court with 20 players or
+// more, in its turn like the one above. The one above waits for the next visit then.
+let _playersHintDue = false;
+function showPlayersHint() {
+  const el = document.getElementById('players-hint'), b = document.getElementById('btn-players').getBoundingClientRect(), x = b.x + b.width / 2;
+  if (_handDown || state.isDrawing || otherMessageOpen() || !document.getElementById('btn-players').contains(document.elementFromPoint(x, b.y + b.height / 2))) return false;
+  el.hidden = false;
+  const left = Math.max(8, Math.min(window.innerWidth - el.offsetWidth - 8, x - el.offsetWidth / 2));
+  el.style.left = left + 'px'; el.style.top = b.top - el.offsetHeight - 9 + 'px';
+  el.style.setProperty('--at', Math.max(14, x - left) + 'px');
+  try { localStorage.setItem('cd_players_hint', '1'); } catch { /* shown again then */ }
+  setTimeout(hideZoomHint, 8000);
+  return true;
+}
+atStart(() => {
+  let said = true; try { said = !!localStorage.getItem('cd_players_hint'); } catch { /* cannot be remembered: not said */ }
+  if (said) return;
+  let quiet = 0;
+  const full = () => state.tokenPositions.filter(t => t.team !== 'ball').length >= 20 && !courtIsLocked() && !document.body.classList.contains('share-view');
+  _playersHintDue = full();
+  const timer = setInterval(() => {
+    _playersHintDue = full();
+    quiet = !_playersHintDue || _handDown || otherMessageOpen() ? 0 : quiet + 1;
+    if (quiet >= 3 && showPlayersHint()) clearInterval(timer);
   }, 500);
 });
 window.addEventListener('pointerdown', hideZoomHint, true);
@@ -5812,10 +5923,11 @@ function freeRoom() {
   const v = window.visualViewport, room = { left: v?.offsetLeft || 0, top: v?.offsetTop || 0 };
   room.right = room.left + (v?.width || window.innerWidth); room.bottom = room.top + (v?.height || window.innerHeight);
   const middle = window.innerHeight / 2;
-  for (const id of ['app-header', 'trial-banner', 'phase-bar', 'toolbar', 'pwa-banner', 'pres-top-bar', 'pres-bottom-bar']) {
+  for (const id of ['app-header', 'trial-banner', 'phase-bar', 'toolbar', 'pwa-banner', 'pres-top-bar', 'pres-bottom-bar', 'players-sheet']) {
     const e = document.getElementById(id), b = e.getBoundingClientRect();
     if (!b.height || !b.width || getComputedStyle(e).visibility === 'hidden') continue;
-    if (b.top + b.height / 2 < middle) room.top = Math.max(room.top, b.bottom); else room.bottom = Math.min(room.bottom, b.top);
+    if (e.matches('#players-sheet.side')) room.right = Math.min(room.right, b.left);
+    else if (b.top + b.height / 2 < middle) room.top = Math.max(room.top, b.bottom); else room.bottom = Math.min(room.bottom, b.top);
   }
   return room;
 }
@@ -5832,6 +5944,7 @@ const lineIcon = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="non
 function openPlayerMenu(idx, token, byKeys) {
   const t = state.tokenPositions[idx], el = document.createElement('div'), ball = t.team === 'ball';
   el.className = 'player-menu';
+  el.tabIndex = -1;
   el.setAttribute('role', 'menu');
   el.setAttribute('aria-label', playerName(t));
   const item = (name, label, icon, act) => {
@@ -5853,7 +5966,8 @@ function openPlayerMenu(idx, token, byKeys) {
     else return;
     e.preventDefault(); e.stopPropagation();
   } });
-  items[0].focus({ preventScroll: true });
+  // After a tap no button is chosen yet; a screen reader still hears the menu.
+  (byKeys ? items[0] : el).focus({ preventScroll: true });
 }
 document.getElementById('token-layer').addEventListener('keydown', e => {
   const el = e.target.closest('.player-token'), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -6493,6 +6607,7 @@ function loadTactic(i) {
   state.phases = t.phases ? JSON.parse(JSON.stringify(t.phases))
     : [{ objects: JSON.parse(JSON.stringify(t.objects || [])), tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
   state.currentPhase = t.currentPhase || 0;
+  readOff(state.phases[state.currentPhase]);
   // skipReset=true: restores saved positions, does not reset to sport defaults
   switchCourt(t.courtId, false, true);
   closeModal('modal-library');
@@ -6509,6 +6624,7 @@ function renderTokensFromState() {
   layer.innerHTML = '';
   for (let i = 0; i < state.tokenPositions.length; i++) createTokenEl(i);
   showEverything();
+  drawPlayersSheet();
 }
 
 function deleteTactic(i) {
@@ -6768,6 +6884,7 @@ function _loadSessionPlay(idx) {
       : (window.__getDefaultTokens ? window.__getDefaultTokens(tactic.courtId) : []);
     state.phases = tactic.phases ? JSON.parse(JSON.stringify(tactic.phases)) : [{ objects: JSON.parse(JSON.stringify(tactic.objects || [])), tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
     state.currentPhase = tactic.currentPhase || 0;
+    readOff(state.phases[state.currentPhase]);
     switchCourt(tactic.courtId, false, true);
     boardIsKept();
     setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
@@ -8296,14 +8413,14 @@ function shareBoard() {
   if (Array.isArray(state.phases) && state.phases.length > 1) {
     payload.phases = state.phases;
     payload.currentPhase = state.currentPhase;
-  }
+  } else if (state.offPlayers.length) payload.off = state.offPlayers;
   try {
-    const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+    let encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
     // /s renders this payload server-side, so the link carries a title, a
     // description and the diagram instead of being a bare URL. encodeURIComponent
     // is required: base64 contains + and /, and a raw + in a query string
     // decodes to a space and corrupts the board.
-    const url = location.origin + '/s?p=' + encodeURIComponent(encoded);
+    let url = location.origin + '/s?p=' + encodeURIComponent(encoded);
     // 4000 was the old ceiling, and nothing on the serving side asked for it:
     // /s already accepts a payload of up to 8000 characters, so the app was
     // refusing links the server would have rendered. Capping the whole URL at
@@ -8312,6 +8429,11 @@ function shareBoard() {
     // or Gaelic football team, lands near 4100 once the duplicated phase is
     // gone. Still bounded, because a URL has to survive being pasted into
     // WhatsApp, an email client and a server access log.
+    if (url.length > 8000 && payload.phases) {
+      // Who is not on the court is the first thing to leave out: the play looks the same.
+      encoded = btoa(encodeURIComponent(JSON.stringify({ ...payload, phases: payload.phases.map(({ off, ...p }) => p) })));
+      url = location.origin + '/s?p=' + encodeURIComponent(encoded);
+    }
     if (url.length > 8000) { showToast('Board too complex to share via link — save it to your library instead.'); return; }
     sendShareLink(url, encoded);
   } catch { showToast('Could not generate share link.'); }
@@ -8386,6 +8508,7 @@ function loadFromHash() {
     if (payload.objects) state.objects = payload.objects;
     if (payload.tokens) state.tokenPositions = payload.tokens;
     if (payload.phases) { state.phases = payload.phases; state.currentPhase = payload.currentPhase || 0; }
+    readOff(payload.phases ? payload.phases[state.currentPhase] : payload);
     if (payload.unchanged === false) state.keptAs = '';   // this visitor drew on it before a reload
     return true;
   } catch { return false; }
@@ -8709,6 +8832,7 @@ function loadClubTactic(t) {
     ? JSON.parse(JSON.stringify(t.phases))
     : [{ objects: JSON.parse(JSON.stringify(t.objects || [])), tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
   state.currentPhase = t.currentPhase || 0;
+  readOff(state.phases[state.currentPhase]);
   switchCourt(t.courtId, false, true);
   closeModal('modal-library');
   setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
@@ -8887,10 +9011,7 @@ async function saveClubName() {
 // ══════════════════════════════════════════════
 function saveCurrentPhase() {
   if (!state.phases) return;
-  state.phases[state.currentPhase] = {
-    objects: JSON.parse(JSON.stringify(state.objects)),
-    tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
-  };
+  state.phases[state.currentPhase] = phaseNow();
 }
 
 function loadPhase(idx) {
@@ -8905,6 +9026,7 @@ function showPhase(idx) {
   if (!ph) return;
   state.objects = JSON.parse(JSON.stringify(ph.objects));
   state.tokenPositions = JSON.parse(JSON.stringify(ph.tokens));
+  readOff(ph);
   redrawAll();
   renderTokensFromState();
   updatePhaseUI();
@@ -8914,11 +9036,7 @@ function showPhase(idx) {
 function addPhase() {
   if (!state.isPro && !state.isClub) { openPhaseTeaser(); return; }
   saveCurrentPhase();
-  const newPhase = {
-    objects: [],
-    tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
-  };
-  state.phases.push(newPhase);
+  state.phases.push(phaseNow([]));
   loadPhase(state.phases.length - 1);
   keepBoardSoon();
   gtag('event', 'phase_added', { event_category: 'engagement', phase_count: state.phases.length, court_id: state.courtId });
@@ -9514,9 +9632,8 @@ function applyFormation(formationId) {
   layer.innerHTML = '';
   const before = boardNow();
   // Keep ball token if present (formations don't include ball token)
-  const ballToken = state.tokenPositions.find(t => t.team === 'ball');
-  state.tokenPositions = formation.tokens.map(t => ({ ...t, pct: [...t.pct] }));
-  if (ballToken) state.tokenPositions.push({ ...ballToken, pct: [...ballToken.pct] });
+  const ballToken = roster().find(t => t.team === 'ball');
+  standLike([...formation.tokens, ...(ballToken ? [ballToken] : [])]);
 
   for (let i = 0; i < state.tokenPositions.length; i++) createTokenEl(i);
   repositionTokens();
@@ -9527,7 +9644,7 @@ function applyFormation(formationId) {
   _renderFormationChips(); // refresh active highlight
 
   gtag('event', 'apply_formation', { event_category: 'engagement', formation_id: formationId, court_id: state.courtId });
-  showToast(`Formation: ${formation.name}`);
+  showToast(`Formation: ${formation.name}` + (state.tokenPositions.some(t => t.team !== 'ball') ? '' : '. Nobody is on the court: tap Players.'));
 }
 
 // Reset formation tracking when court changes or tokens are dragged
@@ -10418,7 +10535,7 @@ function init() {
     if (sharedBoard && state.tokenPositions.length) {
       renderTokensFromState();
       if (!state.phases) {
-        state.phases = [{ objects: JSON.parse(JSON.stringify(state.objects)), tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
+        state.phases = [phaseNow()];
         state.currentPhase = 0;
       }
       updatePhaseUI();
@@ -11195,12 +11312,13 @@ function loadLibTactic(t, toastMsg) {
   const src = (t.phases && t.phases.length > 0) ? t.phases[0] : t;
   state.objects        = JSON.parse(JSON.stringify(src.objects || []));
   state.tokenPositions = JSON.parse(JSON.stringify(src.tokens  || []));
+  readOff(src);
   if (t.phases && t.phases.length > 1) {
-    state.phases = t.phases.map(p => ({ objects: JSON.parse(JSON.stringify(p.objects||[])), tokens: JSON.parse(JSON.stringify(p.tokens||[])) }));
+    state.phases = t.phases.map(p => ({ objects: JSON.parse(JSON.stringify(p.objects||[])), tokens: JSON.parse(JSON.stringify(p.tokens||[])), ...(p.off?.length && { off: JSON.parse(JSON.stringify(p.off)) }) }));
     state.currentPhase = 0;
   } else {
     // Deep-copy: phases must not share references with live state arrays
-    state.phases = [{ objects: JSON.parse(JSON.stringify(state.objects)), tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
+    state.phases = [phaseNow()];
     state.currentPhase = 0;
   }
   forgetSteps();
@@ -11527,55 +11645,218 @@ function setPinned(isPinned) {
 }
 
 // ══════════════════════════════════════════════
-// ADD / REMOVE PLAYERS
+// WHO IS ON THE COURT
 // ══════════════════════════════════════════════
-function addPlayer() {
-  const maxPlayers = 30; // absolute cap
-  if (state.tokenPositions.length >= maxPlayers) {
+// A phase keeps who is on in `tokens` and who is not in `off`: the same players,
+// each with `at`, its number in the whole team list. Everything that draws, sends
+// or plays reads `tokens` only, an older app too. `off` is there only when
+// somebody is off, so a play without it is kept as it always was. On or off counts
+// for the whole play; the place and the name are those of each phase. A player the
+// coach added carries `own`.
+const MOST_PIECES = 60;   // the server takes no more in a phase
+function phaseNow(objects = state.objects) {
+  return JSON.parse(JSON.stringify({ objects, tokens: state.tokenPositions, ...(state.offPlayers.length && { off: state.offPlayers }) }));
+}
+function readOff(phase) {
+  const off = phase && Array.isArray(phase.off) ? phase.off : [];
+  state.offPlayers = JSON.parse(JSON.stringify(off.filter(t => t && t.team && Array.isArray(t.pct))));
+}
+// Everybody, in the order in which they first stood there.
+function roster(phase = { tokens: state.tokenPositions, off: state.offPlayers }) {
+  const all = [...phase.tokens];
+  for (const { at, ...t } of [...(phase.off || [])].sort((a, b) => a.at - b.at)) all.splice(at ?? all.length, 0, { ...t, off: true });
+  return all;
+}
+function splitRoster(all) {
+  const tokens = [], off = [];
+  all.forEach(({ off: isOff, ...t }, at) => (isOff ? off.push({ ...t, at }) : tokens.push(t)));
+  return { tokens, ...(off.length && { off }) };
+}
+// Other places for everybody (a formation, the start): who is off stays off.
+function standLike(tokens) {
+  const before = roster().filter(t => !t.own), { pairs } = samePlayers(tokens, before);
+  const next = splitRoster(tokens.map((t, i) => ({ ...t, pct: [...t.pct], off: !!before[pairs[i]]?.off })));
+  state.tokenPositions = next.tokens;
+  readOff(next);
+}
+function whoIsWhere() { return state.phases.map(p => JSON.parse(JSON.stringify({ tokens: p.tokens, off: p.off }))); }
+// The players of phase i as they were at a step. A phase that is newer than the
+// step has its own places, and the same players.
+function whoWas(who, i, phase) {
+  if (who[i]) return JSON.parse(JSON.stringify(who[i]));
+  const was = roster(who.at(-1)), now = roster(phase), { pairs } = samePlayers(was, now);
+  return splitRoster(was.map((t, n) => ({ ...(now[pairs[n]] || t), off: t.off })));
+}
+function showPlayers() {
+  const p = state.phases[state.currentPhase];
+  state.tokenPositions = JSON.parse(JSON.stringify(p.tokens));
+  readOff(p);
+  renderTokensFromState();
+  updateUndoButtons();
+  keepBoardSoon();
+}
+// One step for the whole play. `change` gets everybody of a phase and gives them back.
+function changePlayers(change) {
+  stopAnimation();
+  saveCurrentPhase();
+  const before = whoIsWhere(), next = state.phases.map((p, i) => splitRoster(change(roster(p), i)));
+  if (next.some(p => !p.tokens.length)) { showToast('At least one player must remain.'); return false; }
+  if (JSON.stringify(next) === JSON.stringify(before)) return false;
+  keepStep(steps(), { no: ++_stepNo, who: before });
+  forgetRedo();
+  state.phases = state.phases.map((p, i) => ({ objects: p.objects, ...next[i] }));
+  showPlayers();
+  return true;
+}
+// `isOn` says it for everybody of this phase; the same players follow in the others.
+function putOnCourt(isOn) {
+  if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return false; }
+  const here = roster(), wanted = here.map(isOn);
+  return changePlayers((all, phase) => {
+    const pairs = phase === state.currentPhase ? all.map((_, n) => n) : samePlayers(all, here).pairs;
+    return all.map((t, n) => ({ ...t, off: !(pairs[n] >= 0 ? wanted[pairs[n]] : isOn(t, n, all)) }));
+  });
+}
+function switchPlayer(which) { return putOnCourt((t, n, all) => (all.length && n === which) === !!t.off); }
+function removePlayer(idx) {
+  const here = roster(), on = here.flatMap((t, n) => (t.off ? [] : [n])), t = state.tokenPositions[idx];
+  if (t && switchPlayer(on[idx])) showToast(t.team === 'ball' ? 'The ball is off the court. "Players" brings it back.' : `Player ${t.label} is off the court. "Players" brings them back.`);
+}
+// Only for somebody the coach added.
+function deletePlayer(which) {
+  const here = roster();
+  if (!here[which]?.own) return;
+  changePlayers((all, phase) => {
+    const pairs = phase === state.currentPhase ? all.map((_, n) => n) : samePlayers(all, here).pairs;
+    return all.filter((t, n) => pairs[n] !== which || !t.own);
+  });
+}
+// Somebody who is missing (removed for good, in a play from before) comes back to
+// the old position. Otherwise one more, with the next free number.
+function addPlayer(team) {
+  if (courtIsLocked()) { openCourtPaywall(freeCourtName()); return; }
+  const all = roster(), count = t => all.filter(p => p.team === t).length, named = (list, label) => list.filter(p => p.label === label).length;
+  if (state.phases.some(p => p.tokens.length + (p.off || []).length >= MOST_PIECES)) {
     showToast('Maximum player count reached.');
     return;
   }
   trackFirstAction('add_player');
-  // Determine next team and label
-  const blueCount = state.tokenPositions.filter(t => t.team === 'blue').length;
-  const redCount  = state.tokenPositions.filter(t => t.team === 'red').length;
-  const team  = blueCount <= redCount ? 'blue' : 'red';
-  const prefix = team === 'blue' ? 'A' : 'B';
-  // Skip numbers already in use (guards against gaps from deletions or manual renames)
-  const usedLabels = new Set(state.tokenPositions.map(t => t.label));
-  let count = team === 'blue' ? blueCount + 1 : redCount + 1;
-  while (usedLabels.has(prefix + count)) count++;
-  const label = prefix + count;
-  const newToken = { team, label, pct: [0.5, 0.5] }, before = boardNow();
-  state.tokenPositions.push(newToken);
-  remember(before);
-  const idx = state.tokenPositions.length - 1;
-  createTokenEl(idx);
-  repositionTokens();
-  showToast(`Player ${label} added.`);
+  team = team || (count('blue') <= count('red') ? 'blue' : 'red');
+  const mine = all.filter(p => p.team === team), first = getDefaultTokensForCourt(state.courtId).filter(p => p.team === team);
+  const missing = mine.filter(p => !p.own).length < first.length && first.find((p, i) => named(mine, p.label) < named(first.slice(0, i + 1), p.label));
+  const player = missing ? { team, label: missing.label, pct: missing.pct } : { team, label: nextLabel(team, mine, first), pct: freePlace(all), own: true };
+  changePlayers(list => (missing && named(list.filter(p => p.team === team), player.label) >= named(first, player.label) ? list : [...list, { ...player, pct: [...player.pct] }]));
+  showToast(`Player ${player.label} added.`);
   if (state.tokenPositions.length === 3) successMomentUpsell('player3', "Your squad is set up. Export it without the watermark with Pro.");
 }
-
-function removePlayer(idx) {
-  if (state.tokenPositions.length <= 1) {
-    showToast('At least one player must remain.');
-    return;
+function nextLabel(team, mine, first) {
+  const letter = team === 'blue' ? 'A' : 'B', used = new Set(mine.map(p => p.label)), numbers = mine.map(p => Number(p.label)).filter(n => Number.isInteger(n) && n < 1000);
+  const lettered = first.every(p => new RegExp(`^${letter}\\d?$`).test(p.label));   // A, A1: the racket sports, and the empty whiteboard
+  let n = lettered ? first.length + 1 : Math.max(first.length, ...numbers) + 1;
+  while (used.has((lettered ? letter : '') + n)) n++;
+  return (lettered ? letter : '') + n;
+}
+// In the middle, or as near to it as there is a place.
+function freePlace(all) {
+  const free = (x, y) => all.every(t => Math.hypot(t.pct[0] * 1000 - x, t.pct[1] * 600 - y) >= 50);
+  for (let far = 0; far <= 400; far += 25) for (let a = 0; a < 360; a += far ? 30 : 360) {
+    const x = 500 + far * Math.cos(a * Math.PI / 180), y = 300 + far * Math.sin(a * Math.PI / 180);
+    if (y > 40 && y < 560 && free(x, y)) return [x / 1000, y / 600].map(v => Math.round(v * 1e4) / 1e4);
   }
-  const before = boardNow();
-  state.tokenPositions.splice(idx, 1);
-  remember(before);
-  // Rebuild all token elements (indices shifted)
-  const layer = document.getElementById('token-layer');
-  layer.innerHTML = '';
-  for (let i = 0; i < state.tokenPositions.length; i++) createTokenEl(i);
-  repositionTokens();
+  return [0.5, 0.5];
+}
+
+// ── The sheet ──
+const RUGBY_FORWARDS = { rugby_union: [1, 8], rugby_league: [8, 13] };
+// The number on the shirt, and for somebody with a name the one that stood there first.
+function numberOf(t, n, all) {
+  if (t.own) return;
+  const team = p => p.team === t.team && !p.own, first = getDefaultTokensForCourt(state.courtId).filter(team);
+  return [t.label, first[all.slice(0, n).filter(team).length]?.label].map(Number).find(v => Number.isInteger(v) && v >= 1 && v <= first.length);
+}
+function rugbyPart(t, n, all) {
+  const [from, to] = RUGBY_FORWARDS[state.courtId], number = numberOf(t, n, all);
+  return !number ? '' : number >= from && number <= to ? 'forwards' : 'backs';
+}
+const quickChoice = (team, part) => (t, n, all) => t.team === 'ball' || ((team === 'all' || team === t.team) && (!part || rugbyPart(t, n, all) === part));
+// Which quick choice is on the court now, if it is one.
+function choiceNow() {
+  const all = roster();
+  for (const part of RUGBY_FORWARDS[state.courtId] ? ['', 'forwards', 'backs'] : [''])
+    for (const team of ['all', 'blue', 'red', 'none']) if (all.every((t, n) => quickChoice(team, part)(t, n, all) === !t.off)) return { team, part };
+  return { team: '', part: '' };
+}
+function choosePlayers(what) {
+  const now = choiceNow(), isPart = what === 'forwards' || what === 'backs';
+  const part = isPart ? (now.part === what ? '' : what) : what === 'blue' || what === 'red' ? now.part : '';
+  const team = isPart ? (now.team === 'blue' || now.team === 'red' ? now.team : 'all') : what;
+  putOnCourt(quickChoice(team, part));
+}
+let _sheetSoon = false;
+function drawPlayersSheet() {
+  if (_sheetSoon || !playersSheetOpen()) return;
+  _sheetSoon = true;
+  queueMicrotask(() => { _sheetSoon = false; if (playersSheetOpen()) fillPlayersSheet(); });
+}
+function fillPlayersSheet() {
+  const body = document.getElementById('ps-body'), all = roster(), now = choiceNow(), team = { blue: 'Team A', red: 'Team B' };
+  const chip = (what, name, on, dot = '') => `<button type="button" class="ps-chip" data-choice="${what}" aria-pressed="${on}">${dot && `<i class="team-${dot}" aria-hidden="true"></i>`}${name}</button>`;
+  const one = (t, n) => {
+    const twins = all.filter(p => p.team === t.team && p.label === t.label), ball = t.team === 'ball';
+    const name = ball ? 'Ball' : `${team[t.team]} ${t.label}` + (twins.length > 1 ? `, ${twins.indexOf(t) + 1} of ${twins.length}` : '');
+    return `<span class="ps-one"><button type="button" class="ps-player${ball ? '' : ' team-' + t.team}" data-who="${n}" data-letters="${String(t.label ?? '').length}" aria-pressed="${!t.off}" aria-label="${escHtml(name)}">${ball ? getBallSvg(state.courtId) : escHtml(t.label)}</button>`
+      + (t.own && t.off ? `<button type="button" class="ps-gone" data-gone="${n}" aria-label="${escHtml(`Delete ${name} for good`)}">✕</button>` : '') + '</span>';
+  };
+  const place = all.map((t, n) => (t.own ? 1000 : numberOf(t, n, all) || 999));
+  const group = which => all.map((_, n) => n).filter(n => all[n].team === which).sort((a, b) => place[a] - place[b]).map(n => one(all[n], n)).join('');
+  const at = document.activeElement, kept = body.contains(at) && ['who', 'choice', 'plus', 'gone'].map(k => k in at.dataset && [k, at.dataset[k]]).find(Boolean);
+  body.innerHTML = (all.length ? `<div class="ps-row" role="group" aria-label="Quick choices">${chip('all', 'Everyone', now.team === 'all' && !now.part)}${chip('blue', team.blue, now.team === 'blue', 'blue')}${chip('red', team.red, now.team === 'red', 'red')}${all.some(t => t.team === 'ball') ? chip('none', 'Only the ball', now.team === 'none') : ''}`
+      + (RUGBY_FORWARDS[state.courtId] ? chip('forwards', 'Forwards', now.part === 'forwards') + chip('backs', 'Backs', now.part === 'backs') : '') + '</div>' : '')
+    + ['blue', 'red'].map(t => (group(t) ? `<div class="ps-row" role="group" aria-label="${team[t]}">${group(t)}</div>` : '')).join('')
+    + `<div class="ps-row">${group('ball')}<span class="ps-add">Add a player:</span>${['blue', 'red'].map(t => `<button type="button" class="ps-chip ps-plus" data-plus="${t}" aria-label="Add a player to ${team[t]}"><i class="team-${t}" aria-hidden="true"></i>${team[t]}</button>`).join('')}</div>`;
+  if (kept) (body.querySelector(`[data-${kept[0]}="${kept[1]}"]`) || document.getElementById('players-sheet')).focus({ preventScroll: true });
+}
+document.getElementById('ps-body').addEventListener('click', e => {
+  const d = e.target.closest('button')?.dataset;
+  if (!d) return;
+  if (d.who) switchPlayer(+d.who); else if (d.gone) deletePlayer(+d.gone); else if (d.plus) addPlayer(d.plus); else if (d.choice) choosePlayers(d.choice);
+});
+function playersSheetOpen() { return document.getElementById('players-sheet').classList.contains('open'); }
+function togglePlayersSheet() { if (playersSheetOpen()) closePlayersSheet(); else openPlayersSheet(); }
+function openPlayersSheet() {
+  const el = document.getElementById('players-sheet');
+  closeFormationsPanel();
+  el.classList.add('open');
+  document.getElementById('btn-players').setAttribute('aria-expanded', 'true');
+  fillPlayersSheet();
+  el.scrollTop = 0;
+  syncCanvas();
+  el.focus({ preventScroll: true });
+}
+function closePlayersSheet() {
+  const el = document.getElementById('players-sheet'), b = document.getElementById('btn-players'), back = el.contains(document.activeElement);
+  el.classList.remove('open');
+  b.setAttribute('aria-expanded', 'false');
+  syncCanvas();
+  if (back) b.focus({ preventScroll: true });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && playersSheetOpen() && !openWindow()) closePlayersSheet(); });
+// The board gives way to the sheet, so that the court is seen while it is open.
+function placePlayersSheet() {
+  const el = document.getElementById('players-sheet'), area = container.parentElement, shown = playersSheetOpen() && !document.body.classList.contains('presentation-mode');
+  const side = shown && window.innerHeight < 700 && window.innerWidth > window.innerHeight;
+  el.classList.toggle('side', side);
+  const box = area.getBoundingClientRect(), low = box.bottom + (parseFloat(area.style.marginBottom) || 0), right = box.right + (parseFloat(area.style.marginRight) || 0);
+  _sheetRoom = shown && !side ? Math.max(0, low - el.offsetTop) : 0;
+  area.style.marginBottom = _sheetRoom ? _sheetRoom + 'px' : '';
+  area.style.marginRight = side ? Math.max(0, right - el.offsetLeft) + 'px' : '';
 }
 
 function confirmResetPositions() {
   if (!confirm('Reset all players to default positions for this sport?')) return;
   // The players of this phase; the drawings and the other phases stay.
   const before = boardNow();
-  state.tokenPositions = getDefaultTokensForCourt(state.courtId);
+  standLike(getDefaultTokensForCourt(state.courtId));
   _resetActiveFormation();
   remember(before);
   renderTokensFromState();

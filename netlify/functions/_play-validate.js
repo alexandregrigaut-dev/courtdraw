@@ -42,7 +42,7 @@ const LIMITS = {
   bytes:   250000,  // the whole play; Firestore's own ceiling is 1 MB
   name:    100,
   objects: 500,     // per phase
-  tokens:  60,      // per phase; the app stops at 30 plus the ball
+  tokens:  60,      // per phase, as in the app
   phases:  50,
   points:  2000,    // older freehand arrows kept every point
   text:    30,      // the app's own limit for a label on the court
@@ -107,11 +107,20 @@ const validBoard = (b) => Array.isArray(b.objects) && b.objects.length <= LIMITS
   && Array.isArray(b.tokens) && b.tokens.length <= LIMITS.tokens
   && b.objects.every(validObject) && b.tokens.every(validToken);
 
+// Who is not on the court stays with the coach: the list of them, and the mark on
+// a player the coach added, are left out of what is published.
+function onlyWhoIsOn(body) {
+  const tokens = (list) => (Array.isArray(list) ? list.map((t) => { if (!isObject(t)) return t; const { own, ...rest } = t; return rest; }) : list);
+  const board = (b) => { if (!isObject(b)) return b; const { off, ...rest } = b; return has(rest, 'tokens') ? { ...rest, tokens: tokens(rest.tokens) } : rest; };
+  return { ...board(body), ...(Array.isArray(body.phases) && { phases: body.phases.map(board) }) };
+}
+
 // ── The play ──────────────────────────────────────────────────────────────────
 
 function validatePlay(body) {
   const bad = (error) => ({ error });
   if (!isObject(body)) return bad('This play could not be read.');
+  body = onlyWhoIsOn(body);
   if (!onlyHas(body, BODY_FIELDS)) return bad('This play contains something CourtDraw does not support.');
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
