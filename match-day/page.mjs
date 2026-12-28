@@ -466,7 +466,7 @@ $('offer-no').addEventListener('click', () => { closeOffer(); hideOffer(); $('pr
 $('install-entry').addEventListener('click', e => { if (e.target.closest('a')) { e.preventDefault(); install(); } });
 
 // In the app: a line-up that came along is offered once. An iPhone starts the app
-// with the same address every time, so the answer is remembered.
+// with the same address every time (/install, see app/install-start.mjs), so the answer is remembered.
 const CARRIED = `${KEY}_carried`, ANSWERED = `${KEY}_answered`;
 function forgetCarried(text) { try { localStorage.removeItem(CARRIED); if (text) localStorage.setItem(ANSWERED, markOf(text)); } catch { /* storage blocked */ } }
 if (isApp && !isShared) {

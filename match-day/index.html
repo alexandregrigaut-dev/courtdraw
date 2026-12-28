@@ -1011,7 +1011,7 @@ function stepsFor({ apple, ipad, inside, browser }) {
   if (!apple) return menu;
   if (browser === 'chrome') return [['share', 'Tap Share', 'In the address bar of Chrome.'], ...add];
   if (browser === 'other') return [['share', 'Tap Share', 'In the address bar or the menu of your browser.'], ...add];
-  return [['share', 'Tap Share', ipad ? 'At the top right of Safari.' : 'At the bottom of Safari. Not there? Tap the three dots first.'], ...add];
+  return [['share', 'Tap Share', ipad ? 'At the top right of Safari.' : 'Not in sight? Tap the menu button next to the address, or the three dots, then Share.'], ...add];
 }
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isHandheld = () => matchMedia('(pointer: coarse)').matches;
