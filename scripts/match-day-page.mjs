@@ -35,7 +35,13 @@ export function files(root) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">`;
   // The same page twice. app: on the home screen, where every other page is at home.
-  const home = 'https://courtdraw.app', page = app => `<!DOCTYPE html>
+  const home = 'https://courtdraw.app', page = app => `${head(app)}<body data-step="match"${app ? ' data-app' : ''}>
+${body(app)}<script type="module">
+${script}</script>
+</body>
+</html>
+`;
+  const head = app => `<!DOCTYPE html>
 <html lang="en">
 <head>
   <!-- Written by scripts/match-day-page.mjs: change the files in match-day/, then run it. -->
@@ -69,8 +75,8 @@ ${app ? `  <!-- A line-up that comes along from the browser leaves the address f
   <style>
 ${read('match-day/page.css')}  </style>
 </head>
-<body data-step="match"${app ? ' data-app' : ''}>
-<header class="top">
+`;
+  const body = app => `<header class="top">
   <a href="${app ? home : ''}/" aria-label="CourtDraw, home">${logo}</a>
   <h1>Match Day</h1>
   <button type="button" id="undo" disabled>Undo</button>
@@ -175,10 +181,6 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="${app ? home : ''}/">CourtDraw</a><a href="${app ? home : ''}/privacy">Privacy</a><a href="${app ? home : ''}/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>
 <div id="paper"></div>
-<script type="module">
-${script}</script>
-</body>
-</html>
 `;
   // ?match-day: this address showed the homepage of CourtDraw for a day, and its
   // service worker keeps a /manifest.json with another name.
@@ -186,6 +188,9 @@ ${script}</script>
   // stays in the address, and Google Analytics, which reads it, is never loaded.
   // Without a manifest: one would put its own address in that place. In the browser
   // of another app the address stays too, because the page is opened again.
+  // From the home screen the same page is the app: iOS takes only the page that was
+  // added as the app, and shows the bar of the browser over every other one. The
+  // first script knows which of the two it is (inApp), and only that one is shown.
   const install = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -202,7 +207,10 @@ ${script}</script>
   <style>
 ${read('match-day/page.css')}  </style>
 </head>
-<body data-app class="install">
+<body data-app>
+<template id="the-app">
+${body(true)}</template>
+<template id="the-help">
 <main>
   <img src="/icons/icon.svg" alt="" width="96" height="96">
   <h1>Install Match Day</h1>
@@ -215,8 +223,12 @@ ${read('match-day/page.css')}  </style>
   <a id="back" href="${home}/match-day/">Back to Match Day in the browser</a>
 </main>
 <footer><a href="${home}/privacy">Privacy</a><a href="${home}/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>
+</template>
+<script>(function(b){if(inApp){b.dataset.step='match';document.title='Match Day';}else b.className='install';b.append(document.getElementById(inApp?'the-app':'the-help').content);})(document.body);</script>
 <script type="module">
-${scriptOf('install', 'app/install-page')}</script>
+if (window.inApp) {
+${script}} else {
+${scriptOf('install', 'app/install-page')}}</script>
 </body>
 </html>
 `;

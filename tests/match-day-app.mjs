@@ -108,7 +108,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
 const IPAD = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15', platform: 'MacIntel', maxTouchPoints: 5 };
 test('every phone gets its own words', () => {
   const words = x => stepsFor(deviceOf(x)).map(s => s.slice(1).join(' ')).join(' / ');
-  assert(/Tap Share At the bottom of Safari.*Add to Home Screen.*Tap Add/.test(words({ userAgent: IPHONE })), 'iPhone'); assert(/top right of Safari/.test(words(IPAD)), 'iPad'); assert(/address bar of Chrome/.test(words({ userAgent: IPHONE.replace('Version/26.0', 'CriOS/141.0.0.0') })), 'Chrome on iPhone');
+  assert(/^Tap Share Not in sight\? Tap the menu button next to the address, or the three dots, then Share\..*Add to Home Screen.*Tap Add/.test(words({ userAgent: IPHONE })), 'iPhone'); assert(/top right of Safari/.test(words(IPAD)), 'iPad'); assert(/address bar of Chrome/.test(words({ userAgent: IPHONE.replace('Version/26.0', 'CriOS/141.0.0.0') })), 'Chrome on iPhone');
   assert(/menu of your browser.*Install app/.test(words({ userAgent: ANDROID })), 'Android'); assert(/^Open this page in Safari first/.test(words({ userAgent: `${IPHONE.replace(' Safari/604.1', '')} Instagram 400.0.0` })), 'inside Instagram'); assert(/^Open this page in Chrome first/.test(words({ userAgent: `${ANDROID} [FB_IAB/FB4A;FBAV/500.0.0]` })), 'inside Facebook on Android');
   same(deviceOf({ ...IPAD, maxTouchPoints: 0 }).apple, false, 'a Mac');
   // The first script of /install has its own short copy of the question.
@@ -141,6 +141,7 @@ async function open(b, { size = PHONE, at = `${SITE}/match-day/`, there = true, 
   await p.goto(at); return { ctx, p };
 }
 async function fill(p, names = ALL.slice(0, 12)) { if (!await p.isVisible('#names')) await p.click('.steps [data-go="match"]'); await p.fill('#names', names.join('\n')); if (await p.isVisible('#bar [data-go="line-up"]')) { await p.click('#bar [data-go="line-up"]'); await p.click('#bar [data-go="plan"]'); } await p.waitForSelector('#changes .row'); }
+const ELSEWHERE = `${SITE}/app`;      // between two visits: from /install to /install#t= loads nothing
 const seen = (p, id) => p.waitForSelector(id, { state: 'visible' }), stays = async (p, id) => { await p.waitForTimeout(1900); assert(!await p.isVisible(id), `${id} is there`); };
 const kept = p => p.evaluate(() => JSON.parse(localStorage.getItem('courtdraw_match_day'))?.state ?? null), events = p => p.evaluate(() => [...(window.dataLayer || [])].map(a => [...a]).filter(a => a[0] === 'event').map(a => [a[1], a[2]]));
 const over = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -176,13 +177,32 @@ test('iPhone: the way to the help takes the line-up along, and Google Analytics 
 }, 'browser');
 
 test('the app on an iPhone offers to keep the line-up, once; what is there is only replaced with a yes, and Undo brings it back', async b => {
-  const mine = team('9v9', 12), at = `${APP}/install#t=${packTeam(mine)}`, one = await open(b, { home: true, at }), { p } = one; await p.waitForURL(`${APP}/`); await seen(p, '#carried');
+  const mine = team('9v9', 12), at = `${APP}/install#t=${packTeam(mine)}`, one = await open(b, { home: true, at }), { p } = one; await seen(p, '#carried');
   assert(/9v9, 12 players: Max, Leo, Ava…$/.test(await p.textContent('#carried-words')), await p.textContent('#carried-words')); assert(!await p.evaluate(() => location.hash) && await kept(p) === null, 'kept without asking'); await p.click('#carried-yes'); await seen(p, '#changes .row'); same(sorted(await kept(p)), sorted(mine), 'the line-up');
-  await p.fill('#names', 'Quentin\nRosa').catch(async () => { await p.click('[data-go="match"]'); await p.fill('#names', 'Quentin\nRosa'); }); await p.goto(at); await p.waitForURL(`${APP}/`); await p.waitForTimeout(200); assert(!await p.isVisible('#carried'), 'asked again'); same((await kept(p)).names, ['Quentin', 'Rosa'], 'what was made in the app');
+  await p.fill('#names', 'Quentin\nRosa').catch(async () => { await p.click('[data-go="match"]'); await p.fill('#names', 'Quentin\nRosa'); }); await p.goto(ELSEWHERE); await p.goto(at); await seen(p, 'main'); await p.waitForTimeout(200); assert(!await p.isVisible('#carried'), 'asked again'); same((await kept(p)).names, ['Quentin', 'Rosa'], 'what was made in the app');
   // Another line-up later: asked, with a warning.
-  await p.goto(`${APP}/install#t=${packTeam(team('7v7', 9))}`); await seen(p, '#carried'); assert(/takes the place/.test(await p.textContent('#carried-words')), 'no warning'); await p.click('#carried-yes'); same((await kept(p)).names.length, 9, 'replaced'); await p.click('#undo'); same((await kept(p)).names, ['Quentin', 'Rosa'], 'undo');
+  await p.goto(ELSEWHERE); await p.goto(`${APP}/install#t=${packTeam(team('7v7', 9))}`); await seen(p, '#carried'); assert(/takes the place/.test(await p.textContent('#carried-words')), 'no warning'); await p.click('#carried-yes'); same((await kept(p)).names.length, 9, 'replaced'); await p.click('#undo'); same((await kept(p)).names, ['Quentin', 'Rosa'], 'undo');
   assert(!p.errors.length, p.errors.join()); await one.ctx.close();
-  for (const [hash, asks] of [[`#t=${packTeam(mine)}`, true], ['#t=broken', false], ['', false]]) { const x = await open(b, { home: true, at: `${APP}/install${hash}` }); await x.p.waitForURL(`${APP}/`); await seen(x.p, '#names'); await x.p.waitForTimeout(100); same(await x.p.isVisible('#carried'), asks, `"${hash.slice(0, 9)}"`); if (asks) { await x.p.click('#carried-no'); same([await x.p.isVisible('#carried'), (await kept(x.p))?.names.length ?? 0], [false, 0], 'no, thanks'); } assert(!x.p.errors.length, x.p.errors.join()); await x.ctx.close(); }
+  for (const [hash, asks] of [[`#t=${packTeam(mine)}`, true], ['#t=broken', false], ['', false]]) { const x = await open(b, { home: true, at: `${APP}/install${hash}` }); await seen(x.p, '#names'); await x.p.waitForTimeout(100); same(await x.p.isVisible('#carried'), asks, `"${hash.slice(0, 9)}"`); if (asks) { await x.p.click('#carried-no'); same([await x.p.isVisible('#carried'), (await kept(x.p))?.names.length ?? 0], [false, 0], 'no, thanks'); } assert(!x.p.errors.length, x.p.errors.join()); await x.ctx.close(); }
+}, 'browser');
+
+// iOS takes the page that was added as the app, and shows the bar of the browser
+// over every other one. So nothing here may leave /install.
+test('opened from the home screen, /install is the app itself: no other page, not at the start and not later', async b => {
+  for (const [size, choice] of [[PHONE, 'yes'], [TABLET, null], [PHONE, 'no']]) {
+    const { ctx, p } = await open(b, { size, choice, home: true, at: ELSEWHERE }), pages = []; p.on('request', q => { if (q.isNavigationRequest()) pages.push(q.url()); });
+    p.on('framenavigated', f => { if (f === p.mainFrame() && new URL(f.url()).pathname !== '/install') pages.push(`now at ${f.url()}`); });
+    // What the cookie script, and Google after it, find in the address.
+    await ctx.route(`${APP}/src/privacy-choice.js`, r => r.fulfill({ contentType: 'text/javascript', body: `window.found = location.href;\n${read('src/privacy-choice.js')}` }));
+    const at = `${APP}/install#t=${packTeam(team('9v9', 12))}`, still = (n, what) => { same(pages.map(u => u.split('#')[0]), Array(n).fill(`${APP}/install`), what); same(new URL(p.url()).pathname, '/install', what); };
+    await p.goto(at); await seen(p, '#carried'); await p.waitForFunction(() => window.found); same(await p.evaluate(() => [window.found, location.href, document.title, matchMedia('all').matches && document.querySelectorAll('h1').length]), [`${APP}/install`, `${APP}/install`, 'Match Day', 1], 'the start'); still(1, 'the start');
+    if (choice === null) await p.click('#pc-no'); await p.click('#carried-yes'); await seen(p, '#changes .row'); await p.click('#print'); await stays(p, '#offer'); assert(!await p.isVisible('#install-entry') && !await p.locator('#steps').count(), 'the help is there too');
+    await p.click('.steps [data-go="match"]'); await p.click('#again'); await p.click('#yes'); same(await p.inputValue('#names'), '', 'start again'); still(1, 'start again');
+    await p.reload(); await seen(p, '#names'); assert(!await p.isVisible('#carried'), 'asked again'); still(2, 'a reload');
+    // A refusal after "Accept" loads the page again: the same one.
+    if (choice === 'yes') { await p.waitForFunction(() => window.cookieChoice); await p.click('footer [data-cookie-settings]'); await Promise.all([p.waitForEvent('load'), p.click('#pc-no')]); await seen(p, '#names'); still(3, 'a refusal'); }
+    assert(!p.asked.some(u => decodeURIComponent(u).includes('Leo') || (u.includes('#t=') && !u.startsWith(`${APP}/install`))), 'the line-up in a request'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+  }
 }, 'browser');
 
 test('Android: a real button, counted once and only after "Accept", and the app finds the line-up', async b => {
@@ -233,31 +253,45 @@ test('phone, tablet and computer, 320 px and large text: nothing too wide, and e
   }
 }, 'browser');
 
+// For a condition with await in it: waitForFunction takes the promise for a yes.
+async function until(p, condition) { for (const end = Date.now() + 15000; !await p.evaluate(condition);) { assert(Date.now() < end, `never came: ${condition}`); await p.waitForTimeout(50); } }
+
 // ── Without a connection ─────────────────────────────────────────────────────
 // The app at an address of its own, as the phone sees it.
 let mode = '';
 const srv = http.createServer((q, r) => {
   if (mode === 'down') return q.socket.destroy(); if (mode === 'slow') return;
   if (mode === 'broken') { r.writeHead(503); return r.end('unavailable'); }
+  if (mode === 'older' && q.url === '/install') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<title>older</title><script>navigator.serviceWorker.register("/sw.js")</script>'); }
+  if (mode === 'older' && q.url === '/sw.js') { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(read('match-day/app/sw.js').replace(/match-day-v\d+/, 'match-day-v1')); }
   const x = serve((mode === 'before' ? SITE : APP) + q.url); if (!x.file) { r.writeHead(x.to ? 302 : 404, x.to ? { location: x.to } : {}); return r.end(); }
   r.writeHead(200, { 'content-type': MIME[path.extname(x.file)] || 'text/plain' }); fs.createReadStream(x.file).pipe(r);
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const LOCAL = `http://127.0.0.1:${srv.address().port}`;
-test('after one visit the app opens without a connection, on a weak one and when the server is broken', async b => {
+test('after one visit the app opens without a connection, on a weak one and when the server is broken, also from the icon of an iPhone', async b => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' }), p = await ctx.newPage(); p.setDefaultTimeout(15000); mode = '';
   await ctx.route(u => u.origin !== LOCAL, r => r.abort());
-  await p.goto(`${LOCAL}/`); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(async () => navigator.serviceWorker.controller && (await (await caches.open((await caches.keys())[0])).keys()).length === 9);
+  await p.goto(`${LOCAL}/`); await p.evaluate(() => navigator.serviceWorker.ready); await until(p, async () => navigator.serviceWorker.controller && (await (await caches.open((await caches.keys())[0])).keys()).length === 10);
   for (mode of ['down', 'broken', 'slow']) { const before = Date.now(); await p.goto(`${LOCAL}/?from=${mode}`); await p.waitForSelector('#names'); assert(Date.now() - before < 9000, `${mode}: ${Date.now() - before} ms`); if (mode !== 'slow') { await p.goto(`${LOCAL}/install`); await p.waitForSelector('h1'); } }
+  const line = packTeam(team('9v9', 12)); await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true })); for (mode of ['down', 'broken', 'slow']) { await p.goto('about:blank'); await p.goto(`${LOCAL}/install#t=${line}`); await p.waitForSelector('#carried', { state: 'visible' }); same(await p.evaluate(() => location.pathname + location.hash), '/install', `the icon, ${mode}`); }
   same(await p.evaluate(async () => (await caches.keys()).length), 1, 'one store'); mode = ''; await ctx.close();
 }, 'browser');
 
 test('who opened the address while it still showed the homepage of CourtDraw gets the app, with its own name, at once', async b => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' }), p = await ctx.newPage(); p.setDefaultTimeout(15000); mode = 'before';
   await ctx.route(u => u.origin !== LOCAL, r => r.abort());
-  await p.goto(`${LOCAL}/`); await p.waitForFunction(async () => navigator.serviceWorker.controller && await caches.match('/manifest.json')); assert((await p.evaluate(() => caches.keys()))[0].startsWith('courtdraw-'), 'not the worker of CourtDraw'); mode = '';
+  await p.goto(`${LOCAL}/`); await until(p, async () => navigator.serviceWorker.controller && await caches.match('/manifest.json')); assert((await p.evaluate(() => caches.keys()))[0].startsWith('courtdraw-'), 'not the worker of CourtDraw'); mode = '';
   await p.goto(`${LOCAL}/`); await p.waitForSelector('#names'); same(await p.evaluate(async () => (await (await fetch(document.querySelector('link[rel="manifest"]').href)).json()).name), 'Match Day', 'the name');
-  await p.waitForFunction(async () => (await caches.keys()).join() === 'match-day-v1'); await ctx.close();
+  await until(p, async () => (await caches.keys()).join() === 'match-day-v2'); mode = 'down'; await p.goto(`${LOCAL}/`); await p.waitForSelector('#names'); mode = ''; await ctx.close();
+}, 'browser');
+
+test('an icon that is on the home screen already is repaired by the update alone', async b => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' }), p = await ctx.newPage(); p.setDefaultTimeout(15000); mode = 'older';
+  await ctx.route(u => u.origin !== LOCAL, r => r.abort()); await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  const icon = `${LOCAL}/install#t=${packTeam(team('9v9', 12))}`; await p.goto(icon); await until(p, async () => navigator.serviceWorker.controller && !!await caches.match('/install')); same(await p.title(), 'older', 'the older version'); mode = '';
+  await p.goto('about:blank'); await p.goto(icon); await p.waitForSelector('#carried', { state: 'visible' }); same(await p.evaluate(() => location.pathname), '/install', 'the first start after it');
+  await until(p, async () => (await caches.keys()).join() === 'match-day-v2'); mode = 'down'; await p.goto('about:blank'); await p.goto(icon); await p.waitForSelector('#carried', { state: 'visible' }); mode = ''; await ctx.close();
 }, 'browser');
 
 const only = process.argv[2];

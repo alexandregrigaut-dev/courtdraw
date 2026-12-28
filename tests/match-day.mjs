@@ -348,9 +348,12 @@ test('a browser that blocks storage: it works, and says that nothing is kept', a
   assert(await p.isVisible('#not-kept'), 'it says nothing'); await p.fill('#names', 'Leo\nMia'); await p.click('#bar .main'); same((await court(p)).slice(0, 2), ['Leo', 'Mia'], 'the line-up'); await p.click('#undo'); same(await court(p).then(c => c[0]), '', 'undo'); assert(!p.errors.length, p.errors.join()); await ctx.close();
 }, 'browser');
 
+// For a condition with await in it: waitForFunction takes the promise for a yes.
+async function until(p, condition) { for (const end = Date.now() + 15000; !await p.evaluate(condition);) { assert(Date.now() < end, `never came: ${condition}`); await p.waitForTimeout(50); } }
+
 test('without a connection, from the second visit on', async (b, engine) => {
   const { ctx, p } = await open(b, undefined, { who: engine }); await p.evaluate(() => navigator.serviceWorker.ready); await p.fill('#names', 'Leo\nMia'); await p.waitForFunction(() => navigator.serviceWorker.controller); await p.reload();
-  await p.waitForFunction(async () => !!await caches.match('/match-day/')); down.add(engine);
+  await until(p, async () => !!await caches.match('/match-day/')); down.add(engine);
   try { await p.reload(); await p.click('#bar .main'); same((await court(p)).slice(0, 2), ['Leo', 'Mia'], 'offline'); } finally { down.delete(engine); } await ctx.close();
 }, 'browser');
 

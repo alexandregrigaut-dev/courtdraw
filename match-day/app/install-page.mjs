@@ -1,4 +1,4 @@
-// The page /install of the app: a real button where the browser has one, and
+// The page /install of the app, in a browser: a real button where the browser has one, and
 // pictures and words everywhere else. The first script of the page has already
 // looked at the address: see scripts/match-day-page.mjs.
 import { askToInstall, deviceOf, isHandheld, isOnThisPhone, stepsFor, watchInstall } from '../install.mjs';
