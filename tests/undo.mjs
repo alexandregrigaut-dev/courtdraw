@@ -174,6 +174,7 @@ test('the eraser on an empty place, and a player held but not moved, are no step
   assert(await buttons(page) === 'true,true', await buttons(page));
   await page.evaluate(() => setTool('eraser')); await pull(page, [.5, .9], [.55, .95]);
   assert(await buttons(page) === 'true,true', `after the eraser: ${await buttons(page)}`);
+  await page.evaluate(() => setTool('arrow'));   // with Erase a tap removes the player: tests/easier-editing.mjs
   await page.mouse.click(...await at(page, ...await place(page, 'blue', 'GK'))); await page.keyboard.press('Escape');
   assert(await buttons(page) === 'true,true', `after a tap on a player: ${await buttons(page)}`);
   await page.evaluate(() => redo()); assert(await page.evaluate(() => state.objects.length) === 2, 'redo is gone');
