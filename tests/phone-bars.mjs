@@ -82,7 +82,7 @@ async function ready(size, storage, options) {
     // and who is cut off by the edge of the board?
     window.onTheEdges = () => {
       const at = [[0, 0], [0, 1], [1, 0], [1, 1], [0, 0.5], [0.5, 0], [0.5, 1], [1, 0.5]];
-      state.tokenPositions.forEach((t, i) => { t.pct = at[i % at.length]; }); repositionTokens();
+      state.tokenPositions.forEach((t, i) => { t.pct = at[i % at.length]; }); renderTokensFromState();   // as when a play is opened
       return hiddenPlayers();
     };
     window.hiddenPlayers = () => {
