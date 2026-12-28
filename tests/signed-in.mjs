@@ -114,15 +114,34 @@ test('club page: everything is asked for side by side, the plays once, and each 
 });
 test('club page: the name stands at once on the next visit, and nothing can be pressed before the answer', async () => {
   const v = await visitor(PHONE, { record: { plan: 'club' } }); let let_ = club(v); for (const k in let_) let_[k](); await v.go('/club-admin.html'); await v.page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code')?.textContent));
-  let_ = club(v); v.slow = 1500; await v.go('/club-admin.html'); await v.page.waitForFunction(() => document.getElementById('admin-content')?.checkVisibility(), null, { timeout: 1200 }); same(await seen(v.page), { open: true, usable: false, title: 'Riverside — Admin', coaches: '—', tactics: '—', code: '——' });
+  let_ = club(v); v.slow = 1500; await v.go('/club-admin.html'); await v.page.waitForFunction(() => document.getElementById('admin-content')?.checkVisibility(), null, { timeout: 1200 }); same(await seen(v.page), { open: true, usable: false, title: 'Riverside — Admin', coaches: '1 / 10', tactics: '1', code: 'ABC123' }, 'with its three numbers:');
   let_['get-club-data']({ ...CLUB, clubName: 'Harbor' }); await v.page.waitForFunction(() => !document.getElementById('admin-content').inert); same((await seen(v.page)).title, 'Harbor — Admin'); same(await v.page.inputValue('#club-name-field'), 'Harbor'); await v.ctx.close();
 });
 const LOGO = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22/%3E', STANDARD = ['#60a5fa', '#dc2626'];
 const logo = page => page.evaluate(() => { const e = id => document.getElementById(id); return { shown: e('logo-preview').checkVisibility(), address: e('club-logo-url').value, button: e('btn-remove-logo').checkVisibility(), colors: [e('color-team-a').value, e('color-team-b').value] }; });
 const answered = page => page.waitForFunction(() => /ABC123/.test(document.getElementById('stat-code')?.textContent));
+test('club page: the three numbers are kept for this account only, follow what changes, and outlive a visit to the board', async () => {
+  const v = await visitor(PHONE, { record: { plan: 'club', clubId: 'club_u1' }, storage: LOOK({ uid: 'u2', numbers: { 'stat-coaches': '9 / 10', 'stat-tactics': '77', 'stat-code': 'OLD999' } }) }); let let_ = club(v);
+  const kept = () => v.page.evaluate(() => { const l = JSON.parse(localStorage.getItem('courtdraw_club_look')); return [l.uid, l.numbers]; }), all = page => page.waitForFunction(() => ['stat-coaches', 'stat-tactics', 'stat-code'].every(id => !/—/.test(document.getElementById(id)?.textContent ?? '—')));
+  let_['get-club-members'](); await v.go('/club-admin.html'); await v.page.waitForFunction(() => /1 .+10/.test(document.getElementById('stat-coaches')?.textContent)); same((await kept())[0], 'u2', 'kept before the server said whose club it is:'); same((await seen(v.page)).tactics, '—', 'the number of another account:');
+  let_['get-club-data'](); await answered(v.page); same(await kept(), ['u1', { 'stat-coaches': '1 / 10', 'stat-code': 'ABC123' }]); let_['get-club-tactics']({ tactics: TACTICS }); await all(v.page);
+  v.page.on('dialog', d => d.accept()); v.functions['delete-club-tactic'] = async () => [{}]; await v.page.locator('#tactics-list .btn-danger').tap(); await v.page.waitForFunction(() => document.getElementById('stat-tactics').textContent === '0'); same((await kept())[1]['stat-tactics'], '0', 'after a play was deleted:');
+  v.functions['get-club-look'] = async () => [{ clubName: 'Riverside', logoUrl: null, teamColorA: '#112244', teamColorB: '#aa1122' }]; await v.go('/courtdraw-app.html'); await v.page.waitForFunction(() => window.state === undefined ? document.getElementById('pro-badge')?.textContent.includes('CLUB') : true); for (let i = 0; i < 40 && !v.asked.includes('get-club-look'); i++) await wait(100);
+  assert(v.asked.includes('get-club-look'), 'the board did not ask for the look'); await wait(400); same((await kept())[1]['stat-coaches'], '1 / 10', 'after the board:'); same(v.errors, []); await v.ctx.close();
+});
+test('club page: the address field takes an address, not the content of an uploaded picture', async () => {
+  const v = await visitor(PHONE); const let_ = club(v); let_['get-club-data']({ ...CLUB, logoUrl: 'https://club.example/logo.png' }); await v.go('/club-admin.html'); await answered(v.page); same((await logo(v.page)).address, 'https://club.example/logo.png', 'an address stays:');
+  v.functions['upload-club-logo'] = async () => [{ logoUrl: LOGO }]; await v.page.setInputFiles('#logo-file-input', { name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from('x') }); await v.page.getByText('Logo uploaded').waitFor();
+  const l = await logo(v.page); same([l.shown, l.address, l.button], [true, '', true], 'after the upload:'); await v.ctx.close();
+});
+test('sign-in page: the arrow of "Continue without account" stands on the line of the words', async () => {
+  for (const width of [320, 360, 375, 382, 390, 430, 768, 951, 1280]) { const v = await visitor({ viewport: { width, height: 760 } }, { session: null }); await v.go('/login.html'); await v.page.waitForSelector('#form-signin');
+    const [arrow, word] = await v.page.evaluate(() => { const t = [...document.querySelectorAll('main a strong')].find(e => /Continue without account/.test(e.textContent)).firstChild, at = i => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); return r.getBoundingClientRect().top; }; return [at(t.data.indexOf('→')), at(t.data.indexOf('account') + 6)]; });
+    assert(Math.abs(arrow - word) < 6, `${width} px: the arrow is ${arrow - word} px below`); await v.ctx.close(); }
+});
 test('club page: a logo and colors removed on another device go when the server answers', async () => {
   const v = await visitor(PHONE, { storage: LOOK({ logoUrl: LOGO }) }), let_ = club(v); await v.go('/club-admin.html'); await v.page.waitForFunction(() => document.getElementById('admin-content')?.checkVisibility());
-  same(await logo(v.page), { shown: true, address: LOGO, button: true, colors: ['#112244', '#aa1122'] }, 'kept:'); let_['get-club-data']({ ...CLUB, teamColorA: null, teamColorB: null }); await answered(v.page);
+  same(await logo(v.page), { shown: true, address: '', button: true, colors: ['#112244', '#aa1122'] }, 'kept:'); let_['get-club-data']({ ...CLUB, teamColorA: null, teamColorB: null }); await answered(v.page);
   same(await logo(v.page), { shown: false, address: '', button: false, colors: STANDARD }, 'after the answer:'); await v.ctx.close();
 });
 test('club page: a logo removed here is gone on the next visit too, and only if the server took it', async () => {

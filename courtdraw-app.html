@@ -8396,7 +8396,7 @@ async function loadClubLook(user, ownLogo) {   // ownLogo: on the owner's accoun
     if (!res.ok || !mine()) return;   // keep what is on screen
     const look = await res.json();
     if (!mine()) return;
-    try { localStorage.setItem(CLUB_LOOK_KEY, JSON.stringify({ uid: user.uid, owner: state.isClubOwner, ...look })); } catch { forgetClubLook(); }
+    try { localStorage.setItem(CLUB_LOOK_KEY, JSON.stringify({ uid: user.uid, owner: state.isClubOwner, numbers: savedClubLook(user.uid).numbers, ...look })); } catch { forgetClubLook(); }
     if (look.clubName) {
       state.clubName = look.clubName;
       localStorage.setItem('courtdraw_club_name', look.clubName);

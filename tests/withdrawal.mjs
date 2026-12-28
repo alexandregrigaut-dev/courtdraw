@@ -169,9 +169,9 @@ test('switched on: new terms, the page is served, and every Terms link has a wit
   assert(again.status !== 0 && /already on/i.test(again.stderr), 'a second run does nothing');
 });
 
-// A coach's profile and Match Day have a short footer without the terms.
+// Match Day has a short footer without the terms.
 test('every page of the website with a full footer links to the page there', async () => {
-  const pages = FILES.filter(f => f.endsWith('.html') && !/^(drafts|tests|match-day)\/|^(courtdraw-app|profile)\.html$/.test(f)).map(f => [f, read(ON, f).match(/<footer[\s\S]*?<\/footer>/g)]).filter(([, footer]) => footer);
+  const pages = FILES.filter(f => f.endsWith('.html') && !/^(drafts|tests|match-day)\/|^courtdraw-app\.html$/.test(f)).map(f => [f, read(ON, f).match(/<footer[\s\S]*?<\/footer>/g)]).filter(([, footer]) => footer);
   assert(pages.length > 35, `only ${pages.length} pages`);
   const without = pages.filter(([, footer]) => !footer.join('').includes('<a href="/withdraw">Withdraw from contract</a>')).map(([f]) => f);
   assert(!without.length, without.join(', '));
@@ -424,11 +424,11 @@ async function stepOn(day, timezone, account) {
   return { ...o, step: await o.page.evaluate(() => document.querySelector('main > :not([hidden])').id) };
 }
 
-test('the form is there for 14 days, to the end of the last one', async () => {
+test('the form is there for 14 days and three more, for a weekend or a holiday at the end', async () => {
   for (const [want, day, timezone] of [
-    ['step-form', '2026-12-20'], ['step-form', '2026-12-21'], ['step-form', '2027-01-03'], ['step-form', '2027-01-03T23:59:00Z'],
-    ['step-late', '2027-01-04T00:01:00Z'], ['step-late', '2027-01-04'], ['step-late', '2027-12-20'],
-    ['step-form', '2027-01-04T07:30:00Z', 'America/Los_Angeles']]) {   // still the evening of the 3rd there
+    ['step-form', '2026-12-20'], ['step-form', '2026-12-21'], ['step-form', '2027-01-03'], ['step-form', '2027-01-06'], ['step-form', '2027-01-06T23:59:00Z'],
+    ['step-late', '2027-01-07T00:01:00Z'], ['step-late', '2027-01-07'], ['step-late', '2027-12-20'],
+    ['step-form', '2027-01-07T07:30:00Z', 'America/Los_Angeles']]) {   // still the evening of the 6th there
     reset();
     const { ctx, step } = await stepOn(day, timezone);
     assert(step === want, `${day} ${timezone || ''}: ${step}`);
@@ -436,9 +436,9 @@ test('the form is there for 14 days, to the end of the last one', async () => {
   }
 });
 
-test('after the 14 days: a neutral text, no form, and the address for help', async () => {
+test('after that: a neutral text, no form, and the address for help', async () => {
   reset();
-  const { ctx, page } = await stepOn('2027-01-04');
+  const { ctx, page } = await stepOn('2027-01-07');
   const said = (await page.innerText('main')).replace(/\s+/g, ' ').trim();
   assert(said === ['Withdraw from contract', ...LATE, 'Cannot sign in, or need help? Write to Courtdraw.info@gmail.com from the address of your account.'].join(' '), said);
   assert(!await page.locator('main :is(input, button)').filter({ visible: true }).count(), 'something to fill in');
