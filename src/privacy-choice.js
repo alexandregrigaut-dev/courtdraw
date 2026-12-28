@@ -230,6 +230,10 @@
   document.addEventListener('click', function (e) {
     var link = e.target.closest && e.target.closest('[data-cookie-settings]');
     if (link) { e.preventDefault(); show(true); }
+    // Our pages on Instagram, Facebook and X. Google hears of it like of every
+    // other event: only after "Accept", and never on a page without trackers.
+    var follow = e.target.closest && e.target.closest('a[data-follow]');
+    if (follow && !wantsNone && window.gtag) gtag('event', 'follow_click', { network: follow.getAttribute('data-follow'), place: follow.getAttribute('data-place') });
   });
   // Changed in another tab. This one stops at once and is not reloaded, because
   // someone may be drawing in it.
