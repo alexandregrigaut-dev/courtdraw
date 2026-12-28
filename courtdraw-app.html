@@ -1369,7 +1369,7 @@ body.portrait-mode #video-controls-bar {
 .tactic-comment-submit:hover { background: var(--accent); color: var(--on-accent); }
 /* ── Presentation mode ── */
 /* Only the board and what lies over it: no bars, banners, notices or toasts. */
-body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wrap, .token-rename, .player-menu) { display: none !important; }
+body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wrap, .token-text, .player-menu) { display: none !important; }
 
 /* ── Select tool action bar ─────────────────────────────────────────────── */
 #select-action-bar {
@@ -1449,7 +1449,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
 #pres-logo { height: 32px; max-width: 120px; object-fit: contain; border-radius: 4px; }
 #pres-club-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
 /* A player's name, with the bin beside it */
-.token-rename { position: fixed; z-index: 300; }
+.token-text { position: fixed; z-index: 300; }
 /* Beside a tapped player: see openPlayerMenu() */
 .player-menu {
   position: fixed; z-index: 300; display: flex; gap: 4px; padding: 4px; border-radius: 12px;
@@ -1467,7 +1467,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
   content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid #fde047; box-shadow: 0 0 0 1.5px rgba(0,0,0,0.65); pointer-events: none;
 }
 .player-token:focus-visible { outline: 3px solid #fde047; outline-offset: 3px; }
-.token-rename-input {
+.token-text-input {
   height: 44px; border: 2px solid var(--accent); border-radius: 6px;
   background: var(--surface); color: var(--text);
   font-size: 16px; font-family: inherit; font-weight: 700;
@@ -5706,7 +5706,7 @@ let _zoomHintTimer = null;
 const ZOOM_HINT = 'cd_zoom_hint';
 function otherMessageOpen() {
   return _hint !== false || document.body.matches('.presentation-mode, .media-active')
-    || !!document.querySelector(OTHER_MESSAGES + ', #toast.show, #mc-card.show, #players-sheet.open, #players-hint:not([hidden]), #export-share-banner.show, #text-input-wrap.show, .token-rename-input, .player-menu')
+    || !!document.querySelector(OTHER_MESSAGES + ', #toast.show, #mc-card.show, #players-sheet.open, #players-hint:not([hidden]), #export-share-banner.show, #text-input-wrap.show, .token-text-input, .player-menu')
     || [...document.querySelectorAll(WINDOWS)].some(isOpen);
 }
 function hideZoomHint() { for (const id of ['zoom-hint', 'players-hint']) document.getElementById(id).hidden = true; }
@@ -5982,9 +5982,9 @@ document.getElementById('token-layer').addEventListener('keydown', e => {
 // is seen, where no keyboard comes; elsewhere beside the player.
 function renameToken(idx, token, byKeys) {
   const t = state.tokenPositions[idx], box = document.createElement('form'), inp = document.createElement('input');
-  box.className = 'token-rename';
-  Object.assign(inp, { type: 'text', maxLength: 4, value: t.label, className: 'token-rename-input', autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' });
-  inp.setAttribute('aria-label', `Name of player ${t.label}`);
+  box.className = 'token-text';
+  Object.assign(inp, { type: 'text', maxLength: 4, value: t.label, className: 'token-text-input', autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' });
+  inp.setAttribute('aria-label', `Text on player ${t.label}`);
   box.append(inp);
   let done = false;
   const leave = keep => {

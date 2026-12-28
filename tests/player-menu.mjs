@@ -79,7 +79,7 @@ const names = page => page.evaluate(() => state.tokenPositions.map(t => t.label 
 const tap = (page, [x, y]) => page.mouse.click(x, y);
 const PHONE = [390, 664], SIZES = [[360, 640], [390, 664], [750, 343], [820, 1106]];
 const same = (a, b, msg = '') => assert(JSON.stringify(a) === JSON.stringify(b), `${msg} got ${JSON.stringify(a)}, expected ${JSON.stringify(b)}`);
-const menu = page => page.locator('.player-menu'), field = page => page.locator('.token-rename-input');
+const menu = page => page.locator('.player-menu'), field = page => page.locator('.token-text-input');
 const press = (page, name) => menu(page).getByRole('menuitem', { name }).click();
 const isUp = async page => [await menu(page).count(), await field(page).count(), await page.locator('.player-token.picked').count()].join();
 const drawn = page => page.evaluate(() => state.objects.length);
@@ -88,7 +88,16 @@ const hold = async (page, [x, y]) => { await page.mouse.move(x, y); await page.m
 // and only what is seen of it gets smaller.
 const keyboard = page => page.evaluate(() => { const v = new EventTarget(), h = innerHeight; Object.assign(v, { width: innerWidth, height: h, offsetLeft: 0, offsetTop: 0, scale: 1 }); Object.defineProperty(window, 'visualViewport', { configurable: true, value: v });
   window.__keys = up => { v.height = up ? Math.max(110, h - 300) : h; v.dispatchEvent(new Event('resize')); }; });
-const seen = page => page.evaluate(() => { const b = document.querySelector('.token-rename-input').getBoundingClientRect(), v = visualViewport; return b.top >= v.offsetTop && b.bottom <= v.offsetTop + v.height && b.left >= 0 && b.right <= innerWidth && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === document.querySelector('.token-rename-input'); });
+const seen = page => page.evaluate(() => { const b = document.querySelector('.token-text-input').getBoundingClientRect(), v = visualViewport; return b.top >= v.offsetTop && b.bottom <= v.offsetTop + v.height && b.left >= 0 && b.right <= innerWidth && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === document.querySelector('.token-text-input'); });
+
+// iOS offers the contacts of the phone for a field that looks like a person's name.
+test('nothing about the field says that it wants the name of a person', async () => {
+  const { ctx, page } = await open(PHONE); await set(page, THREE, 1);
+  await tap(page, await middle(page, 1)); await press(page, 'Rename player B');
+  const [tag, label, html, off] = await page.evaluate(() => { const e = document.activeElement; return [e.tagName, e.getAttribute('aria-label'), e.form.outerHTML, e.autocomplete]; });
+  same([tag, label, off], ['INPUT', 'Text on player B', 'off']); assert(!/name/i.test(html), html);
+  await ctx.close();
+});
 
 for (const size of [...SIZES, [1440, 900]]) test(`${size.join(' x ')}: a tap opens the menu and no text field; Remove removes, in every phase, and Undo brings the player back`, async () => {
   const { ctx, page } = await open(size); await set(page, THREE, 3); await page.evaluate(() => { __updatePro(true, false, null, '', false, ''); });

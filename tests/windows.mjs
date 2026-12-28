@@ -149,7 +149,7 @@ test('Escape closes a window while its text field has the focus', async () => {
 test('Escape while renaming a player only ends the renaming, and other keys typed in a window do nothing to the board', async () => {
   const { ctx, page } = await open(COMPUTER);
   await page.evaluate(() => renameToken(0, document.querySelector('.player-token'))); await page.keyboard.press('Escape');
-  assert(!await page.evaluate(() => document.querySelector('.token-rename-input')), 'the field stayed');
+  assert(!await page.evaluate(() => document.querySelector('.token-text-input')), 'the field stayed');
   await page.evaluate(() => setTool('arrow')); await show(page, 'modal-save-quick');
   await page.evaluate(() => document.querySelector('#modal-save-quick input').focus());
   const before = await page.evaluate(() => JSON.stringify([state.tool, state.tokenPositions.length])); await page.keyboard.type('savelf12');
