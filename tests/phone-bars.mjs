@@ -342,7 +342,7 @@ test('a shared board keeps the bars that hide themselves', async () => {
 
 test('a link that ends up in the address does not change the bars of the one who shares', async () => {
   for (const size of [[390, 760], [844, 390]]) {
-    const { ctx, page } = await ready(size);
+    const { ctx, page } = await ready(size, { ...KNOWN, cd_follow_line: '1' });   // with that line the board starts lower: tests/follow-links.mjs
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) }, configurable: true });

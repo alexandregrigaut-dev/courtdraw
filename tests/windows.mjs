@@ -89,7 +89,7 @@ async function appReady(page) {
   await page.waitForTimeout(300);
 }
 
-const WINDOWS = ['modal-court-picker', 'modal-save-quick', 'modal-library', 'modal-session', 'modal-free-tools', 'modal-pro-upgrade', 'modal-paywall', 'modal-welcome',
+const WINDOWS = ['modal-court-picker', 'modal-save-quick', 'modal-library', 'modal-session', 'modal-free-tools', 'modal-follow', 'modal-pro-upgrade', 'modal-paywall', 'modal-welcome',
   'modal-confirm', 'modal-feature-preview', 'modal-phase-teaser', 'pwa-ios-modal', 'community-library-modal'];
 const show = (page, id) => page.evaluate((id) => {
   const own = { 'modal-court-picker': () => openCourtPicker(), 'modal-library': () => openLibrary(), 'modal-paywall': () => openPaywall(), 'modal-free-tools': () => openFreeTools(), 'modal-session': () => openModal(id),

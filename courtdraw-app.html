@@ -231,6 +231,13 @@ body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
   body.portrait-mode #mc-card { flex-wrap: wrap; justify-content: flex-end; padding-right: 12px; padding-bottom: 4px; }
   body.portrait-mode #mc-card .mc-text { flex: 0 0 100%; padding-right: 46px; }
 }
+/* For a moment after a share or an export the strip has one other line, see followLineSoon(). */
+#follow-line { display: none; flex: 1; min-width: 0; min-height: 44px; margin: -6px 0; align-items: center; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+#mc-card.follow #follow-line { display: flex; }
+#mc-card.follow :is(.mc-text, .mc-btn) { display: none; }
+#mc-card.follow .mc-x { width: 44px; height: 44px; margin: -6px -8px -6px -4px; }
+body.portrait-mode #mc-card.follow { flex-wrap: nowrap; padding-right: 58px; }
+body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
 #logo-wrap { display: flex; align-items: center; gap: 8px; }
 #logo-svg { width: 28px; height: 28px; }
 .app-title {
@@ -498,6 +505,8 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 .ft-tool strong { font-size: 16px; }
 .ft-tool p { margin: 2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--text2); }
 .ft-tool a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; text-decoration: none; }
+#follow-list p { margin-bottom: 12px; font-size: 14px; color: var(--text2); }
+#follow-list a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; margin-bottom: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-weight: 600; text-decoration: none; }
 .ft-free { text-align: center; font-size: 14px; color: var(--text2); }
 .court-category { margin-bottom: 20px; }
 .cat-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text2); margin-bottom: 8px; }
@@ -1126,7 +1135,7 @@ body.dialog-open #pwa-banner { display: none; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 /* showUpgradeToast() reuses #toast but embeds a real dismiss + CTA button — that
    variant must stay interactive. */
-#toast.upgrade-toast { pointer-events: auto; }
+#toast.upgrade-toast.show { pointer-events: auto; }   /* closed it is only invisible, and must not catch taps */
 @media (max-width: 767px) {
   #toast { white-space: normal; max-width: calc(100vw - 32px); text-align: center; }
 }
@@ -2254,6 +2263,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <div id="mc-card" role="status" aria-live="polite">
   <span class="mc-text" id="mc-text"><strong>Match Chart</strong> — our new free app. A parent charts the match from the stands and sends you the stats.</span>
   <a class="mc-btn" id="mc-link" href="/match-chart" target="_blank" rel="noopener noreferrer" onclick="trackToolCardClick()">Take a look</a>
+  <a id="follow-line" href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="after_share">Get a new play every week on Instagram</a>
   <button class="mc-x" type="button" aria-label="Dismiss" onclick="dismissToolCard()">&#10005;</button>
 </div>
 
@@ -2457,6 +2467,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn tb-advanced" id="btn-free-tools" title="Free tools: Match Day and Match Chart" onclick="openFreeTools()">
     <span class="icon">🧰</span><span>Free tools</span>
   </button>
+  <button class="tb-btn tb-advanced" id="btn-follow" title="Follow us on Instagram, Facebook or X" onclick="openModal('modal-follow')">
+    <span class="icon">📣</span><span>Follow us</span>
+  </button>
   <button class="tb-btn tb-advanced" title="Cookie settings" data-cookie-settings>
     <span class="icon">🍪</span><span>Cookies</span>
   </button>
@@ -2655,6 +2668,22 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
       </div>
       <p class="ft-free">Free for everyone. No account.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Follow us. Plain links, nothing is loaded from there. -->
+<div class="modal-backdrop" id="modal-follow">
+  <div class="modal-sheet" style="max-width:400px;">
+    <div class="modal-header">
+      <span class="modal-title">Follow us</span>
+      <button class="modal-close" aria-label="Close" onclick="closeModal('modal-follow')">✕</button>
+    </div>
+    <div class="modal-body" id="follow-list">
+      <p>New plays every week</p>
+      <a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="board_menu">Instagram</a>
+      <a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="board_menu">Facebook</a>
+      <a href="https://x.com/i/user/2137087794530918400" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="board_menu">X</a>
     </div>
   </div>
 </div>
@@ -8038,6 +8067,7 @@ function hideToolCard() {
 }
 
 function dismissToolCard() {
+  if (endFollowLine()) return;
   hideToolCard();
   // Permanent, unlike the trial banner's day-long dismissal. This is a
   // suggestion; someone who has said no to it has said no.
@@ -8081,6 +8111,7 @@ onCookieBar();
 
 function maybeShowToolCard(courtId) {
   const el = document.getElementById('mc-card'), tool = cardFor(courtId);
+  el.classList.remove('follow');
 
   // A shared play opened by a stranger is somebody else's board, not a place
   // to advertise. And two stacked messages would cover the board.
@@ -8107,6 +8138,47 @@ function maybeShowToolCard(courtId) {
     }
     try { gtag('event', tool + '_shown', { court: courtId }); } catch {}
   }
+}
+// ── "Get a new play every week on Instagram" ────────────────────────────────
+// Once per device, after a share or an export that worked. It has the strip of
+// the card above, so it is never over the board, and it waits until nothing else
+// is said: no window (paywall, sign-in), no offer, no question. It goes by itself,
+// but not while a hand is on the board, because the board then gets its place back.
+const FOLLOW_KEY = 'cd_follow_line';
+let _followTimer = null, _followShown = false;
+function followLineSoon(place) {
+  try { if (localStorage.getItem(FOLLOW_KEY)) return; } catch { return; }
+  if (document.body.classList.contains('share-view')) return;
+  clearInterval(_followTimer);
+  const card = document.getElementById('mc-card'), open = () => card.classList.contains('follow');
+  let left = 30000;   // of a page that is looked at: a print opens its own tab
+  _followTimer = setInterval(() => {
+    if (document.hidden) return;
+    left -= 250;
+    if (left > 28000) return;   // the install banner comes 1.5 seconds after a share, and goes first
+    const busy = returnNoteDue() || returnNoteOpen() || document.querySelector(OTHER_MESSAGES + ', #toast.show.upgrade-toast, #account-menu.open')
+      || [...document.querySelectorAll(WINDOWS)].some(isOpen);
+    if (_followShown) {
+      if (!open()) { clearInterval(_followTimer); return; }
+      if (busy || (left <= 0 && !_handDown)) endFollowLine();
+      return;
+    }
+    if (left <= 0) { clearInterval(_followTimer); return; }
+    if (busy || _handDown) return;
+    document.getElementById('follow-line').dataset.place = place;
+    card.classList.add('show', 'follow');
+    layoutTopStrip();
+    if (!_mcHeight) { card.classList.remove('follow'); maybeShowToolCard(state.courtId); return; }   // a photo or a talk has the place
+    _followShown = true; left = 15000;
+    try { localStorage.setItem(FOLLOW_KEY, '1'); } catch {}
+  }, 250);
+}
+// The strip goes back to the card of this court, or away.
+function endFollowLine() {
+  if (!document.getElementById('mc-card').classList.contains('follow')) return false;
+  clearInterval(_followTimer);
+  maybeShowToolCard(state.courtId);
+  return true;
 }
 // Whatever comes later goes first. The card then stays away in this visit, so
 // that the board does not move again when the other message closes.
@@ -8348,6 +8420,7 @@ ${sheets.join('\n')}
     a.href = made[0].pictures[0]; a.download = title.replace(/[^a-z0-9]/gi, '-') + '.png'; a.click();
   };
   win.focus();
+  followLineSoon('after_export');
 }
 
 // ══════════════════════════════════════════════
@@ -8385,6 +8458,7 @@ async function exportPNG() {
       a.download = filename; a.href = url; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       claimFreeCourt(false, courtId);
+      followLineSoon('after_export');
       // On mobile with Web Share API: show share button instead of plain toast
       if (window.innerWidth < 768 && navigator.share) {
         _showExportShareBanner(blob, filename);
@@ -8504,6 +8578,7 @@ async function sendShareLink(url, encoded) {
       plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
     if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
     claimFreeCourt();
+    followLineSoon('after_share');
     window.dispatchEvent(new Event('cd-play-kept'));
   };
   if (navigator.share && Math.min(screen.width, screen.height) < 600) {
