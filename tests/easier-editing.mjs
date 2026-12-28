@@ -1,8 +1,8 @@
 // Moving the ball and removing a player, without looking for the right tool.
 //
 // Pulling the ball moves the ball with every tool, also with a finger that lands a
-// little beside it. A player goes with the bin next to the name, or with a tap
-// while Erase is on, and Undo brings it back.
+// little beside it. A player goes with a tap while Erase is on, and Undo brings it
+// back. What a tap does otherwise: see player-menu.mjs.
 //
 // Run: node tests/easier-editing.mjs [part of a test name]      ENGINES=chromium,webkit
 
@@ -78,7 +78,6 @@ const middle = (page, i) => page.evaluate(i => { const b = document.querySelecto
 const pull = async (page, [x, y], [dx, dy]) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 3 }); await page.mouse.move(x + dx, y + dy, { steps: 3 }); await page.mouse.up(); };
 const names = page => page.evaluate(() => state.tokenPositions.map(t => t.label || 'ball').join());
 const tap = (page, [x, y]) => page.mouse.click(x, y);
-const bin = page => page.locator('.token-rename button');
 
 for (const size of [[390, 844], [951, 586], [820, 1180], [1440, 900]]) test(`${size.join(' x ')}: pulling the ball moves the ball with every tool, and an arrow can start beside it`, async () => {
   const { ctx, page } = await open(size);
@@ -113,50 +112,16 @@ test('a player is moved by a pull with every tool, as before', async () => {
   await ctx.close();
 });
 
-for (const size of [[382, 678], [951, 586], [1440, 900]]) test(`${size.join(' x ')}: a bin next to the name removes the player, and Undo brings it back in every phase`, async () => {
-  const { ctx, page } = await open(size); await set(page, THREE, 3); await page.evaluate(() => { __updatePro(true, false, null, '', false, ''); setTool('arrow'); });
-  for (const phase of [0, 1, 2]) {
-    await page.evaluate(i => showPhase(i), phase); await tap(page, await middle(page, 1));
-    const b = await bin(page).boundingBox(), f = await page.locator('.token-rename-input').boundingBox();
-    assert(b && b.width >= 44 && b.height >= 44, `bin: ${JSON.stringify(b)}`); assert(b.x >= f.x + f.width && b.x - f.x - f.width < 12 && b.x + b.width <= size[0] && b.y + b.height <= size[1], `not next to the name: ${JSON.stringify([f, b])}`);
-    assert(/Remove player B/.test(await bin(page).getAttribute('aria-label')), 'no name for a screen reader');
-    await bin(page).click(); assert(await names(page) === 'A,ball', `phase ${phase + 1}: ${await names(page)}`); assert(!await page.locator('.token-rename').count(), 'the field stayed');
-    await page.evaluate(() => undo()); assert(await names(page) === 'A,B,ball', `phase ${phase + 1}, Undo: ${await names(page)}`);
-    await page.evaluate(() => redo()); assert(await names(page) === 'A,ball', 'Redo'); await page.evaluate(() => undo());
-  }
-  assert(await page.evaluate(() => { saveCurrentPhase(); return state.phases.map(p => p.tokens.length).join(); }) === '3,3,3', 'not back in every phase'); await ctx.close();
-});
-
-test('the field near the right and the lower edge stays on the screen with its bin', async () => {
-  const { ctx, page } = await open([382, 678]); await set(page, [T('blue', 'A', .98, .02), T('red', 'B', .98, .98), T('red', 'C', .02, .5)]);
-  for (const i of [0, 1, 2]) { await tap(page, await middle(page, i)); const b = await page.locator('.token-rename').boundingBox(); assert(b.x >= 0 && b.x + b.width <= 382 && b.y >= 0 && b.y + b.height <= 678, `${i}: ${JSON.stringify(b)}`); await page.keyboard.press('Escape'); assert(!await page.locator('.token-rename').count(), 'Escape'); }
-  await ctx.close();
-});
-
-test('the name: a new one counts, an empty one keeps the old, and with the keyboard the bin works too', async () => {
-  const { ctx, page } = await open([1440, 900]); await set(page); const field = page.locator('.token-rename-input');
-  await tap(page, await middle(page, 0)); await field.fill('GK'); await page.keyboard.press('Enter'); assert(await names(page) === 'GK,B,ball', await names(page));
-  await tap(page, await middle(page, 0)); await field.fill('  '); await page.keyboard.press('Enter'); assert(await names(page) === 'GK,B,ball', `empty: ${await names(page)}`);
-  await tap(page, await middle(page, 0)); await field.fill('X'); await page.mouse.click(720, 780); assert(await names(page) === 'X,B,ball' && !await page.locator('.token-rename').count(), `beside it: ${await names(page)}`);
-  await tap(page, await middle(page, 0)); await field.fill('ZZ'); await bin(page).focus(); assert(await page.locator('.token-rename').count() === 1, 'gone on the way to the bin'); await page.keyboard.press('Enter'); assert(await names(page) === 'B,ball', `keyboard: ${await names(page)}`);
-  await page.evaluate(() => undo()); assert(await names(page) === 'X,B,ball', `the old name comes back: ${await names(page)}`); await ctx.close();
-});
-
 test('Erase removes a tapped player, not the ball, and Undo brings it back in every phase', async () => {
   for (const size of [[390, 844], [951, 586]]) {
     const { ctx, page } = await open(size); await set(page, THREE, 2); await page.evaluate(() => { __updatePro(true, false, null, '', false, ''); setTool('eraser'); });
     for (const phase of [0, 1]) {
-      await page.evaluate(i => showPhase(i), phase); await tap(page, await middle(page, 0)); assert(await names(page) === 'B,ball', `${size}: ${await names(page)}`); assert(!await page.locator('.token-rename').count(), 'the name field as well');
+      await page.evaluate(i => showPhase(i), phase); await tap(page, await middle(page, 0)); assert(await names(page) === 'B,ball', `${size}: ${await names(page)}`); assert(!await page.locator('.player-menu').count(), 'the menu as well');
       await page.evaluate(() => undo()); assert(await names(page) === 'A,B,ball', `Undo: ${await names(page)}`);
     }
     await tap(page, await middle(page, 2)); assert(await names(page) === 'A,B,ball', 'the ball went');
     await ctx.close();
   }
-});
-
-test('the long press still asks and removes', async () => {
-  const { ctx, page } = await open([390, 844]); await set(page); let asked = ''; page.on('dialog', d => { asked = d.message(); d.accept(); });
-  const [x, y] = await middle(page, 0); await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up(); assert(/Remove player A/.test(asked) && await names(page) === 'B,ball', `${asked} ${await names(page)}`); await ctx.close();
 });
 
 test('on a court that is not theirs nothing is removed', async () => {

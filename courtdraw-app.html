@@ -1331,7 +1331,7 @@ body.portrait-mode #video-controls-bar {
 .tactic-comment-submit:hover { background: var(--accent); color: var(--on-accent); }
 /* ── Presentation mode ── */
 /* Only the board and what lies over it: no bars, banners, notices or toasts. */
-body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wrap, .token-rename) { display: none !important; }
+body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wrap, .token-rename, .player-menu) { display: none !important; }
 
 /* ── Select tool action bar ─────────────────────────────────────────────── */
 #select-action-bar {
@@ -1411,12 +1411,23 @@ body.presentation-mode #presentation-overlay { display: flex; }
 #pres-logo { height: 32px; max-width: 120px; object-fit: contain; border-radius: 4px; }
 #pres-club-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
 /* A player's name, with the bin beside it */
-.token-rename { position: fixed; z-index: 300; display: flex; gap: 6px; align-items: center; }
-.token-rename button {
-  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
-  border: 2px solid #f87171; border-radius: 6px; background: #991b1b; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+.token-rename { position: fixed; z-index: 300; }
+/* Beside a tapped player: see openPlayerMenu() */
+.player-menu {
+  position: fixed; z-index: 300; display: flex; gap: 4px; padding: 4px; border-radius: 12px;
+  background: #0f1e38; border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 6px 24px rgba(0,0,0,0.5);
 }
-.token-rename button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.player-menu button {
+  min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 9px; cursor: pointer;
+  background: rgba(255,255,255,0.1); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; touch-action: manipulation;
+}
+.player-menu button.remove { background: #991b1b; }
+.player-menu button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+.player-token.picked { z-index: 9; }
+.player-token.picked::after {
+  content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid #fde047; box-shadow: 0 0 0 1.5px rgba(0,0,0,0.65); pointer-events: none;
+}
+.player-token:focus-visible { outline: 3px solid #fde047; outline-offset: 3px; }
 .token-rename-input {
   height: 44px; border: 2px solid var(--accent); border-radius: 6px;
   background: var(--surface); color: var(--text);
@@ -4356,6 +4367,7 @@ function syncCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   redrawAll();
   repositionTokens();
+  _onPlayer?.place();
   // Keep video overlay sized to match the canvas whenever the board resizes
   if (window.__videoResizeCb) window.__videoResizeCb();
 }
@@ -5273,7 +5285,7 @@ function offerBack(step, msg) {
 function takeStep(from, to) {
   stopAnimation();
   const step = steps()[from].pop();
-  document.querySelectorAll('.token-rename').forEach(el => el.remove());
+  closePlayerMenu();
   deselectObject(false);
   const back = { no: step.no, board: boardNow(), all: step.all && wholeBoard() };
   if (step.all) {
@@ -5537,6 +5549,9 @@ function tokenEl(t) {
 function createTokenEl(i) {
   const t = state.tokenPositions[i], el = tokenEl(t);
   el.dataset.idx = i;
+  el.tabIndex = i ? -1 : 0;   // one stop for Tab, the arrows go on from there
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', playerName(t));
   document.getElementById('token-layer').appendChild(el);
   makeDraggable(el, i);
   positionToken(el, t.pct[0], t.pct[1]);
@@ -5606,7 +5621,7 @@ let _zoomHintTimer = null;
 const ZOOM_HINT = 'cd_zoom_hint';
 function otherMessageOpen() {
   return _hint !== false || document.body.matches('.presentation-mode, .media-active')
-    || !!document.querySelector(OTHER_MESSAGES + ', #toast.show, #mc-card.show, #export-share-banner.show, #text-input-wrap.show, .token-rename-input')
+    || !!document.querySelector(OTHER_MESSAGES + ', #toast.show, #mc-card.show, #export-share-banner.show, #text-input-wrap.show, .token-rename-input, .player-menu')
     || [...document.querySelectorAll(WINDOWS)].some(isOpen);
 }
 function hideZoomHint() { document.getElementById('zoom-hint').hidden = true; }
@@ -5686,19 +5701,13 @@ function makeDraggable(el, idx) {
     el.style.transition = 'none';
     // Capture keeps all pointer events routed to this element — no window leak
     el.setPointerCapture(e.pointerId);
-    // Long-press: show remove option (600ms hold without moving)
+    // Held still for 600 ms: the menu, for the ball too and with every tool
     longPressTimer = setTimeout(() => {
-      if (!hasMoved) {
-        el.style.zIndex = 5;
-        dragging = false;
-        hasMoved = true; // prevent end() from triggering renameToken after confirm dismisses
-        const currentIdx = parseInt(el.dataset.idx);
-        const curTok = state.tokenPositions[currentIdx];
-        const removeLabel = curTok?.team === 'ball' ? 'ball' : `player ${curTok?.label}`;
-        if (confirm(`Remove ${removeLabel}?`)) {
-          removePlayer(currentIdx);
-        }
-      }
+      if (hasMoved || !dragging) return;
+      el.style.zIndex = '';
+      el.style.transition = '';
+      dragging = false;   // letting go is no tap
+      openPlayerMenu(idx, el);
     }, 600);
   }
   function move(e) {
@@ -5734,12 +5743,12 @@ function makeDraggable(el, idx) {
     clearTimeout(longPressTimer);
     if (!dragging) return;
     dragging = false;
-    el.style.zIndex = 5;
+    el.style.zIndex = '';
     el.style.transition = '';
     if (!hasMoved) {
       const tok = state.tokenPositions[idx];
       if (!tok || tok.team === 'ball') return;
-      if (state.tool === 'eraser') removePlayer(idx); else renameToken(idx, el);
+      if (state.tool === 'eraser') removePlayer(idx); else openPlayerMenu(idx, el);
     } else {
       _resetActiveFormation(); // user dragged a token — formation is now custom
       remember(before);
@@ -5750,49 +5759,147 @@ function makeDraggable(el, idx) {
   el.addEventListener('pointermove', move, { passive: false });
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
+  el._tap = byKeys => { if (courtIsLocked()) openCourtPaywall(freeCourtName()); else openPlayerMenu(idx, el, byKeys); };
 }
 
-function renameToken(idx, el) {
-  const t = state.tokenPositions[idx];
-  const box = document.createElement('div'), inp = document.createElement('input'), bin = document.createElement('button');
-  box.className = 'token-rename';
-  inp.type = 'text';
-  inp.maxLength = 4;
-  inp.value = t.label;
-  inp.className = 'token-rename-input';
-  bin.type = 'button';
-  bin.setAttribute('aria-label', `Remove player ${t.label}`);
-  bin.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
-  box.append(inp, bin);
-  document.body.appendChild(box);
-  const rect = el.getBoundingClientRect(), place = (v, room) => Math.max(4, Math.min(room - 4, v)) + 'px';
-  box.style.left = place(rect.left + rect.width / 2 - 36, window.innerWidth - box.offsetWidth);
-  box.style.top = place(rect.bottom + 6, window.innerHeight - box.offsetHeight);
-  inp.focus(); inp.select();
-  let committed = false;
-  function close() {
-    committed = true;
-    window.removeEventListener('pointerdown', beside, true);
-    box.remove();
-  }
-  function commit() {
-    if (committed) return;
-    const v = inp.value.trim().slice(0, 4);   // an empty one keeps the old name
-    const before = boardNow();
-    if (v && box.isConnected) { t.label = v; setTokenLabel(el, v); remember(before); }
-    close();
-  }
-  function beside(e) { if (!box.contains(e.target)) commit(); }
+// ── The menu of a player ──
+// A tap opens it beside the player, and no keyboard: only Rename does. One thing at
+// a time is open on a player: `el` is the box, `place` puts it where it belongs, and
+// `view` is there while a zoom or a turn of the phone closes it.
+let _onPlayer = null;
+const viewNow = () => [state.zoom, state.panX, state.panY, window.innerWidth > window.innerHeight].join();
+const playerName = t => (t.team === 'ball' ? 'Ball' : `Player ${t.label}, Team ${t.team === 'red' ? 'B' : 'A'}`);
+function closePlayerMenu() {
+  const open = _onPlayer;
+  if (!open) return;
+  _onPlayer = null;
+  open.token.classList.remove('picked');
+  window.removeEventListener('pointerdown', open.beside, true);
+  window.removeEventListener('keydown', open.keys, true);
+  for (const what of ['resize', 'scroll']) open.screen?.removeEventListener(what, open.place);
+  open.el.remove();
+}
+function openOnPlayer(el, token, { place, leave, keys, view }) {
+  closePlayerMenu();
+  const beside = e => {
+    if (el.contains(e.target)) return;
+    leave();
+    if (e.target === canvas) noTap(e);
+  };
+  _onPlayer = { el, token, place, beside, keys, view, screen: window.visualViewport };
+  token.classList.add('picked');
+  document.body.appendChild(el);
+  place();
   window.addEventListener('pointerdown', beside, true);
-  box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) commit(); });
-  // A tap on the bin leaves the field and its keyboard alone until the player is gone.
-  bin.addEventListener('pointerdown', e => e.preventDefault());
-  bin.addEventListener('mousedown', e => e.preventDefault());
-  bin.addEventListener('click', () => { if (committed) return; close(); removePlayer(idx); });
-  box.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target === inp) commit();
-    if (e.key === 'Escape') close();
-  });
+  window.addEventListener('keydown', keys, true);
+  for (const what of ['resize', 'scroll']) window.visualViewport?.addEventListener(what, place);
+}
+// The tap that closes something does nothing to the board. If it turns out to be a
+// pull, the drawing starts where the finger came down.
+function noTap(down) {
+  down.preventDefault(); down.stopPropagation();
+  const done = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
+  const up = e => { if (e.pointerId === down.pointerId) done(); };
+  const move = e => {
+    if (e.pointerId !== down.pointerId || Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) <= 6) return;
+    done();
+    if (state.tool !== 'text') onDown(down);
+  };
+  window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+}
+// What is seen of the page, without the bars that are open over the board.
+function freeRoom() {
+  const v = window.visualViewport, room = { left: v?.offsetLeft || 0, top: v?.offsetTop || 0 };
+  room.right = room.left + (v?.width || window.innerWidth); room.bottom = room.top + (v?.height || window.innerHeight);
+  const middle = window.innerHeight / 2;
+  for (const id of ['app-header', 'trial-banner', 'phase-bar', 'toolbar', 'pwa-banner', 'pres-top-bar', 'pres-bottom-bar']) {
+    const e = document.getElementById(id), b = e.getBoundingClientRect();
+    if (!b.height || !b.width || getComputedStyle(e).visibility === 'hidden') continue;
+    if (b.top + b.height / 2 < middle) room.top = Math.max(room.top, b.bottom); else room.bottom = Math.min(room.bottom, b.top);
+  }
+  return room;
+}
+// Below the player, else above, else at a side; whole, and never over the player.
+function placeBeside(box, token) {
+  const p = token.getBoundingClientRect(), room = freeRoom(), w = box.offsetWidth, h = box.offsetHeight, gap = 11, edge = 4;
+  const inX = x => Math.max(room.left + edge, Math.min(room.right - w - edge, x)), inY = y => Math.max(room.top + edge, Math.min(room.bottom - h - edge, y));
+  const x = inX(p.left + p.width / 2 - w / 2), y = inY(p.top + p.height / 2 - h / 2);
+  const [left, top] = [[x, inY(p.bottom + gap)], [x, inY(p.top - gap - h)], [inX(p.right + gap), y], [inX(p.left - gap - w), y]]
+    .find(([l, t]) => l >= p.right || l + w <= p.left || t >= p.bottom || t + h <= p.top) || [x, inY(p.bottom)];
+  box.style.left = left + 'px'; box.style.top = top + 'px';
+}
+const lineIcon = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+function openPlayerMenu(idx, token, byKeys) {
+  const t = state.tokenPositions[idx], el = document.createElement('div'), ball = t.team === 'ball';
+  el.className = 'player-menu';
+  el.setAttribute('role', 'menu');
+  el.setAttribute('aria-label', playerName(t));
+  const item = (name, label, icon, act) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = name.toLowerCase();
+    b.setAttribute('role', 'menuitem'); b.setAttribute('aria-label', `${name} ${label}`);
+    b.innerHTML = lineIcon(icon) + `<span>${name}</span>`;
+    b.addEventListener('click', () => { closePlayerMenu(); act(); });
+    el.append(b);
+  };
+  const label = ball ? 'the ball' : `player ${t.label}`;
+  if (!ball) item('Rename', label, 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', () => renameToken(idx, token, byKeys));
+  item('Remove', label, 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', () => { removePlayer(idx); if (byKeys) document.querySelector('.player-token')?.focus({ preventScroll: true }); });
+  const items = [...el.children];
+  openOnPlayer(el, token, { place: () => placeBeside(el, token), leave: closePlayerMenu, view: viewNow(), keys: e => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Tab: e.shiftKey ? -1 : 1 }[e.key];
+    if (e.key === 'Escape') { closePlayerMenu(); if (byKeys) token.focus({ preventScroll: true }); }
+    else if (step) items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  } });
+  items[0].focus({ preventScroll: true });
+}
+document.getElementById('token-layer').addEventListener('keydown', e => {
+  const el = e.target.closest('.player-token'), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!el) return;
+  if (step) (step > 0 ? el.nextElementSibling : el.previousElementSibling)?.focus({ preventScroll: true });
+  else if (e.key === 'Enter' || e.key === ' ') el._tap(true);
+  else return;
+  e.preventDefault(); e.stopPropagation();
+});
+
+// The field for the name. With a keyboard on the screen it stands at the top of what
+// is seen, where no keyboard comes; elsewhere beside the player.
+function renameToken(idx, token, byKeys) {
+  const t = state.tokenPositions[idx], box = document.createElement('form'), inp = document.createElement('input');
+  box.className = 'token-rename';
+  Object.assign(inp, { type: 'text', maxLength: 4, value: t.label, className: 'token-rename-input', autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' });
+  inp.setAttribute('aria-label', `Name of player ${t.label}`);
+  box.append(inp);
+  let done = false;
+  const leave = keep => {
+    if (done) return;
+    done = true;
+    const v = inp.value.trim().slice(0, 4);   // an empty one keeps the old name
+    if (keep && v && box.isConnected) {
+      const before = boardNow();
+      t.label = v; setTokenLabel(token, v); token.setAttribute('aria-label', playerName(t));
+      remember(before);
+    }
+    if (_onPlayer?.el === box) closePlayerMenu();
+    if (byKeys) token.focus({ preventScroll: true });
+  };
+  const place = () => {
+    placeBeside(box, token);
+    const v = window.visualViewport;
+    if (!window.matchMedia('(pointer: coarse)').matches && !(v && v.height < window.innerHeight * 0.8)) return;
+    box.style.left = (v?.offsetLeft || 0) + ((v?.width || window.innerWidth) - box.offsetWidth) / 2 + 'px';
+    box.style.top = `calc(${(v?.offsetTop || 0) + 8}px + env(safe-area-inset-top))`;
+  };
+  openOnPlayer(box, token, { place, leave: () => leave(true), keys: e => {
+    if (e.key !== 'Escape' || e.isComposing) return;
+    e.preventDefault(); e.stopPropagation();
+    leave(false);
+  } });
+  inp.focus({ preventScroll: true }); inp.select();
+  box.addEventListener('submit', e => { e.preventDefault(); leave(true); });
+  box.addEventListener('focusout', () => leave(true));   // the tick of the keyboard
 }
 
 // ══════════════════════════════════════════════
@@ -5947,8 +6054,7 @@ function switchCourt(id, locked, skipReset) {
   }
   // Clear attribution whenever the court changes (user is leaving the loaded tactic)
   if (!skipReset) clearAuthorCredit();
-  // Dismiss any lingering rename inputs before switching
-  document.querySelectorAll('.token-rename').forEach(el => el.remove());
+  closePlayerMenu();
 
   const prevCourtId = state.courtId;
   const before = !skipReset && id !== prevCourtId ? drawingAtRisk() : null;
@@ -6398,6 +6504,7 @@ function loadTactic(i) {
 }
 
 function renderTokensFromState() {
+  closePlayerMenu();
   const layer = document.getElementById('token-layer');
   layer.innerHTML = '';
   for (let i = 0; i < state.tokenPositions.length; i++) createTokenEl(i);
@@ -9268,8 +9375,7 @@ function toggleTheme() {
 // MODALS
 // ══════════════════════════════════════════════
 function openModal(id) {
-  // Dismiss any active token-rename input so it can't bleed above the modal
-  document.querySelectorAll('.token-rename').forEach(el => el.remove());
+  closePlayerMenu();   // it would lie over the window
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id) {
@@ -11168,6 +11274,7 @@ document.addEventListener('keydown', e => {
 // ══════════════════════════════════════════════
 function applyZoom() {
   const z = state.zoom;
+  if (_onPlayer?.view && _onPlayer.view !== viewNow()) closePlayerMenu();
   courtSvg.classList.toggle('zoomed-out', z < 0.99);
   document.getElementById('btn-reset-zoom').style.display = isStartView() ? 'none' : 'flex';
   if (state.portraitRotated) {

@@ -85,10 +85,13 @@ const draw = (page, [x1, y1] = [300, 250], [x2, y2] = [560, 330]) => page.evalua
   fire('pointerdown', a); for (let i = 1; i <= 6; i++) fire('pointermove', [a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6]); fire('pointerup', b); return state.objects.at(-1);
 }, [[x1, y1], [x2, y2]]);
 const hint = page => page.evaluate(() => { const h = document.getElementById('board-hint'), r = h?.getBoundingClientRect(); return !r?.width || getComputedStyle(h).visibility === 'hidden' ? null : { words: h.textContent.trim(), box: [r.left, r.top, r.right, r.bottom] }; });
+// The hint comes with the next picture the browser draws, and a browser that has
+// just started may take a moment for that.
+const shown = async page => { await page.waitForFunction(() => { const h = document.getElementById('board-hint'); return h.getBoundingClientRect().width && getComputedStyle(h).visibility !== 'hidden'; }).catch(() => {}); return hint(page); };
 
 test('the first board says what to do, beside the players, until the first touch and only once', async () => {
   for (const size of ['phone', 'small phone', 'tablet', 'phone sideways', 'computer']) for (const court of ['football_full', 'basketball_half', 'tennis_singles']) {
-    const { ctx, page } = await open(size, { court }), h = await hint(page); assert(h && h.words === 'Drag a player or draw an arrow', `${size} ${court}: ${JSON.stringify(h)}`);
+    const { ctx, page } = await open(size, { court }), h = await shown(page); assert(h && h.words === 'Drag a player or draw an arrow', `${size} ${court}: ${JSON.stringify(h)}`);
     const bad = await page.evaluate(([l, t, r, b]) => { const over = e => { const q = e.getBoundingClientRect(); return q.width && q.left < r && q.right > l && q.top < b && q.bottom > t; };
       return [...[...document.querySelectorAll('.player-token')].filter(over).map(e => e.textContent || 'the ball'), ...['app-header', 'toolbar', 'phase-bar'].filter(id => { const e = document.getElementById(id); return e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && over(e); }), l < 0 || r > innerWidth || t < 0 || b > innerHeight ? 'outside' : ''].filter(Boolean).join(); }, h.box);
     assert(!bad, `${size} ${court}: over ${bad}`);
@@ -100,7 +103,7 @@ test('the first board says what to do, beside the players, until the first touch
 });
 test('no hint for a coach who has drawn before, on a shared play or under a window', async () => {
   let { page } = await open('phone', { storage: { courtdraw_free_court: 'football_full' } }); assert(!await hint(page), 'a coach with a free court');
-  ({ page } = await open('phone')); await page.evaluate(() => openCourtPicker()); assert(!await hint(page), 'under the court list'); await page.evaluate(() => closeModal('modal-court-picker')); assert(await hint(page), 'gone for good');
+  ({ page } = await open('phone')); await page.evaluate(() => openCourtPicker()); assert(!await hint(page), 'under the court list'); await page.evaluate(() => closeModal('modal-court-picker')); assert(await shown(page), 'gone for good');
   const link = await page.evaluate(() => btoa(encodeURIComponent(JSON.stringify({ courtId: 'futsal', objects: [], tokens: state.tokenPositions, positions: 2 }))));
   ({ page } = await open('phone')); await page.goto('about:blank'); await page.evaluate(() => 0); await page.goto(`${BASE}/app#s=${encodeURIComponent(link)}`); await page.waitForFunction(() => document.body.classList.contains('share-view')); await page.waitForTimeout(500); assert(!await hint(page), 'on a shared play');
 });
