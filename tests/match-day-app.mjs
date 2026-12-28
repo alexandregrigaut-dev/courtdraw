@@ -78,7 +78,7 @@ test('the pages are up to date; the one for visitors and Google is still the sam
   const site = read('match-day/index.html'), app = read('match-day/app/index.html'), install = read('match-day/app/install.html');
   assert(!/rel="manifest"|noindex|apple-mobile/.test(site) && /<title>Free Soccer/.test(site), 'the page of the site has changed');
   for (const x of [site, app]) assert(x.includes('<link rel="canonical" href="https://courtdraw.app/match-day/" />'), 'canonical'); assert(/noindex/.test(install), 'the help is for Google');
-  assert(/rel="manifest" href="\/manifest.json"/.test(app) && !/<link rel="manifest"/.test(install), 'manifest'); assert(!/data-meta/.test(app + install), 'the pixel');
+  assert(/rel="manifest" href="\/manifest\.json\?match-day"/.test(app) && !/<link rel="manifest"/.test(install), 'manifest'); assert(!/data-meta/.test(app + install), 'the pixel');
   assert(!/(href|src)="\/(?!manifest|icons\/|src\/privacy-choice|")[^"]/.test(app + install), 'a link that is not at home in the app');
   const kept = /const KEPT = \[\.\.\.ASKED_FIRST, (.*)\]/.exec(read('match-day/app/sw.js'))[1].match(/'[^']+'/g).map(x => x.slice(1, -1)); for (const f of kept) assert(serve(APP + f).status === 200, `${f} is kept but not there`);
 });
@@ -197,6 +197,17 @@ test('Android: a real button, counted once and only after "Accept", and the app 
   const { ctx, p } = await open(b, { ua: ANDROID, at: `${APP}/` }); await fill(p); await p.evaluate(() => window.offerInstall('dismissed')); await p.click('#print'); await seen(p, '#offer'); same(await p.textContent('#offer-go'), 'Install', 'the button'); await p.click('#offer-go'); await p.waitForFunction(() => window.prompted === 1); await p.click('#print'); await stays(p, '#offer'); same(await events(p), [], 'counted'); assert(!p.errors.length, p.errors.join()); await ctx.close();
 }, 'browser');
 
+test('cookies: an open question at the address of the app deletes nothing on courtdraw.app, a refusal does', async b => {
+  const NAMES = ['_fbp', '_ga', '_ga_9NZSFKFV1N'], put = ctx => ctx.addCookies(NAMES.map(name => ({ name, value: 'x', domain: '.courtdraw.app', path: '/' })));
+  const left = async ctx => (await ctx.cookies(SITE)).map(c => c.name).sort(), trackers = p => p.asked.filter(u => /googletagmanager|google-analytics|facebook/.test(u));
+  for (const at of ['/', '/install']) {
+    const { ctx, p } = await open(b, { choice: null, ua: ANDROID, at: 'about:blank' }); await put(ctx); await p.goto(APP + at); await seen(p, '#pc-bar'); same(await left(ctx), NAMES, `${at}, open question`);
+    await p.goto(APP + (at === '/' ? '/install' : '/')); await seen(p, '#pc-bar'); await p.goto('about:blank'); same([await left(ctx), trackers(p)], [NAMES, []], `${at}, after leaving`);
+    await p.goto(APP + at); await p.click('#pc-no'); same(await left(ctx), [], `${at}, refused`); await put(ctx); await p.reload(); await p.waitForFunction(() => window.cookieChoice?.() === 'no'); same([await left(ctx), trackers(p)], [[], []], `${at}, refused before`); assert(!p.errors.length, p.errors.join()); await ctx.close();
+  }
+  const { ctx, p } = await open(b, { choice: null, at: 'about:blank' }); await put(ctx); await p.goto(`${SITE}/match-day/`); await seen(p, '#pc-bar'); same(await left(ctx), [], 'courtdraw.app, as before'); await ctx.close();
+}, 'browser');
+
 test('in the browser of another app: the way out first, and the line-up stays in the address', async b => {
   for (const ua of [`${IPHONE} Instagram 400.0.0`, `${ANDROID} Instagram 400.0.0`]) { const { ctx, p } = await open(b, { ua, at: `${APP}/install#t=${packTeam(team('9v9', 11))}` }); assert(/^Open this page in (Safari|Chrome) first/.test((await p.textContent('#steps')).trim()) && p.url().includes('#t='), await p.textContent('#steps')); await ctx.close(); }
   const { ctx, p } = await open(b, { size: COMPUTER, ua: undefined, at: `${APP}/install` }); assert(await p.isVisible('#elsewhere') && !await p.isVisible('#steps') && !await p.isVisible('#along'), 'a computer'); await ctx.close();
@@ -226,7 +237,7 @@ let mode = '';
 const srv = http.createServer((q, r) => {
   if (mode === 'down') return q.socket.destroy(); if (mode === 'slow') return;
   if (mode === 'broken') { r.writeHead(503); return r.end('unavailable'); }
-  const x = serve(APP + q.url); if (!x.file) { r.writeHead(x.to ? 302 : 404, x.to ? { location: x.to } : {}); return r.end(); }
+  const x = serve((mode === 'before' ? SITE : APP) + q.url); if (!x.file) { r.writeHead(x.to ? 302 : 404, x.to ? { location: x.to } : {}); return r.end(); }
   r.writeHead(200, { 'content-type': MIME[path.extname(x.file)] || 'text/plain' }); fs.createReadStream(x.file).pipe(r);
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -237,6 +248,14 @@ test('after one visit the app opens without a connection, on a weak one and when
   await p.goto(`${LOCAL}/`); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(async () => navigator.serviceWorker.controller && (await (await caches.open((await caches.keys())[0])).keys()).length === 9);
   for (mode of ['down', 'broken', 'slow']) { const before = Date.now(); await p.goto(`${LOCAL}/?from=${mode}`); await p.waitForSelector('#names'); assert(Date.now() - before < 9000, `${mode}: ${Date.now() - before} ms`); if (mode !== 'slow') { await p.goto(`${LOCAL}/install`); await p.waitForSelector('h1'); } }
   same(await p.evaluate(async () => (await caches.keys()).length), 1, 'one store'); mode = ''; await ctx.close();
+}, 'browser');
+
+test('who opened the address while it still showed the homepage of CourtDraw gets the app, with its own name, at once', async b => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' }), p = await ctx.newPage(); p.setDefaultTimeout(15000); mode = 'before';
+  await ctx.route(u => u.origin !== LOCAL, r => r.abort());
+  await p.goto(`${LOCAL}/`); await p.waitForFunction(async () => navigator.serviceWorker.controller && await caches.match('/manifest.json')); assert((await p.evaluate(() => caches.keys()))[0].startsWith('courtdraw-'), 'not the worker of CourtDraw'); mode = '';
+  await p.goto(`${LOCAL}/`); await p.waitForSelector('#names'); same(await p.evaluate(async () => (await (await fetch(document.querySelector('link[rel="manifest"]').href)).json()).name), 'Match Day', 'the name');
+  await p.waitForFunction(async () => (await caches.keys()).join() === 'match-day-v1'); await ctx.close();
 }, 'browser');
 
 const only = process.argv[2];

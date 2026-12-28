@@ -8,5 +8,5 @@
   // Android: the app reads the same storage as the browser.
   if (team) { try { localStorage.setItem('courtdraw_match_day_carried', h.slice(3)); } catch (e) { window.hasTeam = false; } history.replaceState(null, '', location.pathname + location.search); }
   window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
-  [['link', { rel: 'manifest', href: '/manifest.json' }], ['script', { src: '/src/privacy-choice.js' }]].forEach(function (x) { document.head.appendChild(Object.assign(document.createElement(x[0]), x[1])); });
+  [['link', { rel: 'manifest', href: '/manifest.json?match-day' }], ['script', { src: '/src/privacy-choice.js' }]].forEach(function (x) { document.head.appendChild(Object.assign(document.createElement(x[0]), x[1])); });
 })();

@@ -61,7 +61,7 @@ ${app ? `  <!-- A line-up that comes along from the browser leaves the address f
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Match Day, with a line-up on a pitch and the changes of a match" />
   <meta name="twitter:card" content="summary_large_image" />
-  ${app ? `<link rel="manifest" href="/manifest.json" />
+  ${app ? `<link rel="manifest" href="/manifest.json?match-day" />
   ${icons}` : `<link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />`}
   <meta name="theme-color" content="#0a1628" />
@@ -180,6 +180,8 @@ ${script}</script>
 </body>
 </html>
 `;
+  // ?match-day: this address showed the homepage of CourtDraw for a day, and its
+  // service worker keeps a /manifest.json with another name.
   // An iPhone starts the app with the address that was open, so there the line-up
   // stays in the address, and Google Analytics, which reads it, is never loaded.
   // Without a manifest: one would put its own address in that place. In the browser
