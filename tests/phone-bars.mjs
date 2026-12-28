@@ -82,7 +82,7 @@ async function ready(size, storage, options) {
     // and who is cut off by the edge of the board?
     window.onTheEdges = () => {
       const at = [[0, 0], [0, 1], [1, 0], [1, 1], [0, 0.5], [0.5, 0], [0.5, 1], [1, 0.5]];
-      state.tokenPositions.forEach((t, i) => { t.pct = at[i % at.length]; }); repositionTokens();
+      state.tokenPositions.forEach((t, i) => { t.pct = at[i % at.length]; }); renderTokensFromState();   // as when a play is opened
       return hiddenPlayers();
     };
     window.hiddenPlayers = () => {
@@ -221,11 +221,13 @@ test('nor under a notice, the cookie question or the install banner, and none of
     const { ctx, page } = await ready(size, { ...KNOWN, pwa_banner_dismissed: null, cd_guest_note: '1' }, { iphone: true });   // the note about an account comes before the banner
     const check = async (what, tools = true) => {
       if (tools) assert(!(await barsWrong(page)), `${size}, ${what}: ${await barsWrong(page)}`);
-      const u = await page.evaluate(() => onTheEdges()); assert(!u, `${size}, ${what}: ${u}`);
+      const u = await page.evaluate(() => onTheEdges()); assert(!u, `${size}, ${what}: ${u} ${await page.evaluate(() => `room below ${_barBottom}, banner ${_bannerHeight}`)}`);
     };
     await page.evaluate(() => saveTactic());   // it comes after a saved play
     await page.waitForFunction(() => document.getElementById('pwa-banner').classList.contains('visible'));
     await page.waitForTimeout(700);
+    // It slides in and rises above its place for a moment: look when it stands still.
+    await page.waitForFunction(() => !document.getElementById('pwa-banner').getAnimations().length);
     assert(await page.isVisible('#pwa-banner'), `${size}: no install banner to test with`);
     await check('install banner');
     await page.click('#pwa-banner-close'); await page.waitForTimeout(700);

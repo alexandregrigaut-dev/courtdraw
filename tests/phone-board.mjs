@@ -222,7 +222,7 @@ test('the Match Chart card never covers a player or the ball', async () => {
       // Everybody on the edges and in the corners.
       await page.evaluate(() => {
         const at = [[0, 0], [0, 1], [1, 0], [1, 1], [0, 0.5], [0.5, 0], [0.5, 1]];
-        state.tokenPositions.forEach((t, i) => { t.pct = at[i % at.length]; }); repositionTokens();
+        state.tokenPositions.forEach((t, i) => { t.pct = at[i % at.length]; }); renderTokensFromState();   // as when a play is opened
       });
       u = await under(page); assert(!u.length, `${size} ${court}, on the edges: ${u}`);
       // Whole, not cut off by the edge of the board either.

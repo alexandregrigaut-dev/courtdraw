@@ -247,10 +247,51 @@
       }).join('');
 
       return `<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
-        ${courtSvgInner}
+        <g class="court">${courtSvgInner}</g>
         ${objSvgs}
         ${tokenSvgs}
       </svg>`;
+    }
+
+    // Which part of the 1000 x 600 board is seen: the court with some room, and
+    // whatever stands or is drawn further out in any phase, as large as the frame
+    // allows. The same view in every phase. The app does this in startView().
+    const PLAYER = 29, COURT_ROOM = 40;
+    function fitView(holder, phases) {
+      const svg = holder.querySelector('svg'), wide = holder.clientWidth, high = holder.clientHeight;
+      if (!svg || !wide || !high) return;
+      let x1 = 1000, y1 = 600, x2 = 0, y2 = 0;
+      const reach = (x, y, room) => {
+        if (!isFinite(x) || !isFinite(y)) return;
+        x1 = Math.min(x1, x - room); y1 = Math.min(y1, y - room); x2 = Math.max(x2, x + room); y2 = Math.max(y2, y + room);
+      };
+      for (const e of svg.querySelectorAll(':scope > .court :is(rect, line, circle, ellipse, path, polygon, polyline)')) {
+        if (e.closest('defs, clipPath') || e.hasAttribute('clip-path')) continue;
+        const b = e.getBBox();
+        if (b.width < 1000) { reach(b.x, b.y, COURT_ROOM); reach(b.x + b.width, b.y + b.height, COURT_ROOM); }
+      }
+      if (x2 <= x1) { x1 = y1 = 0; x2 = 1000; y2 = 600; }
+      for (const p of phases) {
+        for (const t of (Array.isArray(p.tokens) ? p.tokens : []).slice(0, MAX_ITEMS))
+          if (t && Array.isArray(t.pct)) reach(Number(t.pct[0]) * 1000, Number(t.pct[1]) * 600, PLAYER);
+        for (const o of (Array.isArray(p.objects) ? p.objects : []).slice(0, MAX_ITEMS))
+          if (o) for (const q of Array.isArray(o.points) ? o.points : [[o.x1, o.y1], [o.x2, o.y2]])
+            if (Array.isArray(q)) reach(Number(q[0]), Number(q[1]), 10);
+      }
+      x1 = Math.max(0, x1); y1 = Math.max(0, y1); x2 = Math.min(1000, x2); y2 = Math.min(600, y2);
+      const scale = Math.min(wide / (x2 - x1), high / (y2 - y1)), w = wide / scale, h = high / scale;
+      // In the middle, and no empty strip beside the board while there is board left.
+      const place = (from, to, size, all) => {
+        const middle = (from + to - size) / 2, rest = all - size;
+        return Math.max(Math.min(0, rest), Math.min(Math.max(0, rest), middle));
+      };
+      const x = place(x1, x2, w, 1000), y = place(y1, y2, h, 600);
+      svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+      // The name of the court, unless the edge would cut it.
+      for (const t of svg.querySelectorAll(':scope > .court text')) {
+        const b = t.getBBox();
+        t.style.visibility = b.y < y || b.y + b.height > y + h || b.x < x || b.x + b.width > x + w ? 'hidden' : '';
+      }
     }
 
     function showState(html) {
@@ -300,6 +341,7 @@
 
       function draw() {
         holder.innerHTML = renderBoardSvg(phases[current] || {}, courtId);
+        fitView(holder, phases);
         if (phases.length > 1) {
           controls.classList.add('active');
           dotsEl.innerHTML = phases.map((_, i) => `<span class="${i === current ? 'on' : ''}"></span>`).join('');
@@ -312,6 +354,7 @@
       nextBtn.addEventListener('click', () => { if (current < phases.length - 1) { current++; draw(); } });
 
       draw();
+      window.addEventListener('resize', () => fitView(holder, phases));
     }
 
     init();

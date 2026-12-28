@@ -298,6 +298,7 @@ body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
   transition: opacity 0.25s ease;
 }
 #court-svg.switching { opacity: 0; }
+#court-svg:not(.zoomed-out) text.cut { visibility: hidden; }   /* see placeCourtName() */
 #drawing-canvas {
   position: absolute; cursor: crosshair;
   touch-action: none; z-index: 2;
@@ -315,6 +316,10 @@ body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
   padding: 7px 14px; border-radius: 100px; background: rgba(15,23,42,0.88); color: #fff; font-size: 13px; font-weight: 600;
 }
 body:has(.modal-backdrop.open) #board-hint { display: none; }
+#zoom-hint {   /* once per device, beside the court: see showZoomHint() */
+  position: fixed; z-index: 24; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 3px 11px; border-radius: 100px; background: rgba(15,23,42,0.88); color: #fff; font-size: 12px; line-height: 18px; font-weight: 600;
+}
 /* ── Player tokens ── */
 .player-token {
   position: absolute; width: 32px; height: 32px;
@@ -2229,6 +2234,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <!-- Board -->
 <main id="board-area">
   <div id="board-hint" hidden>Drag a player or draw an arrow</div>
+  <div id="zoom-hint" role="status" hidden>Zoom with two fingers</div>
   <div id="court-container">
     <svg id="court-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
     <video id="video-overlay" playsinline></video>
@@ -2250,7 +2256,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </div>
   <!-- Hidden media file input — accepts video and images -->
   <input type="file" id="video-file-input" accept="video/mp4,video/webm,video/quicktime,video/avi,image/jpeg,image/png,image/gif,image/webp" style="display:none" onchange="loadMediaFile(this)">
-  <button id="btn-reset-zoom" onclick="state.zoom=1;state.panX=0;state.panY=0;applyZoom()"
+  <button id="btn-reset-zoom" onclick="resetZoom()"
     style="display:none;position:absolute;bottom:12px;right:12px;z-index:25;
     background:rgba(29,78,216,0.85);color:#fff;border:none;border-radius:20px;
     padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;
@@ -4235,26 +4241,100 @@ function updatePortraitLayout() {
   }
 }
 
+// ── The start view ───────────────────────────────────────────────────────────
+// The board is always 1000 x 600, and that is how it is kept and sent. Here it is
+// only decided how large it lies on the screen and which part of it is seen at
+// the start: the court, with room for a player behind every line, and whatever
+// stands or is drawn further out in any phase. Both directions have the same
+// scale, so a court is never stretched. The rest of the board is there for two fingers.
+const COURT_ROOM = 36;   // px around the lines
+let _view = { least: 1, left: 0, top: 0, scale: 0, seen: [0, 0, 0, 0], offX: 0, offY: 0 };
+let _courtBox = null, _courtBoxOf = null;
+// Where the lines of the court on the screen are.
+function courtBox() {
+  if (courtSvg.firstElementChild === _courtBoxOf && _courtBox) return _courtBox;
+  let x1 = 1000, y1 = 600, x2 = 0, y2 = 0;
+  for (const e of courtSvg.querySelectorAll('rect, line, circle, ellipse, path, polygon, polyline')) {
+    if (e.closest('defs, clipPath') || e.hasAttribute('clip-path')) continue;
+    const b = e.getBBox();
+    if (b.width >= 1000) continue;                              // the ground
+    x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height);
+  }
+  _courtBoxOf = courtSvg.firstElementChild;
+  return (_courtBox = x2 > x1 && y2 > y1 && state.courtId !== 'whiteboard' ? [x1, y1, x2, y2] : [0, 0, 1000, 600]);
+}
+// Everything on the board, as [x1, y1, x2, y2] on it and the room it needs in px.
+// A player is seen whole, also on the edge of the board; a line ends there.
+function thingsOnBoard(phases = state.phases || []) {
+  const all = [];
+  const add = (tokens, objects) => {
+    for (const t of tokens || []) if (t && Array.isArray(t.pct)) all.push([t.pct[0] * 1000, t.pct[1] * 600, t.pct[0] * 1000, t.pct[1] * 600, t.team === 'ball' ? 9 : 17, true]);
+    for (const o of objects || []) { const b = o && getObjectBbox(o); if (b) all.push([b.minX, b.minY, b.maxX, b.maxY, 8]); }
+  };
+  for (const p of phases) if (p) add(p.tokens, p.objects);
+  add(state.tokenPositions, state.objects);
+  return all.filter(b => b.slice(0, 5).every(Number.isFinite));
+}
+function startView(elW, elH) {
+  // What is seen of the container: up to 18px more than itself, where the board
+  // area has a border for players.
+  const up = state.portraitRotated, area = container.parentElement.clientHeight, long = up ? elW : elH;
+  const before = up ? portraitBoard().gap : container.offsetTop, after = area - before - long, border = v => Math.max(0, Math.min(18, v));
+  const seen = up ? [-border(before), 0, elW + border(after), elH] : [0, -border(before), elW, elH + border(after)];
+  const whole = Math.min(elW / 1000, elH / 600), box = courtBox();
+  // A photo or a video lies over the whole board.
+  const everything = box[2] - box[0] >= 1000 || document.body.classList.contains('media-active') || !!state.videoObjectUrl;
+  const things = [[...box, COURT_ROOM], ...(everything ? [[0, 0, 1000, 600, 0]] : thingsOnBoard())];
+  const needs = k => [0, 1, 2, 3].map(i => { const far = i < 2 ? 0 : [1000, 600][i - 2] * k;
+    return (i < 2 ? Math.min : Math.max)(...things.map(t => { const v = t[i] * k + (i < 2 ? -t[4] : t[4]);
+      return t[5] ? v : i < 2 ? Math.max(far, v) : Math.min(far, v); })); });
+  const fits = k => { const [l, t, r, b] = needs(k); return r - l <= seen[2] - seen[0] + 0.5 && b - t <= seen[3] - seen[1] + 0.5; };
+  // A little smaller than the whole board only for a player on its very edge.
+  let scale = fits(whole) ? whole : whole * 0.85;
+  if (whole > 0) for (let low = scale, high = whole * 8, i = 0; i < 24; i++) {
+    const k = (low + high) / 2;
+    if (fits(k)) scale = low = k; else high = k;
+  }
+  // In the middle, and without an empty strip beside the board while there is
+  // board left to show.
+  const need = needs(scale), place = i => {
+    const size = [1000, 600][i] * scale, a = seen[i + 2] - size, b = seen[i];
+    const at = Math.max(Math.min(a, b), Math.min(Math.max(a, b), (seen[i] + seen[i + 2] - need[i] - need[i + 2]) / 2));
+    return Math.max(seen[i] - need[i], Math.min(seen[i + 2] - need[i + 2], at));
+  };
+  _view = { scale, least: Math.min(1, whole / scale) || 1, left: place(0), top: place(1), seen, offX: 0, offY: 0 };
+}
+// After something came on the board from elsewhere (another phase, Undo): all of
+// it is seen, also what stood outside the view.
+function showEverything() {
+  const { scale, left, top, seen } = _view, at = [left, top, left, top];
+  if (scale && thingsOnBoard([]).some(t => [0, 1, 2, 3].some(i => {
+    const size = [1000, 600][i % 2] * scale, v = t[i] * scale + (i < 2 ? -t[4] : t[4]);
+    const place = (t[5] ? v : Math.max(0, Math.min(size, v))) + at[i];
+    return i < 2 ? place < seen[i] - 1 : place > seen[i] + 1;
+  }))) syncCanvas();
+}
+// The name of the court stands beside the lines. Cut by the edge of the view it is
+// left out; with the whole board on the screen it is there.
+function placeCourtName() {
+  const { scale, left, top, seen } = _view;
+  for (const t of courtSvg.querySelectorAll('text')) {
+    const b = t.getBBox();
+    t.classList.toggle('cut', b.y * scale + top < seen[1] || (b.y + b.height) * scale + top > seen[3]
+      || b.x * scale + left < seen[0] || (b.x + b.width) * scale + left > seen[2]);
+  }
+}
+
 function syncCanvas() {
   updatePortraitLayout();  // must run first — sets container dimensions + portrait state
+  // Container's own dimensions (landscape H×W in portrait, normal in landscape)
+  startView(container.clientWidth, container.clientHeight);
   applyZoom();             // apply zoom/pan transform after layout is settled
-  // Read container's own dimensions (landscape H×W in portrait, normal in landscape)
-  const elW = container.clientWidth;
-  const elH = container.clientHeight;
-
-  const vbAspect = 1000 / 600;  // viewBox ratio (landscape court)
-  const elAspect = elW / (elH || 1);
-  let contentW, contentH, contentX, contentY;
-  if (elAspect > vbAspect) {
-    contentH = elH; contentW = elH * vbAspect;
-    contentX = (elW - contentW) / 2; contentY = 0;
-  } else {
-    contentW = elW; contentH = elW / vbAspect;
-    contentX = 0; contentY = (elH - contentH) / 2;
-  }
+  const contentW = 1000 * _view.scale, contentH = 600 * _view.scale, contentX = _view.left, contentY = _view.top;
 
   // canvasW/H are always in CSS pixels; the buffer is scaled by dpr for Retina sharpness
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  // (not beyond 14 million pixels: iPads and iPhones refuse a canvas over 16.7).
+  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(14e6 / (contentW * contentH || 1)));
   canvasW = contentW; canvasH = contentH;
   canvas.width  = Math.round(contentW * dpr);
   canvas.height = Math.round(contentH * dpr);
@@ -4262,6 +4342,8 @@ function syncCanvas() {
   canvas.style.height = contentH + 'px';
   canvas.style.left   = contentX + 'px';
   canvas.style.top    = contentY + 'px';
+  for (const side of ['left', 'top', 'width', 'height']) courtSvg.style[side] = canvas.style[side];
+  placeCourtName();
   // Apply DPR transform once; all drawing commands use CSS pixel coords
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   redrawAll();
@@ -5294,6 +5376,7 @@ function buildTokens() {
   for (let i = 0; i < state.tokenPositions.length; i++) {
     createTokenEl(i);
   }
+  showEverything();
   if (!state.phases) {
     state.phases = [{ objects: [], tokens: JSON.parse(JSON.stringify(state.tokenPositions)) }];
     state.currentPhase = 0;
@@ -5491,7 +5574,7 @@ function placeHint() {
   const alone = _hint && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay;
   el.hidden = !alone;
   if (!alone) return;
-  const board = canvas.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
+  const board = canvas.parentElement.parentElement.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
   const bars = ['app-header', 'phase-bar', 'toolbar'].map(id => document.getElementById(id)).filter(e => getComputedStyle(e).opacity !== '0').map(e => e.getBoundingClientRect());
   const taken = [...bars, ...[...document.querySelectorAll('#token-layer .player-token')].map(e => e.getBoundingClientRect())].filter(r => r.width);
   const cx = board.left + board.width / 2, cy = board.top + board.height / 2;
@@ -5507,6 +5590,53 @@ function placeHint() {
   try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ }
 }
 document.getElementById('board-area').addEventListener('pointerdown', () => { _hint = false; placeHint(); }, true);
+
+// "Zoom with two fingers": once per device, on a screen for fingers, for a few
+// seconds or until the first touch. It waits until nothing else is said and no
+// hand is on the board, and until there is a place for it beside the court.
+let _zoomHintTimer = null;
+const ZOOM_HINT = 'cd_zoom_hint';
+function otherMessageOpen() {
+  return _hint !== false || document.body.matches('.presentation-mode, .media-active')
+    || !!document.querySelector(OTHER_MESSAGES + ', #toast.show, #mc-card.show, #export-share-banner.show, #text-input-wrap.show, .token-rename-input')
+    || [...document.querySelectorAll(WINDOWS)].some(isOpen);
+}
+function hideZoomHint() { document.getElementById('zoom-hint').hidden = true; }
+function showZoomHint() {
+  const el = document.getElementById('zoom-hint');
+  if (_handDown || state.isDrawing || !isStartView() || otherMessageOpen()) return false;
+  el.hidden = false;
+  const box = e => e.getBoundingClientRect(), area = box(container.parentElement), w = el.offsetWidth / 2 + 4, h = el.offsetHeight / 2 + 3;
+  const [x1, y1, x2, y2] = courtBox(), c = box(canvas), up = state.portraitRotated;
+  const court = up ? { left: c.right - y2 / 600 * c.width, right: c.right - y1 / 600 * c.width, top: c.top + x1 / 1000 * c.height, bottom: c.top + x2 / 1000 * c.height }
+    : { left: c.left + x1 / 1000 * c.width, right: c.left + x2 / 1000 * c.width, top: c.top + y1 / 600 * c.height, bottom: c.top + y2 / 600 * c.height };
+  const bars = ['app-header', 'phase-bar', 'toolbar', 'share-footer', 'pt-top-hint', 'pt-bottom-hint'].map(id => document.getElementById(id)).filter(e => e && getComputedStyle(e).visibility !== 'hidden').map(box);
+  const taken = [court, ...bars, ...[...document.querySelectorAll('.player-token')].map(box)].filter(b => b.right > b.left);
+  const cx = (court.left + court.right) / 2;
+  let best = null;
+  for (let y = area.top + h; y <= area.bottom - h; y += 2)
+    for (let x = area.left + w; x <= area.right - w; x += 8) {
+      const far = Math.abs(x - cx) + Math.max(court.top - y, y - court.bottom, 0) - (y > court.bottom ? 1000 : 0);   // rather below
+      if ((!best || far < best.far) && !taken.some(b => b.left < x + w && b.right > x - w && b.top < y + h && b.bottom > y - h)) best = { x, y, far };
+    }
+  el.hidden = !best;
+  if (!best) return false;
+  el.style.left = best.x + 'px'; el.style.top = best.y + 'px';
+  try { localStorage.setItem(ZOOM_HINT, '1'); } catch { /* shown again then */ }
+  setTimeout(hideZoomHint, 4500);
+  return true;
+}
+atStart(() => {
+  let said = true; try { said = !!localStorage.getItem(ZOOM_HINT); } catch { /* cannot be remembered: not said */ }
+  if (said || !window.matchMedia('(pointer: coarse)').matches) return;
+  let quiet = 0;
+  _zoomHintTimer = setInterval(() => {
+    quiet = _handDown || otherMessageOpen() ? 0 : quiet + 1;
+    if (quiet >= 4 && showZoomHint()) clearInterval(_zoomHintTimer);
+  }, 500);
+});
+window.addEventListener('pointerdown', hideZoomHint, true);
+window.addEventListener('resize', hideZoomHint);
 
 function repositionTokens() {
   const els = document.getElementById('token-layer').querySelectorAll('.player-token');
@@ -5578,8 +5708,14 @@ function makeDraggable(el, idx) {
 
     const canvasLeft = parseFloat(canvas.style.left) || 0;
     const canvasTop  = parseFloat(canvas.style.top)  || 0;
-    const newL = Math.max(canvasLeft, Math.min(canvasLeft + canvasW, startL + dx));
-    const newT = Math.max(canvasTop,  Math.min(canvasTop  + canvasH, startT + dy));
+    // On the board, and on the part of it that is seen: not under a bar.
+    const keep = (v, from, size, i, began) => {
+      const z = state.zoom, off = i ? _view.offY : _view.offX;
+      const low = Math.max(from, (_view.seen[i] - off) / z + 19), high = Math.min(from + size, (_view.seen[i + 2] - off) / z - 19);
+      return Math.max(Math.min(low, began), Math.min(Math.max(high, began), v));
+    };
+    const newL = keep(startL + dx, canvasLeft, canvasW, 0, startL);
+    const newT = keep(startT + dy, canvasTop, canvasH, 1, startT);
     el.style.left = newL + 'px';
     el.style.top  = newT + 'px';
     state.tokenPositions[idx].pct = [(newL - canvasLeft) / canvasW, (newT - canvasTop) / canvasH];
@@ -5799,15 +5935,16 @@ function switchCourt(id, locked, skipReset) {
   svg.classList.add('switching');
   setTimeout(() => {
     svg.innerHTML = court.svg();
-    svg.classList.remove('switching');
     setTimeout(() => {
       syncCanvas();
+      svg.classList.remove('switching');   // seen again once it lies in its place
       // Reset players to sport-specific defaults whenever the court changes,
       // unless the caller is restoring a saved tactic (skipReset = true).
       if (!skipReset && id !== prevCourtId) {
         state.objects = [];
         redrawAll();
         resetTokensToDefaults();
+        syncCanvas();   // the view for these players, not for those before
         forgetSteps();
         boardIsKept();
         offerBack(before, `${court.name} is on the board.`);
@@ -6238,6 +6375,7 @@ function renderTokensFromState() {
   const layer = document.getElementById('token-layer');
   layer.innerHTML = '';
   for (let i = 0; i < state.tokenPositions.length; i++) createTokenEl(i);
+  showEverything();
 }
 
 function deleteTactic(i) {
@@ -7668,6 +7806,7 @@ function maybeShowToolCard(courtId) {
 // Whatever comes later goes first. The card then stays away in this visit, so
 // that the board does not move again when the other message closes.
 const _otherMessage = new MutationObserver(() => {
+  if (document.querySelector(OTHER_MESSAGES)) hideZoomHint();
   if (!document.getElementById('mc-card').classList.contains('show') || !document.querySelector(OTHER_MESSAGES)) return;
   _mcGaveWay = true;
   hideToolCard();
@@ -8905,6 +9044,7 @@ function loadMediaFile(input) {
   } else {
     // Video path
     state.videoObjectUrl = url;
+    syncCanvas();   // the video lies over the whole board
     bar.setAttribute('data-media-type', 'video');
     bar.removeAttribute('data-media-type'); // reset first, then set below
     bar.setAttribute('data-media-type', 'video');
@@ -9095,6 +9235,7 @@ function toggleTheme() {
   // Re-render court SVG so hardcoded fill colours re-apply under the new theme context
   const court = COURTS.find(c => c.id === state.courtId);
   if (court) document.getElementById('court-svg').innerHTML = court.svg();
+  placeCourtName();
 }
 
 // ══════════════════════════════════════════════
@@ -9170,6 +9311,7 @@ document.querySelectorAll('.modal-backdrop').forEach(m => {
 // ══════════════════════════════════════════════
 let toastTimer;
 function showToast(msg, ms = 2400) {
+  hideZoomHint();
   const t = document.getElementById('toast');
   t.className = 'show'; // reset any upgrade-toast class
   t.textContent = msg;
@@ -9246,6 +9388,7 @@ function applyFormation(formationId) {
 
   for (let i = 0; i < state.tokenPositions.length; i++) createTokenEl(i);
   repositionTokens();
+  showEverything();
 
   _activeFormationId = formationId;
   remember(before);
@@ -10999,7 +11142,8 @@ document.addEventListener('keydown', e => {
 // ══════════════════════════════════════════════
 function applyZoom() {
   const z = state.zoom;
-  const btn = document.getElementById('btn-reset-zoom');
+  courtSvg.classList.toggle('zoomed-out', z < 0.99);
+  document.getElementById('btn-reset-zoom').style.display = isStartView() ? 'none' : 'flex';
   if (state.portraitRotated) {
     // Portrait mode: transform formula derived so court centre stays at screen centre.
     // Container space (W_screen=innerWidth, H_screen=innerHeight):
@@ -11011,28 +11155,34 @@ function applyZoom() {
     // W and H are the board's own size; it starts below the Match Chart card
     // when that is shown, and `gap` is the part of that inside #board-area.
     const { W, H, gap } = portraitBoard();
-    // Clamp pan so the court edge never moves more than halfway off-screen
-    const maxPX = W * (z - 1) / 2, minPX = -maxPX;
-    const maxPY = H * (z - 1) / 2, minPY = -maxPY;
-    state.panX = Math.max(minPX, Math.min(maxPX, state.panX));
-    state.panY = Math.max(minPY, Math.min(maxPY, state.panY));
+    // Seen from the container, whose x runs down the screen and whose y runs left.
+    const offX = keepOnBoard(H * (1 - z) / 2 + state.panY, 0, H), offY = keepOnBoard(W * (1 - z) / 2 - state.panX, 1, W);
+    state.panY = offX - H * (1 - z) / 2; state.panX = W * (1 - z) / 2 - offY;
+    _view.offX = offX; _view.offY = offY;
     const tx = W * (1 + z) / 2 + state.panX;
     const ty = gap + H * (1 - z) / 2 + state.panY;
     container.style.transform = `translateX(${tx}px) translateY(${ty}px) rotate(90deg) scale(${z})`;
-    if (btn) btn.style.display = z > 1.01 ? 'flex' : 'none';
     return;
   }
   // Landscape mode
-  const maxPanX = 0;
-  const minPanX = Math.min(0, container.clientWidth  * (1 - z));
-  const maxPanY = 0;
-  const minPanY = Math.min(0, container.clientHeight * (1 - z));
-  state.panX = Math.max(minPanX, Math.min(maxPanX, state.panX));
-  state.panY = Math.max(minPanY, Math.min(maxPanY, state.panY));
-  container.style.transform = z === 1
+  _view.offX = state.panX = keepOnBoard(state.panX, 0, container.clientWidth);
+  _view.offY = state.panY = keepOnBoard(state.panY, 1, container.clientHeight);
+  container.style.transform = isStartView()
     ? ''
     : `translate(${state.panX}px, ${state.panY}px) scale(${z})`;
-  if (btn) btn.style.display = z > 1.01 ? 'flex' : 'none';
+}
+const isStartView = () => Math.abs(state.zoom - 1) < 0.01 && Math.abs(state.panX) < 1 && Math.abs(state.panY) < 1;
+// How far the board may be moved, in one direction of the container (0: x, 1: y):
+// to its edges when it is larger than the screen. Zoomed out it lies in the middle.
+function keepOnBoard(off, i, room) {
+  const z = state.zoom, from = [_view.left, _view.top][i], to = from + [1000, 600][i] * _view.scale;
+  const a = room - z * to, b = -z * from;
+  if (z < 0.99) return a > b - 1 ? (a + b) / 2 : Math.max(a, Math.min(b, off));
+  return Math.max(Math.min(a, b, 0), Math.min(Math.max(a, b, 0), off));
+}
+function resetZoom() {
+  state.zoom = 1; state.panX = 0; state.panY = 0;
+  syncCanvas();   // also a player who was moved out of it is seen again
 }
 
 // ── Pinch-to-zoom ────────────────────────────────────────────────────────────
@@ -11041,7 +11191,7 @@ function applyZoom() {
 // There is no single-finger pan mode — this keeps drawing reliable at all
 // zoom levels and matches the behaviour of Procreate / Adobe Fresco.
 (function() {
-  const MIN_ZOOM = 1, MAX_ZOOM = 4;
+  const MAX_ZOOM = 4;   // the other end is the whole board: _view.least
   let pinching = false;
   let pinchStartDist = 0, pinchStartZoom = 1;
   let pinchMidX = 0, pinchMidY = 0;
@@ -11092,8 +11242,7 @@ function applyZoom() {
       const now = Date.now();
       if (now - lastTapTime < 300) {
         e.preventDefault();
-        state.zoom = 1; state.panX = 0; state.panY = 0;
-        applyZoom();
+        resetZoom();
         lastTapTime = 0;
         return;
       }
@@ -11118,7 +11267,7 @@ function applyZoom() {
     if (pinching && ts.length === 2) {
       e.preventDefault();
       const d = dist(ts[0], ts[1]);
-      const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchStartZoom * (d / pinchStartDist)));
+      const newZoom = Math.max(_view.least, Math.min(MAX_ZOOM, pinchStartZoom * (d / pinchStartDist)));
       const m = mid(ts[0], ts[1]);
       if (state.portraitRotated) {
         // Portrait: keep pinch anchor (pinchMidX=cx, pinchMidY=cy) fixed on screen.
@@ -11151,6 +11300,8 @@ function applyZoom() {
 
   container.addEventListener('touchend', (e) => {
     if (e.touches.length < 2) {
+      // Back to nearly where it began is back to where it began.
+      if (pinching && !isStartView() && Math.abs(state.zoom - 1) < 0.04 && Math.hypot(state.panX, state.panY) < 14) resetZoom();
       pinching = false;
       // 80 ms cooldown so the lift-off pointer event doesn't start a new stroke
       clearTimeout(state._pinchCooldown);
