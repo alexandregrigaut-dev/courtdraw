@@ -31,7 +31,7 @@ function copy(name) {
   for (const f of FILES) { fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), path.join(to, f)); }
   return to;
 }
-const IS_ON = /const WITHDRAWAL_ON = true;/.test(read(ROOT, 'courtdraw-app.html'));
+const IS_ON = /const WITHDRAWAL_ON = true;/.test(read(ROOT, 'netlify/functions/_withdrawal.js'));
 const whileOff = (name, fn) => { if (!IS_ON) test(name, fn); };
 const TEXTS = ['drafts/withdraw.html', 'drafts/terms.html', 'netlify/functions/_withdrawal.js'];
 const REVIEW = /(?: ?<span class="review">)?\[for Alex's approval\](?:<\/span>)?/gi, OPEN = /\[[^\]\n]*to be (added|checked)\]/gi;
@@ -105,7 +105,6 @@ whileOff('off: the page and the draft terms are not served, and nothing links to
   for (const f of FILES.filter(f => f.endsWith('.html') && !TEXTS.includes(f) && f !== 'courtdraw-app.html')) {
     assert(!/href="\/withdraw/.test(read(ROOT, f)), f);
   }
-  assert(/const WITHDRAWAL_ON = false;/.test(read(ROOT, 'courtdraw-app.html')));
   assert(/non-refundable/.test(read(ROOT, 'terms.html')), 'the live terms are unchanged');
 });
 
@@ -150,7 +149,7 @@ test('switched on: new terms, the page is served, and every Terms link has a wit
   assert(switched.status === 0, switched.stderr);
   assert(!/non-refundable/.test(read(ON, 'terms.html')) && /14 days/.test(read(ON, 'terms.html')));
   assert(/from = "\/withdraw"\s+to\s+= "\/withdraw\.html"\s+status = 200/.test(read(ON, 'netlify.toml')));
-  assert(/const WITHDRAWAL_ON = true;/.test(read(ON, 'courtdraw-app.html')));
+  assert(/const WITHDRAWAL_ON = true;/.test(read(ON, 'netlify/functions/_withdrawal.js')));
   if (!IS_ON) {
     const frame = s => s.replace(/<div class="container">[\s\S]*?\n<\/div>\n/, '').replace(/\n<style>[\s\S]*?<\/style>/, '').replace(/\s*<a href="\/withdraw">[^<]*<\/a>/g, '');
     assert(frame(read(ON, 'terms.html')) === frame(read(ROOT, 'terms.html')), 'only the text of the terms changes');
@@ -164,12 +163,41 @@ test('switched on: new terms, the page is served, and every Terms link has a wit
   }
   assert(link.test(read(ON, 'index.html')) && link.test(read(ON, 'scripts/generate-seo-pages.js')));
   const [, effective, updated] = read(ON, 'terms.html').match(/Effective date: (\d+ \w+ \d{4}) · Last updated: (\d+ \w+ \d{4})</) || [];
-  const [, since] = read(ON, 'courtdraw-app.html').match(/const NEW_TERMS_SINCE = '(\d{4}-\d\d-\d\d)';/) || [];
-  // A correction later on moves only the second date, so nobody gets the notice twice.
-  assert(since && Date.parse(effective + ' UTC') === Date.parse(since) && Date.parse(updated + ' UTC') >= Date.parse(since), `the notice has the date the terms took effect: ${[effective, updated, since]}`);
+  assert(effective === '25 December 2026' && Date.parse(updated + ' UTC') >= Date.parse(effective + ' UTC'), `the dates of the terms: ${[effective, updated]}`);
   for (const f of ['terms.html', 'withdraw.html', 'netlify/functions/_withdrawal.js']) assert(!/class="review"|for Alex|to be (added|checked)/i.test(read(ON, f)), `${f}: a review mark is left`);
   const again = turnOn(ON);
   assert(again.status !== 0 && /already on/i.test(again.stderr), 'a second run does nothing');
+});
+
+// A coach's profile and Match Day have a short footer without the terms.
+test('every page of the website with a full footer links to the page there', async () => {
+  const pages = FILES.filter(f => f.endsWith('.html') && !/^(drafts|tests|match-day)\/|^(courtdraw-app|profile)\.html$/.test(f)).map(f => [f, read(ON, f).match(/<footer[\s\S]*?<\/footer>/g)]).filter(([, footer]) => footer);
+  assert(pages.length > 35, `only ${pages.length} pages`);
+  const without = pages.filter(([, footer]) => !footer.join('').includes('<a href="/withdraw">Withdraw from contract</a>')).map(([f]) => f);
+  assert(!without.length, without.join(', '));
+});
+
+test('the terms say where the link is', async () => {
+  const terms = read(ON, 'terms.html');
+  assert(terms.includes('use <a href="/withdraw">Withdraw from contract</a>, which is linked at the bottom of the pages of our website. We send you an email at once'), 'section 5');
+  assert(!/account menu/.test(terms), 'the menu of the app is still named');
+});
+
+test('the two emails about the start of a trial end with the way to withdraw, and no other email has it', async () => {
+  process.env.INTERNAL_SECRET ||= 'test-secret';
+  const send = load(ON, 'netlify/functions/send-email.js');
+  const names = [...read(ON, 'netlify/functions/send-email.js').split('const templates = {')[1].split('// ─── Handler')[0].matchAll(/^  (\w+): \(/gm)].map(m => m[1]);
+  const LINE = 'You can also withdraw from the contract within 14 days of today, without giving a reason: ';
+  assert(names.length > 20, `${names.length} emails`);
+  for (const template of names) {
+    reset();
+    const r = await send({ httpMethod: 'POST', headers: { 'x-internal-secret': process.env.INTERNAL_SECRET }, body: JSON.stringify({ template, email: 'coach@example.com' }) });
+    assert(r.statusCode === 200 && sent.length === 1, `${template}: ${r.statusCode}`);
+    const [{ html, text }] = sent;
+    if (!['proTrialStarted', 'clubTrialStarted'].includes(template)) { assert(!/withdraw/i.test(html + text), template); continue; }
+    assert(html.split(LINE).length === 2 && /without giving a reason: <a href="https:\/\/courtdraw\.app\/withdraw"[^>]*>Withdraw from contract<\/a><\/span><\/div>/.test(html), `${template}: once, linked, at the end of the text`);
+    assert(text.includes(`\n\n${LINE}Withdraw from contract (https://courtdraw.app/withdraw)\n`), `${template}: with the address in the version without links`);
+  }
 });
 
 // ── The request ───────────────────────────────────────────────────────────────
@@ -296,7 +324,7 @@ let BASE, browser;
 const FIREBASE = `
   export const initializeApp = () => ({});
   export const getFirestore = () => ({});
-  const user = localStorage.testUser ? { uid: 'u1', email: 'coach@example.com', providerData: [], metadata: { creationTime: localStorage.testMadeOn }, getIdToken: async () => 'good' } : null;
+  const user = localStorage.testUser ? { uid: 'u1', email: 'coach@example.com', providerData: [], getIdToken: async () => 'good' } : null;
   export const getAuth = () => ({ currentUser: user, authStateReady: async () => {} });
   export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(user), 0); return () => {}; };
   const nothing = async () => ({});
@@ -307,14 +335,15 @@ const FIREBASE = `
   export const getDocs = async () => ({ forEach() {}, docs: [], empty: true });
   export const browserLocalPersistence = {}, browserSessionPersistence = {};
   export class GoogleAuthProvider { setCustomParameters() {} }`;
-async function open(size, signedIn = true, file = '/withdraw.html', storage = {}, day) {
-  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: size[0] < 1000, deviceScaleFactor: process.env.SHOTS ? 2 : 1 });
+// The subscription of the test account starts on 20 December 2026.
+async function open(size, signedIn = true, file = '/withdraw.html', storage = {}, day = '2026-12-28', timezoneId = 'UTC') {
+  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: size[0] < 1000, timezoneId, deviceScaleFactor: process.env.SHOTS ? 2 : 1 });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('**://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: FIREBASE }));
   if (signedIn) await ctx.addInitScript(() => { localStorage.testUser = '1'; });
   await ctx.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, storage);
   const page = await ctx.newPage();
-  if (day) await page.clock.setFixedTime(new Date(day + 'T12:00:00Z'));
+  await page.clock.setFixedTime(new Date(day.length > 10 ? day : day + 'T12:00:00Z'));
   page.setDefaultTimeout(5000);
   page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
   await page.goto(BASE + file);
@@ -386,27 +415,61 @@ test('the page: signed out, a coach, a refused email and a server problem', asyn
   await ctx.close();
 }));
 
-test('the app menu shows the link when it is on, and not when it is off', async () => {
-  for (const [root, want] of [[ON, true], ...(IS_ON ? [] : [[ROOT, false]])]) {
-    const html = read(root, 'courtdraw-app.html');
-    assert(/id="acct-withdraw-btn"[^>]*style="display:none"/.test(html));
-    const m = html.match(/function showWithdrawLink\([\s\S]*?\n}/);
-    assert(m, 'showWithdrawLink');
-    const on = /const WITHDRAWAL_ON = true;/.test(html);
-    const run = (plan, cus) => { const b = { style: {} }; new Function('WITHDRAWAL_ON', 'document', 'd', m[0] + ';showWithdrawLink(d);')(on, { getElementById: () => b }, { plan, stripeCustomerId: cus }); return b.style.display !== 'none'; };
-    assert(run('pro', 'cus_1') === want && run('free', 'cus_1') === want && run('free') === false, String(want));
+const LATE = ['This form is for the first 14 days of a subscription. Yours started on 20 December 2026.',
+  'To stop the next payment, use Manage billing in the app. You keep your plan until the end of the period.'];
+async function stepOn(day, timezone, account) {
+  if (account) Object.assign(docs.get('users/u1'), account);
+  const o = await open([390, 760], true, '/withdraw.html', {}, day, timezone);
+  await o.page.waitForSelector('#step-loading', { state: 'hidden' });
+  return { ...o, step: await o.page.evaluate(() => document.querySelector('main > :not([hidden])').id) };
+}
+
+test('the form is there for 14 days, to the end of the last one', async () => {
+  for (const [want, day, timezone] of [
+    ['step-form', '2026-12-20'], ['step-form', '2026-12-21'], ['step-form', '2027-01-03'], ['step-form', '2027-01-03T23:59:00Z'],
+    ['step-late', '2027-01-04T00:01:00Z'], ['step-late', '2027-01-04'], ['step-late', '2027-12-20'],
+    ['step-form', '2027-01-04T07:30:00Z', 'America/Los_Angeles']]) {   // still the evening of the 3rd there
+    reset();
+    const { ctx, step } = await stepOn(day, timezone);
+    assert(step === want, `${day} ${timezone || ''}: ${step}`);
+    await ctx.close();
   }
 });
 
-// ── The line in the account menu ────────────────────────────────────────────────────
-const LINE = '#acct-terms-line', MATCH_CARD = '#mc-card', WORDS = 'Terms updated 25 December: 14 days to withdraw';
-const OLD_ACCOUNT = {
-  testMadeOn: 'Tue, 01 Dec 2026 10:00:00 GMT', testAccount: JSON.stringify({ plan: 'free', username: 'coach' }),
+test('after the 14 days: a neutral text, no form, and the address for help', async () => {
+  reset();
+  const { ctx, page } = await stepOn('2027-01-04');
+  const said = (await page.innerText('main')).replace(/\s+/g, ' ').trim();
+  assert(said === ['Withdraw from contract', ...LATE, 'Cannot sign in, or need help? Write to Courtdraw.info@gmail.com from the address of your account.'].join(' '), said);
+  assert(!await page.locator('main :is(input, button)').filter({ visible: true }).count(), 'something to fill in');
+  assert(await page.isVisible('#help a[href^="mailto:"]'));
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling');
+  await shot(page, 'withdraw-4-late-390x760');
+  assert(json(await call('POST', YES)).request.id, 'the server takes a request as before');
+  await ctx.close();
+});
+
+test('without a start date the form is there; a request already made shows its confirmation at any time', async () => {
+  reset();
+  let { ctx, step } = await stepOn('2027-06-01', 'UTC', { subscribedAt: undefined });
+  assert(step === 'step-form', step);
+  await ctx.close();
+  reset();
+  await call('POST', YES);
+  ({ ctx, step } = await stepOn('2027-06-01'));
+  assert(step === 'step-done', step);
+  await ctx.close();
+});
+
+// ── The account menu of the app ───────────────────────────────────────────────
+const MATCH_CARD = '#mc-card';
+const ACCOUNT = {
+  testAccount: JSON.stringify({ plan: 'free', username: 'coach' }),
   courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }),
   cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'tennis_singles', courtdraw_visits: JSON.stringify({ n: 5, seen: 0 }),
 };
 async function openApp(size, signedIn, storage, day = '2026-12-28') {
-  const o = await open(size, signedIn, '/courtdraw-app.html', { ...OLD_ACCOUNT, ...storage }, day);
+  const o = await open(size, signedIn, '/courtdraw-app.html', { ...ACCOUNT, ...storage }, day);
   await ready(o.page);
   return o;
 }
@@ -416,42 +479,33 @@ async function ready(page) {
   if (await page.evaluate(() => !!localStorage.testUser)) await page.waitForFunction(() => window.__planState);
   await page.waitForTimeout(400);
 }
-const lineIsOn = page => page.evaluate(l => getComputedStyle(document.querySelector(l)).display !== 'none', LINE);
 
-for (const size of [[390, 760], [844, 390], [1280, 760]]) {
-  test(`the new terms at ${size}: nothing on the board, one quiet line in the account menu`, async () => {
-    const { ctx, page } = await openApp(size, true, { testAccount: JSON.stringify({ plan: 'pro', username: 'coach', stripeCustomerId: 'cus_test1' }) });
-    await page.waitForTimeout(1500);
-    const said = await page.evaluate(() => document.body.innerText);
-    assert(!/Terms/.test(said) && !await page.locator('#terms-notice').count(), 'on the board: ' + said.match(/.*Terms.*/)?.[0]);
-    assert(await page.evaluate(() => document.getElementById('btn-account').childElementCount === document.getElementById('btn-account').querySelectorAll('svg, span').length && !document.querySelector('#btn-account :is(.dot, .badge)')), 'a mark on the button');
-    await page.evaluate(() => openAccountMenu());
-    const link = page.locator(LINE);
-    assert((await link.innerText()).trim() === WORDS && await link.getAttribute('href') === '/withdraw', await link.innerText());
-    assert(await page.evaluate(l => document.querySelector(l).previousElementSibling.id, LINE) === 'acct-withdraw-btn', 'beside "Withdraw from contract"');
-    await link.scrollIntoViewIfNeeded();
-    const b = await link.boundingBox();
-    assert(b.x >= 0 && b.y >= 0 && b.x + b.width <= size[0] && b.y + b.height <= size[1] && b.height >= 32, `${size}: ${JSON.stringify(b)}`);
-    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `terms-line-${size.join('x')}.png`) });
-    await page.reload(); await ready(page); await page.evaluate(() => openAccountMenu());
-    assert(await link.isVisible(), 'it stays, not only once');
-    assert(!page.errors.length, page.errors.join());
-    await ctx.close();
+for (const size of [[390, 844], [382, 678]]) {
+  test(`the account menu at ${size}: nothing about withdrawing, no gap and no divider too many`, async () => {
+    for (const [plan, name, account] of [
+      ['free', 'Free Plan', {}], ['free', 'Free Plan', { stripeCustomerId: 'cus_test1' }],
+      ['pro', 'Pro Plan', { stripeCustomerId: 'cus_test1' }], ['club', 'Club Plan', { stripeCustomerId: 'cus_test1', clubId: 'club_u1' }]]) {
+      const { ctx, page } = await openApp(size, true, { testAccount: JSON.stringify({ plan, username: 'coach', ...account }) });
+      await page.evaluate(() => openAccountMenu());
+      const at = `${name}${account.stripeCustomerId ? ', a customer' : ''}`;
+      const menu = page.locator('#account-menu');
+      assert(await page.innerText('#acct-plan').then(t => t.toLowerCase()) === name.toLowerCase(), at);
+      assert(!/withdraw|terms/i.test(await menu.innerHTML()), `${at}: ${(await menu.innerText()).replace(/\n+/g, ' | ')}`);
+      const rows = await menu.evaluate(m => [...m.children].filter(e => e.getBoundingClientRect().height).map(e => { const r = e.getBoundingClientRect(); return { divider: e.matches('.acct-divider'), name: e.innerText.trim(), top: r.top, bottom: r.bottom }; }));
+      assert(!rows[0].divider && !rows.at(-1).divider && rows.some(r => r.divider), `${at}: a divider at an end`);
+      rows.slice(1).forEach((r, i) => {
+        assert(!(r.divider && rows[i].divider), `${at}: two dividers after another`);
+        const gap = r.top - rows[i].bottom, most = r.divider || rows[i].divider ? 24 : 6;
+        assert(gap >= 0 && gap <= most, `${at}: ${gap}px between "${rows[i].name}" and "${r.name}"`);
+      });
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `menu-${plan}-${size.join('x')}.png`) });
+      assert(!page.errors.length, page.errors.join());
+      await ctx.close();
+    }
   });
 }
 
-test('the line is for accounts from before 25 December, for 90 days', async () => {
-  for (const [want, signedIn, madeOn, day] of [
-    [true, true, 'Thu, 24 Dec 2026 23:00:00 GMT', '2026-12-26'], [true, true, 'Tue, 01 Dec 2026 10:00:00 GMT', '2027-03-24'],
-    [false, true, 'Tue, 01 Dec 2026 10:00:00 GMT', '2027-03-26'], [false, true, 'Fri, 25 Dec 2026 09:00:00 GMT', '2026-12-26'],
-    [false, true, 'Sat, 02 Jan 2027 09:00:00 GMT', '2027-01-03'], [false, false, 'Tue, 01 Dec 2026 10:00:00 GMT', '2026-12-26']]) {
-    const { ctx, page } = await openApp([390, 760], signedIn, { testMadeOn: madeOn }, day);
-    assert(await lineIsOn(page) === want, JSON.stringify([want, signedIn, madeOn, day]));
-    await ctx.close();
-  }
-});
-
-test('the page behind the line shows no name and no address', () => {
+test('the page shows no name and no address', () => {
   assert(!/Grigaut|Csíki|1118/.test(read(ON, 'withdraw.html')), 'it does');
 });
 
@@ -460,20 +514,6 @@ test('the Match Chart card keeps its strip, also for accounts from before', asyn
   await page.waitForSelector(MATCH_CARD, { state: 'visible' });
   assert(await page.evaluate(() => { const bottom = document.getElementById('mc-card').getBoundingClientRect().bottom; return [...document.querySelectorAll('.player-token')].every(t => t.getBoundingClientRect().top >= bottom); }), 'a player is under it');
   await ctx.close();
-});
-
-test('the menu link in the app, for a customer', async () => {
-  for (const size of [[390, 760], [844, 390], [1280, 760]]) {
-    const { ctx, page } = await openApp(size, true, { testAccount: JSON.stringify({ plan: 'pro', username: 'coach', stripeCustomerId: 'cus_test1' }) });
-    await page.evaluate(() => openAccountMenu());
-    const link = page.locator('#acct-withdraw-btn');
-    assert(await link.isVisible() && await link.getAttribute('href') === '/withdraw', String(size));
-    await link.scrollIntoViewIfNeeded();
-    const b = await link.boundingBox();
-    assert(b.x >= 0 && b.y >= 0 && b.x + b.width <= size[0] && b.y + b.height <= size[1], `${size}: on screen`);
-    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `menu-${size.join('x')}.png`) });
-    await ctx.close();
-  }
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────

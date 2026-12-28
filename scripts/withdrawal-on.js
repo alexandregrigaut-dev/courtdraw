@@ -16,7 +16,7 @@ const LINK = '<a href="/withdraw">Withdraw from contract</a>';
 
 function stop(lines) { console.error(lines.join('\n')); process.exit(1); }
 
-if (/const WITHDRAWAL_ON = true;/.test(read('courtdraw-app.html'))) stop(['Withdrawals are already on. Nothing changed.']);
+if (/const WITHDRAWAL_ON = true;/.test(read('netlify/functions/_withdrawal.js'))) stop(['Withdrawals are already on. Nothing changed.']);
 
 const open = TEXTS.flatMap(f => (read(f).match(/\[for Alex's approval\]|\[[^\]\n]*to be (?:added|checked)\]/gi) || []).map(m => `  ${f}: ${m}`));
 if (open.length) stop(['Not switched on. Still open:', ...open]);
@@ -30,14 +30,7 @@ function change(f, from, to) {
   out.set(f, s.replace(from, () => to));
 }
 
-for (const f of ['netlify/functions/_withdrawal.js', 'courtdraw-app.html']) {
-  change(f, 'const WITHDRAWAL_ON = false;', 'const WITHDRAWAL_ON = true;');
-}
-// The notice in the app is for accounts from before the day of the new terms.
-const date = (read('drafts/terms.html').match(/Effective date: (\d+ \w+ \d{4}) · Last updated: \1</) || [])[1];
-const day = new Date(`${date} UTC`);
-if (isNaN(day)) stop(['Not switched on. drafts/terms.html needs one date for both, like "25 December 2026".']);
-change('courtdraw-app.html', "const NEW_TERMS_SINCE = '';", `const NEW_TERMS_SINCE = '${day.toISOString().slice(0, 10)}';`);
+change('netlify/functions/_withdrawal.js', 'const WITHDRAWAL_ON = false;', 'const WITHDRAWAL_ON = true;');
 change('netlify.toml', '# withdrawal: scripts/withdrawal-on.js puts the address of the page here.\n', `[[redirects]]
   from = "/withdraw.html"
   to   = "/withdraw"
