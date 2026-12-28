@@ -100,7 +100,8 @@ test('all 38 courts: everybody is there as a button of at least 34 px with a nam
   const { ctx, page } = await open([360, 740], { court: 'padel' }); await page.evaluate(() => { state.isPro = true; }); await openSheet(page);
   const wrong = [], courts = await page.evaluate(() => COURTS.map(c => c.id)); assert(courts.length >= 38, `${courts.length} courts`);
   for (const id of courts) {
-    await page.evaluate(id => switchCourt(id, false), id); await page.waitForTimeout(120);
+    // The court fades while it changes, and its players come at the end of that.
+    await page.evaluate(id => switchCourt(id, false), id); await page.waitForFunction(() => !document.getElementById('court-svg').classList.contains('switching'));
     const r = await page.evaluate(() => { const s = document.getElementById('players-sheet'), b = [...s.querySelectorAll('[data-who]')], box = e => e.getBoundingClientRect(), S = box(s);
       return { n: b.length, want: state.tokenPositions.length, small: b.filter(e => box(e).width < 34 || box(e).height < 34).length, names: new Set(b.map(e => e.getAttribute('aria-label'))).size, on: b.filter(e => e.getAttribute('aria-pressed') === 'true').length,
         wide: [s, document.getElementById('ps-body')].some(e => e.scrollWidth > e.clientWidth) || [...s.querySelectorAll('button')].some(e => box(e).left < S.left || box(e).right > S.right + .5), cut: b.filter(e => e.scrollWidth > e.clientWidth + 1).length, chips: [...s.querySelectorAll('.ps-chip:not(.ps-plus)')].map(e => e.innerText.trim()).join() }; });
