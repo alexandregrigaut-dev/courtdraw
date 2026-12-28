@@ -188,6 +188,7 @@ test('the app on an iPhone offers to keep the line-up, once; what is there is on
 test('Android: a real button, counted once and only after "Accept", and the app finds the line-up', async b => {
   for (const choice of ['yes', 'no']) {
     const { ctx, p } = await open(b, { ua: ANDROID, choice, at: `${APP}/install#t=${packTeam(team('5v5', 10))}` }); await seen(p, '#steps li'); same([p.url(), await p.locator('#steps li').count(), await p.locator('link[rel="manifest"]').count()], [`${APP}/install`, 2, 1], 'without the button: the menu; names are out of the address');
+    await p.waitForFunction(() => window.cookieChoice); await p.click('footer [data-cookie-settings]'); assert(p.url() === `${APP}/install`, 'the cookie question is asked here'); await p.click(`#pc-${choice}`);
     await p.waitForFunction(() => window.cookieChoice); assert(await p.evaluate(() => window.offerInstall('accepted')), 'the bar of the browser'); await p.click('#button'); await seen(p, '#done'); await p.evaluate(() => dispatchEvent(new Event('appinstalled')));
     same([await p.evaluate(() => window.prompted), await events(p)], [1, choice === 'yes' ? [['app_install', { event_category: 'install', app: 'match_day', platform: 'android' }]] : []], 'counted'); assert(!(await p.evaluate(() => JSON.stringify([...dataLayer].map(a => [...a])))).includes('Leo'), 'names');
     await p.goto(`${APP}/`); await seen(p, '#carried'); await p.click('#carried-yes'); same((await kept(p)).names.length, 10, 'the line-up'); await p.reload(); await seen(p, '#changes .row'); assert(!await p.isVisible('#carried') && !await p.isVisible('#install-entry') && !p.errors.length, `installed: ${p.errors}`); await ctx.close();
@@ -209,7 +210,7 @@ test('from the app: links and shared sheets lead to courtdraw.app, and the board
 }, 'browser');
 
 test('phone, tablet and computer, 320 px and large text: nothing too wide, and everything large enough for a finger', async b => {
-  const small = p => p.$$eval('#offer button, #install-entry a, #carried button, #button, #back', all => all.filter(e => e.offsetParent).map(e => [e.id || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(([n, r]) => `${n} ${r.width}x${r.height}`));
+  const small = p => p.$$eval('#offer button, #install-entry a, #carried button, #button, #back, .install footer a', all => all.filter(e => e.offsetParent).map(e => [e.id || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(([n, r]) => `${n} ${r.width}x${r.height}`));
   for (const [size, big] of [[[320, 568]], [[320, 568], true], [PHONE], [TABLET], [[1180, 820]], [COMPUTER]]) {
     const touch = size !== COMPUTER, what = `${size}${big ? ' large text' : ''}`, large = async p => { if (big) await p.addStyleTag({ content: 'html{font-size:200%}' }); };
     const one = await open(b, { size, at: `${APP}/#t=${packTeam(team('11v11', 18, ALL.map((n, i) => (i ? n : 'Maximilian-Alexander'))))}` }); await seen(one.p, '#carried'); await large(one.p); assert(await over(one.p) <= 0, `${what}: the question is too wide`); same(await small(one.p), [], what); await one.p.click('#carried-yes');

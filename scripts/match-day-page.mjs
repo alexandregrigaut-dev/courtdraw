@@ -212,6 +212,7 @@ ${read('match-day/page.css')}  </style>
   <p id="along" class="note"></p>
   <a id="back" href="${home}/match-day/">Back to Match Day in the browser</a>
 </main>
+<footer><a href="${home}/privacy">Privacy</a><a href="${home}/privacy#cookies" data-cookie-settings>Cookie settings</a></footer>
 <script type="module">
 ${scriptOf('install', 'app/install-page')}</script>
 </body>
