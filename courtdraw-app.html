@@ -1182,22 +1182,29 @@ body.dialog-open #pwa-banner { display: none; }
    gets the room that is left: see placePlayersSheet(). */
 #players-sheet {
   display: none; position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 760px; z-index: 280;
-  max-height: 47vh; max-height: 47dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  max-height: 47vh; max-height: 47dvh; overflow: hidden; --low: max(env(safe-area-inset-bottom), var(--covered, 0px));   /* what lies over its lower edge */
   background: #1e293b; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); border-bottom: 0; border-radius: 16px 16px 0 0;
-  padding: 0 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 32px rgba(0,0,0,0.45); animation: fadein 0.15s ease;
+  box-shadow: 0 -8px 32px rgba(0,0,0,0.45); animation: fadein 0.15s ease;
 }
-#players-sheet.open { display: block; }
+/* 100svh: the page with every bar of the browser shown. */
+@supports (height: 100svh) { #players-sheet { --low: max(env(safe-area-inset-bottom), var(--covered, 0px), min(100dvh - 100svh, 120px)); } }
+#players-sheet.open { display: flex; flex-direction: column; }
 #players-sheet:focus { outline: none; }
-#players-sheet.side { left: auto; top: 0; width: 290px; max-height: none; border-radius: 16px 0 0 16px; padding-right: calc(12px + env(safe-area-inset-right)); }
-.ps-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 1; background: #1e293b; padding: 6px 0; }
+#players-sheet.side { left: auto; top: 0; width: 290px; max-height: none; border-radius: 16px 0 0 16px; padding-right: env(safe-area-inset-right); }
+#ps-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 12px calc(4px + var(--low)); scroll-padding-bottom: calc(48px + var(--low)); }
+/* There is more: see showMore() */
+#ps-more { position: absolute; left: 0; right: 0; bottom: 0; height: calc(48px + var(--low)); padding-bottom: var(--low); visibility: hidden; pointer-events: none; background: linear-gradient(rgba(30,41,59,0), #1e293b 48px); }
+#ps-more.on { visibility: visible; }
+#ps-more button { position: absolute; right: 10px; top: 8px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #334155; color: #fff; border: 1px solid rgba(255,255,255,0.35); box-shadow: 0 2px 8px rgba(0,0,0,0.4); pointer-events: auto; touch-action: manipulation; }
+.ps-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 3px 12px 0; }
 .ps-head h2 { font-size: 15px; font-weight: 700; margin: 0; }
-.ps-done { min-height: 40px; padding: 0 16px; border-radius: 10px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 700; }
-.ps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
-.ps-chip { flex: 1 1 auto; min-height: 38px; padding: 0 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ps-done { min-height: 36px; padding: 0 16px; border-radius: 10px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 700; }
+.ps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
+.ps-chip { flex: 1 1 auto; min-height: 34px; padding: 0 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .ps-chip i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 1px solid rgba(255,255,255,0.7); }
 .ps-chip[aria-pressed="true"] { background: rgba(59,130,246,0.32); border-color: #60a5fa; color: #fff; }
 .ps-one { position: relative; display: inline-flex; }
-.ps-player { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); font-size: 12px; font-weight: 700; line-height: 1; overflow: hidden; touch-action: manipulation; }
+.ps-player { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); font-size: 12px; font-weight: 700; line-height: 1; overflow: hidden; touch-action: manipulation; }
 .ps-player[data-letters="3"] { font-size: 10.5px; } .ps-player[data-letters="4"] { font-size: 9px; }
 .ps-player svg { width: 26px; height: 26px; display: block; margin: auto; }
 .team-blue.ps-player, .ps-chip .team-blue { background: var(--team-a-color); color: var(--team-a-ink); }
@@ -2955,7 +2962,8 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <!-- Who is on the court: see drawPlayersSheet() -->
 <div id="players-sheet" role="dialog" aria-labelledby="ps-title" tabindex="-1">
   <div class="ps-head"><h2 id="ps-title">Who is on the court?</h2><button type="button" class="ps-done" onclick="closePlayersSheet()">Done</button></div>
-  <div id="ps-body"></div>
+  <div id="ps-body" onscroll="showMore()"></div>
+  <div id="ps-more"><button type="button" aria-label="Show more players" onclick="scrollPlayers()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 </div>
 <div id="players-hint" role="status" hidden>Need more space? Tap Players</div>
 
@@ -11815,6 +11823,26 @@ function fillPlayersSheet() {
     + ['blue', 'red'].map(t => (group(t) ? `<div class="ps-row" role="group" aria-label="${team[t]}">${group(t)}</div>` : '')).join('')
     + `<div class="ps-row">${group('ball')}<span class="ps-add">Add a player:</span>${['blue', 'red'].map(t => `<button type="button" class="ps-chip ps-plus" data-plus="${t}" aria-label="Add a player to ${team[t]}"><i class="team-${t}" aria-hidden="true"></i>${team[t]}</button>`).join('')}</div>`;
   if (kept) (body.querySelector(`[data-${kept[0]}="${kept[1]}"]`) || document.getElementById('players-sheet')).focus({ preventScroll: true });
+  showMore();
+}
+// The browser's own bar can lie over the bottom of the page (Safari on an iPhone,
+// held upright): the last row has to come clear of it. More than 120 px is the keyboard.
+function clearBrowserBar() {
+  const v = window.visualViewport, over = v && Math.abs(v.scale - 1) < 0.01 ? window.innerHeight - v.offsetTop - v.height : 0;
+  document.getElementById('players-sheet').style.setProperty('--covered', (over > 0 && over <= 120 ? over : 0) + 'px');
+  showMore();
+}
+for (const what of ['resize', 'scroll']) window.visualViewport?.addEventListener(what, clearBrowserBar);
+// A fade and an arrow, as long as something waits below.
+function showMore() {
+  const more = document.getElementById('ps-more'), last = document.getElementById('ps-body').lastElementChild;
+  const edge = more.getBoundingClientRect().bottom - parseFloat(getComputedStyle(more).paddingBottom), on = !!last && last.getBoundingClientRect().bottom > edge + 1;
+  if (!on && more.contains(document.activeElement)) document.getElementById('players-sheet').focus({ preventScroll: true });
+  more.classList.toggle('on', on);
+}
+function scrollPlayers() {
+  const body = document.getElementById('ps-body'), seen = document.getElementById('ps-more').getBoundingClientRect().top - body.getBoundingClientRect().top;
+  body.scrollBy({ top: Math.max(38, seen), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 document.getElementById('ps-body').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset;
@@ -11828,8 +11856,9 @@ function openPlayersSheet() {
   closeFormationsPanel();
   el.classList.add('open');
   document.getElementById('btn-players').setAttribute('aria-expanded', 'true');
+  clearBrowserBar();
   fillPlayersSheet();
-  el.scrollTop = 0;
+  document.getElementById('ps-body').scrollTop = 0;
   syncCanvas();
   el.focus({ preventScroll: true });
 }
@@ -11850,6 +11879,7 @@ function placePlayersSheet() {
   _sheetRoom = shown && !side ? Math.max(0, low - el.offsetTop) : 0;
   area.style.marginBottom = _sheetRoom ? _sheetRoom + 'px' : '';
   area.style.marginRight = side ? Math.max(0, right - el.offsetLeft) + 'px' : '';
+  if (shown) showMore();
 }
 
 function confirmResetPositions() {
