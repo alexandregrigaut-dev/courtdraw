@@ -1,4 +1,6 @@
-// Writes the page of Match Day, /match-day/. It is one file with its styles, its
+// Writes the pages of Match Day: /match-day/, and the app for the home screen in
+// match-day/app/, which has an address of its own, https://matchday.courtdraw.app
+// (rules in netlify.toml), and there the page /install. Each is one file with its styles, its
 // script and its two courts in it, so that sw.js keeps all of it and it opens on
 // a pitch without a connection. The code is in match-day/, the courts come from
 // src/court-svgs.js, the logo from the homepage.
@@ -19,21 +21,34 @@ export function files(root) {
   const logo = read('index.html').match(/<div class="nav-logo-mark">[\s\S]*?(<svg[\s\S]*?<\/svg>)/)[1].replace('<svg', '<svg aria-hidden="true"');
   const court = ([sport, id, box, turn]) => `<svg data-sport="${sport}" viewBox="${box}" aria-hidden="true"><g transform="${turn}">${drawings[id].replace(/<text[\s\S]*?<\/text>/g, '').replace(/\n\s*/g, '')}</g></svg>`;
   // The files become one script: no import between them, and no comments.
-  const script = ['plan', 'teams', 'schedule', 'sheet', 'page'].map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
+  const scriptOf = (...names) => names.map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
   const stepper = (id, words) => `<div class="part"><label for="${id}">${words}</label><div class="stepper"><button type="button" data-more="${id}" data-by="-1" aria-label="Fewer ${id}">−</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="${id}" data-by="1" aria-label="More ${id}">+</button></div></div>`;
   const choice = (name, all) => `<div class="choice"${name === 'size' ? ' id="sizes"' : ''}>${all.map(([value, words]) => `<label><input type="radio" name="${name}" value="${value}"><span>${words}</span></label>`).join('')}</div>`;
-  return [['match-day/index.html', `<!DOCTYPE html>
+  const script = scriptOf('plan', 'teams', 'schedule', 'sheet', 'carry', 'install', 'page');
+  const icons = `<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Match Day" />`;
+  const font = `<link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">`;
+  // The same page twice. app: on the home screen, where every other page is at home.
+  const home = 'https://courtdraw.app', page = app => `<!DOCTYPE html>
 <html lang="en">
 <head>
   <!-- Written by scripts/match-day-page.mjs: change the files in match-day/, then run it. -->
-  <!-- A shared sheet leaves the address before anything else can read it. It stays with this page of the history, for a reload. -->
+${app ? `  <!-- A line-up that comes along from the browser leaves the address first. -->
+  <script>if(location.hash.indexOf('#t=')===0){window.carriedTeam=location.hash.slice(3);history.replaceState(history.state,'',location.pathname+location.search);}</script>
+` : ''}  <!-- A shared sheet leaves the address before anything else can read it. It stays with this page of the history, for a reload. -->
   <script>(function(){var h=location.hash,s=history.state;if(h.indexOf('#m=')===0)history.replaceState(s={sheet:h.slice(3)},'',location.pathname+location.search);if(s&&typeof s.sheet==='string')window.sharedSheet=s.sheet;})();</script>
   <!-- Google Analytics loads only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Soccer &amp; Basketball Substitution Planner | CourtDraw</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0${app ? ', viewport-fit=cover' : ''}" />
+  <title>${app ? 'Match Day' : 'Free Soccer &amp; Basketball Substitution Planner | CourtDraw'}</title>
   <meta name="description" content="Set your line-up and get a substitution plan with fair playing time. Print one sheet or share a link. Free for youth football, soccer and basketball." />
   <link rel="canonical" href="https://courtdraw.app/match-day/" />
   <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
@@ -46,24 +61,27 @@ export function files(root) {
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Match Day, with a line-up on a pitch and the changes of a match" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  ${app ? `<link rel="manifest" href="/manifest.json" />
+  ${icons}` : `<link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />`}
   <meta name="theme-color" content="#0a1628" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  ${font}
   <style>
 ${read('match-day/page.css')}  </style>
 </head>
-<body data-step="match">
+<body data-step="match"${app ? ' data-app' : ''}>
 <header class="top">
-  <a href="/" aria-label="CourtDraw, home">${logo}</a>
+  <a href="${app ? home : ''}/" aria-label="CourtDraw, home">${logo}</a>
   <h1>Match Day</h1>
   <button type="button" id="undo" disabled>Undo</button>
 </header>
 <nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
 <main>
-  <section id="match" aria-labelledby="h-match">
+${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hidden>
+    <p id="carried-words"></p>
+    <div><button type="button" class="btn" id="carried-yes">Keep it</button><button type="button" class="btn ghost" id="carried-no">No, thanks</button></div>
+  </section>
+` : ''}  <section id="match" aria-labelledby="h-match">
     <h2 id="h-match" tabindex="-1" class="unseen">Match</h2>
     <fieldset>
       <legend>Sport</legend>
@@ -113,7 +131,7 @@ ${read('match-day/page.css')}  </style>
       <p class="note">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
       <p class="note" id="late">Late players get a fair share of the time they are there.</p>
       <ul id="minutes-of"></ul>
-      <a class="btn main" id="to-board" href="/app?loadplay=1">Draw a play for this team</a>
+      <a class="btn main" id="to-board" href="${app ? `${home}/match-day/` : '/app?loadplay=1'}">Draw a play for this team</a>
     </div>
     <div id="home-of-panels" hidden>
       <div id="block-panel" data-board>
@@ -140,10 +158,12 @@ ${read('match-day/page.css')}  </style>
       </div>
     </div>
     <p id="broken" class="told">This link is not complete. Ask the coach to send it again.</p>
-    <a class="btn main" id="own" href="/match-day/">Make your own</a>
+    <a class="btn main" id="own" href="${app ? '/' : '/match-day/'}">Make your own</a>
   </section>
 </main>
-<div id="bar"><p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button><button type="button" class="btn main" data-go="plan">See the plan</button>
+<div id="bar">
+  <div id="offer" role="region" aria-label="Install Match Day" hidden><img id="offer-icon" alt="" width="40" height="40"><p><strong>Install Match Day</strong> <span>Works offline, no App Store</span></p><button type="button" id="offer-go">Install</button><button type="button" id="offer-no" aria-label="Close, and do not offer it again">✕</button></div>
+  <p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button><button type="button" class="btn main" data-go="plan">See the plan</button>
   <div id="out" hidden>
     <div id="ways"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="picture">Picture</button><button type="button" class="btn ghost" id="share">Share</button></div>
     <div id="ask-names" role="group" aria-labelledby="ask-words" hidden><p id="ask-words">Show names in the link?</p><button type="button" id="no-share" aria-label="Do not share">✕</button><button type="button" class="btn ghost" id="no-names">Initials only</button><button type="button" class="btn ghost" id="with-names">Show names</button></div>
@@ -151,14 +171,53 @@ ${read('match-day/page.css')}  </style>
   </div>
 </div>
 <section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>Match Day is a free substitution planner for youth football, soccer and basketball coaches. Type your players, set the line-up on the court and get a plan with fair playing time for everyone. Print one sheet, save a picture or share a link. No account needed. Names stay on your device unless you share them.</p></section>
-<p id="also">Also free: <a href="/match-chart">Match Chart, for tennis matches</a></p>
-<footer><a href="/">CourtDraw</a><a href="/privacy">Privacy</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>
+<p id="also">Also free: <a href="${app ? home : ''}/match-chart">Match Chart, for tennis matches</a></p>
+<p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
+<footer><a href="${app ? home : ''}/">CourtDraw</a><a href="${app ? home : ''}/privacy">Privacy</a><a href="${app ? home : ''}/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>
 <div id="paper"></div>
 <script type="module">
 ${script}</script>
 </body>
 </html>
-`]];
+`;
+  // An iPhone starts the app with the address that was open, so there the line-up
+  // stays in the address, and Google Analytics, which reads it, is never loaded.
+  // Without a manifest: one would put its own address in that place. In the browser
+  // of another app the address stays too, because the page is opened again.
+  const install = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Written by scripts/match-day-page.mjs: change the files in match-day/, then run it. -->
+  <meta charset="UTF-8" />
+  <script>${scriptOf('app/install-start').trim().replace(/\n/g, '')}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Install Match Day</title>
+  <meta name="description" content="Put Match Day on the home screen of your phone or tablet. It works without a connection." />
+  <meta name="robots" content="noindex" />
+  ${icons}
+  <meta name="theme-color" content="#0a1628" />
+  ${font}
+  <style>
+${read('match-day/page.css')}  </style>
+</head>
+<body data-app class="install">
+<main>
+  <img src="/icons/icon.svg" alt="" width="96" height="96">
+  <h1>Install Match Day</h1>
+  <p>On your home screen, and without a connection too. No App Store, no account.</p>
+  <button type="button" class="btn main" id="button" hidden>Install</button>
+  <ol id="steps"></ol>
+  <p id="done" class="note" hidden>Match Day is installed. Open it from your home screen.</p>
+  <p id="elsewhere" class="note" hidden>Open matchday.courtdraw.app/install on your phone or tablet.</p>
+  <p id="along" class="note"></p>
+  <a id="back" href="${home}/match-day/">Back to Match Day in the browser</a>
+</main>
+<script type="module">
+${scriptOf('install', 'app/install-page')}</script>
+</body>
+</html>
+`;
+  return [['match-day/index.html', page(false)], ['match-day/app/index.html', page(true)], ['match-day/app/install.html', install]];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Written by scripts/match-day-page.mjs: change the files in match-day/, then run it. -->
+  <!-- A line-up that comes along from the browser leaves the address first. -->
+  <script>if(location.hash.indexOf('#t=')===0){window.carriedTeam=location.hash.slice(3);history.replaceState(history.state,'',location.pathname+location.search);}</script>
+  <!-- A shared sheet leaves the address before anything else can read it. It stays with this page of the history, for a reload. -->
+  <script>(function(){var h=location.hash,s=history.state;if(h.indexOf('#m=')===0)history.replaceState(s={sheet:h.slice(3)},'',location.pathname+location.search);if(s&&typeof s.sheet==='string')window.sharedSheet=s.sheet;})();</script>
+  <!-- Google Analytics loads only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <script src="/src/privacy-choice.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Match Day</title>
+  <meta name="description" content="Set your line-up and get a substitution plan with fair playing time. Print one sheet or share a link. Free for youth football, soccer and basketball." />
+  <link rel="canonical" href="https://courtdraw.app/match-day/" />
+  <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CourtDraw" />
+  <meta property="og:title" content="Match Day: line-up, changes and fair minutes" />
+  <meta property="og:description" content="The whole match on one sheet. Free for youth football, soccer and basketball coaches." />
+  <meta property="og:image" content="https://courtdraw.app/match-day/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Match Day, with a line-up on a pitch and the changes of a match" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Match Day" />
+  <meta name="theme-color" content="#0a1628" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #0a1628; --bg2: #0d1f3c; --line: #3b5273; --text: #f1f5f9; --soft: #cbd5e1; --blue: #2563eb; --light: #93c5fd; }
+html { scroll-padding-bottom: 8rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; touch-action: manipulation; }
+a { color: var(--light); }
+:focus-visible { outline: 3px solid var(--light); outline-offset: 2px; }
+h1:focus, h2:focus { outline: none; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; padding: 4px 14px; }
+.top a { display: flex; align-items: center; min-width: 44px; min-height: 48px; }
+.top svg { display: block; width: 34px; height: 34px; }
+.top h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+#undo { margin-left: auto; min-height: 48px; padding: 0 12px; font-weight: 700; border-radius: 12px; }
+#undo:disabled { color: #8a9bb3; cursor: default; }
+.steps { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.steps button { flex: 1 0 auto; padding: 0 6px; min-height: 48px; font-weight: 700; color: var(--soft); }
+.steps [aria-current] { color: #fff; box-shadow: inset 0 -4px #3b82f6; }
+
+main { max-width: 1000px; margin: 0 auto; padding: 14px 14px 20px; }
+@media not all and (min-width: 900px) { [data-step="match"] main > :not(#match, #carried), [data-step="line-up"] main > :not(#line-up, #carried), [data-step="plan"] main > :not(#plan, #carried) { display: none; } }
+h2 { font-size: 1.15rem; line-height: 1.3; font-weight: 800; }
+fieldset { border: 0; min-width: 0; margin-bottom: 16px; }
+legend, .label { font-weight: 800; margin-bottom: 6px; }
+.choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice + .choice { margin-top: 8px; }
+.choice label { flex: 1 1 auto; min-width: 44px; position: relative; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.choice span { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 12px; text-align: center; font-weight: 700; border: 1.5px solid var(--line); border-radius: 12px; }
+.choice input:checked + span { background: var(--blue); border-color: #60a5fa; }
+.choice input:focus-visible + span { outline: 3px solid var(--light); outline-offset: 2px; }
+.label { display: flex; align-items: baseline; gap: 8px; }
+#count { color: var(--light); }
+textarea { display: block; width: 100%; min-height: 13.5rem; padding: 10px 12px; font-size: max(1.0625rem, 16px); line-height: 1.5; background: var(--bg2); border: 1.5px solid var(--line); border-radius: 12px; resize: vertical; }
+textarea::placeholder { color: #94a3b8; opacity: 1; }
+.note { margin-top: 6px; color: var(--soft); font-size: 0.9375rem; }
+.warn { color: #fcd34d; }
+.time { margin-top: 18px; }
+[role="radiogroup"] .choice { gap: 5px; }
+[role="radiogroup"] span { padding: 0 4px; }
+.parts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.part { flex: 1 1 8rem; min-width: 0; }
+.part label, .sub { display: block; margin-bottom: 4px; color: var(--soft); font-weight: 600; }
+.stepper { display: flex; border: 1.5px solid var(--line); border-radius: 12px; }
+.stepper button { flex: 0 0 48px; min-height: 48px; font-size: 1.375rem; font-weight: 700; color: var(--light); }
+.stepper [aria-disabled="true"] { color: #8a9bb3; cursor: default; }
+.stepper input { flex: 1; width: 0; min-width: 44px; min-height: 48px; text-align: center; font-weight: 700; font-size: max(1.0625rem, 16px); background: none; border: 0; border-radius: 8px; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; font-weight: 700; border-radius: 12px; }
+.main { width: 100%; background: var(--blue); color: #fff; }
+.ghost { border: 1.5px solid var(--line); }
+#again { margin-top: 16px; min-height: 48px; color: var(--light); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#sure { margin-top: 16px; padding: 14px; background: var(--bg2); border: 1.5px solid var(--line); border-radius: 12px; }
+#sure div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#sure .btn { flex: 1 1 auto; }
+#yes { background: #b91c1c; color: #fff; }
+
+#second-box { margin-top: 10px; }
+#second-box label { display: block; margin-bottom: 4px; color: var(--soft); font-weight: 600; }
+#second-box select { width: 100%; }
+#formation-box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 10px; font-weight: 700; }
+select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size: max(1rem, 16px); background: var(--bg2); border: 1.5px solid var(--line); border-radius: 12px; }
+.court { position: relative; width: 100%; max-width: 330px; margin: 0 auto; }
+.court svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+.men { position: absolute; inset: 0; }
+.men { --man: 58px; }
+.men button, .men div { position: absolute; margin-top: -28px; --x: -50%; }
+.men div { transform: translateX(-50%); text-align: center; }
+.men button, .bench button { --dx: 0px; --dy: 0px; transform: translate(calc(var(--x, 0px) + var(--dx)), var(--dy)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.men i { display: block; width: 40px; height: 40px; margin: 0 auto; border: 2px solid #fff; border-radius: 50%; background: #60a5fa; color: #0b1220; font: 800 13px/36px 'Plus Jakarta Sans', system-ui, sans-serif; }
+/* Names on the court grow with the text size of the phone, as far as there is room. */
+.men b { display: block; width: fit-content; max-width: 100%; margin: -3px auto 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; background: #0b1220; color: #fff; border-radius: 5px; font-weight: 700; font-size: min(0.8125rem, 16px); line-height: 1.4; }
+.men .empty i { background: rgba(11, 18, 32, 0.55); color: #fff; border-style: dashed; }
+.men .empty b { visibility: hidden; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bench-title { margin: 12px 0 6px; }
+.bench { display: flex; flex-wrap: wrap; gap: 8px; }
+.bench button { min-height: 48px; min-width: 48px; max-width: 100%; padding: 6px 14px; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border: 2px solid #60a5fa; border-radius: 24px; font-weight: 700; }
+.bench i { display: none; }
+[aria-pressed="true"] { z-index: 2; }
+.men [aria-pressed="true"] i, .bench [aria-pressed="true"], .men .over i, .bench .over { background: #fde047; color: #0b1220; border-color: #fff; }
+.men [aria-pressed="true"] i, .men .over i { box-shadow: 0 0 0 4px #0b1220; }
+.men .dragged, .bench .dragged { z-index: 5; opacity: 0.9; cursor: grabbing; }
+
+/* The plan is white, to be read in the sun. */
+#plan { --bg2: #fff; --line: #64748b; --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
+#plan h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#plan h3 { font-size: 1.15rem; line-height: 1.3; font-weight: 800; }
+#all-plan > h3 { margin-top: 22px; }
+#plan ol, #plan ul { list-style: none; }
+#words p { margin-bottom: 8px; padding: 10px 12px; font-weight: 700; background: #fef3c7; border-left: 5px solid #b45309; border-radius: 6px; }
+#back-to-fair { width: 100%; margin-bottom: 8px; color: var(--light); border-color: var(--light); }
+#changes li { border-bottom: 2px solid #0b1220; }
+.row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; min-height: 48px; padding: 9px 28px 9px 0; text-align: left; }
+.row::after { content: ''; position: absolute; right: 5px; top: calc(50% - 7px); width: 9px; height: 9px; border: solid var(--light); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.row[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.time-of { flex: none; min-width: 4.1rem; font-size: 1.75rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
+#changes li:first-child .time-of { font-size: 1.25rem; }
+.time-of small { display: block; font-size: 0.8125rem; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+/* With large text the names go below the time. */
+.who { flex: 1 1 10rem; min-width: 0; font-size: 1.0625rem; line-height: 1.35; }
+.line { display: flex; align-items: baseline; gap: 8px; }
+.line > i { flex: none; width: 2.6rem; font-style: normal; font-weight: 800; font-size: 0.8125rem; }
+.line > span { min-width: 0; overflow-wrap: anywhere; }
+.line b { font-weight: 800; }
+.line .one { display: inline-block; max-width: 100%; }
+.line small { font-size: 0.8125rem; font-weight: 600; color: var(--soft); }
+.out b, .move b { font-weight: 500; color: var(--soft); }
+.edited { display: inline-block; margin-top: 4px; padding: 1px 8px; font-size: 0.8125rem; font-weight: 700; background: #fde047; border-radius: 6px; }
+#block-panel { padding: 4px 0 16px; }
+#block-panel .court { margin-top: 8px; }
+#minutes-of { margin-top: 8px; }
+#minutes-of li { border-bottom: 1px solid #cbd5e1; }
+#minutes-of .row { font-size: 1.0625rem; }
+.name { flex: 1 1 5rem; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.name small, .min small { display: block; font-size: 0.8125rem; line-height: 1.3; font-weight: 600; color: var(--soft); }
+.bar { flex: 2 1 5rem; height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--blue); }
+.min { flex: none; min-width: 2.6rem; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.keeper .name { flex: 0 1 auto; }
+#minutes-of li:has(.keeper) { border-top: 2px solid #0b1220; }
+#player-panel { display: grid; gap: 4px; padding: 2px 0 14px; font-weight: 700; }
+#player-panel select { width: 100%; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.check input { flex: none; width: 24px; height: 24px; accent-color: var(--blue); }
+
+#to-board { margin: 24px auto 0; max-width: 480px; text-decoration: none; }
+
+/* A sheet that was shared: to read, in the colors of the plan. */
+[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] #carried { display: none !important; }
+#shared { --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
+#shared ol, #shared ul { list-style: none; }
+#shared h3 { margin: 18px 0 6px; font-size: 1.15rem; line-height: 1.3; }
+#shared-bench { margin-top: 10px; font-weight: 600; overflow-wrap: anywhere; }
+#shared-changes li { border-bottom: 2px solid #0b1220; }
+#shared-minutes li { border-bottom: 1px solid #cbd5e1; font-size: 1.0625rem; }
+#shared .row { padding-right: 0; }
+#shared .row::after { display: none; }
+/* The minutes stay beside the name, however narrow the column is. */
+#shared-minutes .row { flex-wrap: nowrap; }
+#shared-minutes .name { min-width: min(5rem, 45%); }
+#shared-minutes .bar { flex: 2 1 0; min-width: 0; }
+#shared-minutes .min { flex: 0 1 auto; }
+#shared .main { max-width: 480px; margin: 24px auto 0; text-decoration: none; }
+.told { margin-bottom: 8px; padding: 10px 12px; font-weight: 700; background: #fef3c7; border-left: 5px solid #b45309; border-radius: 6px; }
+
+/* What just happened, and the way on: always in sight. */
+#bar { position: sticky; bottom: 0; z-index: 3; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--bg2); border-top: 1px solid var(--line); }
+#say { max-width: 972px; margin: 0 auto; font-weight: 600; min-height: 1.5em; }
+[data-step="match"] #say:empty { display: none; }
+#bar .main { max-width: 480px; margin: 0 auto; }
+#say:not(:empty) + .main { margin-top: 6px; }
+[data-step="match"] #bar [data-go="plan"], [data-step="line-up"] #bar [data-go="line-up"], [data-step="plan"] #bar .main { display: none; }
+[data-step="line-up"] #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+[data-step="line-up"] #say { flex: 1 1 8rem; margin: 0; line-height: 1.3; }
+[data-step="line-up"] #bar .main { flex: 0 1 auto; width: auto; margin: 0; }
+[data-step="line-up"] #not-kept { flex: 1 0 100%; }
+[data-step="plan"] #say:empty { min-height: 0; }
+#ways, #ask-names { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; max-width: 480px; margin: 0 auto; }
+#say:not(:empty) ~ #out { margin-top: 6px; }
+#out .btn { flex: 1 1 auto; padding: 6px 10px; }
+/* The question with its cross, and the two answers below. */
+#ask-words { flex: 1 0 calc(100% - 52px); font-weight: 700; }
+#ask-names { gap: 0 8px; }
+#ask-names .btn { flex-basis: calc(50% - 4px); padding: 6px 4px; }
+#no-share { flex: none; width: 44px; min-height: 44px; font-weight: 700; }
+#link { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; font-size: max(1rem, 16px); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; }
+/* The app for the home screen: the card, the small line, a line-up that came along. */
+#offer { display: flex; align-items: center; gap: 8px; max-width: 480px; margin: 2px auto 8px; padding: 6px 4px 6px 10px; background: linear-gradient(135deg, #1d4ed8, #1e40af); border-radius: 12px; color: #fff; line-height: 1.3; }
+#bar #offer { width: 100%; }
+#offer p { flex: 1; min-width: 0; }
+#offer strong { display: block; font-size: 0.9375rem; }
+#offer span { display: block; font-size: 0.875rem; }
+#offer-go { flex: none; min-height: 44px; padding: 6px 12px; font-weight: 700; background: #fff; color: #1d4ed8; border-radius: 22px; }
+#offer-no { flex: none; width: 44px; min-height: 44px; font-weight: 700; color: #fff; }
+#install-entry { text-align: center; font-size: 0.9375rem; }
+#install-entry a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
+#carried { grid-column: 1 / -1; width: 100%; max-width: 640px; margin: 0 auto 14px; color: #0b1220; }
+#carried div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#carried .btn { flex: 1 1 auto; max-width: 240px; }
+#carried-yes { background: var(--blue); color: #fff; }
+#carried .ghost { color: #1d4ed8; border-color: #1d4ed8; }
+#carried p { overflow-wrap: anywhere; }
+
+/* /install, a page of the app. */
+.install main { max-width: 480px; padding-top: calc(24px + env(safe-area-inset-top)); text-align: center; }
+.install h1 { margin-top: 12px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.install h1 + p { margin: 6px 0 18px; color: var(--soft); }
+.install img { border-radius: 21px; }
+.install #steps { list-style: none; text-align: left; }
+.install #steps li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.install #steps svg { flex: none; width: 48px; height: 48px; padding: 10px; background: var(--blue); border-radius: 12px; color: #fff; }
+.install #steps strong, .install #steps span { display: block; }
+.install #steps span { color: var(--soft); }
+.install #along { margin-top: 14px; }
+#back { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; color: var(--light); }
+[data-app] .top { padding-top: calc(4px + env(safe-area-inset-top)); }
+[data-app] { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+#about { max-width: 700px; margin: 0 auto; padding: 24px 14px 0; }
+#about p { margin-top: 6px; color: var(--soft); }
+#also { padding: 16px 14px 0; text-align: center; color: var(--soft); font-size: 0.9375rem; }
+#also a { display: inline-flex; align-items: center; min-height: 44px; }
+footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; padding: 10px 14px 20px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
+
+@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out { display: none; } }
+@media (min-width: 380px) { .men { --man: 64px; } .men b { font-size: min(0.875rem, 17px); } }
+@media (min-width: 900px) {
+  .top { max-width: 1000px; margin: 0 auto; padding: 10px 14px; }
+  .steps { display: none; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; align-items: start; border-top: 1px solid var(--line); padding-top: 24px; }
+  #plan { grid-column: 1 / -1; margin: 0; padding: 20px 24px 24px; border-radius: 16px; }
+  #plan h2 { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; }
+  .court { max-width: 380px; }
+  [data-shared] main { display: block; }
+  #shared { margin: 0; padding: 20px 24px 28px; border-radius: 16px; }
+  .sheet { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1.3fr) minmax(230px, 1fr); gap: 0 clamp(20px, 3vw, 36px); }
+  #shared .men { --man: 64px; }
+  .men { --man: 78px; }
+  body[data-step] #bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; padding: 8px 14px 10px; border-top: 1px solid var(--line); }
+  #bar #not-kept { flex: 1 0 100%; }
+  #say:not(:empty) ~ #out { margin: 0; }
+  #ask-names { max-width: none; }
+  #ask-words { flex: 0 1 auto; }
+  #ask-names .btn { flex-basis: auto; padding: 6px 22px; }
+  #no-share { order: 1; }
+  #out .btn { padding: 6px 22px; }
+  body[data-step] #bar .main { display: none; }
+  body[data-step] #say { display: block; flex: 0 1 auto; margin: 0; min-height: 1.5em; }
+}
+/* Three columns: the plan follows every change of the line-up. */
+@media (min-width: 1180px) {
+  .top, main { max-width: 1320px; }
+  body[data-step] #say { max-width: 1292px; }
+  main { grid-template-columns: 300px 340px 1fr; gap: 32px; }
+  #plan { grid-column: auto; }
+  #line-up { position: sticky; top: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) { .men i, .bench button { transition: background-color 0.12s; } }
+
+/* On paper: only the sheet. */
+#paper { display: none; }
+@media print {
+  @page { margin: 10mm; }
+  /* Nothing but the sheet has height, or a second page follows. */
+  html, body, #paper { height: auto; min-height: 0; margin: 0; padding: 0; }
+  .on-paper { background: #fff; }
+  .on-paper > *:not(#paper) { display: none !important; }
+  .on-paper > #paper { display: block; }
+  #paper > svg { display: block; width: 506pt; max-width: 100%; height: auto; margin: 0 auto; break-inside: avoid; }
+  #paper > svg + svg { break-before: page; }
+}
+  </style>
+</head>
+<body data-step="match" data-app>
+<header class="top">
+  <a href="https://courtdraw.app/" aria-label="CourtDraw, home"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="28" height="28" rx="6" fill="#3b82f6"/>
+          <rect x="2" y="8.5" width="24" height="11" rx="1" fill="#1d4ed8"/>
+          <rect x="2" y="8.5" width="24" height="11" rx="1" stroke="white" stroke-width="0.9"/>
+          <line x1="14" y1="8.5" x2="14" y2="19.5" stroke="white" stroke-width="0.9"/>
+          <line x1="7.5" y1="9.8" x2="7.5" y2="18.2" stroke="white" stroke-width="0.75"/>
+          <line x1="20.5" y1="9.8" x2="20.5" y2="18.2" stroke="white" stroke-width="0.75"/>
+          <line x1="2" y1="9.8" x2="26" y2="9.8" stroke="white" stroke-width="0.75"/>
+          <line x1="2" y1="18.2" x2="26" y2="18.2" stroke="white" stroke-width="0.75"/>
+          <line x1="7.5" y1="14" x2="20.5" y2="14" stroke="white" stroke-width="0.75"/>
+          <line x1="2" y1="14" x2="2.7" y2="14" stroke="white" stroke-width="0.75"/>
+          <line x1="26" y1="14" x2="25.3" y2="14" stroke="white" stroke-width="0.75"/>
+        </svg></a>
+  <h1>Match Day</h1>
+  <button type="button" id="undo" disabled>Undo</button>
+</header>
+<nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
+<main>
+  <section id="carried" class="told" aria-labelledby="carried-words" hidden>
+    <p id="carried-words"></p>
+    <div><button type="button" class="btn" id="carried-yes">Keep it</button><button type="button" class="btn ghost" id="carried-no">No, thanks</button></div>
+  </section>
+  <section id="match" aria-labelledby="h-match">
+    <h2 id="h-match" tabindex="-1" class="unseen">Match</h2>
+    <fieldset>
+      <legend>Sport</legend>
+      <div class="choice"><label><input type="radio" name="sport" value="basketball"><span>Basketball</span></label><label><input type="radio" name="sport" value="football"><span>Football / Soccer</span></label></div>
+      <div class="choice" id="sizes"><label><input type="radio" name="size" value="7v7"><span>7v7</span></label><label><input type="radio" name="size" value="9v9"><span>9v9</span></label><label><input type="radio" name="size" value="11v11"><span>11v11</span></label></div>
+    </fieldset>
+    <label class="label" for="names">Players <span id="count">0</span></label>
+    <textarea id="names" rows="8" placeholder="Leo&#10;Mia&#10;7 Sam" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="about-names"></textarea>
+    <p class="note" id="about-names">First names or numbers are enough, one per line. Names stay on this device. <span id="goal-first">The first one starts in goal.</span></p>
+    <p class="note warn" id="too-many" hidden>24 players is the most. Any after that are left out.</p>
+    <fieldset class="time">
+      <legend>Time</legend>
+      <div class="parts"><div class="part"><label for="periods">Periods</label><div class="stepper"><button type="button" data-more="periods" data-by="-1" aria-label="Fewer periods">−</button><input id="periods" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="periods" data-by="1" aria-label="More periods">+</button></div></div><div class="part"><label for="minutes">Minutes each</label><div class="stepper"><button type="button" data-more="minutes" data-by="-1" aria-label="Fewer minutes">−</button><input id="minutes" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="minutes" data-by="1" aria-label="More minutes">+</button></div></div></div>
+      <div role="radiogroup" aria-labelledby="changes-words" aria-describedby="every"><p class="sub" id="changes-words">Changes in each period</p><div class="choice"><label><input type="radio" name="changes" value="0"><span>0</span></label><label><input type="radio" name="changes" value="1"><span>1</span></label><label><input type="radio" name="changes" value="2"><span>2</span></label><label><input type="radio" name="changes" value="3"><span>3</span></label><label><input type="radio" name="changes" value="4"><span>4</span></label><label><input type="radio" name="changes" value="5"><span>5</span></label></div></div>
+      <p class="note" id="every"></p>
+    </fieldset>
+    <fieldset id="keeper-box">
+      <legend>Goalkeeper</legend>
+      <div class="choice"><label><input type="radio" name="keeper" value="stays"><span>Stays</span></label><label><input type="radio" name="keeper" value="changes"><span>Changes at half-time</span></label></div>
+      <div id="second-box"><label for="second">In goal after half-time</label><select id="second"></select></div>
+    </fieldset>
+    <button type="button" id="again">Start again</button>
+    <div id="sure" role="group" aria-labelledby="sure-words" hidden>
+      <p id="sure-words">Delete the players and the line-up from this device? You cannot undo this.</p>
+      <div><button type="button" class="btn ghost" id="no">Keep them</button><button type="button" class="btn" id="yes">Delete</button></div>
+    </div>
+  </section>
+  <section id="line-up" data-board aria-labelledby="h-line-up">
+    <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
+    <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
+    <div class="court"><svg data-sport="football" viewBox="-8 0 496 578" aria-hidden="true"><g transform="matrix(0 -1 1 0 -60 700)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="130" y="60" width="740" height="480" fill="#2d6a4f"/><rect x="130" y="60" width="740" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="65" fill="none" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="4" fill="white"/><rect x="130" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="754" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="130" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><rect x="831" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><circle cx="208" cy="300" r="5" fill="white"/><circle cx="792" cy="300" r="5" fill="white"/><path d="M246,247 A65,65 0 0,1 246,353" fill="none" stroke="white" stroke-width="2"/><path d="M754,247 A65,65 0 0,0 754,353" fill="none" stroke="white" stroke-width="2"/><path d="M130,60 A10,10 0 0,1 140,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,60 A10,10 0 0,0 860,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M130,540 A10,10 0 0,0 140,530" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,540 A10,10 0 0,1 860,530" fill="none" stroke="white" stroke-width="1.5"/></g></svg><svg data-sport="basketball" viewBox="-8 -8 476 464" aria-hidden="true"><g transform="matrix(0 1 -1 0 530 -276)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/></g></svg><div id="men" class="men" role="group" aria-label="On the court"></div></div>
+    <h2 class="bench-title">On the bench</h2>
+    <div id="bench" class="bench" role="group" aria-label="On the bench"></div>
+    <p class="note" id="nobody">Nobody.</p>
+  </section>
+  <section id="plan" aria-labelledby="h-plan">
+    <h2 id="h-plan" tabindex="-1">Plan</h2>
+    <p id="no-players" class="note">Add your players first. The plan comes by itself.</p>
+    <p id="making" class="note" hidden>Making the plan…</p>
+    <div id="all-plan">
+      <p id="remade" class="told" hidden></p>
+      <div id="words"></div>
+      <button type="button" id="back-to-fair" class="btn ghost" hidden>Back to the fair plan</button>
+      <ol id="changes"></ol>
+      <p id="nothing-changes" class="note">Nobody changes.</p>
+      <h3>Minutes</h3>
+      <p class="note">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
+      <p class="note" id="late">Late players get a fair share of the time they are there.</p>
+      <ul id="minutes-of"></ul>
+      <a class="btn main" id="to-board" href="https://courtdraw.app/match-day/">Draw a play for this team</a>
+    </div>
+    <div id="home-of-panels" hidden>
+      <div id="block-panel" data-board>
+        <p class="note" id="is-line-up">This is your line-up. When you change it, the plan is made again.</p>
+        <div class="court" id="plan-court"><div id="plan-men" class="men" role="group" aria-label="On the court in this block"></div></div>
+        <h3 class="bench-title">On the bench</h3>
+        <div id="plan-bench" class="bench" role="group" aria-label="On the bench in this block"></div>
+        <p class="note" id="plan-nobody">Nobody.</p>
+      </div>
+      <div id="player-panel">
+        <label for="comes">Comes</label><select id="comes"></select>
+        <label for="leaves">Leaves</label><select id="leaves"></select>
+        <label class="check"><input type="checkbox" id="no-double"> Never sits twice in a row</label>
+      </div>
+    </div>
+  </section>
+  <section id="shared" aria-labelledby="shared-title" hidden>
+    <div id="shared-sheet">
+      <h2 id="shared-title"></h2>
+      <div class="sheet">
+        <div><h3>Start</h3><div class="court" id="shared-court"><div id="shared-men" class="men"></div></div><p id="shared-bench"></p></div>
+        <div><h3>Changes</h3><ol id="shared-changes"></ol><p class="note" id="shared-still">Nobody changes.</p></div>
+        <div><h3>Minutes</h3><ul id="shared-minutes"></ul></div>
+      </div>
+    </div>
+    <p id="broken" class="told">This link is not complete. Ask the coach to send it again.</p>
+    <a class="btn main" id="own" href="/">Make your own</a>
+  </section>
+</main>
+<div id="bar">
+  <div id="offer" role="region" aria-label="Install Match Day" hidden><img id="offer-icon" alt="" width="40" height="40"><p><strong>Install Match Day</strong> <span>Works offline, no App Store</span></p><button type="button" id="offer-go">Install</button><button type="button" id="offer-no" aria-label="Close, and do not offer it again">✕</button></div>
+  <p class="warn" id="not-kept" hidden>Your browser blocks storage: nothing is kept when you close this page.</p><p id="say" role="status"></p><button type="button" class="btn main" data-go="line-up">Set the line-up</button><button type="button" class="btn main" data-go="plan">See the plan</button>
+  <div id="out" hidden>
+    <div id="ways"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="picture">Picture</button><button type="button" class="btn ghost" id="share">Share</button></div>
+    <div id="ask-names" role="group" aria-labelledby="ask-words" hidden><p id="ask-words">Show names in the link?</p><button type="button" id="no-share" aria-label="Do not share">✕</button><button type="button" class="btn ghost" id="no-names">Initials only</button><button type="button" class="btn ghost" id="with-names">Show names</button></div>
+    <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
+  </div>
+</div>
+<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>Match Day is a free substitution planner for youth football, soccer and basketball coaches. Type your players, set the line-up on the court and get a plan with fair playing time for everyone. Print one sheet, save a picture or share a link. No account needed. Names stay on your device unless you share them.</p></section>
+<p id="also">Also free: <a href="https://courtdraw.app/match-chart">Match Chart, for tennis matches</a></p>
+<p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
+<footer><a href="https://courtdraw.app/">CourtDraw</a><a href="https://courtdraw.app/privacy">Privacy</a><a href="https://courtdraw.app/privacy#cookies" data-cookie-settings>Cookie settings</a><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --></footer>
+<div id="paper"></div>
+<script type="module">
+
+const PLACE_IN_LINE = 1, FAIR = 1000;     // a fair minute always comes before a line
+const MUST = 1e9, LINE = 1e6;             // what the exchanges at the end look at
+const LONG_REST = 200, REST_TWICE = 6;
+const TRIES = 4000;                       // small teams get many, large ones a few
+const FILLS = 4e6, EXCHANGES = 5e6;
+function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
+  const n = players.length, P = range(n), B = range(blocks);
+  let work = 0;
+  const there = P.map(p => B.map(b => b >= (players[p].from ?? 0) && b < (players[p].to ?? blocks)));
+  const keeper = B.map(b => (there[goal[b]]?.[b] ? goal[b] : null));
+  const stays = blocks > 0 && keeper[0] !== null && keeper.every(k => k === keeper[0]) ? keeper[0] : null;
+  const names = [...new Set(spots.map(s => s.line))], L = range(names.length);
+  const lineOf = spots.map(s => names.indexOf(s.line)), room = L.map(l => lineOf.filter(x => x === l).length);
+  const mayPlay = P.map(p => B.map(b => there[p][b] && keeper[b] !== p && p !== stays));
+  const sharing = B.map(b => P.filter(p => there[p][b] && p !== stays).length);
+  const unit = sharing.reduce((a, k) => (k ? a / gcd(a, k) * k : a), 1);
+  const share = B.map(b => {
+    const places = spots.length + (keeper[b] !== null && stays === null ? 1 : 0);
+    return sharing[b] ? Math.min(places, sharing[b]) * (unit / sharing[b]) : 0;
+  });
+  const target = P.map(p => (p === stays ? 0 : B.reduce((a, b) => a + (there[p][b] ? share[b] : 0), 0)));
+  const first = spots.map((_, s) => (mayPlay[start[s]]?.[0] && start.indexOf(start[s]) === s ? start[s] : null));
+  const set = P.map(p => first.includes(p));
+  const empty = () => P.map(p => B.map(b => (b === 0 && set[p] ? lineOf[first.indexOf(p)] : -1)));
+  const played = line => P.map(p => B.filter(b => line[p][b] >= 0 || (keeper[b] === p && p !== stays)).length);
+  const fixed = (p, b) => b === 0 && set[p];
+  function fill(home) {
+    const K = L.length, N = n + blocks * K, line = empty(), done = played(line), free = new Int32Array(blocks * K);
+    for (const b of B) for (const l of L) free[b * K + l] = room[l];
+    for (const p of P) if (set[p]) free[line[p][0]]--;
+    const far = new Float64Array(N), from = new Int32Array(N), who = new Int32Array(N), what = new Int32Array(N), waiting = new Uint8Array(N), queue = new Int32Array(N);
+    let head, size;
+    const go = (to, d, at, p, l) => {
+      if (d >= far[to]) return;
+      far[to] = d; from[to] = at; who[to] = p; what[to] = l;
+      if (!waiting[to]) { waiting[to] = 1; queue[(head + size++) % N] = to; }
+    };
+    for (;;) {
+      far.fill(Infinity); head = size = 0;
+      for (let p = 0; p < n; p++) if (p !== stays) go(p, FAIR * (2 * (done[p] * unit - target[p]) + unit), -1, p, -1);
+      while (size) {
+        const at = queue[head], d = far[at]; head = (head + 1) % N; size--; waiting[at] = 0;
+        work += at < n ? blocks * K : n;
+        if (at < n) {
+          for (let b = 0; b < blocks; b++) if (line[at][b] < 0 && mayPlay[at][b]) for (let l = 0; l < K; l++) go(n + b * K + l, d + (home[at] !== l ? PLACE_IN_LINE : 0), at, at, l);
+          continue;
+        }
+        const b = Math.floor((at - n) / K), m = (at - n) % K;
+        for (let p = 0; p < n; p++) if (line[p][b] === m && !fixed(p, b)) {
+          const back = d - (home[p] !== m ? PLACE_IN_LINE : 0);
+          go(p, back, at, p, -1);
+          for (let l = 0; l < K; l++) if (l !== m) go(n + b * K + l, back + (home[p] !== l ? PLACE_IN_LINE : 0), at, p, l);
+        }
+      }
+      let end = -1;
+      for (let x = n; x < N; x++) if (free[x - n] && far[x] < (end < 0 ? Infinity : far[end])) end = x;
+      if (end < 0) break;
+      free[end - n]--;
+      const steps = []; let at = end;
+      for (; from[at] >= 0; at = from[at]) steps.push([who[at], Math.floor(((at < n ? from[at] : at) - n) / K), what[at]]);
+      done[at]++;
+      for (const [p, b, l] of steps.reverse()) line[p][b] = l;
+    }
+    return { line, away: P.reduce((a, p) => a + line[p].filter(l => l >= 0 && l !== home[p]).length, 0) };
+  }
+  const homes = [], base = P.map(p => (set[p] ? lineOf[first.indexOf(p)] : null));
+  const kinds = new Map();
+  for (const p of P) if (base[p] === null && p !== stays) { const k = mayPlay[p].join(); kinds.set(k, [...(kinds.get(k) || []), p]); }
+  const open = [...kinds.values()];
+  (function divide(k, i, l, home) {
+    if (homes.length >= 400) return;
+    if (k === open.length) { homes.push(home); return; }
+    if (i === open[k].length) return divide(k + 1, 0, 0, home);
+    for (let m = l; m < L.length; m++) divide(k, i + 1, m, home.map((h, p) => (p === open[k][i] ? m : h)));
+  })(0, 0, 0, base);
+  const uneven = home => L.reduce((a, l) => a + home.filter(h => h === l).length ** 2 / room[l], 0);
+  homes.sort((a, b) => uneven(a) - uneven(b));
+  const found = [];
+  for (const home of homes) {
+    found.push(fill(home));
+    if (work > FILLS || found.filter(x => !x.away).length >= 3) break;
+  }
+  found.sort((a, b) => a.away - b.away);
+  function polish(line) {
+    const on = (p, b) => line[p][b] >= 0 || keeper[b] === p;
+    const ofPlayer = p => {
+      const row = line[p], here = there[p], again = players[p].noDouble ? MUST : REST_TWICE, more = players[p].noDouble ? MUST : LONG_REST;
+      let sum = 0, rest = 0, last = -1;
+      for (let b = 0; b < blocks; b++) {
+        if (!here[b]) { rest = 0; continue; }
+        const l = row[b];
+        if (l >= 0) { rest = 0; if (last >= 0 && last !== l) sum += LINE; last = l; }
+        else if (keeper[b] === p) rest = 0;
+        else if (++rest > 1) sum += rest === 2 ? again : more;
+      }
+      return sum;
+    };
+    const joining = b => { let k = 0; for (let p = 0; p < n; p++) if (on(p, b) && !on(p, b - 1)) k++; return k * k; };
+    const each = P.map(p => (p === stays ? 0 : ofPlayer(p))), joins = B.map(b => (b ? joining(b) : 0));
+    let steps = moved(place(line));
+    const newEach = [...each], newJoins = [...joins];
+    const attempt = cells => {
+      const was = cells.map(([p, b]) => line[p][b]), who = [], when = [];
+      for (const [p, b, l] of cells) {
+        line[p][b] = l;
+        if (!who.includes(p)) who.push(p);
+        if (b && !when.includes(b)) when.push(b);
+        if (b + 1 < blocks && !when.includes(b + 1)) when.push(b + 1);
+      }
+      work += who.length * blocks + when.length * n;
+      let more = 0;
+      for (const p of who) more += (newEach[p] = ofPlayer(p)) - each[p];
+      for (const b of when) more += (newJoins[b] = joining(b)) - joins[b];
+      const then = more > 0 ? Infinity : moved(place(line));
+      if (more < 0 || (more === 0 && then < steps)) {
+        steps = then; for (const p of who) each[p] = newEach[p]; for (const b of when) joins[b] = newJoins[b];
+        return true;
+      }
+      cells.forEach(([p, b], i) => { line[p][b] = was[i]; });
+      return false;
+    };
+    while (exchanges(line, attempt)) { /* until none makes it better */ }
+    return { line, cost: [...each, ...joins].reduce((x, y) => x + y, 0) + steps / 1000 };
+  }
+  function exchanges(line, attempt) {
+    const done = played(line); let made = false;
+    for (const p of P) for (const q of P) for (const b of B) {
+      if (work > end) return false;
+      const l = line[p][b], m = line[q][b];
+      if (p === q || l < 0 || fixed(p, b) || fixed(q, b)) continue;
+      if (m >= 0) { if (p < q && l !== m && attempt([[p, b, m], [q, b, l]])) made = true; continue; }
+      if (!mayPlay[q][b]) continue;
+      if ((done[p] - done[q]) * unit - target[p] + target[q] === unit && attempt([[p, b, -1], [q, b, l]])) { done[p]--; done[q]++; made = true; continue; }
+      for (const c of B) if (c !== b && line[q][c] >= 0 && line[p][c] < 0 && mayPlay[p][c] && !fixed(q, c)
+        && attempt([[p, b, -1], [q, b, l], [q, c, -1], [p, c, line[q][c]]])) { made = true; break; }
+    }
+    return made;
+  }
+  let seed = 1;
+  const chance = k => { seed = seed * 48271 % 2147483647; return seed % k; };
+  function through(line) {
+    const done = played(line), all = [];
+    for (let i = 0; i < 60; i++) {
+      const [p, q, r] = [chance(n), chance(n), chance(n)], [b, c] = [chance(blocks), chance(blocks)];
+      if ((done[p] - done[q]) * unit - target[p] + target[q] !== unit || r === p || r === q || b === c || [p, q, r].includes(stays)) continue;
+      if (line[p][b] < 0 || line[r][b] >= 0 || !mayPlay[r][b] || fixed(p, b) || line[r][c] < 0 || line[q][c] >= 0 || !mayPlay[q][c] || fixed(r, c)) continue;
+      all.push([[p, b, -1], [r, b, line[p][b]], [r, c, -1], [q, c, line[r][c]]]);
+    }
+    return all;
+  }
+  function search(from) {
+    let best = polish(from);
+    for (let tries = Math.ceil(TRIES / (n * n * blocks)); tries > 0 && best.cost >= LINE && work < end; tries--) {
+      const line = best.line.map(row => [...row]);
+      for (let i = 0; i < 4; i++) {
+        const all = i % 2 ? through(line) : [];
+        if (!all.length) exchanges(line, cells => { all.push(cells); return false; });
+        if (all.length) for (const [p, b, l] of all[chance(all.length)]) line[p][b] = l;
+      }
+      const next = polish(line);
+      if (next.cost < best.cost) best = next;
+    }
+    return best;
+  }
+  function place(line) {
+    const court = [], last = P.map(() => -1);
+    work += blocks * (n + 4 * spots.length);
+    for (const b of B) {
+      const row = spots.map(() => null), left = [];
+      for (const p of P) if (line[p][b] >= 0) {
+        const s = fixed(p, b) ? first.indexOf(p) : b && court[b - 1][last[p]] === p && lineOf[last[p]] === line[p][b] ? last[p] : -1;
+        if (s >= 0) row[s] = p; else left.push(p);
+      }
+      const rules = [(p, s) => last[p] === s, (p, s) => last[p] >= 0 && spots[last[p]].pos === spots[s].pos, () => true];
+      for (const fits of rules) for (const p of [...left]) {
+        const s = spots.findIndex((_, i) => row[i] === null && lineOf[i] === line[p][b] && fits(p, i));
+        if (s >= 0) { row[s] = p; left.splice(left.indexOf(p), 1); }
+      }
+      row.forEach((p, s) => { if (p !== null) last[p] = s; });
+      court.push(row);
+    }
+    return court;
+  }
+  function moved(court) {
+    const last = P.map(() => null); let k = 0;
+    for (const row of court) row.forEach((p, s) => { if (p === null) return; if (last[p] !== null && last[p] !== spots[s].pos) k++; last[p] = spots[s].pos; });
+    return k;
+  }
+  let end = work;
+  const { line } = found.slice(0, 3).map(f => { end += EXCHANGES / 3; return search(f.line); }).reduce((a, b) => (b.cost < a.cost ? b : a));
+  const court = place(line);
+  return {
+    court, goal: keeper,
+    players: P.map(p => {
+      const inGoal = keeper.filter(k => k === p).length, field = line[p].filter(l => l >= 0).length;
+      return { goal: inGoal, field, total: inGoal + field, target: p === stays ? null : target[p] / unit };
+    }),
+    missing: court.map(row => row.filter(p => p === null).length),
+    changes: court.slice(1).map((row, i) => changesBetween(court[i], row, keeper[i], keeper[i + 1])),
+  };
+}
+function changesBetween(before, after, goalBefore = null, goalAfter = null) {
+  const was = [...before, goalBefore].filter(p => p !== null), is = [...after, goalAfter].filter(p => p !== null);
+  return { in: is.filter(p => !was.includes(p)), out: was.filter(p => !is.includes(p)) };
+}
+function possibleChanges(periods, minutes) {
+  return [0, 1, 2, 3, 4, 5].filter(c => Number.isInteger(minutes * 2 / (c + 1)) && (c === 0 || (minutes / (c + 1) >= 2 && periods * (c + 1) <= 16)));
+}
+function tellApart(names) {
+  const taken = new Set(names), seen = new Set();
+  return names.map(name => {
+    if (!seen.has(name)) { seen.add(name); return name; }
+    let k = 2; while (taken.has(`${name} (${k})`)) k++;
+    taken.add(`${name} (${k})`);
+    return `${name} (${k})`;
+  });
+}
+function range(k) { return Array.from({ length: k }, (_, i) => i); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+const MOST = 24, LONGEST = 30, MOST_PERIODS = 4, MOST_MINUTES = 60;
+const BACK3 = [['GK', 150, 300], ['LB', 205, 150], ['CB', 190, 300], ['RB', 205, 450]], BACK2 = [['GK', 150, 300], ['LB', 200, 190], ['RB', 200, 410]];
+const BACK4 = [['GK', 150, 300], ['LB', 205, 130], ['CB', 190, 245], ['CB', 190, 355], ['RB', 205, 470]];
+const GAMES = {
+  '5v5': { sport: 'basketball', time: [4, 8, 1], formations: {
+    '': [['PG', 610, 300], ['SG', 530, 130], ['SF', 530, 470], ['PF', 415, 195], ['C', 365, 415]] } },
+  '7v7': { sport: 'football', time: [2, 25, 1], formations: {
+    '2-3-1': [...BACK2, ['LM', 310, 130], ['CM', 300, 300], ['RM', 310, 470], ['ST', 430, 300]],
+    '3-2-1': [...BACK3, ['CM', 310, 210], ['CM', 310, 390], ['ST', 430, 300]],
+    '2-2-2': [...BACK2, ['CM', 310, 190], ['CM', 310, 410], ['ST', 425, 220], ['ST', 425, 380]],
+    '2-1-2-1': [...BACK2, ['DM', 270, 300], ['LM', 350, 150], ['RM', 350, 450], ['ST', 440, 300]] } },
+  '9v9': { sport: 'football', time: [2, 30, 2], formations: {
+    '3-2-3': [...BACK3, ['CM', 310, 210], ['CM', 310, 390], ['LW', 420, 130], ['ST', 430, 300], ['RW', 420, 470]],
+    '3-3-2': [...BACK3, ['LM', 315, 140], ['CM', 300, 300], ['RM', 315, 460], ['ST', 425, 220], ['ST', 425, 380]],
+    '3-4-1': [...BACK3, ['LM', 320, 110], ['CM', 305, 235], ['CM', 305, 365], ['RM', 320, 490], ['ST', 430, 300]],
+    '2-4-2': [...BACK2, ['LM', 320, 110], ['CM', 305, 235], ['CM', 305, 365], ['RM', 320, 490], ['ST', 425, 220], ['ST', 425, 380]] } },
+  '11v11': { sport: 'football', time: [2, 40, 1], formations: {
+    '4-3-3': [...BACK4, ['LM', 320, 190], ['CM', 300, 300], ['RM', 320, 410], ['LW', 420, 125], ['ST', 420, 300], ['RW', 420, 475]],
+    '4-4-2': [...BACK4, ['LM', 310, 120], ['CM', 300, 235], ['CM', 300, 365], ['RM', 310, 480], ['ST', 420, 235], ['ST', 420, 365]],
+    '4-2-3-1': [...BACK4, ['DM', 270, 240], ['DM', 270, 360], ['LM', 355, 120], ['AM', 350, 300], ['RM', 355, 480], ['ST', 440, 300]],
+    '3-5-2': [['GK', 150, 300], ['CB', 200, 170], ['CB', 195, 300], ['CB', 200, 430], ['LWB', 290, 90], ['CM', 300, 200], ['CM', 300, 300], ['CM', 300, 400], ['RWB', 290, 510], ['ST', 420, 235], ['ST', 420, 365]],
+    '4-1-4-1': [...BACK4, ['DM', 270, 300], ['LM', 360, 110], ['CM', 360, 230], ['CM', 360, 370], ['RM', 360, 490], ['ST', 440, 300]],
+    '5-3-2': [['GK', 150, 300], ['LWB', 220, 80], ['CB', 200, 190], ['CB', 195, 300], ['CB', 200, 410], ['RWB', 220, 520], ['LM', 300, 170], ['CM', 300, 300], ['RM', 300, 430], ['ST', 420, 235], ['ST', 420, 365]] } },
+};
+function linesOf({ game, formation }) {
+  if (GAMES[game].sport === 'basketball') return ['G', 'G', 'F', 'F', 'F'];
+  const rows = formation.split('-').map(Number);
+  return ['GK', ...rows.flatMap((k, i) => Array(k).fill(i === 0 ? 'D' : i === rows.length - 1 ? 'A' : 'M'))];
+}
+const spotsOf = ({ game, formation }) => GAMES[game].formations[formation];
+function onPage(game, [pos, x, y]) {
+  if (GAMES[game].sport === 'basketball') return { left: (538 - y) / 476 * 100, top: (x - 268) / 464 * 100 };
+  return { left: Math.min(91, Math.max(9, (y - 52) / 496 * 100)), top: pos === 'GK' ? 91 : 73 - (x - 190) / 250 * 62 };
+}
+function roomFor(s, i) {
+  const all = spotsOf(s).map(spot => onPage(s.game, spot)), me = all[i];
+  return Math.min(34, 2 * me.left, 2 * (100 - me.left), ...all.filter(o => o !== me && Math.abs(o.top - me.top) < 17).map(o => Math.abs(o.left - me.left) - 1));
+}
+function parseNames(text) {
+  let lines = text.split(/\r?\n/).map(l => l.replace(/^[\s•·*–—-]+/, '').trim()).filter(Boolean);
+  if (lines.length > 1 && lines.every((l, i) => new RegExp(`^${i + 1}\\s*[.)]\\s*\\S`).test(l))) lines = lines.map(l => l.replace(/^\d+\s*[.)]\s*/, ''));
+  return lines.flatMap(line => {
+    const whole = withNumber(line);
+    if (/^\d+ [^,;\t]+$/.test(whole) && !/^[\d\s]+$/.test(whole)) return [whole];
+    if (/^\d+(\s+\d+)+$/.test(line)) return line.split(/\s+/);          // "4 5 7 10"
+    return line.split(/[,;\t]/).map(withNumber);
+  }).map(name => name.replace(/\s+/g, ' ').trim().slice(0, LONGEST).trim()).filter(Boolean).slice(0, MOST);
+}
+const withNumber = part => part.trim().replace(/^#?\s*(\d{1,3})\s*[.):,;\t–-]?\s*(?=\p{L})/u, '$1 ').replace(/^#(?=\d+$)/, '');
+const fresh = () => ({ game: '9v9', formation: '3-2-3', text: '', names: [], court: Array(9).fill(null), bench: [], ...timeOf('9v9'), keeperChanges: false, second: null, notes: [], edits: [], remade: false });
+function timeOf(game) { const [periods, minutes, changes] = GAMES[game].time; return { periods, minutes, changes }; }
+const seated = s => {
+  const bench = [...s.bench], court = s.court.map(name => name ?? bench.shift() ?? null);
+  return { ...s, court, bench };
+};
+function setText(s, text) {
+  const names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
+  if (names.length === s.names.length) s.names.forEach((old, i) => { if (!now.has(old) && !before.has(names[i])) renamed.set(old, names[i]); });
+  const keep = name => (now.has(name) ? name : renamed.get(name) ?? null);
+  const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second);
+  const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
+  const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench]);
+  return seated({ ...s, text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+}
+function moveTo(s, next) {
+  const was = spotsOf(s), spots = spotsOf(next), wasLine = linesOf(s), line = linesOf(next), court = spots.map(() => null);
+  let left = s.court.map((name, from) => ({ name, from })).filter(x => x.name !== null);
+  const rules = [(i, j) => was[i][0] === spots[j][0], (i, j) => wasLine[i] === line[j], (i, j) => spots[j][0] !== 'GK' || !left.some(x => x.from !== i)];
+  for (const fits of rules) {
+    const pairs = left.flatMap(({ name, from }) => spots.flatMap((to, j) => (court[j] === null && fits(from, j) ? [{ name, j, far: Math.hypot(to[1] - was[from][1], to[2] - was[from][2]) }] : [])));
+    for (const { name, j } of pairs.sort((a, b) => a.far - b.far)) if (court[j] === null && !court.includes(name)) court[j] = name;
+    left = left.filter(x => !court.includes(x.name));
+  }
+  return seated({ ...next, court, bench: [...left.map(x => x.name), ...s.bench] });
+}
+function setFormation(s, formation) { return formation === s.formation ? s : moveTo(s, { ...s, formation }); }
+function setGame(s, game) {
+  if (game === s.game) return s;
+  const formation = Object.keys(GAMES[game].formations)[0], size = GAMES[game].formations[formation].length;
+  const usual = timeOf(s.game), untouched = Object.keys(usual).every(k => usual[k] === s[k]);      // a time the coach has set stays
+  const next = { ...s, ...(untouched ? timeOf(game) : {}), game, formation };
+  if (GAMES[game].sport === GAMES[s.game].sport) return moveTo(s, next);
+  const everybody = [...s.court.filter(Boolean), ...s.bench];
+  return { ...next, court: Array.from({ length: size }, (_, i) => everybody[i] ?? null), bench: everybody.slice(size) };
+}
+function setTime(s, part) {
+  const next = { ...s, ...part }, whole = (n, most) => Math.min(most, Math.max(1, Math.round(n) || 1));
+  next.periods = whole(next.periods, MOST_PERIODS); next.minutes = whole(next.minutes, MOST_MINUTES);
+  next.changes = possibleChanges(next.periods, next.minutes).filter(c => c <= next.changes).at(-1);
+  return next;
+}
+const canChangeKeeper = s => GAMES[s.game].sport === 'football' && s.periods % 2 === 0;
+function swap(s, a, b) {
+  const next = { ...s, court: [...s.court], bench: [...s.bench] };
+  const list = at => ('court' in at ? [next.court, at.court] : [next.bench, at.bench]), [la, i] = list(a), [lb, j] = list(b);
+  [la[i], lb[j]] = [lb[j], la[i]];
+  return next;
+}
+const noteOf = (s, name) => s.notes.find(x => x.name === name) ?? { name, from: 0, to: null, noDouble: false };
+function setNote(s, name, part) {
+  const note = { ...noteOf(s, name), ...part }, others = s.notes.filter(x => x.name !== name);
+  return { ...s, notes: note.from || note.to !== null || note.noDouble ? [...others, note] : others };
+}
+const complete = s => ({ second: null, notes: [], edits: [], remade: false, ...s });
+function isState(s) {
+  const text = x => typeof x === 'string';
+  if (!s || !GAMES[s.game]?.formations[s.formation] || !text(s.text) || ![s.names, s.court, s.bench].every(Array.isArray)) return false;
+  const whole = (n, most) => Number.isInteger(n) && n >= 1 && n <= most;
+  if (!whole(s.periods, MOST_PERIODS) || !whole(s.minutes, MOST_MINUTES) || !possibleChanges(s.periods, s.minutes).includes(s.changes) || typeof s.keeperChanges !== 'boolean') return false;
+  const ours = n => n === null || s.names.includes(n), minute = m => Number.isInteger(m * 2) && m >= 0, blocks = s.periods * (s.changes + 1);
+  if (!Array.isArray(s.notes) || !Array.isArray(s.edits) || typeof s.remade !== 'boolean' || !ours(s.second)) return false;
+  if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;
+  if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
+  const placed = [...s.court.filter(n => n !== null), ...s.bench];
+  return s.court.length === spotsOf(s).length && placed.every(text) && [...placed].sort().join('\n') === [...s.names].sort().join('\n')
+    && new Set(placed).size === placed.length && !(s.court.includes(null) && s.bench.length);
+}
+const hasGoal = s => GAMES[s.game].sport === 'football';
+const blocksOf = s => s.periods * (s.changes + 1), lengthOf = s => s.minutes / (s.changes + 1);
+function timeThere(s, name) {
+  const { from, to } = noteOf(s, name), blocks = blocksOf(s), first = Math.min(blocks - 1, Math.ceil(from / lengthOf(s)));
+  return { from: first, to: to === null ? blocks : Math.max(first + 1, Math.min(blocks, Math.floor(to / lengthOf(s)))) };
+}
+const secondKeeper = s => (s.second && s.second !== s.court[0] ? s.second : s.bench[0] ?? s.court.slice(1).find(Boolean) ?? null);
+function inputOf(s) {
+  const blocks = blocksOf(s), goal = hasGoal(s), skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
+  const players = s.names.map(name => ({ ...timeThere(s, name), noDouble: noteOf(s, name).noDouble }));
+  const there = (name, b) => name !== null && players[index(name)].from <= b && b < players[index(name)].to;
+  const change = goal && s.keeperChanges && canChangeKeeper(s), second = secondKeeper(s);
+  return {
+    players, blocks, spots: spotsOf(s).slice(skip).map(([pos], i) => ({ pos, line: lines[i + skip] })),
+    start: s.court.slice(skip).map(name => (name === null ? null : index(name))),
+    goal: goal && s.court[0] !== null ? Array.from({ length: blocks }, (_, b) => {
+      const two = [s.court[0], second], order = change && b >= blocks / 2 ? two.reverse() : two;
+      return index([...order, ...s.names].find(name => there(name, b)) ?? null);
+    }) : [],
+  };
+}
+let lastKey = null, lastPlan = null;
+const isReady = s => JSON.stringify(inputOf(s)) === lastKey;
+function fair(s) {
+  const input = inputOf(s), key = JSON.stringify(input);
+  if (key !== lastKey) { lastPlan = fairPlan(input); lastKey = key; }
+  return lastPlan;
+}
+function settle(before, after) {
+  return after.edits.length && JSON.stringify(inputOf(before)) !== JSON.stringify(inputOf(after)) ? { ...after, edits: [], remade: true } : after;
+}
+function schedule(s) {
+  const plan = fair(s), length = lengthOf(s), goal = hasGoal(s), name = p => (p === null ? null : s.names[p]);
+  const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name));
+  const courts = base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court);
+  const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: courts[b] !== base[b] }));
+  const players = s.names.map((who, p) => {
+    const inGoal = goal ? courts.filter(c => c[0] === who).length : 0, all = courts.filter(c => c.includes(who)).length, x = plan.players[p];
+    return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null ? null : x.target * length, keeper: x.target === null && all === inGoal, ...timeThere(s, who), note: noteOf(s, who) };
+  });
+  return { blocks, players, words: s.names.length ? words(s, courts, base, players) : [] };
+}
+function blocksFrom(s, courts) {
+  const spot = (row, who) => spotsOf(s)[row.indexOf(who)][0];
+  return courts.map((court, b) => {
+    const before = courts[b - 1], { in: on, out } = b ? changesBetween(before, court) : { in: [], out: [] };
+    return {
+      court, bench: s.names.filter(n => !court.includes(n) && isThere(s, n, b)), time: timeOfBlock(s, b),
+      in: on.map(who => ({ name: who, pos: spot(court, who) })), out,
+      moves: b ? court.filter(who => who !== null && before.includes(who) && spot(before, who) !== spot(court, who)).map(who => ({ name: who, pos: spot(court, who) })) : [],
+    };
+  });
+}
+function timeOfBlock(s, b) {
+  const perPeriod = s.changes + 1, period = Math.floor(b / perPeriod) + 1, inside = b % perPeriod, left = s.minutes - inside * lengthOf(s);
+  if (!b) return ['Start', ''];
+  if (!hasGoal(s)) return [`${{ 4: 'Q', 2: 'H' }[s.periods] ?? 'P'}${period}`, inside ? `${Math.floor(left)}:${left % 1 ? '30' : '00'} left` : 'start'];
+  return [`${minutes(b * lengthOf(s))}'`, inside ? '' : b * 2 === blocksOf(s) ? 'half-time' : s.periods === 4 ? `quarter ${period}` : `period ${period}`];
+}
+const longTime = (s, b) => (hasGoal(s) ? timeOfBlock(s, b)[0] : timeOfBlock(s, b).join(', ').replace(', start', ' start'));
+const shortTime = (s, b) => (hasGoal(s) ? timeOfBlock(s, b)[0] : timeOfBlock(s, b).join(' ').replace(/ (left|start)$/, ''));
+const isThere = (s, name, b) => { const { from, to } = timeThere(s, name); return b >= from && b < to; };
+const minutes = m => `${Math.floor(m) || (m % 1 ? '' : 0)}${m % 1 ? '½' : ''}`;
+function words(s, courts, base, players) {
+  const all = [], empty = Math.max(0, ...courts.map(c => c.filter(n => n === null).length));
+  if (empty) all.push(empty === 1 ? 'You are one player short: a spot stays empty.' : `You are ${empty} players short: some spots stay empty.`);
+  const counted = players.filter(p => p.target !== null), most = (list, by) => list.reduce((a, p) => (by(p) > by(a) || (by(p) === by(a) && p.total !== p.was && a.total === a.was) ? p : a));
+  if (s.edits.length && counted.length > 1) {
+    const spread = by => Math.max(...counted.map(by)) - Math.min(...counted.map(by));
+    if (spread(p => p.total - p.target) > spread(p => p.was - p.target) + 1e-6) {
+      const more = most(counted, p => p.total - p.target), less = most(counted, p => p.target - p.total);
+      if (more.from === less.from && more.to === less.to) all.push(`${more.name} now plays ${minutes(more.total - less.total)} minutes more than ${less.name}.`);
+      else {
+        const p = most([more, less], x => Math.abs(x.total - x.target)), by = Math.max(1, Math.round(Math.abs(p.total - p.target)));
+        all.push(`${p.name} now plays about ${by} ${by === 1 ? 'minute' : 'minutes'} ${p.total > p.target ? 'more' : 'less'} than a fair share.`);
+      }
+    }
+  }
+  const twice = (rows, name) => rows.some((c, b) => b && isThere(s, name, b) && isThere(s, name, b - 1) && !c.includes(name) && !rows[b - 1].includes(name));
+  for (const p of players) if (p.note.noDouble && twice(courts, p.name)) all.push(twice(base, p.name) ? `${p.name} still sits twice in a row: fair minutes come first.` : `${p.name} now sits twice in a row.`);
+  return all;
+}
+function swapInBlock(s, b, one, two) {
+  const block = schedule(s).blocks[b], court = [...block.court], bench = [...block.bench];
+  const list = at => ('court' in at ? [court, at.court] : [bench, at.bench]), [la, i] = list(one), [lb, j] = list(two);
+  [la[i], lb[j]] = [lb[j], la[i]];
+  if (b === 0) {
+    const rest = [...s.bench, ...s.court].filter(n => n !== null && !court.includes(n));
+    return settle(s, { ...s, court: court.map(n => n ?? rest.shift() ?? null), bench: rest });
+  }
+  const others = s.edits.filter(e => e.block !== b), was = schedule({ ...s, edits: others }).blocks[b].court;
+  return { ...s, remade: false, edits: JSON.stringify(court) === JSON.stringify(was) ? others : [...others, { block: b, court }] };
+}
+const backToFair = s => ({ ...s, edits: [], remade: false });
+function sheetOf(s) {
+  const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
+  const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
+    .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court) };
+}
+function readSheet(x) {
+  const length = lengthOf(x), all = blocksOf(x), goal = GAMES[x.game].sport === 'football';
+  const players = x.names.map(name => {
+    const total = x.courts.filter(c => c.includes(name)).length, inGoal = goal ? x.courts.filter(c => c[0] === name).length : 0, { from, to } = timeThere(x, name);
+    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : ''].filter(Boolean) };
+  });
+  return {
+    title: `${goal ? `${x.game}, ${x.formation}` : 'Basketball'}, ${x.periods} × ${x.minutes} minutes`,
+    blocks: blocksFrom(x, x.courts), players: [...players.filter(p => !p.keeper), ...players.filter(p => p.keeper)],
+  };
+}
+function withoutNames(names) {
+  const taken = new Set();
+  return names.map(name => {
+    const label = name.match(/^\d{1,3}(?=\s|$)/)?.[0] ?? (name.match(/\p{L}+/gu) ?? ['?']).slice(0, 3).map(w => [...w][0].toUpperCase()).join('');
+    let one = label; for (let k = 2; taken.has(one); k++) one = /\d$/.test(label) ? `${label} (${k})` : `${label}${k}`;
+    taken.add(one);
+    return one;
+  });
+}
+function relabel(x, labels) {
+  const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
+  return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)) };
+}
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', NOBODY = 31, LINK = 1;
+const sum = text => { let h = 7; for (const c of text) h = (h * 31 + c.charCodeAt(0)) % 1296; return h.toString(36).padStart(2, '0'); };
+function pack(x) {
+  let bits = '';
+  const put = (n, size) => { bits += n.toString(2).padStart(size, '0'); }, who = name => (name === null ? NOBODY : x.names.indexOf(name)), length = lengthOf(x);
+  put(LINK, 4); put(Object.keys(GAMES).indexOf(x.game), 3); put(Object.keys(GAMES[x.game].formations).indexOf(x.formation), 4);
+  put(x.periods, 3); put(x.minutes, 6); put(x.changes, 3); put(x.names.length, 5); put(x.notes.length, 5);
+  for (const n of x.notes) { put(who(n.name), 5); put(n.from / length, 5); put(n.to === null ? blocksOf(x) : n.to / length, 5); }
+  for (const name of x.courts.flat()) put(who(name), 5);
+  for (const byte of new TextEncoder().encode(x.names.join('\n'))) put(byte, 8);
+  const text = bits.match(/.{1,6}/g).map(b => LETTERS[parseInt(b.padEnd(6, '0'), 2)]).join('');
+  return text + sum(text);
+}
+function unpack(packed) {
+  const text = packed.slice(0, -2);
+  if (packed.length > 4000 || !/^[\w-]{8,}$/.test(packed) || sum(text) !== packed.slice(-2)) return null;
+  const bits = [...text].map(c => LETTERS.indexOf(c).toString(2).padStart(6, '0')).join('');
+  let at = 0; const take = size => { const n = parseInt(bits.slice(at, at + size) || '0', 2); at += size; return n; };
+  if (take(4) !== LINK) return null;
+  const game = Object.keys(GAMES)[take(3)], formation = game && Object.keys(GAMES[game].formations)[take(4)];
+  if (formation === undefined) return null;
+  const x = { game, formation, periods: take(3), minutes: take(6), changes: take(3) }, count = take(5), late = take(5);
+  if (!x.periods || x.periods > MOST_PERIODS || !x.minutes || x.minutes > MOST_MINUTES || !possibleChanges(x.periods, x.minutes).includes(x.changes) || !count || count > MOST || late > count) return null;
+  const blocks = blocksOf(x), length = lengthOf(x), notes = Array.from({ length: late }, () => [take(5), take(5), take(5)]);
+  const courts = Array.from({ length: blocks }, () => spotsOf(x).map(() => take(5)));
+  const bytes = []; while (at + 8 <= bits.length) bytes.push(take(8));
+  const names = new TextDecoder().decode(new Uint8Array(bytes)).split('\n'), known = i => i < count;
+  if (names.length !== count || new Set(names).size !== count || names.some(n => !n.trim() || n.length > 40)) return null;
+  if (!notes.every(([p, from, to]) => known(p) && from < to && to <= blocks) || new Set(notes.map(n => n[0])).size !== late) return null;
+  if (!courts.every(c => c.every(i => i === NOBODY || known(i)) && new Set(c.filter(known)).size === c.filter(known).length)) return null;
+  return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })) };
+}
+const PAPER = { width: 506, height: 600 };
+const SIDE = 190, GAP = 16, FOOT = 18, FONT = 'Helvetica, Arial, sans-serif', SIZES = [[21, 16], [19.5, 14], [18, 13], [16.5, 12], [15, 11], [14, 10], [14, 6]];
+const clean = text => String(text).replace(/[\p{Cc}\p{Cs}\ufffe\uffff]/gu, '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function drawSheet(x, court, measure) {
+  const { title, blocks, players } = readSheet(x), { width: W, height: H } = PAPER, n = v => Math.round(v * 100) / 100;
+  const write = (px, y, text, size, { bold = false, end = '' } = {}) => (text === '' ? '' : `<text x="${n(px)}" y="${n(y)}" font-size="${size}"${bold ? ' font-weight="700"' : ''}${end ? ` text-anchor="${end}"` : ''}>${clean(text)}</text>`);
+  const rule = (x1, y, x2, wide) => `<path d="M${n(x1)} ${n(y)}H${n(x2)}" stroke="#000" stroke-width="${wide}"/>`;
+  const cut = (text, size, bold, room) => {
+    if (measure(text, size, bold) <= room) return text;
+    let all = [...text]; while (all.length > 1 && measure(`${all.join('').trim()}…`, size, bold) > room) all.pop();
+    return `${all.join('').trim()}…`;
+  };
+  const changesIn = (size, apart, width) => {
+    const second = Math.max(14, size * 0.8), high = size * 1.24, big = size * 1.3, times = Math.max(...blocks.slice(1).map(b => Math.max(measure(b.time[0], big, true), measure(b.time[1], second, true)))) + 12;
+    const word = measure('MOVE', size * 0.7, true) + 8, room = width - times - word, small = size * 0.72;
+    return blocks.slice(1).map(b => {
+      const lines = [];
+      for (const [kind, all] of [['IN', b.in], ['OUT', b.out.map(name => ({ name }))], ['MOVE', b.moves]]) {
+        let left = room, first = true, line = null;
+        all.forEach((p, i) => {
+          const bold = kind === 'IN', pos = p.pos ? ` ${p.pos}` : '', tail = `${pos}${i < all.length - 1 ? ',' : ''}`, wide = measure(tail, small, false), name = cut(p.name, size, bold, room - wide - 4), all_ = measure(name, size, bold) + wide;
+          if (!line || all_ > left) { line = { kind: first ? kind : '', parts: [] }; lines.push(line); left = room; first = false; }
+          line.parts.push({ at: room - left, name, bold, tail, after: measure(name, size, bold) });
+          left -= all_ + size * 0.35;
+        });
+      }
+      const timeHigh = big + (b.time[1] ? second * 1.3 : 0), height = Math.max(timeHigh, (lines.length || 1) * high) + apart;
+      const draw = (x0, y) => [
+        write(x0, y + big * 0.98, b.time[0], big, { bold: true }), b.time[1] ? write(x0, y + big + second * 1.13, b.time[1], second, { bold: true }) : '',
+        ...(lines.length ? lines.map((l, i) => { const base = y + size + i * high; return [l.kind ? write(x0 + times, base, l.kind, size * 0.7, { bold: true }) : '', ...l.parts.map(p => write(x0 + times + word + p.at, base, p.name, size, { bold: p.bold }) + write(x0 + times + word + p.at + p.after, base, p.tail, small).replace('<text ', '<text xml:space="preserve" '))].join(''); }) : [write(x0 + times, y + size, 'No change', size)]),
+        rule(x0, y + height - apart * 0.42, x0 + width, 0.75),
+      ].join('');
+      return { height, draw };
+    });
+  };
+  const top = 58, left = W - SIDE - GAP, end = H - FOOT, still = blocks.length < 2 || blocks.slice(1).every(b => !b.in.length && !b.out.length && !b.moves.length);
+  const high = rows => rows.reduce((sum_, r) => sum_ + r.height, 0);
+  let rows = []; if (!still) for (const [size, apart] of SIZES) { rows = changesIn(size, apart, left); if (high(rows) <= end - top) break; }
+  const page = [], pages = [page];
+  const head = (to, more) => to.push(write(0, 20, 'Match Day', 22, { bold: true }), write(W, 20, title, 12, { bold: true, end: 'end' }), rule(0, 29, W, 1.5), write(0, 46, more, 12, { bold: true }));
+  head(page, 'Changes');
+  let y = top, to = page;
+  if (still) page.push(write(0, y + 14, 'Nobody changes.', 14));
+  const fits = high(rows) <= end - top;
+  if (fits) for (const r of rows) { page.push(r.draw(0, y)); y += r.height; }
+  else {
+    const wide = changesIn(14, 10, W);
+    rows.forEach((r, i) => {
+      let use = to === page ? r : wide[i];
+      if (y + use.height > end) { to = []; pages.push(to); head(to, 'Changes, page ' + pages.length); y = top; use = wide[i]; }
+      to.push(use.draw(0, y)); y += use.height;
+    });
+    page.push(write(0, H - 3, 'The changes go on on page 2.', 10, { bold: true }));
+  }
+  const x0 = W - SIDE, spots = spotsOf(x), start = blocks[0], courtHigh = SIDE * court.box[3] / court.box[2];
+  page.push(write(x0, 46, 'Start', 12, { bold: true }), `<svg x="${x0}" y="54" width="${SIDE}" height="${n(courtHigh)}" viewBox="${court.box.join(' ')}">${court.inside.replace(/<rect width="1000"[^>]*>(<\/rect>)?/, '').replace(/fill="(?!none|white)[^"]*"/g, 'fill="none"').replace(/"white"/g, '"#000"')}</svg>`);
+  spots.forEach((spot, i) => {
+    const at = onPage(x.game, spot), cx = x0 + SIDE * at.left / 100, cy = 54 + courtHigh * at.top / 100 - 3, name = start.court[i], shown = name === null ? '' : cut(name, 9.5, true, roomFor(x, i) / 100 * SIDE), wide = measure(shown, 9.5, true) + 4;
+    page.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="10" fill="#fff" stroke="#000" stroke-width="1.5"${name === null ? ' stroke-dasharray="3 2"' : ''}/>`, write(cx, cy + 2.8, spot[0], 8, { bold: true, end: 'middle' }));
+    if (shown) page.push(`<rect x="${n(cx - wide / 2)}" y="${n(cy + 10.5)}" width="${n(wide)}" height="11" fill="#fff"/>`, write(cx, cy + 19.5, shown, 9.5, { bold: true, end: 'middle' }));
+  });
+  let down = 54 + courtHigh + 16;
+  const each = SIDE / Math.ceil(start.bench.length / 5) - 8, bench = [[]];
+  for (const name of start.bench) { const text = start.bench.length < 6 || measure(start.bench.join(', '), 11, false) < 4 * SIDE ? cut(name, 11, false, SIDE - 8) : cut(name, 11, false, each); if (measure([...bench.at(-1), text].join(', '), 11, false) > SIDE - 6) bench.push([]); bench.at(-1).push(text); }
+  page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
+  (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
+  down += 9; page.push(write(x0, down, 'Minutes', 12, { bold: true })); down += 5;
+  const step = Math.min(16, (end - down) / players.length), size = Math.min(11.5, n(step * 0.74));
+  for (const p of players) {
+    const note = [p.goal ? (p.keeper ? 'in goal' : `${minutes(p.goal)} in goal`) : '', ...p.notes].filter(Boolean).join(', '), small = size * 0.8, wide = note ? measure(note, small, false) + 8 : 0;
+    page.push(rule(x0, down, W, 0.4), write(x0, down + step * 0.74, cut(p.name, size, false, SIDE - 28 - wide), size), note ? write(W - 26, down + step * 0.74, note, small, { end: 'end' }) : '', write(W, down + step * 0.74, minutes(p.total), size, { bold: true, end: 'end' }));
+    down += step;
+  }
+  for (const p of pages) p.push(write(W, H - 3, 'courtdraw.app/match-day', 9, { end: 'end' }));
+  return pages.map(p => p.join(''));
+}
+function asSvg(pages, title, { margin = 0, scale = 0 } = {}) {
+  const w = PAPER.width + 2 * margin, h = (PAPER.height + margin) * pages.length + margin;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${scale ? ` width="${w * scale}" height="${h * scale}"` : ''} role="img" aria-label="${clean(title)}" font-family="${FONT}" fill="#000"><rect width="${w}" height="${h}" fill="#fff"/>${pages.map((p, i) => `<g transform="translate(${margin} ${margin + i * (PAPER.height + margin)})">${p}</g>`).join('')}</svg>`;
+}
+const pictureSize = (pages, margin, scale) => [(PAPER.width + 2 * margin) * scale, ((PAPER.height + margin) * pages + margin) * scale];
+const VERSION = 1;
+function packTeam(s) {
+  const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
+  const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
+    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade];
+  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unpackTeam(text) {
+  try {
+    const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    const name = i => (i === -1 ? null : names[i]);
+    const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade });
+    return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
+  } catch { return null; }
+}
+function markOf(text) {
+  let n = 5381;
+  for (const c of text) n = (n * 33 + c.charCodeAt(0)) % 4294967296;
+  return `${text.length}-${n.toString(36)}`;
+}
+const APP = 'https://matchday.courtdraw.app';
+const NO_OFFER = 'courtdraw_match_day_no_install', INSTALLED = 'courtdraw_match_day_installed';
+function deviceOf({ userAgent: ua = '', platform = '', maxTouchPoints = 0 }) {
+  const small = /iphone|ipod/i.test(ua), ipad = !small && (/ipad/i.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1)), apple = small || ipad;
+  const inside = /FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter|LinkedInApp|Pinterest|\bLine\/|GSA\/|; wv\)/i.test(ua);
+  return { apple, ipad, inside, browser: /CriOS/.test(ua) ? 'chrome' : /FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo/.test(ua) ? 'other' : 'safari' };
+}
+function stepsFor({ apple, ipad, inside, browser }) {
+  const add = [['add', 'Tap Add to Home Screen', 'Not in sight? Scroll down, or tap View More.'], ['done', 'Tap Add', 'If you see “Open as Web App”, leave it on.']];
+  const menu = [['dots', 'Open the menu of your browser', 'The three dots.'], ['add', 'Tap Install app or Add to Home screen', 'Then confirm.']];
+  if (inside) return [['dots', `Open this page in ${apple ? 'Safari' : 'Chrome'} first`, `You are inside another app. Tap its menu, then Open in ${apple ? 'Safari' : 'Chrome'} or Open in browser.`], ...(apple ? [['share', 'Then tap Share', 'And follow the steps that you see there.']] : [['add', 'Then tap Install', 'You find the button on this page.']])];
+  if (!apple) return menu;
+  if (browser === 'chrome') return [['share', 'Tap Share', 'In the address bar of Chrome.'], ...add];
+  if (browser === 'other') return [['share', 'Tap Share', 'In the address bar or the menu of your browser.'], ...add];
+  return [['share', 'Tap Share', ipad ? 'At the top right of Safari.' : 'At the bottom of Safari. Not there? Tap the three dots first.'], ...add];
+}
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isHandheld = () => matchMedia('(pointer: coarse)').matches;
+const flag = (key, on) => { try { if (on === undefined) return localStorage.getItem(key) === '1'; if (on) localStorage.setItem(key, '1'); else localStorage.removeItem(key); } catch { /* storage blocked */ } return false; };
+const offerIsClosed = () => flag(NO_OFFER), closeOffer = () => flag(NO_OFFER, true), isOnThisPhone = () => flag(INSTALLED);
+function countInstall(what, more = {}) { if (window.cookieChoice?.() === 'yes') gtag('event', what, { event_category: 'install', app: 'match_day', ...more }); }
+let installer = null;
+function watchInstall(ready, installed) {
+  let told = false;
+  const done = () => { if (told) return; told = true; flag(INSTALLED, true); countInstall('app_install', { platform: 'android' }); installed(); };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = { event: e, done }; flag(INSTALLED, false); ready(true); });
+  addEventListener('appinstalled', done);
+}
+const canInstall = () => !!installer;
+async function askToInstall() {
+  const { event, done } = installer; installer = null;
+  event.prompt();
+  const yes = (await event.userChoice).outcome === 'accepted';
+  if (yes) done();
+  return yes;
+}
+const KEY = 'courtdraw_match_day', KEPT = 40;
+const $ = id => document.getElementById(id);
+const STEPS = ['match', 'line-up', 'plan'];
+let state = fresh(), undo = [], step = 'match', chosen = null, canKeep = true;
+let openBlock = null, openPlayer = null;      // what is open on the plan screen
+const isApp = document.body.hasAttribute('data-app'), HOME = isApp ? 'https://courtdraw.app' : location.origin;
+const isShared = typeof window.sharedSheet === 'string', shared = isShared ? unpack(window.sharedSheet) : null;
+try {
+  const kept = isShared ? null : JSON.parse(localStorage.getItem(KEY));
+  const mine = s => !!s && isState(complete(s));
+  if (kept?.v === 1 && mine(kept.state)) {
+    state = complete(kept.state); step = STEPS.includes(kept.step) ? kept.step : 'match';
+    undo = Array.isArray(kept.undo) ? kept.undo.filter(u => mine(u?.state) && typeof u.what === 'string').map(u => ({ ...u, state: complete(u.state) })) : [];
+  }
+} catch { /* nothing there, or not ours */ }
+function keep() {
+  if (isShared) return;
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, state, undo, step })); canKeep = true; }
+  catch { canKeep = false; }
+  $('not-kept').hidden = canKeep;
+}
+{
+  const here = new URL(location.href), game = { football: '9v9', basketball: '5v5' }[here.searchParams.get('sport')];
+  if (game && !isShared && !state.names.length && GAMES[state.game].sport !== GAMES[game].sport) { state = setGame(state, game); undo = []; keep(); }
+  if (here.searchParams.has('sport')) { here.searchParams.delete('sport'); history.replaceState(history.state, '', here); }
+}
+{
+  const [, game, formation] = /^#board=(\w+),([\w-]*)$/.exec(location.hash) || [];
+  if (!isApp && Object.hasOwn(GAMES, game ?? '') && Object.hasOwn(GAMES[game].formations, formation)) { queuePlay({ game, formation }); location.replace('/app?loadplay=1'); }
+}
+function change(next, what, { sameStep = false, say = '' } = {}) {
+  next = settle(state, next); hideOffer();
+  if (JSON.stringify(next) === JSON.stringify(state)) return;
+  if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
+  if (!sameStep) undo = [...undo, { state, what }].slice(-KEPT);
+  state = next; chosen = null;
+  keep(); show(); tell(say);
+}
+const REMADE = 'The plan was made again, without your changes. Undo brings them back.';
+function takeBack() {
+  const last = undo.pop();
+  if (!last) return;
+  state = last.state; chosen = null; typing = null; hideOffer();
+  keep(); show(); tell(`Undone: ${last.what}.`);
+}
+function hint() {
+  const players = state.names.length, empty = state.court.filter(n => n === null).length;
+  if (chosen) return `${nameAt(chosen) ?? 'Empty spot'}: now tap the other player.`;
+  if (step === 'plan' && !wide.matches) return openBlock === null || !players ? '' : 'Tap two to swap, or drag.';
+  if (!players) return 'Add your players first.';
+  if (empty) return `${empty === 1 ? '1 spot is' : `${empty} spots are`} empty.`;
+  return 'Tap two to swap, or drag.';
+}
+function rhythm(s) {
+  if (s.changes) return `Players change every ${minutes(lengthOf(s))} minutes.`;
+  return s.periods > 1 ? 'Players change only between periods.' : 'Nobody changes.';
+}
+function tell(words) { $('say').textContent = words || (step !== 'match' || wide.matches ? hint() : ''); }
+const wide = matchMedia('(min-width: 900px)');
+const teamOn = on => (on === 'plan' ? schedule(state).blocks[openBlock] : state);
+const nameAt = at => ('court' in at ? teamOn(at.on).court[at.court] : teamOn(at.on).bench[at.bench]);
+const isChosen = at => !!chosen && JSON.stringify(at) === JSON.stringify(chosen);
+function buttons(box, count, make) {
+  while (box.children.length > count) box.lastChild.remove();
+  while (box.children.length < count) { const b = document.createElement('button'); b.type = 'button'; box.append(b); }
+  [...box.children].forEach(make);
+}
+function show() {
+  if (isShared) return;
+  const { sport, formations } = GAMES[state.game], football = sport === 'football';
+  document.body.dataset.step = step;
+  for (const b of document.querySelectorAll('[data-go]')) if (b.dataset.go === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  for (const r of document.querySelectorAll('[name="sport"]')) r.checked = r.value === sport;
+  for (const r of document.querySelectorAll('[name="size"]')) r.checked = r.value === state.game;
+  $('sizes').hidden = !football;
+  $('goal-first').hidden = !football;
+  if ($('names').value !== state.text) $('names').value = state.text;
+  const typed = parseNames(state.text).length;
+  $('count').textContent = typed;
+  $('too-many').hidden = typed < MOST;
+  $('undo').disabled = !undo.length;
+  for (const part of ['periods', 'minutes']) if ($(part) !== document.activeElement || !$(part).value || +$(part).value === state[part]) $(part).value = state[part];
+  for (const b of document.querySelectorAll('[data-more]')) b.setAttribute('aria-disabled', state[b.dataset.more] === (+b.dataset.by < 0 ? 1 : b.dataset.more === 'periods' ? MOST_PERIODS : MOST_MINUTES));
+  const can = possibleChanges(state.periods, state.minutes);
+  for (const r of document.querySelectorAll('[name="changes"]')) { r.parentNode.hidden = !can.includes(+r.value); r.checked = +r.value === state.changes; }
+  $('every').textContent = rhythm(state);
+  $('keeper-box').hidden = !canChangeKeeper(state);
+  for (const r of document.querySelectorAll('[name="keeper"]')) r.checked = (r.value === 'changes') === state.keeperChanges;
+  $('second-box').hidden = !state.keeperChanges || state.names.length < 2;
+  options($('second'), state.names.filter(n => n !== state.court[0]).map(n => [n, n]), secondKeeper(state));
+  $('formation-box').hidden = !football;
+  options($('formation'), Object.keys(formations).map(f => [f, f]), state.formation);
+  for (const c of document.querySelectorAll('.court svg')) c.toggleAttribute('hidden', c.dataset.sport !== sport);
+  team('line-up', $('men'), $('bench'));
+  $('nobody').hidden = !!state.bench.length;
+  $('out').hidden = $('to-board').hidden = !state.names.length;
+  if (!state.names.length) askNames(false);
+  showPlan();
+}
+function options(select, all, value) {
+  const of = JSON.stringify(all);
+  if (select.dataset.of !== of) { select.replaceChildren(...all.map(([v, words]) => new Option(words, v))); select.dataset.of = of; }
+  select.value = value;
+}
+function team(on, men, benchBox) {
+  const spots = spotsOf(state), { court, bench } = teamOn(on);
+  buttons(men, spots.length, (b, i) => {
+    const at = { on, court: i }, pos = spots[i][0], name = court[i], { left, top } = onPage(state.game, spots[i]);
+    paint(b, at, name, `${name ?? 'Empty spot'}, ${pos}`);
+    b.style.left = `${left}%`; b.style.top = `${top}%`;
+    b.classList.toggle('empty', name === null);
+    b.style.width = `max(var(--man), ${roomFor(state, i)}%)`;
+    b.firstChild.textContent = pos;
+  });
+  buttons(benchBox, bench.length, (b, i) => paint(b, { on, bench: i }, bench[i], `${bench[i]}, on the bench`));
+}
+function el(tag, className, ...inside) { const e = document.createElement(tag); if (className) e.className = className; e.append(...inside); return e; }
+function rows(list, count, make) {
+  while (list.children.length > count) list.lastChild.remove();
+  while (list.children.length < count) { const b = el('button', 'row'); b.type = 'button'; list.append(el('li', '', b)); }
+  [...list.children].forEach((li, i) => make(li.firstChild, i));
+}
+function panel(box, list, i) {
+  const li = i === null || i < 0 ? null : list.children[i];
+  box.hidden = !li;
+  if (li && box.parentNode !== li) li.append(box);
+}
+let soon = 0;
+function showPlan() {
+  clearTimeout(soon);
+  if (step !== 'plan' && !wide.matches) return;
+  const none = !state.names.length;
+  $('no-players').hidden = !none; $('all-plan').hidden = none;
+  if (none) { $('home-of-panels').append($('block-panel'), $('player-panel')); return; }
+  $('making').hidden = isReady(state);
+  if (isReady(state)) return drawPlan();
+  soon = setTimeout(() => { drawPlan(); tell($('say').textContent); }, typing ? 300 : 0);
+}
+function changeRow(x, i) {
+  const line = (word, all, pos) => (all.length ? [el('span', `line ${word.toLowerCase()}`, el('i', '', word), el('span', '', ...all.flatMap((p, k) => [el('span', 'one', el('b', '', pos ? p.name : p), pos ? el('small', '', ` ${p.pos}`) : '', k < all.length - 1 ? ',' : ''), ' '])))] : []);
+  const [large, small] = x.time, who = i ? [...line('IN', x.in, true), ...line('OUT', x.out), ...line('MOVE', x.moves, true)] : [el('span', 'line', el('span', '', x.court.filter(Boolean).join(', ')))];
+  return [el('span', 'time-of', large, ...(small ? [' ', el('small', '', small)] : [])), el('span', 'who', ...(who.length ? who : [el('span', 'line', 'No change')]), ...(x.edited ? [el('span', 'edited', 'Changed by you')] : []))];
+}
+function minutesRow(p, all, notes) {
+  const bar = el('span', 'bar', el('span', '')); bar.firstChild.style.width = `${p.total / all * 100}%`;
+  return [el('span', 'name', p.name, ...(notes ? [el('small', '', notes)] : [])), ...(p.keeper ? [] : [bar]), el('span', 'min', minutes(p.total), ...(p.keeper ? [' in goal'] : p.goal ? [el('small', '', `${minutes(p.goal)} in goal`)] : []))];
+}
+function drawPlan() {
+  if (state.names.length && !state.court.includes(null)) countOnce();
+  const { blocks, players, words } = schedule(state), length = lengthOf(state), still = blocks.length > 1 && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
+  $('making').hidden = true;
+  if (openBlock >= blocks.length) openBlock = null;
+  if (openPlayer !== null && !state.names.includes(openPlayer)) openPlayer = null;
+  $('home-of-panels').append(...[[$('block-panel'), openBlock], [$('player-panel'), openPlayer]].filter(([, x]) => x === null).map(([box]) => box));
+  $('remade').hidden = !state.remade; $('remade').textContent = REMADE;
+  $('words').replaceChildren(...words.map(w => el('p', '', w)));
+  $('back-to-fair').hidden = !state.edits.length;
+  $('nothing-changes').hidden = blocks.length > 1 && !still;
+  rows($('changes'), still ? 1 : blocks.length, (b, i) => {
+    b.replaceChildren(...changeRow(blocks[i], i));
+    b.dataset.block = i; b.setAttribute('aria-expanded', i === openBlock);
+  });
+  if (still && openBlock) openBlock = null;
+  panel($('block-panel'), $('changes'), openBlock);
+  if (openBlock !== null) {
+    team('plan', $('plan-men'), $('plan-bench'));
+    $('plan-nobody').hidden = !!blocks[openBlock].bench.length;
+    $('is-line-up').hidden = openBlock !== 0;
+  }
+  const apart = players.filter(p => p.keeper), rest = players.filter(p => !p.keeper), all = blocks.length * length, order = [...rest, ...apart];
+  $('late').hidden = !state.notes.some(x => x.from || x.to !== null);
+  rows($('minutes-of'), order.length, (b, i) => {
+    const p = order[i];
+    const notes = [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : ''].filter(Boolean).join(', ');
+    b.replaceChildren(...minutesRow(p, all, notes));
+    b.classList.toggle('keeper', p.keeper);
+    b.dataset.player = p.name; b.setAttribute('aria-expanded', p.name === openPlayer);
+    b.setAttribute('aria-label', `${p.name}, ${minutes(p.total)} minutes${p.goal ? `, ${p.keeper ? 'all' : minutes(p.goal)} in goal` : ''}${notes ? `, ${notes}` : ''}`);
+  });
+  panel($('player-panel'), $('minutes-of'), openPlayer === null ? null : order.findIndex(p => p.name === openPlayer));
+  if (openPlayer !== null) {
+    const p = players.find(x => x.name === openPlayer), at = b => [b, longTime(state, b)], inner = blocks.slice(1).map((_, b) => b + 1);
+    options($('comes'), [[0, 'At the start'], ...inner.filter(b => b < p.to).map(at)], p.from);
+    options($('leaves'), [...inner.filter(b => b > p.from).map(at), [blocks.length, 'At the end']], p.to);
+    $('no-double').checked = p.note.noDouble;
+  }
+}
+function paint(b, at, name, label) {
+  if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
+  b.dataset.at = JSON.stringify(at);
+  b.lastChild.textContent = name ?? '';
+  b.setAttribute('aria-label', label);
+  b.setAttribute('aria-pressed', isChosen(at));
+}
+function go(to, focus) {
+  hideOffer(); step = to; chosen = null; typing = null; openBlock = openPlayer = null; keep(); show(); tell('');
+  if (!wide.matches) scrollTo(0, 0);
+  if (focus) $(`h-${to}`).focus({ preventScroll: true });
+}
+let typing = null;
+$('names').addEventListener('input', e => {
+  const text = $('names').value, kind = /^delete/.test(e.inputType) ? 'delete' : 'write', jump = Math.abs(text.length - state.text.length) > 1;
+  const sameStep = !!typing && !jump && typing.kind === kind && Date.now() - typing.at < 2000;
+  typing = jump ? null : { kind, at: Date.now() };
+  const { selectionStart, selectionEnd } = $('names');
+  change(setText(state, text), 'the list of players', { sameStep });
+  $('names').setSelectionRange(selectionStart, selectionEnd);
+});
+$('names').addEventListener('blur', () => { typing = null; });
+function trade(a, b) {
+  const [one, two] = [nameAt(a), nameAt(b)];
+  if (one === null && two === null) { chosen = null; show(); tell(''); return; }
+  const say = one === null || two === null ? `${one ?? two} has a new spot.` : `${one} and ${two} swapped.`;
+  if (a.on !== 'plan') return change(swap(state, a, b), 'the swap', { say });
+  const next = swapInBlock(state, openBlock, a, b);
+  change(next, 'the swap', { say: [say, ...(openBlock ? schedule(next).words : ['The plan was made again.'].filter(() => !state.edits.length))].join(' ') });
+}
+function tap(at) {
+  if (!chosen || chosen.on !== at.on || ('bench' in chosen && 'bench' in at)) chosen = isChosen(at) ? null : at;   // two on the bench: the second one is meant
+  else if (isChosen(at)) chosen = null;
+  else return trade(chosen, at);
+  show(); tell('');
+}
+let drag = null, justDragged = false;
+function placeAt(x, y, own) {
+  let best = null, near = 44;
+  for (const b of own.closest('[data-board]').querySelectorAll('[data-at]')) {
+    if (b === own) continue;
+    const r = b.getBoundingClientRect(), far = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (far < near) { near = far; best = b; }
+  }
+  return best;
+}
+function follow() {
+  const { b, x, y, x0, y0, scroll } = drag;
+  b.style.setProperty('--dx', `${x - x0}px`); b.style.setProperty('--dy', `${y - y0 + scrollY - scroll}px`);
+  const over = placeAt(x, y, b);
+  if (over !== drag.over) { drag.over?.classList.remove('over'); over?.classList.add('over'); drag.over = over; }
+}
+function edge() {
+  if (!drag?.moving) return;
+  const bottom = innerHeight - $('bar').offsetHeight, by = drag.y < 70 ? -8 : drag.y > bottom - 40 ? 8 : 0;
+  if (by) { scrollBy({ top: by, behavior: 'instant' }); follow(); }
+  requestAnimationFrame(edge);
+}
+function endDrag(drop) {
+  if (!drag) return;
+  const { b, over, moving } = drag;
+  drag = null;
+  b.classList.remove('dragged'); over?.classList.remove('over');
+  b.style.removeProperty('--dx'); b.style.removeProperty('--dy');
+  if (!moving) return;
+  justDragged = true; setTimeout(() => { justDragged = false; }, 0);      // the click that follows is not a tap
+  if (drop && over) trade(JSON.parse(b.dataset.at), JSON.parse(over.dataset.at)); else tell('');
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-at]');
+  if (!b || drag || e.button || nameAt(JSON.parse(b.dataset.at)) === null) return;
+  drag = { b, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, scroll: scrollY, moving: false, over: null };
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.moving) {
+    if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 8) return;
+    drag.moving = true; chosen = null; show(); tell('Let go on another player to swap.');
+    drag.b.classList.add('dragged'); try { drag.b.setPointerCapture(drag.id); } catch { /* the finger is gone */ }
+    requestAnimationFrame(edge);
+  }
+  follow();
+});
+addEventListener('pointerup', e => { if (e.pointerId === drag?.id) endDrag(true); });
+addEventListener('pointercancel', e => { if (e.pointerId === drag?.id) endDrag(false); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-at]'); if (b && !justDragged) tap(JSON.parse(b.dataset.at)); });
+document.addEventListener('click', e => {
+  const row = e.target.closest('.row'); if (!row) return;
+  chosen = null;
+  if (row.dataset.block) openBlock = openBlock === +row.dataset.block ? null : +row.dataset.block;
+  else openPlayer = openPlayer === row.dataset.player ? null : row.dataset.player;
+  show(); tell('');
+  const box = row.dataset.block ? $('block-panel') : $('player-panel');
+  if (!box.hidden) row.parentNode.scrollIntoView({ block: row.parentNode.offsetHeight > innerHeight / 2 ? 'start' : 'nearest' });
+});
+$('back-to-fair').addEventListener('click', () => { change(backToFair(state), 'back to the fair plan', { say: 'This is the fair plan again.' }); $('h-plan').focus({ preventScroll: true }); });
+const note = (part, what) => { change(setNote(state, openPlayer, part), what); };
+$('comes').addEventListener('change', e => note({ from: +e.target.value * lengthOf(state) }, 'the time a player comes'));
+$('leaves').addEventListener('change', e => note({ to: +e.target.value === blocksOf(state) ? null : +e.target.value * lengthOf(state) }, 'the time a player leaves'));
+$('no-double').addEventListener('change', e => note({ noDouble: e.target.checked }, 'not twice in a row'));
+function count(what) {
+  if (window.cookieChoice?.() !== 'yes') return false;
+  gtag('event', what, { sport: GAMES[state.game].sport });
+  return true;
+}
+let planCounted = false;
+function countOnce() { if (!planCounted) planCounted = count('match_day_plan'); }
+const brush = document.createElement('canvas').getContext('2d');
+const measure = (text, size, bold) => { brush.font = `${bold ? 700 : 400} ${size}px Helvetica, Arial, sans-serif`; return brush.measureText(text).width; };
+function draw(sheet) {
+  const svg = document.querySelector(`.court svg[data-sport="${GAMES[sheet.game].sport}"]`);
+  return drawSheet(sheet, { box: svg.getAttribute('viewBox').split(' ').map(Number), inside: svg.innerHTML }, measure);
+}
+const theSheet = () => (isShared ? shared : state.names.length ? sheetOf(state) : null), called = sheet => `Match Day: ${readSheet(sheet).title}`;
+const usualTitle = document.title;
+addEventListener('beforeprint', () => {
+  const sheet = theSheet(); if (!sheet) return;
+  $('paper').innerHTML = draw(sheet).map(page => asSvg([page], called(sheet))).join('');      // names are escaped in sheet.mjs
+  document.body.classList.add('on-paper'); document.title = 'Match Day';
+});
+addEventListener('afterprint', () => { document.body.classList.remove('on-paper'); document.title = usualTitle; $('paper').replaceChildren(); if (theSheet()) sheetIsOut(); });
+$('print').addEventListener('click', () => { count('match_day_print'); print(); });
+async function picture() {
+  const sheet = theSheet(), pages = draw(sheet), scale = 3, margin = 26, image = new Image(), canvas = document.createElement('canvas');
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(asSvg(pages, called(sheet), { margin, scale }))}`;
+  await image.decode();
+  [canvas.width, canvas.height] = pictureSize(pages.length, margin, scale);
+  canvas.getContext('2d').drawImage(image, 0, 0);
+  return new Promise((done, fail) => { canvas.toBlob(blob => (blob ? done(new File([blob], 'match-day.png', { type: 'image/png' })) : fail(new Error('no picture'))), 'image/png'); });
+}
+$('picture').addEventListener('click', async () => {
+  count('match_day_picture');
+  try {
+    const file = await picture();
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return sheetIsOut(); } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const link = document.createElement('a'), url = URL.createObjectURL(file);
+    link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    tell('The picture is saved in your downloads.'); sheetIsOut();
+  } catch { tell('This browser cannot make the picture. Print the sheet instead.'); }
+});
+function askNames(open, focus) {
+  const numbers = state.names.filter(n => /^\d{1,3}(\s|$)/.test(n)).length;
+  $('no-names').textContent = numbers === 0 ? 'Initials only' : numbers === state.names.length ? 'Numbers only' : 'No names';
+  $('ask-names').hidden = !open; $('ways').hidden = open; $('link-box').hidden = true;
+  if (focus) (open ? $('no-names') : $('share')).focus();
+}
+$('share').addEventListener('click', () => { tell(''); askNames(true, true); });
+$('no-share').addEventListener('click', () => askNames(false, true));
+async function share(withNames) {
+  const sheet = sheetOf(state), url = `${HOME}/match-day/#m=${pack(withNames ? sheet : relabel(sheet, withoutNames(sheet.names)))}`;
+  count('match_day_share'); askNames(false, true);
+  if (navigator.share) try { await navigator.share({ url }); return sheetIsOut(); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); tell('The link is copied.'); sheetIsOut(); }
+  catch { $('link-box').hidden = false; $('link').value = url; $('link').focus(); $('link').select(); tell('Copy this link.'); }
+}
+$('no-names').addEventListener('click', () => share(false));
+$('with-names').addEventListener('click', () => share(true));
+function queuePlay(s) {
+  const football = GAMES[s.game].sport === 'football';
+  try {
+    sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
+      name: football ? `${s.game}, ${s.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
+      tokens: spotsOf(s).map(([label, x, y]) => ({ team: 'blue', label, pct: [x / 1000, y / 600] })), objects: [], phases: [], currentPhase: 0,
+    }));
+  } catch { /* storage blocked: the board opens as usual */ }
+}
+$('to-board').addEventListener('click', e => {
+  count('match_day_board');
+  if (!isApp) return queuePlay(state);
+  e.preventDefault(); location.assign(`${HOME}/match-day/#board=${state.game},${state.formation}`);
+});
+const mayInstall = !isShared && isHandheld() && !isInstalled(), device = deviceOf(navigator);
+let installable = false, offerTimer = null;
+function offerInstall(can) {
+  installable = can && !isOnThisPhone(); $('install-entry').hidden = !installable;
+  if (!installable) hideOffer();
+}
+function hideOffer() { clearTimeout(offerTimer); $('offer').hidden = true; }
+function sheetIsOut() {
+  clearTimeout(offerTimer);
+  if (!installable || offerIsClosed()) return;
+  offerTimer = setTimeout(() => { if ($('ask-names').hidden && $('link-box').hidden && !document.getElementById('pc-bar')) $('offer').hidden = false; }, 1500);
+}
+if (mayInstall) {
+  const icon = $('offer-icon');
+  icon.onload = () => offerInstall(true);
+  const ask = () => { icon.src = `${isApp ? '' : APP}/icons/icon-192.png`; };
+  if (document.readyState === 'complete') ask(); else addEventListener('load', ask);
+  if (isApp) watchInstall(() => offerInstall(true), () => { offerInstall(false); tell('Match Day is on your home screen now.'); });
+}
+$('offer-go').textContent = device.apple ? 'Show how' : 'Install';
+async function install() {
+  closeOffer(); hideOffer();
+  if (isApp && canInstall()) return askToInstall();
+  if (device.apple) countInstall('pwa_ios_prompt_tapped');
+  const along = state.names.length && (!isApp || device.apple) ? `#t=${packTeam(state)}` : '';
+  location.assign(`${isApp ? '' : APP}/install${along}`);
+}
+$('offer-go').addEventListener('click', install);
+$('offer-no').addEventListener('click', () => { closeOffer(); hideOffer(); $('print').focus(); });
+$('install-entry').addEventListener('click', e => { if (e.target.closest('a')) { e.preventDefault(); install(); } });
+const CARRIED = `${KEY}_carried`, ANSWERED = `${KEY}_answered`;
+function forgetCarried(text) { try { localStorage.removeItem(CARRIED); if (text) localStorage.setItem(ANSWERED, markOf(text)); } catch { /* storage blocked */ } }
+if (isApp && !isShared) {
+  let text = null, known = null;
+  try { text = window.carriedTeam ?? localStorage.getItem(CARRIED); known = localStorage.getItem(ANSWERED); } catch { text = window.carriedTeam ?? null; }
+  const team = text && markOf(text) !== known ? unpackTeam(text) : null;
+  if (team?.names.length && packTeam(team) !== packTeam(state)) {
+    const { names, game } = team, first = names.slice(0, 3).join(', '), own = state.names.length;
+    $('carried-words').textContent = `Keep the line-up from your browser? ${GAMES[game].sport === 'football' ? game : 'Basketball'}, ${names.length} ${names.length === 1 ? 'player' : 'players'}: ${first}${names.length > 3 ? '…' : ''}${own ? ' It takes the place of the one here.' : ''}`;
+    $('carried').hidden = false;
+    const answer = yes => {
+      forgetCarried(text); $('carried').hidden = true;
+      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
+      else $(`h-${step}`).focus({ preventScroll: true });
+    };
+    $('carried-yes').addEventListener('click', () => answer(true)); $('carried-no').addEventListener('click', () => answer(false));
+  } else if (text) forgetCarried(text);
+}
+function showShared() {
+  document.body.dataset.shared = shared ? 'sheet' : 'broken'; delete document.body.dataset.step;
+  $('shared').hidden = false; $('broken').hidden = !!shared; $('shared-sheet').hidden = !shared;
+  if (!shared) return;
+  const { title, blocks, players } = readSheet(shared), all = blocksOf(shared) * lengthOf(shared), spots = spotsOf(shared), item = (className, inside) => el('li', '', el('div', className, ...inside));
+  $('shared-title').textContent = title;
+  for (const c of $('shared-court').querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== GAMES[shared.game].sport);
+  $('shared-men').replaceChildren(...spots.map((spot, i) => {
+    const name = blocks[0].court[i], man = el('div', name === null ? 'empty' : '', el('i', '', spot[0]), ' ', el('b', '', name ?? '')), { left, top } = onPage(shared.game, spot);
+    man.style.left = `${left}%`; man.style.top = `${top}%`; man.style.width = `max(var(--man), ${roomFor(shared, i)}%)`;
+    return man;
+  }));
+  $('shared-bench').textContent = `Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
+  const still = blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
+  $('shared-changes').replaceChildren(...(still ? [] : blocks.slice(1).map((b, i) => item('row', changeRow(b, i + 1)))));
+  $('shared-still').hidden = !still;
+  $('shared-minutes').replaceChildren(...players.map(p => item(p.keeper ? 'row keeper' : 'row', minutesRow(p, all, p.notes.join(', ')))));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, true); });
+document.addEventListener('change', e => {
+  if (e.target.name === 'sport') change(setGame(state, e.target.value === 'basketball' ? '5v5' : '9v9'), 'the sport');
+  if (e.target.name === 'size') change(setGame(state, e.target.value), 'the number of players');
+  if (e.target.name === 'changes') change({ ...state, changes: +e.target.value }, 'the number of changes');
+  if (e.target.name === 'keeper') change({ ...state, keeperChanges: e.target.value === 'changes' }, 'the goalkeeper');
+  if (e.target.id === 'periods' || e.target.id === 'minutes') { const n = parseInt(e.target.value, 10); e.target.value = ''; if (n > 0) time(e.target.id, n); show(); }
+  if (e.target.id === 'second') change({ ...state, second: e.target.value }, 'the goalkeeper');
+  if (e.target.id === 'formation') change(setFormation(state, e.target.value), 'the formation');
+});
+const time = (part, n) => { const next = setTime(state, { [part]: n }); change(next, 'the time', { say: `${next[part]} ${part}. ${rhythm(next)}` }); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-more]'); if (!b) return;
+  const part = b.dataset.more, by = +b.dataset.by, step = part === 'minutes' && GAMES[state.game].sport === 'football' ? 5 : 1;
+  time(part, Math.max(1, by > 0 ? (Math.floor(state[part] / step) + 1) * step : (Math.ceil(state[part] / step) - 1) * step));
+});
+$('undo').addEventListener('click', takeBack);
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); takeBack(); }
+  if (e.key !== 'Escape') return;
+  if (!$('ask-names').hidden) askNames(false, true); else if (drag) endDrag(false); else if (chosen) { chosen = null; show(); tell(''); }
+});
+$('names').addEventListener('beforeinput', e => { if (e.inputType === 'historyUndo') { e.preventDefault(); takeBack(); } });
+function ask(open) { $('sure').hidden = !open; $('again').hidden = open; (open ? $('no') : $('again')).focus(); }
+$('again').addEventListener('click', () => ask(true));
+$('no').addEventListener('click', () => ask(false));
+$('yes').addEventListener('click', () => {
+  state = fresh(); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
+  hideOffer(); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+  ask(false); tell('Everything is deleted.'); $('names').focus();
+});
+for (const c of document.querySelectorAll('#line-up .court svg')) { $('plan-court').prepend(c.cloneNode(true)); $('shared-court').prepend(c.cloneNode(true)); }
+wide.addEventListener?.('change', () => { if (isShared) return; show(); tell($('say').textContent); });
+if (isShared) showShared(); else { show(); tell(''); }
+addEventListener('hashchange', () => { if (location.hash.startsWith('#m=')) location.reload(); });
+addEventListener('popstate', e => { if (!location.hash && (typeof e.state?.sheet === 'string') !== isShared) location.reload(); });
+$('own').addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); history.pushState(null, '', $('own').href); location.reload();
+});
+try { localStorage.setItem(`${KEY}_try`, '1'); localStorage.removeItem(`${KEY}_try`); } catch { $('not-kept').hidden = false; }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>

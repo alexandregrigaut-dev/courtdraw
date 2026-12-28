@@ -1,0 +1,29 @@
+// Match Day: a whole line-up as text, to take it from the browser to the app on
+// the home screen. The link of a shared sheet carries the finished plan; this one
+// carries what the coach works on: the list, the spots, the wishes, the changes.
+import { complete, isState } from './teams.mjs';
+
+const VERSION = 1;
+export function packTeam(s) {
+  const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
+  const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
+    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade];
+  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+// The line-up, or null: a link can be cut, and anybody can write one.
+export function unpackTeam(text) {
+  try {
+    const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    const name = i => (i === -1 ? null : names[i]);
+    const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade });
+    return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
+  } catch { return null; }
+}
+// Short, so that a line-up that was answered is known again without its names.
+export function markOf(text) {
+  let n = 5381;
+  for (const c of text) n = (n * 33 + c.charCodeAt(0)) % 4294967296;
+  return `${text.length}-${n.toString(36)}`;
+}

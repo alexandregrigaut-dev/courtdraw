@@ -4,6 +4,8 @@ import { possibleChanges } from './plan.mjs';
 import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, canChangeKeeper, complete, fresh, isState, noteOf, onPage, parseNames, roomFor, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from './teams.mjs';
 import { backToFair, blocksOf, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from './schedule.mjs';
 import { asSvg, drawSheet, pack, pictureSize, readSheet, relabel, sheetOf, unpack, withoutNames } from './sheet.mjs';
+import { markOf, packTeam, unpackTeam } from './carry.mjs';
+import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
 const KEY = 'courtdraw_match_day', KEPT = 40;
 const $ = id => document.getElementById(id);
@@ -12,6 +14,7 @@ let state = fresh(), undo = [], step = 'match', chosen = null, canKeep = true;
 let openBlock = null, openPlayer = null;      // what is open on the plan screen
 // Somebody opened a link: the first script of the page has taken the sheet out of
 // the address. Then nothing here reads or changes the team kept on this device.
+const isApp = document.body.hasAttribute('data-app'), HOME = isApp ? 'https://courtdraw.app' : location.origin;
 const isShared = typeof window.sharedSheet === 'string', shared = isShared ? unpack(window.sharedSheet) : null;
 
 // ── On this device ───────────────────────────────────────────────────────────
@@ -37,8 +40,16 @@ function keep() {
   if (here.searchParams.has('sport')) { here.searchParams.delete('sport'); history.replaceState(history.state, '', here); }
 }
 
+// The app has another address, and the board only takes a play from its own. So
+// the app sends the coach through here, with the formation and nothing else. The
+// one of basketball has no name.
+{
+  const [, game, formation] = /^#board=(\w+),([\w-]*)$/.exec(location.hash) || [];
+  if (!isApp && Object.hasOwn(GAMES, game ?? '') && Object.hasOwn(GAMES[game].formations, formation)) { queuePlay({ game, formation }); location.replace('/app?loadplay=1'); }
+}
+
 function change(next, what, { sameStep = false, say = '' } = {}) {
-  next = settle(state, next);
+  next = settle(state, next); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
   if (!sameStep) undo = [...undo, { state, what }].slice(-KEPT);
@@ -49,7 +60,7 @@ const REMADE = 'The plan was made again, without your changes. Undo brings them 
 function takeBack() {
   const last = undo.pop();
   if (!last) return;
-  state = last.state; chosen = null; typing = null;
+  state = last.state; chosen = null; typing = null; hideOffer();
   keep(); show(); tell(`Undone: ${last.what}.`);
 }
 
@@ -225,7 +236,7 @@ function paint(b, at, name, label) {
 }
 
 function go(to, focus) {
-  step = to; chosen = null; typing = null; openBlock = openPlayer = null; keep(); show(); tell('');
+  hideOffer(); step = to; chosen = null; typing = null; openBlock = openPlayer = null; keep(); show(); tell('');
   if (!wide.matches) scrollTo(0, 0);
   if (focus) $(`h-${to}`).focus({ preventScroll: true });
 }
@@ -355,7 +366,7 @@ addEventListener('beforeprint', () => {
   $('paper').innerHTML = draw(sheet).map(page => asSvg([page], called(sheet))).join('');      // names are escaped in sheet.mjs
   document.body.classList.add('on-paper'); document.title = 'Match Day';
 });
-addEventListener('afterprint', () => { document.body.classList.remove('on-paper'); document.title = usualTitle; $('paper').replaceChildren(); });
+addEventListener('afterprint', () => { document.body.classList.remove('on-paper'); document.title = usualTitle; $('paper').replaceChildren(); if (theSheet()) sheetIsOut(); });
 $('print').addEventListener('click', () => { count('match_day_print'); print(); });
 
 async function picture() {
@@ -372,11 +383,11 @@ $('picture').addEventListener('click', async () => {
     const file = await picture();
     // On a phone the share sheet has "Save Image"; a download would hide it in Files.
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-      try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file] }); return sheetIsOut(); } catch (e) { if (e.name === 'AbortError') return; }
     }
     const link = document.createElement('a'), url = URL.createObjectURL(file);
     link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-    tell('The picture is saved in your downloads.');
+    tell('The picture is saved in your downloads.'); sheetIsOut();
   } catch { tell('This browser cannot make the picture. Print the sheet instead.'); }
 });
 
@@ -390,26 +401,90 @@ function askNames(open, focus) {
 $('share').addEventListener('click', () => { tell(''); askNames(true, true); });
 $('no-share').addEventListener('click', () => askNames(false, true));
 async function share(withNames) {
-  const sheet = sheetOf(state), url = `${location.origin}/match-day/#m=${pack(withNames ? sheet : relabel(sheet, withoutNames(sheet.names)))}`;
+  const sheet = sheetOf(state), url = `${HOME}/match-day/#m=${pack(withNames ? sheet : relabel(sheet, withoutNames(sheet.names)))}`;
   count('match_day_share'); askNames(false, true);
-  if (navigator.share) try { return await navigator.share({ url }); } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); tell('The link is copied.'); }
+  if (navigator.share) try { await navigator.share({ url }); return sheetIsOut(); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); tell('The link is copied.'); sheetIsOut(); }
   catch { $('link-box').hidden = false; $('link').value = url; $('link').focus(); $('link').select(); tell('Copy this link.'); }
 }
 $('no-names').addEventListener('click', () => share(false));
 $('with-names').addEventListener('click', () => share(true));
 
 // To the board, with positions and no names. It takes a waiting play from here.
-$('to-board').addEventListener('click', () => {
-  const football = GAMES[state.game].sport === 'football';
-  count('match_day_board');
+function queuePlay(s) {
+  const football = GAMES[s.game].sport === 'football';
   try {
     sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
-      name: football ? `${state.game}, ${state.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
-      tokens: spotsOf(state).map(([label, x, y]) => ({ team: 'blue', label, pct: [x / 1000, y / 600] })), objects: [], phases: [], currentPhase: 0,
+      name: football ? `${s.game}, ${s.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
+      tokens: spotsOf(s).map(([label, x, y]) => ({ team: 'blue', label, pct: [x / 1000, y / 600] })), objects: [], phases: [], currentPhase: 0,
     }));
   } catch { /* storage blocked: the board opens as usual */ }
+}
+$('to-board').addEventListener('click', e => {
+  count('match_day_board');
+  if (!isApp) return queuePlay(state);
+  e.preventDefault(); location.assign(`${HOME}/match-day/#board=${state.game},${state.formation}`);
 });
+
+// ── On the home screen ───────────────────────────────────────────────────────
+// Offered on phones and tablets, and only while the address of the app answers
+// with its icon. The card comes when a sheet is printed, saved or shared, never
+// while somebody works, and never again once it is closed. The small line stays.
+const mayInstall = !isShared && isHandheld() && !isInstalled(), device = deviceOf(navigator);
+let installable = false, offerTimer = null;
+function offerInstall(can) {
+  installable = can && !isOnThisPhone(); $('install-entry').hidden = !installable;
+  if (!installable) hideOffer();
+}
+function hideOffer() { clearTimeout(offerTimer); $('offer').hidden = true; }
+function sheetIsOut() {
+  clearTimeout(offerTimer);
+  if (!installable || offerIsClosed()) return;
+  // One question at a time: the next sheet is as good.
+  offerTimer = setTimeout(() => { if ($('ask-names').hidden && $('link-box').hidden && !document.getElementById('pc-bar')) $('offer').hidden = false; }, 1500);
+}
+if (mayInstall) {
+  const icon = $('offer-icon');
+  icon.onload = () => offerInstall(true);
+  // After everything else: it must not slow the page down.
+  const ask = () => { icon.src = `${isApp ? '' : APP}/icons/icon-192.png`; };
+  if (document.readyState === 'complete') ask(); else addEventListener('load', ask);
+  if (isApp) watchInstall(() => offerInstall(true), () => { offerInstall(false); tell('Match Day is on your home screen now.'); });
+}
+$('offer-go').textContent = device.apple ? 'Show how' : 'Install';
+// The line-up comes along. Where the app reads the same storage it is there already.
+async function install() {
+  closeOffer(); hideOffer();
+  if (isApp && canInstall()) return askToInstall();
+  if (device.apple) countInstall('pwa_ios_prompt_tapped');
+  const along = state.names.length && (!isApp || device.apple) ? `#t=${packTeam(state)}` : '';
+  location.assign(`${isApp ? '' : APP}/install${along}`);
+}
+$('offer-go').addEventListener('click', install);
+$('offer-no').addEventListener('click', () => { closeOffer(); hideOffer(); $('print').focus(); });
+// The address in the link itself has no line-up in it: only the way there has.
+$('install-entry').addEventListener('click', e => { if (e.target.closest('a')) { e.preventDefault(); install(); } });
+
+// In the app: a line-up that came along is offered once. An iPhone starts the app
+// with the same address every time, so the answer is remembered.
+const CARRIED = `${KEY}_carried`, ANSWERED = `${KEY}_answered`;
+function forgetCarried(text) { try { localStorage.removeItem(CARRIED); if (text) localStorage.setItem(ANSWERED, markOf(text)); } catch { /* storage blocked */ } }
+if (isApp && !isShared) {
+  let text = null, known = null;
+  try { text = window.carriedTeam ?? localStorage.getItem(CARRIED); known = localStorage.getItem(ANSWERED); } catch { text = window.carriedTeam ?? null; }
+  const team = text && markOf(text) !== known ? unpackTeam(text) : null;
+  if (team?.names.length && packTeam(team) !== packTeam(state)) {
+    const { names, game } = team, first = names.slice(0, 3).join(', '), own = state.names.length;
+    $('carried-words').textContent = `Keep the line-up from your browser? ${GAMES[game].sport === 'football' ? game : 'Basketball'}, ${names.length} ${names.length === 1 ? 'player' : 'players'}: ${first}${names.length > 3 ? '…' : ''}${own ? ' It takes the place of the one here.' : ''}`;
+    $('carried').hidden = false;
+    const answer = yes => {
+      forgetCarried(text); $('carried').hidden = true;
+      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
+      else $(`h-${step}`).focus({ preventScroll: true });
+    };
+    $('carried-yes').addEventListener('click', () => answer(true)); $('carried-no').addEventListener('click', () => answer(false));
+  } else if (text) forgetCarried(text);
+}
 
 // Who opens the link reads the sheet, and can go on to a page of their own.
 function showShared() {
@@ -462,7 +537,7 @@ $('again').addEventListener('click', () => ask(true));
 $('no').addEventListener('click', () => ask(false));
 $('yes').addEventListener('click', () => {
   state = fresh(); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
-  show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+  hideOffer(); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
   ask(false); tell('Everything is deleted.'); $('names').focus();
 });
 
