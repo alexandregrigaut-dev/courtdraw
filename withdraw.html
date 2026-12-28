@@ -221,11 +221,12 @@
     if (!res.ok) throw new Error('withdraw ' + res.status);
     return res.json();
   }
-  // Day 14 counts to its end, on the clock of whoever looks. Without a start
-  // date the form stays.
+  // Day 14 counts to its end, on the clock of whoever looks, and three days
+  // more: a last day on a weekend or a holiday moves to the next working day.
+  // Without a start date the form stays.
   function after14Days(start) {
     const d = new Date(start || NaN);
-    return Date.now() >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 15).getTime();
+    return Date.now() >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 18).getTime();
   }
   function done(request) {
     $('done-when').textContent = request.when;
