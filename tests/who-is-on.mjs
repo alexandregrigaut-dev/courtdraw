@@ -103,7 +103,7 @@ test('all 38 courts: everybody is there as a button of at least 34 px with a nam
     await page.evaluate(id => switchCourt(id, false), id); await page.waitForTimeout(120);
     const r = await page.evaluate(() => { const s = document.getElementById('players-sheet'), b = [...s.querySelectorAll('[data-who]')], box = e => e.getBoundingClientRect(), S = box(s);
       return { n: b.length, want: state.tokenPositions.length, small: b.filter(e => box(e).width < 34 || box(e).height < 34).length, names: new Set(b.map(e => e.getAttribute('aria-label'))).size, on: b.filter(e => e.getAttribute('aria-pressed') === 'true').length,
-        wide: s.scrollWidth > s.clientWidth || [...s.querySelectorAll('button')].some(e => box(e).left < S.left || box(e).right > S.right + .5), cut: b.filter(e => e.scrollWidth > e.clientWidth + 1).length, chips: [...s.querySelectorAll('.ps-chip:not(.ps-plus)')].map(e => e.innerText.trim()).join() }; });
+        wide: [s, document.getElementById('ps-body')].some(e => e.scrollWidth > e.clientWidth) || [...s.querySelectorAll('button')].some(e => box(e).left < S.left || box(e).right > S.right + .5), cut: b.filter(e => e.scrollWidth > e.clientWidth + 1).length, chips: [...s.querySelectorAll('.ps-chip:not(.ps-plus)')].map(e => e.innerText.trim()).join() }; });
     const parts = /^rugby/.test(id) ? ',Forwards,Backs' : '', chips = id === 'whiteboard' ? '' : 'Everyone,Team A,Team B,Only the ball' + parts;
     if (r.n !== r.want || r.small || r.names !== r.n || r.on !== r.n || r.wide || r.cut || r.chips !== chips) wrong.push(`${id}: ${JSON.stringify(r)}`);
   }
@@ -119,6 +119,42 @@ test('the sheet leaves the whole court in view, and the court is as it was when 
     assert(r.title === 'Who is on the court?' && r.low === (size[1] >= 700) && r.share >= 40 && !r.under && !r.off && r.in, `${size} ${court}: ${JSON.stringify(r)}`);
     await sheet(page).getByRole('button', { name: 'Done' }).click(); await page.waitForTimeout(350); same(await place(), before, `${size} ${court}, closed:`); same(JSON.stringify(await all(page)), stored, `${size} ${court}: stored places`); assert(!await sheet(page).isVisible(), 'open'); await ctx.close();
   }
+});
+
+// The bar of a phone's browser can lie over the bottom of the page (Safari, held
+// upright), and so can the line of the home screen: neither may hide a player.
+const look = (page, over) => page.evaluate(over => { const $ = id => document.getElementById(id), box = e => e.getBoundingClientRect(), edge = innerHeight - over, body = $('ps-body'), more = $('ps-more'), b = more?.querySelector('button'), r = b && box(b), last = body && box(body.lastElementChild).bottom;
+  const on = !!more && getComputedStyle(b).visibility === 'visible';
+  return { on, hidden: last > edge + 1, share: box($('players-sheet')).height / innerHeight, small: [...body.querySelectorAll('.ps-player')].filter(e => box(e).width < 34 || box(e).height < 34).length,
+    arrow: !on || (r.width >= 32 && r.height >= 32 && r.bottom <= edge && r.top >= box(body).top && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) && !!b.getAttribute('aria-label')) }; }, over);
+// The browser reports a scroll with the next picture it draws.
+const drawnTwice = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+for (const size of [[360, 640], [390, 664], [402, 682], [440, 764]]) test(`${size.join(' x ')}: a fade and an arrow say that there is more, and the last row scrolls clear of the browser's bar`, async () => {
+  const wrong = [];
+  await Promise.all([[0, 0], [34, 0], [0, 80], [34, 80]].filter(([inset]) => !inset || engine === 'chromium').map(async ([inset, bar]) => {
+    const { ctx, page } = await open(size, { court: 'rugby_union' }), over = Math.max(inset, bar), at = `inset ${inset}, bar ${bar}`;
+    if (inset) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset } });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(bar => { state.isPro = true; const v = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight - bar, offsetLeft: 0, offsetTop: 0, scale: 1 }); Object.defineProperty(window, 'visualViewport', { configurable: true, value: v }); }, bar);
+    const courts = await page.evaluate(() => { const was = state.courtId, full = COURTS.map(c => c.id).filter(id => { state.courtId = id; resetTokensToDefaults(); return state.tokenPositions.filter(t => t.team !== 'ball').length >= 20; }); state.courtId = was; return full; }); assert(courts.length >= 8 && courts.length < 20 && courts.includes('australian_rules'), `${courts}`);
+    for (const id of courts) {
+      await page.evaluate(id => { closePlayersSheet(); switchCourt(id, false); }, id); await page.waitForFunction(() => !document.getElementById('court-svg').classList.contains('switching')); await openSheet(page); await drawnTwice(page);
+      const first = await look(page, over); let r = first, taps = 0;
+      if (first.on !== first.hidden || !first.arrow || first.small || first.share > .4701) wrong.push(`${at}, ${id}: ${JSON.stringify(first)}`);
+      while (r.on && taps++ < 8) { await page.locator('#ps-more button').click(); await drawnTwice(page); r = await look(page, over); if (r.on !== r.hidden || !r.arrow) wrong.push(`${at}, ${id}, tap ${taps}: ${JSON.stringify(r)}`); }
+      if (r.on || r.hidden) wrong.push(`${at}, ${id}, at the end: ${JSON.stringify(r)}`);
+      if (first.on) { await page.evaluate(() => { document.getElementById('ps-body').scrollTop = 0; }); await drawnTwice(page); if (!(await look(page, over)).on) wrong.push(`${at}, ${id}: no arrow back at the top`); }
+      if (id === 'rugby_union' && !over && size[0] === 390 && first.on) wrong.push('rugby union does not fit');
+    }
+    same(page.wrong, []); await ctx.close();
+  }));
+  assert(!wrong.length, `${wrong.length}: ${wrong.slice(0, 3).join('; ')}`);
+});
+test('a bar that comes or goes while the sheet is open counts at once; a keyboard does not', async () => {
+  const { ctx, page } = await open([390, 664], { court: 'rugby_union' }); await page.evaluate(() => { state.isPro = true; window.__bar = px => { Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => innerHeight - px }); visualViewport.dispatchEvent(new Event('resize')); }; });
+  await openSheet(page); const high = () => page.evaluate(() => Math.round(document.getElementById('players-sheet').getBoundingClientRect().height)), was = await high();
+  for (const [px, on] of [[0, false], [80, true], [0, false], [300, false]]) { await page.evaluate(px => __bar(px), px); await page.waitForTimeout(120); same((await look(page, px > 200 ? 0 : px)).on, on, `${px} px:`); if (px !== 80) same(await high(), was, `${px} px, height:`); }
+  same(page.wrong, []); await ctx.close();
 });
 
 test('one tap takes a player off in every phase, one more brings the same one back to the same place', async () => {
