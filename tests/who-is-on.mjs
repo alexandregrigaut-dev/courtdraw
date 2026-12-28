@@ -167,9 +167,9 @@ test('an older step, a new phase, a formation and "Reset" never bring somebody b
   await quick(page, 'Only the ball').click(); await page.evaluate(() => { for (let i = 0; i < 5; i++) undo(); }); same((await all(page)).map(t => t.length), [23, 23, 23], 'all taken back:'); await page.evaluate(() => clearBoard()); same(await pressed(page), ['Everyone']); same(page.wrong, []); await ctx.close();
 });
 
-test('the bin and Erase put a player off, and at least one piece stays', async () => {
+test('Remove in the menu of a player and Erase put a player off, and at least one piece stays', async () => {
   const { ctx, page } = await open([390, 844]); await put(page); const mid = i => page.evaluate(i => { const b = document.querySelector(`.player-token[data-idx="${i}"]`).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, i);
-  await page.mouse.click(...await mid(0)); await page.locator('.token-rename button').click(); await page.evaluate(() => setTool('eraser')); await page.mouse.click(...await mid(1));
+  await page.mouse.click(...await mid(0)); await page.locator('.player-menu .remove').click(); await page.evaluate(() => setTool('eraser')); await page.mouse.click(...await mid(1));
   for (const t of await all(page)) same(names(t), 'bC,rB,ball'); await openSheet(page); same(await sheet(page).locator('[aria-pressed="false"][data-who]').count(), 2); await quick(page, 'Everyone').click(); for (const [i, t] of (await all(page)).entries()) same(t, PHASES[i]);
   await quick(page, 'Only the ball').click(); await who(page, 4).click(); same(names((await all(page))[0]), 'ball'); assert(/must remain/.test(await page.textContent('#toast')), 'without a word'); same(page.wrong, []); await ctx.close();
 });
@@ -225,6 +225,14 @@ test('with the keyboard and for a screen reader', async () => {
   same(await page.evaluate(() => { const s = document.getElementById('players-sheet'); return [s.getAttribute('role'), s.getAttribute('aria-labelledby') && document.getElementById(s.getAttribute('aria-labelledby')).textContent, s.contains(document.activeElement), document.getElementById('btn-players').getAttribute('aria-expanded')]; }), ['dialog', 'Who is on the court?', true, 'true']);
   same(await sheet(page).locator('[data-who]').evaluateAll(l => l.map(e => e.getAttribute('aria-label'))), ['Team A A', 'Team A C', 'Team B B, 1 of 2', 'Team B B, 2 of 2', 'Ball']);
   await who(page, 2).focus(); await page.keyboard.press('Space'); same(await page.evaluate(() => [document.activeElement.dataset.who, document.activeElement.getAttribute('aria-pressed')]), ['2', 'false'], 'the same button:'); await page.keyboard.press('Escape'); same([await sheet(page).isVisible(), await page.evaluate(() => document.activeElement.id)], [false, 'btn-players']); await ctx.close();
+});
+
+test('with the sheet open the menu of a player has its place beside it, and Escape closes the menu first', async () => {
+  for (const size of [[390, 844], [844, 390], [951, 586]]) {
+    const { ctx, page } = await open(size, { court: 'rugby_union' }); await openSheet(page); await page.waitForTimeout(300);
+    const bad = await page.evaluate(() => { const s = document.getElementById('players-sheet').getBoundingClientRect(), out = []; for (const e of document.querySelectorAll('.player-token:not(.ball-token)')) { openPlayerMenu(+e.dataset.idx, e); const m = document.querySelector('.player-menu').getBoundingClientRect(); if (m.right > s.left && m.left < s.right && m.bottom > s.top && m.top < s.bottom) out.push(e.textContent); } return out.join(); }); assert(!bad, `${size}: ${bad}`);
+    await page.keyboard.press('Escape'); same([await page.locator('.player-menu').count(), await sheet(page).isVisible()], [0, true], size.join()); await page.evaluate(() => openPlayerMenu(3, document.querySelector('.player-token[data-idx="3"]'))); await page.locator('.player-menu .remove').click(); same(await sheet(page).locator('[aria-pressed="false"][data-who]').count(), 1); await ctx.close();
+  }
 });
 
 const HINT = 'Need more space? Tap Players', hint = page => page.locator('#players-hint');
