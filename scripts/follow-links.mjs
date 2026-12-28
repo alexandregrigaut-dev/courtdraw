@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 export const NETWORKS = [
   ['instagram', 'Instagram', 'https://www.instagram.com/courtdraw.app/'],
   ['facebook', 'Facebook', 'https://www.facebook.com/1169087319612529'],
-  ['x', 'X', 'https://x.com/i/user/2137087794530918400'],
+  ['x', 'X', 'https://x.com/CourtDraw'],
 ];
 // The style stands in the row, because the pages have no style sheet in common.
 const LINK = 'display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px';

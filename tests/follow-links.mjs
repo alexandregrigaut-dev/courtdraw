@@ -23,7 +23,7 @@ const tests = [];
 const test = (name, fn, files) => tests.push({ name, fn, files });
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
-const US = { instagram: 'https://www.instagram.com/courtdraw.app/', facebook: 'https://www.facebook.com/1169087319612529', x: 'https://x.com/i/user/2137087794530918400' };
+const US = { instagram: 'https://www.instagram.com/courtdraw.app/', facebook: 'https://www.facebook.com/1169087319612529', x: 'https://x.com/CourtDraw' };
 const PHONE = [390, 844], TABLET = [820, 1180], COMPUTER = [1440, 900], SIZES = [PHONE, TABLET, COMPUTER];
 const LINE = 'Get a new play every week on Instagram';
 
@@ -101,7 +101,7 @@ test('the rows are what the script writes, in the pages and in what makes pages'
 }, true);
 test('nothing of theirs is built in, and no link where somebody pays or in an e-mail', () => {
   for (const f of all()) assert(!/(src|srcset)="[^"]*(instagram|facebook|twitter|x)\.com/.test(read(f)) && !/platform\.(twitter|x|instagram)\.com|fb-(like|page|follow)/.test(read(f)), f);
-  for (const f of ['login.html', 'success.html', 'join-club.html', 'netlify/functions/send-email.js']) assert(!/data-follow|instagram\.com|x\.com\/i\/user/.test(read(f)), f);
+  for (const f of ['login.html', 'success.html', 'join-club.html', 'netlify/functions/send-email.js']) assert(!/data-follow|instagram\.com|x\.com\/CourtDraw/.test(read(f)), f);
   const app = read('courtdraw-app.html'), wall = app.slice(app.indexOf('id="modal-paywall"')); assert(!/data-follow/.test(wall.slice(0, wall.indexOf('<!-- Modal:'))), 'the paywall');
 }, true);
 test('the homepage names the three pages for search engines', () => {
