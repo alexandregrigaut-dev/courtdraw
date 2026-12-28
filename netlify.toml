@@ -101,12 +101,12 @@
 # 301. Netlify hands the query on by itself. sw.js leaves the address alone.
 [[redirects]]
   from = "/match-chart"
-  to = "https://match-chart.vercel.app/"
+  to = "https://matchchart.courtdraw.app/"
   status = 302
   force = true
 [[redirects]]
   from = "/match-chart/"
-  to = "https://match-chart.vercel.app/"
+  to = "https://matchchart.courtdraw.app/"
   status = 302
   force = true
 

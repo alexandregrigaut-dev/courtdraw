@@ -27,7 +27,7 @@ test('with and without a slash at the end: a temporary redirect to Match Chart',
   for (const at of ['/match-chart', '/match-chart/']) {
     const rule = rules.find(r => matches(r.from, at));       // Netlify uses the first one
     assert(rule, `no rule for ${at}`);
-    assert(rule.to === 'https://match-chart.vercel.app/', `${at} goes to ${rule.to}`);
+    assert(rule.to === 'https://matchchart.courtdraw.app/', `${at} goes to ${rule.to}`);
     assert(rule.status === '302', `${at}: ${rule.status}, a browser would remember 301 for good`);
     assert(rule.force === 'true', `${at}: a file of the same name would win`);
     // Netlify hands the query on by itself, unless the rule has a query of its own.
