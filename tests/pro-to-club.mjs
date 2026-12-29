@@ -101,6 +101,7 @@ Module._load = function (request) {
       initializeApp() {},
       credential: { cert: () => ({}) },
       firestore: Object.assign(() => ({
+        runTransaction: fn => { const w = []; return fn({ get: r => r.get(), set: (r, v) => { w.push(() => r.set(v)); }, update: (r, v) => { w.push(() => r.update(v)); } }).then(async a => { for (const f of w) await f(); return a; }); },
         collection: (c) => ({
           doc: (id) => docRef(c, id),
           where: () => ({

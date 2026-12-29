@@ -15,6 +15,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: ST
 const { isValidClientId } = require('./_ga4');
 const { cancelPathFor } = require('./_checkout-return');
 const { highestLivePlan, coversRequested, findLiveSubscription } = require('./_subscription-state');
+const { keepOnePage } = require('./_open-checkout');
 const admin = require('firebase-admin');
 
 if (!admin.apps.length) {
@@ -305,6 +306,19 @@ exports.handler = async (event) => {
       console.error('Stripe error:', retryErr.message);
       return { statusCode: 500, body: JSON.stringify({ error: retryErr.message }) };
     }
+  }
+
+  // Bought a moment ago on another page, and Stripe has not told us yet.
+  const bought = await keepOnePage(stripe, db, decoded.uid, session, PLAN_BY_PRICE);
+  if (bought) {
+    return {
+      statusCode: 409,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        error: bought.status === 'past_due' ? 'subscription_past_due' : 'already_subscribed',
+        plan: bought.plan, status: bought.status,
+      }),
+    };
   }
 
   return {

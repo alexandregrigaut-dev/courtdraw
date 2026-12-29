@@ -5,6 +5,7 @@ const admin = require('firebase-admin');
 const { sendGa4Event } = require('./_ga4');
 const { recordEmailFailure } = require('./_email-budget');
 const { highestLivePlan } = require('./_subscription-state');
+const { linkCustomer, reportSecondSubscription } = require('./_two-subscriptions');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -327,7 +328,7 @@ exports.handler = async (event) => {
       update.clubId = await provisionClub(userId);
     }
 
-    await db.collection('users').doc(userId).update(update);
+    const customers = await linkCustomer(db, userId, update);
 
     // Send appropriate email based on plan and trial status
     if (plan === 'club') {
@@ -335,6 +336,8 @@ exports.handler = async (event) => {
     } else if (plan === 'pro') {
       await sendEmail(isTrial ? 'proTrialStarted' : 'paymentConfirmed', session.customer_email);
     }
+
+    await reportSecondSubscription(stripe, db, userId, session, customers);
   }
 
   // ── customer.subscription.trial_will_end ───────────────────────────────────
