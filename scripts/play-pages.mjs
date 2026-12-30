@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { UPDATED, PLAY_PAGES, addressOf, pageOf } = require('./play-pages-data.js');
 const { LABELS, ROTATIONS } = require('./volleyball-rotation.js');
-const { closeSvg, uprightSvg, playToSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
+const { closeSvg, uprightSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
 const SPORTS = { basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis',
   futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball' };
@@ -24,6 +24,8 @@ const BALL = { tennis: 'Ball', padel: 'Ball', pickleball: 'Ball', volleyball: 'B
 // ── The movement ──
 // What moves in every beat, as points on the board: the players, and the ball,
 // which goes along the passes and the shots and rides with whoever has it.
+// Nobody may carry the ball here: it waits where the player meets it.
+const HANDS_OFF = ['tennis', 'padel', 'pickleball', 'badminton', 'volleyball'];
 export function movesOf(page, play) {
   const at = play.tokens.map(t => [Math.round(t.pct[0] * 1e6) / 1e3, Math.round(t.pct[1] * 6e5) / 1e3]), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const who = (p, places = at) => { let best = -1; places.forEach((a, i) => { if (far(a, p) <= 45 && (best < 0 || far(a, p) < far(places[best], p))) best = i; }); return best; };
@@ -32,16 +34,17 @@ export function movesOf(page, play) {
   const beats = page.beats.map(b => ({ soon: !!b.soon, moves: b.steps.flatMap(s => s.do.map(cut)) }));
 
   // Who has the ball before the first pass: walk there, and see who that is.
-  const early = at.map(a => [...a]); let holder = -1;
+  const early = at.map(a => [...a]); let holder = -1, first = null;
   for (const b of beats) {
-    const pass = b.moves.find(m => m.ball); if (pass) { holder = who(pass.points[0], early); break; }
+    const pass = b.moves.find(m => m.ball); if (pass) { first = pass.points[0]; holder = who(first, early); break; }
     for (const m of b.moves) early[who(m.points[0], early)] = m.points.at(-1);
   }
   if (holder < 0) holder = page.holds;
-  let ball = [...at[holder]]; const start = [...ball];
+  const carried = !HANDS_OFF.includes(page.sport), waits = !carried && first && far(first, at[holder]) > 6;
+  let ball = [...(waits ? first : at[holder])]; const start = [...ball];
   const out = beats.map(b => {
     const run = b.moves.filter(m => !m.ball).map(m => { const t = who(m.points[0]); return [t, [[...at[t]], ...m.points.slice(1)]]; });
-    const pass = b.moves.find(m => m.ball), ride = run.find(([t]) => t === holder), beat = { ms: 0, run, lines: [...new Set(b.moves.map(m => m.i))] };
+    const pass = b.moves.find(m => m.ball), ride = carried && run.find(([t]) => t === holder), beat = { ms: 0, run, lines: [...new Set(b.moves.map(m => m.i))] };
     if (b.soon) beat.soon = true;
     const held = [holder >= 0 ? 1 : 0];
     if (pass) beat.ball = far(ball, pass.points[0]) > 6 ? [ball, ...pass.points] : [ball, ...pass.points.slice(1)]; else if (ride) beat.ball = ride[1];
@@ -114,10 +117,12 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .pl-next h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 18px; }
     .pl-next .play-card-name a { display: block; }
     .pl-next .play-card-desc { margin-bottom: 0; }
+    .pl-list { scroll-margin-top: 126px; }
+    .play-card-board img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .pl-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
     .play-card[hidden] { display: none; }
     .pl-pick { visibility: hidden; margin: 0 0 8px; color: var(--muted); font-size: 0.95rem; }
-    .pl-pick.ready { visibility: visible; }
+    .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
     .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
     .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
@@ -128,6 +133,11 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
       .pl-top h1 { font-size: 1.35rem; margin-bottom: 4px; } .pl-when { font-size: 0.95rem; line-height: 1.4; margin-bottom: 10px; }
       .pl-grid { gap: 14px; } .pl-bar { margin-top: 8px; } .pl-side h2 { font-size: 1rem; margin-bottom: 4px; } .pl-steps { gap: 0; }
       .pl-open .btn { width: 100%; padding-left: 12px; padding-right: 12px; font-size: 1rem; }
+      .pl-list .play-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px 14px; padding: 12px; }
+      .pl-list .play-card[hidden] { display: none; }
+      .pl-list .play-card-board { grid-row: 1 / 3; align-self: start; margin: 0; border-radius: 10px; }
+      .pl-list .play-card-name { margin: 0; line-height: 1.3; } .pl-list .play-card-desc { font-size: 0.85rem; line-height: 1.45; }
+      .plays-grid.pl-list { gap: 10px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
       .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
@@ -143,14 +153,17 @@ function boards(page, play, moves) {
   const lying = closeSvg(play, { title, show: page.show, size: looks.lying, order: looks.order, wrap }).replace('<g data-t=', `${ball(0, looks.lying)}<g data-t=`);
   const upright = uprightSvg(play, { title, show: page.upright || page.show, size: looks.upright, order: looks.order, wrap }).replace('<g data-t=', `${ball(1, looks.upright)}<g data-t=`);
   // How far the court goes beyond the part that is shown: the window of the app
-  // fills its room with it.
-  const room = (svg, all) => svg.replace(/ viewBox="[^"]*"/, v => `${v} data-room="${all.match(/viewBox="([^"]*)/)[1]}"`);
+  // fills its room with it, unless the other half would only stand empty (`tight`).
+  const room = (svg, all) => svg.replace(/ viewBox="[^"]*"/, v => `${v} data-room="${(page.tight ? svg : all).match(/viewBox="([^"]*)/)[1]}"`);
   // As low as the labels allow, so that the buttons are on the first screen of a phone.
   const least = 10.7 / looks.upright / Math.min(...[...upright.matchAll(/data-t=[\s\S]*?font-size="([\d.]+)"/g)].map(m => Number(m[1]))) * upright.match(/viewBox="([^"]*)/)[1].split(' ')[3];
   return [room(lying, closeSvg(play)), room(upright.replace(' style="', ` style="--least:${Math.ceil(least)}px;`), uprightSvg(play, { size: looks.upright }))].join('\n          ');
 }
-const card = (href, play, name, line, own, sport) => `        <div class="play-card"${sport ? ` data-sport="${sport}"` : ''}>
-          <a href="${href}" class="play-card-board" tabindex="-1" aria-hidden="true">${playToSvg(play, { title: `${name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`)}</a>
+// The picture on a card is a file of its own: a browser loads it when the card comes near.
+const cardFile = id => `assets/plays/cards/${id}.svg`;
+const cardSvg = (play, page) => closeSvg(play, { title: `${play.name}, ${play.sport}`, show: page && page.show }).replace('<svg class="lying"', '<svg width="1000" height="600"');
+const card = (href, play, name, line, sport) => `        <div class="play-card"${sport ? ` data-sport="${sport}"` : ''}>
+          <a href="${href}" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/${cardFile(play.id)}" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="${href}">${heading(name)}</a>${sport ? `<span class="pl-sport">${esc(SPORTS[sport])}</span>` : ''}</div>
           <p class="play-card-desc">${esc(line)}</p>
         </div>`;
@@ -273,15 +286,15 @@ ${page.mistakes.map(m => `      <p><strong>${esc(m.wrong)}</strong> ${esc(m.fix)
     </div>
   </div>
 </section>`;
-const nextOf = (page, byId) => { let n = 0; return `<section class="pl-next">
+const nextOf = (page, byId) => `<section class="pl-next">
   <div class="container">
     <h2>More ${esc(SPORTS[page.sport])} Plays</h2>
     <div class="plays-grid">
-${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description, `r${++n}`); }).join('\n')}
+${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description); }).join('\n')}
     </div>
     <p class="pl-links"><a href="/${page.sport}-tactics-board/">${esc(SPORTS[page.sport])} tactics board</a> · <a href="/plays/">All plays, step by step</a></p>
   </div>
-</section>`; };
+</section>`;
 
 function mainOf(page, play, byId) {
   if (page.rotation) return rotationMain(page, play, byId);
@@ -341,10 +354,12 @@ const listMain = byId => `<main>
     <script>(function () {
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
       function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; }); }
-      pick.addEventListener('change', show); addEventListener('pageshow', show);
+      // Somebody who chooses further down begins at the first card of the sport.
+      pick.addEventListener('change', function () { var list = document.querySelector('.pl-list'), below = list.getBoundingClientRect().top < pick.getBoundingClientRect().top, bar = pick.closest('.pl-pick').getBoundingClientRect().bottom; show(); if (below) { list.style.scrollMarginTop = bar + 12 + 'px'; list.scrollIntoView({ block: 'start', behavior: 'instant' }); } });
+      addEventListener('pageshow', show);
     })();</script>
-    <div class="plays-grid pl-next" style="padding:12px 0 0;">
-${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s)).map((p, i) => card(addressOf(p), byId(p.id), p.name, p.when, `l${i + 1}`, p.sport)).join('\n')}
+    <div class="plays-grid pl-next pl-list" style="padding:12px 0 0;">
+${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s)).map(p => card(addressOf(p), byId(p.id), p.name, p.when, p.sport)).join('\n')}
     </div>
     <p class="pl-links">More plays to open and draw on: <a href="/community">Community Library</a> · <a href="/sports/">All sports</a></p>
   </div>
@@ -379,6 +394,8 @@ export function playPages(root, frame) {
   const out = PLAY_PAGES.map(p => [`plays/${p.sport}/${p.slug}/index.html`, build({ title: p.title, description: p.description, address: addressOf(p), crumbs: [home, top, [p.name, addressOf(p)]],
     main: mainOf(p, byId(p.id), byId), picture: pictureOf(p, byId(p.id)), motion: p.rotation ? 'rotation' : 'play-motion' })]);
   out.push(['plays/index.html', build({ title: LIST.title, description: LIST.description, address: '/plays/', crumbs: [home, top], main: listMain(byId) })]);
+
+  const pictures = new Set(PLAY_PAGES.flatMap(p => [p.id, ...p.related])); for (const id of pictures) out.push([cardFile(id), cardSvg(byId(id), PLAY_PAGES.find(p => p.id === id))]);
 
   const map = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').replace(/\n {2}<!-- plays:[\s\S]*?<!-- \/plays -->/, '');
   const entry = (at, much) => `\n  <url>\n    <loc>${SITE}${at}</loc>\n    <lastmod>${UPDATED}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${much}</priority>\n  </url>`;

@@ -96,11 +96,13 @@ test('the list in the library file is the list of the pages, and nothing more', 
   }
   assert(PLAY_PAGES.length > 25 && PLAY_PAGES.every(p => LIBRARY.some(l => l.id === p.id)), 'a page without a play');
   assert(!win.stepsOf('constructor') && !win.stepsOf(undefined), 'an address for no play');
-  const more = text.slice(text.lastIndexOf('\n];')).length; assert(more < 3000, `${more} bytes more`);
-  // A new page gets its link when the file is made again.
-  const { build } = await import(path.join(ROOT, 'scripts/build-library.mjs'));
-  const next = {}; new Function('window', 'module', build(fs.readFileSync(path.join(ROOT, 'scripts/library-plays.txt'), 'utf8'), [...PLAY_PAGES, { id: 'football_give_and_go', sport: 'football', slug: 'give-and-go' }]))(next, undefined);
-  assert(next.stepsOf('football_give_and_go').href === '/plays/football/give-and-go/', 'the new page has no link');
+  const more = text.slice(text.lastIndexOf('\n];')).length; assert(more < 80 * PLAY_PAGES.length, `${more} bytes more`);
+  // A new page gets its link when the file is made again, and a play without a page has none.
+  const { build } = await import(path.join(ROOT, 'scripts/build-library.mjs')), some = PLAY_PAGES.find(p => p.id === 'football_give_and_go');
+  for (const pages of [PLAY_PAGES, PLAY_PAGES.filter(p => p !== some)]) {
+    const next = {}; new Function('window', 'module', build(fs.readFileSync(path.join(ROOT, 'scripts/library-plays.txt'), 'utf8'), pages))(next, undefined);
+    assert(pages.includes(some) ? next.stepsOf(some.id).href === '/plays/football/give-and-go/' : !next.stepsOf(some.id), JSON.stringify(next.stepsOf(some.id)));
+  }
 });
 
 test('app: every play with a page has the link, no other play has one', async () => {

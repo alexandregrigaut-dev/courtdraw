@@ -22,6 +22,9 @@ const { pageOf } = createRequire(import.meta.url)('./play-pages-data.js');
 const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`);
 
 // `title` is for a page with plays of several sports: each card then says which.
+// The basketball page keeps its words until our ads for it are over (21 January 2027): these two plays have a page, and
+// only the address behind the name leads there.
+const QUIET = ['basketball_give_and_go', 'basketball_pass_and_cut'];
 const list = (sport, plays, esc, playToSvg, line = 'Every play is free to open on the board. With Pro you change plays in every sport.', title) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
@@ -34,7 +37,7 @@ ${plays.map((p, i) => `        <div class="play-card">
           <a href="/app?play=${p.id}" class="play-card-board" tabindex="-1" aria-hidden="true">${board(p, `p${i + 1}`, playToSvg)}</a>
           <div class="play-card-name"><a href="${pageOf(p.id) || `/play/${p.id}`}" style="color:inherit;text-decoration:none;">${heading(p.name)}</a>${title ? `<span class="play-card-sport">${esc(p.sport === 'Football' ? 'Football / Soccer' : p.sport)}</span>` : ''}</div>
           <p class="play-card-desc">${esc(p.description)}</p>
-          <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open this play: ${esc(p.name)}">Open this play →</a>${pageOf(p.id) ? `
+          <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open this play: ${esc(p.name)}">Open this play →</a>${pageOf(p.id) && !(sport === 'Basketball' && QUIET.includes(p.id)) ? `
           <a href="${pageOf(p.id)}" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="${esc(p.name)}, step by step">Step by step →</a>` : ''}
         </div>`).join('\n')}
       </div>

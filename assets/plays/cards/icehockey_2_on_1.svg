@@ -1,0 +1,26 @@
+<svg width="1000" height="600" viewBox="40 55 920 490" style="background:#0a1525" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2-on-1 Rush, Ice Hockey"><title>2-on-1 Rush, Ice Hockey</title><rect width="1000" height="600" fill="#0a1525"/>
+      <rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/>
+      <line x1="374" y1="85" x2="374" y2="515" stroke="#1a4ad4" stroke-width="2.5"/>
+      <line x1="626" y1="85" x2="626" y2="515" stroke="#1a4ad4" stroke-width="2.5"/>
+      <line x1="127" y1="85" x2="127" y2="515" stroke="#ef4444" stroke-width="2"/>
+      <line x1="873" y1="85" x2="873" y2="515" stroke="#ef4444" stroke-width="2"/>
+      <circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <circle cx="500" cy="300" r="6" fill="#1a4a6e"/>
+      <circle cx="223" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="223" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="777" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="777" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="223" cy="200" r="5" fill="#ef4444"/>
+      <circle cx="223" cy="400" r="5" fill="#ef4444"/>
+      <circle cx="777" cy="200" r="5" fill="#ef4444"/>
+      <circle cx="777" cy="400" r="5" fill="#ef4444"/>
+      <path d="M70,200 A57,57 0 0,1 127,257" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+      <path d="M70,400 A57,57 0 0,0 127,343" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+      <path d="M930,200 A57,57 0 0,0 873,257" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+      <path d="M930,400 A57,57 0 0,1 873,343" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+      <rect x="127" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
+      <rect x="833" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
+      <circle cx="500" cy="300" r="5" fill="#ef4444"/>
+      <defs><marker id="c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M540,190 L755,190" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c1)" stroke-linecap="round"/><defs><marker id="c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M540,410 L795,375" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c2)" stroke-linecap="round"/><defs><marker id="c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M755,190 L795,375" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#c3)" stroke-linecap="round"/><defs><marker id="c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M795,375 L873,318" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#c4)" stroke-linecap="round"/><circle cx="540" cy="190.01999999999998" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="540" y="198.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="540" cy="409.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="540" y="417.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="705" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="705" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text><circle cx="845" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="845" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">G</text></svg>
