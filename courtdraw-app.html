@@ -1540,8 +1540,9 @@ body.presentation-mode #presentation-overlay { display: flex; }
   /* Hide attribution chip on very small screens */
   #author-credit { display: none !important; }
 }
-/* On the narrowest phones the logo and the buttons did not fit on one line. */
-@media (max-width: 335px) { .header-right { gap: 2px; } .hdr-btn { width: 38px; } #pro-badge { padding: 3px 8px; } }
+/* On the narrowest phones the logo and the buttons did not fit on one line, and
+   on its side the name of the court needs the room. */
+@media (max-width: 335px), (max-width: 600px) and (max-height: 500px) { .header-right { gap: 2px; } .hdr-btn { width: 38px; } #pro-badge { padding: 3px 8px; } }
 /* ── Landscape mobile: full-screen court with floating overlays ─────────── */
 /* In landscape the header + toolbar eat most of the available height, leaving
    the court only ~222 px tall. Fix: give #board-area the full viewport and
