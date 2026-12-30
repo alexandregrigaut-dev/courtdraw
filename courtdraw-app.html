@@ -261,6 +261,14 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   min-width: 0; min-height: 36px;
 }
+#court-and-plays { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#btn-pro-library {
+  flex: none; display: flex; align-items: center; gap: 7px; position: relative;
+  height: 36px; padding: 0 13px; border-radius: 18px; border: 1px solid #1d4ed8;
+  background: #fff; color: #1d4ed8; font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+#btn-pro-library::before { content: ''; position: absolute; inset: -4px 0; }   /* 44px for a finger */
+#btn-pro-library.is-new::after { content: 'New'; padding: 0 6px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 10px; line-height: 16px; }
 #court-name-chip:hover { border-color: var(--accent); color: var(--accent-text); }
 .header-right { display: flex; align-items: center; gap: 4px; }
 .hdr-btn {
@@ -405,7 +413,6 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
 .tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tb-btn.pro-lock .icon { opacity: 0.6; }
-.tb-btn.is-new::before { content: 'New'; position: absolute; top: 1px; right: 0; padding: 0 5px; border-radius: 8px; background: #2563eb; color: #fff; font-size: 9px; font-weight: 700; line-height: 14px; }
 #toolbar #btn-share.pro-lock::after { right: calc(4px + var(--edge, 0px)); }
 .tb-btn.pro-lock::after { content: '🔒'; font-size: 8px; position: absolute; top: 4px; right: 4px; }
 /* ── Toolbar progressive disclosure ───────────────────── */
@@ -755,12 +762,13 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 #modal-paywall .modal-close { color: rgba(255,255,255,0.65); }
 #modal-paywall .modal-close:hover { background: rgba(255,255,255,0.07); color: #f1f5f9; }
 #modal-paywall .modal-body { padding: 0 0 4px; }
-/* Opened from a preview about animation: that is the second large tile, under the courts. */
-#modal-paywall.about-animation .pw-cell { order: 2; }
-#modal-paywall.about-animation .pw-courts { order: 0; }
-.pw-far { display: none; }
-#modal-paywall.about-animation .pw-far { display: inline; }
-#modal-paywall.about-animation .pw-animate { order: 1; grid-column: 1/-1; background: linear-gradient(135deg,rgba(59,130,246,0.15) 0%,rgba(59,130,246,0.06) 100%); border-color: rgba(96,165,250,0.35); }
+/* The large tiles: the first ones, and the one people came from. */
+.pw-icon, .pw-play { display: none; }
+.pw-cell.wide { grid-column: 1/-1; background: linear-gradient(135deg,rgba(59,130,246,0.15) 0%,rgba(59,130,246,0.06) 100%); border-color: rgba(96,165,250,0.35); }
+.pw-cell.wide .pw-check { background: rgba(59,130,246,0.25); border-color: rgba(96,165,250,0.5); }
+.pw-cell.wide .pw-icon { display: inline; }
+.pw-play.on { width: 116px; height: 70px; flex: none; margin: 0 0 0 auto; border-radius: 8px; }
+#pw-also { border: 0; padding-top: 0; margin-bottom: 0; padding-bottom: 10px; }
 
 .pw-hero {
   padding: 0 24px 20px; text-align: center;
@@ -775,7 +783,7 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 .pw-hero h2 {
   font-family: 'Cabinet Grotesk', system-ui, sans-serif;
   font-size: 23px; font-weight: 900; color: #f1f5f9;
-  letter-spacing: -0.025em; margin: 0 0 6px;
+  letter-spacing: -0.025em; margin: 0 0 6px; text-wrap: balance;
 }
 .pw-hero-reason {
   color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin: 0;
@@ -1524,13 +1532,17 @@ body.presentation-mode #presentation-overlay { display: flex; }
 @media (max-width: 767px) { .app-title { display: none; } }   /* the court name needs the room */
 @media (max-width: 480px), (max-width: 599px) and (orientation: portrait) {
   /* The buttons leave the court name about 60px on their row, so on a phone it
-     has a row of its own and is always readable in full. */
+     has a row of its own, with Plays beside it. */
   :root { --header-h: 94px; }
   #app-header { flex-wrap: wrap; align-content: center; gap: 2px 8px; }
-  #court-name-chip { order: 3; flex: 1 0 100%; text-align: left; }
+  #court-and-plays { order: 3; flex: 1 0 100%; }
+  #court-name-chip { flex: 1; text-align: left; }
   /* Hide attribution chip on very small screens */
   #author-credit { display: none !important; }
 }
+/* On the narrowest phones the logo and the buttons did not fit on one line, and
+   on its side the name of the court needs the room. */
+@media (max-width: 335px), (max-width: 600px) and (max-height: 500px) { .header-right { gap: 2px; } .hdr-btn { width: 38px; } #pro-badge { padding: 3px 8px; } }
 /* ── Landscape mobile: full-screen court with floating overlays ─────────── */
 /* In landscape the header + toolbar eat most of the available height, leaving
    the court only ~222 px tall. Fix: give #board-area the full viewport and
@@ -2299,7 +2311,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <span class="app-title" id="app-title-text">CourtDraw</span>
     <img id="club-header-logo" src="" alt="" style="display:none;height:28px;max-width:110px;object-fit:contain;border-radius:4px;">
   </div>
-  <button id="court-name-chip" onclick="openCourtPicker()">&nbsp;</button>
+  <div id="court-and-plays">
+    <button id="court-name-chip" onclick="openCourtPicker()">&nbsp;</button>
+    <button id="btn-pro-library" aria-label="Plays" title="Ready-made plays that move, step by step" onclick="openCommunityLibrary()"><svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M0 0v12l11-6z"/></svg>Plays</button>
+  </div>
   <span id="author-credit" role="status" aria-live="polite">
     by <span id="author-credit-name"></span>
     <button id="author-credit-dismiss" aria-label="Dismiss" onclick="clearAuthorCredit()">×</button>
@@ -2428,7 +2443,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
 <!-- Toolbar -->
 <div id="toolbar">
-  <!-- Select / move tool -->
+  <!-- In the order of use. What is not in the short bar comes behind "More". -->
   <button class="tb-btn" data-tool="select" title="Select & Move" onclick="setTool('select')">
     <span class="icon">☞</span><span>Select</span>
   </button>
@@ -2436,12 +2451,14 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <span class="icon" aria-hidden="true">👥</span><span>Players</span>
   </button>
   <div class="tool-sep"></div>
-  <!-- Drawing tools -->
   <button class="tb-btn active" data-tool="arrow" title="Arrow" onclick="setTool('arrow')">
     <span class="icon">↗</span><span>Arrow</span>
   </button>
   <button class="tb-btn" data-tool="dashed-arrow" title="Dashed Arrow" onclick="setTool('dashed-arrow')">
     <span class="icon">⤳</span><span>Dash</span>
+  </button>
+  <button class="tb-btn" data-tool="eraser" title="Eraser" onclick="setTool('eraser')">
+    <span class="icon">⌫</span><span>Erase</span>
   </button>
   <button class="tb-btn tb-advanced" data-tool="line" title="Line" onclick="setTool('line')">
     <span class="icon">╱</span><span>Line</span>
@@ -2461,9 +2478,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn tb-advanced" data-tool="text" title="Text Label" onclick="setTool('text')">
     <span class="icon">T</span><span>Text</span>
   </button>
-  <button class="tb-btn" data-tool="eraser" title="Eraser" onclick="setTool('eraser')">
-    <span class="icon">⌫</span><span>Erase</span>
-  </button>
   <div class="tool-sep"></div>
   <!-- Colors -->
   <div id="color-dots" style="display:flex;align-items:center;gap:6px;padding:0 4px;flex-shrink:0;"></div>
@@ -2478,23 +2492,16 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       onchange="setTeamColor('red', this.value)">
   </div>
   <div class="tool-sep"></div>
-  <!-- Player controls -->
-  <button class="tb-btn tb-advanced" title="Reset player positions" onclick="confirmResetPositions()">
-    <span class="icon">&#x27F3;</span><span>Reset</span>
-  </button>
-  <div class="tool-sep tb-advanced-sep"></div>
-  <!-- Actions — core always visible -->
-  <button class="tb-btn tb-advanced" title="Clear board" onclick="confirmClear()">
-    <span class="icon">🗑</span><span>Clear</span>
-  </button>
-  <button class="tb-btn" title="Court picker" onclick="openCourtPicker()">
-    <span class="icon">🏟</span><span>Courts</span>
-  </button>
   <button class="tb-btn" id="btn-formations" title="Formation presets" onclick="toggleFormationsPanel()" aria-label="Formations" style="display:none">
     <span class="icon">⬡</span><span>Formations</span>
   </button>
-  <button class="tb-btn" id="btn-pro-library" title="Community Tactic Library — browse ready-made plays" aria-label="Community Library" onclick="openCommunityLibrary()">
-    <span class="icon">🌐</span><span>Community</span>
+  <button class="tb-btn" id="btn-my-plays" title="My saved tactics" onclick="openLibrary()">
+    <span class="icon">💼</span><span>My Plays</span><span id="myplays-badge" class="myplays-count"></span>
+  </button>
+  <!-- Point 1: save counter pill — shown for free users only -->
+  <span id="save-counter" role="status" aria-live="polite" title="Upgrade to Pro for unlimited saves"></span>
+  <button class="tb-btn" id="btn-courts" title="Court picker" onclick="openCourtPicker()">
+    <span class="icon">🏟</span><span>Courts</span>
   </button>
   <button class="tb-btn" id="btn-save" title="Save tactic" onclick="openSaveDialog()">
     <span class="icon">💾</span><span>Save</span>
@@ -2502,41 +2509,43 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn" id="btn-share" title="Share this play by link" onclick="shareBoard()">
     <span class="icon">🔗</span><span>Share</span>
   </button>
-  <button class="tb-btn" title="My saved tactics" onclick="openLibrary()">
-    <span class="icon">💼</span><span>My Plays</span><span id="myplays-badge" class="myplays-count"></span>
-  </button>
-  <!-- Point 1: save counter pill — shown for free users only -->
-  <span id="save-counter" role="status" aria-live="polite" title="Upgrade to Pro for unlimited saves"></span>
-  <!-- More / Less toggle button -->
   <button class="tb-more-btn" id="tb-more-toggle" onclick="toggleToolbarExpanded()" title="More drawing tools">
     <span class="icon" id="tb-more-icon">···</span><span id="tb-more-label">More</span>
   </button>
-  <!-- Advanced export/share tools — hidden until expanded -->
-  <button class="tb-btn tb-advanced" title="Export PNG" onclick="exportPNG()">
-    <span class="icon">🖼</span><span>PNG</span>
+  <div class="tool-sep tb-advanced-sep"></div>
+  <button class="tb-btn tb-advanced" id="btn-reset" title="Reset player positions" onclick="confirmResetPositions()">
+    <span class="icon">&#x27F3;</span><span>Reset</span>
   </button>
+  <button class="tb-btn tb-advanced" id="btn-clear" title="Clear board" onclick="confirmClear()">
+    <span class="icon">🗑</span><span>Clear</span>
+  </button>
+  <div class="tool-sep tb-advanced-sep"></div>
   <button class="tb-btn tb-advanced" id="btn-clip" title="Export animated clip (MP4/WebM) — phases as a shareable video" onclick="exportClip()">
     <span class="icon">🎬</span><span>Clip</span>
   </button>
-  <button class="tb-btn tb-advanced" id="btn-print" title="Print / Export PDF" onclick="exportPDF()">
-    <span class="icon">🖨</span><span>Print</span>
-  </button>
-  <button class="tb-btn tb-advanced" id="btn-present" title="Club Presentation Mode" onclick="enterPresentation()">
-    <span class="icon">⛶</span><span>Present</span>
+  <button class="tb-btn tb-advanced" id="btn-sessions" title="Training Sessions — chain plays into a plan" onclick="openSessionBuilder()">
+    <span class="icon">📅</span><span>Sessions</span>
   </button>
   <button class="tb-btn tb-advanced" id="btn-video" title="Video / Photo overlay — draw on match footage or screenshots (Pro/Club)" onclick="openMediaUpload()">
     <span class="icon">📹</span><span>Media</span>
   </button>
-  <button class="tb-btn tb-advanced" title="Training Sessions — chain plays into a plan" onclick="openSessionBuilder()">
-    <span class="icon">📅</span><span>Sessions</span>
+  <button class="tb-btn tb-advanced" id="btn-print" title="Print / Export PDF" onclick="exportPDF()">
+    <span class="icon">🖨</span><span>Print</span>
   </button>
+  <button class="tb-btn tb-advanced" id="btn-png" title="Export PNG" onclick="exportPNG()">
+    <span class="icon">🖼</span><span>PNG</span>
+  </button>
+  <button class="tb-btn tb-advanced" id="btn-present" title="Club Presentation Mode" onclick="enterPresentation()">
+    <span class="icon">⛶</span><span>Present</span>
+  </button>
+  <div class="tool-sep tb-advanced-sep"></div>
   <button class="tb-btn tb-advanced" id="btn-free-tools" title="Free tools: Match Day and Match Chart" onclick="openFreeTools()">
     <span class="icon">🧰</span><span>Free tools</span>
   </button>
   <button class="tb-btn tb-advanced" id="btn-follow" title="Follow us on Instagram, Facebook or X" onclick="openModal('modal-follow')">
     <span class="icon">📣</span><span>Follow us</span>
   </button>
-  <button class="tb-btn tb-advanced" title="Cookie settings" data-cookie-settings>
+  <button class="tb-btn tb-advanced" id="btn-cookies" title="Cookie settings" data-cookie-settings>
     <span class="icon">🍪</span><span>Cookies</span>
   </button>
 </div>
@@ -2648,7 +2657,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     </div>
     </div><!-- /#library-scroll -->
     <div class="modal-footer">
-      <div id="pro-fields-label" style="display:none;font-size:11px;font-weight:700;color:var(--accent-text);letter-spacing:0.04em;margin-bottom:6px;cursor:pointer;" onclick="openPaywall('Unlock notes, tags and ratings with Pro — keep every play organised and searchable.')">🔒 PRO FEATURES — tap to unlock</div>
+      <div id="pro-fields-label" style="display:none;font-size:11px;font-weight:700;color:var(--accent-text);letter-spacing:0.04em;margin-bottom:6px;cursor:pointer;" onclick="openPaywall('Unlock notes, tags and ratings with Pro — keep every play organised and searchable.', 'notes_label')">🔒 PRO FEATURES — tap to unlock</div>
       <textarea id="tactic-notes-input" rows="2" maxlength="400"
         placeholder="📝 Coach notes — e.g. 'Works vs high press, use in final third'"
         onfocus="_byTab || onNotesFocus()" onbeforeinput="onNotesFocus()"></textarea>
@@ -2675,10 +2684,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div id="community-publish-row">
         <div class="pub-toggle-row">
           <div>
-            <div class="pub-toggle-label">📢 Publish to Community</div>
+            <div class="pub-toggle-label">📢 Publish in Plays</div>
             <div class="pub-toggle-sub">Share this play with all CourtDraw users</div>
           </div>
-          <label class="toggle-wrap" aria-label="Publish to Community Library">
+          <label class="toggle-wrap" aria-label="Publish in Plays">
             <input type="checkbox" id="pub-community-toggle" onchange="onPublishToggleChange()">
             <span class="toggle-track"></span>
           </label>
@@ -2703,7 +2712,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
             <option value="All Ages">All Ages</option>
           </select>
         </div>
-        <div id="pub-success-msg">✓ Published to Community Library!</div>
+        <div id="pub-success-msg">✓ Published. Every coach finds it in Plays.</div>
       </div>
     </div>
   </div>
@@ -2864,52 +2873,56 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <p class="pw-price-note">You see the final price before you confirm.</p>
       </div>
 
+      <!-- In the order in which these features bring people here. listFeatures()
+           puts the one they came from first. Watching, opening and saving our
+           plays is free, so no tile may sell that. -->
       <div class="pw-grid">
-        <!-- Ordered by what actually sends people here. paywall_shown's own
-             source parameter reports locked_court as the most common trigger,
-             with the animation features next; the save cap is the other
-             designed trigger. The headline slot goes to the limit people
-             actually hit, not to the feature we most want to talk about. -->
-        <div class="pw-cell pw-courts" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(59,130,246,0.15) 0%,rgba(59,130,246,0.06) 100%);border-color:rgba(96,165,250,0.35);">
-          <span class="pw-check" style="background:rgba(59,130,246,0.25);border-color:rgba(96,165,250,0.5);">✓</span>
-          <div>
-            <div class="pw-feat">🏟 All 38 courts unlocked</div>
-            <div class="pw-feat-sub">Every court, one subscription — football, basketball, hockey, padel, netball, water polo and the rest</div>
-          </div>
-        </div>
-        <div class="pw-cell">
+        <div class="pw-cell" data-feature="courts" style="grid-column:1/-1">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat">Unlimited saves</div><div class="pw-feat-sub">no ceiling, ever</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">🏟 </span>All 38 courts</div><div class="pw-feat-sub">Every court, one subscription — football, basketball, hockey, padel, netball, water polo and the rest</div></div>
         </div>
-        <div class="pw-cell pw-animate">
+        <div class="pw-cell" data-feature="animation">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-far">▶️ </span>Animate your own plays</div><div class="pw-feat-sub">up to 5 steps, with playback</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">▶️ </span>Animate your own plays</div><div class="pw-feat-sub">up to 5 steps, share them, or save them as a video clip</div></div>
+          <button type="button" class="fp-play pw-play" onclick="pressMoving(this)"></button>
         </div>
-        <div class="pw-cell">
+        <div class="pw-cell" data-feature="plays">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat">Clean export</div><div class="pw-feat-sub">PNG &amp; PDF, no watermark</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📋 </span>Change all 66 ready-made plays</div><div class="pw-feat-sub">make each one your own</div></div>
         </div>
-        <div class="pw-cell">
+        <div class="pw-cell" data-feature="clip">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat">Video &amp; Photo overlay</div><div class="pw-feat-sub">draw on footage or screenshots</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">🎬 </span>Save a play as a video clip</div><div class="pw-feat-sub">to send to your team or post</div></div>
         </div>
-        <div class="pw-cell">
+        <div class="pw-cell" data-feature="video">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat">Training Sessions</div><div class="pw-feat-sub">chain plays into a plan</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📹 </span>Draw on match video and photos</div><div class="pw-feat-sub">your footage or screenshots</div></div>
         </div>
-        <!-- Browsing and saving from the Community Library is free, so this
-             cell names only what Pro actually adds: publishing into it. The
-             previous wording listed browsing it as a Pro benefit,
-             which is the same claim the library badge used to make before it
-             was corrected. -->
-        <div class="pw-cell">
+        <div class="pw-cell" data-feature="session">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat">Publish to the library</div><div class="pw-feat-sub">share your plays with every CourtDraw user</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Training Sessions</div><div class="pw-feat-sub">chain plays into a plan</div></div>
+        </div>
+        <div class="pw-cell" data-feature="saves">
+          <span class="pw-check">✓</span>
+          <div><div class="pw-feat"><span class="pw-icon">💾 </span>Unlimited saves</div><div class="pw-feat-sub">no ceiling, ever</div></div>
+        </div>
+        <div class="pw-cell" data-feature="export">
+          <span class="pw-check">✓</span>
+          <div><div class="pw-feat"><span class="pw-icon">🖨 </span>Clean pictures and PDF</div><div class="pw-feat-sub">no watermark</div></div>
+        </div>
+        <div class="pw-cell" data-feature="notes">
+          <span class="pw-check">✓</span>
+          <div><div class="pw-feat"><span class="pw-icon">📝 </span>Notes, tags and ratings</div><div class="pw-feat-sub">find every play again</div></div>
+        </div>
+        <div class="pw-cell" data-feature="publish">
+          <span class="pw-check">✓</span>
+          <div><div class="pw-feat"><span class="pw-icon">📢 </span>Publish to the library</div><div class="pw-feat-sub">share your plays with every CourtDraw user</div></div>
         </div>
       </div>
+      <div class="pw-club-note" id="pw-also">Also in Pro: publish your plays to the library</div>
 
       <div class="pw-club-note">
-        Club adds: shared library · community publishing · team colors · 10 coaches · presentation mode
+        Club adds: shared library · team colors · 10 coaches · presentation mode
       </div>
 
       <!-- Shown in place of the plan buttons when someone picks a plan while
@@ -3083,7 +3096,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-feature-preview')">✕</button>
     </div>
     <div class="fp-body">
-      <button type="button" class="fp-play" id="fp-play" onclick="_preview?.motion && (_preview.motion.playing() ? _preview.motion.stop() : _preview.motion.play())"></button>
+      <button type="button" class="fp-play" id="fp-play" onclick="pressMoving(this)"></button>
       <div class="fp-icon" id="fp-icon">⚡</div>
       <div class="fp-title" id="fp-title" style="color:var(--text);">Pro Feature</div>
       <div class="fp-desc" id="fp-desc"></div>
@@ -6268,7 +6281,7 @@ function showCourt() {
 function switchCourt(id, locked, skipReset) {
   if (locked) {
     closeModal('modal-court-picker');
-    openCourtPaywall(freeCourtPair() ? freeCourtName() : COURTS.find(c => c.id === state.freeCourt)?.name);
+    openCourtPaywall(freeCourtPair() ? freeCourtName() : COURTS.find(c => c.id === state.freeCourt)?.name, id);
     return;
   }
   // Clear attribution whenever the court changes (user is leaving the loaded tactic)
@@ -7161,7 +7174,10 @@ function closeReturnBanner(dismissed) {
 // ══════════════════════════════════════════════
 const FEATURE_PREVIEWS = {
   video:     { icon: '📹', title: 'Video & Photo Overlay',      desc: 'Load match footage or a screenshot and draw plays directly on top — frame by frame for video, instant annotation for photos. Perfect for post-match analysis and game prep.' },
-  animation: { icon: '▶️',  title: 'Animate Your Own Plays',     desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true },
+  animation: { icon: '▶️',  title: 'Animate Your Own Plays',     desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true,
+    why: 'Draw your play in up to 5 steps and watch it run. Pro also opens all 38 courts.' },
+  clip:      { icon: '🎬', title: 'Save Your Play as a Video',  desc: 'Draw your play in up to 5 steps and save it as a video clip, to send to your team or to post.', moves: true,
+    why: 'Your play in steps, as a video clip to send to your team or to post. Pro also opens all 38 courts.' },
   export:    { icon: '🖼',  title: 'Clean Export — No Watermark', desc: 'Export your play as a high-resolution PNG or PDF with no watermark — ready for presentations, WhatsApp, or your club app.' },
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
   tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
@@ -7172,34 +7188,33 @@ let _fpPaywallReason = '';
 let _fpPaywallSource = '';
 
 FEATURE_PREVIEWS.phases = FEATURE_PREVIEWS.animation;   // one feature, two ways to it
-const ANIMATION_REASON = 'Draw your play in up to 5 steps and watch it run. Pro also gives you all 38 courts and unlimited saves.';
 
 function showFeaturePreview(featureKey, paywallReason, source) {
   const preview = FEATURE_PREVIEWS[featureKey];
   if (!preview) { openPaywall(paywallReason, 'feature:' + featureKey); return; }
-  _fpPaywallReason = preview.moves ? ANIMATION_REASON : paywallReason;
+  _fpPaywallReason = preview.why || paywallReason;
   _fpPaywallSource = source || 'feature:' + featureKey;
   document.getElementById('fp-modal-title').textContent = 'Pro Feature';
   document.getElementById('fp-icon').textContent = preview.icon;
   document.getElementById('fp-title').textContent = preview.title;
   document.getElementById('fp-desc').textContent = preview.desc;
-  _movePreview(preview.moves);
+  (preview.moves ? moveIn : stopIn)(document.getElementById('fp-play'));
   openModal('modal-feature-preview');
 }
 
-// The preview shows a ready-made play that moves, over and over until it is
-// pressed: one of the court that is open, or the pick and roll. Without a
-// connection the icon stands there.
-let _preview = null;
-async function _movePreview(moves) {
-  const box = document.getElementById('fp-play'), mine = _stopPreview();
-  box.classList.toggle('on', !!moves);
-  if (!moves) return;
-  _preview = mine;
+// A box with a ready-made play that moves, over and over until it is pressed:
+// one of the court that is open, or the pick and roll. Without a connection the
+// box is not there.
+const _moving = new Map();
+async function moveIn(box, courtId = state.courtId) {
+  stopIn(box);
+  const mine = {};
+  _moving.set(box, mine);
+  box.classList.add('on');
   try {
-    const steps = _libraryPlays().filter(p => stepsOf(p.id)?.inApp), play = steps.find(p => p.courtId === state.courtId) || steps.find(p => p.id === 'basketball_pick_and_roll');
+    const steps = _libraryPlays().filter(p => stepsOf(p.id)?.inApp), play = steps.find(p => p.courtId === courtId) || steps.find(p => p.id === 'basketball_pick_and_roll');
     const page = await _stepsPage(stepsOf(play.id).href);
-    if (_preview !== mine) return;
+    if (_moving.get(box) !== mine) return;
     const svg = document.importNode(page.querySelector('.pl-board .lying'), true);
     box.replaceChildren(svg);
     box.style.background = svg.style.background;
@@ -7210,13 +7225,20 @@ async function _movePreview(moves) {
     } });
     if (!mine.motion.still) mine.motion.play();
   } catch {
-    if (_preview === mine) box.classList.remove('on');
+    if (_moving.get(box) === mine) stopIn(box);
   }
 }
-function _stopPreview() {
-  if (_preview) { const { motion, again } = _preview; _preview = null; motion?.stop(); clearTimeout(again); }
-  document.getElementById('fp-play').textContent = '';
-  return {};
+function stopIn(box) {
+  const { motion, again } = _moving.get(box) || {};
+  _moving.delete(box);
+  motion?.stop();
+  clearTimeout(again);
+  box.textContent = '';
+  box.classList.remove('on');
+}
+function pressMoving(box) {
+  const motion = _moving.get(box)?.motion;
+  if (motion) motion.playing() ? motion.stop() : motion.play();
 }
 
 function skipFeaturePreview() {
@@ -7269,6 +7291,41 @@ function dismissWelcome(openPicker = false) {
 // than a paywall (the pricing section, a direct upgrade button).
 let _lastPaywallSource = null;
 
+// What the paywall speaks about, by the feature people came from.
+const PAYWALL_ABOUT = {
+  animation: ['▶️', 'Animate Your Own Plays'],
+  clip:      ['🎬', 'Save Your Play as a Video'],
+  video:     ['📹', 'Draw on Match Video and Photos'],
+  session:   ['📅', 'Plan Your Training Sessions'],
+  saves:     ['💾', 'Save as Many Plays as You Like'],
+  export:    ['🖨', 'Clean Pictures and PDF'],
+  notes:     ['📝', 'Notes, Tags and Ratings'],
+  presentation: ['⛶', 'Present on the Whole Screen'],
+};
+const PAYWALL_FEATURE = { phases: 'animation', phase_animation: 'animation', play_window: 'animation', share: 'animation', share_phases: 'animation',
+  save_cap: 'saves', save_cap_counter: 'saves', tags: 'notes', rating: 'notes', notes_label: 'notes' };
+
+function showPaywall([icon, title], reason, first) {
+  document.getElementById('paywall-hero-icon').textContent  = icon;
+  document.getElementById('paywall-hero-title').textContent = title;
+  document.getElementById('paywall-reason').textContent     = reason;
+  listFeatures(first);
+  paywallShowPlans();
+  openModal('modal-paywall');
+}
+
+// The feature they came from first and large, then the courts and the animation,
+// then the others. The last tile only fills a row that would stay half empty.
+function listFeatures(first) {
+  const grid = document.querySelector('#modal-paywall .pw-grid'), tile = k => grid.querySelector(`[data-feature="${k}"]`);
+  const large = [...new Set([tile(first) ? first : 'courts', 'courts', 'animation'])];
+  const small = ['plays', 'clip', 'video', 'session', 'saves', 'export'].filter(k => !large.includes(k)), odd = small.length % 2;
+  const shown = [...large, ...small, ...(odd ? ['publish'] : [])];
+  for (const e of [...grid.children]) { e.hidden = !shown.includes(e.dataset.feature); e.classList.toggle('wide', large.includes(e.dataset.feature)); }
+  grid.prepend(...shown.map(tile));
+  document.getElementById('pw-also').hidden = !!odd;
+}
+
 function openPaywall(reason, source) {
   _lastPaywallSource = source || 'unspecified';
   gtag('event', 'paywall_shown', {
@@ -7279,17 +7336,12 @@ function openPaywall(reason, source) {
     source: source || 'unspecified',
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
-  // Always reset to default framing before opening
-  const animation = ['feature:animation', 'feature:phases', 'phase_animation', 'play_window'].includes(source);
-  document.getElementById('modal-paywall').classList.toggle('about-animation', animation);
-  document.getElementById('paywall-hero-icon').textContent  = animation ? '▶️' : '⚡';
-  document.getElementById('paywall-hero-title').textContent = animation ? 'Animate Your Own Plays' : 'Unlock Everything';
-  document.getElementById('paywall-reason').textContent     = reason || 'Upgrade to Pro to unlock all 38 courts and unlimited saves.';
-  paywallShowPlans();
-  openModal('modal-paywall');
+  const key = String(source || '').replace('feature:', ''), first = PAYWALL_FEATURE[key] || key;
+  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || 'Pro opens all 38 courts and lets you animate your own plays, in up to 5 steps.', first);
+  moveIn(document.querySelector('#modal-paywall .pw-play'));
 }
 
-function openCourtPaywall(freeName) {
+function openCourtPaywall(freeName, wanted = state.courtId) {
   // Softer, invitation-framed variant shown when a user taps a locked court.
   _lastPaywallSource = 'locked_court';
   const sport = freeName || 'your sport';
@@ -7300,15 +7352,12 @@ function openCourtPaywall(freeName) {
     reason: 'Locked court — free plan is limited to one court.',
     source: 'locked_court',
     free_court: state.freeCourt || '',
-    attempted_court: state.courtId || '',
+    attempted_court: wanted || '',
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
-  document.getElementById('modal-paywall').classList.remove('about-animation');
-  document.getElementById('paywall-hero-icon').textContent  = '🏟';
-  document.getElementById('paywall-hero-title').textContent = `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}`;
-  document.getElementById('paywall-reason').textContent     = 'Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.';
-  paywallShowPlans();
-  openModal('modal-paywall');
+  showPaywall(['🏟', `Unlock ${COURTS.find(c => c.id === wanted)?.name || 'All 38 Courts'}`],
+    `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}. Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.`, 'courts');
+  moveIn(document.querySelector('#modal-paywall .pw-play'), wanted);
 }
 
 // GA4 keeps its client id in the _ga cookie as GA<n>.<n>.<id1>.<id2>; the
@@ -7863,10 +7912,10 @@ async function startCheckout(planKey, sourceOverride, again) {
   if (_checkoutInFlight) { closeModal('modal-paywall'); return; }   // the message is under it
 
   // GA4, top of the funnel: any upgrade or trial button, signed in or not.
-  if (!again) gtag('event', 'upgrade_cta_click', { plan: planKey, event_category: 'ecommerce' });
-  // Which wall sent them here. Survives the sign-in round trip below via
+  // `source`: which wall sent them here. Survives the sign-in round trip below via
   // localStorage, since the page reloads and the in-memory value is lost.
   const source = sourceOverride || _lastPaywallSource || 'direct';
+  if (!again) gtag('event', 'upgrade_cta_click', { plan: planKey, source, event_category: 'ecommerce' });
 
   const user = window.__currentUser;
   if (!user) {
@@ -9543,7 +9592,7 @@ function closeVideo() { closeMedia(); }
 // ── Clip export ──────────────────────────────────────────────────────────
 async function exportClip() {
   if (!state.isPro && !state.isClub) {
-    showFeaturePreview('export', 'Clip export is a Pro feature. Export your play in steps as a shareable video.');
+    showFeaturePreview('clip');
     return;
   }
   if (!window.MediaRecorder) {
@@ -9671,7 +9720,7 @@ function openModal(id) {
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
   if (id === 'modal-paywall') paywallClosed();
-  if (id === 'modal-feature-preview') _stopPreview();
+  for (const box of document.getElementById(id)?.querySelectorAll('.fp-play') || []) stopIn(box);
   if (_backToList && (id === 'modal-paywall' || id === 'modal-feature-preview')) {
     _backToList = false;
     document.getElementById('community-library-modal').classList.add('open');   // as it was left
@@ -10751,9 +10800,7 @@ function init() {
     navigator.serviceWorker.addEventListener('controllerchange', keepForOffline);
   }
   if (window.storageBlocked) setTimeout(() => showToast('Your browser blocks storage: you can draw and share, but nothing is kept on this device.', 9000), 1500);
-  // Show formations button if the starting court has presets
-  // Delay slightly to let the sports-config module bridge initialise
-  setTimeout(_updateFormationsButton, 800);
+  _updateFormationsButton();   // the script with the formations is there, see startApp()
 }
 
 // ══════════════════════════════════════════════
@@ -10901,29 +10948,27 @@ async function autoSetUsername(user) {
 // ── Open / Close ──────────────────────────────────────────────────────────────
 
 // "New" on the button until it has been opened once: the plays move in there.
-function markCommunity() {
-  const seen = document.body.classList.contains('share-view') || localStorage.getItem('cd_community_opened'), b = document.getElementById('btn-pro-library');
-  b.classList.toggle('is-new', !seen);
-  b.setAttribute('aria-label', 'Community Library' + (seen ? '' : ', new'));
+function markPlays() {
+  const isNew = !document.body.classList.contains('share-view') && !localStorage.getItem('cd_community_opened'), b = document.getElementById('btn-pro-library');
+  b.classList.toggle('is-new', isNew);
+  b.setAttribute('aria-label', isNew ? 'Plays, new' : 'Plays');
 }
-atStart(markCommunity);
+atStart(markPlays);
 
+// The list opens on the sport of the court, when there are plays for it.
+function sportOfCourt() {
+  const court = COURTS.find(c => c.id === state.courtId)?.name || '';
+  return _getCommCurrentPlays().find(p => p.sport && court.startsWith(p.sport))?.sport || 'All';
+}
 function openCommunityLibrary() {
   const modal = document.getElementById('community-library-modal');
   if (!modal) return;
   modal.classList.add('open');
   try { localStorage.setItem('cd_community_opened', '1'); } catch {}
-  markCommunity();
-  // Pre-filter to the user's free court sport so they see relevant plays immediately
-  if (state.freeCourt && !state.isPro && !state.isClub) {
-    const fc = COURTS.find(c => c.id === state.freeCourt);
-    if (fc) {
-      const sportGuess = fc.name.replace(/ \(.*\)/, '').split(' / ')[0];
-      const plays = window.__communityPlays;
-      // If plays loaded, only filter if the sport actually exists (avoids empty state)
-      commLibState.sport = (!plays || plays.some(p => p.sport === sportGuess)) ? sportGuess : 'All';
-    }
-  }
+  markPlays();
+  commLibState.sport = sportOfCourt();
+  commLibState.filter = 'All';
+  commLibState.page = 0;
   _renderCommTabs();
   _renderCommSportTabs();
   _renderCommFilterBar();
@@ -10960,8 +11005,8 @@ function _renderCommTabs() {
   if (!state.isClub) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
   bar.innerHTML = [
-    { id: 'community', label: '🌐 Community' },
-    { id: 'club',      label: '🏟 My Club'   },
+    { id: 'community', label: 'Plays' },
+    { id: 'club', label: '🏟 My Club'   },
   ].map(t =>
     `<button class="community-tab${commLibState.tab === t.id ? ' active' : ''}" onclick="communitySelectTab('${t.id}')">${t.label}</button>`
   ).join('');
@@ -10978,6 +11023,9 @@ function _renderCommSportTabs() {
   el.innerHTML = sports.map(s =>
     `<button class="lib-sport-tab${commLibState.sport === s ? ' active' : ''}" data-sport="${escHtml(s)}" onclick="commSelectSport(this.dataset.sport)">${escHtml(s)}</button>`
   ).join('');
+  // The chosen one is in view, wherever it stands in the row.
+  const chosen = el.querySelector('.active');
+  el.scrollLeft = chosen ? chosen.offsetLeft - el.offsetLeft - 60 : 0;
 }
 
 function commSelectSport(sport) {
@@ -11056,9 +11104,8 @@ function _getCommCurrentPlays() {
     _source:  'published',
     category: _tacticTypeToCat(t.tacticType) || t.category || 'Other',
   }));
-  // Newest first: user-published plays (already ordered by publishedAt desc from Firestore)
-  // appear before the seed plays, which are treated as the baseline content.
-  return [...published, ..._libraryPlays()];
+  // Ours first, then those of the coaches, newest first.
+  return [..._libraryPlays(), ...published];
 }
 
 // ── Grid rendering ────────────────────────────────────────────────────────────
@@ -11147,7 +11194,7 @@ function renderCommunityGrid() {
     const thumbHtml   = `<div class="comm-card-thumb">${renderTacticThumb(t)}</div>`;
     const isMyPlay    = t._source === 'published' && t.id && t.authorUid && t.authorUid === currentUid;
     const unpubBtn    = isMyPlay
-      ? `<button class="comm-unpub-btn" onclick="event.stopPropagation();unpublishCommunityPlay(this.dataset.playId,this)" data-play-id="${e(t.id)}" title="Remove from Community Library">Unpublish</button>`
+      ? `<button class="comm-unpub-btn" onclick="event.stopPropagation();unpublishCommunityPlay(this.dataset.playId,this)" data-play-id="${e(t.id)}" title="Remove from Plays">Unpublish</button>`
       : '';
     const sc = safeNum(t.saveCount, 0);
     const saveCountBadge = sc > 0
@@ -11367,7 +11414,10 @@ function loadOwnPlays() {
 }
 
 async function retryLibrary() {
-  if (!window.TACTICS_LIBRARY) await loadOwnPlays();
+  if (!window.TACTICS_LIBRARY) {
+    await loadOwnPlays();
+    if (commLibState.sport === 'All') commLibState.sport = sportOfCourt();
+  }
   if (_commFailed.community) await loadCommPlaysFromServer();
   if (_commFailed.club) await _loadCommClubPlays();
   _renderCommSportTabs();
@@ -11436,7 +11486,7 @@ async function _loadCommClubPlays() {
 async function unpublishCommunityPlay(playId, btnEl) {
   const user = window.__currentUser;
   if (!user) return;
-  if (!confirm('Remove this play from the Community Library?')) return;
+  if (!confirm('Remove this play from the list of all coaches?')) return;
   if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Removing…'; }
   try {
     const token = await user.getIdToken();
@@ -11497,7 +11547,7 @@ async function publishCommunityPlay(tactic) {
     if (toggle) { toggle.checked = false; onPublishToggleChange(); }
     // Invalidate cache so next open re-fetches
     window.__communityPlays = null;
-    showToast('Published to Community Library ✓');
+    showToast('Published ✓ Every coach finds it in Plays');
   } catch {
     showToast('Not published. Check your connection and try again.', 6000);
   }
@@ -11883,6 +11933,16 @@ function toggleToolbar() {
 }
 
 // ── Toolbar progressive disclosure ────────────────────────────────────────────
+// Which buttons coaches use, by name, so that the order can follow it.
+function buttonName(b) {
+  return { 'court-name-chip': 'court', 'btn-pro-library': 'plays', 'btn-courts': 'courts', 'pro-badge': 'upgrade', 'tb-more-toggle': 'more' }[b.id]
+    || b.dataset.tool || (b.classList.contains('phase-dot') ? 'phase-dot' : b.classList.contains('color-dot') ? 'color' : b.id.replace(/^btn-/, ''));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('#app-header button, #phase-bar button, #toolbar button');
+  if (b) gtag('event', 'button_use', { button: buttonName(b), event_category: 'engagement' });
+}, true);
+
 function toggleToolbarExpanded() {
   const toolbar = document.getElementById('toolbar');
   const expanded = toolbar.classList.toggle('tb-expanded');
@@ -12226,10 +12286,10 @@ atStart(init);
 <script src="tactics-library.js?v=56"></script>
 
 <!-- Community Library Modal -->
-<div id="community-library-modal" role="dialog" aria-modal="true" aria-label="Community Library">
+<div id="community-library-modal" role="dialog" aria-modal="true" aria-label="Plays">
   <div id="community-lib-panel">
     <div id="community-lib-header">
-      <h2>🌐 Community Library</h2>
+      <h2>Plays</h2>
       <button class="comm-close-btn" onclick="closeCommunityLibrary()" aria-label="Close">✕</button>
     </div>
     <div id="community-lib-tab-bar"></div>

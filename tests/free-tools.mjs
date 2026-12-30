@@ -105,7 +105,7 @@ test('board: "Free tools" opens the two cards, the one for this court on top', a
     const { ctx, page } = await board(court, court === 'football_full' ? COMPUTER : PHONE);
     assert(!await page.locator('#modal-free-tools').isVisible(), 'it opened by itself');
     await page.evaluate(() => { if (!document.getElementById('toolbar').classList.contains('tb-expanded')) toggleToolbarExpanded(); }); const button = page.locator('#btn-free-tools'); assert(await button.isVisible(), `${court}: no button`);
-    assert(await button.evaluate(b => b.previousElementSibling.textContent.includes('Sessions') && b.innerText.trim().endsWith('Free tools')), 'beside Sessions');
+    assert(await button.evaluate(b => b.nextElementSibling.textContent.includes('Follow us') && b.innerText.trim().endsWith('Free tools')), 'beside Follow us');
     await button.evaluate(b => b.click()); await page.waitForTimeout(250);
     const got = await page.evaluate(() => { const w = document.getElementById('modal-free-tools'), top = e => e.getBoundingClientRect().top; return { names: [...w.querySelectorAll('.ft-tool')].sort((a, b) => top(a) - top(b)).map(c => c.querySelector('strong').textContent), order: [...w.querySelectorAll('.ft-tool strong')].map(e => e.textContent), links: Object.fromEntries([...w.querySelectorAll('.ft-tool a')].map(a => [a.textContent.trim(), [a.getAttribute('href'), a.target, a.rel, a.offsetHeight >= 44].join()])), focus: w.contains(document.activeElement), wide: w.scrollWidth <= innerWidth }; });
     assert(got.names[0] === first && got.order.join() === got.names.join(), `${court}: ${got.names} (read as ${got.order})`); assert(got.focus && got.wide, 'focus or width');
