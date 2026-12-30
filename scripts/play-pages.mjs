@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { UPDATED, PLAY_PAGES, addressOf, pageOf } = require('./play-pages-data.js');
+const { LABELS, ROTATIONS } = require('./volleyball-rotation.js');
 const { closeSvg, uprightSvg, playToSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
 const SPORTS = { basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis',
@@ -151,8 +152,137 @@ const card = (href, play, name, line, own, sport) => `        <div class="play-c
           <p class="play-card-desc">${esc(line)}</p>
         </div>`;
 
+// ── The six rotations of the 5-1 ──
+// The places are in volleyball-rotation.js. Front row blue, back row white, libero
+// yellow: also in the share picture, so the colours stand in the drawing itself.
+const ROW = { front: ['#2563eb', '#fff', '#fff'], back: ['#fff', '#60a5fa', '#1e3a8a'], libero: ['#facc15', '#fff', '#1f2937'], out: ['#64748b', '#cbd5e1', '#fff'] };
+// Only on this page.
+const ROTATION_STYLE = `
+    .pl-rot .pl-board svg { max-height: 62vh; }
+    .rot-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; color: var(--muted); font-size: 0.85rem; }
+    .rot-key span::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 50%; border: 2px solid #fff; background: #2563eb; }
+    .rot-key .back::before { background: #fff; border-color: #60a5fa; }
+    .rot-key .libero::before { background: #facc15; }
+    .rot-say { min-height: 3.2em; margin: 12px 0; color: #fff; line-height: 1.55; }
+    .rot-bar { display: none; gap: 8px; margin-top: 8px; }
+    .pl-rot.ready .rot-bar { display: grid; }
+    .rot-two { grid-template-columns: 1fr 1fr; } .rot-six { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+    .rot-bar button, .rot-bar + #rot-run { min-height: 46px; padding: 8px 4px; font: inherit; font-size: 0.95rem; font-weight: 700; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; cursor: pointer; }
+    .rot-bar button[aria-pressed="true"] { background: #2563eb; border-color: #93c5fd; color: #fff; }
+    #rot-run { display: none; width: 100%; margin-top: 8px; }
+    .pl-rot.ready #rot-run { display: block; }
+    .rot-all { padding: 48px 0 56px; }
+    .rot-all h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .rot-all p { max-width: 760px; color: #cbd5e1; line-height: 1.6; margin-bottom: 12px; }
+    .rot-pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 16px 0 0; }
+    .rot-pictures figure { margin: 0; }
+    .rot-pictures svg { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border2); }
+    .rot-pictures figcaption { margin-top: 8px; color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; }
+    @media (max-width: 760px) { .rot-pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+    @media (max-width: 440px) { .rot-pictures { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 340px) { .pl-rot .container { padding-left: 14px; padding-right: 14px; } }`;
+const ROW_STYLE = Object.entries(ROW).map(([k, [fill, ring, text]]) => `.rot [data-t].${k} circle{fill:${fill};stroke:${ring}}.rot [data-t].${k} text{fill:${text}}`).join('') + '.rot .out{opacity:.75}.rot [data-a]{visibility:hidden}.rot [data-a].on{visibility:visible}';
+function rotationSvg(r, view, { title, own, live }) {
+  const it = ROTATIONS[r], line = points => ({ type: 'dashed-arrow', color: '#93c5fd', lineWidth: 4, points }), here = LABELS.map((_, i) => i).filter(i => live || it.rows[view][i] !== 'out');
+  const play = { courtId: 'volleyball', tokens: here.map(i => ({ team: 'blue', label: LABELS[i], pct: [it[view][i][0] / 1000, it[view][i][1] / 600] })), objects: live ? ROTATIONS.map(x => line(x.run)) : view === 'receive' ? [line(it.run)] : [] };
+  const wrap = (kind, i, svg) => (kind === 'player' ? `<g data-t="${here[i]}" class="${it.rows[view][here[i]]}">${svg}</g>` : `<g data-a="${i}"${live ? '' : ' class="on"'}>${svg}</g>`);
+  // The numbers of the zones, painted on the floor.
+  const zones = [[8.65, 8.6], [8.65, 0.65], [5.65, 0.65], [2.65, 0.65], [2.65, 8.6], [5.65, 8.6]].map(([left, net], i) => { const x = 500 + net * 430 / 9, y = 515 - left * 430 / 9; return `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" transform="rotate(-90 ${x.toFixed(0)} ${y.toFixed(0)})" text-anchor="middle" font-size="20" font-weight="700" font-family="system-ui" fill="#fff" opacity=".45">${i + 1}</text>`; }).join('');
+  return uprightSvg(play, { title, className: 'rot', show: [468, 992, 64, 590], size: 1.2, order: here.map((_, i) => i), wrap }).replace(/<g data-/, `${zones}<g data-`).replace(/(\bid="|url\(#)/g, `$1${own}-`);
+}
+function rotationMain(page, play, byId) {
+  return `<main>
+<section class="pl-top pl-rot">
+  <div class="container">
+    <h1>${heading(page.h1)}</h1>
+    <p class="pl-when">${esc(page.when)}</p>
+    <div class="pl-grid">
+      <div>
+        <div class="pl-board">
+          <style>${ROW_STYLE}${ROTATION_STYLE}
+          </style>
+          ${rotationSvg(0, 'serve', { title: 'Volleyball court with the six places of a 5-1 rotation', own: 'b', live: true })}
+        </div>
+        <p class="rot-key"><span>Front row</span><span class="back">Back row</span><span class="libero">Libero</span></p>
+        <p class="rot-say" id="rot-say" aria-live="polite">${esc(ROTATIONS[0].say.serve)}</p>
+        <div class="rot-bar rot-two" role="group" aria-label="What to show">
+          <button type="button" data-view="serve" aria-pressed="true">Own serve</button>
+          <button type="button" data-view="receive" aria-pressed="false">Serve receive</button>
+        </div>
+        <div class="rot-bar rot-six" role="group" aria-label="Rotation">
+          ${ROTATIONS.map((_, i) => `<button type="button" data-r="${i + 1}" aria-label="Rotation ${i + 1}" aria-pressed="${!i}">${i + 1}</button>`).join('')}
+        </div>
+        <div class="rot-bar rot-two">
+          <button type="button" id="rot-back">← Back</button>
+          <button type="button" id="rot-next">Next →</button>
+        </div>
+        <button type="button" id="rot-run" style="display:none">Setter to the net</button>
+      </div>
+      <div class="pl-side">
+        <h2>The Six Rotations</h2>
+        <ol class="pl-steps">
+${ROTATIONS.map((x, i) => `          <li${i ? '' : ' class="now"'}><span><strong>Rotation ${i + 1}.</strong> ${esc(x.text)}</span></li>`).join('\n')}
+        </ol>
+        <p class="pl-key">${esc(page.key)}</p>
+        <div class="pl-open">
+          <a href="/app?play=${page.id}" class="btn btn-primary btn-lg pl-go" onclick="gtag('event', 'play_page_open', { play_id: '${page.id}' })">Open Rotation 1 on the board</a>
+          <p>Free, no account needed</p>
+        </div>
+      </div>
+    </div>
+    <script type="application/json" id="pl-rotation">${JSON.stringify({ labels: LABELS, rotations: ROTATIONS.map(({ serve, receive, rows, run, say }) => ({ serve, receive, rows, run, say })) })}</script>
+  </div>
+</section>
+
+<section class="rot-all" style="background:var(--bg2);border-top:1px solid var(--border);">
+  <div class="container">
+    <h2>The Overlap Rule</h2>
+${page.rule.map(s => `    <p>${esc(s)}</p>`).join('\n')}
+    <h2 style="margin-top:32px;">All Six Rotations in Serve Receive</h2>
+    <div class="rot-pictures">
+${ROTATIONS.map((x, i) => `      <figure>${rotationSvg(i, 'receive', { title: `Rotation ${i + 1} of the 5-1 in serve receive`, own: `f${i + 1}` })}<figcaption><strong>Rotation ${i + 1}.</strong> ${esc(x.say.receive.replace(/^Rotation \d: /, '').replace(/^(.*?\.).*$/, '$1'))}</figcaption></figure>`).join('\n')}
+    </div>
+  </div>
+</section>
+
+${moreOf(page)}
+
+${nextOf(page, byId)}
+</main>`;
+}
+
+const moreOf = page => `<section class="pl-more">
+  <div class="container">
+    <div>
+      <h2>Coaching Points</h2>
+      <ul>
+${page.points.map(s => `        <li>${esc(s)}</li>`).join('\n')}
+      </ul>
+    </div>
+    <div>
+      <h2>Common Mistakes</h2>
+${page.mistakes.map(m => `      <p><strong>${esc(m.wrong)}</strong> ${esc(m.fix)}</p>`).join('\n')}
+    </div>
+    <div>
+      <h2>Easier and Harder</h2>
+      <p><strong>Easier:</strong> ${esc(page.easier)}</p>
+      <p><strong>Harder:</strong> ${esc(page.harder)}</p>
+    </div>
+  </div>
+</section>`;
+const nextOf = (page, byId) => { let n = 0; return `<section class="pl-next">
+  <div class="container">
+    <h2>More ${esc(SPORTS[page.sport])} Plays</h2>
+    <div class="plays-grid">
+${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description, `r${++n}`); }).join('\n')}
+    </div>
+    <p class="pl-links"><a href="/${page.sport}-tactics-board/">${esc(SPORTS[page.sport])} tactics board</a> · <a href="/plays/">All plays, step by step</a></p>
+  </div>
+</section>`; };
+
 function mainOf(page, play, byId) {
-  const moves = movesOf(page, play), sport = SPORTS[page.sport]; let n = 0;
+  if (page.rotation) return rotationMain(page, play, byId);
+  const moves = movesOf(page, play);
   const steps = page.beats.flatMap((b, k) => b.steps.map(s => `          <li data-b="${k}">${esc(s.say)}</li>`));
   const lines = [['run', 'Run'], ['pass', BALL[page.sport] || 'Pass'], ['shot', SHOT[page.sport] || 'Shot']].filter(([k]) => play.objects.some(o => (o.type === 'dashed-arrow' ? 'run' : o.color === '#22c55e' ? 'shot' : 'pass') === k));
   return `<main>
@@ -187,35 +317,9 @@ ${steps.join('\n')}
   </div>
 </section>
 
-<section class="pl-more">
-  <div class="container">
-    <div>
-      <h2>Coaching Points</h2>
-      <ul>
-${page.points.map(s => `        <li>${esc(s)}</li>`).join('\n')}
-      </ul>
-    </div>
-    <div>
-      <h2>Common Mistakes</h2>
-${page.mistakes.map(m => `      <p><strong>${esc(m.wrong)}</strong> ${esc(m.fix)}</p>`).join('\n')}
-    </div>
-    <div>
-      <h2>Easier and Harder</h2>
-      <p><strong>Easier:</strong> ${esc(page.easier)}</p>
-      <p><strong>Harder:</strong> ${esc(page.harder)}</p>
-    </div>
-  </div>
-</section>
+${moreOf(page)}
 
-<section class="pl-next">
-  <div class="container">
-    <h2>More ${esc(sport)} Plays</h2>
-    <div class="plays-grid">
-${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description, `r${++n}`); }).join('\n')}
-    </div>
-    <p class="pl-links"><a href="/${page.sport}-tactics-board/">${esc(sport)} tactics board</a> · <a href="/plays/">All plays, step by step</a></p>
-  </div>
-</section>
+${nextOf(page, byId)}
 </main>`;
 }
 
@@ -246,9 +350,10 @@ ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s)).map((p, i) => c
 
 // A share picture has the drawing in its name: a changed play asks for a new one.
 export const pictureOf = (page, play) => `assets/plays/share/${page.slug}-${crypto.createHash('sha1').update(pictureHtml(page, play)).digest('hex').slice(0, 8)}.jpg`;
-const pictureHtml = (page, play) => { const looks = looksOf(play, movesOf(page, play)); return `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:grid;grid-template-columns:1fr 660px;background:#0a1628;color:#fff;font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif}
+const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations, at the serve and in serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.lying, order: looks.order }), 'Watch it move, step by step'); };
+const cover = (page, drawing, line) => `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:grid;grid-template-columns:1fr 660px;background:#0a1628;color:#fff;font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif}
 .w{padding:56px 20px 48px 56px;display:flex;flex-direction:column}.s{color:#60a5fa;font-size:27px;font-weight:700}h1{font-size:${page.name.length > 22 ? 48 : 60}px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 18px}p{font-size:27px;color:#cbd5e1;line-height:1.4}.f{margin-top:auto;font-size:29px;font-weight:800}
-svg{width:660px;height:630px;display:block}</style><div class="w"><div class="s">${esc(SPORTS[page.sport])}</div><h1>${esc(page.name)}</h1><p>Watch it move, step by step</p><div class="f">CourtDraw</div></div>${closeSvg(play, { show: page.show, size: looks.lying, order: looks.order })}`; };
+svg{width:660px;height:630px;display:block}</style><div class="w"><div class="s">${esc(SPORTS[page.sport])}</div><h1>${esc(page.name)}</h1><p>${line}</p><div class="f">CourtDraw</div></div>${drawing}`;
 
 export function playPages(root, frame) {
   const plays = createRequire(path.join(root, 'x.js'))('./tactics-library.js'), byId = id => plays.find(p => p.id === id);
@@ -264,12 +369,12 @@ export function playPages(root, frame) {
     h = put(h, /(ld\+json">)[\s\S]*?(<\/script>)/, (_, a, z) => a + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list }, null, 2).replace(/</g, '\\u003c') + z);
     h = put(h, /(<ol class="bc-list">)[\s\S]*?(\n *<\/ol>)/, (_, a, z) => a + crumbs.map(([name, at], i) => `\n        <li>${i < crumbs.length - 1 ? `<a href="${at}">${esc(name)}</a>` : esc(name)}</li>`).join('') + z);
     h = put(h, /href="[^"]*" class="btn btn-primary" style/, 'href="/app" class="btn btn-primary" style');
-    if (motion) h = put(h, /\n<\/body>/, '\n<script src="/src/play-motion.js" defer></script>\n</body>');
+    if (motion) h = put(h, /\n<\/body>/, `\n<script src="/src/${motion}.js" defer></script>\n</body>`);
     return put(h, /( *<\/style>)/, (_, a) => STYLE + a);
   };
   const home = ['Home', '/'], top = ['Plays', '/plays/'];
   const out = PLAY_PAGES.map(p => [`plays/${p.sport}/${p.slug}/index.html`, build({ title: p.title, description: p.description, address: addressOf(p), crumbs: [home, top, [p.name, addressOf(p)]],
-    main: mainOf(p, byId(p.id), byId), picture: pictureOf(p, byId(p.id)), motion: true })]);
+    main: mainOf(p, byId(p.id), byId), picture: pictureOf(p, byId(p.id)), motion: p.rotation ? 'rotation' : 'play-motion' })]);
   out.push(['plays/index.html', build({ title: LIST.title, description: LIST.description, address: '/plays/', crumbs: [home, top], main: listMain(byId) })]);
 
   const map = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').replace(/\n {2}<!-- plays:[\s\S]*?<!-- \/plays -->/, '');

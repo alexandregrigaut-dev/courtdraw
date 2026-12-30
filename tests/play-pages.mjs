@@ -385,7 +385,7 @@ test('the list and the sitemap have the plays of coaches, and none of the old on
   const list = JSON.parse((await playList({ httpMethod: 'GET' })).body);
   assert(list.plays.map(p => p.id).join() === 'coachplay1234' && list.total === 1, list.plays.map(p => p.id).join());
   const urls = [...(await playSitemap()).body.matchAll(/<loc>.*\/play\/(.*?)<\/loc>/g)].map(m => m[1]);
-  assert(urls.length === 61 - PLAY_PAGES.length && new Set(urls).size === urls.length && !urls.includes('padel_rulo'), `${urls.length} addresses`);
+  assert(urls.length === require(path.join(ROOT, 'tactics-library.js')).length + 1 - PLAY_PAGES.length && new Set(urls).size === urls.length && !urls.includes('padel_rulo'), `${urls.length} addresses`);
   assert(LIBRARY.every(p => urls.includes(p.id) === !pageOf(p.id)) && urls.includes('coachplay1234'), 'one is missing');
 });
 

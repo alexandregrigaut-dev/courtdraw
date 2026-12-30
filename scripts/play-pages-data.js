@@ -7,6 +7,7 @@
 //   beside  where the ball lies next to the player who has it, if not at [22, 22]
 //   show    the part of the court that the play needs, [x, x] or [x, x, y, y];
 //           upright: the same for the upright drawing, if it is another one
+//   rotation the page of the six rotations: the places are in volleyball-rotation.js
 //   holds   who has the ball, by number, in a play without a pass
 //   related three other plays of the sport
 //
@@ -482,6 +483,149 @@ const PLAY_PAGES = [
     easier: 'Throw the lob by hand, and let A2 catch the first few before hitting them.',
     harder: 'Let B1 and B2 play the next ball too, with another lob or a low ball at the feet.',
     related: ['padel_lob_take_net', 'padel_back_glass', 'padel_serve_net'],
+  },
+  // ── Plays that coaches search for ──
+  {
+    id: 'volleyball_51_rotation', sport: 'volleyball', slug: '5-1-rotation', name: '5-1 Rotation', rotation: true,
+    title: '5-1 Volleyball Rotation: All Six Rotations | CourtDraw',
+    description: 'A volleyball rotation simulator for the 5-1: tap through all six rotations, at your own serve and in serve receive, and open each one on the board.',
+    h1: 'Volleyball Rotations: All Six in the 5-1 System',
+    when: 'Use it to show your team who stands where in every rotation, and why.',
+    key: 'S is the setter, OH1 and OH2 the outside hitters, MB1 and MB2 the middle blockers, OPP the opposite and L the libero. We count in the order of the game: after Rotation 1 the setter goes from zone 1 to zone 6. Some coaches name a rotation after the zone of the setter instead.',
+    rule: [
+      'When the server hits the ball, a back-row player must not be closer to the net than the front-row player of the same column, and the players of each row must stand in the order left, middle and right.',
+      'After the hit everybody may go anywhere, so the setter waits for that moment and then runs to the net.',
+      'By the international rules of 2025 to 2028 only the receiving team has to keep this order, and the serving team may stand where it likes. Many leagues still ask both teams for it, so check the rules of your league. The places on this page are right for both.',
+      'L plays for the middle blocker of the back row, who waits next to the court. By the international rules L may not serve, so MB1 serves in Rotation 3 and MB2 in Rotation 6, and L comes in when the other team has the serve.'],
+    points: [
+      'Learn the order first: S, OH1, MB1, OPP, OH2, MB2. Everybody always has the same two neighbors.',
+      'OH1, OH2 and L receive in all six rotations. OH1 and OH2 learn a place on the left, in the middle and on the right, L in the middle and on the right.',
+      'The setter waits where the first pass does not have to go through, and runs at the hit of the server.',
+      'With the setter in front there are only two attackers there, so OPP attacks from behind the 3-meter line as well.'],
+    mistakes: [
+      { wrong: 'The setter starts too early and stands in front of OPP in Rotation 2.', fix: 'Stay behind OPP until the server hits the ball.' },
+      { wrong: 'Players learn only a spot on the floor and are lost after the next rotation.', fix: 'Ask them before the serve: who is in front of you, and who is next to you?' }],
+    easier: 'Walk through it without a ball: call a rotation, and everybody goes to the place and names the neighbors.',
+    harder: 'Receive a real serve in every rotation, play the attack, and rotate only after a good first pass.',
+    related: ['volleyball_w_receive', 'volleyball_pass_set_hit', 'volleyball_double_block'],
+  },
+  {
+    id: 'amfootball_screen_pass', sport: 'american-football', slug: 'screen-pass', name: 'Running Back Screen', show: [250, 740], upright: [270, 740, 150, 505],
+    title: 'Screen Pass: Running Back Screen Diagram | CourtDraw',
+    description: 'The running back screen pass: a moving diagram of the drop, the rush, the linemen and the catch, with coaching points and common mistakes.',
+    h1: 'Screen Pass to the Running Back, Step by Step',
+    when: 'Use it against a defense that rushes the quarterback hard.',
+    key: 'Blue attacks: QB, RB and five linemen (LT, LG, C, RG and RT). Red defends. The receivers are not drawn. Players without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'QB drops back, deeper than on a normal pass.' }, { do: [1, 2], say: 'One DT and one DE rush after QB, because the line lets them go.' }] },
+      { soon: true, steps: [{ do: ['3a', '4a', '5a'], say: 'C, RG and RT slide to the right along the line.' }, { do: [6], say: 'RB slips out to the right, behind them.' }] },
+      { steps: [{ do: [7], say: 'QB throws over the rush to RB, who catches the ball behind the line of scrimmage.' }] },
+      { steps: [{ do: ['3b', '4b', '5b'], say: 'C, RG and RT go upfield to block LB and CB.' }, { do: [8], say: 'RB runs behind the blockers and then between them.' }] }],
+    points: [
+      'The linemen block for a moment first, so that it looks like a normal pass.',
+      'RB pretends to help with the block and then slips out.',
+      'QB keeps looking downfield until the throw.',
+      'RB waits for the blockers and runs behind them, not past them.'],
+    mistakes: [
+      { wrong: 'The linemen leave at once, and the defense sees the screen.', fix: 'Block first, count to two, then go.' },
+      { wrong: 'The linemen are downfield before the throw.', fix: 'Stay at the line until RB has the ball. How far a lineman may go before that depends on the rules of your league.' }],
+    easier: 'Walk through it without a defense: drop, slide, throw, run.',
+    harder: 'Let one defender read the play and cover RB, so that QB has to throw the ball away.',
+    related: ['amfootball_double_slants', 'amfootball_inside_run', 'amfootball_flood_right'],
+  },
+  {
+    id: 'pickleball_stacking', sport: 'pickleball', slug: 'stacking', name: 'Stacking',
+    title: 'Pickleball Stacking: Diagram and Steps | CourtDraw',
+    description: 'Pickleball stacking on the serve: a moving diagram of both partners on one side and where they slide after the serve, with points and mistakes.',
+    h1: 'Pickleball Stacking: Where to Stand and When to Slide',
+    when: 'Use it when each partner is better on one side of the court and wants to stay there.',
+    key: 'Blue serves: A1 is the server, and A2 is the partner. Red receives: B1 returns, and B2 is at the kitchen line. The red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 serves from the right side, diagonally to B1, while A2 stands on the same side.' }] },
+      { steps: [{ do: [1], say: 'A1 slides to the left side.' }, { do: [2], say: 'A2 takes the right side.' }] }],
+    points: [
+      'The score decides who serves and from which side. Stacking does not change that.',
+      'The partner of the server may stand anywhere on the own side of the net.',
+      'Slide right after the serve, and be ready before the return comes.',
+      'Stay back at the baseline: the return has to bounce before you hit it.'],
+    mistakes: [
+      { wrong: 'The wrong player serves, because the partners have changed sides.', fix: 'Remember who started on the right. With an even score that player is on the right side to serve or to receive.' },
+      { wrong: 'Both partners go for the return in the middle.', fix: 'Agree before the serve who takes the ball in the middle.' }],
+    easier: 'Practice only the serve and the slide, without a return.',
+    harder: 'Stack on the return as well: the receiver returns and runs to the kitchen line on the other side.',
+    related: ['pickleball_third_shot_drop', 'pickleball_return_and_run', 'pickleball_middle_poach'],
+  },
+  {
+    id: 'basketball_triangle', sport: 'basketball', slug: 'triangle-offense', name: 'Triangle Offense', beside: [22, -22],
+    title: 'Triangle Offense: Diagram and First Cut | CourtDraw',
+    description: 'The triangle offense in basketball: a moving diagram of the first pass, the cut to the corner and the pass to the post, with coaching points.',
+    h1: 'Triangle Offense: The First Pass and Cut',
+    when: 'Use it with a team that passes well and wants everybody to touch the ball.',
+    key: 'Blue attacks: PG and SG start at the top, SF and PF are on the wings, and C is in the post. The defenders are not drawn. PF stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'PG passes to SF on the wing.' }] },
+      { steps: [{ do: [1], say: 'PG cuts past SF to the corner: corner, wing and post are the triangle now.' }, { do: [2], say: 'SG moves to the middle of the top.' }] },
+      { steps: [{ do: [3], say: 'SF passes to C in the post.' }] }],
+    points: [
+      'Keep the three players of the triangle about 15 feet apart, so that one defender cannot guard two of them.',
+      'C shows a big target and seals the defender before the pass comes.',
+      'SF looks at C first, then at PG in the corner, then at SG at the top.',
+      'When C has the ball, SF and PG cut or move to an open spot.'],
+    mistakes: [
+      { wrong: 'PG stays on the way to the corner and stands too close to SF.', fix: 'Run all the way to the corner.' },
+      { wrong: 'Everybody waits for a fixed play.', fix: 'Look at the defenders: the pass goes to the player they leave open.' }],
+    easier: 'Play it three against nobody on one side: pass, cut, pass to the post, change places.',
+    harder: 'Add defenders who deny the pass to C, so that SF has to find SG and start the triangle on the other side.',
+    related: ['basketball_horns', 'basketball_pick_and_roll', 'basketball_give_and_go'],
+  },
+  {
+    id: 'icehockey_131_power_play', sport: 'ice-hockey', slug: '1-3-1-power-play', name: '1-3-1 Power Play', show: [560, 960], beside: [-22, 22],
+    title: '1-3-1 Power Play: Hockey Diagram and Steps | CourtDraw',
+    description: 'The 1-3-1 power play in hockey: a moving diagram of the passes across the top and the shot from the slot, with coaching points and mistakes.',
+    h1: '1-3-1 Power Play, Step by Step',
+    when: 'Use it on a 5-on-4 when you have a player with a quick shot in the slot.',
+    key: 'Blue has one more player: D at the point, LW, C and RW across the middle, and F in front of the net. Red defends with four players in a box and the goalie, who stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'D passes to LW at the boards.' }] },
+      { steps: [{ do: [1], say: 'LW passes back to D.' }] },
+      { steps: [{ do: [2], say: 'D passes to RW on the other side.' }] },
+      { steps: [{ do: [3], say: 'C moves toward RW, into the gap between the defenders.' }] },
+      { steps: [{ do: [4], say: 'RW passes to C.' }] },
+      { steps: [{ do: [5], say: 'C shoots at once, while F stands in front of the goalie.' }] }],
+    points: [
+      'Move the puck faster than the box can move.',
+      'LW and RW are ready to shoot as well, so that a defender has to come out to them.',
+      'C keeps the stick on the ice and stays in the gap between the four defenders.',
+      'F blocks the view of the goalie and looks for the rebound.'],
+    mistakes: [
+      { wrong: 'Every pass goes around the outside, and the box never has to move.', fix: 'Look for C in the middle after every pass.' },
+      { wrong: 'D shoots or passes into a defender, and red skates away with the puck.', fix: 'D is the last player back: pass only through an open lane.' }],
+    easier: 'Play it without defenders and call the name before every pass.',
+    harder: 'Let the box move and take C away, so that RW has to shoot or play the puck back to D.',
+    related: ['icehockey_umbrella', 'icehockey_212_forecheck', 'icehockey_2_on_1'],
+  },
+  {
+    id: 'icehockey_122_trap', sport: 'ice-hockey', slug: 'neutral-zone-trap', name: 'Neutral Zone Trap: 1-2-2', show: [330, 860], beside: [22, -22],
+    title: 'Neutral Zone Trap: The 1-2-2, Step by Step | CourtDraw',
+    description: 'The 1-2-2 neutral zone trap in hockey: a moving diagram of how the first forward steers the puck to the boards and how the others close the ice.',
+    h1: 'Neutral Zone Trap: How the 1-2-2 Works',
+    when: 'Use it to slow down a team that is fast with the puck, for example when you are ahead.',
+    key: 'Blue defends: C goes first, LW and RW are the second line, and the two D are the third. Red comes out of its own zone. Red players without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red D skates up the ice with the puck.' }, { do: [1], say: 'C comes from the middle and steers red D to the boards.' }] },
+      { steps: [{ do: [2], say: 'Red D passes to RW at the boards.' }] },
+      { soon: true, steps: [{ do: [3], say: 'LW goes to red RW and closes the boards before the center line.' }, { do: [4], say: 'RW moves to the middle and takes that pass away.' }, { do: [5, 6], say: 'Both D move across: one stands behind LW, the other one guards the middle.' }] }],
+    points: [
+      'C comes from the inside, so that only the way along the boards is open.',
+      'C does not chase behind the net: the trap needs everybody in front of the puck.',
+      'LW goes when the pass is on its way, not before.',
+      'Everybody keeps the stick on the ice in the passing lanes.'],
+    mistakes: [
+      { wrong: 'C goes straight at the puck, and red D passes through the middle.', fix: 'Skate a curve from the inside and leave only the boards open.' },
+      { wrong: 'LW and RW both go to the puck.', fix: 'One goes to the boards, the other one goes to the middle.' }],
+    easier: 'Walk through it without a pass: a coach carries the puck to one side, and everybody takes the right spot.',
+    harder: 'Let red choose the side, pass back and try the other one.',
+    related: ['icehockey_212_forecheck', 'icehockey_breakout', 'icehockey_131_power_play'],
   },
 ];
 
