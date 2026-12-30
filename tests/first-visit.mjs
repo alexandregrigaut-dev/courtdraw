@@ -162,7 +162,7 @@ test('the link carries the name of the saved play, and no old one', async () => 
 
 test('a ready-made play that is shared unchanged keeps its name, a changed one is the coach\'s own', async () => {
   const { page } = await open('computer', { plan: 'pro', court: 'basketball_half' });
-  const sent = () => page.evaluate(async () => { let url; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async u => { url = u; } } }); shareBoard(); await new Promise(r => setTimeout(r, 50)); return JSON.parse(decodeURIComponent(atob(new URL(url).searchParams.get('p')))).name; });
+  const sent = () => page.evaluate(async () => { let url; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async u => { url = u; } } }); shareLink(); await new Promise(r => setTimeout(r, 50)); return JSON.parse(decodeURIComponent(atob(new URL(url).searchParams.get('p')))).name; });
   const load = async () => { await page.evaluate(() => loadCommunityPlay(TACTICS_LIBRARY.find(t => t.id === 'basketball_pick_and_roll'))); await page.waitForTimeout(500); };
   await load(); assert(await sent() === 'Pick and Roll', `unchanged: ${await sent()}`);
   await draw(page); assert(await sent() === undefined, 'after a line'); await page.evaluate(() => undo()); assert(await sent() === 'Pick and Roll', 'after undo');

@@ -149,7 +149,7 @@ test('a court they may not use is not shared', async () => {
 test('a play with more than one phase stays Pro, and so does the animation', async () => {
   const { ctx, page } = await open(PHONE);
   await page.evaluate(() => { state.phases.push(JSON.parse(JSON.stringify(state.phases[0]))); updatePhaseUI(); });
-  await tapShare(page);
+  await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
   assert(await isOpen(page, 'modal-paywall') && !(await read(page, 'shared')).length && !(await read(page, 'copied')).length, 'shared for free');
   assert(/more than one phase/i.test(await page.textContent('#paywall-reason')), 'it does not say why');
   assert((await events(page, 'paywall_shown'))[0].source === 'share_phases');
@@ -157,7 +157,7 @@ test('a play with more than one phase stays Pro, and so does the animation', asy
   assert(await isOpen(page, 'modal-feature-preview'), 'the animation is free');
   await page.evaluate(() => { closeModal('modal-feature-preview'); addPhase(); });
   assert(await isOpen(page, 'modal-feature-preview') && await page.evaluate(() => state.phases.length) === 2, 'adding a phase is free');
-  await page.evaluate(() => closeModal('modal-feature-preview')); await plan(page, 'club'); await tapShare(page);
+  await page.evaluate(() => closeModal('modal-feature-preview')); await plan(page, 'club'); await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
   assert((await read(page, 'shared')).length === 1, 'Club cannot share it');
   await ctx.close();
 });
