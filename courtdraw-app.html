@@ -10955,15 +10955,18 @@ function markPlays() {
 }
 atStart(markPlays);
 
+// The list opens on the sport of the court, when there are plays for it.
+function sportOfCourt() {
+  const court = COURTS.find(c => c.id === state.courtId)?.name || '';
+  return _getCommCurrentPlays().find(p => p.sport && court.startsWith(p.sport))?.sport || 'All';
+}
 function openCommunityLibrary() {
   const modal = document.getElementById('community-library-modal');
   if (!modal) return;
   modal.classList.add('open');
   try { localStorage.setItem('cd_community_opened', '1'); } catch {}
   markPlays();
-  // It opens on the sport of the court, when there are plays for it.
-  const court = COURTS.find(c => c.id === state.courtId)?.name || '';
-  commLibState.sport = _getCommCurrentPlays().find(p => p.sport && court.startsWith(p.sport))?.sport || 'All';
+  commLibState.sport = sportOfCourt();
   commLibState.filter = 'All';
   commLibState.page = 0;
   _renderCommTabs();
@@ -11411,7 +11414,10 @@ function loadOwnPlays() {
 }
 
 async function retryLibrary() {
-  if (!window.TACTICS_LIBRARY) await loadOwnPlays();
+  if (!window.TACTICS_LIBRARY) {
+    await loadOwnPlays();
+    if (commLibState.sport === 'All') commLibState.sport = sportOfCourt();
+  }
   if (_commFailed.community) await loadCommPlaysFromServer();
   if (_commFailed.club) await _loadCommClubPlays();
   _renderCommSportTabs();
