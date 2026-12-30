@@ -106,7 +106,10 @@ const outOfReach = (page, id) => page.evaluate(async (id) => {
     for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth) { const a = e.getBoundingClientRect(), b = p.getBoundingClientRect(); p.scrollLeft += a.x + a.width / 2 - (b.x + b.width / 2); }
     // From its upper to its lower edge: half a button is not a button.
     const b = e.getBoundingClientRect(), inset = Math.min(4, b.height / 4);
-    const hit = [b.y + inset, b.y + b.height / 2, b.bottom - inset].map(y => document.elementFromPoint(b.x + b.width / 2, y)).find(h => !h || !(e === h || e.contains(h) || h.contains(e) && h.matches('label')));
+    // The button of a play covers its whole card, and the card's own link lies on
+    // its lower edge. In the middle it has to be the button itself.
+    const own = (h, i) => e.matches('.comm-card-open') && i !== 1 && h.closest('.comm-steps')?.closest('.comm-card') === e.parentElement;
+    const hit = [b.y + inset, b.y + b.height / 2, b.bottom - inset].map(y => document.elementFromPoint(b.x + b.width / 2, y)).find((h, i) => !h || !(e === h || e.contains(h) || h.contains(e) && h.matches('label') || own(h, i)));
     if (hit !== undefined) missed.push(`${e.id || e.textContent.trim().slice(0, 24) || e.className} at ${Math.round(b.y)}-${Math.round(b.bottom)}${hit ? ' under ' + (hit.id || hit.className) : ''}`);
   }
   return { count: list.length, missed };

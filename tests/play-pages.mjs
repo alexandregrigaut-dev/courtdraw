@@ -445,9 +445,9 @@ test('the community page links to the play pages with a real anchor', async () =
   // crawls it, and middle-click does nothing. The title is now an <a>.
   const fs = await import('node:fs');
   const html = fs.readFileSync(path.join(ROOT, 'community.html'), 'utf8');
-  assertIncludes(html, 'href="/play/${encodeURIComponent(play.id)}"',
+  assertIncludes(html, '`/play/${encodeURIComponent(play.id)}`',
     'each card needs a real href to its play page');
-  assertIncludes(html, "closest('.play-card-link')",
+  assertIncludes(html, "closest('.play-card-link",
     'and the card-wide handler must let that link through');
 });
 

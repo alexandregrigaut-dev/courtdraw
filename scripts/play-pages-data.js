@@ -486,7 +486,7 @@ const PLAY_PAGES = [
   },
   // ── Plays that coaches search for ──
   {
-    id: 'volleyball_51_rotation', sport: 'volleyball', slug: '5-1-rotation', name: '5-1 Rotation', rotation: true,
+    id: 'volleyball_51_rotation', sport: 'volleyball', slug: '5-1-rotation', name: '5-1 Rotation', rotation: true, link: 'See all six rotations',
     title: '5-1 Volleyball Rotation: All Six Rotations | CourtDraw',
     description: 'A volleyball rotation simulator for the 5-1: tap through the order of all six rotations and the places in serve receive, and open each one on the board.',
     h1: 'Volleyball Rotations: All Six in the 5-1 System',
