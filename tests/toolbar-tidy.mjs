@@ -116,13 +116,19 @@ test('"Full screen" stands after Erase in the short bar, with that name everywhe
   for (const size of BARS) { const { ctx, page } = await open(size, '/app?court=basketball_half'); await show(page, false); const b = page.locator('#btn-present');
     same(await b.evaluate(e => [e.previousElementSibling.dataset.tool, e.children[1].textContent, e.getAttribute('aria-label'), e.title]), ['eraser', 'Full screen', 'Full screen', 'Full screen'], size); assert((await b.boundingBox())?.width >= 44, `${size}: not there`); await ctx.close(); }
 });
-test('who may use it is decided in one place', async () => {
-  const app = fs.readFileSync(path.join(ROOT, 'courtdraw-app.html'), 'utf8'); same(app.match(/function mayFullScreen\(\) \{ return state\.isClub; \}/g)?.length, 1, 'the line');
-  for (const [plan, may] of [['', false], ['isPro', false], ['isClub', true]]) { const { ctx, page } = await open('computer', '/app?court=basketball_half', { plan }); await page.evaluate(() => markLocks()); same(await page.locator('#btn-present').evaluate(e => e.classList.contains('pro-lock')), !may, `${plan}: the lock`); await page.click('#btn-present'); same([await full(page), await isOpen(page, plan === 'isPro' ? 'modal-pro-upgrade' : 'modal-paywall')], [may, !may], plan); await ctx.close(); }
-  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await page.evaluate(() => { mayFullScreen = () => true; markLocks(); }); same(await page.locator('#btn-present').evaluate(e => e.classList.contains('pro-lock')), false, 'a lock when it is for everybody'); await page.click('#btn-present'); assert(await full(page), 'it does not open'); await ctx.close();
+test('everybody may use it, also without an account, and no lock stands on it', async () => {
+  for (const plan of ['', 'isPro', 'isClub']) for (const court of ['basketball_half', 'tennis_doubles']) { const { ctx, page } = await open('computer', '/app?court=' + court, { plan }); await page.evaluate(() => markLocks());
+    same(await page.locator('#btn-present').evaluate(e => e.classList.contains('pro-lock')), false, `${plan} ${court}: a lock`); await page.click('#btn-present'); same([await full(page), await page.locator('.modal-backdrop.open').count()], [true, 0], `${plan} ${court}`); await ctx.close(); }
 });
-// Prepared for the day on which everybody may use it.
-const forAll = page => page.evaluate(() => { mayFullScreen = () => true; for (const k of ['requestFullscreen', 'webkitRequestFullscreen']) document.documentElement[k] = undefined; });
+test('no text sells the full screen as a part of Club, only the name and the logo on it', async () => {
+  const files = ['courtdraw-app.html', 'index.html', 'clubs/index.html', 'compare/index.html', 'pe-teachers/index.html', 'guides/one-tactics-board-multi-sport-club/index.html', 'scripts/pe-page.mjs', 'scripts/generate-guides.py'];
+  const words = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<!--[\s\S]*?-->|^\s*(\/\/|\/?\*).*$/gm, '');
+  for (const f of files) { const old = words(f).match(/.{0,40}(presentation mode|full-screen presentation|projector-ready).{0,40}/i); assert(!old, `${f}: ${old?.[0]}`); }
+  for (const [f, n] of [['courtdraw-app.html', 2], ['index.html', 2], ['clubs/index.html', 2], ['compare/index.html', 1], ['guides/one-tactics-board-multi-sport-club/index.html', 1]]) { const got = words(f).match(/name and logo on the full screen/gi)?.length || 0; assert(got >= n, `${f}: ${got} of ${n}`); }
+  assert(!/tactic name, and phase controls/.test(words('guides/one-tactics-board-multi-sport-club/index.html')), 'the guide promises the name of the tactic');
+});
+// These browsers have no full screen of their own, as on an iPhone.
+const forAll = page => page.evaluate(() => { for (const k of ['requestFullscreen', 'webkitRequestFullscreen']) document.documentElement[k] = undefined; });
 const enter = async page => { await page.evaluate(() => enterPresentation()); await page.waitForTimeout(250); };
 const FULL = ['smallest phone', '375', 'iPhone', '430', 'small phone on its side', 'phone on its side', 'Duo', 'Duo upright', 'iPad', 'iPad on its side', 'computer'];
 for (const size of FULL) test(`${size}: without Club there is no name and no logo, and every court is larger than between the bars`, async () => {

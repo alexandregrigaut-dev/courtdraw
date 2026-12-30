@@ -2873,7 +2873,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       </button>
       <button onclick="closeModal('modal-pro-upgrade'); startCheckout('club');"
         style="width:100%;padding:13px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;">
-        ⬆ <span>Try Club Free — 7 days <span style="font-size:12px;font-weight:500;">· shared library, team colors, presentation mode · €99/yr for up to 10 coaches — about what two Pro plans cost</span></span>
+        ⬆ <span>Try Club Free — 7 days <span style="font-size:12px;font-weight:500;">· shared library, team colors, your name and logo on the full screen · €99/yr for up to 10 coaches — about what two Pro plans cost</span></span>
       </button>
     </div>
   </div>
@@ -2968,7 +2968,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="pw-club-note" id="pw-also">Also in Pro: publish your plays to the library</div>
 
       <div class="pw-club-note">
-        Club adds: shared library · team colors · 10 coaches · presentation mode
+        Club adds: shared library · team colors · 10 coaches · your name and logo on the full screen
       </div>
 
       <!-- Shown in place of the plan buttons when someone picks a plan while
@@ -7348,7 +7348,6 @@ const PAYWALL_ABOUT = {
   saves:     ['💾', 'Save as Many Plays as You Like'],
   export:    ['🖨', 'Clean Pictures and PDF'],
   notes:     ['📝', 'Notes, Tags and Ratings'],
-  presentation: ['⛶', 'Present on the Whole Screen'],
 };
 const PAYWALL_FEATURE = { phases: 'animation', phase_animation: 'animation', play_window: 'animation', share: 'animation', share_phases: 'animation',
   save_cap: 'saves', save_cap_counter: 'saves', tags: 'notes', rating: 'notes', notes_label: 'notes' };
@@ -9716,24 +9715,17 @@ function offerClip(blob, filename) {
   showToast('Clip downloaded!');
 }
 
-// ── Presentation Mode ─────────────────────────────────────────────────────
-// Who may use the whole screen. For everybody: return true.
-function mayFullScreen() { return state.isClub; }
+// ── Full screen ───────────────────────────────────────────────────────────
+// For everybody. A club has its name and its logo there.
 function markLocks() {
   for (const id of ['btn-print', 'btn-video']) document.getElementById(id)?.classList.toggle('pro-lock', !state.isPro && !state.isClub);
-  document.getElementById('btn-present').classList.toggle('pro-lock', !mayFullScreen());
 }
 const onWholeScreen = () => document.body.classList.contains('presentation-mode');
 const screenOf = () => document.fullscreenElement || document.webkitFullscreenElement;
 function enterPresentation() {
   if (onWholeScreen()) return;
-  if (!mayFullScreen()) {
-    if (state.isPro) openProUpgradeModal();   // Club for who has Pro
-    else openPaywall('Presentation mode is part of Club: your board on the whole screen, with your club\'s name and logo.', 'feature:presentation');
-    return;
-  }
   document.body.classList.add('presentation-mode');
-  document.body.classList.toggle('full-plain', !state.isClub);   // the name and the logo are for a club
+  document.body.classList.toggle('full-plain', !state.isClub);
   history.pushState({ ...history.state, fullScreen: true }, '');   // so that the back gesture leads to the board
 
   // Set logo + club name

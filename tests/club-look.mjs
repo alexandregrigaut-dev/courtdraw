@@ -254,7 +254,7 @@ async function again(plan, { kept = 'coach', storage = {} } = {}) {
   // Every color the players had, from the first one drawn.
   await page.addInitScript(() => { window.had = new Set(); const look = () => { const t = document.querySelector('.player-token.team-blue'); if (t) had.add(getComputedStyle(t).backgroundColor); requestAnimationFrame(look); }; requestAnimationFrame(look); });
   await page.reload(); await page.waitForSelector('.player-token'); await page.waitForTimeout(200);
-  const now = () => page.evaluate(() => ({ label: document.getElementById('pro-badge').textContent, logo: document.getElementById('club-header-logo').style.display === 'block', club: state.isClub, locked: document.getElementById('btn-present').classList.contains('pro-lock') }));
+  const now = () => page.evaluate(() => ({ label: document.getElementById('pro-badge').textContent, logo: document.getElementById('club-header-logo').style.display === 'block', club: state.isClub, locked: document.getElementById('btn-print').classList.contains('pro-lock') }));
   return { ctx, page, now, had: () => page.evaluate(() => [...had]) };
 }
 test('the next visit starts with the label, logo and colors of the club, and nothing changes when the plan arrives', async () => {

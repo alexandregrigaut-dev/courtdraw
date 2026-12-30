@@ -235,19 +235,6 @@ test('Share stands beside Save, in view, on tablets and computers', async () => 
   }
 });
 
-test('Present has a lock for who has no Club plan, and opens the plans', async () => {
-  for (const who of ['free', 'pro', 'club']) {
-    const { ctx, page } = await open(COMPUTER, '/app', { storage: { ...KNOWN, tb_expanded: '1' } }); if (who !== 'free') await plan(page, who);
-    const locked = await page.evaluate(() => { const b = document.getElementById('btn-present'); return b.getBoundingClientRect().width > 0 && b.classList.contains('pro-lock'); });
-    assert(locked === (who !== 'club'), `${who}: lock ${locked}`);
-    await page.evaluate(() => document.getElementById('btn-present').click()); await page.waitForTimeout(200);
-    const got = [await isOpen(page, who === 'pro' ? 'modal-pro-upgrade' : 'modal-paywall'), await page.evaluate(() => document.body.classList.contains('presentation-mode'))];
-    assert(String(got) === (who === 'club' ? 'false,true' : 'true,false'), `${who}: ${got}`);
-    if (who !== 'club') assert(/presentation mode/i.test(await page.textContent(who === 'pro' ? '#modal-pro-upgrade' : '#paywall-reason')), `${who}: it does not say why`);
-    await ctx.close();
-  }
-});
-
 // ── The shared page and the shared board ─────────────────────────────────────
 for (const size of [PHONE, COMPUTER]) test(`the shared page at ${size[0]}: the play, the name and an empty board of the same sport`, async () => {
   const { ctx, page } = await open(size, LINK, { storage: {}, ready: false });
