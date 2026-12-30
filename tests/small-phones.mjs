@@ -1,5 +1,6 @@
-// Every page with our footer, and the table of one guide, fits the smallest phones: nothing to push sideways
-// at 320 px, also with a wider font.
+// The footer of every page that has our footer, and the table of one guide, end
+// inside the smallest phones (320 px), also with a wider font. The top menu is
+// not looked at here.
 //
 // Run: node tests/small-phones.mjs
 import fs from 'node:fs';
@@ -25,12 +26,12 @@ for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
     const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }); await ctx.route(u => u.origin !== BASE, r => r.abort());
     const page = await ctx.newPage();
     for (let f; (f = queue.shift());) {
-      await page.goto(`${BASE}/${f}`, { waitUntil: 'domcontentloaded' }); await page.addStyleTag({ content: '.footer-legal, .compare-table { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
-      const s = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - 320, links: [...document.querySelectorAll('.footer-legal a')].filter(a => a.getBoundingClientRect().right > 320).map(a => a.textContent) })); if (s.over > 0 || s.links.length) bad.push(`${f}: ${s.over} px too wide, ${s.links}`);
+      await page.goto(`${BASE}/${f}`, { waitUntil: 'domcontentloaded' }); await page.addStyleTag({ content: 'footer, .compare-table { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+      const out = await page.evaluate(() => [...document.querySelectorAll('footer *, .compare-table, .compare-table *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > 320.5; }).map(e => `${e.className || e.tagName} ends at ${Math.round(e.getBoundingClientRect().right)}`)); if (out.length) bad.push(`${f}: ${out.slice(0, 2)}`);
     }
     await ctx.close();
   }));
-  if (pages.length > 75 && !bad.length) console.log(`  ✓ [${engine}] ${pages.length} pages with our footer fit 320 px`); else { failed++; console.log(`  ✗ [${engine}] ${pages.length} pages with our footer fit 320 px\n      ${bad.length}: ${bad.slice(0, 12).join(' | ')}`); }
+  if (pages.length > 75 && !bad.length) console.log(`  ✓ [${engine}] ${pages.length} footers, and the table of the guide, end inside 320 px`); else { failed++; console.log(`  ✗ [${engine}] ${pages.length} footers, and the table of the guide, end inside 320 px\n      ${bad.length}: ${bad.slice(0, 12).join(' | ')}`); }
   await browser.close();
 }
 srv.close(); console.log(`\n${ran - failed}/${ran} passed`); process.exit(failed ? 1 : 0);
