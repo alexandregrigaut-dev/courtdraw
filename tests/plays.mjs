@@ -20,7 +20,7 @@ const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.
 const tests = [], test = (name, fn) => tests.push({ name, fn });
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), there = f => fs.existsSync(path.join(ROOT, f));
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
-const LIBRARY = require(path.join(ROOT, 'tactics-library.js')), byId = id => LIBRARY.find(p => p.id === id);
+const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRARY = require(path.join(ROOT, 'tactics-library.js')), byId = id => LIBRARY.find(p => p.id === id);
 // ALL: every page. PAGES: those with a play that moves; the page of the rotations has its own test, rotation.mjs.
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
 const { ALL, movesOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
@@ -36,7 +36,9 @@ const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23
   'amfootball_screen_pass', 'pickleball_stacking', 'basketball_triangle', 'icehockey_131_power_play', 'icehockey_122_trap', 'volleyball_51_rotation',
   'football_give_and_go', 'football_build_up', 'football_counter_3v2', 'football_high_press', 'futsal_give_and_go_line', 'futsal_press_first_pass', 'basketball_give_and_go', 'basketball_pass_and_cut',
   'tennis_serve_wide', 'tennis_cross_then_line', 'tennis_approach_volley', 'padel_lob_take_net', 'padel_serve_net', 'padel_back_glass', 'pickleball_dink_rally', 'pickleball_return_and_run', 'pickleball_middle_poach',
-  'volleyball_pass_set_hit', 'volleyball_quick_middle', 'amfootball_inside_run'];
+  'volleyball_pass_set_hit', 'volleyball_quick_middle', 'amfootball_inside_run',
+  'amfootball_flood_right', 'badminton_clear_drop', 'badminton_smash_net', 'badminton_doubles_attack', 'badminton_doubles_defence', 'netball_centre_pass', 'netball_circle_feed', 'netball_goal_line_throw_in', 'netball_defend_centre_pass',
+  'rugby_draw_and_pass', 'rugby_hands_wide', 'rugby_lineout_off_top', 'fieldhockey_give_and_go', 'fieldhockey_switch_back', 'fieldhockey_sideline_press', 'handball_fast_break', 'handball_parallel_attack', 'handball_pivot_screen', 'icehockey_breakout', 'icehockey_2_on_1'];
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
@@ -91,7 +93,7 @@ test('playing out from the back shows the half where it happens, and a little mo
   const room = read('plays/football/playing-out-from-the-back/index.html').match(/class="upright" [^>]*data-room="([^"]*)"/)[1]; assert(room === [x, y, w, h].join(' '), `in the app: ${room}`);
 });
 test('two plays with the same name say in the title and in the heading which sport it is', () => {
-  const WORD = { basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i };
+  const WORD = { basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i, badminton: /badminton/i, netball: /netball/i };
   let n = 0;
   for (const kind of [/give[- ]and[- ]go/i, /poach/i, /high press/i, /corner/i, /fast break|counter/i]) {
     const same = ALL.filter(p => kind.test(p.h1)); if (new Set(same.map(p => p.sport)).size < 2) continue;
@@ -259,7 +261,7 @@ test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card
 test('a serve is not called a pass: every drawing names its lines in the words of its sport', () => {
   for (const p of PAGES) {
     const said = words(read(file(p)).match(/<p class="pl-lines">[\s\S]*?<\/p>/)[0]).trim(), lines = byId(p.id).objects, has = f => lines.some(f);
-    const ball = /^(tennis|padel|pickleball|volleyball)$/.test(p.sport) ? 'Ball' : 'Pass', shot = p.sport === 'volleyball' ? 'Attack' : 'Shot';
+    const ball = /^(tennis|padel|pickleball|volleyball)$/.test(p.sport) ? 'Ball' : p.sport === 'badminton' ? 'Shuttle' : 'Pass', shot = { volleyball: 'Attack', badminton: 'Smash' }[p.sport] || 'Shot';
     const want = [has(o => o.type === 'dashed-arrow') && 'Run', has(o => o.type === 'arrow' && o.color !== '#22c55e') && ball, has(o => o.type === 'arrow' && o.color === '#22c55e') && shot].filter(Boolean).join('');
     assert(said.replace(/\s/g, '') === want, `${p.id}: "${said}" instead of ${want}`);
   }
@@ -282,6 +284,18 @@ test('the basketball page keeps every word until our ads there are over: only th
   const m = mainOf(read('basketball-tactics-board/index.html')), cards = m.split('<div class="play-card">').slice(1);
   for (const id of ['basketball_give_and_go', 'basketball_pass_and_cut']) { const c = cards.find(c => c.includes(`/app?play=${id}"`)), page = ALL.find(p => p.id === id); assert(c.includes(`<div class="play-card-name"><a href="${address(page)}"`) && !/Step by step/.test(c), `${id}: ${c.slice(-500)}`); }
   assert(all(m, /(Step by step →)/g).length === 4, 'the others have changed');
+});
+test('every play of the library has its page, so that no link in the Community is ever missing', () => {
+  const without = LIBRARY.filter(p => !ALL.some(q => q.id === p.id)).map(p => p.id); assert(!without.length && ALL.length === LIBRARY.length, `${without.length} without a page: ${without}`);
+  for (const p of LIBRARY) assert(there(`plays${pageOf(p.id).slice(6)}index.html`), pageOf(p.id));
+});
+test('2-on-1: the puck is over the blue line before the winger without it', () => {
+  const p = byId('icehockey_2_on_1'), over = o => { const [a, b] = [o.points[0][0], o.points.at(-1)[0]]; return (623 - a) / (b - a); };
+  assert(over(p.objects[0]) + 0.01 < over(p.objects[1]), `${over(p.objects[0])} and ${over(p.objects[1])}`);
+});
+test('rugby: no pass goes forward, and the throw into the lineout is straight', () => {
+  for (const p of LIBRARY.filter(p => /^rugby/.test(p.id) && p.id !== 'rugby_line_speed')) for (const [i, o] of p.objects.entries()) if (o.type === 'arrow' && o.color === '#fbbf24') { const [a, b] = [o.points[0], o.points.at(-1)]; assert(b[0] <= a[0], `${p.id} ${i}: ${a} to ${b}`); }
+  const t = byId('rugby_lineout_off_top').objects[0].points; assert(t[0][0] === t.at(-1)[0], `${t[0]} to ${t.at(-1)}`);
 });
 test('the footer leads to the plays, wherever it has this column', () => {
   const LINK = '<li><a href="/plays/">Plays, step by step</a></li>', column = f => read(f).match(/<h[34]>(?:Product)<\/h[34]>\s*<ul>[\s\S]*?<\/ul>/g) || [];

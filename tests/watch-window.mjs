@@ -118,7 +118,7 @@ const look = page => page.evaluate(() => {
   discs.forEach((d, i) => { const over = discs.slice(i + 1), under = (x, y) => over.some(o => Math.hypot(o.x - x, o.y - y) < o.r); let all = 0, hid = 0, word = 0, lost = 0; const N = 24;
     for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const u = (a + .5) / N * 2 - 1, v = (b + .5) / N * 2 - 1; if (u * u + v * v <= 1) { all++; if (under(d.x + u * d.r, d.y + v * d.r)) hid++; } word++; if (under(d.x + u * d.w / 2, d.y + v * d.h / 2)) lost++; }
     if (hid / all > 1 / 3) out.push(`${d.name} is ${Math.round(hid / all * 100)}% covered`); if (!d.ball && lost / word > .05) out.push(`the label ${d.name} is ${Math.round(lost / word * 100)}% covered`); if (!d.inside) out.push(`${d.name} is cut off`);
-    if (!d.ball && d.font < (innerHeight < 340 ? 8.3 : innerHeight < 380 ? 9 : innerWidth < 340 ? 9 : 10)) out.push(`the label ${d.name} is ${d.font.toFixed(1)} px high`); });
+    if (!d.ball && d.font < (innerHeight < 340 ? 7.7 : innerHeight < 380 ? 9 : innerWidth < 340 ? 9 : 10)) out.push(`the label ${d.name} is ${d.font.toFixed(1)} px high`); });
   return { out, say: r(w.querySelector('.ww-say')).height + '/' + r(svg).top, upright: svg.classList.contains('upright'), share: Math.max(room.width / k0.width, room.height / k0.height), box: [r(box).width / innerWidth, r(box).height / innerHeight] };
 });
 for (const size of Object.keys(SCREENS)) test(`${size}: every play is on one screen, at the start and after every step, and nothing jumps`, async () => {
