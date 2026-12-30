@@ -13,6 +13,7 @@ const admin = require('firebase-admin');
 const { playHasContent } = require('./_play-render');
 const { isOldPlay } = require('./_old-plays');
 const LIBRARY = require('../../tactics-library.js');
+const { pageOf } = require('../../scripts/play-pages-data.js');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -40,7 +41,7 @@ const entry = (id, published) => `  <url>\n    <loc>${xmlEscape(`${SITE}/play/${
   + `    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`;
 
 exports.handler = async () => {
-  const urls = LIBRARY.map(p => entry(p.id));
+  const urls = LIBRARY.filter(p => !pageOf(p.id)).map(p => entry(p.id)) /* the others are in sitemap.xml */;
   let snap;
   try {
     snap = await db.collection('communityPlays').limit(MAX_URLS).get();

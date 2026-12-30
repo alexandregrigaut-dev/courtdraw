@@ -163,10 +163,13 @@ const ROOM = 30, UPRIGHT_PLAYER = 1.35;
 
 // The board as the app shows it on an upright phone: a quarter turn, cut close to
 // the court and to everything drawn, with every word standing upright.
-function uprightSvg(play, { title = '', className = 'upright' } = {}) {
-  const court = courtOf(play.courtId), nextId = makeIdGen('u');
+// `show` is the part of a long court to draw, from x to x; `wrap` may put every
+// line and player in a group of its own, for the pages where the play moves.
+const asIs = (kind, i, svg) => svg;
+function roomFor(play, show) {
   const objects = Array.isArray(play.objects) ? play.objects : [], tokens = Array.isArray(play.tokens) ? play.tokens : [];
-  let [x1, y1, x2, y2] = courtBox(court);
+  let [x1, y1, x2, y2] = courtBox(courtOf(play.courtId));
+  if (show) { x1 = Math.max(x1, show[0] + ROOM); x2 = Math.min(x2, show[1] - ROOM); }
   const reach = (x, y, left, right = left, up = left, down = left) => { x1 = Math.min(x1, x - up); x2 = Math.max(x2, x + down); y1 = Math.min(y1, y - right); y2 = Math.max(y2, y + left); };
   for (const o of objects.filter(o => o && typeof o === 'object')) {
     if (o.type === 'text') { reach(num(o.nx, num(o.x)), num(o.ny, num(o.y)), 0, String(o.text == null ? '' : o.text).length * num(o.fontSize, 20) * 0.62, num(o.fontSize, 20), 6); continue; }
@@ -175,19 +178,33 @@ function uprightSvg(play, { title = '', className = 'upright' } = {}) {
       if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && (p[0] || p[1])) reach(p[0], p[1], 6);
   }
   for (const t of tokens) if (t && Array.isArray(t.pct)) reach(num(t.pct[0]) * 1000, num(t.pct[1]) * 600, 24 * UPRIGHT_PLAYER - ROOM + 4);
-  x1 = Math.max(-40, x1 - ROOM); y1 = Math.max(-40, y1 - ROOM); x2 = Math.min(1040, x2 + ROOM); y2 = Math.min(640, y2 + ROOM);
+  return [Math.max(-40, x1 - ROOM), Math.max(-40, y1 - ROOM), Math.min(1040, x2 + ROOM), Math.min(640, y2 + ROOM)];
+}
+// The name of the court stands beside the lines; the page says it already.
+const withoutName = (court) => court.replace(/<text\b[^>]*font-size="1[23]"[^>]*>[^<]*<\/text>/g, (t) => (/transform=/.test(t) ? t : ''));
+const groundOf = (court) => (court.match(/<rect width="1000"[^>]*fill="(#[0-9a-fA-F]{3,8})"/) || [])[1] || '#0b1120';
+
+function uprightSvg(play, { title = '', className = 'upright', show = null, wrap = asIs } = {}) {
+  const court = courtOf(play.courtId), nextId = makeIdGen('u');
+  const objects = Array.isArray(play.objects) ? play.objects : [], tokens = Array.isArray(play.tokens) ? play.tokens : [];
+  const [x1, y1, x2, y2] = roomFor(play, show);
   // Not the yard numbers, which are painted on the field and turn with it.
   const words = (s) => s.replace(/<text\b(?![^>]*transform=)(?=[^>]*font-size=)[^>]*>/g, (t) => {
     const [x, y] = ['x', 'y'].map(k => (t.match(new RegExp(`\\s${k}="([-\\d.]+)"`)) || [])[1] || 0);
     return t.replace('<text', `<text transform="rotate(-90 ${x} ${y})"`);
   });
-  // The name of the court stands beside the lines; the page says it already.
-  const lines = court.replace(/<text\b[^>]*font-size="1[23]"[^>]*>[^<]*<\/text>/g, (t) => (/transform=/.test(t) ? t : ''));
   const box = [600 - y2, x1, y2 - y1, x2 - x1].map(v => Number(v.toFixed(1)));
-  const ground = (court.match(/<rect width="1000"[^>]*fill="(#[0-9a-fA-F]{3,8})"/) || [])[1] || '#0b1120';
-  return `<svg class="${className}" viewBox="${box.join(' ')}" style="background:${ground}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">`
-       + `<title>${esc(title)}</title><g transform="translate(600 0) rotate(90)">${words(lines)}${words(objects.map(o => objToSvg(o, nextId)).join(''))}`
-       + `${tokens.map(t => tokenToSvg(t, play.courtId, UPRIGHT_PLAYER)).join('')}</g></svg>`;
+  return `<svg class="${className}" viewBox="${box.join(' ')}" style="background:${groundOf(court)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">`
+       + `<title>${esc(title)}</title><g transform="translate(600 0) rotate(90)">${words(withoutName(court))}${words(objects.map((o, i) => wrap('line', i, objToSvg(o, nextId))).join(''))}`
+       + `${tokens.map((t, i) => wrap('player', i, tokenToSvg(t, play.courtId, UPRIGHT_PLAYER))).join('')}</g></svg>`;
+}
+
+// The same part of the court, lying as on a tablet or a computer.
+function closeSvg(play, { title = '', className = 'lying', show = null, wrap = asIs } = {}) {
+  const court = courtOf(play.courtId), nextId = makeIdGen('c'), [x1, y1, x2, y2] = roomFor(play, show);
+  return `<svg class="${className}" viewBox="${[x1, y1, x2 - x1, y2 - y1].map(v => Number(v.toFixed(1))).join(' ')}" style="background:${groundOf(court)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">`
+       + `<title>${esc(title)}</title>${withoutName(court)}${play.objects.map((o, i) => wrap('line', i, objToSvg(o, nextId))).join('')}`
+       + `${play.tokens.map((t, i) => wrap('player', i, tokenToSvg(t, play.courtId))).join('')}</svg>`;
 }
 
 // Both boards for a page; UPRIGHT_CSS shows the one that fits the screen.
@@ -214,4 +231,4 @@ function playToSvg(play, { title = '' } = {}) {
        + `<title>${esc(title)}</title>${courtSvg}${objects}${tokens}</svg>`;
 }
 
-module.exports = { courtBox, playToSvg, uprightSvg, bothSvgs, UPRIGHT_CSS, playHasContent, esc, COURT_SVGS };
+module.exports = { courtBox, playToSvg, uprightSvg, closeSvg, tokenToSvg, bothSvgs, UPRIGHT_CSS, playHasContent, esc, COURT_SVGS };

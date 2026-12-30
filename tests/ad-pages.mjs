@@ -37,6 +37,7 @@ const srv = http.createServer((q, r) => {
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${srv.address().port}`;
 
+const { PLAY_PAGES, addressOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const PLAYS = require(path.join(ROOT, 'tactics-library.js')), { COURTS } = require(path.join(ROOT, 'scripts/court-count.js'));
 const { getFormations } = await import(pathToFileURL(path.join(ROOT, 'src/sports-config.js')));
 const text = s => s.replace(/<(style|svg|script)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
@@ -68,7 +69,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
   test(`${sport}: every promise is what the app does`, () => {
     const s = text(main()); none([...s.matchAll(/38\+|60 seconds|single tap|Free forever|Covers:|Browse All Sports|side by side|solid arrows? for passes and runs/gi)].map(m => m[0])); none([...text(page()).matchAll(new RegExp(want.never, 'gi'))].map(m => m[0]));
     assert(s.includes(`All ${COURTS} courts${sport === 'football' ? ' and pitches' : ''}`), 'the number of courts'); assert(s.includes(want.price) && /€6 a month or €49 a year/.test(s), 'the price');
-    const six = [...main().matchAll(/class="play-card-name"><a href="\/play\/([^"]+)"/g)].map(m => m[1]); assert(six.join() === want.order.map(p => `${sport}_${p}`).join() && six.length === PLAYS.filter(p => p.sport.toLowerCase() === sport).length, six.join());
+    const six = [...main().matchAll(/class="play-card-name"><a href="([^"]+)"/g)].map(m => (PLAY_PAGES.find(p => addressOf(p) === m[1]) || { id: m[1].replace(/^\/play\//, '') }).id); assert(six.join() === want.order.map(p => `${sport}_${p}`).join() && six.length === PLAYS.filter(p => p.sport.toLowerCase() === sport).length, six.join());
     if (sport === 'basketball') assert(PLAYS.filter(p => p.sport === 'Basketball').every(p => p.courtId === 'basketball_half'), 'not all on the half court');
     else { const names = getFormations('football_full').map(f => f.name); assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); }
     const prices = read('index.html'), of = c => prices.match(new RegExp(`${c}: \\{[^}]*proMonthly: (\\d+)[^}]*proYearly: (\\d+)`)).slice(1).join(); assert(of('EUR') === '6,49' && of(sport === 'football' ? 'GBP' : 'USD') === want.price.match(/\d+/g).join(), 'the price in the app is another');

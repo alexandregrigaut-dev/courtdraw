@@ -21,6 +21,7 @@ const { bothSvgs, UPRIGHT_CSS, playHasContent, esc } = require('./_play-render')
 const { realLoadCount } = require('./_play-count');
 const { OLD_PLAYS, isOldPlay } = require('./_old-plays');
 const LIBRARY = require('../../tactics-library.js');
+const { pageOf } = require('../../scripts/play-pages-data.js');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -115,10 +116,15 @@ exports.handler = async (event) => {
   // A play of the library is in the code. The database may still hold an older
   // one under the same id, so it is not asked.
   const own = LIBRARY.find(p => p.id === id);
+  // Some plays have a page of their own that explains them, /plays/<sport>/<play>/.
+  // Two pages for one play would stand in each other's way in a search.
+  if (own && pageOf(id)) {
+    return { statusCode: 301, headers: { Location: pageOf(id), 'Cache-Control': 'public, max-age=86400' }, body: '' };
+  }
   if (!own && isOldPlay(id)) {
     return {
       statusCode: 301,
-      headers: { Location: OLD_PLAYS[id] ? `/play/${OLD_PLAYS[id]}` : '/community', 'Cache-Control': 'public, max-age=86400' },
+      headers: { Location: OLD_PLAYS[id] ? pageOf(OLD_PLAYS[id]) || `/play/${OLD_PLAYS[id]}` : '/community', 'Cache-Control': 'public, max-age=86400' },
       body: '',
     };
   }

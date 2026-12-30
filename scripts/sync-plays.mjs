@@ -1,6 +1,7 @@
 // Writes the plays of the library into the pages that show them: the list on the
 // page of each sport, and the drawings of the homepage (home-page.mjs). The pages
-// our ads lead to are written as a whole: see ad-pages.mjs and pe-page.mjs.
+// our ads lead to and the pages of single plays are written as a whole: see
+// ad-pages.mjs, pe-page.mjs and play-pages.mjs.
 //
 // Run after build-library.mjs or sync-courts.mjs: node scripts/sync-plays.mjs
 import fs from 'node:fs';
@@ -10,9 +11,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AD, adPage } from './ad-pages.mjs';
 import { homePage } from './home-page.mjs';
 import { PE_FILE, pePage } from './pe-page.mjs';
+import { playPages } from './play-pages.mjs';
 
 const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
+
+const { pageOf } = createRequire(import.meta.url)('./play-pages-data.js');
 
 // The names inside a drawing are its own on the whole page.
 const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`);
@@ -28,9 +32,10 @@ const list = (sport, plays, esc, playToSvg, line = 'Every play is free to open o
       <div class="plays-grid">
 ${plays.map((p, i) => `        <div class="play-card">
           <a href="/app?play=${p.id}" class="play-card-board" tabindex="-1" aria-hidden="true">${board(p, `p${i + 1}`, playToSvg)}</a>
-          <div class="play-card-name"><a href="/play/${p.id}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a>${title ? `<span class="play-card-sport">${esc(p.sport === 'Football' ? 'Football / Soccer' : p.sport)}</span>` : ''}</div>
+          <div class="play-card-name"><a href="${pageOf(p.id) || `/play/${p.id}`}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a>${title ? `<span class="play-card-sport">${esc(p.sport === 'Football' ? 'Football / Soccer' : p.sport)}</span>` : ''}</div>
           <p class="play-card-desc">${esc(p.description)}</p>
-          <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open this play: ${esc(p.name)}">Open this play →</a>
+          <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open this play: ${esc(p.name)}">Open this play →</a>${pageOf(p.id) ? `
+          <a href="${pageOf(p.id)}" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="${esc(p.name)}, step by step">Step by step →</a>` : ''}
         </div>`).join('\n')}
       </div>
       <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>
@@ -48,7 +53,8 @@ export async function files(root) {
   }));
   const home = homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'));
   const pe = pePage(root, out.find(([f]) => f === AD.Basketball.file)[1], home[0][1], plays, (title, own, line) => list('', own, esc, playToSvg, line, title), require('./netlify/functions/_play-render.js'));
-  return [...out, ...home, [PE_FILE, pe]];
+  const pages = playPages(root, out.find(([f]) => f.startsWith('field-hockey'))[1]);
+  return [...out, ...home, [PE_FILE, pe], ...pages];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

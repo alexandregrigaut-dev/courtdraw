@@ -30,11 +30,12 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 function none(found) { if (found.length) throw new Error(`${found.length}: ${found.slice(0, 6).join(' | ')}`); }
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
+const { PLAY_PAGES } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const dirs = (at, ends) => fs.readdirSync(path.join(ROOT, at)).filter(d => d.endsWith(ends) && fs.existsSync(path.join(ROOT, at, d, 'index.html'))).map(d => path.posix.join(at, d, 'index.html'));
 const SPORT = dirs('.', '-tactics-board').filter(f => !f.startsWith('guides'));
 const GUIDES = dirs('guides', '');
 const PAGES = ['index.html', 'compare/index.html', 'clubs/index.html', 'sports/index.html', 'guides/index.html', 'pe-teachers/index.html', 'community.html', 'profile.html',
-  'login.html', 'success.html', 'join-club.html', 'terms.html', '404.html', 'embed.html', 'courtdraw-app.html', 'manifest.json', 'llms.txt', 'package.json', ...SPORT, ...GUIDES];
+  'login.html', 'success.html', 'join-club.html', 'terms.html', '404.html', 'embed.html', 'courtdraw-app.html', 'manifest.json', 'llms.txt', 'package.json', ...SPORT, ...GUIDES, 'plays/index.html', ...PLAY_PAGES.map(p => `plays/${p.sport}/${p.slug}/index.html`)];
 const MADE = ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py', 'scripts/generate-guides.py',
   // The emails are not in here: their words go to customers and are changed apart.
   'netlify/functions/play-page.js', 'netlify/functions/share-page.js'];
