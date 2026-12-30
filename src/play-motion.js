@@ -7,7 +7,7 @@
   var moves = JSON.parse(data.textContent), beats = moves.beats, last = beats.length - 1;
   var playButton = document.getElementById('pl-play'), stepButton = document.getElementById('pl-step'), says = [].slice.call(document.querySelectorAll('.pl-steps li'));
   var svgs = [].slice.call(board.querySelectorAll('svg')).filter(function (s) { return s.querySelector('[data-ball]'); });
-  var parts = svgs.map(function (s) { var all = function (q) { return [].slice.call(s.querySelectorAll(q)); }; return { players: all('[data-t]'), lines: all('[data-a]'), ball: s.querySelector('[data-ball]') }; });
+  var parts = svgs.map(function (s) { var all = function (q) { return [].slice.call(s.querySelectorAll(q)); }; return { players: all('[data-t]'), lines: all('[data-a]'), ball: s.querySelector('[data-ball]'), size: Number(s.querySelector('[data-ball]').getAttribute('data-size')) || 1 }; });
   var still = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var beside = moves.beside, GAP = 350;
 
@@ -46,8 +46,8 @@
     });
     var finished = over() && !one;
     parts.forEach(function (p) {
-      p.players.forEach(function (g, i) { var s = shift[i] || [0, 0]; g.setAttribute('transform', 'translate(' + s[0].toFixed(1) + ' ' + s[1].toFixed(1) + ')'); });
-      p.ball.setAttribute('transform', 'translate(' + (ball[0] + beside[0] * held).toFixed(1) + ' ' + (ball[1] + beside[1] * held).toFixed(1) + ')');
+      p.players.forEach(function (g) { var s = shift[g.getAttribute('data-t')] || [0, 0]; g.setAttribute('transform', 'translate(' + s[0].toFixed(1) + ' ' + s[1].toFixed(1) + ')'); });
+      p.ball.setAttribute('transform', 'translate(' + (ball[0] + beside[0] * p.size * held).toFixed(1) + ' ' + (ball[1] + beside[1] * p.size * held).toFixed(1) + ')');
       p.lines.forEach(function (g, i) { g.setAttribute('class', line[i] || ''); });
     });
     board.classList.toggle('on', begun && !finished);

@@ -170,6 +170,49 @@ test('the ball always lies beside the player who has it, not beside an opponent'
   }
 });
 
+test('blue players that move are drawn over red ones that stand still, and everybody is there once', () => {
+  for (const p of PAGES) {
+    const play = byId(p.id), runs = new Set(movesOf(p, play).beats.flatMap(b => b.run.map(([t]) => t))), svgs = read(file(p)).match(/<div class="pl-board">([\s\S]*?)<div class="pl-bar">/)[1].split('</svg>\n').filter(s => /data-ball/.test(s));
+    assert(svgs.length === 2, `${p.id}: ${svgs.length} drawings`);
+    for (const svg of svgs) {
+      const order = all(svg, /data-t="(\d+)"/g).map(Number), at = t => order.indexOf(t);
+      assert(order.length === play.tokens.length && new Set(order).size === order.length, `${p.id}: ${order}`);
+      play.tokens.forEach((a, i) => play.tokens.forEach((b, j) => { if (a.team === 'blue' && runs.has(i) && b.team === 'red' && !runs.has(j)) assert(at(i) > at(j), `${p.id}: red ${b.label} lies over blue ${a.label}`); }));
+      assert(svg.lastIndexOf('data-ball') > svg.lastIndexOf('data-t='), `${p.id}: the ball lies under a player`);
+    }
+  }
+});
+test('the upright drawing of the corners and of the power play shows only the part they need', () => {
+  // On the board: from the goal line to behind the arc, from the back line to the 23 m line, from the end boards to the blue line.
+  const PART = { football_corner_near_post: [130, 273, 330], fieldhockey_penalty_corner: [899, 699, 640], icehockey_umbrella: [930, 626, 585] };
+  for (const [id, [end, must, most]] of Object.entries(PART)) {
+    const p = PAGES.find(x => x.id === id), [, y, , h] = read(file(p)).match(/<svg class="upright" viewBox="([^"]*)"/)[1].split(' ').map(Number), [from, to] = [y, y + h];
+    assert(from <= Math.min(end, must) && to >= Math.max(end, must), `${id}: ${from} to ${to} cuts something off`);
+    assert(must > end ? to <= most : from >= most, `${id}: ${from} to ${to} is too much`);
+  }
+});
+test('the key says what a reader could miss: who stands still, and where the slants are', () => {
+  for (const p of PAGES) {
+    const play = byId(p.id), m = movesOf(p, play), runs = new Set(m.beats.flatMap(b => b.run.map(([t]) => t))), far = t => Math.hypot(t.pct[0] * 1000 - m.ball[0], t.pct[1] * 600 - m.ball[1]);
+    const attack = [...play.tokens].sort((a, b) => far(a) - far(b))[0].team, still = play.tokens.filter((t, i) => t.team !== attack && !runs.has(i));
+    assert(/stands? still here\./.test(p.key) === still.length > 0, `${p.id}: ${still.map(t => t.label)} stand still, the key says "${p.key}"`);
+  }
+  assert(/one slant on each side/.test(PAGES.find(p => p.id === 'amfootball_double_slants').key), 'slants');
+});
+test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card', () => {
+  let n = 0;
+  for (const f of [...every().map(([f]) => f), ...[...new Set(PAGES.map(p => p.sport))].map(s => `${s}-tactics-board/index.html`)])
+    for (const h of all(read(f), /(<(?:h1|h2|h3|h4)\b[^>]*>[\s\S]*?<\/h\d>|<div class="play-card-name">[\s\S]*?<\/div>)/g)) for (const [part, open] of h.replace(/href="[^"]*"/g, '').matchAll(/(<span style="white-space:nowrap">)?\d-(?:on-)?\d/g)) { n++; assert(open, `${f}: ${part} in ${h.slice(0, 160)}`); }
+  assert(n >= 6, `only ${n} found`);
+});
+test('the footer leads to the plays, wherever it has this column', () => {
+  const LINK = '<li><a href="/plays/">Plays, step by step</a></li>', column = f => read(f).match(/<h[34]>(?:Product)<\/h[34]>\s*<ul>[\s\S]*?<\/ul>/g) || [];
+  const pages = fs.readdirSync(ROOT, { recursive: true }).filter(f => f.endsWith('.html') && !/node_modules|^\./.test(f)), with_ = pages.filter(f => column(f).length);
+  assert(with_.length > 55, `${with_.length} pages`);
+  for (const f of [...with_, 'scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py', 'scripts/generate-guides.py']) { assert(column(f).length, `${f}: no column`); for (const c of column(f)) assert(c.split(LINK).length === 2, `${f}: ${c}`); }
+  assert(read('index.html').match(/<h3>CourtDraw<\/h3>\s*<ul>[\s\S]*?<\/ul>/)[0].split(LINK).length === 2, 'homepage');
+});
+
 // ── In the browser ──
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => {
@@ -211,7 +254,7 @@ async function open([width, height], at, { choice = 'no', js = true, still = fal
 const now = page => page.evaluate(() => {
   const svg = [...document.querySelectorAll('.pl-board svg')].find(s => s.getClientRects().length && getComputedStyle(s).display !== 'none');
   const shift = g => { const m = (g.getAttribute('transform') || '').match(/translate\(([-\d.]+)[ ,]([-\d.]+)/); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; }, ball = svg.querySelector('[data-ball]');
-  return { who: [...svg.querySelectorAll('[data-t]')].map(shift), ball: ball && getComputedStyle(ball).visibility === 'visible' ? shift(ball) : null, step: [...document.querySelectorAll('.pl-steps li')].map((li, i) => (li.classList.contains('now') ? i : -1)).filter(i => i >= 0).join(),
+  return { who: [...svg.querySelectorAll('[data-t]')].sort((a, b) => a.dataset.t - b.dataset.t).map(shift), ball: ball && getComputedStyle(ball).visibility === 'visible' ? shift(ball) : null, step: [...document.querySelectorAll('.pl-steps li')].map((li, i) => (li.classList.contains('now') ? i : -1)).filter(i => i >= 0).join(),
     faint: [...svg.querySelectorAll('[data-a]')].filter(a => Number(getComputedStyle(a).opacity) < 0.9).length, button: document.querySelector('#pl-play').innerText.trim() };
 });
 const moved = s => s.who.filter(([x, y]) => Math.abs(x) + Math.abs(y) > 1).length;
@@ -226,6 +269,46 @@ test('the play starts by itself, runs to its end and stops there, on every page'
     assert(s.who.every(([x, y], t) => Math.hypot(x - want[t][0], y - want[t][1]) < 1.5), `${p.id}: ${JSON.stringify(s.who)} instead of ${JSON.stringify(want)}`);
     assert(s.ball && s.faint === 0 && !page.wrong.length, `${p.id}: ball ${s.ball}, faint ${s.faint}, ${page.wrong}`); await ctx.close();
   }));
+});
+// How much of every player lies under the others and the ball, and of its label;
+// `px`: how large the label is on this screen.
+const covered = page => page.evaluate(() => {
+  const svg = [...document.querySelectorAll('.pl-board svg')].find(s => s.getClientRects().length && getComputedStyle(s).display !== 'none'), room = svg.getBoundingClientRect();
+  // From the numbers of the drawing, which every browser reads the same way.
+  const discs = [...svg.querySelectorAll('[data-t], [data-ball]')].filter(g => getComputedStyle(g).visibility === 'visible').map(g => {
+    const ball = g.hasAttribute('data-ball'), e = g.querySelector(ball ? '.ball' : 'circle'), m = e.getScreenCTM(), k = Math.hypot(m.a, m.b), cx = ball ? 0 : e.cx.baseVal.value, cy = ball ? 0 : e.cy.baseVal.value, x = m.a * cx + m.c * cy + m.e, y = m.b * cx + m.d * cy + m.f, r = (ball ? 15 : 24) * k;
+    if (ball) return { ball, x, y, r };
+    const t = g.querySelector('text'), font = parseFloat(t.getAttribute('font-size')) * k;
+    return { x, y, r, name: t.textContent, font, w: t.getComputedTextLength() * k, h: font * 0.72, inside: x - r >= room.left - 2 && x + r <= room.right + 2 && y - r >= room.top - 2 && y + r <= room.bottom + 2 };
+  });
+  return discs.filter(d => !d.ball).map(d => {
+    const over = discs.slice(discs.indexOf(d) + 1), under = (x, y) => over.some(o => Math.hypot(o.x - x, o.y - y) < o.r); let all = 0, hid = 0, word = 0, lost = 0; const N = 24;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const a = (i + 0.5) / N * 2 - 1, b = (j + 0.5) / N * 2 - 1; if (a * a + b * b <= 1) { all++; if (under(d.x + a * d.r, d.y + b * d.r)) hid++; }
+      word++; if (under(d.x + a * d.w / 2, d.y + b * d.h / 2)) lost++;
+    }
+    return { name: d.name, hid: hid / all, lost: lost / word, px: d.font, inside: d.inside };
+  });
+});
+test('nobody covers anybody: every player and every label can be seen, at the start, after every step and at the end', async () => {
+  const bad = [];
+  await Promise.all([[SMALL, 9], [IPHONE, 10.5], [COMPUTER, 11]].map(async ([size, least]) => {
+    const { ctx, page } = await open(size, '/plays/', { still: true });
+    for (const p of PAGES) {
+      await page.goto(BASE + address(p));
+      for (let k = 0; k <= p.beats.length; k++) {
+        if (k) await page.click('#pl-step');
+        for (const t of await covered(page)) if (t.hid > 1 / 3 || t.lost > 0.05 || t.px < least || !t.inside) bad.push(`${p.id} at ${size[0]}, ${k ? `step ${k}` : 'start'}: ${t.name} ${Math.round(t.hid * 100)}% covered, label ${Math.round(t.lost * 100)}%, ${t.px.toFixed(1)} px${t.inside ? '' : ', cut off'}`);
+      }
+    }
+    await ctx.close();
+  }));
+  assert(!bad.length, `${bad.length}: ${bad.join(' | ')}`);
+});
+test('5-on-4 and 2-3 do not break over two lines on any width', async () => {
+  const { ctx, page } = await open(SMALL, '/plays/', { still: true });
+  for (const p of PAGES.filter(p => /\d-(on-)?\d/.test(p.h1))) { await page.goto(BASE + address(p)); for (let w = 300; w <= 460; w += 8) { await page.setViewportSize({ width: w, height: 700 }); const n = await page.evaluate(() => { const h = document.querySelector('h1'), t = document.createTreeWalker(h, 4); let most = 0; for (let x; (x = t.nextNode());) { const m = x.data.match(/\d-(on-)?\d/); if (m) { const r = document.createRange(); r.setStart(x, m.index); r.setEnd(x, m.index + m[0].length); most = Math.max(most, new Set([...r.getClientRects()].map(c => Math.round(c.top))).size); } } return most; }); assert(n === 1, `${p.id} at ${w}: ${n} lines`); } }
+  await ctx.close();
 });
 test('it waits until it can be seen', async () => {
   const p = PAGES[0], { ctx, page } = await open([390, 300], '/plays/'); await page.close();

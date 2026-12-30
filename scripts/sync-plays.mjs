@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AD, adPage } from './ad-pages.mjs';
 import { homePage } from './home-page.mjs';
 import { PE_FILE, pePage } from './pe-page.mjs';
-import { playPages } from './play-pages.mjs';
+import { heading, playPages } from './play-pages.mjs';
 
 const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
@@ -32,7 +32,7 @@ const list = (sport, plays, esc, playToSvg, line = 'Every play is free to open o
       <div class="plays-grid">
 ${plays.map((p, i) => `        <div class="play-card">
           <a href="/app?play=${p.id}" class="play-card-board" tabindex="-1" aria-hidden="true">${board(p, `p${i + 1}`, playToSvg)}</a>
-          <div class="play-card-name"><a href="${pageOf(p.id) || `/play/${p.id}`}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a>${title ? `<span class="play-card-sport">${esc(p.sport === 'Football' ? 'Football / Soccer' : p.sport)}</span>` : ''}</div>
+          <div class="play-card-name"><a href="${pageOf(p.id) || `/play/${p.id}`}" style="color:inherit;text-decoration:none;">${heading(p.name)}</a>${title ? `<span class="play-card-sport">${esc(p.sport === 'Football' ? 'Football / Soccer' : p.sport)}</span>` : ''}</div>
           <p class="play-card-desc">${esc(p.description)}</p>
           <a href="/app?play=${p.id}" class="play-load-btn" aria-label="Open this play: ${esc(p.name)}">Open this play →</a>${pageOf(p.id) ? `
           <a href="${pageOf(p.id)}" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="${esc(p.name)}, step by step">Step by step →</a>` : ''}

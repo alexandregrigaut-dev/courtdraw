@@ -41,6 +41,8 @@ export function movesOf(page, play) {
     const held = [holder >= 0 ? 1 : 0];
     if (pass) beat.ball = far(ball, pass.points[0]) > 6 ? [ball, ...pass.points] : [ball, ...pass.points.slice(1)]; else if (ride) beat.ball = ride[1];
     for (const [t, pts] of run) at[t] = pts.at(-1);
+    // A shot at the goalkeeper stops at the goalkeeper, not on top of the label.
+    if (pass && pass.shot) { const [from, to] = beat.ball.slice(-2), way = far(from, to), on = at.find(a => far(a, to) < 16); if (on) for (let k = way; k > 0; k--) { const p = [from[0] + (to[0] - from[0]) * k / way, from[1] + (to[1] - from[1]) * k / way].map(v => Math.round(v * 10) / 10); if (far(p, on) >= 37) { beat.ball = [...beat.ball.slice(0, -1), p]; break; } } }
     if (beat.ball) { ball = beat.ball.at(-1); if (pass) holder = pass.shot ? -1 : who(ball); beat.held = [held[0], holder >= 0 ? 1 : 0]; }
     beat.ms = Math.round(Math.min(2200, Math.max(900, ...run.map(([, p]) => long(p) / 0.13), pass ? long(beat.ball) / 0.27 : 0)));
     return beat;
@@ -48,7 +50,23 @@ export function movesOf(page, play) {
   return { ball: start, beside: page.beside || [22, 22], beats: out };
 }
 
+// How large the players are drawn: as large as usual, or smaller where two of them
+// come so close that one would cover the other. And who is drawn first: whoever
+// stands still, then whoever moves, red before blue.
+const DISC = 48, UPRIGHT = 1.35;
+export function looksOf(play, moves) {
+  const at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), runs = new Set(moves.beats.flatMap(b => b.run.map(([t]) => t))); let near = Infinity;
+  for (const b of [{ run: [] }, ...moves.beats]) {
+    for (const [t, points] of b.run) at[t] = points.at(-1);
+    at.forEach((a, i) => { for (const c of at.slice(i + 1)) near = Math.min(near, Math.hypot(a[0] - c[0], a[1] - c[1])); });
+  }
+  const size = most => Math.min(most, Math.floor(near / DISC * 100) / 100), rank = i => (runs.has(i) ? 2 : 0) + (play.tokens[i].team === 'red' ? 0 : 1);
+  return { lying: size(1), upright: size(UPRIGHT), order: play.tokens.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b) };
+}
+
 // ── The page ──
+// 5-on-4 and 2-3 stay on one line, and stay the characters people search for.
+export const heading = text => esc(text).replace(/\d-(?:on-)?\d(?:-\d)*/g, n => `<span style="white-space:nowrap">${n}</span>`);
 const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
     .pl-top { padding: 32px 0 56px; }
@@ -110,13 +128,14 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
 // Every player and every line in a group of its own, so that the page can move them.
 const wrap = (kind, i, svg) => `<g data-${kind === 'player' ? 't' : 'a'}="${i}">${svg}</g>`;
 function boards(page, play, moves) {
-  const title = `${page.name}, ${play.sport} diagram`, ball = turned => `<g data-ball="" transform="translate(${moves.ball[0] + moves.beside[0]} ${moves.ball[1] + moves.beside[1]})">${tokenToSvg({ team: 'ball', pct: [0, 0] }, play.courtId, turned)}</g>`;
-  const both = [closeSvg, uprightSvg].map((draw, i) => { const svg = draw(play, { title, show: page.show, wrap }); return i ? svg.replace(/<\/g><\/svg>$/, `${ball(1)}</g></svg>`) : svg.replace(/<\/svg>$/, `${ball(0)}</svg>`); });
-  return both.join('\n          ');
+  const title = `${page.name}, ${play.sport} diagram`, looks = looksOf(play, moves), ball = (turned, size) => `<g data-ball="" data-size="${size}" transform="translate(${(moves.ball[0] + moves.beside[0] * size).toFixed(1)} ${(moves.ball[1] + moves.beside[1] * size).toFixed(1)})">${tokenToSvg({ team: 'ball', pct: [0, 0] }, play.courtId, turned, size)}</g>`;
+  const lying = closeSvg(play, { title, show: page.show, size: looks.lying, order: looks.order, wrap }).replace(/<\/svg>$/, `${ball(0, looks.lying)}</svg>`);
+  const upright = uprightSvg(play, { title, show: page.upright || page.show, size: looks.upright, order: looks.order, wrap }).replace(/<\/g><\/svg>$/, `${ball(1, looks.upright)}</g></svg>`);
+  return [lying, upright].join('\n          ');
 }
 const card = (href, play, name, line, own, sport) => `        <div class="play-card">
           <a href="${href}" class="play-card-board" tabindex="-1" aria-hidden="true">${playToSvg(play, { title: `${name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`)}</a>
-          <div class="play-card-name"><a href="${href}">${esc(name)}</a>${sport ? `<span class="pl-sport">${esc(sport)}</span>` : ''}</div>
+          <div class="play-card-name"><a href="${href}">${heading(name)}</a>${sport ? `<span class="pl-sport">${esc(sport)}</span>` : ''}</div>
           <p class="play-card-desc">${esc(line)}</p>
         </div>`;
 
@@ -127,7 +146,7 @@ function mainOf(page, play, byId) {
   return `<main>
 <section class="pl-top">
   <div class="container">
-    <h1>${esc(page.h1)}</h1>
+    <h1>${heading(page.h1)}</h1>
     <p class="pl-when">${esc(page.when)}</p>
     <div class="pl-grid">
       <div>
@@ -208,9 +227,9 @@ ${PLAY_PAGES.map((p, i) => card(addressOf(p), byId(p.id), p.name, p.when, `l${i 
 
 // A share picture has the drawing in its name: a changed play asks for a new one.
 export const pictureOf = (page, play) => `assets/plays/share/${page.slug}-${crypto.createHash('sha1').update(pictureHtml(page, play)).digest('hex').slice(0, 8)}.jpg`;
-const pictureHtml = (page, play) => `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:grid;grid-template-columns:1fr 660px;background:#0a1628;color:#fff;font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif}
+const pictureHtml = (page, play) => { const looks = looksOf(play, movesOf(page, play)); return `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:grid;grid-template-columns:1fr 660px;background:#0a1628;color:#fff;font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif}
 .w{padding:56px 20px 48px 56px;display:flex;flex-direction:column}.s{color:#60a5fa;font-size:27px;font-weight:700}h1{font-size:${page.name.length > 22 ? 48 : 60}px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 18px}p{font-size:27px;color:#cbd5e1;line-height:1.4}.f{margin-top:auto;font-size:29px;font-weight:800}
-svg{width:660px;height:630px;display:block}</style><div class="w"><div class="s">${esc(SPORTS[page.sport])}</div><h1>${esc(page.name)}</h1><p>Watch it move, step by step</p><div class="f">CourtDraw</div></div>${closeSvg(play, { show: page.show })}`;
+svg{width:660px;height:630px;display:block}</style><div class="w"><div class="s">${esc(SPORTS[page.sport])}</div><h1>${esc(page.name)}</h1><p>Watch it move, step by step</p><div class="f">CourtDraw</div></div>${closeSvg(play, { show: page.show, size: looks.lying, order: looks.order })}`; };
 
 export function playPages(root, frame) {
   const plays = createRequire(path.join(root, 'x.js'))('./tactics-library.js'), byId = id => plays.find(p => p.id === id);

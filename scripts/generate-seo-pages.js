@@ -1834,6 +1834,7 @@ ${playsSection}
         <h4>Product</h4>
         <ul>
           <li><a href="/courtdraw-app.html">Open App</a></li>
+          <li><a href="/plays/">Plays, step by step</a></li>
           <li><a href="/#features">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#faq">FAQ</a></li>
@@ -2051,6 +2052,7 @@ function buildHubPage() {
         <h4>Product</h4>
         <ul>
           <li><a href="/courtdraw-app.html">Open App</a></li>
+          <li><a href="/plays/">Plays, step by step</a></li>
           <li><a href="/#features">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
         </ul>

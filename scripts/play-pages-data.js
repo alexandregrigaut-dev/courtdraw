@@ -22,7 +22,7 @@ const PLAY_PAGES = [
     description: 'How to run the pick and roll: a moving diagram, each step in one sentence, coaching points, common mistakes and an easier and a harder version.',
     h1: 'Pick and Roll: How to Run It, Step by Step',
     when: 'Use it to turn one-on-one at the top into a two-on-one on the way to the hoop.',
-    key: 'Blue has the ball. Red PG guards the ball handler and red C guards the screener.',
+    key: 'Blue has the ball. Red PG guards the ball handler and red C guards the screener. Defenders without a line stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'C comes up and sets a screen beside the defender of PG.' }] },
       { steps: [{ do: [1], say: 'PG dribbles around the screen and toward the wing.' }] },
@@ -46,7 +46,7 @@ const PLAY_PAGES = [
     description: 'The horns set in basketball: a moving diagram from the elbows to the roll and the pop, with coaching points, common mistakes and two versions.',
     h1: 'Horns Set: Basketball Play, Step by Step',
     when: 'Use it to give one ball handler three choices: the drive, the big who rolls and the big who pops out.',
-    key: 'Blue has the ball. C and PF start at the elbows, SG and SF in the corners. Red PG guards the ball.',
+    key: 'Blue has the ball. C and PF start at the elbows, SG and SF in the corners. Red PG guards the ball. Defenders without a line stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'C steps up from the elbow and screens the defender of PG.' }] },
       { steps: [{ do: [1], say: 'PG dribbles around the screen, down to the level of the free-throw line.' }] },
@@ -120,7 +120,7 @@ const PLAY_PAGES = [
     description: 'Double slants in football and flag football: a moving route diagram, the throw in one sentence, coaching points, mistakes and two versions.',
     h1: 'Double Slants: A Quick Passing Play',
     when: 'Use it when the cornerbacks play off the line and you need a quick pass; it also works in flag football.',
-    key: 'Blue has the ball. Both receivers are marked WR. Red CB and LB defend.',
+    key: 'Blue has the ball. There is one slant on each side: both receivers are marked WR. Red CB and LB defend. Defenders without a line stand still here.',
     beats: [
       { steps: [{ do: ['0a', '1a'], say: 'Both receivers take three steps straight ahead.' }] },
       { steps: [{ do: ['0b', '1b'], say: 'Both receivers cut inside at an angle.' }, { do: [2], say: 'QB throws to one of them, into the space between the cornerback and the linebacker.' }] }],
@@ -137,12 +137,12 @@ const PLAY_PAGES = [
     related: ['amfootball_inside_run', 'amfootball_flood_right', 'amfootball_cover_2'],
   },
   {
-    id: 'icehockey_umbrella', sport: 'ice-hockey', slug: 'umbrella-power-play', name: 'Umbrella Power Play', show: [440, 950],
+    id: 'icehockey_umbrella', sport: 'ice-hockey', slug: 'umbrella-power-play', name: 'Umbrella Power Play', show: [440, 950], upright: [596, 960],
     title: 'Umbrella Power Play: Diagram and Steps | CourtDraw',
     description: 'The umbrella power play for a 5-on-4: a moving diagram of the passes at the top, the screen and the shot, with coaching points and mistakes.',
     h1: 'Umbrella Power Play for a 5-on-4',
     when: 'Use it in a 5-on-4 to get a shot from the top with two players in front of the net.',
-    key: 'Blue has the puck: D in the middle, LW and RW on both sides at the top, C and F near the net. Red kills the penalty.',
+    key: 'Blue has the puck: D in the middle, LW and RW on both sides at the top, C and F near the net. Red kills the penalty. Defenders without a line stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'LW passes to D in the middle.' }] },
       { steps: [{ do: [1], say: 'D passes on to RW.' }] },
@@ -161,12 +161,12 @@ const PLAY_PAGES = [
     related: ['icehockey_2_on_1', 'icehockey_breakout', 'icehockey_212_forecheck'],
   },
   {
-    id: 'fieldhockey_penalty_corner', sport: 'field-hockey', slug: 'penalty-corner', name: 'Penalty Corner', show: [500, 940], beside: [22, -22],
+    id: 'fieldhockey_penalty_corner', sport: 'field-hockey', slug: 'penalty-corner', name: 'Penalty Corner', show: [560, 940, 110, 490], upright: [670, 940, 130, 470], beside: [22, -22],
     title: 'Penalty Corner Diagram: Hockey Routine | CourtDraw',
     description: 'Penalty corner diagram for hockey coaches: see the push, the stop, the straight shot and the rebound move, with coaching points and mistakes.',
     h1: 'Penalty Corner (Short Corner): The Straight Shot',
     when: 'Use it as your first penalty corner: one push, one stop, one straight shot.',
-    key: 'Blue attacks: INJ pushes the ball in, STP stops it, HIT shoots and FWD follows in. Red defends: D1 to D3 and the goalkeeper (GK).',
+    key: 'Blue attacks: INJ pushes the ball in, STP stops it, HIT shoots and FWD follows in. Red defends: D1 to D3 and the goalkeeper (GK). Defenders without a line stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'INJ pushes the ball from the back line to STP outside the circle.' }] },
       { steps: [{ do: [1], say: 'STP stops the ball and moves it just inside the circle.' }, { do: [2], say: 'HIT steps in and meets the ball.' }, { do: [5], say: 'D1 runs out towards the ball.' }] },
@@ -184,12 +184,12 @@ const PLAY_PAGES = [
     related: ['fieldhockey_give_and_go', 'fieldhockey_switch_back', 'fieldhockey_sideline_press'],
   },
   {
-    id: 'football_corner_near_post', sport: 'football', slug: 'near-post-corner', name: 'Near-Post Corner',
+    id: 'football_corner_near_post', sport: 'football', slug: 'near-post-corner', name: 'Near-Post Corner', show: [96, 530, 30, 470], upright: [96, 306, 36, 454],
     title: 'Near-Post Corner Routine: Diagram and Steps | CourtDraw',
     description: 'A near-post corner routine for football: a moving diagram of the run, the flick-on and the finish at the back post, with points and mistakes.',
     h1: 'Near-Post Corner: Flick-On to the Back Post',
     when: 'Use it when the goalkeeper stays on the line.',
-    key: 'Blue attacks: RW takes the corner, ST runs to the near post, and two centre-backs (CB) come in. Red defends.',
+    key: 'Blue attacks: RW takes the corner, ST runs to the near post, and two centre-backs (CB) come in. Red defends. Defenders without a line stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'RW plays the corner to the near post.' }, { do: [1], say: 'ST runs to the near post and meets the ball first.' }] },
       { steps: [{ do: [2], say: 'ST flicks the ball on, across the goal.' }, { do: [3], say: 'One CB runs to the back post.' }, { do: [4], say: 'The other CB comes in to the penalty spot.' }] },
@@ -212,7 +212,7 @@ const PLAY_PAGES = [
     description: 'Blitz defence in rugby: a moving diagram of a defensive line that comes up together, with coaching points for line speed and common mistakes.',
     h1: 'Blitz Defence: Line Speed, Step by Step',
     when: 'Use it to tackle behind the gain line, before the attack has time to play.',
-    key: 'Blue defends with 7, 10, 12, 13 and 14 in the line and 15 behind. Red has the ball.',
+    key: 'Blue defends with 7, 10, 12, 13 and 14 in the line and 15 behind. Red has the ball. Defenders without a line stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'The attacking 9 passes from the ruck to the attacking 10.' }] },
       { soon: true, steps: [{ do: [1, 2, 3, 4], say: 'Defenders 7, 10, 12 and 13 run forward together as soon as the ball leaves the ruck.' }, { do: [5], say: 'Defender 14 comes up on the outside at the same speed.' }] }],
@@ -234,7 +234,7 @@ const PLAY_PAGES = [
     description: 'Poaching in tennis doubles: a moving diagram of the serve, the cross at the net and the volley, with coaching points and common mistakes.',
     h1: 'Poaching in Doubles: Cross and Volley',
     when: 'Use it when the returner plays cross-court again and again.',
-    key: 'Blue serves: A1 is the server, A2 the net player. Red returns: B1 is the returner, B2 the partner.',
+    key: 'Blue serves: A1 is the server, A2 the net player. Red returns: B1 is the returner, B2 the partner. Players without a line stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'A1 serves down the middle.' }] },
       { steps: [{ do: [1], say: 'B1 returns cross-court.' }, { do: [2], say: 'A2 crosses at the net and cuts the ball off.' }, { do: [3], say: 'A1 covers the side that A2 has left.' }] },
