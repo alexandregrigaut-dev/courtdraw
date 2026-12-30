@@ -352,7 +352,7 @@ const listMain = byId => `<main>
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
       function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; }); }
       // Somebody who chooses further down begins at the first card of the sport.
-      pick.addEventListener('change', function () { var list = document.querySelector('.pl-list'), below = list.getBoundingClientRect().top < pick.getBoundingClientRect().top; show(); if (below) list.scrollIntoView({ block: 'start', behavior: 'instant' }); });
+      pick.addEventListener('change', function () { var list = document.querySelector('.pl-list'), below = list.getBoundingClientRect().top < pick.getBoundingClientRect().top, bar = pick.closest('.pl-pick').getBoundingClientRect().bottom; show(); if (below) { list.style.scrollMarginTop = bar + 12 + 'px'; list.scrollIntoView({ block: 'start', behavior: 'instant' }); } });
       addEventListener('pageshow', show);
     })();</script>
     <div class="plays-grid pl-next pl-list" style="padding:12px 0 0;">
