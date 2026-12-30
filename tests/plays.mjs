@@ -342,7 +342,8 @@ test('it waits until it can be seen', async () => {
 });
 test('Pause stops it, Play goes on, Step goes one step at a time', async () => {
   const p = PAGES.find(x => x.id === 'basketball_pick_and_roll'), { ctx, page } = await open(COMPUTER, address(p)), press = id => page.click(id);
-  await page.waitForFunction(() => document.querySelector('.pl-steps li.now')); await press('#pl-play');
+  // Pressed in the moment it runs: on a busy machine the play can be over before a click from outside arrives, and then the button says Play again.
+  await page.waitForFunction(() => { const b = document.querySelector('#pl-play'), runs = document.querySelector('.pl-steps li.now') && b.textContent === 'Pause'; if (runs) b.click(); return runs; });
   const a = await now(page); await page.waitForTimeout(500); const b = await now(page);
   assert(/^Play$/.test(a.button) && JSON.stringify(a.who) === JSON.stringify(b.who), `it goes on: ${a.button}`);
   await press('#pl-play'); await page.waitForTimeout(500); const c = await now(page); assert(/Pause/.test(c.button) && JSON.stringify(c.who) !== JSON.stringify(b.who), 'it does not go on'); await ended(page);
