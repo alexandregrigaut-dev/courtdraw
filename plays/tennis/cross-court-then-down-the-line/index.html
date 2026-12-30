@@ -221,7 +221,7 @@
       .plays-grid.pl-list { gap: 10px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .pl-board .lying { display: none; } .pl-board .upright { display: block; }
+      .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
     }
     @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
   </style>
@@ -295,7 +295,7 @@
       <path d="M2 9 Q8 12,12 12 Q16 12,22 9" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
       <path d="M2 15 Q8 12,12 12 Q16 12,22 15" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     </svg></g></g><g data-t="0"><g transform="translate(85 405) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text></g></g><g data-t="1"><g transform="translate(905 184.98000000000002) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text></g></g></svg>
-          <svg class="upright" viewBox="121 40 358 920" data-room="121 40 358 920" style="background:#0f2040" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-Court, Then Down the Line, Tennis diagram"><title>Cross-Court, Then Down the Line, Tennis diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0f2040"/>
+          <svg class="upright" viewBox="121 40 358 920" data-room="121 40 358 920" style="--least:388px;background:#0f2040" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-Court, Then Down the Line, Tennis diagram"><title>Cross-Court, Then Down the Line, Tennis diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0f2040"/>
       <rect x="70" y="151" width="860" height="298" fill="#1d4ed8"/>
       <rect x="70" y="151" width="860" height="298" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="151" x2="500" y2="449" stroke="white" stroke-width="6"/>

@@ -137,7 +137,7 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
       .plays-grid.pl-list { gap: 10px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .pl-board .lying { display: none; } .pl-board .upright { display: block; }
+      .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
     }
     @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
 `;
@@ -152,7 +152,9 @@ function boards(page, play, moves) {
   // How far the court goes beyond the part that is shown: the window of the app
   // fills its room with it.
   const room = (svg, all) => svg.replace(/ viewBox="[^"]*"/, v => `${v} data-room="${all.match(/viewBox="([^"]*)/)[1]}"`);
-  return [room(lying, closeSvg(play)), room(upright, uprightSvg(play, { size: looks.upright }))].join('\n          ');
+  // As low as the labels allow, so that the buttons are on the first screen of a phone.
+  const least = 10.7 / looks.upright / Math.min(...[...upright.matchAll(/data-t=[\s\S]*?font-size="([\d.]+)"/g)].map(m => Number(m[1]))) * upright.match(/viewBox="([^"]*)/)[1].split(' ')[3];
+  return [room(lying, closeSvg(play)), room(upright.replace(' style="', ` style="--least:${Math.ceil(least)}px;`), uprightSvg(play, { size: looks.upright }))].join('\n          ');
 }
 // The picture on a card is a file of its own: a browser loads it when the card comes near.
 const cardFile = id => `assets/plays/cards/${id}.svg`;

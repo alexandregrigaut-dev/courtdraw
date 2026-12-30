@@ -1325,7 +1325,7 @@ const PLAY_PAGES = [
     related: ['rugby_hands_wide', 'rugby_lineout_off_top', 'rugby_line_speed'],
   },
   {
-    id: 'rugby_hands_wide', sport: 'rugby-union', slug: 'hands-to-the-wing', name: 'Hands to the Wing', beside: [-27, -16], show: [320, 840], upright: [320, 840, 125, 530],
+    id: 'rugby_hands_wide', sport: 'rugby-union', slug: 'hands-to-the-wing', name: 'Hands to the Wing', beside: [-31, 0], show: [300, 840], upright: [300, 840, 125, 530],
     title: 'Rugby Backline Passing: Hands to the Wing | CourtDraw',
     description: 'Passing along the backline in rugby: a moving diagram of the ball from the scrum-half through the hands to the wing, with points and mistakes.',
     h1: 'Hands to the Wing: Rugby Backline Passing',
