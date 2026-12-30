@@ -24,6 +24,8 @@ const BALL = { tennis: 'Ball', padel: 'Ball', pickleball: 'Ball', volleyball: 'B
 // ── The movement ──
 // What moves in every beat, as points on the board: the players, and the ball,
 // which goes along the passes and the shots and rides with whoever has it.
+// Nobody may carry the ball here: it waits where the player meets it.
+const HANDS_OFF = ['tennis', 'padel', 'pickleball', 'badminton', 'volleyball'];
 export function movesOf(page, play) {
   const at = play.tokens.map(t => [Math.round(t.pct[0] * 1e6) / 1e3, Math.round(t.pct[1] * 6e5) / 1e3]), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const who = (p, places = at) => { let best = -1; places.forEach((a, i) => { if (far(a, p) <= 45 && (best < 0 || far(a, p) < far(places[best], p))) best = i; }); return best; };
@@ -32,16 +34,17 @@ export function movesOf(page, play) {
   const beats = page.beats.map(b => ({ soon: !!b.soon, moves: b.steps.flatMap(s => s.do.map(cut)) }));
 
   // Who has the ball before the first pass: walk there, and see who that is.
-  const early = at.map(a => [...a]); let holder = -1;
+  const early = at.map(a => [...a]); let holder = -1, first = null;
   for (const b of beats) {
-    const pass = b.moves.find(m => m.ball); if (pass) { holder = who(pass.points[0], early); break; }
+    const pass = b.moves.find(m => m.ball); if (pass) { first = pass.points[0]; holder = who(first, early); break; }
     for (const m of b.moves) early[who(m.points[0], early)] = m.points.at(-1);
   }
   if (holder < 0) holder = page.holds;
-  let ball = [...at[holder]]; const start = [...ball];
+  const carried = !HANDS_OFF.includes(page.sport), waits = !carried && first && far(first, at[holder]) > 6;
+  let ball = [...(waits ? first : at[holder])]; const start = [...ball];
   const out = beats.map(b => {
     const run = b.moves.filter(m => !m.ball).map(m => { const t = who(m.points[0]); return [t, [[...at[t]], ...m.points.slice(1)]]; });
-    const pass = b.moves.find(m => m.ball), ride = run.find(([t]) => t === holder), beat = { ms: 0, run, lines: [...new Set(b.moves.map(m => m.i))] };
+    const pass = b.moves.find(m => m.ball), ride = carried && run.find(([t]) => t === holder), beat = { ms: 0, run, lines: [...new Set(b.moves.map(m => m.i))] };
     if (b.soon) beat.soon = true;
     const held = [holder >= 0 ? 1 : 0];
     if (pass) beat.ball = far(ball, pass.points[0]) > 6 ? [ball, ...pass.points] : [ball, ...pass.points.slice(1)]; else if (ride) beat.ball = ride[1];
@@ -150,8 +153,8 @@ function boards(page, play, moves) {
   const lying = closeSvg(play, { title, show: page.show, size: looks.lying, order: looks.order, wrap }).replace('<g data-t=', `${ball(0, looks.lying)}<g data-t=`);
   const upright = uprightSvg(play, { title, show: page.upright || page.show, size: looks.upright, order: looks.order, wrap }).replace('<g data-t=', `${ball(1, looks.upright)}<g data-t=`);
   // How far the court goes beyond the part that is shown: the window of the app
-  // fills its room with it.
-  const room = (svg, all) => svg.replace(/ viewBox="[^"]*"/, v => `${v} data-room="${all.match(/viewBox="([^"]*)/)[1]}"`);
+  // fills its room with it, unless the other half would only stand empty (`tight`).
+  const room = (svg, all) => svg.replace(/ viewBox="[^"]*"/, v => `${v} data-room="${(page.tight ? svg : all).match(/viewBox="([^"]*)/)[1]}"`);
   // As low as the labels allow, so that the buttons are on the first screen of a phone.
   const least = 10.7 / looks.upright / Math.min(...[...upright.matchAll(/data-t=[\s\S]*?font-size="([\d.]+)"/g)].map(m => Number(m[1]))) * upright.match(/viewBox="([^"]*)/)[1].split(' ')[3];
   return [room(lying, closeSvg(play)), room(upright.replace(' style="', ` style="--least:${Math.ceil(least)}px;`), uprightSvg(play, { size: looks.upright }))].join('\n          ');

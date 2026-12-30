@@ -6,7 +6,8 @@
 //           `soon`: starts while the beat before it is still running.
 //   beside  where the ball lies next to the player who has it, if not at [22, 22]
 //   show    the part of the court that the play needs, [x, x] or [x, x, y, y];
-//           upright: the same for the upright drawing, if it is another one
+//           upright: the same for the upright drawing, if it is another one;
+//           tight: the window of the app shows no more than that either
 //   rotation the page of the six rotations: the places are in volleyball-rotation.js
 //   holds   who has the ball, by number, in a play without a pass
 //   related three other plays of the sport
@@ -652,7 +653,7 @@ const PLAY_PAGES = [
     related: ['football_overlap_left', 'football_counter_3v2', 'football_build_up'],
   },
   {
-    id: 'football_build_up', sport: 'football', slug: 'playing-out-from-the-back', name: 'Playing Out from the Back',
+    id: 'football_build_up', sport: 'football', slug: 'playing-out-from-the-back', name: 'Playing Out from the Back', show: [60, 620], upright: [60, 620, 46, 554], tight: true, beside: [-20, 24],
     title: 'Playing Out from the Back: Diagram | CourtDraw',
     description: 'Playing out from the back in football: a moving diagram of the build-up from the goalkeeper over the left-back into midfield, with coaching points.',
     h1: 'Playing Out from the Back: From Goalkeeper to Midfield',
@@ -868,7 +869,7 @@ const PLAY_PAGES = [
     description: 'The approach shot and volley in tennis: a moving diagram of the short ball, the way to the net and the volley into the open side, with mistakes.',
     h1: 'Approach Shot and Volley, Step by Step',
     when: 'Use it when your opponent stays back and leaves a ball short.',
-    key: 'Blue A comes to the net, red B defends from the baseline. The short ball from B, which starts it all, is not drawn.',
+    key: 'Blue A comes to the net, red B defends from the baseline. The short ball from B, which starts it all, is not drawn: it waits where A meets it.',
     beats: [
       { steps: [{ do: [0], say: 'A steps into the court for the short ball.' }] },
       { steps: [{ do: [1], say: 'A plays the approach shot down the line.' }, { do: [2], say: 'B runs to the corner.' }] },
