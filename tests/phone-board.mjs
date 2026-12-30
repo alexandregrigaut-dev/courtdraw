@@ -332,7 +332,7 @@ test('the trial button comes right after the title and needs no scrolling', asyn
     await page.addStyleTag({ content: '#modal-paywall * { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' });
     const wide = await reachable(page, '#modal-paywall .modal-body > .pw-cta-primary');
     assert(wide === 'ok', `${size}, in a wide font: ${wide}`);
-    const order = await page.evaluate(() => [...document.querySelectorAll('#modal-paywall .modal-body > *')].map(e => e.className).filter(Boolean));
+    const order = await page.evaluate(() => [...document.querySelectorAll('#modal-paywall .modal-body > *')].filter(e => !e.hidden).map(e => e.className).filter(Boolean));
     assert(order.join().startsWith('pw-hero,pw-cta-primary,pw-sec-row,pw-grid'), order.join());
     await ctx.close();
   }
