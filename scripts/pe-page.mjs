@@ -6,7 +6,7 @@
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { movingDevice, picture } from './ad-pages.mjs';
-import { ANIMATE } from './plan-words.mjs';
+import { ANIMATE, WATCH } from './plan-words.mjs';
 import { movingPicture } from './moving-picture.mjs';
 
 export const PE_FILE = 'pe-teachers/index.html';
@@ -19,7 +19,7 @@ const PLAYS = ['basketball_give_and_go', 'volleyball_pass_set_hit', 'football_gi
 // The play at the top, in words for somebody who never played basketball.
 const TOP = 'basketball_give_and_go', TOP_WORDS = ['PG passes to SF, a teammate at the side.', 'PG walks away, as if there were nothing left to do.', 'PG runs past the defender to the basket.', 'SF passes the ball back.', 'PG shoots from close to the basket.'];
 // What Pro adds, for a teacher.
-const PRO = ['All %%COURTS%% courts', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
+const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
   ['In class', 'Hold up the tablet or put the board on the big screen, and move the players while you explain.'],

@@ -59,7 +59,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CourtDraw">
 <link rel="preconnect" href="https://fonts.bunny.net">
-<link rel="preload" href="tactics-library.js?v=56" as="script">
+<link rel="preload" href="tactics-library.js?v=57" as="script">
 <!-- The font never holds the board up, and does not change under somebody's eyes: a first visit may stay with the letters of the device. -->
 <link rel="preload" href="https://fonts.bunny.net/css?family=cabinet-grotesk:700,900|satoshi:400,500,700&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.bunny.net/css?family=cabinet-grotesk:700,900|satoshi:400,500,700&display=optional" rel="stylesheet"></noscript>
@@ -782,8 +782,22 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 #pw-also { border: 0; padding-top: 0; margin-bottom: 0; padding-bottom: 10px; }
 
 .pw-hero {
-  padding: 0 24px 20px; text-align: center;
+  position: relative; padding: 0 24px 20px; text-align: center;
 }
+/* A play they cannot watch yet: behind its name a free one of the same sport moves. */
+.pw-back { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; }
+.pw-back > svg { height: 176px; }
+.pw-back::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 100px, #0a1a35 176px); }
+.pw-hero.play { padding-top: 146px; }
+.pw-hero.play > :not(.pw-back) { position: relative; }
+.pw-hero.play .pw-hero-icon { display: none; }
+.pw-hero.play .pw-hero-reason { color: #fff; }
+@media (max-height: 500px) { .pw-back > svg { height: 110px; } .pw-back::after { background: linear-gradient(transparent 50px, #0a1a35 110px); } .pw-hero.play { padding-top: 88px; } }
+.pw-free-box { padding: 0 16px 12px; text-align: center; }
+.pw-free-box p { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #f1f5f9; }
+#pw-free { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#pw-free > * { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 10px; border: 1px solid #22c55e; border-radius: 10px; background: rgba(34,197,94,0.12); color: #dcfce7; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; text-decoration: none; cursor: pointer; }
+#pw-free > *::before { content: ''; flex: none; border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent currentColor; }
 .pw-hero-icon {
   width: 54px; height: 54px; border-radius: 16px;
   background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%);
@@ -886,6 +900,7 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 /* While signing in, the plan list steps aside. Direct children only: the
    Google button is itself a .pw-cta-primary, nested inside #paywall-signin. */
 .modal-body.signin-mode > .pw-grid,
+.modal-body.signin-mode > .pw-free-box,
 .modal-body.signin-mode > .pw-club-note,
 .modal-body.signin-mode > .pw-cta-primary,
 .modal-body.signin-mode > .pw-sec-row { display: none; }
@@ -2175,12 +2190,15 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
 a.comm-author { display: inline-block; text-decoration: none; color: #60a5fa; }
 /* 44 px to touch; the space around it is partly its own. */
 .comm-steps {
-  display: flex; align-items: center; align-self: flex-start; gap: 6px; min-height: 44px; margin: auto 0 -10px;
+  display: flex; align-items: center; align-self: flex-start; gap: 5px; min-height: 44px; margin: auto 0 -10px;
   font-size: 13px; line-height: 1.3; font-weight: 600; color: #93c5fd; text-decoration: none;
 }
 .comm-steps svg { flex-shrink: 0; }
 .comm-steps span { text-decoration: underline; text-underline-offset: 3px; }
 .comm-steps:hover { color: #bfdbfe; }
+.comm-steps b { padding: 0 6px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 11px; line-height: 20px; }
+.comm-steps b.pro { background: #1d4ed8; color: #fff; }
+body.may-animate .comm-steps b { display: none; }
 a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 /* A ready-made play that moves, one step at a time. All of it on one screen: the
    court takes the room that the words and buttons leave. */
@@ -2356,7 +2374,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </div>
   <div id="court-and-plays">
     <button id="court-name-chip" onclick="openCourtPicker()">&nbsp;</button>
-    <button id="btn-pro-library" aria-label="Plays" title="Ready-made plays that move, step by step" onclick="openCommunityLibrary()"><svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M0 0v12l11-6z"/></svg>Plays</button>
+    <button id="btn-pro-library" aria-label="Plays" title="Ready-made plays, step by step" onclick="openCommunityLibrary()"><svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M0 0v12l11-6z"/></svg>Plays</button>
   </div>
   <span id="author-credit" role="status" aria-live="polite">
     by <span id="author-credit-name"></span>
@@ -2894,6 +2912,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <div class="modal-body">
 
       <div class="pw-hero">
+        <div class="fp-play pw-back" aria-hidden="true"></div>
         <div class="pw-hero-icon" id="paywall-hero-icon">⚡</div>
         <h2 id="paywall-hero-title">Unlock Everything</h2>
         <p class="pw-hero-reason" id="paywall-reason">Upgrade to Pro to unlock all 38 courts and unlimited saves.</p>
@@ -2908,6 +2927,8 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cta-sub">Pro Monthly · <span data-trial-terms="proMonthly">7 days free, then €6 every month</span> · cancel anytime</div>
       </button>
+
+      <div class="pw-free-box" hidden><p>Free to watch now</p><div id="pw-free"></div></div>
 
       <div class="pw-sec-row">
         <button class="pw-sec-btn" onclick="startCheckout('proYearly')">
@@ -2926,12 +2947,16 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       </div>
 
       <!-- In the order in which these features bring people here. listFeatures()
-           puts the one they came from first. Watching, opening and saving our
-           plays is free, so no tile may sell that. -->
+           puts the one they came from first. Opening and saving our plays is
+           free, and so is watching two in every sport: no tile may sell that. -->
       <div class="pw-grid">
         <div class="pw-cell" data-feature="courts" style="grid-column:1/-1">
           <span class="pw-check">✓</span>
           <div><div class="pw-feat"><span class="pw-icon">🏟 </span>All 38 courts</div><div class="pw-feat-sub">Every court, one subscription — football, basketball, hockey, padel, netball, water polo and the rest</div></div>
+        </div>
+        <div class="pw-cell" data-feature="watch">
+          <span class="pw-check">✓</span>
+          <div><div class="pw-feat"><span class="pw-icon">👀 </span>Watch all 66 plays move</div><div class="pw-feat-sub">step by step, new plays added regularly</div></div>
         </div>
         <div class="pw-cell" data-feature="animation">
           <span class="pw-check">✓</span>
@@ -7257,16 +7282,16 @@ function showFeaturePreview(featureKey, paywallReason, source) {
 }
 
 // A box with a ready-made play that moves, over and over until it is pressed:
-// one of the court that is open, or the pick and roll. Without a connection the
+// a free one of the court that is open, or the pick and roll. Without a connection the
 // box is not there.
 const _moving = new Map();
-async function moveIn(box, courtId = state.courtId) {
+async function moveIn(box, courtId = state.courtId, sport) {
   stopIn(box);
   const mine = {};
   _moving.set(box, mine);
   box.classList.add('on');
   try {
-    const steps = _libraryPlays().filter(p => stepsOf(p.id)?.inApp), play = steps.find(p => p.courtId === courtId) || steps.find(p => p.id === 'basketball_pick_and_roll');
+    const steps = _libraryPlays().filter(p => stepsOf(p.id)?.inApp && stepsOf(p.id).free), play = steps.find(p => p.sport === sport) || steps.find(p => p.courtId === courtId) || steps.find(p => p.id === 'basketball_pick_and_roll');
     const page = await _stepsPage(stepsOf(play.id).href);
     if (_moving.get(box) !== mine) return;
     const svg = document.importNode(page.querySelector('.pl-board .lying'), true);
@@ -7354,24 +7379,28 @@ const PAYWALL_ABOUT = {
   saves:     ['💾', 'Save as Many Plays as You Like'],
   export:    ['🖨', 'Clean Pictures and PDF'],
   notes:     ['📝', 'Notes, Tags and Ratings'],
+  watch:     ['👀', 'Watch Every Play Move'],
 };
-const PAYWALL_FEATURE = { phases: 'animation', phase_animation: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', share_phases: 'animation',
+const PAYWALL_FEATURE = { phases: 'animation', phase_animation: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', share_phases: 'animation', library_play: 'watch',
   save_cap: 'saves', save_cap_counter: 'saves', tags: 'notes', rating: 'notes', notes_label: 'notes' };
 
 function showPaywall([icon, title], reason, first) {
   document.getElementById('paywall-hero-icon').textContent  = icon;
   document.getElementById('paywall-hero-title').textContent = title;
   document.getElementById('paywall-reason').textContent     = reason;
+  document.querySelector('.pw-hero').classList.remove('play');
+  document.querySelector('.pw-free-box').hidden = true;
+  stopIn(document.querySelector('.pw-back'));
   listFeatures(first);
   paywallShowPlans();
   openModal('modal-paywall');
 }
 
-// The feature they came from first and large, then the courts and the animation,
-// then the others. The last tile only fills a row that would stay half empty.
+// The feature they came from first and large, then the courts, the plays that move
+// and the animation, then the others. The last tile only fills a row that would stay half empty.
 function listFeatures(first) {
   const grid = document.querySelector('#modal-paywall .pw-grid'), tile = k => grid.querySelector(`[data-feature="${k}"]`);
-  const large = [...new Set([tile(first) ? first : 'courts', 'courts', 'animation'])];
+  const large = [...new Set([tile(first) ? first : 'courts', 'courts', 'watch', 'animation'])];
   const small = ['plays', 'clip', 'video', 'session', 'saves', 'export'].filter(k => !large.includes(k)), odd = small.length % 2;
   const shown = [...large, ...small, ...(odd ? ['publish'] : [])];
   for (const e of [...grid.children]) { e.hidden = !shown.includes(e.dataset.feature); e.classList.toggle('wide', large.includes(e.dataset.feature)); }
@@ -9424,7 +9453,7 @@ function mayAnimate() {
   return state.isPro || state.isClub || (state.phases?.length > 1 && document.body.classList.contains('share-view') && boardContent() === _sharedAs);
 }
 function toggleAnimation() {
-  // A ready-made play as it came: it moves on its page for everybody, so here too.
+  // A ready-made play as it came: watchPlay() knows who may see it move.
   const ready = !animInterval && _stepsOnBoard();
   if (ready) return watchPlay(ready.id, 'board');
   if (!animInterval && !mayAnimate()) {
@@ -10726,7 +10755,8 @@ function init() {
   const _playId = new URLSearchParams(location.search).get('play');
   // One of our own is here already: its court is the first one they see.
   const _ownPlay = _playId && _libraryPlays().find(t => t.id === _playId);
-  if (_playId) onceThePlayersAreThere.push(() => openPlayById(_playId));
+  const _watchIt = new URLSearchParams(location.search).get('watch') === '1';   // from the page of a play that moves with Pro
+  if (_playId) onceThePlayersAreThere.push(async () => { await openPlayById(_playId); if (_watchIt && window.stepsOf && stepsOf(_playId)?.inApp) watchPlay(_playId, 'page'); });
   // Bring back a board that a navigation destroyed — the trip to Stripe, or
   // the fallback to the sign-in page. Like the community play
   // above it waits for the court and the players, and for nothing else: by the
@@ -11309,11 +11339,12 @@ function renderCommunityGrid() {
     const authorHtml = (t._source === 'published' && t.authorName && t.authorName !== 'CourtDraw Team')
       ? `<a href="/c/${encodeURIComponent(t.authorName)}" class="comm-author" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="View ${author}'s profile">@${author}</a>`
       : `<div class="comm-author">${author}</div>`;
-    // Our own plays that have a moving page (tactics-library.js). The play opens in
-    // a window over the list, a page with more than that in a new tab.
+    // Our own plays with their steps (tactics-library.js), and whether they move for
+    // everybody. The play opens in a window over the list, a page with more than that
+    // in a new tab.
     const steps = t._source === 'seed' && window.stepsOf && stepsOf(t.id);
     const stepsLink = steps
-      ? `<a href="${steps.href}" class="comm-steps" target="_blank" rel="noopener" onclick="openSteps(event,'${t.id}')" aria-label="${steps.words}: ${name}${steps.inApp ? '' : ', opens in a new tab'}"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg><span>${steps.words}</span></a>`
+      ? `<a href="${steps.href}" class="comm-steps" target="_blank" rel="noopener" onclick="openSteps(event,'${t.id}')" aria-label="${steps.words}: ${name}${state.isPro || state.isClub ? '' : steps.free ? ', free' : ', part of Pro'}${steps.inApp ? '' : ', opens in a new tab'}"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg><span>${steps.words}</span>${steps.free ? '<b>Free</b>' : '<b class="pro">Pro</b>'}</a>`
       : '';
     return `<div class="comm-card">
       <button type="button" class="comm-card-open" onclick="handleCommPlayClick(${idx})" aria-label="Load ${name}"></button>
@@ -11372,7 +11403,54 @@ async function _stepsPage(href) {
   return new DOMParser().parseFromString(await res.text(), 'text/html');
 }
 
+// Two of our plays in every sport move for everybody, the others with Pro, Club or
+// a trial. Every way to a play that moves goes through watchPlay().
+const mayWatch = id => stepsOf(id).free || state.isPro || state.isClub;
+
+// Somebody who pays is not asked to pay because the answer is still on its way, or
+// did not come. True when it is known who is here and what they have.
+async function planKnown() {
+  const wait = ms => new Promise(r => setTimeout(r, ms)), known = () => window.__signInKnown && !planUnknown();
+  if (known()) return true;
+  if (!window.__signInKnown) {
+    if (!window.keptSession) await new Promise(r => { const s = document.createElement('script'); s.src = '/src/kept-session.js'; s.onload = s.onerror = r; document.head.appendChild(s); });
+    if (!window.__currentUser && await window.keptSession === null) return true;   // nobody
+  }
+  for (let i = 0; i < 50 && !known(); i++) { if (i === 8) showToast('One moment, we are checking your plan.', 3000); await wait(100); }
+  return known();
+}
+
+let _askedFor = null;
 async function watchPlay(id, place) {
+  _askedFor = id;
+  if (!mayWatch(id) && await planKnown() && !mayWatch(id)) return _askedFor === id && askToWatch(id, place);
+  if (_askedFor === id) return openWatch(id, place);   // no other one since
+}
+
+// The paywall with the name of the play, over a free one that moves, and the way to
+// the two free ones of the sport.
+function askToWatch(id, place) {
+  const play = _libraryPlays().find(t => t.id === id), free = _libraryPlays().filter(t => t.sport === play.sport && stepsOf(t.id)?.free), row = document.getElementById('pw-free');
+  try { gtag('event', 'play_locked', { play_id: id, place }); } catch {}
+  if (place === 'community') document.getElementById('community-library-modal').classList.remove('open');
+  openPaywall(`Pro moves all ${_libraryPlays().length} plays, step by step. You can open this one as a drawing for free.`, 'library_play');
+  document.getElementById('paywall-hero-title').textContent = `Watch “${play.name}” Move`;
+  document.querySelector('.pw-hero').classList.add('play');
+  stopIn(document.querySelector('#modal-paywall .pw-play'));
+  moveIn(document.querySelector('.pw-back'), play.courtId, play.sport);
+  row.replaceChildren(...free.map(t => {
+    const steps = stepsOf(t.id), b = document.createElement(steps.inApp ? 'button' : 'a');
+    b.textContent = t.name;
+    b.setAttribute('aria-label', `${steps.words}: ${t.name}, free${steps.inApp ? '' : ', opens in a new tab'}`);
+    if (steps.inApp) { b.type = 'button'; b.onclick = () => { closeModal('modal-paywall'); watchPlay(t.id, place); }; }
+    else { b.href = steps.href; b.target = '_blank'; b.rel = 'noopener'; b.onclick = () => openedSteps(t.id, place); }
+    return b;
+  }));
+  document.querySelector('.pw-free-box').hidden = false;
+  _backToList = place === 'community';
+}
+
+async function openWatch(id, place) {
   const play = _libraryPlays().find(t => t.id === id), { href } = stepsOf(id), w = document.getElementById('watch-window'), part = q => w.querySelector(q);
   const mine = _watch = { play, place, back: document.activeElement };
   openedSteps(id, place);
@@ -11401,6 +11479,7 @@ async function watchPlay(id, place) {
       w.querySelectorAll('.ww-marks i').forEach((m, i) => { m.className = says[i].beat === at ? 'now' : says[i].beat < at ? 'was' : ''; });
       w.classList.toggle('over', s.over && !s.playing);
       const b = part('#ww-play'), word = s.playing ? 'Pause' : s.over ? 'Play again' : 'Play';
+      if (!mine.told && (s.playing || s.one)) { mine.told = true; try { gtag('event', 'play_watched', { play_id: id, access: stepsOf(id).free ? 'free' : 'pro', place }); } catch {} }
       if (b.getAttribute('aria-label') !== word) { b.setAttribute('aria-label', word); b.textContent = (s.playing ? '❚❚ ' : '▶ ') + word; }
     } });
     w.classList.remove('loading');
@@ -12386,7 +12465,7 @@ atStart(init);
   </div>
 </div>
 
-<script src="tactics-library.js?v=56"></script>
+<script src="tactics-library.js?v=57"></script>
 
 <!-- Community Library Modal -->
 <div id="community-library-modal" role="dialog" aria-modal="true" aria-label="Plays">
@@ -12689,6 +12768,7 @@ window.__refreshPlanState = async function () {
 onAuthStateChanged(auth, async user => {
     const myGen = ++_authGen;
     window.__currentUser = user;
+    window.__signInKnown = true;
     // Drives the shared-play footer, which must not pitch a free sign-up to
     // someone who already has an account. Set before the signed-out early
     // return below so signing out puts the footer back.

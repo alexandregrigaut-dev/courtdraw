@@ -27,7 +27,10 @@
       if (q < 1) frame = requestAnimationFrame(step);
     });
   }
+  var told = false;
+  function tell() { if (!told && window.gtag) { told = true; gtag('event', 'play_watched', { play_id: 'volleyball_51_rotation', access: 'free', place: 'page' }); } }
   function show(next, nextView) {
+    tell();
     var step = (next - r + 6) % 6, turned = nextView === view && (step === 1 || step === 5), rotation = D.rotations[next];
     // In serve receive they first go to their zones, turn there, and then take their places.
     var over = turned && view === 'receive' ? [D.rotations[r].order, rotation.order] : null;
@@ -48,6 +51,7 @@
   one('#rot-next').addEventListener('click', function () { show((r + 1) % 6, view); });
   one('#rot-back').addEventListener('click', function () { show((r + 5) % 6, view); });
   runButton.addEventListener('click', function () {
+    tell();
     var rotation = D.rotations[r], to = rotation.receive.map(function (p) { return p.slice(); }), back = rotation.run.slice(1, -1).map(function (p) { var o = to.slice(); o[0] = p; return o; });
     ran = !ran; if (ran) to[0] = rotation.run[rotation.run.length - 1]; glide(to, back.length ? back : null); words();
   });

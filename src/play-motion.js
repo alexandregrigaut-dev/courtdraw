@@ -89,11 +89,12 @@ window.playMotion = function (o) {
 // The page of a play.
 (function () {
   var board = document.querySelector('.pl-board'), data = document.getElementById('pl-moves'), bar = document.querySelector('.pl-bar');
-  if (!board || !data || !window.requestAnimationFrame) return;
-  var playButton = document.getElementById('pl-play'), stepButton = document.getElementById('pl-step'), says = [].slice.call(document.querySelectorAll('.pl-steps li')), waits = false;
+  if (!board || !data || !bar || !window.requestAnimationFrame) return;
+  var playButton = document.getElementById('pl-play'), stepButton = document.getElementById('pl-step'), says = [].slice.call(document.querySelectorAll('.pl-steps li')), waits = false, told = false;
   var motion = window.playMotion({ moves: JSON.parse(data.textContent), svgs: [].slice.call(board.querySelectorAll('.lying, .upright')), show: function (s) {
     says.forEach(function (li) { li.classList.toggle('now', !s.finished && s.runs[Number(li.getAttribute('data-b'))]); });
     playButton.textContent = s.playing ? 'Pause' : s.over ? 'Play again' : 'Play';
+    if (!told && (s.playing || s.one) && window.gtag) { told = true; gtag('event', 'play_watched', { play_id: board.getAttribute('data-play'), access: 'free', place: 'page' }); }
   } });
   playButton.addEventListener('click', function () { waits = false; if (motion.playing()) motion.stop(); else motion.play(); });
   stepButton.addEventListener('click', function () { waits = false; motion.next(); });

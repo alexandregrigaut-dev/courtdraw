@@ -50,7 +50,7 @@ export const getAdditionalUserInfo = none, browserLocalPersistence = {}, browser
 export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
-const { WATCH, ANIMATE, OWN } = await import(pathToFileURL(path.join(ROOT, 'scripts/plan-words.mjs')));
+const { WATCH, WATCH_FREE, ANIMATE, OWN } = await import(pathToFileURL(path.join(ROOT, 'scripts/plan-words.mjs')));
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), NUMBER = String(require(path.join(ROOT, 'tactics-library.js')).length), watch = WATCH.replace(/\d+/, NUMBER);
 const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}`);
 
@@ -77,13 +77,13 @@ const upTo = async (page, what, ms) => page.waitForFunction(what, null, { timeou
 const TABLES = ['index.html', 'basketball-tactics-board/index.html', 'football-tactics-board/index.html', 'pe-teachers/index.html'];
 test('the Free list says watch, the Pro list says animate, with the same words in every table', () => {
   for (const f of TABLES) { const lists = [...read(f).matchAll(/<ul[^>]*>([\s\S]*?)<\/ul>/g)].map(m => m[1]), free = lists.find(l => /3 saved plays/.test(l)), pro = lists.find(l => /Unlimited save/.test(l));
-    assert(free.includes(`<li>${watch}</li>`) && !free.includes(ANIMATE), `${f}, Free: ${free}`); assert(pro.includes(`<li>${ANIMATE}</li>`) && !pro.includes(watch), `${f}, Pro: ${pro}`); }
+    assert(free.includes(`<li>${WATCH_FREE}</li>`) && !free.includes(ANIMATE) && !free.includes(watch), `${f}, Free: ${free}`); assert(pro.includes(`<li>${ANIMATE}</li>`) && pro.includes(`<li>${watch}</li>`), `${f}, Pro: ${pro}`); }
   const plans = read('index.html').match(/const PLAN_CONFIG = \{[\s\S]*?clubMember/)[0], [, free, pro] = plans.match(/free: \{[\s\S]*?features: \[(.*?)\][\s\S]*?pro: \{[\s\S]*?features: \[(.*?)\]/);
-  assert(free.includes(`'${watch}'`) && pro.includes(`'${ANIMATE}'`), 'the list for signed-in people');
-  const guide = read('guides/free-vs-pro-tactics-board-comparison/index.html'); assert(guide.includes(`<tr><td>${watch}</td><td>Yes</td><td>Yes</td></tr>`) && /<tr><td>Animate your own plays<\/td><td>—<\/td><td>Up to 5 steps<\/td><\/tr>/.test(guide), 'the table of the guide');
+  assert(free.includes(`'${WATCH_FREE}'`) && pro.includes(`'${watch}'`) && pro.includes(`'${ANIMATE}'`), 'the list for signed-in people');
+  const guide = read('guides/free-vs-pro-tactics-board-comparison/index.html'); assert(guide.includes(`<tr><td>Watch ready-made plays move, step by step</td><td>2 plays in each of 14 sports</td><td>All ${NUMBER} plays</td></tr>`) && /<tr><td>Animate your own plays<\/td><td>—<\/td><td>Up to 5 steps<\/td><\/tr>/.test(guide), 'the table of the guide');
 });
 test('the questions and their data say the same', () => {
-  const html = read('index.html'), text = html.match(/<summary>What is free\?<\/summary><p>(.*?)<\/p>/)[1]; assert(text.includes(`${NUMBER} plays move, step by step`), text);
+  const html = read('index.html'), text = html.match(/<summary>What is free\?<\/summary><p>(.*?)<\/p>/)[1]; assert(text.includes(`${NUMBER} ready-made plays`) && text.includes('2 plays in each of 14 sports move, step by step'), text);
   const data = JSON.parse(html.match(/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(g => g['@type'] === 'FAQPage').mainEntity.find(q => q.name === 'What is free?').acceptedAnswer.text; same(data, text, 'the data');
 });
 test('no page says any more that animation as such is Pro', () => {
@@ -103,8 +103,8 @@ test('the number in the new words is counted too', async () => {
 // ── The homepage ──
 test('the homepage leads to the plays that move', async () => {
   const { ctx, page } = await open('iPhone', '/'), part = page.locator('#plays');
-  same(await part.locator('h2').textContent(), `Watch ${NUMBER} Plays Move, Step by Step`, 'the heading');
-  same(await part.locator('.container > p').first().textContent(), 'Free in 14 sports. Watch a play, read each step, then put it on your board.', 'the line');
+  same(await part.locator('h2').textContent(), 'Watch Plays Move, Step by Step', 'the heading');
+  same(await part.locator('.container > p').first().textContent(), `2 plays in each of 14 sports move for free. With Pro, all ${NUMBER} plays move.`, 'the line');
   const cards = await part.locator('a.play').evaluateAll(all => all.map(a => { const m = a.querySelector('.go').getBoundingClientRect(), i = a.querySelector('img').getBoundingClientRect(); return [a.getAttribute('href'), m.width >= 28 && m.top >= i.bottom && m.right <= i.right && ['strong', 'span'].every(q => { const t = document.createRange(); t.selectNodeContents(a.querySelector(q)); return [...t.getClientRects()].every(b => b.right <= m.left || b.bottom <= m.top); })]; }));
   assert(cards.length === 6 && cards.every(([href, mark]) => mark && fs.existsSync(path.join(ROOT, href, 'index.html')) && read(`${href}index.html`).includes('id="pl-moves"')), JSON.stringify(cards)); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });

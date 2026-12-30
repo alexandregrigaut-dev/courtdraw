@@ -16,7 +16,7 @@ import { heading, playPages } from './play-pages.mjs';
 const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
 
-const { pageOf } = createRequire(import.meta.url)('./play-pages-data.js');
+const { pageOf, FREE_MOVES } = createRequire(import.meta.url)('./play-pages-data.js');
 
 // The names inside a drawing are its own on the whole page.
 const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`);
@@ -25,7 +25,7 @@ const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, 
 // The basketball page keeps its words until our ads for it are over (21 January 2027): these two plays have a page, and
 // only the address behind the name leads there.
 const QUIET = ['basketball_give_and_go', 'basketball_pass_and_cut'];
-const list = (sport, plays, esc, playToSvg, line = 'Watch every play move, step by step, free. With Pro you change plays in every sport and animate your own.', title) => `<section class="sp-section sp-plays">
+const list = (sport, plays, esc, playToSvg, line = `Open every play free, and watch ${plays.filter(p => FREE_MOVES.includes(p.id)).length} of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.`, title) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         ${title ? `<h2>${esc(title)}</h2>` : `<span class="badge"><span class="badge-dot"></span>Tactics Library</span>
@@ -48,7 +48,12 @@ ${plays.map((p, i) => `        <div class="play-card">
 // How many plays there are, and in how many sports, stands in many texts. It is
 // counted here and written into every one of them. The emails to customers count
 // the plays themselves when they are sent: see send-email.js.
-export const counted = (text, plays) => text.replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports|plays move\b))/gi, plays.length).replace(/(\b(?:plays|Free) in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
+// The plays that move for everybody are counted as well: as many in every sport.
+export const counted = (text, plays, free = FREE_MOVES) => text.replace(/\b\d+( plays in each of )\d+(?= sports\b)/g, (all, mid) => {
+  const each = new Map(plays.map(p => [p.sport, 0])); for (const p of plays) if (free.includes(p.id)) each.set(p.sport, each.get(p.sport) + 1);
+  const [n, ...others] = new Set(each.values()); if (others.length || !n) throw new Error(`Not the same number of free moving plays in every sport: ${JSON.stringify([...each])}`);
+  return n + mid + each.size;
+}).replace(/\b\d+(?= of them move free\b)/g, () => plays.filter(p => free.includes(p.id)).length).replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports|plays move\b))/gi, plays.length).replace(/(\b(?:plays|Free) in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
 const textsOf = (root, dir = '.') => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|netlify|match-day|\.)/.test(f.name) ? [] : f.isDirectory() ? textsOf(root, path.join(dir, f.name)) : /\.(html|txt|py)$|^generate.*\.js$/.test(f.name) ? [path.join(dir, f.name)] : []));
 
 export async function files(root) {

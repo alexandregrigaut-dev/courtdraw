@@ -67,14 +67,16 @@ async function open(size = 'computer', { address = '/app', still = false, storag
   await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ plays: [], total: 0 }) }));
   const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
   await page.goto(BASE + address); await page.waitForFunction(() => document.querySelector('.player-token'));
-  await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[p] = true; }, [theme, plan]);
+  await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[window.itsPlan = p] = true; }, [theme, plan]);
   return { ctx, page };
 }
 const press = (page, l) => (page.viewportSize().width === 1440 ? l.click() : l.tap());
 const ready = page => page.waitForFunction(() => document.querySelector('#watch-window.open .ww-stage svg'));
 const shut = page => page.waitForFunction(() => !document.querySelector('#watch-window').classList.contains('open'));
-const onBoard = async (page, id) => { await page.evaluate(i => loadCommunityPlay(_libraryPlays().find(p => p.id === i)), id); };
-const watch = async (page, id) => { await page.evaluate(i => watchPlay(i, 'community'), id); await ready(page); };
+// Two plays in every sport move for everybody, the others with Pro: two-free-plays.mjs.
+const may = (page, id) => page.evaluate(i => { if (!window.itsPlan) state.isPro = !!stepsOf(i)?.inApp && !stepsOf(i).free; }, id);
+const onBoard = async (page, id) => { await may(page, id); await page.evaluate(i => loadCommunityPlay(_libraryPlays().find(p => p.id === i)), id); };
+const watch = async (page, id) => { await may(page, id); await page.evaluate(i => watchPlay(i, 'community'), id); await ready(page); };
 async function community(page, sport = 'All') {
   await page.evaluate(() => openCommunityLibrary()); await page.waitForFunction(() => window.__communityPlays);
   await page.waitForTimeout(150); await page.evaluate(s => { commLibState.sport = s; commLibState.page = 0; renderCommunityGrid(); }, sport);
@@ -210,7 +212,7 @@ for (const size of ['iPad', 'large iPad']) test(`${size}: a long court stands up
 
 // ── From the Community ──
 for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: from the Community, and back to the same place in the list`, async () => {
-  const { ctx, page } = await open(size, { address: '/app?court=american_football' }); await page.evaluate(() => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); redrawAll(); });
+  const { ctx, page } = await open(size, { address: '/app?court=american_football', plan: 'isPro' }); await page.evaluate(() => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); redrawAll(); });
   await community(page); const board = () => page.evaluate(() => JSON.stringify([state.courtId, state.tokenPositions, state.objects, state.readyPlay])), before = await board();
   const id = await page.$$eval('.comm-steps:not([href*=rotation])', (as, all) => all.find(x => x[1] === as.at(-1).getAttribute('href'))[0], PAGES.map(p => [p.id, pageOf(p.id)])), a = link(page, id); await a.scrollIntoViewIfNeeded(); await page.waitForTimeout(150); const place = () => page.evaluate(() => [document.getElementById('community-lib-grid').scrollTop, commLibState.page, commLibState.sport].join()), there = await place(); assert(!there.startsWith('0,'), 'the list is not scrolled');
   await press(page, a); await ready(page); assert(ctx.pages().length === 1, 'a new tab'); assert(await page.evaluate(() => document.getElementById('watch-window').contains(document.activeElement)), 'the focus is not in the window');
@@ -222,17 +224,17 @@ for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: from the Commu
   assert(await board() === before && !page.wrong.length, page.wrong.join()); await ctx.close();
 });
 test('Tab stays in the window, and every button has a name', async () => {
-  const { ctx, page } = await open('computer', { still: true }); await community(page, 'Basketball'); await link(page, 'basketball_horns').focus(); await page.keyboard.press('Enter'); await ready(page); const seen = new Set();
+  const { ctx, page } = await open('computer', { still: true }); await community(page, 'Basketball'); await link(page, 'basketball_pick_and_roll').focus(); await page.keyboard.press('Enter'); await ready(page); const seen = new Set();
   for (let i = 0; i < 9; i++) { await page.keyboard.press('Tab'); seen.add(await page.evaluate(() => (document.getElementById('watch-window').contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') || document.activeElement.innerText.trim() : 'OUTSIDE'))); }
-  assert(seen.size === 6 && !seen.has('OUTSIDE') && !seen.has(''), [...seen].join(' | ')); const dialog = page.locator('#watch-window'); assert(await dialog.getAttribute('role') === 'dialog' && await dialog.getAttribute('aria-modal') === 'true' && (await dialog.getAttribute('aria-label')).includes(byId('basketball_horns').name), 'the window has no name'); await ctx.close();
+  assert(seen.size === 6 && !seen.has('OUTSIDE') && !seen.has(''), [...seen].join(' | ')); const dialog = page.locator('#watch-window'); assert(await dialog.getAttribute('role') === 'dialog' && await dialog.getAttribute('aria-modal') === 'true' && (await dialog.getAttribute('aria-label')).includes(byId('basketball_pick_and_roll').name), 'the window has no name'); await ctx.close();
 });
 test('"Use on my board" puts the play on the board; "Coaching tips" opens the page in a new tab', async () => {
-  const { ctx, page } = await open('iPhone'); await community(page, 'Basketball'); await press(page, link(page, 'basketball_horns')); await ready(page);
-  const [tab] = await Promise.all([ctx.waitForEvent('page'), page.tap('.ww-tips')]); await tab.waitForLoadState('domcontentloaded'); assert(new URL(tab.url()).pathname === pageOf('basketball_horns') && await tab.evaluate(() => window.opener === null), tab.url()); await tab.close();
+  const { ctx, page } = await open('iPhone'); await community(page, 'Basketball'); await press(page, link(page, 'basketball_pick_and_roll')); await ready(page);
+  const [tab] = await Promise.all([ctx.waitForEvent('page'), page.tap('.ww-tips')]); await tab.waitForLoadState('domcontentloaded'); assert(new URL(tab.url()).pathname === pageOf('basketball_pick_and_roll') && await tab.evaluate(() => window.opener === null), tab.url()); await tab.close();
   // Also when the tap comes before the play has begun: it must not begin behind the new tab.
   await page.waitForTimeout(1200);
   assert(!/pause/i.test((await now(page)).button), 'it plays on behind the new tab');
-  await page.tap('.ww-use'); await page.waitForFunction(n => state.readyPlay?.name === n, byId('basketball_horns').name); assert(await page.evaluate(() => !document.querySelector('#watch-window.open, #community-library-modal.open')), 'a window is still open'); await ctx.close();
+  await page.tap('.ww-use'); await page.waitForFunction(n => state.readyPlay?.name === n, byId('basketball_pick_and_roll').name); assert(await page.evaluate(() => !document.querySelector('#watch-window.open, #community-library-modal.open')), 'a window is still open'); await ctx.close();
 });
 test('the card of the rotations keeps its link to the page', async () => {
   const { ctx, page } = await open('iPhone'); await community(page, 'Volleyball'); const [tab] = await Promise.all([ctx.waitForEvent('page'), page.locator('.comm-steps[href*="rotation"]').tap()]); await tab.waitForLoadState('domcontentloaded');
@@ -254,7 +256,7 @@ for (const plan of ['', 'isPro', 'isClub']) test(`${plan || 'free'}: the play bu
   assert(!a.window && (plan ? await page.evaluate(() => !!animInterval) : a.pro), `a phase more: ${JSON.stringify(a)}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 test('opened from the board, its button leads back to the board and says so', async () => {
-  const { ctx, page } = await open('iPhone'), says = () => page.locator('.ww-use').innerText(); await onBoard(page, 'basketball_horns'); await page.tap('#btn-play-anim'); await ready(page); assert(await says() === 'Back to my board', await says());
+  const { ctx, page } = await open('iPhone'), says = () => page.locator('.ww-use').innerText(); await onBoard(page, 'basketball_give_and_go'); await page.tap('#btn-play-anim'); await ready(page); assert(await says() === 'Back to my board', await says());
   await page.tap('.ww-use'); await shut(page); await community(page, 'Basketball'); await press(page, link(page, 'basketball_pick_and_roll')); await ready(page); assert(await says() === 'Use on my board', await says()); await ctx.close();
 });
 test('an undone change, a reload and a saved copy are unchanged plays', async () => {
@@ -269,13 +271,13 @@ test('an empty board, and a play without steps, ask as before', async () => {
 
 // ── When something is missing ──
 for (const what of ['the page', 'the engine']) test(`${what} does not load: a short sentence with a link to the page, and it works the next time`, async () => {
-  const { ctx, page } = await open('smallest phone'), re = what === 'the page' ? /\/plays\/basketball\/horns/ : /play-motion\.js/; await ctx.route(re, r => r.abort());
-  await page.evaluate(() => watchPlay('basketball_horns', 'community')); const note = page.locator('.ww-failed'); await note.waitFor(); assert((await note.innerText()).length < 110 && await note.locator('a').getAttribute('href') === pageOf('basketball_horns') && await note.locator('a').getAttribute('target') === '_blank', await note.innerText());
-  assert(!await page.locator('#ww-play').isVisible(), 'buttons without a play'); await page.click('.ww-close'); await shut(page); await ctx.unroute(re); await watch(page, 'basketball_horns'); assert(!await note.isVisible() && await page.locator('#ww-play').isVisible(), 'the note stays'); await ctx.close();
+  const { ctx, page } = await open('smallest phone'), re = what === 'the page' ? /\/plays\/basketball\/pick-and-roll/ : /play-motion\.js/; await ctx.route(re, r => r.abort());
+  await page.evaluate(() => watchPlay('basketball_pick_and_roll', 'community')); const note = page.locator('.ww-failed'); await note.waitFor(); assert((await note.innerText()).length < 110 && await note.locator('a').getAttribute('href') === pageOf('basketball_pick_and_roll') && await note.locator('a').getAttribute('target') === '_blank', await note.innerText());
+  assert(!await page.locator('#ww-play').isVisible(), 'buttons without a play'); await page.click('.ww-close'); await shut(page); await ctx.unroute(re); await watch(page, 'basketball_pick_and_roll'); assert(!await note.isVisible() && await page.locator('#ww-play').isVisible(), 'the note stays'); await ctx.close();
 });
 test('the event names the play and the place', async () => {
-  const { ctx, page } = await open('computer'); await community(page, 'Basketball'); await link(page, 'basketball_horns').click(); await ready(page); await page.click('.ww-use'); await page.click('#btn-play-anim'); await ready(page);
-  const sent = await page.evaluate(() => (window.dataLayer || []).map(a => [...a]).filter(a => a[0] === 'event' && a[1] === 'play_steps_open').map(a => a[2])); assert(JSON.stringify(sent) === JSON.stringify([{ play_id: 'basketball_horns', place: 'community' }, { play_id: 'basketball_horns', place: 'board' }]), JSON.stringify(sent)); await ctx.close();
+  const { ctx, page } = await open('computer'); await community(page, 'Basketball'); await link(page, 'basketball_pick_and_roll').click(); await ready(page); await page.click('.ww-use'); await page.click('#btn-play-anim'); await ready(page);
+  const sent = await page.evaluate(() => (window.dataLayer || []).map(a => [...a]).filter(a => a[0] === 'event' && a[1] === 'play_steps_open').map(a => a[2])); assert(JSON.stringify(sent) === JSON.stringify([{ play_id: 'basketball_pick_and_roll', place: 'community' }, { play_id: 'basketball_pick_and_roll', place: 'board' }]), JSON.stringify(sent)); await ctx.close();
 });
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
