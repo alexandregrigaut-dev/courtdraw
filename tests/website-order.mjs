@@ -105,6 +105,17 @@ for (const [at, [id, more]] of Object.entries(ADS)) {
     assert(text.indexOf('play-motion.js') > text.indexOf("addEventListener('load'") && !/<script[^>]*play-motion/.test(text), 'the script comes after the page');
   });
 }
+test('on a phone the line about the free court stands under the play, as on the homepage; on larger screens beside the button', async () => {
+  for (const address of Object.keys(ADS)) for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) {
+    const { ctx, page } = await open(size, address);
+    const o = await page.evaluate(() => { const box = q => { const b = document.querySelector('.ad-hero ' + q).getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY, left: b.left, right: b.right }; };
+      const links = [...document.querySelectorAll('.ad-hero .btn-primary, .ad-hero .play')].map(a => a.getBoundingClientRect().bottom + scrollY); return { line: box('.under'), device: box('.device'), picture: box('.picture'), above: Math.max(...links), all: document.querySelectorAll('.ad-hero .under').length, wide: document.documentElement.scrollWidth - innerWidth, end: box('.container').bottom }; });
+    const what = `${address} ${size}: ${JSON.stringify(o)}`; assert(o.all === 1 && o.wide <= 0, what);
+    if (/phone/i.test(size)) assert(o.line.top >= o.picture.bottom && o.line.bottom <= o.end + 1 && o.device.top - o.above >= 8 && o.device.top - o.above <= 26, what);
+    else assert(o.line.top >= o.above && (o.line.bottom <= o.device.top || o.line.right <= o.device.left), what);
+    await ctx.close();
+  }
+});
 test('"More plays" opens the list on the sport', async () => {
   for (const [at, sport] of [['/plays/#football', 'football'], ['/plays/#basketball', 'basketball'], ['/plays/', ''], ['/plays/#nothing', '']]) { const { ctx, page } = await open('iPhone', at); await page.waitForTimeout(200); same(await page.evaluate(() => [document.getElementById('pl-sport').value, [...new Set([...document.querySelectorAll('.play-card:not([hidden])')].map(c => c.dataset.sport))].length === 1]), [sport, !!sport], at); await ctx.close(); }
 });
