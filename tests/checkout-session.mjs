@@ -98,8 +98,8 @@ Module._load = function (request) {
         }
         if (stripeFailsWith) throw new Error(stripeFailsWith);
         lastParams = params;
-        return { url: 'https://checkout.stripe.com/c/pay/cs_test_123' };
-      } } },
+        return { id: 'cs_test_123', url: 'https://checkout.stripe.com/c/pay/cs_test_123' };
+      }, expire: async () => ({ status: 'expired' }) } },
       // Added when #83 gave the handler a subscription guard. Without these
       // the guard threw a TypeError on every test that stores a
       // stripeCustomerId, the handler swallowed it, and five tests below went
@@ -122,14 +122,16 @@ Module._load = function (request) {
       credential: { cert: () => ({}) },
       auth: () => ({ verifyIdToken: (t) => verifyToken(t) }),
       firestore: () => ({
-        collection: () => ({
+        collection: (name) => ({
           doc: () => ({
             async get() {
               if (firestoreThrows) throw new Error('Firestore unavailable');
-              return { exists: !!userDoc, data: () => ({ ...userDoc }) };
+              const d = name === 'users' ? userDoc : null;
+              return { exists: !!d, data: () => ({ ...d }) };
             },
           }),
         }),
+        runTransaction: fn => fn({ get: r => r.get(), set() {} }),
       }),
     };
   }

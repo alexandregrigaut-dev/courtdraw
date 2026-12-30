@@ -69,10 +69,11 @@ Module._load = function (request) {
   if (request === 'stripe') {
     return () => ({
       webhooks: { constructEvent: (body) => JSON.parse(body) },
-      subscriptions: { retrieve: async () => ({}) },
+      subscriptions: { retrieve: async () => ({}), list: async () => ({ data: [] }) },
       checkout: {
         sessions: {
-          create: async (args) => { createdSessions.push(args); return { url: 'https://stripe.test/session' }; },
+          create: async (args) => { createdSessions.push(args); return { id: 'cs_test', url: 'https://stripe.test/session' }; },
+          expire: async () => ({ status: 'expired' }),
         },
       },
     });
@@ -90,6 +91,7 @@ Module._load = function (request) {
       credential: { cert: () => ({}) },
       auth: () => ({ verifyIdToken: async () => ({ uid: 'u1', email: 'coach@example.com' }) }),
       firestore: Object.assign(() => ({
+        runTransaction: fn => { const w = []; return fn({ get: r => r.get(), set: (r, v) => { w.push(() => r.set(v)); }, update: (r, v) => { w.push(() => r.update(v)); } }).then(async a => { for (const f of w) await f(); return a; }); },
         collection: (name) => (name === 'emailBudget' ? {
           doc: (id) => ({
             async get() { return { exists: !!budgetDocs[id], data: () => ({ ...budgetDocs[id] }) }; },
