@@ -327,9 +327,10 @@ test('nobody covers anybody: every player and every label can be seen, at the st
   assert(!bad.length, `${bad.length}: ${bad.join(' | ')}`);
 });
 test('on a phone the picture is on the first screen, and often its buttons too', async () => {
-  for (const [size, most] of [[SMALL, .3], [[375, 600], .4], [IPHONE, .7], [[390, 760], 1]]) { const { ctx, page } = await open(size, '/plays/', { still: true }), below = [], cut = [];
-    for (const p of PAGES) { await page.goto(BASE + address(p)); const [picture, bar] = await page.evaluate(() => ['.pl-board', '.pl-bar'].map(q => document.querySelector(q).getBoundingClientRect().bottom)); if (picture > size[1]) cut.push(p.id); if (bar > size[1]) below.push(p.id); }
-    assert(cut.length <= PAGES.length * .05, `${size}: cut off on ${cut}`); assert(1 - below.length / PAGES.length >= most, `${size}: ${below.length} of ${PAGES.length} pages have their buttons below: ${below.slice(0, 5)}`); await ctx.close(); }
+  for (const [size, most] of [[SMALL, .2], [[375, 600], .3], [IPHONE, .6], [[390, 760], 1]]) { const { ctx, page } = await open(size, '/plays/', { still: true }), below = [], cut = [];
+    for (const p of PAGES) { await page.goto(BASE + address(p)); await page.addStyleTag({ content: 'body, h1, button { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });   // the widest letters, the same on every machine
+      const [picture, bar] = await page.evaluate(() => ['.pl-board', '.pl-bar'].map(q => document.querySelector(q).getBoundingClientRect().bottom)); if (picture > size[1]) cut.push(p.id); if (bar > size[1]) below.push(p.id); }
+    assert(cut.length <= PAGES.length * (size === SMALL ? .3 : 0), `${size}: cut off on ${cut}`); assert(1 - below.length / PAGES.length >= most, `${size}: ${below.length} of ${PAGES.length} pages have their buttons below: ${below.slice(0, 5)}`); await ctx.close(); }
 });
 test('5-on-4 and 2-3 do not break over two lines on any width', async () => {
   const { ctx, page } = await open(SMALL, '/plays/', { still: true });
