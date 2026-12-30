@@ -356,7 +356,8 @@ const endOf = p => { const play = byId(p.id), at = play.tokens.map(() => [0, 0])
 test('the play starts by itself, runs to its end and stops there, on every page', async () => {
   for (let k = 0; k < PAGES.length; k += 7) await Promise.all(PAGES.slice(k, k + 7).map(async (p, n) => {
     const i = k + n, { ctx, page } = await open([COMPUTER, IPHONE, IPAD, ANDROID][i % 4], address(p));
-    await page.waitForFunction(() => document.querySelector('.pl-steps li.now')); await ended(page); await page.waitForTimeout(400);
+    // 'Play again' is only there after a run to the end, and nobody has pressed anything. The first step may be over before we look.
+    await ended(page); await page.waitForTimeout(400);
     const s = await now(page), want = endOf(p);
     assert(s.who.every(([x, y], t) => Math.hypot(x - want[t][0], y - want[t][1]) < 1.5), `${p.id}: ${JSON.stringify(s.who)} instead of ${JSON.stringify(want)}`);
     assert(s.ball && s.faint === 0 && !page.wrong.length, `${p.id}: ball ${s.ball}, faint ${s.faint}, ${page.wrong}`); await ctx.close();

@@ -1,0 +1,134 @@
+// The homepage shows what coaches use most first, and the pages of our ads begin with
+// a play that moves, like the homepage.
+//
+// Chromium and WebKit, the pages from this folder.
+//
+// Run: node tests/website-order.mjs [part of a test name]
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+function loadPlaywright() {
+  for (const id of ['playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js', '/opt/node22/lib/node_modules/playwright/index.js']) {
+    try { return require(id); } catch { /* try next */ }
+  }
+  throw new Error('Playwright not found. Install it:  npm i -g playwright');
+}
+const pw = loadPlaywright();
+const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const srv = http.createServer(async (q, r) => {
+  const u = new URL(q.url, 'http://x');
+  const f = path.join(ROOT, u.pathname === '/app' ? 'courtdraw-app.html' : decodeURIComponent(u.pathname).replace(/\/$/, '/index.html'));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' });
+  fs.createReadStream(f).pipe(r);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${srv.address().port}`;
+
+const FIREBASE = `
+const none = () => ({});
+export const initializeApp = none, getFirestore = none, doc = none, collection = none, arrayUnion = none;
+export const getAuth = () => ({ currentUser: null, authStateReady: async () => {} });
+export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(null), 0); return () => {}; };
+const later = async () => ({ exists: () => false, data: none, docs: [], forEach() {}, empty: true });
+export const getDoc = later, getDocs = later, setDoc = later, deleteDoc = later;
+export const signOut = later, signInWithPopup = later, setPersistence = later, updateProfile = later,
+  createUserWithEmailAndPassword = later, signInWithEmailAndPassword = later, sendPasswordResetEmail = later;
+export const getAdditionalUserInfo = none, browserLocalPersistence = {}, browserSessionPersistence = {};
+export class GoogleAuthProvider { setCustomParameters() {} }
+`;
+const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
+const PLAYS = require(path.join(ROOT, 'tactics-library.js')), { PLAY_PAGES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}`);
+const CAN = [['Animate Your Own Plays', 'Pro'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Pro'], ['Print or PDF', 'Pro']];
+const ADS = { '/basketball-tactics-board/': ['basketball_pick_and_roll', '/plays/#basketball'], '/football-tactics-board/': ['football_overlap_left', '/plays/#football'], '/pe-teachers/': ['basketball_give_and_go', '/plays/'] };
+
+let browser;
+const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
+async function open(size, address, { still = false, js = true, choice = 'no', storage = {}, theme = 'dark', plan = '', before } = {}) {
+  const [width, height] = SCREENS[size], touch = size !== 'computer';
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: still ? 'reduce' : 'no-preference', javaScriptEnabled: js });
+  await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
+    { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice, at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'basketball_half', ...storage });
+  await ctx.route(u => u.origin !== BASE, r => r.abort());
+  await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
+  await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ plays: [], total: 0 }) }));
+  if (before) await before(ctx);
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
+  await page.goto(BASE + address);
+  if (address.startsWith('/app')) { await page.waitForFunction(() => document.querySelector('.player-token')); await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[p] = true; }, [theme, plan]); }
+  return { ctx, page };
+}
+const events = (page, name) => page.evaluate(n => (window.dataLayer || []).map(a => [...a]).filter(a => a[0] === 'event' && a[1] === n).map(a => a[2]), name);
+
+test('the parts of the homepage stand in the order of use, light and dark in turn', async () => {
+  const { ctx, page } = await open('computer', '/');
+  same(await page.evaluate(() => [...document.querySelectorAll('section.part')].map(s => s.querySelector('h2').textContent)), [`Watch ${PLAYS.length} Plays Move, Step by Step`, 'How It Works', 'What You Can Do With CourtDraw', 'A Tactics Board for 33 Sports', 'Two Free Tools for the Match', 'Free for One Court. Pro for All of Them.', 'One Plan for Your Whole Staff', 'Questions', 'Draw Your First Play'], 'the parts');
+  assert(await page.evaluate(() => [...document.querySelectorAll('section.part')].every((s, i, all) => !i || s.classList.contains('dark') !== all[i - 1].classList.contains('dark'))), 'two alike beside each other'); assert(await page.evaluate(() => document.querySelector('.pick').getBoundingClientRect().top < document.getElementById('plays').getBoundingClientRect().top), 'what do you coach'); await ctx.close();
+});
+for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${size}: six things to do, each with a picture of the app and "Free" or "Pro"`, async () => {
+  const { ctx, page } = await open(size, '/');  await page.locator('#can').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+  const got = await page.evaluate(() => [...document.querySelectorAll('#can .thing')].map(c => { const i = c.querySelector('img'), b = c.getBoundingClientRect(), m = c.querySelector('.mark'), s = getComputedStyle(m); return { name: c.querySelector('h3').textContent, mark: m.textContent, seen: m.getClientRects().length > 0 && parseFloat(s.fontSize) >= 12, lazy: i.loading === 'lazy' && i.width > 0 && !!i.getAttribute('height'), src: i.getAttribute('src'), cut: c.scrollWidth > c.clientWidth + 1, t: b.top, h: b.height, w: b.width, l: b.left }; }));
+  same(got.map(c => [c.name, c.mark]), CAN, 'the cards'); assert(got.every(c => c.seen && c.lazy && !c.cut), JSON.stringify(got)); for (const c of got) assert(fs.statSync(path.join(ROOT, c.src)).size < 25000, c.src);
+  same(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'the page is too wide');
+  const row = page.locator('#can .can');
+  if (size === 'computer') same(new Set(got.map(c => Math.round(c.t))).size, 2, 'rows');
+  if (/phone|Phone/.test(size)) { same(new Set(got.map(c => Math.round(c.t))).size, 1, 'one row to swipe'); assert(got[1].l < SCREENS[size][0] - 20, 'nothing says that there are more'); assert(await page.evaluate(() => document.getElementById('can').offsetHeight) < 480, 'too high'); await row.evaluate(e => { e.scrollLeft = 9999; }); await page.waitForTimeout(300); assert(await row.evaluate(e => e.lastElementChild.getBoundingClientRect().right <= innerWidth), 'the last one'); same([await row.getAttribute('tabindex'), await row.getAttribute('role'), !!await row.getAttribute('aria-label')], ['0', 'group', true], 'with the keyboard'); }
+  await ctx.close();
+});
+test('the Pro list has the order of the paywall and the same things', async () => {
+  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Training sessions', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
+});
+for (const [at, [id, more]] of Object.entries(ADS)) {
+  test(`${at} begins with a play that moves, with the sentence of the step and the way to more plays`, async () => {
+    for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) {
+      const { ctx, page } = await open(size, at); await page.waitForFunction(() => document.querySelector('.picture.ready')); await page.locator('.device').first().scrollIntoViewIfNeeded(); await page.locator('.hero-say').scrollIntoViewIfNeeded();
+      const look = () => page.evaluate(() => { const svg = [...document.querySelectorAll('.picture [data-moves]')].find(s => s.getBoundingClientRect().width), b = e => e.getBoundingClientRect(), now = [...document.querySelectorAll('.hero-say p')].filter(p => getComputedStyle(p).visibility === 'visible'); return { at: [...svg.querySelectorAll('[data-t]')].map(t => t.getAttribute('transform')).join(), now: now.map(p => p.textContent).join('|'), high: document.querySelector('.sp-hero').offsetHeight, small: Math.min(...[...svg.querySelectorAll('[data-t] text')].map(t => b(t).height)), wide: document.documentElement.scrollWidth - innerWidth, over: getComputedStyle(document.getElementById('hero-again')).visibility }; });
+      const seen = []; for (let i = 0; i < 60; i++) { const l = await look(); seen.push(l); if (l.over === 'visible') break; await page.waitForTimeout(350); }
+      const beats = PLAY_PAGES.find(p => p.id === id).beats; assert(new Set(seen.map(s => s.at)).size > 5, `${size}: it does not move`); same(new Set(seen.map(s => s.now)).size, beats.length, `${size}: sentences`); same(new Set(seen.map(s => s.high)).size, 1, `${size}: it jumps`); same(seen.at(-1).over, 'visible', `${size}: Play again`); assert(seen[0].small >= 10, `${size}: labels ${seen[0].small}`); same(seen[0].wide, 0, `${size}: too wide`);
+      const link = page.locator('.under-play a'); same([await link.textContent(), await link.getAttribute('href')], ['More plays, step by step', more], size); assert((await link.boundingBox()).height >= 40, 'a small link'); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
+  });
+  test(`${at}: the sentences are true for the play, and the picture is there without JavaScript`, async () => {
+    const text = read(`${at.slice(1)}index.html`), own = [...text.matchAll(/<div class="hero-say">([\s\S]*?)<\/div>/g)][0][1].replace(/<b>\d<\/b> /g, '').match(/<p>[\s\S]*?<\/p>/g).map(p => p.replace(/<[^>]+>/g, '')), beats = PLAY_PAGES.find(p => p.id === id).beats;
+    if (at === '/pe-teachers/') { same(own.length, beats.length, 'as many as steps'); own.forEach((s, i) => { for (const who of s.match(/\b(PG|SF)\b/g) || []) assert(beats[i].steps.some(x => x.say.includes(who)) || i, `${s}: ${who}`); }); assert(!/\b(lane|cut|screen|roll|wing|hard)\b/i.test(own.join(' ')), 'words of the sport'); } else same(own, beats.map(b => b.steps.map(s => s.say).join(' ')), 'the sentences');
+    const { ctx, page } = await open('iPhone', at, { js: false }); assert(await page.locator('.device svg.upright').first().isVisible() && !await page.locator('#hero-again').isVisible(), 'without JavaScript'); await ctx.close();
+    assert(text.indexOf('play-motion.js') > text.indexOf("addEventListener('load'") && !/<script[^>]*play-motion/.test(text), 'the script comes after the page');
+  });
+}
+test('"More plays" opens the list on the sport', async () => {
+  for (const [at, sport] of [['/plays/#football', 'football'], ['/plays/#basketball', 'basketball'], ['/plays/', ''], ['/plays/#nothing', '']]) { const { ctx, page } = await open('iPhone', at); await page.waitForTimeout(200); same(await page.evaluate(() => [document.getElementById('pl-sport').value, [...new Set([...document.querySelectorAll('.play-card:not([hidden])')].map(c => c.dataset.sport))].length === 1]), [sport, !!sport], at); await ctx.close(); }
+});
+
+let passed = 0, failed = 0;
+const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
+for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
+  try { browser = await pw[engine].launch(); }
+  catch (e) {
+    // Never silent: a skipped engine must not look like a passing one. In CI
+    // it is a failure, because the workflow installs both.
+    if (process.env.CI || engine === 'chromium') throw e;
+    console.log(`  – WebKit is not installed here: its ${wanted.length} tests did NOT run`);
+    continue;
+  }
+  const queue = [...wanted];
+  await Promise.all([1, 2, 3].map(async () => {
+    for (let t; (t = queue.shift());) {
+      try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
+      catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+    }
+  }));
+  await browser.close();
+}
+srv.close();
+console.log(`\n${passed}/${passed + failed} passed`);
+process.exit(failed ? 1 : 0);

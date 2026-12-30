@@ -406,7 +406,7 @@
     section[id] { scroll-margin-top: 76px; }
     h1, h2 { line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
     h2 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); }
-    .part { padding: 44px 0; border-top: 1px solid var(--border); }
+    .part { padding: 36px 0; border-top: 1px solid var(--border); }
     .part.dark { background: var(--bg2); }
     .part h2, .part > .container > p { text-align: center; }
     .part > .container > p { color: #cbd5e1; margin-top: 10px; text-wrap: balance; }
@@ -428,8 +428,7 @@
     .phone .board { border-radius: 19px; }
     .one .phone { width: min(66vw, 268px); margin: 0 auto; }
     .three { display: none; }
-    /* The play at the top moves. Every sentence has its place in the same cell: the
-       longest gives the height, and nothing jumps. */
+    /* the play that moves: scripts/moving-picture.mjs */
     .picture [data-ball], .picture:not(.ready) .hero-say, #hero-again { visibility: hidden; }
     .picture.ready [data-ball] { visibility: visible; }
     .hero-say { display: grid; max-width: 330px; margin: 14px auto 0; color: #e2e8f0; font-size: 0.95rem; line-height: 1.4; }
@@ -438,6 +437,7 @@
     .hero-say b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #1e3a8a; color: #fff; font-size: 0.8em; line-height: 20px; text-align: center; }
     #hero-again { min-height: 44px; padding: 0 16px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
     #hero-again.on { visibility: visible; }
+    /* end of the play that moves */
     .pick { padding: 22px 0 4px; }
     .pick p { font-weight: 700; margin-bottom: 10px; }
     .row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 24px; scrollbar-width: none; }
@@ -494,6 +494,17 @@
     .go::after { content: ''; position: absolute; left: 12px; top: 9px; border: solid transparent; border-width: 6px 0 6px 9px; border-left-color: #fff; }
     .play strong { display: block; padding: 8px 10px 0; font-size: 0.92rem; line-height: 1.25; }
     .play span { display: block; padding: 2px 42px 12px 10px; color: #cbd5e1; font-size: 0.8rem; }
+    /* A row to swipe on a phone, two rows of three on a computer. */
+    .can { display: flex; gap: 12px; margin: 24px -24px 0; padding: 2px 24px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 24px; scrollbar-width: none; }
+    .can::-webkit-scrollbar { display: none; }
+    .can:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .thing { flex: 0 0 min(66vw, 250px); scroll-snap-align: start; overflow: hidden; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); }
+    .thing img { display: block; width: 100%; height: auto; }
+    .thing > div { position: relative; padding: 12px 14px 14px; }
+    .thing h3 { font-size: 1rem; line-height: 1.25; padding-right: 48px; margin-bottom: 4px; }
+    .thing p { color: #cbd5e1; font-size: 0.92rem; line-height: 1.4; }
+    .mark { position: absolute; right: 12px; top: 12px; padding: 0 8px; border-radius: 100px; background: #2563eb; color: #fff; font-size: 0.78rem; font-weight: 700; line-height: 20px; }
+    .mark.free { background: #14532d; color: #bbf7d0; }
     .tools { display: grid; gap: 14px; margin-top: 24px; }
     .tool { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); }
     .tool img { width: 100%; height: auto; border-radius: 10px; }
@@ -526,6 +537,7 @@
       .steps li { grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: start; }
       .steps img { width: 200px; height: 200px; }
       .plays { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .can { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0 0; padding: 0; overflow: visible; }
     }
     @media (min-width: 860px) { .tools { grid-template-columns: 1fr 1fr; gap: 20px; } .tool { grid-template-columns: 130px minmax(0, 1fr); padding: 16px; } .tool .btn { padding: 11px 18px; } }
     @media (min-width: 1000px) { .tool { grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: 20px; } }
@@ -726,16 +738,16 @@
     <div class="picture">
       <!-- boards -->
       <div class="devices one" role="img" aria-label="A basketball pick and roll drawn in CourtDraw.">
-        <div class="phone" data-device="phone"><svg class="board" data-moves="" viewBox="40 246 520 508" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="h1-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M462,190 L530,250" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h1-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="h1-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M580,300 L545,190 L455,165" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h1-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="h1-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M530,250 L385,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h1-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="h1-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M455,165 L385,290" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#h1-u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="h1-u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M385,290 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#h1-u5)" stroke-linecap="round"/></g><g data-ball="" data-size="1.08" transform="translate(603.8 323.8)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.08)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="5"><g class="player" transform="translate(528 304.97999999999996) rotate(-90) scale(1.08)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="6"><g class="player" transform="translate(393 160.01999999999998) rotate(-90) scale(1.08)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="2"><g class="player" transform="translate(505 94.98) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SG</text></g></g><g data-t="3"><g class="player" transform="translate(500 505.02) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="4"><g class="player" transform="translate(330 505.02) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PF</text></g></g><g data-t="0"><g class="player" transform="translate(580 300) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="1"><g class="player" transform="translate(462 190.01999999999998) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g></g></svg></div>
+        <div class="phone" data-device="phone"><svg class="board" aria-hidden="true" data-moves="" viewBox="40 246 520 508" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="h1-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M462,190 L530,250" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h1-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="h1-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M580,300 L545,190 L455,165" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h1-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="h1-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M530,250 L385,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h1-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="h1-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M455,165 L385,290" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#h1-u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="h1-u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M385,290 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#h1-u5)" stroke-linecap="round"/></g><g data-ball="" data-size="1.08" transform="translate(603.8 323.8)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.08)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="5"><g class="player" transform="translate(528 304.97999999999996) rotate(-90) scale(1.08)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="6"><g class="player" transform="translate(393 160.01999999999998) rotate(-90) scale(1.08)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="2"><g class="player" transform="translate(505 94.98) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SG</text></g></g><g data-t="3"><g class="player" transform="translate(500 505.02) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="4"><g class="player" transform="translate(330 505.02) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PF</text></g></g><g data-t="0"><g class="player" transform="translate(580 300) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="1"><g class="player" transform="translate(462 190.01999999999998) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g></g></svg></div>
       </div>
       <div class="devices three" role="img" aria-label="Three plays drawn in CourtDraw: a basketball pick and roll, a football overlap and a volleyball attack.">
-        <div class="laptop" data-device="laptop"><svg class="board" data-moves="" viewBox="93.6 46 812.8 508" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="h2-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M462,190 L530,250" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h2-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="h2-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M580,300 L545,190 L455,165" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h2-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="h2-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M530,250 L385,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h2-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="h2-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M455,165 L385,290" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#h2-c4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="h2-c5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M385,290 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#h2-c5)" stroke-linecap="round"/></g><g data-ball="" data-size="1.08" transform="translate(603.8 323.8)"><g class="ball" transform="translate(0 0) scale(1.08)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="5"><g transform="translate(528 304.97999999999996) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="6"><g transform="translate(393 160.01999999999998) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="2"><g transform="translate(505 94.98) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text></g></g><g data-t="3"><g transform="translate(500 505.02) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="4"><g transform="translate(330 505.02) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PF</text></g></g><g data-t="0"><g transform="translate(580 300) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="1"><g transform="translate(462 190.01999999999998) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g></svg></div>
+        <div class="laptop" data-device="laptop"><svg class="board" aria-hidden="true" data-moves="" viewBox="93.6 46 812.8 508" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="h2-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M462,190 L530,250" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h2-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="h2-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M580,300 L545,190 L455,165" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h2-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="h2-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M530,250 L385,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h2-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="h2-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M455,165 L385,290" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#h2-c4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="h2-c5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M385,290 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#h2-c5)" stroke-linecap="round"/></g><g data-ball="" data-size="1.08" transform="translate(603.8 323.8)"><g class="ball" transform="translate(0 0) scale(1.08)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="5"><g transform="translate(528 304.97999999999996) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="6"><g transform="translate(393 160.01999999999998) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="2"><g transform="translate(505 94.98) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SG</text></g></g><g data-t="3"><g transform="translate(500 505.02) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="4"><g transform="translate(330 505.02) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PF</text></g></g><g data-t="0"><g transform="translate(580 300) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="1"><g transform="translate(462 190.01999999999998) scale(1.08)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g></svg></div>
         <div class="tablet" data-device="tablet"><svg class="board" aria-hidden="true" viewBox="106 4.5 788 591" xmlns="http://www.w3.org/2000/svg"><rect x="106" y="4.5" width="788" height="591" fill="#1a3a2a"/><rect width="1000" height="600" fill="#1a3a2a"/><rect x="130" y="60" width="740" height="480" fill="#2d6a4f"/><rect x="130" y="60" width="740" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="65" fill="none" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="4" fill="white"/><rect x="130" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="754" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="130" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><rect x="831" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><circle cx="208" cy="300" r="5" fill="white"/><circle cx="792" cy="300" r="5" fill="white"/><path d="M246,247 A65,65 0 0,1 246,353" fill="none" stroke="white" stroke-width="2"/><path d="M754,247 A65,65 0 0,0 754,353" fill="none" stroke="white" stroke-width="2"/><path d="M130,60 A10,10 0 0,1 140,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,60 A10,10 0 0,0 860,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M130,540 A10,10 0 0,0 140,530" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,540 A10,10 0 0,1 860,530" fill="none" stroke="white" stroke-width="1.5"/><defs><marker id="h3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M530,115 L650,82 L785,95" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h3-m1)" stroke-linecap="round"/><defs><marker id="h3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M640,165 L785,95" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#h3-m2)" stroke-linecap="round"/><defs><marker id="h3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M690,310 L815,285" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h3-m3)" stroke-linecap="round"/><defs><marker id="h3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M785,95 L815,285" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#h3-m4)" stroke-linecap="round"/><g transform="translate(530 115.02000000000001) scale(1.5) translate(-530 -115.02000000000001)"><circle cx="530" cy="115.02000000000001" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="530" y="123.02000000000001" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LB</text></g><g transform="translate(640 165) scale(1.5) translate(-640 -165)"><circle cx="640" cy="165" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="640" y="173" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text></g><g transform="translate(690 310.02000000000004) scale(1.5) translate(-690 -310.02000000000004)"><circle cx="690" cy="310.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="690" y="318.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">ST</text></g><g transform="translate(712 192) scale(1.5) translate(-712 -192)"><circle cx="712" cy="192" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="712" y="200" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RB</text></g><g transform="translate(757 250.02) scale(1.5) translate(-757 -250.02)"><circle cx="757" cy="250.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="757" y="258.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g><g transform="translate(765 345) scale(1.5) translate(-765 -345)"><circle cx="765" cy="345" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="765" y="353" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g><g transform="translate(852 300) scale(1.5) translate(-852 -300)"><circle cx="852" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="852" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></svg></div>
         <div class="phone" data-device="phone"><svg class="board" viewBox="55 40 490 920" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#5a3a2e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4,4"/><circle cx="490" cy="300" r="5" fill="white"/><circle cx="510" cy="300" r="5" fill="white"/><defs><marker id="h4-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M190,340 L460,335" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#h4-u1)" stroke-linecap="round"/><defs><marker id="h4-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M460,335 L445,120" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#h4-u2)" stroke-linecap="round"/><defs><marker id="h4-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M320,110 L445,120" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#h4-u3)" stroke-linecap="round"/><defs><marker id="h4-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M445,120 L735,485" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#h4-u4)" stroke-linecap="round"/><g class="player" transform="translate(190 340.02) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">L</text></g><g class="player" transform="translate(460 334.98) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">S</text></g><g class="player" transform="translate(320 109.97999999999999) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">OH</text></g><g class="player" transform="translate(400 270) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">MB</text></g><g class="player" transform="translate(545 120) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="system-ui">OPP</text></g><g class="player" transform="translate(545 175.02) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">MB</text></g><g class="player" transform="translate(790 330) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">L</text></g></g></svg></div>
       </div>
       <div class="hero-say"><p><b>1</b> C comes up and sets a screen beside the defender of PG.</p><p><b>2</b> PG dribbles around the screen and toward the wing.</p><p><b>3</b> C turns and rolls down the lane. <b>4</b> PG passes to C on the move.</p><p><b>5</b> C finishes at the hoop.</p></div>
       <button type="button" id="hero-again">▶ Play again</button>
-      <script type="application/json" id="hero-moves">{"ball":[580,300],"beside":[22,22],"beats":[{"ms":900,"run":[[1,[[462,190.02],[530,250]]]],"lines":[0]},{"ms":1606,"run":[[0,[[580,300],[545,190],[455,165]]]],"lines":[1],"ball":[[580,300],[545,190],[455,165]],"held":[1,1]},{"ms":1157,"run":[[1,[[530,250],[385,290]]]],"lines":[2,3],"ball":[[455,165],[385,290]],"held":[1,1]},{"ms":900,"run":[],"lines":[4],"ball":[[385,290],[333,300]],"held":[1,0]}],"read":[3210,3000,3420,1866]}</script>
+      <script type="application/json" id="hero-moves">{"play":"basketball_pick_and_roll","ball":[580,300],"beside":[22,22],"beats":[{"ms":900,"run":[[1,[[462,190.02],[530,250]]]],"lines":[0]},{"ms":1606,"run":[[0,[[580,300],[545,190],[455,165]]]],"lines":[1],"ball":[[580,300],[545,190],[455,165]],"held":[1,1]},{"ms":1157,"run":[[1,[[530,250],[385,290]]]],"lines":[2,3],"ball":[[455,165],[385,290]],"held":[1,1]},{"ms":900,"run":[],"lines":[4],"ball":[[385,290],[333,300]],"held":[1,0]}],"read":[3210,3000,3420,1866]}</script>
       <!-- /boards -->
     </div>
     <p class="free">Free on one court. No download, no account, no card.</p>
@@ -755,7 +767,51 @@
   </div>
 </section>
 
-<section class="part dark" id="sports" data-marketing>
+<section class="part dark" id="plays" data-marketing>
+  <div class="container">
+    <h2>Watch 66 Plays Move, Step by Step</h2>
+    <p>Free in 14 sports. Watch a play, read each step, then put it on your board.</p>
+    <div class="plays">
+      <!-- plays -->
+        <a class="play" href="/plays/basketball/pick-and-roll/"><img src="/assets/plays/basketball_pick_and_roll.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Pick and Roll</strong><span>Basketball</span></a>
+        <a class="play" href="/plays/football/overlapping-full-back/"><img src="/assets/plays/football_overlap_left.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Overlapping Full-Back</strong><span>Football</span></a>
+        <a class="play" href="/plays/volleyball/pass-set-hit/"><img src="/assets/plays/volleyball_pass_set_hit.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Pass, Set, Hit</strong><span>Volleyball</span></a>
+        <a class="play" href="/plays/tennis/wide-serve/"><img src="/assets/plays/tennis_serve_wide.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Wide Serve and Open Court</strong><span>Tennis</span></a>
+        <a class="play" href="/plays/padel/lob/"><img src="/assets/plays/padel_lob_take_net.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Lob and Take the Net</strong><span>Padel</span></a>
+        <a class="play" href="/plays/american-football/double-slants/"><img src="/assets/plays/amfootball_double_slants.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Double Slants</strong><span>American Football</span></a>
+      <!-- /plays -->
+    </div>
+    <div class="middle"><a href="/plays/" class="btn btn-ghost">See All Plays</a></div>
+  </div>
+</section>
+
+<section class="part" id="how" data-marketing>
+  <div class="container">
+    <h2>How It Works</h2>
+    <ol class="steps">
+      <li><img src="/assets/steps/1.svg" width="200" height="200" alt="" loading="lazy"><div><h3>Pick your sport.</h3><p>The court opens with the players on it.</p></div></li>
+      <li><img src="/assets/steps/2.svg" width="200" height="200" alt="" loading="lazy"><div><h3>Draw the play.</h3><p>Drag the players. Solid arrows are passes, dashed arrows are runs.</p></div></li>
+      <li><img src="/assets/steps/3.svg" width="200" height="200" alt="" loading="lazy"><div><h3>Send the link.</h3><p>Your team opens the play in the browser, without an account.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- The pictures are taken by scripts/app-pictures.mjs. On a phone the cards are a row to swipe. -->
+<section class="part dark" id="can" data-marketing>
+  <div class="container">
+    <h2>What You Can Do With CourtDraw</h2>
+    <div class="can" role="group" aria-label="What you can do with CourtDraw" tabindex="0">
+      <div class="thing"><img src="/assets/can/animate.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Animate Your Own Plays</h3><p>Draw up to 5 steps and watch them run.</p><span class="mark">Pro</span></div></div>
+      <div class="thing"><img src="/assets/can/link.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Send a Play by Link</h3><p>One step is free. It opens without an account.</p><span class="mark free">Free</span></div></div>
+      <div class="thing"><img src="/assets/can/clip.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Save It as a Video Clip</h3><p>Your steps as a short video, to send or post.</p><span class="mark">Pro</span></div></div>
+      <div class="thing"><img src="/assets/can/media.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Draw on Match Video and Photos</h3><p>Open your own video or photo and draw on it.</p><span class="mark">Pro</span></div></div>
+      <div class="thing"><img src="/assets/can/session.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Plan a Training Session</h3><p>Your saved plays in order, with minutes.</p><span class="mark">Pro</span></div></div>
+      <div class="thing"><img src="/assets/can/print.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Print or PDF</h3><p>On paper for your team, without our mark.</p><span class="mark">Pro</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="sports" data-marketing>
   <div class="container">
     <h2>A Tactics Board for 33 Sports</h2>
     <p>38 courts, pitches, fields, rinks and pools. Your first one is free. Pro opens them all.</p>
@@ -805,38 +861,9 @@
   </div>
 </section>
 
-<section class="part" id="how" data-marketing>
-  <div class="container">
-    <h2>How It Works</h2>
-    <ol class="steps">
-      <li><img src="/assets/steps/1.svg" width="200" height="200" alt="" loading="lazy"><div><h3>Pick your sport.</h3><p>The court opens with the players on it.</p></div></li>
-      <li><img src="/assets/steps/2.svg" width="200" height="200" alt="" loading="lazy"><div><h3>Draw the play.</h3><p>Drag the players. Solid arrows are passes, dashed arrows are runs.</p></div></li>
-      <li><img src="/assets/steps/3.svg" width="200" height="200" alt="" loading="lazy"><div><h3>Send the link.</h3><p>Your team opens the play in the browser, without an account.</p></div></li>
-    </ol>
-  </div>
-</section>
-
-<section class="part dark" id="plays" data-marketing>
-  <div class="container">
-    <h2>Watch 66 Plays Move, Step by Step</h2>
-    <p>Free in 14 sports. Watch a play, read each step, then put it on your board.</p>
-    <div class="plays">
-      <!-- plays -->
-        <a class="play" href="/plays/basketball/pick-and-roll/"><img src="/assets/plays/basketball_pick_and_roll.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Pick and Roll</strong><span>Basketball</span></a>
-        <a class="play" href="/plays/football/overlapping-full-back/"><img src="/assets/plays/football_overlap_left.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Overlapping Full-Back</strong><span>Football</span></a>
-        <a class="play" href="/plays/volleyball/pass-set-hit/"><img src="/assets/plays/volleyball_pass_set_hit.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Pass, Set, Hit</strong><span>Volleyball</span></a>
-        <a class="play" href="/plays/tennis/wide-serve/"><img src="/assets/plays/tennis_serve_wide.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Wide Serve and Open Court</strong><span>Tennis</span></a>
-        <a class="play" href="/plays/padel/lob/"><img src="/assets/plays/padel_lob_take_net.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Lob and Take the Net</strong><span>Padel</span></a>
-        <a class="play" href="/plays/american-football/double-slants/"><img src="/assets/plays/amfootball_double_slants.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Double Slants</strong><span>American Football</span></a>
-      <!-- /plays -->
-    </div>
-    <div class="middle"><a href="/plays/" class="btn btn-ghost">See All Plays</a></div>
-  </div>
-</section>
-
 <!-- Also for coaches who are signed in: without data-marketing it stays. The
      pictures are taken by scripts/tool-pictures.mjs. -->
-<section class="part" id="free-tools">
+<section class="part dark" id="free-tools">
   <div class="container">
     <h2>Two Free Tools for the Match</h2>
     <div class="tools">
@@ -861,7 +888,7 @@
   </div>
 </section>
 
-<section class="part dark" id="pricing" data-marketing>
+<section class="part" id="pricing" data-marketing>
   <div class="container">
     <h2>Free for One Court. Pro for All of Them.</h2>
     <div class="switch" role="group" aria-label="Pro is paid">
@@ -889,9 +916,12 @@
         <a href="login.html?checkout=proMonthly" class="btn btn-primary" id="btn-pro-plan">Start 7-Day Free Trial</a>
         <ul>
           <li>All 38 courts</li>
-          <li>Unlimited saved plays</li>
-          <li>Change every ready-made play</li>
           <li>Animate your own plays, up to 5 steps</li>
+          <li>Change all 66 ready-made plays</li>
+          <li>Save a play as a video clip</li>
+          <li>Draw on match video and photos</li>
+          <li>Training sessions</li>
+          <li>Unlimited saved plays</li>
           <li>Pictures without the mark, and PDF</li>
         </ul>
       </div>
@@ -911,7 +941,7 @@
   </div>
 </section>
 
-<section class="part" id="clubs" data-marketing>
+<section class="part dark" id="clubs" data-marketing>
   <div class="container">
     <h2>One Plan for Your Whole Staff</h2>
     <p>Up to 10 coaches share their plays and use the club's kit and logo.</p>
@@ -919,7 +949,7 @@
   </div>
 </section>
 
-<section class="part dark faq" id="faq" data-marketing>
+<section class="part faq" id="faq" data-marketing>
   <div class="container">
     <h2>Questions</h2>
     <div class="list">
@@ -933,7 +963,7 @@
   </div>
 </section>
 
-<section class="part last" data-marketing>
+<section class="part dark last" data-marketing>
   <div class="container">
     <h2>Draw Your First Play</h2>
     <div class="middle"><a href="/app?courts=1" class="btn btn-primary">Start Drawing Free</a></div>
@@ -1016,10 +1046,11 @@
   </div>
 </footer>
 
+<!-- moving -->
 <script>
 // The play at the top runs once, when the page is there and somebody can see it.
 addEventListener('load', function () {
-  var picture = document.querySelector('.hero .picture'), again = document.getElementById('hero-again'), says = [].slice.call(document.querySelectorAll('.hero-say p')), moves = JSON.parse(document.getElementById('hero-moves').textContent), s = document.createElement('script');
+  var picture = document.querySelector('.picture'), again = document.getElementById('hero-again'), says = [].slice.call(document.querySelectorAll('.hero-say p')), moves = JSON.parse(document.getElementById('hero-moves').textContent), s = document.createElement('script');
   s.src = '/src/play-motion.js';
   s.onload = function () {
     var motion = playMotion({ moves: moves, read: moves.read, svgs: [].slice.call(picture.querySelectorAll('[data-moves]')), show: function (now) {
@@ -1027,7 +1058,7 @@ addEventListener('load', function () {
       again.classList.toggle('on', now.over && !now.playing);
     } });
     picture.classList.add('ready');
-    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'home_play_again', { play_id: 'basketball_pick_and_roll' }); motion.play(); };
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
     if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
     // It rests while it is out of sight.
     new IntersectionObserver(function (seen) {
@@ -1038,6 +1069,7 @@ addEventListener('load', function () {
   document.head.appendChild(s);
 });
 </script>
+<!-- /moving -->
 <script>
   // Localized display pricing. Not live FX — clean round numbers approximating
   // what Stripe Adaptive Pricing will actually charge, so the homepage doesn't

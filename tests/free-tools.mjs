@@ -53,12 +53,12 @@ const stay = page => page.evaluate(() => addEventListener('click', e => { if (e.
 const card = page => page.evaluate(() => { const c = document.getElementById('mc-card'); return c.classList.contains('show') && c.offsetHeight > 0 ? c.querySelector('strong').textContent : ''; });
 const nowOn = (page, court) => page.evaluate(id => { state.courtId = id; setCourtChip(COURTS.find(c => c.id === id)); }, court);
 
-test('homepage: the section stands between the plays and the pricing, with both tools', async () => {
+test('homepage: the section stands between the sports and the pricing, with both tools', async () => {
   for (const size of [PHONE, [320, 640], COMPUTER]) {
     const { ctx, page } = await open(size);
     const got = await page.evaluate(() => { const s = document.getElementById('free-tools'), box = e => e.getBoundingClientRect(), cards = [...s.querySelectorAll('.tool')];
       return { before: s.previousElementSibling.id, after: s.nextElementSibling.id, words: s.innerText.replace(/\s+/g, ' '), links: [...s.querySelectorAll('a')].map(a => `${a.textContent.trim()} ${a.getAttribute('href')} ${box(a).height >= 44}`), beside: Math.abs(box(cards[0]).top - box(cards[1]).top) < 2, below: box(cards[1]).top >= box(cards[0]).bottom }; });
-    assert(got.before === 'plays' && got.after === 'pricing', `between ${got.before} and ${got.after}`);
+    assert(got.before === 'sports' && got.after === 'pricing', `between ${got.before} and ${got.after}`);
     for (const w of ['Two Free Tools for the Match', 'Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.', 'Chart a tennis match point by point and send the numbers to the coach.', 'Free for everyone. No account.']) assert(got.words.includes(w), `"${w}" is missing: ${got.words}`);
     assert(got.links.join() === 'Open Match Day /match-day/ true,Open Match Chart /match-chart true', got.links.join());
     assert(size === COMPUTER ? got.beside : got.below, `${size}: how the cards stand`); await ctx.close();

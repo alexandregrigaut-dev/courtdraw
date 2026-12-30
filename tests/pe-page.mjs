@@ -75,8 +75,9 @@ test('six plays from at least five sports, each with its sport', () => {
   assert(six.length === 6 && new Set(six.map(p => p.sport)).size >= 5, six.map(p => p.sport).join()); assert(six.every(p => !(p.phases || []).length), 'a play with several steps');
 });
 
-test('the price block is the one of the homepage', () => {
-  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login');
+test('the price block is the one of the homepage, apart from the list under Pro', () => {
+  // The list under Pro is shorter here: the page stays as it is while the ads run.
+  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '');
   assert(block(page()) === block(read('index.html')), 'they differ: run node scripts/sync-plays.mjs'); assert(!/["']login\.html/.test(page()), 'an address that is wrong in this folder');
   assert(page().match(/const PRICING = \{[\s\S]*?\};/)[0] === read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0], 'the amounts');
 });
@@ -100,7 +101,7 @@ test('from a small phone to a computer: button and board on the first screen, no
   for (const [size, storage] of [[[360, 740], NO], [[390, 844], NO], [[390, 844], {}], [[768, 1024], NO], [[820, 1180], NO], [[1280, 760], NO]]) {
     const { ctx, p } = await open(b, size, { storage });
     const got = await p.evaluate(() => {
-      const box = e => e.getBoundingClientRect(), shown = [...document.querySelectorAll('.device svg')].filter(s => box(s).width), hero = box(shown[0]), btn = box(document.querySelector('.sp-hero .btn-primary')), cut = [];
+      const box = e => e.getBoundingClientRect(), shown = [...document.querySelectorAll('.device > svg')].filter(s => box(s).width), hero = box(shown[0]), btn = box(document.querySelector('.sp-hero .btn-primary')), cut = [];
       for (const s of shown) { const r = box(s); for (const t of s.querySelectorAll('text')) { const q = box(t); if (q.left < r.left - 1 || q.right > r.right + 1 || q.top < r.top - 1 || q.bottom > r.bottom + 1) cut.push(t.textContent); } }
       return { shown: shown.length, half: hero.top + hero.height / 2, btn: btn.bottom, tall: btn.height, over: document.documentElement.scrollWidth - innerWidth, cut, small: [...document.querySelectorAll('.sport')].filter(e => box(e).height < 44).length, asked: !!document.getElementById('pc-bar') };
     });

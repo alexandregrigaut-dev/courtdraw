@@ -5,7 +5,9 @@
 // Written by: node scripts/sync-plays.mjs
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { picture } from './ad-pages.mjs';
+import { movingDevice, picture } from './ad-pages.mjs';
+import { ANIMATE } from './plan-words.mjs';
+import { movingPicture } from './moving-picture.mjs';
 
 export const PE_FILE = 'pe-teachers/index.html';
 const BOARD = '/app?courts=1', ADDRESS = 'https://courtdraw.app/pe-teachers/', GUIDE = '/guides/coaching-a-sport-you-have-never-played/';
@@ -14,6 +16,10 @@ const ABOUT = 'One board for the sports you teach: %%COURTS%% courts and pitches
 const UNDER = 'Free on one court. No account, no card.';
 export const PE_COURTS = [['basketball_half', 'Basketball'], ['volleyball', 'Volleyball'], ['football_full', 'Football / Soccer'], ['netball', 'Netball'], ['handball', 'Handball'], ['badminton_singles', 'Badminton']];
 const PLAYS = ['basketball_give_and_go', 'volleyball_pass_set_hit', 'football_give_and_go', 'netball_circle_feed', 'badminton_clear_drop', 'rugby_draw_and_pass'];
+// The play at the top, in words for somebody who never played basketball.
+const TOP = 'basketball_give_and_go', TOP_WORDS = ['PG passes to SF, a teammate at the side.', 'PG walks away, as if there were nothing left to do.', 'PG runs past the defender to the basket.', 'SF passes the ball back.', 'PG shoots from close to the basket.'];
+// What Pro adds, for a teacher.
+const PRO = ['All %%COURTS%% courts', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
   ['In class', 'Hold up the tablet or put the board on the big screen, and move the players while you explain.'],
@@ -80,7 +86,8 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
   };
 
   // The price block, its styles and its script, as they stand on the homepage.
-  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login');
+  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login')
+    .replace(/<li>All \d+ courts<\/li>[\s\S]*?(?=\s*<\/ul>)/, () => PRO.map(l => `<li>${fill(l)}</li>`).join('\n          '));
   const planStyle = get(home, / {4}\.switch \{[\s\S]*?\.plan li::before[^\n]*\n/, 'the style of the price block') + get(home, / {4}@media \(min-width: 860px\) \{ \.plans[^\n]*\n/, 'the style of the plans');
   // Only the homepage may ask GeoJS for the country: the privacy page says so.
   const planScript = put(get(home, /<script>\s*\/\/ Localized display pricing[\s\S]*?<\/script>/, 'the script of the prices').replace(/'login\.html/g, "'/login.html"),
@@ -95,7 +102,7 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
       ${button('Draw a play, free')}
       <p class="under" style="margin-top:12px;">${UNDER}</p>
     </div>
-    ${device('volleyball_w_receive', 'A volleyball court in CourtDraw with every player in place and arrows for where to move.', 'a')}
+    ${movingDevice(movingPicture(plays, TOP, esc, TOP_WORDS), { alt: 'A give-and-go drawn on a basketball half court in CourtDraw: a player passes, runs past the defender and gets the ball back.', more: '/plays/' })}
   </div>
 </section>
 
@@ -179,5 +186,5 @@ ${FAQ.map(([q, a]) => `      <div class="faq-item">\n        <h3>${esc(q)}</h3>\
   page = put(page, /(<ol class="bc-list">)[\s\S]*?(\n *<\/ol>)/, (_, a, z) => `${a}\n        <li><a href="/">Home</a></li>\n        <li>PE Teachers</li>${z}`);
   page = page.replace(/href="\/app\?court=basketball_half" class="btn btn-primary" style/, `href="${BOARD}" class="btn btn-primary" style`);
   page = put(page, /( *<\/style>)/, (_, a) => STYLE + planStyle + a);
-  return put(page, /\n<\/body>/, `\n${planScript}\n\n</body>`);
+  return put(page, /\n<\/body>/, () => `\n${planScript}\n\n</body>`);
 }

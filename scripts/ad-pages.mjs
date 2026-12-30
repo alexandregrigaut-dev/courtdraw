@@ -8,6 +8,7 @@
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { MOVING_SCRIPT, MOVING_STYLE, movingPicture } from './moving-picture.mjs';
 import { ANIMATE, WATCH } from './plan-words.mjs';
 
 const OFFLINE = 'Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.';
@@ -20,7 +21,7 @@ export const AD = {
     line: 'Drag your players, draw cuts, passes and screens, and send the play to your team by link.',
     button: 'Start Drawing Free', play: ['basketball_pick_and_roll', 'Open the Pick and Roll'],
     under: 'Free on one court. No download, no account, no card.',
-    picture: { play: 'basketball_pick_and_roll', crop: [250, 46, 500, 508], alt: 'Pick and roll drawn on a half court in CourtDraw: the center screens, rolls to the hoop and gets the pass.' },
+    picture: { more: '/plays/#basketball', alt: 'Pick and roll drawn on a half court in CourtDraw: the center screens, rolls to the hoop and gets the pass.' },
     benefits: [
       ['Your team sees the play before practice', 'Send a link. It opens in the browser on their phone, with nothing to install.'],
       ['Start from a play, not an empty court', 'Open the pick and roll, Horns or a baseline inbounds set, then change it for your team.'],
@@ -50,7 +51,7 @@ export const AD = {
     line: 'Pick a formation, drag the players and send the line-up to your team by link.',
     button: 'Set Up Your Team Free', play: ['football_overlap_left', 'Open the Overlapping Full-Back'],
     under: 'Free on one pitch. No download, no account, no card.',
-    picture: { formation: '4-3-3', court: 'football_full', crop: [106, 36, 788, 528], big: 1.4, alt: 'A 4-3-3 line-up on a full football pitch in CourtDraw, with six formations to choose from.' },
+    picture: { more: '/plays/#football', formations: 'football_full', wide: '255 40 645 430', alt: 'An overlap drawn on a football pitch in CourtDraw: the left-back runs outside the winger, gets the pass and crosses.' },
     benefits: [
       ['Your line-up in a few taps', 'Choose from six formations, including 4-3-3, 4-4-2 and 3-5-2, then drag any player.'],
       ['The team sees it before training', 'Send the link to your group. It opens in the browser, with nothing to install.'],
@@ -91,7 +92,11 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
     .device .upright { width: auto; height: min(420px, 74vw); }
     .chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
     .chip { padding: 5px 12px; border: 1px solid var(--border2); border-radius: 100px; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; }
-    .chip.on { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .ad-hero .says { width: 0; min-width: min(100%, 290px); margin: 0 auto; }
+    .ad-hero .says .hero-say { max-width: none; }
+    .says .under-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 2px; }
+    .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .says #hero-again { padding: 0; }
     @media (min-width: 681px) {
       .device .upright { display: none; }
       .device .wide { display: block; width: auto; height: min(400px, 46vw); max-width: 100%; }
@@ -102,6 +107,7 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
       .ad-hero .line { margin-left: 0; }
       .ad-hero .play { display: block; padding-left: 0; }
       .device { margin-top: 0; }
+      .ad-hero .container > :first-child { margin-bottom: 107px; }   /* beside the picture, not beside its sentence */
       .device .wide { height: 340px; }
     }
     .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
@@ -113,8 +119,20 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
     .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
     @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
     .plans-line { text-align: center; color: #cbd5e1; margin-top: 24px; }
-    /* end of first screen, benefits and plans */
+${MOVING_STYLE}    /* end of first screen, benefits and plans */
 `;
+
+// The play that moves, its sentence and the way to the other plays of the sport.
+export const movingDevice = (top, { alt, more, wide, after = '' }) => `<div class="picture">
+      <div class="device" role="img" aria-label="${alt}">
+      ${top.upright('up', 'class="upright" aria-hidden="true"')}
+      ${top.flat('wide', 'class="wide" aria-hidden="true"', wide)}
+      </div>
+      <div class="says">
+      ${top.says}
+      <div class="under-play"><a href="${more}">More plays, step by step</a>${top.again}</div>
+      </div>${after}
+      ${top.data}`;
 
 // One drawing of the library cut to the court, lying down and standing up. The
 // app turns the board the same way on an upright phone.
@@ -129,15 +147,13 @@ export function picture(svg, [x, y, w, h], alt, big, on = '') {
       ${open('wide', [x, y, w, h])}${own(inner, 'wide')}</svg>`;
 }
 
-export async function adPage(root, sport, page, plays, playList, { esc, playToSvg }) {
+export async function adPage(root, sport, page, plays, playList, { esc }) {
   const ad = AD[sport], require = createRequire(path.join(root, 'x.js'));
   const { fill } = require('./scripts/court-count.js'), { getFormations } = await import(pathToFileURL(path.join(root, 'src/sports-config.js')));
   const put = (text, re, to) => { if (!re.test(text)) throw new Error(`${ad.file}: ${re} is not there`); return text.replace(re, typeof to === 'function' ? to : () => to); };
   const link = `<a href="${ad.board}" class="btn btn-primary btn-lg">${ad.button}</a>`;
-  const { picture: pic } = ad, formations = pic.formation && getFormations(pic.court);
-  const board = pic.play ? plays.find(p => p.id === pic.play)
-    : { courtId: pic.court, objects: [], tokens: formations.find(f => f.id === pic.formation).tokens.filter(t => t.team === 'blue') };
-  const chips = formations ? `\n    <ul class="chips">${formations.map(f => `<li class="chip${f.id === pic.formation ? ' on' : ''}">${esc(f.name)}</li>`).join('')}</ul>` : '';
+  const { picture: pic } = ad, top = movingPicture(plays, ad.play[0], esc);
+  const chips = pic.formations ? `\n      <ul class="chips">${getFormations(pic.formations).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>` : '';
   const item = ([h, p], tag) => `<${tag}>${esc(h)}</${tag}>\n        <p>${esc(p)}</p>`;
   const list = l => `<ul>${l.map(x => `<li>${esc(fill(x))}</li>`).join('')}</ul>`;
 
@@ -159,11 +175,7 @@ export async function adPage(root, sport, page, plays, playList, { esc, playToSv
       <div><a href="/app?play=${ad.play[0]}" class="play">${esc(ad.play[1])}</a></div>
       <p class="under">${esc(ad.under)}</p>
     </div>
-    <div>
-    <div class="device">
-      ${picture(playToSvg(board), pic.crop, esc(pic.alt), pic.big)}
-    </div>${chips}
-    </div>
+    ${movingDevice(top, { ...pic, alt: esc(pic.alt), after: chips })}
   </div>
 </section>
 
@@ -251,5 +263,6 @@ ${related}
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
   page = put(page, /( *<\/style>)/, (_, a) => STYLE + a);
+  page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${MOVING_SCRIPT}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=[^"]*"/g, `href="${ad.board}"`);
 }
