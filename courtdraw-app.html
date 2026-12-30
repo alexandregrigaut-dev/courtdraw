@@ -11252,7 +11252,7 @@ async function watchPlay(id, place) {
       if (b.getAttribute('aria-label') !== word) { b.setAttribute('aria-label', word); b.textContent = (s.playing ? '❚❚ ' : '▶ ') + word; }
     } });
     w.classList.remove('loading');
-    if (!mine.motion.still) setTimeout(() => { if (_watch === mine && !mine.motion.begun()) mine.motion.play(); }, 700);
+    if (!mine.motion.still) mine.start = setTimeout(() => { if (_watch === mine && !mine.motion.begun()) mine.motion.play(); }, 700);
   } catch {
     if (_watch === mine) { w.classList.remove('loading'); w.classList.add('failed'); }
   }
@@ -12250,7 +12250,7 @@ atStart(init);
       <button type="button" id="ww-play" onclick="_watch.motion.playing() ? _watch.motion.stop() : _watch.motion.play()"></button>
       <button type="button" id="ww-next" onclick="_watch.motion.next()" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.500 2H14v12h-2.500zM2 2v12l8.500-6z"/></svg></button>
     </div>
-    <div class="ww-links"><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="_watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
+    <div class="ww-links"><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
     <p class="ww-failed" role="alert">This play did not load. Check your connection.<a target="_blank" rel="noopener">Open its page</a></p>
   </div>
 </div>
