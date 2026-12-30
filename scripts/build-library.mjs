@@ -3,12 +3,16 @@
 //   id | sport | court | name | category | description | players | arrows
 //   a player:  b or r : label : x,y          (blue or red, on a court of 1000 x 600)
 //   an arrow:  kind : b or r : x,y>x,y>...   (run, move, pass or shot)
+// And the addresses of the plays that have a page of their own (play-pages-data.js),
+// for the link on their cards: stepsOf(id).
 //
 // Run: node scripts/build-library.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+const { PLAY_PAGES, addressOf } = createRequire(import.meta.url)('./play-pages-data.js');
 const TEAM = { b: ['blue', '#60a5fa'], r: ['red', '#ef4444'] };
 const round = v => Number(v.toFixed(4));
 const list = s => (s ? s.split(';').map(x => x.trim().split(':')) : []);
@@ -20,7 +24,7 @@ function arrow([kind, team, points]) {
   return { ...style, points: points.split('>').map(p => p.split(',').map(Number)) };
 }
 
-export function build(text) {
+export function build(text, pages = PLAY_PAGES) {
   const plays = text.trim().split('\n').map(line => {
     const [id, sport, courtId, name, category, description, players, arrows] = line.split(' | ');
     return { id, sport, courtId, name, category, description,
@@ -32,7 +36,11 @@ export function build(text) {
 const TACTICS_LIBRARY = [
 ${plays.map(p => JSON.stringify(p)).join(',\n')}
 ];
-if (typeof window !== 'undefined') window.TACTICS_LIBRARY = TACTICS_LIBRARY;
+// The plays with a moving page, and what the link to it says when it is not the usual.
+const PLAY_STEPS = ${JSON.stringify(Object.fromEntries(pages.map(p => [p.id, addressOf(p)])))};
+const PLAY_STEPS_WORDS = ${JSON.stringify(Object.fromEntries(pages.filter(p => p.link).map(p => [p.id, p.link])))};
+const stepsOf = id => (typeof PLAY_STEPS[id] === 'string' ? { href: PLAY_STEPS[id], words: PLAY_STEPS_WORDS[id] || 'Watch it step by step' } : null);
+if (typeof window !== 'undefined') Object.assign(window, { TACTICS_LIBRARY, stepsOf });
 if (typeof module !== 'undefined' && module.exports) module.exports = TACTICS_LIBRARY;
 `;
 }

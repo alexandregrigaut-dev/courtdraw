@@ -2064,7 +2064,7 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
   display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 12px; padding: 16px 20px; overflow-y: auto; flex: 1; min-height: 0;
   -webkit-overflow-scrolling: touch;
-  align-items: start; /* cards size to their own content — prevents overflow:hidden clipping the body */
+  align-content: start; /* the cards of a row are as high as the highest, and no higher when there are few */
 }
 #community-lib-pagination {
   display: none; align-items: center; justify-content: space-between;
@@ -2084,8 +2084,11 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
   background: rgba(255,255,255,0.06); border-radius: 12px;
   border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
   transition: transform 0.15s, border-color 0.15s, background 0.15s;
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; position: relative;
 }
+/* The whole card is this button; the links of the card lie on top of it, beside it in the page. */
+.comm-card-open { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.comm-card a, .comm-unpub-btn { position: relative; z-index: 1; }
 .comm-card:hover { transform: translateY(-2px); border-color: #3b82f6; background: rgba(59,130,246,0.12); }
 .comm-card-thumb {
   width: 100%; aspect-ratio: 5/3; background: #0a1628;
@@ -2094,7 +2097,7 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
 }
 .comm-card-thumb svg { width: 100%; height: 100%; display: block; }
 .comm-card-body {
-  padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1;
 }
 /* Clamp name to 2 lines max — long names get an ellipsis instead of pushing badges/author down. */
 .comm-card-name {
@@ -2119,6 +2122,14 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
 }
 .comm-author { font-size: 11px; color: #94a3b8; margin-top: 4px; }
 a.comm-author { display: inline-block; text-decoration: none; color: #60a5fa; }
+/* 44 px to touch; the space around it is partly its own. */
+.comm-steps {
+  display: flex; align-items: center; align-self: flex-start; gap: 6px; min-height: 44px; margin: auto 0 -10px;
+  font-size: 13px; line-height: 1.3; font-weight: 600; color: #93c5fd; text-decoration: none;
+}
+.comm-steps svg { flex-shrink: 0; }
+.comm-steps span { text-decoration: underline; text-underline-offset: 3px; }
+.comm-steps:hover { color: #bfdbfe; }
 a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 .comm-unpub-btn {
   margin-top: 8px; padding: 3px 10px; font-size: 11px; font-weight: 600;
@@ -11105,8 +11116,14 @@ function renderCommunityGrid() {
     const authorHtml = (t._source === 'published' && t.authorName && t.authorName !== 'CourtDraw Team')
       ? `<a href="/c/${encodeURIComponent(t.authorName)}" class="comm-author" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="View ${author}'s profile">@${author}</a>`
       : `<div class="comm-author">${author}</div>`;
-    return `<div class="comm-card" onclick="handleCommPlayClick(${idx})" role="button" tabindex="0"
-              aria-label="Load ${name}" onkeydown="if(event.key==='Enter'||event.key===' ')handleCommPlayClick(${idx})">
+    // Our own plays that have a moving page (tactics-library.js). A new tab, like
+    // the profiles: the board stays as it is behind it.
+    const steps = t._source === 'seed' && window.stepsOf && stepsOf(t.id);
+    const stepsLink = steps
+      ? `<a href="${steps.href}" class="comm-steps" target="_blank" rel="noopener" onclick="event.stopPropagation();openedSteps('${t.id}')" aria-label="${steps.words}: ${name}, opens in a new tab"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg><span>${steps.words}</span></a>`
+      : '';
+    return `<div class="comm-card">
+      <button type="button" class="comm-card-open" onclick="handleCommPlayClick(${idx})" aria-label="Load ${name}"></button>
       ${thumbHtml}
       <div class="comm-card-body">
         <div class="comm-card-name">${name}</div>
@@ -11115,12 +11132,17 @@ function renderCommunityGrid() {
         ${authorHtml}
         ${saveCountBadge}
         ${unpubBtn}
+        ${stepsLink}
       </div>
     </div>`;
   }).join('');
 }
 
 // ── Play click handler ────────────────────────────────────────────────────────
+
+function openedSteps(id) {
+  try { gtag('event', 'play_steps_open', { play_id: id }); } catch {}
+}
 
 function handleCommPlayClick(sliceIdx) {
   const slice = window._commCurrentSlice;
