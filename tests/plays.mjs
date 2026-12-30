@@ -327,7 +327,7 @@ test('nobody covers anybody: every player and every label can be seen, at the st
   assert(!bad.length, `${bad.length}: ${bad.join(' | ')}`);
 });
 test('on a phone the picture is on the first screen, and often its buttons too', async () => {
-  for (const [size, most] of [[SMALL, .3], [[375, 600], .2], [IPHONE, .6], [[390, 760], 1]]) { const { ctx, page } = await open(size, '/plays/', { still: true }), below = [], cut = [];
+  for (const [size, most] of [[SMALL, .3], [[375, 600], .4], [IPHONE, .7], [[390, 760], 1]]) { const { ctx, page } = await open(size, '/plays/', { still: true }), below = [], cut = [];
     for (const p of PAGES) { await page.goto(BASE + address(p)); const [picture, bar] = await page.evaluate(() => ['.pl-board', '.pl-bar'].map(q => document.querySelector(q).getBoundingClientRect().bottom)); if (picture > size[1]) cut.push(p.id); if (bar > size[1]) below.push(p.id); }
     assert(cut.length <= PAGES.length * .05, `${size}: cut off on ${cut}`); assert(1 - below.length / PAGES.length >= most, `${size}: ${below.length} of ${PAGES.length} pages have their buttons below: ${below.slice(0, 5)}`); await ctx.close(); }
 });

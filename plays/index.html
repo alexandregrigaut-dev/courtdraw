@@ -208,7 +208,7 @@
       .pl-open .btn { width: 100%; padding-left: 12px; padding-right: 12px; font-size: 1rem; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .pl-board .lying { display: none; } .pl-board .upright { display: block; }
+      .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
     }
     @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
   </style>

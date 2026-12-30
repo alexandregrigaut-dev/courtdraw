@@ -214,7 +214,7 @@
       .pl-open .btn { width: 100%; padding-left: 12px; padding-right: 12px; font-size: 1rem; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .pl-board .lying { display: none; } .pl-board .upright { display: block; }
+      .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
     }
     @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
   </style>
@@ -288,7 +288,7 @@
       <path d="M2 9 Q8 12,12 12 Q16 12,22 9" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
       <path d="M2 15 Q8 12,12 12 Q16 12,22 15" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     </svg></g></g><g data-t="2"><g transform="translate(945 190.01999999999998) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text></g></g><g data-t="3"><g transform="translate(655 400.02) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></g></g><g data-t="0"><g transform="translate(62 345) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text></g></g><g data-t="1"><g transform="translate(62 450) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text></g></g></svg>
-          <svg class="upright" viewBox="74 25.6 452 955.8" data-room="74 25.6 452 955.8" style="background:#0d2233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stacking, Pickleball diagram"><title>Stacking, Pickleball diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/>
+          <svg class="upright" viewBox="74 25.6 452 955.8" data-room="74 25.6 452 955.8" style="--least:379px;background:#0d2233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stacking, Pickleball diagram"><title>Stacking, Pickleball diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/>
       <rect x="70" y="104" width="860" height="392" fill="#1a4a6e"/>
       <rect x="70" y="104" width="860" height="392" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="104" x2="500" y2="496" stroke="white" stroke-width="3"/>
