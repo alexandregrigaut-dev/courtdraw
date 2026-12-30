@@ -27,10 +27,13 @@ for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
     for (let f; (f = queue.shift());) {
       await page.goto(`${BASE}/${f}`, { waitUntil: 'domcontentloaded' }); await page.addStyleTag({ content: 'nav, footer, .compare-table { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
       const out = await page.evaluate(() => [...document.querySelectorAll('nav *, footer *, .compare-table, .compare-table *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > 320.5; }).map(e => `${e.className || e.tagName} ends at ${Math.round(e.getBoundingClientRect().right)}`)); if (out.length) bad.push(`${f}: ${out.slice(0, 2)}`);
+      // "Sign in" and "Try Free" stay on one line.
+      for (const width of [320, 340, 375, 390]) { await page.setViewportSize({ width, height: 568 }); for (const t of await page.$$eval('.nav-cta .btn', bs => bs.filter(b => b.getBoundingClientRect().height > parseFloat(getComputedStyle(b).fontSize) * 3.6).map(b => b.textContent))) bad.push(`${f}: "${t}" on two lines at ${width}`); }
+      await page.setViewportSize({ width: 320, height: 568 });
     }
     await ctx.close();
   }));
-  if (pages.length > 75 && !bad.length) console.log(`  ✓ [${engine}] ${pages.length} menus and footers, and the table of the guide, end inside 320 px`); else { failed++; console.log(`  ✗ [${engine}] ${pages.length} menus and footers, and the table of the guide, end inside 320 px\n      ${bad.length}: ${bad.slice(0, 12).join(' | ')}`); }
+  if (pages.length > 75 && !bad.length) console.log(`  ✓ [${engine}] ${pages.length} menus and footers, and the table of the guide, end inside 320 px, and no button breaks`); else { failed++; console.log(`  ✗ [${engine}] ${pages.length} menus and footers, and the table of the guide, end inside 320 px\n      ${bad.length}: ${bad.slice(0, 12).join(' | ')}`); }
   await browser.close();
 }
 srv.close(); console.log(`\n${ran - failed}/${ran} passed`); process.exit(failed ? 1 : 0);

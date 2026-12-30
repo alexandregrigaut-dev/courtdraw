@@ -722,7 +722,7 @@ const PLAY_PAGES = [
     related: ['football_build_up', 'football_counter_3v2', 'football_corner_near_post'],
   },
   {
-    id: 'futsal_give_and_go_line', sport: 'futsal', slug: 'give-and-go-down-the-line', name: 'Give-and-Go Down the Line', show: [420, 960],
+    id: 'futsal_give_and_go_line', sport: 'futsal', slug: 'give-and-go-down-the-line', name: 'Give-and-Go Down the Line', show: [420, 960], beside: [-16, -27],
     title: 'Futsal Give-and-Go Down the Line: Diagram | CourtDraw',
     description: 'A futsal give-and-go down the line: a moving diagram of the pass inside, the run on the wing and the finish at the far post, with points and mistakes.',
     h1: 'Futsal Give-and-Go: Down the Line and Across the Goal',
@@ -849,7 +849,7 @@ const PLAY_PAGES = [
     beats: [
       { steps: [{ do: [0], say: 'A plays deep into the diagonal corner.' }] },
       { steps: [{ do: [1], say: 'B answers on the same diagonal.' }] },
-      { steps: [{ do: [2], say: 'A changes direction and goes down the line.' }, { do: [3], say: 'B has to run to the other corner.' }] }],
+      { steps: [{ do: [2], say: 'A now goes down the line.' }, { do: [3], say: 'B runs to the other corner.' }] }],
     points: [
       'The diagonal is the safe way: the net is lower in the middle, and the court is longer.',
       'Wait for a ball you can hit in balance. From a stretch, go cross-court again.',

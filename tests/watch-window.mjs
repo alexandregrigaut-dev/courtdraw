@@ -1,0 +1,280 @@
+// The window in the app that shows a ready-made play moving, one step at a time:
+// from "Watch it step by step" in the Community, and from the play button of the
+// board while such a play is open and unchanged.
+//
+// The real app and the real pages in Chromium and WebKit, Firebase replaced by a stub.
+//
+// Run: node tests/watch-window.mjs [part of a test name]
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+function loadPlaywright() {
+  for (const id of ['playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js', '/opt/node22/lib/node_modules/playwright/index.js']) {
+    try { return require(id); } catch { /* try next */ }
+  }
+  throw new Error('Playwright not found. Install it:  npm i -g playwright');
+}
+const pw = loadPlaywright();
+const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const srv = http.createServer(async (q, r) => {
+  const u = new URL(q.url, 'http://x');
+  const f = path.join(ROOT, u.pathname === '/app' ? 'courtdraw-app.html' : decodeURIComponent(u.pathname).replace(/\/$/, '/index.html'));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' });
+  fs.createReadStream(f).pipe(r);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${srv.address().port}`;
+
+const FIREBASE = `
+const none = () => ({});
+export const initializeApp = none, getFirestore = none, doc = none, collection = none, arrayUnion = none;
+export const getAuth = () => ({ currentUser: null, authStateReady: async () => {} });
+export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(null), 0); return () => {}; };
+const later = async () => ({ exists: () => false, data: none, docs: [], forEach() {}, empty: true });
+export const getDoc = later, getDocs = later, setDoc = later, deleteDoc = later;
+export const signOut = later, signInWithPopup = later, setPersistence = later, updateProfile = later,
+  createUserWithEmailAndPassword = later, signInWithEmailAndPassword = later, sendPasswordResetEmail = later;
+export const getAdditionalUserInfo = none, browserLocalPersistence = {}, browserSessionPersistence = {};
+export class GoogleAuthProvider { setCustomParameters() {} }
+`;
+const LIBRARY = require(path.join(ROOT, 'tactics-library.js'));
+const { PLAY_PAGES, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
+const PAGES = PLAY_PAGES.filter(p => p.beats), byId = id => LIBRARY.find(p => p.id === id);
+
+let browser;
+const PHONES = { 'smallest phone': [320, 568], 'small iPhone': [375, 600], iPhone: [390, 760] };
+const TABLES = { iPad: [820, 1180], 'iPad on its side': [1180, 820] };
+const FLAT = { 'smallest phone on its side': [568, 320], 'iPhone on its side': [750, 343], 'Android phone on its side': [880, 412] };
+const SCREENS = { ...PHONES, ...TABLES, computer: [1440, 900], ...FLAT };
+async function open(size = 'computer', { address = '/app', still = false, storage = {}, theme = 'dark', plan = '' } = {}) {
+  const [width, height] = SCREENS[size], touch = size !== 'computer';
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: still ? 'reduce' : 'no-preference' });
+  await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
+    { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'american_football', ...storage });
+  await ctx.route(u => u.origin !== BASE, r => r.abort());
+  await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
+  await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ plays: [], total: 0 }) }));
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
+  await page.goto(BASE + address); await page.waitForFunction(() => document.querySelector('.player-token'));
+  await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[p] = true; }, [theme, plan]);
+  return { ctx, page };
+}
+const press = (page, l) => (page.viewportSize().width === 1440 ? l.click() : l.tap());
+const ready = page => page.waitForFunction(() => document.querySelector('#watch-window.open .ww-stage svg'));
+const shut = page => page.waitForFunction(() => !document.querySelector('#watch-window').classList.contains('open'));
+const onBoard = async (page, id) => { await page.evaluate(i => loadCommunityPlay(_libraryPlays().find(p => p.id === i)), id); };
+const watch = async (page, id) => { await page.evaluate(i => watchPlay(i, 'community'), id); await ready(page); };
+async function community(page, sport = 'All') {
+  await page.evaluate(() => openCommunityLibrary()); await page.waitForFunction(() => window.__communityPlays);
+  await page.waitForTimeout(150); await page.evaluate(s => { commLibState.sport = s; commLibState.page = 0; renderCommunityGrid(); }, sport);
+}
+const link = (page, id) => page.locator(`.comm-steps[href="${pageOf(id)}"]`);
+// What the window shows now.
+const now = page => page.evaluate(() => {
+  const w = document.getElementById('watch-window'), svg = w.querySelector('.ww-stage svg'), shift = g => { const m = (g.getAttribute('transform') || '').match(/translate\(([-\d.]+)[ ,]([-\d.]+)/); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  return { say: [...w.querySelectorAll('.ww-say p')].filter(p => getComputedStyle(p).visibility === 'visible').map(p => p.innerText.replace(/\s+/g, ' ').trim()),
+    marks: [...w.querySelectorAll('.ww-marks i')].map(i => (i.classList.contains('now') ? 'now' : i.classList.contains('was') ? 'was' : '')), who: [...svg.querySelectorAll('[data-t]')].sort((a, b) => a.dataset.t - b.dataset.t).map(shift),
+    lines: [...svg.querySelectorAll('[data-a]')].map(a => Number(a.style.opacity || 1)), button: w.querySelector('#ww-play').getAttribute('aria-label') };
+});
+const sentences = p => p.beats.map(b => b.steps.map(s => s.say));
+
+// ── One source ──
+test('the app has no copy of the sentences, no second motion, and no page in a frame', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'courtdraw-app.html'), 'utf8');
+  for (const p of PAGES) for (const s of p.beats.flatMap(b => b.steps)) assert(s.say.length < 25 || !app.includes(s.say), `${p.id}: "${s.say}" stands in the app`);
+  assert(!/<iframe/i.test(app.slice(app.indexOf('id="watch-window"'), app.indexOf('id="watch-window"') + 3000)), 'a frame');
+  assert(/X-Frame-Options = "DENY"/.test(fs.readFileSync(path.join(ROOT, 'netlify.toml'), 'utf8')), 'X-Frame-Options');
+  assert(app.includes('/src/play-motion.js') && /playMotion\(/.test(app), 'the app does not use the engine of the pages');
+  // And it does not load the engine before somebody watches.
+  assert(!/<script[^>]*src="[^"]*play-motion/.test(app), 'the app loads it at the start');
+});
+
+// ── What it looks like ──
+// Everything on one screen; every label can be read; the ball lies on no label.
+const look = page => page.evaluate(() => {
+  const w = document.getElementById('watch-window'), box = w.querySelector('.ww-box'), out = [], r = e => e.getBoundingClientRect(), svg = w.querySelector('.ww-stage svg');
+  for (const e of [w, ...w.querySelectorAll('*')]) if (!e.closest('svg') && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) && !['visible'].includes(getComputedStyle(e).overflowY)) out.push(`${e.className || e.id} scrolls or is cut off`);
+  const parts = ['.ww-name', '.ww-sport', '.ww-close', '.ww-stage svg', '.ww-marks', '.ww-say', '#ww-back', '#ww-play', '#ww-next', '.ww-use', '.ww-tips'].map(q => [q, w.querySelector(q)]);
+  for (const [q, e] of parts) { if (!e) { out.push(q + ' is missing'); continue; } const b = r(e); if (!b.width || b.left < -.5 || b.top < -.5 || b.right > innerWidth + .5 || b.bottom > innerHeight + .5) out.push(`${q} is outside: ${JSON.stringify(b)}`); if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).textOverflow !== 'ellipsis') out.push(q + ' is too wide'); }
+  for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const a = r(parts[i][1]), b = r(parts[j][1]); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`${parts[i][0]} lies on ${parts[j][0]}`); }
+  for (const e of [...w.querySelectorAll('button, a')].filter(e => e.getClientRects().length)) { const b = r(e); if (b.height < 44 || b.width < 44) out.push(`${e.className || e.id}: ${b.width} x ${b.height}`); }
+  const m = svg.getScreenCTM(), room = r(svg), k0 = r(w.querySelector('.ww-stage'));
+  const discs = [...svg.querySelectorAll('[data-t], [data-ball]')].map(g => {
+    const ball = g.hasAttribute('data-ball'), e = g.querySelector(ball ? '.ball' : 'circle'), t = e.getScreenCTM(), k = Math.hypot(t.a, t.b), cx = ball ? 0 : e.cx.baseVal.value, cy = ball ? 0 : e.cy.baseVal.value, x = t.a * cx + t.c * cy + t.e, y = t.b * cx + t.d * cy + t.f, rad = (ball ? 15 : 24) * k;
+    const inside = x - rad >= room.left - 2 && x + rad <= room.right + 2 && y - rad >= room.top - 2 && y + rad <= room.bottom + 2, l = !ball && g.querySelector('text'), font = l ? parseFloat(l.getAttribute('font-size')) * k : 0;
+    return { ball, x, y, r: rad, inside, name: l ? l.textContent : 'the ball', font, w: l ? l.getComputedTextLength() * k : rad, h: l ? font * .72 : rad };
+  });
+  discs.forEach((d, i) => { const over = discs.slice(i + 1), under = (x, y) => over.some(o => Math.hypot(o.x - x, o.y - y) < o.r); let all = 0, hid = 0, word = 0, lost = 0; const N = 24;
+    for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const u = (a + .5) / N * 2 - 1, v = (b + .5) / N * 2 - 1; if (u * u + v * v <= 1) { all++; if (under(d.x + u * d.r, d.y + v * d.r)) hid++; } word++; if (under(d.x + u * d.w / 2, d.y + v * d.h / 2)) lost++; }
+    if (hid / all > 1 / 3) out.push(`${d.name} is ${Math.round(hid / all * 100)}% covered`); if (!d.ball && lost / word > .05) out.push(`the label ${d.name} is ${Math.round(lost / word * 100)}% covered`); if (!d.inside) out.push(`${d.name} is cut off`);
+    if (!d.ball && d.font < (innerHeight < 340 ? 8.3 : innerHeight < 380 ? 9 : innerWidth < 340 ? 9 : 10)) out.push(`the label ${d.name} is ${d.font.toFixed(1)} px high`); });
+  return { out, say: r(w.querySelector('.ww-say')).height + '/' + r(svg).top, upright: svg.classList.contains('upright'), share: Math.max(room.width / k0.width, room.height / k0.height), box: [r(box).width / innerWidth, r(box).height / innerHeight] };
+});
+for (const size of Object.keys(SCREENS)) test(`${size}: every play is on one screen, at the start and after every step, and nothing jumps`, async () => {
+  const { ctx, page } = await open(size, { still: true }), bad = [], phone = PHONES[size] || FLAT[size];
+  for (const p of PAGES) {
+    await watch(page, p.id); let first;
+    for (let k = 0; k <= p.beats.length; k++) {
+      if (k) await press(page, page.locator('#ww-next'));
+      const l = await look(page); first ||= l; for (const o of l.out) bad.push(`${p.id}, ${k ? `step ${k}` : 'start'}: ${o}`);
+      if (l.say !== first.say) bad.push(`${p.id}, step ${k}: it jumps, ${first.say} to ${l.say}`);
+      if (l.share < .965) bad.push(`${p.id}: the court fills ${l.share.toFixed(2)} of its room`);
+      if (PHONES[size] && !l.upright) bad.push(`${p.id}: a lying court on an upright phone`);
+      if (phone ? l.box.some(b => b < .999) : l.box.some(b => b > .97 || b < .5)) bad.push(`the window is ${l.box} of the screen`);
+    }
+    await page.click('.ww-close');
+  }
+  assert(!bad.length, `${bad.length}: ${[...new Set(bad)].slice(0, 8).join(' | ')}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+});
+for (const theme of ['dark', 'light']) test(`${theme} theme: every word can be read on its ground`, async () => {
+  const { ctx, page } = await open('iPhone', { theme, still: true }); await watch(page, PAGES[0].id);
+  const bad = await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = (over, base) => { c.fillStyle = base; c.fillRect(0, 0, 1, 1); c.fillStyle = over; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lum = v => { const [r, g, b] = v.map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, css = v => `rgb(${v})`, w = document.getElementById('watch-window'), out = [];
+    for (const e of w.querySelectorAll('.ww-name, .ww-sport, .ww-close, .ww-say p, .ww-say b, #ww-back, #ww-play, #ww-next, .ww-use, .ww-tips')) { const chain = []; for (let x = e; x && x !== document; x = x.parentElement) chain.unshift(getComputedStyle(x).backgroundColor); const ground = chain.reduce((b, o) => css(rgb(o, b)), 'rgb(0,0,0)'), ink = rgb(getComputedStyle(e).color, ground), a = lum(ink), b = lum(rgb(ground, ground)), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if (ratio < 4.5) out.push(`${e.className || e.id || e.tagName}: ${ratio.toFixed(1)}`); }
+    return out; });
+  assert(!bad.length, bad.join(' | ')); await ctx.close();
+});
+
+// ── How it runs ──
+test('it plays by itself, one step at a time, with its numbers and sentences, to the end', async () => {
+  const p = PAGES.find(x => x.id === 'tennis_doubles_poach'), { ctx, page } = await open('iPhone'); await watch(page, p.id);
+  assert(await page.locator('.ww-name').innerText() === byId(p.id).name && await page.locator('.ww-sport').innerText() === byId(p.id).sport, 'name or sport');
+  const seen = [], said = sentences(p); let last = 0;
+  for (const end = Date.now() + 30000; Date.now() < end;) {
+    const s = await now(page); assert(s.say.length === 1, `${s.say.length} steps at once: ${s.say}`);
+    if (seen.at(-1)?.say !== s.say[0]) seen.push({ say: s.say[0], marks: s.marks, lines: s.lines, at: Date.now() });
+    if (/again/i.test(s.button)) { last = s; break; } await page.waitForTimeout(60);
+  }
+  assert(last && seen.length === said.length, `${seen.length} steps`); let n = 0;
+  said.forEach((all, i) => { for (const s of all) assert(seen[i].say.includes(s) && seen[i].say.includes(String(++n)), `step ${i + 1}: ${seen[i].say}`); assert(seen[i].marks.length === said.flat().length && seen[i].marks.filter(m => m === 'now').length === all.length, `marks: ${seen[i].marks}`); });
+  // Calm: a sentence stays long enough to be read.
+  for (let i = 1; i < seen.length; i++) assert(seen[i].at - seen[i - 1].at > seen[i - 1].say.length * 38, `"${seen[i - 1].say}" stood there ${seen[i].at - seen[i - 1].at} ms`);
+  assert(last.marks.every(m => m) && last.lines.every(o => o === 1), 'the whole play is not there at the end'); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+});
+test('the running line is clear, played ones fade, those to come are faint', async () => {
+  const { ctx, page } = await open('iPhone', { still: true }); await watch(page, 'tennis_doubles_poach');
+  await page.tap('#ww-next'); await page.tap('#ww-next'); await page.waitForTimeout(300);
+  const [first, ...rest] = (await now(page)).lines; assert(first < .6 && first > .3 && rest.slice(0, 3).every(o => o === 1) && rest[3] < first, JSON.stringify([first, ...rest])); await ctx.close();
+});
+test('next, back and pause', async () => {
+  const p = PAGES.find(x => x.id === 'football_corner_near_post'), said = sentences(p).map(s => s[0]), { ctx, page } = await open('computer'); await watch(page, p.id);
+  const at = async i => { const s = await now(page); assert(s.say.length === 1 && s.say[0].includes(said[i]), `${s.say} instead of step ${i + 1}`); };
+  await page.waitForFunction(() => /pause/i.test(document.querySelector('#ww-play').getAttribute('aria-label'))); await page.click('#ww-play'); const a = await now(page); await page.waitForTimeout(400); assert(JSON.stringify(a.who) === JSON.stringify((await now(page)).who), 'Pause does not pause');
+  assert(/^play$/i.test(a.button), a.button); await page.click('#ww-next'); await page.waitForTimeout(80); await at(1); await page.click('#ww-next'); await page.waitForTimeout(80); await at(2);
+  await page.click('#ww-back'); await page.waitForTimeout(80); await at(1); await page.click('#ww-back'); await page.waitForTimeout(80); await at(0); await page.click('#ww-back'); await page.waitForTimeout(80); await at(0);
+  await page.waitForTimeout(1800); await at(0); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+});
+test('with reduced motion nothing moves by itself, and a step is there at once', async () => {
+  const { ctx, page } = await open('iPhone', { still: true }); await watch(page, 'basketball_pick_and_roll'); await page.waitForTimeout(900);
+  assert((await now(page)).who.every(([x, y]) => !x && !y), 'it moves'); await page.tap('#ww-next'); await page.tap('#ww-next'); assert((await now(page)).who.some(([x, y]) => Math.hypot(x, y) > 20), 'the step is not there'); await ctx.close();
+});
+test('every play with steps opens in it, with the steps of its page', async () => {
+  const { ctx, page } = await open('iPad', { still: true });
+  for (const p of PAGES) { await onBoard(page, p.id); await page.click('#btn-play-anim'); await ready(page);
+    assert(await page.locator('.ww-name').innerText() === byId(p.id).name, `${p.id}: another name`); const s = await page.$$eval('.ww-say p', ps => ps.map(x => x.textContent)); assert(s.length === p.beats.length && sentences(p).every((all, i) => all.every(x => s[i].includes(x))), `${p.id}: ${s}`);
+    assert(await page.locator('.ww-tips').getAttribute('href') === pageOf(p.id), p.id); await page.click('.ww-close'); await shut(page); }
+  assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+});
+test('turning the phone turns the court, and the play goes on', async () => {
+  const { ctx, page } = await open('iPhone', { still: true }); await watch(page, 'football_corner_near_post'); await page.tap('#ww-next'); const before = await now(page);
+  await page.setViewportSize({ width: 760, height: 390 }); await page.waitForTimeout(250); const l = await look(page), after = await now(page);
+  assert(!l.out.length, l.out.join(' | ')); assert(after.say[0] === before.say[0] && JSON.stringify(after.who) === JSON.stringify(before.who), 'it began again'); await ctx.close();
+});
+
+// ── From the Community ──
+for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: from the Community, and back to the same place in the list`, async () => {
+  const { ctx, page } = await open(size, { address: '/app?court=american_football' }); await page.evaluate(() => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); redrawAll(); });
+  await community(page); const board = () => page.evaluate(() => JSON.stringify([state.courtId, state.tokenPositions, state.objects, state.readyPlay])), before = await board();
+  const id = await page.$$eval('.comm-steps:not([href*=rotation])', (as, all) => all.find(x => x[1] === as.at(-1).getAttribute('href'))[0], PAGES.map(p => [p.id, pageOf(p.id)])), a = link(page, id); await a.scrollIntoViewIfNeeded(); await page.waitForTimeout(150); const place = () => page.evaluate(() => [document.getElementById('community-lib-grid').scrollTop, commLibState.page, commLibState.sport].join()), there = await place(); assert(!there.startsWith('0,'), 'the list is not scrolled');
+  await press(page, a); await ready(page); assert(ctx.pages().length === 1, 'a new tab'); assert(await page.evaluate(() => document.getElementById('watch-window').contains(document.activeElement)), 'the focus is not in the window');
+  await page.click('.ww-close'); await shut(page); await page.waitForTimeout(100);
+  assert(await page.evaluate(() => document.getElementById('community-library-modal').classList.contains('open')) && await place() === there, `${await place()} instead of ${there}`);
+  assert(await page.evaluate(h => document.activeElement.getAttribute('href') === h, pageOf(id)), 'the focus is lost'); assert(await board() === before, 'the board has changed');
+  // Escape closes one window at a time.
+  await press(page, a); await ready(page); await page.keyboard.press('Escape'); await shut(page); assert(await page.evaluate(() => document.getElementById('community-library-modal').classList.contains('open')), 'Escape closed both'); await page.keyboard.press('Escape'); assert(!await page.evaluate(() => document.getElementById('community-library-modal').classList.contains('open')), 'the list stays');
+  assert(await board() === before && !page.wrong.length, page.wrong.join()); await ctx.close();
+});
+test('Tab stays in the window, and every button has a name', async () => {
+  const { ctx, page } = await open('computer', { still: true }); await community(page, 'Basketball'); await link(page, 'basketball_horns').focus(); await page.keyboard.press('Enter'); await ready(page); const seen = new Set();
+  for (let i = 0; i < 9; i++) { await page.keyboard.press('Tab'); seen.add(await page.evaluate(() => (document.getElementById('watch-window').contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') || document.activeElement.innerText.trim() : 'OUTSIDE'))); }
+  assert(seen.size === 6 && !seen.has('OUTSIDE') && !seen.has(''), [...seen].join(' | ')); const dialog = page.locator('#watch-window'); assert(await dialog.getAttribute('role') === 'dialog' && await dialog.getAttribute('aria-modal') === 'true' && (await dialog.getAttribute('aria-label')).includes(byId('basketball_horns').name), 'the window has no name'); await ctx.close();
+});
+test('"Use on my board" puts the play on the board; "Coaching tips" opens the page in a new tab', async () => {
+  const { ctx, page } = await open('iPhone'); await community(page, 'Basketball'); await press(page, link(page, 'basketball_horns')); await ready(page);
+  const [tab] = await Promise.all([ctx.waitForEvent('page'), page.tap('.ww-tips')]); await tab.waitForLoadState('domcontentloaded'); assert(new URL(tab.url()).pathname === pageOf('basketball_horns') && await tab.evaluate(() => window.opener === null), tab.url()); await tab.close();
+  assert(!/pause/i.test((await now(page)).button), 'it plays on behind the new tab');
+  await page.tap('.ww-use'); await page.waitForFunction(n => state.readyPlay?.name === n, byId('basketball_horns').name); assert(await page.evaluate(() => !document.querySelector('#watch-window.open, #community-library-modal.open')), 'a window is still open'); await ctx.close();
+});
+test('the card of the rotations keeps its link to the page', async () => {
+  const { ctx, page } = await open('iPhone'); await community(page, 'Volleyball'); const [tab] = await Promise.all([ctx.waitForEvent('page'), page.locator('.comm-steps[href*="rotation"]').tap()]); await tab.waitForLoadState('domcontentloaded');
+  assert(new URL(tab.url()).pathname === pageOf('volleyball_51_rotation') && !await page.locator('#watch-window.open').count(), tab.url()); await ctx.close();
+});
+
+// ── From the play button of the board ──
+const asked = page => page.evaluate(() => ({ window: !!document.querySelector('#watch-window.open'), pro: !!document.querySelector('#modal-feature-preview.open, #modal-paywall.open'), toast: document.getElementById('toast').classList.contains('show') ? document.getElementById('toast').textContent : '' }));
+for (const plan of ['', 'isPro', 'isClub']) test(`${plan || 'free'}: the play button shows an unchanged play of ours, and works as before once it is changed`, async () => {
+  const id = 'basketball_pick_and_roll', { ctx, page } = await open('iPhone', { plan }); await onBoard(page, id); await page.tap('#btn-play-anim'); await ready(page); const before = await page.evaluate(() => JSON.stringify([state.phases, state.objects]));
+  await page.tap('.ww-use'); await shut(page); assert(await page.evaluate(() => JSON.stringify([state.phases, state.objects])) === before && await page.evaluate(() => document.activeElement.id) === 'btn-play-anim', 'the board has changed, or the focus is lost');
+  const changes = { 'a player moved': () => { state.tokenPositions[0].pct = [0.3, 0.3]; renderTokensFromState(); }, 'a line more': () => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); }, 'another name': () => { state.tokenPositions[0].label = 'X'; }, 'a line less': () => { state.objects.pop(); }, 'changed and saved': () => { state.objects.pop(); boardIsKept(); } };
+  for (const [what, change] of Object.entries(changes)) {
+    await onBoard(page, id); await page.evaluate(change); await page.waitForTimeout(50); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
+    assert(!a.window && (plan ? !a.pro && /at least 2 phases/.test(a.toast) : a.pro), `${what}: ${JSON.stringify(a)}`); await page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
+  }
+  // A second phase: Pro plays it, free is asked.
+  await onBoard(page, id); await page.evaluate(() => { saveCurrentPhase(); state.phases.push(phaseNow()); updatePhaseUI(); }); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
+  assert(!a.window && (plan ? await page.evaluate(() => !!animInterval) : a.pro), `a phase more: ${JSON.stringify(a)}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+});
+test('an undone change, a reload and a saved copy are unchanged plays', async () => {
+  const id = 'tennis_doubles_poach', { ctx, page } = await open('computer', { storage: { courtdraw_free_court: 'tennis_doubles' } }); await onBoard(page, id);
+  await page.evaluate(() => { const b = boardNow(); state.tokenPositions[1].pct = [0.3, 0.3]; remember(b); renderTokensFromState(); undo(); }); await page.click('#btn-play-anim'); await ready(page); await page.keyboard.press('Escape'); await shut(page);
+  await page.waitForTimeout(900); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); if (!await page.evaluate(() => !!_stepsOnBoard())) await onBoard(page, id); await page.click('#btn-play-anim'); await ready(page); await ctx.close();
+});
+test('an empty board, and a play without steps, ask as before', async () => {
+  const { ctx, page } = await open('computer'); await page.click('#btn-play-anim'); assert((await asked(page)).pro, 'an empty board');
+  await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); await onBoard(page, 'volleyball_51_rotation'); await page.click('#btn-play-anim'); const a = await asked(page); assert(a.pro && !a.window, JSON.stringify(a)); await ctx.close();
+});
+
+// ── When something is missing ──
+for (const what of ['the page', 'the engine']) test(`${what} does not load: a short sentence with a link to the page, and it works the next time`, async () => {
+  const { ctx, page } = await open('smallest phone'), re = what === 'the page' ? /\/plays\/basketball\/horns/ : /play-motion\.js/; await ctx.route(re, r => r.abort());
+  await page.evaluate(() => watchPlay('basketball_horns', 'community')); const note = page.locator('.ww-failed'); await note.waitFor(); assert((await note.innerText()).length < 110 && await note.locator('a').getAttribute('href') === pageOf('basketball_horns') && await note.locator('a').getAttribute('target') === '_blank', await note.innerText());
+  assert(!await page.locator('#ww-play').isVisible(), 'buttons without a play'); await page.click('.ww-close'); await shut(page); await ctx.unroute(re); await watch(page, 'basketball_horns'); assert(!await note.isVisible() && await page.locator('#ww-play').isVisible(), 'the note stays'); await ctx.close();
+});
+test('the event names the play and the place', async () => {
+  const { ctx, page } = await open('computer'); await community(page, 'Basketball'); await link(page, 'basketball_horns').click(); await ready(page); await page.click('.ww-use'); await page.click('#btn-play-anim'); await ready(page);
+  const sent = await page.evaluate(() => (window.dataLayer || []).map(a => [...a]).filter(a => a[0] === 'event' && a[1] === 'play_steps_open').map(a => a[2])); assert(JSON.stringify(sent) === JSON.stringify([{ play_id: 'basketball_horns', place: 'community' }, { play_id: 'basketball_horns', place: 'board' }]), JSON.stringify(sent)); await ctx.close();
+});
+let passed = 0, failed = 0;
+const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
+for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
+  try { browser = await pw[engine].launch(); }
+  catch (e) {
+    // Never silent: a skipped engine must not look like a passing one. In CI
+    // it is a failure, because the workflow installs both.
+    if (process.env.CI || engine === 'chromium') throw e;
+    console.log(`  – WebKit is not installed here: its ${wanted.length} tests did NOT run`);
+    continue;
+  }
+  const queue = [...wanted];
+  await Promise.all([1, 2, 3].map(async () => {
+    for (let t; (t = queue.shift());) {
+      try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
+      catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+    }
+  }));
+  await browser.close();
+}
+srv.close();
+console.log(`\n${passed}/${passed + failed} passed`);
+process.exit(failed ? 1 : 0);

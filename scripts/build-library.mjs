@@ -36,10 +36,11 @@ export function build(text, pages = PLAY_PAGES) {
 const TACTICS_LIBRARY = [
 ${plays.map(p => JSON.stringify(p)).join(',\n')}
 ];
-// The plays with a moving page, and what the link to it says when it is not the usual.
+// The plays with a moving page, and what the link to it says when it is not the usual:
+// that page is more than one play and does not fit in the window of the app (inApp).
 const PLAY_STEPS = ${JSON.stringify(Object.fromEntries(pages.map(p => [p.id, addressOf(p)])))};
 const PLAY_STEPS_WORDS = ${JSON.stringify(Object.fromEntries(pages.filter(p => p.link).map(p => [p.id, p.link])))};
-const stepsOf = id => (typeof PLAY_STEPS[id] === 'string' ? { href: PLAY_STEPS[id], words: PLAY_STEPS_WORDS[id] || 'Watch it step by step' } : null);
+const stepsOf = id => (typeof PLAY_STEPS[id] === 'string' ? { href: PLAY_STEPS[id], words: PLAY_STEPS_WORDS[id] || 'Watch it step by step', inApp: !PLAY_STEPS_WORDS[id] } : null);
 if (typeof window !== 'undefined') Object.assign(window, { TACTICS_LIBRARY, stepsOf });
 if (typeof module !== 'undefined' && module.exports) module.exports = TACTICS_LIBRARY;
 `;

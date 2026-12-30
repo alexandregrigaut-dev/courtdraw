@@ -215,7 +215,8 @@ test('blue players that move are drawn over red ones that stand still, and every
       const order = all(svg, /data-t="(\d+)"/g).map(Number), at = t => order.indexOf(t);
       assert(order.length === play.tokens.length && new Set(order).size === order.length, `${p.id}: ${order}`);
       play.tokens.forEach((a, i) => play.tokens.forEach((b, j) => { if (a.team === 'blue' && runs.has(i) && b.team === 'red' && !runs.has(j)) assert(at(i) > at(j), `${p.id}: red ${b.label} lies over blue ${a.label}`); }));
-      assert(svg.lastIndexOf('data-ball') > svg.lastIndexOf('data-t='), `${p.id}: the ball lies under a player`);
+      // Under the players and over the lines: on its way it never hides a label.
+      assert(svg.indexOf('data-ball') < svg.indexOf('data-t=') && svg.indexOf('data-ball') > svg.lastIndexOf('data-a='), `${p.id}: the ball lies on the players`);
     }
   }
 });
@@ -369,6 +370,11 @@ test('nobody covers anybody: every player and every label can be seen, at the st
     await ctx.close();
   }));
   assert(!bad.length, `${bad.length}: ${bad.join(' | ')}`);
+});
+test('on a phone the picture is on the first screen, and often its buttons too', async () => {
+  for (const [size, most] of [[SMALL, .2], [[375, 600], .2], [IPHONE, .6], [[390, 760], 1]]) { const { ctx, page } = await open(size, '/plays/', { still: true }), below = [], cut = [];
+    for (const p of PAGES) { await page.goto(BASE + address(p)); const [picture, bar] = await page.evaluate(() => ['.pl-board', '.pl-bar'].map(q => document.querySelector(q).getBoundingClientRect().bottom)); if (picture > size[1]) cut.push(p.id); if (bar > size[1]) below.push(p.id); }
+    assert(cut.length <= PAGES.length * .15, `${size}: cut off on ${cut}`); assert(1 - below.length / PAGES.length >= most, `${size}: ${below.length} of ${PAGES.length} pages have their buttons below: ${below.slice(0, 5)}`); await ctx.close(); }
 });
 test('5-on-4 and 2-3 do not break over two lines on any width', async () => {
   const { ctx, page } = await open(SMALL, '/plays/', { still: true });
