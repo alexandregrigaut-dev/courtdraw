@@ -1571,6 +1571,7 @@ function buildPage(sport) {
     .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
     .nav-links a:hover, .nav-links a.active { color: var(--text); }
     .nav-cta { display: flex; align-items: center; gap: 10px; }
+    @media (max-width: 360px) { nav .nav-logo { gap: 6px; font-size: 1.1rem; } nav .nav-cta { gap: 6px; } nav .nav-cta .btn { padding-left: 10px; padding-right: 10px; } }
     @media (max-width: 820px) { .nav-links { display: none; } }
 
     /* Page hero */
@@ -1957,6 +1958,7 @@ function buildHubPage() {
     .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
     .nav-links a.active { color: var(--text); }
     .nav-cta { display: flex; align-items: center; gap: 10px; }
+    @media (max-width: 360px) { nav .nav-logo { gap: 6px; font-size: 1.1rem; } nav .nav-cta { gap: 6px; } nav .nav-cta .btn { padding-left: 10px; padding-right: 10px; } }
     @media (max-width: 820px) { .nav-links { display: none; } }
     .hub-hero { padding: 72px 0 56px; text-align: center; }
     .hub-hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -0.04em; margin: 16px 0; }
