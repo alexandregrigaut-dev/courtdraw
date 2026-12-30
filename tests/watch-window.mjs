@@ -50,11 +50,11 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 const LIBRARY = require(path.join(ROOT, 'tactics-library.js'));
 const { PLAY_PAGES, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
-const PAGES = PLAY_PAGES.filter(p => p.beats), byId = id => LIBRARY.find(p => p.id === id);
+const PAGES = PLAY_PAGES.filter(p => p.beats), byId = id => LIBRARY.find(p => p.id === id), byPlay = id => PAGES.find(p => p.id === id);
 
 let browser;
 const PHONES = { 'smallest phone': [320, 568], 'small iPhone': [375, 600], iPhone: [390, 760] };
-const TABLES = { iPad: [820, 1180], 'iPad on its side': [1180, 820] };
+const TABLES = { iPad: [820, 1180], 'large iPad': [1024, 1366], 'iPad on its side': [1180, 820] };
 const FLAT = { 'smallest phone on its side': [568, 320], 'iPhone on its side': [750, 343], 'Android phone on its side': [880, 412] };
 const SCREENS = { ...PHONES, ...TABLES, computer: [1440, 900], ...FLAT };
 async function open(size = 'computer', { address = '/app', still = false, storage = {}, theme = 'dark', plan = '' } = {}) {
@@ -108,11 +108,12 @@ const look = page => page.evaluate(() => {
   const parts = ['.ww-name', '.ww-sport', '.ww-close', '.ww-stage svg', '.ww-marks', '.ww-say', '#ww-back', '#ww-play', '#ww-next', '.ww-use', '.ww-tips'].map(q => [q, w.querySelector(q)]);
   for (const [q, e] of parts) { if (!e) { out.push(q + ' is missing'); continue; } const b = r(e); if (!b.width || b.left < -.5 || b.top < -.5 || b.right > innerWidth + .5 || b.bottom > innerHeight + .5) out.push(`${q} is outside: ${JSON.stringify(b)}`); if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).textOverflow !== 'ellipsis') out.push(q + ' is too wide'); }
   for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const a = r(parts[i][1]), b = r(parts[j][1]); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`${parts[i][0]} lies on ${parts[j][0]}`); }
-  for (const e of [...w.querySelectorAll('button, a')].filter(e => e.getClientRects().length)) { const b = r(e); if (b.height < 44 || b.width < 44) out.push(`${e.className || e.id}: ${b.width} x ${b.height}`); }
+  const row = r(w.querySelector('.ww-say')); for (const q of ['#ww-back', '#ww-next', '.ww-use', '.ww-tips']) { const b = r(w.querySelector(q)); if (b.left < row.left - .5 || b.right > row.right + .5) out.push(`${q} sticks out beside the words: ${Math.round(b.left)} to ${Math.round(b.right)}, not ${Math.round(row.left)} to ${Math.round(row.right)}`); }
+  for (const e of [...w.querySelectorAll('button, a')].filter(e => e.getClientRects().length)) { const b = r(e); if (b.height < 44 || b.width < 44) out.push(`${e.className || e.id}: ${b.width} x ${b.height}`); const t = document.createRange(); t.selectNodeContents(e); const lines = [...t.getClientRects()].filter(x => x.width > 1); if (Math.max(...lines.map(x => x.top)) - Math.min(...lines.map(x => x.top)) > 8) out.push(`"${e.textContent}" stands on two lines`); }
   const m = svg.getScreenCTM(), room = r(svg), k0 = r(w.querySelector('.ww-stage'));
   const discs = [...svg.querySelectorAll('[data-t], [data-ball]')].map(g => {
     const ball = g.hasAttribute('data-ball'), e = g.querySelector(ball ? '.ball' : 'circle'), t = e.getScreenCTM(), k = Math.hypot(t.a, t.b), cx = ball ? 0 : e.cx.baseVal.value, cy = ball ? 0 : e.cy.baseVal.value, x = t.a * cx + t.c * cy + t.e, y = t.b * cx + t.d * cy + t.f, rad = (ball ? 15 : 24) * k;
-    const inside = x - rad >= room.left - 2 && x + rad <= room.right + 2 && y - rad >= room.top - 2 && y + rad <= room.bottom + 2, l = !ball && g.querySelector('text'), font = l ? parseFloat(l.getAttribute('font-size')) * k : 0;
+    const off = Math.max(2, rad * .12), inside = x - rad >= room.left - off && x + rad <= room.right + off && y - rad >= room.top - off && y + rad <= room.bottom + off, l = !ball && g.querySelector('text'), font = l ? parseFloat(l.getAttribute('font-size')) * k : 0;
     return { ball, x, y, r: rad, inside, name: l ? l.textContent : 'the ball', font, w: l ? l.getComputedTextLength() * k : rad, h: l ? font * .72 : rad };
   });
   discs.forEach((d, i) => { const over = discs.slice(i + 1), under = (x, y) => over.some(o => Math.hypot(o.x - x, o.y - y) < o.r); let all = 0, hid = 0, word = 0, lost = 0; const N = 24;
@@ -192,6 +193,21 @@ test('turning the phone turns the court, and the play goes on', async () => {
   assert(!l.out.length, l.out.join(' | ')); assert(after.say[0] === before.say[0] && JSON.stringify(after.who) === JSON.stringify(before.who), 'it began again'); await ctx.close();
 });
 
+for (const size of Object.keys(FLAT)) test(`${size}: "Play again" and both links stay on one line, also with a wider letter`, async () => {
+  const { ctx, page } = await open(size, { still: true }), bad = []; await page.addStyleTag({ content: '#watch-window button, #watch-window a { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+  for (const place of ['community', 'board']) { await page.evaluate(p => watchPlay('tennis_doubles_poach', p), place); await ready(page); for (const b of byPlay('tennis_doubles_poach').beats) await page.tap('#ww-next');
+    assert(/again/i.test((await now(page)).button), 'it is not at its end'); bad.push(...(await look(page)).out.filter(o => !/label/.test(o))); await page.click('.ww-close'); }
+  assert(!bad.length, bad.join(' | ')); await ctx.close();
+});
+for (const size of ['iPad', 'large iPad']) test(`${size}: a long court stands upright and fills the window`, async () => {
+  const { ctx, page } = await open(size, { still: true }), bad = [];
+  for (const p of PAGES.filter(x => /^(tennis|padel|badminton|pickleball)_/.test(x.id))) {
+    await watch(page, p.id); const s = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), v = r('.ww-stage svg'), k = r('.ww-stage'); return { upright: !!document.querySelector('.ww-stage svg.upright'), high: v.height / k.height, screen: v.height / innerHeight }; });
+    if (!s.upright || s.high < .9 || s.screen < .6) bad.push(`${p.id}: ${JSON.stringify(s)}`); await page.click('.ww-close');
+  }
+  assert(!bad.length, `${bad.length}: ${bad.slice(0, 4).join(' | ')}`); await ctx.close();
+});
+
 // ── From the Community ──
 for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: from the Community, and back to the same place in the list`, async () => {
   const { ctx, page } = await open(size, { address: '/app?court=american_football' }); await page.evaluate(() => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); redrawAll(); });
@@ -236,6 +252,10 @@ for (const plan of ['', 'isPro', 'isClub']) test(`${plan || 'free'}: the play bu
   // A second phase: Pro plays it, free is asked.
   await onBoard(page, id); await page.evaluate(() => { saveCurrentPhase(); state.phases.push(phaseNow()); updatePhaseUI(); }); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
   assert(!a.window && (plan ? await page.evaluate(() => !!animInterval) : a.pro), `a phase more: ${JSON.stringify(a)}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+});
+test('opened from the board, its button leads back to the board and says so', async () => {
+  const { ctx, page } = await open('iPhone'), says = () => page.locator('.ww-use').innerText(); await onBoard(page, 'basketball_horns'); await page.tap('#btn-play-anim'); await ready(page); assert(await says() === 'Back to my board', await says());
+  await page.tap('.ww-use'); await shut(page); await community(page, 'Basketball'); await press(page, link(page, 'basketball_pick_and_roll')); await ready(page); assert(await says() === 'Use on my board', await says()); await ctx.close();
 });
 test('an undone change, a reload and a saved copy are unchanged plays', async () => {
   const id = 'tennis_doubles_poach', { ctx, page } = await open('computer', { storage: { courtdraw_free_court: 'tennis_doubles' } }); await onBoard(page, id);

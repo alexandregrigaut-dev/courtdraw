@@ -2172,10 +2172,13 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   .ww-name { font-size: 20px; } .ww-sport { font-size: 14px; } .ww-say, .ww-say.long { font-size: 17px; line-height: 1.4; }
   .ww-say p { text-align: center; } .ww-marks { width: min(420px, 100%); justify-self: center; }
 }
+/* An upright tablet: higher, so that a long court can stand. */
+@media (min-width: 700px) and (min-height: 881px) and (orientation: portrait) { .ww-box { height: min(1300px, 94%); } }
 @media (max-height: 500px) and (orientation: landscape) {
   .ww-box { column-gap: 14px; grid-template: "stage head" auto "stage say" minmax(0, 1fr) "stage marks" auto "stage bar" auto "stage links" auto / minmax(0, 1fr) minmax(210px, 31%); padding-bottom: calc(2px + env(safe-area-inset-bottom)); }
   .ww-stage { padding: 4px 0 6px; }
-  #ww-play { min-width: 0; flex: 1; } .ww-links { gap: 14px; justify-content: space-between; } .ww-links > * { font-size: 13px; }
+  .ww-bar { gap: 6px; } .ww-bar button { min-width: 44px; padding: 0; white-space: nowrap; } .ww-bar #ww-play { flex: 1; min-width: 0; font-size: clamp(13px, 1.9vw, 14px); }
+  .ww-links { gap: 4px; justify-content: space-between; } .ww-links > * { font-size: 13px; white-space: nowrap; }
 }
 .comm-unpub-btn {
   margin-top: 8px; padding: 3px 10px; font-size: 11px; font-weight: 600;
@@ -11229,6 +11232,7 @@ async function watchPlay(id, place) {
   part('.ww-sport').textContent = play.sport;
   part('.ww-tips').href = part('.ww-failed a').href = href;
   part('.ww-stage').textContent = '';
+  part('.ww-use').textContent = place === 'board' ? 'Back to my board' : 'Use on my board';   // it is there already
   w.setAttribute('aria-label', play.name + ', step by step');
   w.classList.remove('failed');
   w.classList.add('open', 'loading');
