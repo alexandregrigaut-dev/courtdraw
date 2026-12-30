@@ -213,6 +213,8 @@ test('Tab stays in the window, and every button has a name', async () => {
 test('"Use on my board" puts the play on the board; "Coaching tips" opens the page in a new tab', async () => {
   const { ctx, page } = await open('iPhone'); await community(page, 'Basketball'); await press(page, link(page, 'basketball_horns')); await ready(page);
   const [tab] = await Promise.all([ctx.waitForEvent('page'), page.tap('.ww-tips')]); await tab.waitForLoadState('domcontentloaded'); assert(new URL(tab.url()).pathname === pageOf('basketball_horns') && await tab.evaluate(() => window.opener === null), tab.url()); await tab.close();
+  // Also when the tap comes before the play has begun: it must not begin behind the new tab.
+  await page.waitForTimeout(1200);
   assert(!/pause/i.test((await now(page)).button), 'it plays on behind the new tab');
   await page.tap('.ww-use'); await page.waitForFunction(n => state.readyPlay?.name === n, byId('basketball_horns').name); assert(await page.evaluate(() => !document.querySelector('#watch-window.open, #community-library-modal.open')), 'a window is still open'); await ctx.close();
 });
