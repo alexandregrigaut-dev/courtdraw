@@ -203,6 +203,10 @@
     .pl-next .play-card-name a { display: block; }
     .pl-next .play-card-desc { margin-bottom: 0; }
     .pl-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
+    .play-card[hidden] { display: none; }
+    .pl-pick { visibility: hidden; margin: 0 0 8px; color: var(--muted); font-size: 0.95rem; }
+    .pl-pick.ready { visibility: visible; }
+    .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
     .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }

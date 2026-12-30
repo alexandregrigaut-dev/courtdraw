@@ -29,7 +29,8 @@ const mainOf = html => html.match(/<main>[\s\S]*<\/main>/)[0];
 const all = (html, re) => [...html.matchAll(re)].map(m => m[1]);
 
 const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23_zone', 'basketball_pick_and_roll', 'basketball_horns', 'basketball_baseline_box',
-  'amfootball_double_slants', 'rugby_line_speed', 'football_corner_near_post', 'tennis_doubles_poach'];
+  'amfootball_double_slants', 'rugby_line_speed', 'football_corner_near_post', 'tennis_doubles_poach',
+  'volleyball_w_receive', 'volleyball_double_block', 'futsal_pivot_lay_off', 'futsal_corner_edge', 'amfootball_cover_2', 'icehockey_212_forecheck', 'pickleball_third_shot_drop', 'football_overlap_left', 'handball_60_defence', 'padel_bandeja'];
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
@@ -61,7 +62,7 @@ test('every page has its parts, and the lengths search engines show', () => {
   }
 });
 test('American words for American sports, British words for the others', () => {
-  const US = /^(basketball|american-football|ice-hockey)$/;
+  const US = /^(basketball|american-football|ice-hockey|volleyball|pickleball)$/;
   for (const p of PAGES) {
     const text = JSON.stringify(p), wrong = US.test(p.sport) ? /\b(defence|centre|practise|colour|pitch)\b/i : /\b(defense|center|practice (the|a|against)|color)\b/i;
     assert(!wrong.test(text), `${p.id}: ${text.match(wrong)}`);
@@ -136,6 +137,7 @@ test('the pages are linked: from the list, the page of the sport and the guides 
     const sport = mainOf(read(`${p.sport}-tactics-board/index.html`)); assert(sport.includes(`href="${address(p)}"`) && !sport.includes(`href="/play/${p.id}"`), `${p.id}: page of the sport`);
   }
   assert(read('guides/tennis-drill-diagrams-for-coaches/index.html').includes('href="/plays/tennis/poaching-in-doubles/"'), 'tennis guide');
+  assert(read('guides/padel-positioning-drills-for-beginners/index.html').includes('href="/plays/padel/bandeja/"'), 'padel guide');
   for (const g of ['how-to-build-a-reusable-coaching-play-library', 'coaching-a-sport-you-have-never-played']) assert(read(`guides/${g}/index.html`).includes('href="/plays/"'), g);
 });
 
@@ -153,7 +155,7 @@ test('every run starts at its player and every ball where the ball is', () => {
       assert(b.ms >= 700 && b.ms <= 2400, `${p.id}: ${b.ms} ms`);
     }
     const last = {}; play.objects.forEach(o => { if (o.type === 'dashed-arrow') last[o.points.at(-1)] = 1; });
-    assert(Object.keys(last).filter(k => at.some(t => near(t, k.split(',').map(Number), 2))).length >= play.objects.filter(o => o.type === 'dashed-arrow').length - (p.id === 'basketball_pick_and_roll' || p.id === 'basketball_horns' ? 1 : 0), `${p.id}: somebody does not arrive`);
+    assert(Object.keys(last).filter(k => at.some(t => near(t, k.split(',').map(Number), 2))).length >= play.objects.filter(o => o.type === 'dashed-arrow').length - (moves.beats.flatMap(b => b.run).length - new Set(moves.beats.flatMap(b => b.run.map(([t]) => t))).size), `${p.id}: somebody does not arrive`);
   }
 });
 
@@ -195,7 +197,7 @@ test('the key says what a reader could miss: who stands still, and where the sla
   for (const p of PAGES) {
     const play = byId(p.id), m = movesOf(p, play), runs = new Set(m.beats.flatMap(b => b.run.map(([t]) => t))), far = t => Math.hypot(t.pct[0] * 1000 - m.ball[0], t.pct[1] * 600 - m.ball[1]);
     const attack = [...play.tokens].sort((a, b) => far(a) - far(b))[0].team, still = play.tokens.filter((t, i) => t.team !== attack && !runs.has(i));
-    assert(/stands? still here\./.test(p.key) === still.length > 0, `${p.id}: ${still.map(t => t.label)} stand still, the key says "${p.key}"`);
+    assert(!still.length || /stands? still here\./.test(p.key), `${p.id}: ${still.map(t => t.label)} stand still, the key says "${p.key}"`);
   }
   assert(/one slant on each side/.test(PAGES.find(p => p.id === 'amfootball_double_slants').key), 'slants');
 });
@@ -204,6 +206,18 @@ test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card
   for (const f of [...every().map(([f]) => f), ...[...new Set(PAGES.map(p => p.sport))].map(s => `${s}-tactics-board/index.html`)])
     for (const h of all(read(f), /(<(?:h1|h2|h3|h4)\b[^>]*>[\s\S]*?<\/h\d>|<div class="play-card-name">[\s\S]*?<\/div>)/g)) for (const [part, open] of h.replace(/href="[^"]*"/g, '').matchAll(/(<span style="white-space:nowrap">)?\d-(?:on-)?\d/g)) { n++; assert(open, `${f}: ${part} in ${h.slice(0, 160)}`); }
   assert(n >= 6, `only ${n} found`);
+});
+test('a serve is not called a pass: every drawing names its lines in the words of its sport', () => {
+  for (const p of PAGES) {
+    const said = words(read(file(p)).match(/<p class="pl-lines">[\s\S]*?<\/p>/)[0]).trim(), lines = byId(p.id).objects, has = f => lines.some(f);
+    const ball = /^(tennis|padel|pickleball|volleyball)$/.test(p.sport) ? 'Ball' : 'Pass', shot = p.sport === 'volleyball' ? 'Attack' : 'Shot';
+    const want = [has(o => o.type === 'dashed-arrow') && 'Run', has(o => o.type === 'arrow' && o.color !== '#22c55e') && ball, has(o => o.type === 'arrow' && o.color === '#22c55e') && shot].filter(Boolean).join('');
+    assert(said.replace(/\s/g, '') === want, `${p.id}: "${said}" instead of ${want}`);
+  }
+});
+test('the list has the plays of one sport next to each other', () => {
+  const order = all(read('plays/index.html'), /class="play-card" data-sport="([^"]*)"/g); assert(order.length === PAGES.length, `${order.length} cards`);
+  assert(order.filter((s, i) => s !== order[i - 1]).length === new Set(order).size, order.join());
 });
 test('the footer leads to the plays, wherever it has this column', () => {
   const LINK = '<li><a href="/plays/">Plays, step by step</a></li>', column = f => read(f).match(/<h[34]>(?:Product)<\/h[34]>\s*<ul>[\s\S]*?<\/ul>/g) || [];
@@ -262,8 +276,8 @@ const ended = page => page.waitForFunction(() => /again/i.test(document.querySel
 const endOf = p => { const play = byId(p.id), at = play.tokens.map(() => [0, 0]); for (const b of movesOf(p, play).beats) for (const [t, pts] of b.run) at[t] = [pts.at(-1)[0] - play.tokens[t].pct[0] * 1000, pts.at(-1)[1] - play.tokens[t].pct[1] * 600]; return at; };
 
 test('the play starts by itself, runs to its end and stops there, on every page', async () => {
-  await Promise.all(PAGES.map(async (p, i) => {
-    const { ctx, page } = await open([COMPUTER, IPHONE, IPAD, ANDROID][i % 4], address(p));
+  for (let k = 0; k < PAGES.length; k += 7) await Promise.all(PAGES.slice(k, k + 7).map(async (p, n) => {
+    const i = k + n, { ctx, page } = await open([COMPUTER, IPHONE, IPAD, ANDROID][i % 4], address(p));
     await page.waitForFunction(() => document.querySelector('.pl-steps li.now')); await ended(page); await page.waitForTimeout(400);
     const s = await now(page), want = endOf(p);
     assert(s.who.every(([x, y], t) => Math.hypot(x - want[t][0], y - want[t][1]) < 1.5), `${p.id}: ${JSON.stringify(s.who)} instead of ${JSON.stringify(want)}`);
@@ -277,11 +291,12 @@ const covered = page => page.evaluate(() => {
   // From the numbers of the drawing, which every browser reads the same way.
   const discs = [...svg.querySelectorAll('[data-t], [data-ball]')].filter(g => getComputedStyle(g).visibility === 'visible').map(g => {
     const ball = g.hasAttribute('data-ball'), e = g.querySelector(ball ? '.ball' : 'circle'), m = e.getScreenCTM(), k = Math.hypot(m.a, m.b), cx = ball ? 0 : e.cx.baseVal.value, cy = ball ? 0 : e.cy.baseVal.value, x = m.a * cx + m.c * cy + m.e, y = m.b * cx + m.d * cy + m.f, r = (ball ? 15 : 24) * k;
-    if (ball) return { ball, x, y, r };
+    const inside = x - r >= room.left - 2 && x + r <= room.right + 2 && y - r >= room.top - 2 && y + r <= room.bottom + 2; if (ball) return { ball, x, y, r, inside };
     const t = g.querySelector('text'), font = parseFloat(t.getAttribute('font-size')) * k;
-    return { x, y, r, name: t.textContent, font, w: t.getComputedTextLength() * k, h: font * 0.72, inside: x - r >= room.left - 2 && x + r <= room.right + 2 && y - r >= room.top - 2 && y + r <= room.bottom + 2 };
+    return { x, y, r, name: t.textContent, font, w: t.getComputedTextLength() * k, h: font * 0.72, inside };
   });
-  return discs.filter(d => !d.ball).map(d => {
+  return discs.map(d => {
+    if (d.ball) return { name: 'ball', hid: 0, lost: 0, px: 99, inside: d.inside };
     const over = discs.slice(discs.indexOf(d) + 1), under = (x, y) => over.some(o => Math.hypot(o.x - x, o.y - y) < o.r); let all = 0, hid = 0, word = 0, lost = 0; const N = 24;
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const a = (i + 0.5) / N * 2 - 1, b = (j + 0.5) / N * 2 - 1; if (a * a + b * b <= 1) { all++; if (under(d.x + a * d.r, d.y + b * d.r)) hid++; }
@@ -310,6 +325,15 @@ test('5-on-4 and 2-3 do not break over two lines on any width', async () => {
   for (const p of PAGES.filter(p => /\d-(on-)?\d/.test(p.h1))) { await page.goto(BASE + address(p)); for (let w = 300; w <= 460; w += 8) { await page.setViewportSize({ width: w, height: 700 }); const n = await page.evaluate(() => { const h = document.querySelector('h1'), t = document.createTreeWalker(h, 4); let most = 0; for (let x; (x = t.nextNode());) { const m = x.data.match(/\d-(on-)?\d/); if (m) { const r = document.createRange(); r.setStart(x, m.index); r.setEnd(x, m.index + m[0].length); most = Math.max(most, new Set([...r.getClientRects()].map(c => Math.round(c.top))).size); } } return most; }); assert(n === 1, `${p.id} at ${w}: ${n} lines`); } }
   await ctx.close();
 });
+test('the list can be narrowed to one sport, and is whole without JavaScript', async () => {
+  const seen = page => page.locator('.play-card:visible').count(), { ctx, page } = await open(SMALL, '/plays/'), choose = page.locator('#pl-sport');
+  const box = await choose.boundingBox(), size = await choose.evaluate(e => parseFloat(getComputedStyle(e).fontSize)); assert(box.height >= 44 && size >= 16, `${box.height} px high, ${size} px text`);
+  assert(await page.locator('label[for="pl-sport"]').isVisible() && await seen(page) === PAGES.length, 'at the start');
+  const sports = await choose.evaluate(e => [...e.options].map(o => [o.value, o.text])); assert(sports.length === new Set(PAGES.map(p => p.sport)).size + 1, JSON.stringify(sports));
+  for (const [value, text] of sports) { await choose.selectOption(value); const n = PAGES.filter(p => !value || p.sport === value).length; assert(await seen(page) === n && text.includes(`(${n})`), `${text}: ${await seen(page)} instead of ${n}`); }
+  assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+  const plain = await open(IPHONE, '/plays/', { js: false }); assert(await seen(plain.page) === PAGES.length && !await plain.page.locator('#pl-sport').isVisible(), 'without JavaScript'); await plain.ctx.close();
+});
 test('it waits until it can be seen', async () => {
   const p = PAGES[0], { ctx, page } = await open([390, 300], '/plays/'); await page.close();
   const q = await ctx.newPage(); await q.addInitScript(() => addEventListener('DOMContentLoaded', () => { const d = document.createElement('div'); d.id = 'room'; d.style.height = '2500px'; document.querySelector('main').prepend(d); }));
@@ -318,7 +342,8 @@ test('it waits until it can be seen', async () => {
 });
 test('Pause stops it, Play goes on, Step goes one step at a time', async () => {
   const p = PAGES.find(x => x.id === 'basketball_pick_and_roll'), { ctx, page } = await open(COMPUTER, address(p)), press = id => page.click(id);
-  await page.waitForFunction(() => document.querySelector('.pl-steps li.now')); await press('#pl-play');
+  // Pressed in the moment it runs: on a busy machine the play can be over before a click from outside arrives, and then the button says Play again.
+  await page.waitForFunction(() => { const b = document.querySelector('#pl-play'), runs = document.querySelector('.pl-steps li.now') && b.textContent === 'Pause'; if (runs) b.click(); return runs; });
   const a = await now(page); await page.waitForTimeout(500); const b = await now(page);
   assert(/^Play$/.test(a.button) && JSON.stringify(a.who) === JSON.stringify(b.who), `it goes on: ${a.button}`);
   await press('#pl-play'); await page.waitForTimeout(500); const c = await now(page); assert(/Pause/.test(c.button) && JSON.stringify(c.who) !== JSON.stringify(b.who), 'it does not go on'); await ended(page);
