@@ -24,9 +24,9 @@ const M = 430 / 9, u = p => (515 - p[1]) / M, v = p => (p[0] - 500) / M;
 // The order of the team, zone 1 to 6, in the first rotation. After every
 // rotation the player of zone 2 stands in zone 1, and so on.
 const ORDER = ['S', 'OH1', 'MB1', 'OPP', 'OH2', 'MB2'], inZone = (r, z) => ORDER[(z - 1 + r - 1) % 6];
-const VIEWS = ['serve', 'receive'];
+const VIEWS = ['order', 'receive'];
 // Who stands on the court for whom: the libero for the middle blocker in the back row, unless that one serves.
-const standsIn = (r, view, z) => { const who = inZone(r, z); return /^MB/.test(who) && [1, 5, 6].includes(z) && !(view === 'serve' && z === 1) ? 'L' : who; };
+const standsIn = (r, view, z) => { const who = inZone(r, z); return /^MB/.test(who) && [1, 5, 6].includes(z) && !(view === 'order' && z === 1) ? 'L' : who; };
 const placeOf = (d, r, view, label) => d.rotations[r - 1][view][d.labels.indexOf(label)];
 const each = fn => { const d = data(); assert(d.rotations.length === 6, 'six rotations'); for (let r = 1; r <= 6; r++) for (const view of VIEWS) fn(d, r, view, z => placeOf(d, r, view, standsIn(r, view, z))); };
 
@@ -34,7 +34,7 @@ test('six players are on the court in every picture, and the seventh waits besid
   each((d, r, view, at) => {
     assert(d.labels.join() === 'S,OH1,OH2,MB1,MB2,OPP,L', d.labels.join());
     const on = [1, 2, 3, 4, 5, 6].map(z => standsIn(r, view, z)), out = d.labels.filter(l => !on.includes(l)); assert(new Set(on).size === 6 && out.length === 1, `${r} ${view}: ${on}`);
-    for (const l of on) { const p = placeOf(d, r, view, l), server = view === 'serve' && l === on[0]; assert(u(p) > 0.3 && u(p) < 8.7 && (server ? v(p) > 9 && v(p) < 10 : v(p) > 0.3 && v(p) < 8.8), `${r} ${view}: ${l} at ${u(p).toFixed(1)}, ${v(p).toFixed(1)}`); }
+    for (const l of on) { const p = placeOf(d, r, view, l), server = view === 'order' && l === on[0]; assert(u(p) > 0.3 && u(p) < 8.7 && (server ? v(p) > 9 && v(p) < 10 : v(p) > 0.3 && v(p) < 8.8), `${r} ${view}: ${l} at ${u(p).toFixed(1)}, ${v(p).toFixed(1)}`); }
     assert(u(placeOf(d, r, view, out[0])) < 0, `${r} ${view}: ${out} waits on the court`);
   });
 });
@@ -47,7 +47,7 @@ test('the places are legal in all six rotations and both views', () => {
   each((d, r, view, at) => {
     for (const [front, back] of [[4, 5], [3, 6], [2, 1]]) assert(v(at(back)) - v(at(front)) >= CLEAR, `rotation ${r}, ${view}: ${standsIn(r, view, back)} (zone ${back}) is ${v(at(back)).toFixed(1)} from the net, ${standsIn(r, view, front)} (zone ${front}) ${v(at(front)).toFixed(1)}`);
     // The server is behind the line and free.
-    for (const row of [[4, 3, 2], view === 'serve' ? [5, 6] : [5, 6, 1]]) row.slice(1).forEach((z, i) => assert(u(at(z)) - u(at(row[i])) >= CLEAR, `rotation ${r}, ${view}: zone ${row[i]} and ${z}, ${u(at(row[i])).toFixed(1)} and ${u(at(z)).toFixed(1)}`));
+    for (const row of [[4, 3, 2], view === 'order' ? [5, 6] : [5, 6, 1]]) row.slice(1).forEach((z, i) => assert(u(at(z)) - u(at(row[i])) >= CLEAR, `rotation ${r}, ${view}: zone ${row[i]} and ${z}, ${u(at(row[i])).toFixed(1)} and ${u(at(z)).toFixed(1)}`));
   });
 });
 test('the check finds a fault: the setter one step too early', () => {
@@ -95,6 +95,13 @@ test('all six are on the page as pictures, also for whoever has no JavaScript', 
 test('the rule stands in one sentence, with the difference between the leagues', () => {
   const t = words(read(FILE).match(/<main>[\s\S]*<\/main>/)[0]); assert(/When the server hits the ball, [^.]*closer to the net[^.]*left, middle and right[^.]*\./.test(t), 'the rule');
   assert(/international rules/i.test(t) && /check the rules of your league/i.test(t), 'the leagues');
+  assert(/By the international rules [^.]* only the receiving team has to keep this order\./.test(t) && /The serving team may stand where it likes, so the first view shows the order of the rotation, not where your team has to stand/.test(t), 'the serving team is free');
+  assert(/Some rulebooks are separate, for example the one for US high schools \(NFHS\)/.test(t), 'other rulebooks'); assert(/Only neighbors count/.test(t), 'neighbours');
+});
+test('the first view is the order: who serves, who is in front, who serves next, and nothing about places at the own serve', () => {
+  const html = read(FILE); assert(!/own serve|at the serve\b/i.test(html.replace(/not where your team has to stand at its own serve/, '')), 'it still speaks of the own serve');
+  assert(/data-view="order"[^>]*>Rotation order</.test(html), 'the button'); const d = data();
+  for (let r = 1; r <= 6; r++) { const say = d.rotations[r - 1].say.order; assert(say.startsWith(`Rotation ${r}, the order: ${inZone(r, 1)} serves.`) && say.endsWith(`Next, everybody moves one place clockwise, and ${inZone(r % 6 + 1, 1)} serves.`), say); }
 });
 
 // ── In the browser ──
@@ -147,17 +154,17 @@ test('Next goes round and Back goes back', async () => {
 });
 test('they glide clockwise to the next place, without anybody jumping', async () => {
   const { ctx, page } = await open(COMPUTER, { still: false }), d = data(), i = d.labels.indexOf('OH1'), track = async click => { await page.evaluate(i => { window.track = []; const g = document.querySelector(`.pl-board [data-t="${i}"]`), t0 = performance.now(), look = () => { window.track.push((g.getAttribute('transform') || '').match(/[-\d.]+/g)?.map(Number) || [0, 0]); if (performance.now() - t0 < 2600) requestAnimationFrame(look); else window.done = 1; }; window.done = 0; look(); }, i); await tap(page, click); await page.waitForFunction(() => window.done); return page.evaluate(() => window.track); };
-  const t = await track('#rot-next'), way = t.map(([x, y]) => x); assert(new Set(way).size > 8, `${new Set(way).size} steps`); assert(isAt(await state(page), d.rotations[1].serve), 'not there');
+  const t = await track('#rot-next'), way = t.map(([x, y]) => x); assert(new Set(way).size > 8, `${new Set(way).size} steps`); assert(isAt(await state(page), d.rotations[1].order), 'not there');
   // Two quick taps end where the second one leads.
-  await tap(page, '#rot-next'); await tap(page, '#rot-next'); await page.waitForTimeout(2600); assert(isAt(await state(page), d.rotations[3].serve), 'after two quick taps'); await ctx.close();
+  await tap(page, '#rot-next'); await tap(page, '#rot-next'); await page.waitForTimeout(2600); assert(isAt(await state(page), d.rotations[3].order), 'after two quick taps'); await ctx.close();
 });
 test('the setter runs to the net and comes back, and everybody else stays', async () => {
-  const { ctx, page } = await open(IPHONE), d = data(); assert(!await page.locator('#rot-run').isVisible(), 'there is no run at the own serve');
+  const { ctx, page } = await open(IPHONE), d = data(); assert(!await page.locator('#rot-run').isVisible(), 'there is no run in the order');
   await tap(page, view('receive')); await tap(page, R(2)); await tap(page, '#rot-run'); let s = await state(page), want = d.rotations[1].receive.map(p => [...p]); want[0] = d.rotations[1].run.at(-1); assert(isAt(s, want), JSON.stringify(s.who.map(w => w.at)));
   await tap(page, '#rot-run'); assert(isAt(await state(page), d.rotations[1].receive), 'not back'); await ctx.close();
 });
 test('the board opens with the rotation that is shown, for a new visitor, and the ad stays in the address', async () => {
-  const d = data(); await Promise.all([['serve', 6], ['receive', 3]].map(async ([v, r]) => {
+  const d = data(); await Promise.all([['order', 6], ['receive', 3]].map(async ([v, r]) => {
     const { ctx, page } = await open(COMPUTER, { query: '?fbclid=abc123', choice: 'yes' }); await tap(page, view(v)); await tap(page, R(r)); await tap(page, '.pl-go'); await page.waitForURL(/\/app/); const first = page.url();
     await page.waitForFunction(() => document.querySelectorAll('.player-token').length >= 6 && state.readyPlay, null, { timeout: 9000 }); await page.waitForTimeout(700);
     const s = await page.evaluate(() => ({ court: state.courtId, who: state.tokenPositions.filter(t => t.team !== 'ball').map(t => [t.label, t.pct[0] * 1000, t.pct[1] * 600]), arrows: state.objects.map(o => o.points), over: [...document.querySelectorAll('.modal-backdrop.open')].map(m => m.id), name: state.readyPlay.name }));
@@ -165,9 +172,15 @@ test('the board opens with the rotation that is shown, for a new visitor, and th
     assert(JSON.stringify(s.arrows) === JSON.stringify(v === 'receive' ? [d.rotations[r - 1].run] : []), JSON.stringify(s.arrows)); assert(/fbclid=abc123/.test(first), first); await ctx.close();
   }));
 });
+test('the buttons stay where they are when the words change', async () => {
+  await Promise.all([SMALL, IPHONE, IPAD, COMPUTER].map(async size => {
+    const { ctx, page } = await open(size), at = new Set(); for (const v of VIEWS) { await tap(page, view(v)); for (let r = 1; r <= 6; r++) { await tap(page, R(r)); at.add(Math.round(await page.evaluate(() => document.querySelector('#rot-next').getBoundingClientRect().top + scrollY))); } }
+    assert(at.size === 1, `${size}: ${[...at]}`); await ctx.close();
+  }));
+});
 test('without JavaScript the pictures are there and no button that does nothing', async () => {
   const { ctx, page } = await open(IPHONE, { js: false }); assert(await page.locator('.pl-board svg').isVisible() && await page.locator('figure svg').count() === 6, 'pictures');
-  for (const q of [R(1), '#rot-next', view('serve')]) assert(!await page.locator(q).isVisible(), q); assert(await page.getAttribute('.pl-go', 'href') === `/app?play=${ID}`, 'the button'); await ctx.close();
+  for (const q of [R(1), '#rot-next', view('order')]) assert(!await page.locator(q).isVisible(), q); assert(await page.getAttribute('.pl-go', 'href') === `/app?play=${ID}`, 'the button'); await ctx.close();
 });
 test('it fits every screen, with buttons for a thumb', async () => {
   await Promise.all([SMALL, IPHONE, IPAD, COMPUTER].map(async size => {

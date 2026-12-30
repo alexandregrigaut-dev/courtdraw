@@ -488,14 +488,14 @@ const PLAY_PAGES = [
   {
     id: 'volleyball_51_rotation', sport: 'volleyball', slug: '5-1-rotation', name: '5-1 Rotation', rotation: true,
     title: '5-1 Volleyball Rotation: All Six Rotations | CourtDraw',
-    description: 'A volleyball rotation simulator for the 5-1: tap through all six rotations, at your own serve and in serve receive, and open each one on the board.',
+    description: 'A volleyball rotation simulator for the 5-1: tap through the order of all six rotations and the places in serve receive, and open each one on the board.',
     h1: 'Volleyball Rotations: All Six in the 5-1 System',
     when: 'Use it to show your team who stands where in every rotation, and why.',
     key: 'S is the setter, OH1 and OH2 the outside hitters, MB1 and MB2 the middle blockers, OPP the opposite and L the libero. We count in the order of the game: after Rotation 1 the setter goes from zone 1 to zone 6. Some coaches name a rotation after the zone of the setter instead.',
     rule: [
-      'When the server hits the ball, a back-row player must not be closer to the net than the front-row player of the same column, and the players of each row must stand in the order left, middle and right.',
+      'When the server hits the ball, a back-row player must not be closer to the net than the front-row player of the same column, and the players of each row must stand in the order left, middle and right. Only neighbors count: side by side in a row, and front to back in a column.',
       'After the hit everybody may go anywhere, so the setter waits for that moment and then runs to the net.',
-      'By the international rules of 2025 to 2028 only the receiving team has to keep this order, and the serving team may stand where it likes. Many leagues still ask both teams for it, so check the rules of your league. The places on this page are right for both.',
+      'By the international rules of 2025 to 2028 only the receiving team has to keep this order. The serving team may stand where it likes, so the first view shows the order of the rotation, not where your team has to stand at its own serve. Some rulebooks are separate, for example the one for US high schools (NFHS), so check the rules of your league.',
       'L plays for the middle blocker of the back row, who waits next to the court. By the international rules L may not serve, so MB1 serves in Rotation 3 and MB2 in Rotation 6, and L comes in when the other team has the serve.'],
     points: [
       'Learn the order first: S, OH1, MB1, OPP, OH2, MB2. Everybody always has the same two neighbors.',

@@ -1,5 +1,6 @@
-// The six rotations of the 5-1: who stands where at the own serve and in serve
-// receive. /plays/volleyball/5-1-rotation/ is made from this by play-pages.mjs.
+// The six rotations of the 5-1: the order of each rotation, and who stands where in
+// serve receive. The serving team is free to stand anywhere (FIVB rules 2025-2028, 7.4).
+// /plays/volleyball/5-1-rotation/ is made from this by play-pages.mjs.
 //
 // Places in metres, seen by the team: from the left sideline (0 to 9) and from
 // the net (0 to 9). On the board the team has the right half of the court.
@@ -24,13 +25,13 @@ const RECEIVE = [
 const onBoard = ([left, net]) => [Math.round(500 + net * 430 / 9), Math.round(515 - left * 430 / 9)];
 const inZone = (r, z) => ORDER[(z + r - 2) % 6], isMiddle = label => /^MB/.test(label);
 const ROTATIONS = RECEIVE.map((places, i) => {
-  const r = i + 1, zone = Number(Object.keys(ZONES).find(z => inZone(r, Number(z)) === 'S')), front = [4, 3, 2].map(z => inZone(r, z)), many = front.includes('S') ? 'two' : 'three', server = inZone(r, 1);
-  const serve = {}; for (let z = 1; z <= 6; z++) { const who = inZone(r, z); serve[isMiddle(who) && z > 4 ? 'L' : who] = ZONES[z]; }
+  const r = i + 1, zone = Number(Object.keys(ZONES).find(z => inZone(r, Number(z)) === 'S')), front = [4, 3, 2].map(z => inZone(r, z)), many = front.includes('S') ? 'two' : 'three', server = inZone(r, 1), next = inZone(r, 2);
+  const order = {}; for (let z = 1; z <= 6; z++) { const who = inZone(r, z); order[isMiddle(who) && z > 4 ? 'L' : who] = ZONES[z]; }
   // `row`: in front, in the back, the libero, or out of the court for now.
   const row = at => LABELS.map(l => (!at[l] ? 'out' : l === 'L' ? 'libero' : front.includes(l) ? 'front' : 'back')), all = at => LABELS.map(l => onBoard(at[l] || BENCH));
   const line = `Front row: ${front[0]}, ${front[1]} and ${front[2]}. The setter has ${many} attackers in front.`;
-  return { serve: all(serve), receive: all(places), rows: { serve: row(serve), receive: row(places) }, run: [places.S, ...(places.way || []), TARGET].map(onBoard),
-    zone, line, say: { serve: `Rotation ${r}: ${server} serves. ${line}`, receive: `Rotation ${r}: ${places.where}${many === 'three' ? ', and runs to the net' : ''}. ${line}` },
+  return { order: all(order), receive: all(places), rows: { order: row(order), receive: row(places) }, run: [places.S, ...(places.way || []), TARGET].map(onBoard),
+    zone, line, say: { order: `Rotation ${r}, the order: ${server} serves. ${line} Next, everybody moves one place clockwise, and ${next} serves.`, receive: `Rotation ${r}: ${places.where}${many === 'three' ? ', and runs to the net' : ''}. ${line}` },
     text: `S is in the ${zone === 1 || zone > 4 ? 'back' : 'front'} row, in zone ${zone}. ${line} In serve receive ${places.where}.` };
 });
 module.exports = { LABELS, ROTATIONS };

@@ -8,7 +8,7 @@
   var players = []; all('.pl-board [data-t]').forEach(function (g) { players[Number(g.getAttribute('data-t'))] = g; });
   var arrows = all('.pl-board [data-a]'), lines = all('.pl-steps li'), runButton = one('#rot-run'), say = one('#rot-say'), go = one('.pl-go'), without = go.getAttribute('href');
   var still = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var home = D.rotations[0].serve, r = 0, view = 'serve', ran = false, frame = 0, at = home.map(function (p) { return p.slice(); });
+  var home = D.rotations[0].order, r = 0, view = 'order', ran = false, frame = 0, at = home.map(function (p) { return p.slice(); });
 
   function put() { players.forEach(function (g, i) { g.setAttribute('transform', 'translate(' + (at[i][0] - home[i][0]).toFixed(1) + ' ' + (at[i][1] - home[i][1]).toFixed(1) + ')'); }); }
   function between(way, q) {
@@ -30,7 +30,7 @@
   function show(next, nextView) {
     var step = (next - r + 6) % 6, turned = nextView === view && (step === 1 || step === 5), rotation = D.rotations[next];
     // In serve receive they first go to their zones, turn there, and then take their places.
-    var over = turned && view === 'receive' ? [D.rotations[r].serve, rotation.serve] : null;
+    var over = turned && view === 'receive' ? [D.rotations[r].order, rotation.order] : null;
     r = next; view = nextView; ran = false; glide(rotation[view], over); words();
   }
   function words() {
@@ -60,7 +60,7 @@
     setTimeout(function () { go.setAttribute('href', without); }, 0);
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
     try {
-      sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({ name: '5-1, Rotation ' + (r + 1) + ', ' + (view === 'serve' ? 'own serve' : 'serve receive'), sport: 'Volleyball', courtId: 'volleyball',
+      sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({ name: '5-1, Rotation ' + (r + 1) + ', ' + (view === 'order' ? 'the order' : 'serve receive'), sport: 'Volleyball', courtId: 'volleyball',
         tokens: D.labels.map(function (l, i) { return { team: 'blue', label: l, pct: [rotation[view][i][0] / 1000, rotation[view][i][1] / 600] }; }).filter(function (t, i) { return rows[i] !== 'out'; }),
         objects: view === 'receive' ? [{ type: 'dashed-arrow', color: '#60a5fa', lineWidth: 4, points: rotation.run }] : [] }));
       go.setAttribute('href', keep('/app?loadplay=1'));

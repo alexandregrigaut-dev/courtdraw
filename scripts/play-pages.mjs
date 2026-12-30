@@ -163,7 +163,7 @@ const ROTATION_STYLE = `
     .rot-key span::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 50%; border: 2px solid #fff; background: #2563eb; }
     .rot-key .back::before { background: #fff; border-color: #60a5fa; }
     .rot-key .libero::before { background: #facc15; }
-    .rot-say { min-height: 3.2em; margin: 12px 0; color: #fff; line-height: 1.55; }
+    .rot-say { min-height: 4.7em; margin: 14px 0 0; color: #fff; line-height: 1.55; }
     .rot-bar { display: none; gap: 8px; margin-top: 8px; }
     .pl-rot.ready .rot-bar { display: grid; }
     .rot-two { grid-template-columns: 1fr 1fr; } .rot-six { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
@@ -201,12 +201,11 @@ function rotationMain(page, play, byId) {
         <div class="pl-board">
           <style>${ROW_STYLE}${ROTATION_STYLE}
           </style>
-          ${rotationSvg(0, 'serve', { title: 'Volleyball court with the six places of a 5-1 rotation', own: 'b', live: true })}
+          ${rotationSvg(0, 'order', { title: 'Volleyball court with the six places of a 5-1 rotation', own: 'b', live: true })}
         </div>
         <p class="rot-key"><span>Front row</span><span class="back">Back row</span><span class="libero">Libero</span></p>
-        <p class="rot-say" id="rot-say" aria-live="polite">${esc(ROTATIONS[0].say.serve)}</p>
         <div class="rot-bar rot-two" role="group" aria-label="What to show">
-          <button type="button" data-view="serve" aria-pressed="true">Own serve</button>
+          <button type="button" data-view="order" aria-pressed="true">Rotation order</button>
           <button type="button" data-view="receive" aria-pressed="false">Serve receive</button>
         </div>
         <div class="rot-bar rot-six" role="group" aria-label="Rotation">
@@ -217,6 +216,7 @@ function rotationMain(page, play, byId) {
           <button type="button" id="rot-next">Next →</button>
         </div>
         <button type="button" id="rot-run" style="display:none">Setter to the net</button>
+        <p class="rot-say" id="rot-say" aria-live="polite">${esc(ROTATIONS[0].say.order)}</p>
       </div>
       <div class="pl-side">
         <h2>The Six Rotations</h2>
@@ -230,7 +230,7 @@ ${ROTATIONS.map((x, i) => `          <li${i ? '' : ' class="now"'}><span><strong
         </div>
       </div>
     </div>
-    <script type="application/json" id="pl-rotation">${JSON.stringify({ labels: LABELS, rotations: ROTATIONS.map(({ serve, receive, rows, run, say }) => ({ serve, receive, rows, run, say })) })}</script>
+    <script type="application/json" id="pl-rotation">${JSON.stringify({ labels: LABELS, rotations: ROTATIONS.map(({ order, receive, rows, run, say }) => ({ order, receive, rows, run, say })) })}</script>
   </div>
 </section>
 
@@ -350,7 +350,7 @@ ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s)).map((p, i) => c
 
 // A share picture has the drawing in its name: a changed play asks for a new one.
 export const pictureOf = (page, play) => `assets/plays/share/${page.slug}-${crypto.createHash('sha1').update(pictureHtml(page, play)).digest('hex').slice(0, 8)}.jpg`;
-const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations, at the serve and in serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.lying, order: looks.order }), 'Watch it move, step by step'); };
+const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations: the order and serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.lying, order: looks.order }), 'Watch it move, step by step'); };
 const cover = (page, drawing, line) => `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:grid;grid-template-columns:1fr 660px;background:#0a1628;color:#fff;font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif}
 .w{padding:56px 20px 48px 56px;display:flex;flex-direction:column}.s{color:#60a5fa;font-size:27px;font-weight:700}h1{font-size:${page.name.length > 22 ? 48 : 60}px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 18px}p{font-size:27px;color:#cbd5e1;line-height:1.4}.f{margin-top:auto;font-size:29px;font-weight:800}
 svg{width:660px;height:630px;display:block}</style><div class="w"><div class="s">${esc(SPORTS[page.sport])}</div><h1>${esc(page.name)}</h1><p>${line}</p><div class="f">CourtDraw</div></div>${drawing}`;
