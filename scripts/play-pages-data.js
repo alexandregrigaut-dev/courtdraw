@@ -1171,7 +1171,7 @@ const PLAY_PAGES = [
     key: 'Blue attacks: A1 at the back, A2 at the front. Red defends side by side, and both red players stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'B2 lifts to the back of the court.' }, { do: [1], say: 'A1 gets behind the shuttle.' }] },
-      { steps: [{ do: [2], say: 'A1 smashes between the two defenders.' }, { do: [3], say: 'A2 shifts to the side where the shuttle came from.' }] }],
+      { steps: [{ do: [2], say: 'A1 smashes between the two defenders.' }, { do: [3], say: 'A2 shifts to the side from which A1 smashes.' }] }],
     points: [
       'The middle is the best target: both defenders can reach it, and neither is sure.',
       'A2 stands around the short service line, not right at the net, and has the racket up.',
