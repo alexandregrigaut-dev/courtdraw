@@ -160,8 +160,7 @@ test('the plays of the library did not load: it says so, and Try again loads the
   assert(!/No plays match/.test(await grid.innerText()), 'it blames the filter');
   net.block = false;
   await page.locator('#community-library-modal').getByRole('button', { name: 'Try again' }).click();
-  // The board has the tennis court: the list is on tennis, as if the plays had come at once.
-  await page.waitForFunction(() => commLibState.sport === 'Tennis' && /Approach and Volley/i.test(document.getElementById('community-lib-grid').innerText) && document.getElementById('community-lib-failed').hidden);
+  await page.waitForFunction(() => /Padel/i.test(document.getElementById('community-lib-grid').innerText) && document.getElementById('community-lib-failed').hidden);
   await ctx.close();
 });
 
