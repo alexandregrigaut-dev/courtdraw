@@ -221,7 +221,7 @@
       .plays-grid.pl-list { gap: 10px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .pl-board .lying { display: none; } .pl-board .upright { display: block; }
+      .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
     }
     @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
   </style>
@@ -296,7 +296,7 @@
       <path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/>
       <path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/>
     </svg></g></g><g data-t="2"><g transform="translate(542 312) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="3"><g transform="translate(440 448.02000000000004) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="1"><g transform="translate(495 439.97999999999996) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="0"><g transform="translate(595 300) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g></svg>
-          <svg class="upright" viewBox="40 246 520 508" data-room="40 246 520 508" style="background:#3a2010" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Give and Go, Basketball diagram"><title>Give and Go, Basketball diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/>
+          <svg class="upright" viewBox="40 246 520 508" data-room="40 246 520 508" style="--least:241px;background:#3a2010" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Give and Go, Basketball diagram"><title>Give and Go, Basketball diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/>
       <rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/>
       <rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/>
       <line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/>

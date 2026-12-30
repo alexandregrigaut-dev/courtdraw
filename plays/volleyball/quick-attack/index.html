@@ -221,7 +221,7 @@
       .plays-grid.pl-list { gap: 10px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .pl-board .lying { display: none; } .pl-board .upright { display: block; }
+      .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
     }
     @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
   </style>
@@ -297,7 +297,7 @@
       <path d="M12 23 Q5 19,2 12" stroke="#F5A623" stroke-width="2" fill="none" stroke-linecap="round"/>
       <path d="M2 12 Q5 5,12 1" stroke="#1B73E8" stroke-width="2" fill="none" stroke-linecap="round"/>
     </svg></g></g><g data-t="4"><g transform="translate(545 310.02000000000004) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">MB</text></g></g><g data-t="5"><g transform="translate(545 139.98000000000002) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui">OPP</text></g></g><g data-t="6"><g transform="translate(790 300) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">L</text></g></g><g data-t="0"><g transform="translate(190 349.98) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">L</text></g></g><g data-t="1"><g transform="translate(460 360) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">S</text></g></g><g data-t="2"><g transform="translate(340 265.02) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">MB</text></g></g><g data-t="3"><g transform="translate(320 109.97999999999999) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">OH</text></g></g></svg>
-          <svg class="upright" viewBox="75 153.6 451.4 672.8" data-room="55 40 490 920" style="background:#2a1a0e" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quick Middle Attack, Volleyball diagram"><title>Quick Middle Attack, Volleyball diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#2a1a0e"/>
+          <svg class="upright" viewBox="75 153.6 451.4 672.8" data-room="55 40 490 920" style="--least:334px;background:#2a1a0e" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quick Middle Attack, Volleyball diagram"><title>Quick Middle Attack, Volleyball diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#2a1a0e"/>
       <rect x="70" y="85" width="860" height="430" fill="#5a3a2e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>

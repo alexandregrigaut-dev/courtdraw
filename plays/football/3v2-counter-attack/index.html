@@ -221,7 +221,7 @@
       .plays-grid.pl-list { gap: 10px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .pl-board .lying { display: none; } .pl-board .upright { display: block; }
+      .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
     }
     @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
   </style>
@@ -307,7 +307,7 @@
       <polygon points="9.5,19.5 6,21 4.5,17 7.5,15 10.5,15.5" fill="#111"/>
       <polygon points="4.5,9 8.5,8 10,11.5 7.5,15 4,13.5" fill="#111"/>
     </svg></g></g><g data-t="3"><g transform="translate(395 225) scale(0.86)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CM</text></g></g><g data-t="4"><g transform="translate(668 292.02000000000004) scale(0.86)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="5"><g transform="translate(665 375) scale(0.86)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="6"><g transform="translate(850 300) scale(0.86)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="0"><g transform="translate(390 300) scale(0.86)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CM</text></g></g><g data-t="1"><g transform="translate(430 150) scale(0.86)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text></g></g><g data-t="2"><g transform="translate(430 450) scale(0.86)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text></g></g></svg>
-          <svg class="upright" viewBox="110 345 380 561" data-room="30 100 540 806" style="background:#1a3a2a" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Counter-Attack 3v2, Football diagram"><title>Counter-Attack 3v2, Football diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#1a3a2a"/>
+          <svg class="upright" viewBox="110 345 380 561" data-room="30 100 540 806" style="--least:349px;background:#1a3a2a" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Counter-Attack 3v2, Football diagram"><title>Counter-Attack 3v2, Football diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#1a3a2a"/>
       <rect x="130" y="60" width="740" height="480" fill="#2d6a4f"/>
       <rect x="130" y="60" width="740" height="480" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/>
