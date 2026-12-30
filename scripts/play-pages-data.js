@@ -722,7 +722,7 @@ const PLAY_PAGES = [
     related: ['football_build_up', 'football_counter_3v2', 'football_corner_near_post'],
   },
   {
-    id: 'futsal_give_and_go_line', sport: 'futsal', slug: 'give-and-go-down-the-line', name: 'Give-and-Go Down the Line', show: [420, 960],
+    id: 'futsal_give_and_go_line', sport: 'futsal', slug: 'give-and-go-down-the-line', name: 'Give-and-Go Down the Line', show: [420, 960], beside: [-16, -27],
     title: 'Futsal Give-and-Go Down the Line: Diagram | CourtDraw',
     description: 'A futsal give-and-go down the line: a moving diagram of the pass inside, the run on the wing and the finish at the far post, with points and mistakes.',
     h1: 'Futsal Give-and-Go: Down the Line and Across the Goal',
@@ -849,7 +849,7 @@ const PLAY_PAGES = [
     beats: [
       { steps: [{ do: [0], say: 'A plays deep into the diagonal corner.' }] },
       { steps: [{ do: [1], say: 'B answers on the same diagonal.' }] },
-      { steps: [{ do: [2], say: 'A changes direction and goes down the line.' }, { do: [3], say: 'B has to run to the other corner.' }] }],
+      { steps: [{ do: [2], say: 'A now goes down the line.' }, { do: [3], say: 'B runs to the other corner.' }] }],
     points: [
       'The diagonal is the safe way: the net is lower in the middle, and the court is longer.',
       'Wait for a ball you can hit in balance. From a stretch, go cross-court again.',
@@ -1206,7 +1206,7 @@ const PLAY_PAGES = [
     related: ['badminton_doubles_attack', 'badminton_clear_drop', 'badminton_smash_net'],
   },
   {
-    id: 'netball_centre_pass', sport: 'netball', slug: 'centre-pass', name: 'Centre Pass to WA', show: [270, 960], upright: [280, 950, 75, 525],
+    id: 'netball_centre_pass', sport: 'netball', slug: 'centre-pass', name: 'Centre Pass to WA', beside: [-22, 22], show: [270, 960], upright: [280, 950, 75, 525],
     title: 'Netball Centre Pass: Set Play to WA | CourtDraw',
     description: 'A centre pass set play in netball: a moving diagram of the break by WA, the pass to GA and the ball into the circle, with points and mistakes.',
     h1: 'Netball Centre Pass: From C to WA to the Circle',
@@ -1302,7 +1302,7 @@ const PLAY_PAGES = [
     related: ['netball_centre_pass', 'netball_goal_line_throw_in', 'netball_circle_feed'],
   },
   {
-    id: 'rugby_draw_and_pass', sport: 'rugby-union', slug: 'draw-and-pass', name: 'Draw and Pass (2v1)', show: [460, 940], upright: [470, 940, 170, 490],
+    id: 'rugby_draw_and_pass', sport: 'rugby-union', slug: 'draw-and-pass', name: 'Draw and Pass (2v1)', beside: [-16, -27], show: [460, 940], upright: [470, 940, 170, 490],
     title: 'Draw and Pass in Rugby: The 2v1 Drill | CourtDraw',
     description: 'The draw and pass in rugby: a moving diagram of the 2v1, with the run at the defender, the pass before contact and the support line of the partner.',
     h1: 'Draw and Pass: The 2v1 Every Rugby Player Needs',
@@ -1325,7 +1325,7 @@ const PLAY_PAGES = [
     related: ['rugby_hands_wide', 'rugby_lineout_off_top', 'rugby_line_speed'],
   },
   {
-    id: 'rugby_hands_wide', sport: 'rugby-union', slug: 'hands-to-the-wing', name: 'Hands to the Wing', show: [320, 840], upright: [320, 840, 125, 530],
+    id: 'rugby_hands_wide', sport: 'rugby-union', slug: 'hands-to-the-wing', name: 'Hands to the Wing', beside: [-27, -16], show: [320, 840], upright: [320, 840, 125, 530],
     title: 'Rugby Backline Passing: Hands to the Wing | CourtDraw',
     description: 'Passing along the backline in rugby: a moving diagram of the ball from the scrum-half through the hands to the wing, with points and mistakes.',
     h1: 'Hands to the Wing: Rugby Backline Passing',
@@ -1520,7 +1520,7 @@ const PLAY_PAGES = [
     related: ['handball_parallel_attack', 'handball_60_defence', 'handball_fast_break'],
   },
   {
-    id: 'icehockey_breakout', sport: 'ice-hockey', slug: 'breakout', name: 'Breakout up the Boards', show: [40, 690],
+    id: 'icehockey_breakout', sport: 'ice-hockey', slug: 'breakout', name: 'Breakout up the Boards', beside: [-16, -27], show: [40, 690],
     title: 'Hockey Breakout: Up the Boards Diagram | CourtDraw',
     description: 'A hockey breakout up the boards: a moving diagram of the pass from behind the net, the winger at the boards and the center in the middle.',
     h1: 'Hockey Breakout: Up the Boards and Out Through the Middle',
