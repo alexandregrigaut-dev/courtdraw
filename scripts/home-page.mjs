@@ -4,6 +4,10 @@
 //
 // Written by: node scripts/sync-plays.mjs
 
+import { boards, movesOf } from './play-pages.mjs';
+import { createRequire } from 'node:module';
+const { PLAY_PAGES, pageOf } = createRequire(import.meta.url)('./play-pages-data.js');
+
 // Page, name on the button, and the court of the small drawing. The first twelve
 // are open on the page, the others fold out.
 const SPORTS = [
@@ -50,20 +54,31 @@ export function homePage(html, plays, { esc, playToSvg, uprightSvg, courtBox, CO
   const roll = play('basketball_pick_and_roll');
   files.push(['assets/steps/1.svg', cut(playToSvg({ ...roll, objects: [] }), roll.courtId, 1) + '\n'], ['assets/steps/2.svg', picture(roll.id, 1, 1) + '\n'], ['assets/steps/3.svg', standing(roll.id, 'x').replace(' class="board"', '').replace(' aria-hidden="true"', '') + '\n']);
 
+  // The play at the top moves: the drawings, the movements and the sentences of its
+  // own page. index.html starts src/play-motion.js once the page is there.
+  const page = PLAY_PAGES.find(p => p.id === roll.id), moves = movesOf(page, roll), [flat, upright] = boards(page, roll, moves).split(/\n\s*(?=<svg class="upright")/);
+  const moving = (svg, name, box) => own(`<svg class="board" data-moves="" viewBox="${box}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${svg.replace(/^<svg[^>]*>/, '').replace(/<title>[\s\S]*?<\/title>/, '')}`, name).replace(/\n\s*/g, '');
+  const box = svg => svg.match(/viewBox="([^"]*)"/)[1], says = page.beats.map(b => b.steps.map(s => s.say)); let no = 0;
+  // How long a sentence stays, as in the window of the app.
+  const read = says.map(s => 900 + s.join(' ').length * 42);
+
   html = between(html, 'boards', `      <div class="devices one" role="img" aria-label="A basketball pick and roll drawn in CourtDraw.">
-        <div class="phone" data-device="phone">${standing('basketball_pick_and_roll', 'h1')}</div>
+        <div class="phone" data-device="phone">${moving(upright, 'h1', box(upright))}</div>
       </div>
       <div class="devices three" role="img" aria-label="Three plays drawn in CourtDraw: a basketball pick and roll, a football overlap and a volleyball attack.">
-        <div class="laptop" data-device="laptop">${lying('basketball_pick_and_roll', 16 / 10, 'h2', 1.15)}</div>
+        <div class="laptop" data-device="laptop">${moving(flat, 'h2', box(picture(roll.id, 16 / 10)))}</div>
         <div class="tablet" data-device="tablet">${lying('football_overlap_left', 4 / 3, 'h3', 1.5)}</div>
         <div class="phone" data-device="phone">${standing('volleyball_pass_set_hit', 'h4')}</div>
-      </div>`);
+      </div>
+      <div class="hero-say">${says.map(s => `<p>${s.map(t => `<b>${++no}</b> ${esc(t)}`).join(' ')}</p>`).join('')}</div>
+      <button type="button" id="hero-again">▶ Play again</button>
+      <script type="application/json" id="hero-moves">${JSON.stringify({ ...moves, read })}</script>`);
   const sport = ([page, name, id]) => `        <a class="sport" href="/${page}-tactics-board/"><img src="/assets/courts/${id}.svg" width="150" height="90" alt="" loading="lazy"><span>${esc(name)}</span></a>`;
   html = between(html, 'sports', `      <div class="sports">\n${SPORTS.slice(0, OPEN).map(sport).join('\n')}\n      </div>
       <details>
         <summary><span class="more">Show all ${SPORTS.length} sports</span><span class="less">Show fewer</span></summary>
         <div class="sports">\n${SPORTS.slice(OPEN).map(sport).join('\n')}\n        </div>
       </details>`);
-  html = between(html, 'plays', PLAYS.map(play).map(p => `        <a class="play" href="/app?play=${p.id}"><img src="/assets/plays/${p.id}.svg" width="300" height="180" alt="" loading="lazy"><strong>${esc(p.name)}</strong><span>${esc(p.sport)}</span></a>`).join('\n'));
+  html = between(html, 'plays', PLAYS.map(play).map(p => `        <a class="play" href="${pageOf(p.id)}"><img src="/assets/plays/${p.id}.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>${esc(p.name)}</strong><span>${esc(p.sport)}</span></a>`).join('\n'));
   return [['index.html', html], ...files];
 }

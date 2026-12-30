@@ -156,8 +156,8 @@ test('a play with more than one phase stays Pro, and so does the animation', asy
   await page.evaluate(() => { closeModal('modal-paywall'); toggleAnimation(); });
   assert(await isOpen(page, 'modal-feature-preview'), 'the animation is free');
   await page.evaluate(() => { closeModal('modal-feature-preview'); addPhase(); });
-  assert(await isOpen(page, 'modal-phase-teaser') && await page.evaluate(() => state.phases.length) === 2, 'adding a phase is free');
-  await page.evaluate(() => closeModal('modal-phase-teaser')); await plan(page, 'club'); await tapShare(page);
+  assert(await isOpen(page, 'modal-feature-preview') && await page.evaluate(() => state.phases.length) === 2, 'adding a phase is free');
+  await page.evaluate(() => closeModal('modal-feature-preview')); await plan(page, 'club'); await tapShare(page);
   assert((await read(page, 'shared')).length === 1, 'Club cannot share it');
   await ctx.close();
 });
@@ -345,7 +345,7 @@ test('the plans on the homepage: share links are free, and Pro says what it adds
   const [free, pro] = cards.map(c => c.slice(0, c.indexOf('</ul>')));
   assert(/<li>Share a one-step play by link<\/li>/.test(free), 'not in the Free list');
   assert(!/share(able)? (board )?link|share a play/i.test(pro), 'still in the Pro list');
-  for (const [what, words] of [['courts', /All 38 courts/], ['saves', /Unlimited saved plays/], ['phases', /Plays in several steps, with animation/], ['watermark and PDF', /Pictures without the mark, and PDF/]]) assert(words.test(pro), `Pro does not say: ${what}`);
+  for (const [what, words] of [['courts', /All 38 courts/], ['saves', /Unlimited saved plays/], ['phases', /Animate your own plays, up to 5 steps/], ['watermark and PDF', /Pictures without the mark, and PDF/]]) assert(words.test(pro), `Pro does not say: ${what}`);
   assert(!/Shareable board links/.test(text('index.html')), 'the account card still lists it');
 });
 

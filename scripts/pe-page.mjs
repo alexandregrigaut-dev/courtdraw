@@ -121,7 +121,7 @@ ${STEPS.map(([h, p], i) => `        <li><div class="how-num">${i + 1}</div><div>
   </div>
 </section>
 
-${list('Ready-Made Plays for Your Next Class', PLAYS.map(id => plays.find(p => p.id === id)), 'Six plays, free to open. You can change the ones on your free court.')}
+${list('Ready-Made Plays for Your Next Class', PLAYS.map(id => plays.find(p => p.id === id)), 'Watch six plays move, step by step, free. You can change the ones on your free court.')}
 
 <section class="sp-section">
   <div class="container pe-two">

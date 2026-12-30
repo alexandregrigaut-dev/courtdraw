@@ -90,10 +90,10 @@ async function appReady(page) {
 }
 
 const WINDOWS = ['modal-court-picker', 'modal-save-quick', 'modal-library', 'modal-session', 'modal-free-tools', 'modal-follow', 'modal-pro-upgrade', 'modal-paywall', 'modal-welcome',
-  'modal-confirm', 'modal-feature-preview', 'modal-phase-teaser', 'pwa-ios-modal', 'community-library-modal'];
+  'modal-confirm', 'modal-feature-preview', 'pwa-ios-modal', 'community-library-modal'];
 const show = (page, id) => page.evaluate((id) => {
   const own = { 'modal-court-picker': () => openCourtPicker(), 'modal-library': () => openLibrary(), 'modal-paywall': () => openPaywall(), 'modal-free-tools': () => openFreeTools(), 'modal-session': () => openModal(id),
-    'modal-feature-preview': () => showFeaturePreview('video', 'Video overlay is a Pro feature.'), 'modal-phase-teaser': () => openPhaseTeaser(), 'community-library-modal': () => openCommunityLibrary() }[id];
+    'modal-feature-preview': () => showFeaturePreview('video', 'Video overlay is a Pro feature.'), 'community-library-modal': () => openCommunityLibrary() }[id];
   own ? own() : document.getElementById(id).classList.contains('modal-backdrop') ? openModal(id) : document.getElementById(id).classList.add('visible');
 }, id);
 // Brings each button into view the way a finger can, by scrolling only what

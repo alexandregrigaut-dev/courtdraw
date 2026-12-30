@@ -80,7 +80,7 @@ SPORTS = [
 <li><strong>Poach triggers</strong> — which return patterns make a poach high-percentage, and how the serving partner covers the open court.</li>
 <li><strong>Lob over the net player</strong> — positioning and recovery when the opponents attack with a lob.</li>
 </ul>
-<h2>Animating Phases with Pro</h2>
+<h2>Animate Your Own Plays with Pro</h2>
 <p>With Pro, CourtDraw's phase system lets you build a play step by step — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams.</p>
 <p>Plays from the tactics library can be loaded directly into the board, changed, and saved to your own library. Every saved tactic is available offline, so you can coach courtside without a wifi connection.</p>''',
   },
@@ -1405,7 +1405,7 @@ def build_json_ld(sport, url):
           {
             "@type": "Question",
             "name": f"Is there a free {sport['faqSport']} tactics board?",
-            "acceptedAnswer": {"@type": "Answer", "text": f"Yes — CourtDraw is completely free to start. Open the {sport['name']} tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all %%SPORTS%% sports, unlimited saves, animated phases, exports without a watermark, and PDF."},
+            "acceptedAnswer": {"@type": "Answer", "text": f"Yes — CourtDraw is completely free to start. Open the {sport['name']} tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."},
           },
           {
             "@type": "Question",
@@ -1441,7 +1441,7 @@ def build_page(sport):
   <div class="container" style="text-align:center;">
     <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
     <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 66 ready-made plays in 14 sports, free to open. With Pro you change them in every sport and publish your own.</p>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 66 ready-made plays in 14 sports. Watch them move, step by step, free. With Pro you change them in every sport, animate your own plays and publish them.</p>
     <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
   </div>
 </section>'''
@@ -1615,7 +1615,7 @@ def build_page(sport):
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. Plays in several phases are part of Pro.</p>
+        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
@@ -1640,7 +1640,7 @@ def build_page(sport):
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free {sport['faqSport']} tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the {sport['name']} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animated phases, clean exports, and PDF.</p>
+        <p>Yes — CourtDraw is completely free to start. Open the {sport['name']} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw {sport['faqSport']} plays online?</h3>
