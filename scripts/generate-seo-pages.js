@@ -1659,7 +1659,7 @@ function buildPage(sport) {
     .footer-col ul li a:hover { color: var(--text); }
     .footer-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 24px; flex-wrap: wrap; gap: 16px; }
     .footer-bottom p { color: var(--muted); font-size: 0.8rem; }
-    .footer-legal { display: flex; gap: 20px; }
+    .footer-legal { display: flex; flex-wrap: wrap; gap: 20px; }
     .footer-legal a { color: var(--muted); font-size: 0.8rem; }
     .footer-legal a:hover { color: var(--text); }
   </style>
@@ -1982,7 +1982,7 @@ function buildHubPage() {
     .footer-col ul li a:hover { color: var(--text); }
     .footer-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 24px; flex-wrap: wrap; gap: 16px; }
     .footer-bottom p { color: var(--muted); font-size: 0.8rem; }
-    .footer-legal { display: flex; gap: 20px; }
+    .footer-legal { display: flex; flex-wrap: wrap; gap: 20px; }
     .footer-legal a { color: var(--muted); font-size: 0.8rem; }
   </style>
 </head>

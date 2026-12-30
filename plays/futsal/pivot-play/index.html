@@ -100,7 +100,7 @@
     .footer-col ul li a:hover { color: var(--text); }
     .footer-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 24px; flex-wrap: wrap; gap: 16px; }
     .footer-bottom p { color: var(--muted); font-size: 0.8rem; }
-    .footer-legal { display: flex; gap: 20px; }
+    .footer-legal { display: flex; flex-wrap: wrap; gap: 20px; }
     .footer-legal a { color: var(--muted); font-size: 0.8rem; }
     .sp-hero { padding: 72px 0 56px; text-align: center; position: relative; overflow: hidden; }
     .sp-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(59,130,246,0.15) 0%, transparent 70%); pointer-events: none; }
@@ -158,7 +158,6 @@
     .sp-cta p { color: var(--muted); max-width: 480px; margin: 0 auto 36px; }
     /* the pages of single plays: scripts/play-pages.mjs */
     .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
-    .footer-legal { flex-wrap: wrap; }
     @media (max-width: 360px) { nav .nav-logo { gap: 6px; font-size: 1.1rem; } nav .nav-cta { gap: 6px; } nav .nav-cta .btn { padding-left: 10px; padding-right: 10px; } }
     .pl-top { padding: 32px 0 56px; }
     .pl-top h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 10px; }

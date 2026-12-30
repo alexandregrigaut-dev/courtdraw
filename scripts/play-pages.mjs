@@ -76,7 +76,6 @@ export function looksOf(play, moves) {
 export const heading = text => esc(text).replace(/\d-(?:on-)?\d(?:-\d)*/g, n => `<span style="white-space:nowrap">${n}</span>`);
 const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
-    .footer-legal { flex-wrap: wrap; }
     @media (max-width: 360px) { nav .nav-logo { gap: 6px; font-size: 1.1rem; } nav .nav-cta { gap: 6px; } nav .nav-cta .btn { padding-left: 10px; padding-right: 10px; } }
     .pl-top { padding: 32px 0 56px; }
     .pl-top h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 10px; }
