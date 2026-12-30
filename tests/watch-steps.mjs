@@ -1,5 +1,6 @@
 // "Watch it step by step": the way from a card of the Community, in the app and on
-// /community, to the moving page of a play. Only for our own plays that have a page.
+// /community, to the moving play: in the app a window (tests/watch-window.mjs), on
+// /community its page. Only for our own plays that have a page.
 //
 // The real pages in Chromium and WebKit, Firebase replaced by a stub.
 //
@@ -146,13 +147,13 @@ for (const size of Object.keys(SCREENS)) test(`app, ${size}: a touch area of 44 
   await ctx.close();
 });
 
-for (const size of ['iPhone', 'computer']) test(`app, ${size}: the link opens the page beside the board, the card puts the play on the board`, async () => {
+for (const size of ['iPhone', 'computer']) test(`app, ${size}: the link opens the play over the list, the card puts the play on the board`, async () => {
   const { ctx, page } = await open('/app?court=american_football', { size }); await community(page, 'Basketball');
   const play = LIBRARY.find(p => p.id === 'basketball_horns'), before = await page.evaluate(() => [state.courtId, JSON.stringify(state.tokenPositions || null), state.objects.length].join()), tap = l => (size === 'iPhone' ? l.tap() : l.click());
-  const [tab] = await Promise.all([ctx.waitForEvent('page'), tap(card(page, play.name).locator('.comm-steps'))]);
-  await tab.waitForLoadState('domcontentloaded');
-  assert(new URL(tab.url()).pathname === pageOf(play.id), tab.url()); assert(await tab.evaluate(() => window.opener === null && !sessionStorage.length), 'the page can reach the board');
-  await tab.close();
+  await tap(card(page, play.name).locator('.comm-steps')); await page.waitForFunction(() => document.querySelector('#watch-window.open .ww-stage svg')); assert(ctx.pages().length === 1, 'the link opened a tab');
+  await tap(page.locator('.ww-close')); assert(!await page.locator('#watch-window').isVisible(), 'the window stays');
+  // The way of a computer to a new tab still leads to the page.
+  if (size === 'computer') { const [tab] = await Promise.all([ctx.waitForEvent('page'), card(page, play.name).locator('.comm-steps').click({ modifiers: ['ControlOrMeta'] })]); await tab.waitForLoadState('domcontentloaded'); assert(new URL(tab.url()).pathname === pageOf(play.id) && await tab.evaluate(() => window.opener === null && !sessionStorage.length), tab.url()); await tab.close(); }
   assert(await page.evaluate(() => [state.courtId, JSON.stringify(state.tokenPositions || null), state.objects.length].join()) === before && await card(page, play.name).isVisible() && !await page.evaluate(() => state.readyPlay), 'the link changed the board');
   // A finger on the picture.
   const at = await card(page, play.name).locator('.comm-card-thumb').boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2; await (size === 'iPhone' ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
@@ -174,7 +175,7 @@ test('app: a phone that shows the page in place of the board loses no drawing', 
   const { ctx, page } = await open('/app?court=american_football', { size: 'Android phone' });
   await page.evaluate(() => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); redrawAll(); });
   await community(page, 'Basketball');
-  const link = card(page, LIBRARY.find(p => p.id === 'basketball_horns').name).locator('.comm-steps'); await link.evaluate(a => a.removeAttribute('target'));
+  await card(page, LIBRARY.find(p => p.id === 'basketball_horns').name).locator('.comm-steps').tap(); const link = page.locator('.ww-tips'); await link.evaluate(a => a.removeAttribute('target'));
   await link.tap(); await page.waitForURL(/\/plays\//);
   // Back, and by the way of a coach without a Back button: the installed app starts again.
   await page.goto(BASE + '/app'); await page.waitForFunction(() => document.querySelector('.player-token') && state.objects.length === 1);
@@ -183,7 +184,7 @@ test('app: a phone that shows the page in place of the board loses no drawing', 
 
 for (const choice of ['no', 'yes']) test(`app: the event names the play, and with the answer "${choice}" ${choice === 'yes' ? 'Google gets it' : 'nobody gets it'}`, async () => {
   const { ctx, page, asked } = await open('/app', { choice }); await community(page, 'Basketball');
-  const [tab] = await Promise.all([ctx.waitForEvent('page'), card(page, LIBRARY.find(p => p.id === 'basketball_horns').name).locator('.comm-steps').click()]); await tab.waitForLoadState('domcontentloaded');
+  await card(page, LIBRARY.find(p => p.id === 'basketball_horns').name).locator('.comm-steps').click();
   assert(await events(page) === 'basketball_horns', await events(page));
   assert(asked.some(u => /googletagmanager/.test(u)) === (choice === 'yes'), `${choice}: ${asked}`); await ctx.close();
 });

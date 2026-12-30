@@ -196,7 +196,7 @@ body.presentation-mode #pc-bar { display: none; }
 body.pc-on #pwa-banner { display: none; }
 /* A sheet or a full-screen list starts below the question, so that it can be
    answered at any moment, also on the first visit. */
-body.pc-on :is(.modal-backdrop, #pro-library-modal, #community-library-modal, #pwa-ios-modal) { top: var(--pc-h); }
+body.pc-on :is(.modal-backdrop, #pro-library-modal, #community-library-modal, #pwa-ios-modal, #watch-window) { top: var(--pc-h); }
 body.pc-on :is(.modal-sheet, #pro-lib-panel, #community-lib-panel) { max-height: min(88vh, calc(100vh - var(--pc-h) - 12px)); max-height: min(88dvh, calc(100dvh - var(--pc-h) - 12px)); }
 body.pc-on #pwa-ios-modal-box { box-sizing: border-box; max-height: calc(100vh - var(--pc-h)); max-height: calc(100dvh - var(--pc-h)); overflow-y: auto; }
 body.mc-on #board-area { padding-top: 18px; }
@@ -2131,6 +2131,52 @@ a.comm-author { display: inline-block; text-decoration: none; color: #60a5fa; }
 .comm-steps span { text-decoration: underline; text-underline-offset: 3px; }
 .comm-steps:hover { color: #bfdbfe; }
 a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
+/* A ready-made play that moves, one step at a time. All of it on one screen: the
+   court takes the room that the words and buttons leave. */
+#watch-window { display: none; position: fixed; inset: 0; z-index: 9100; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; }
+#watch-window.open { display: flex; animation: fadein 0.18s ease; }
+.ww-box {
+  width: 100%; height: 100%; display: grid; gap: 6px; outline: none; background: var(--bg); color: var(--text);
+  grid-template: "head" auto "stage" minmax(0, 1fr) "say" auto "marks" auto "bar" auto "links" auto / minmax(0, 1fr);
+  padding: calc(4px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(12px + env(safe-area-inset-left));
+}
+.ww-head { grid-area: head; display: flex; align-items: center; }
+.ww-head > div { flex: 1; min-width: 0; }
+.ww-name { font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 17px; line-height: 1.2; }
+.ww-sport { font-size: 13px; line-height: 1.3; color: var(--text2); }
+.ww-close { width: 44px; height: 44px; margin-right: -8px; font-size: 18px; color: var(--text2); border-radius: 8px; }
+.ww-stage { grid-area: stage; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ww-stage svg { display: block; flex-shrink: 0; border-radius: 10px; }
+/* Every step has its place in the same cell: the longest gives the height, and nothing jumps. */
+.ww-say { grid-area: say; display: grid; align-items: center; font-size: 15px; line-height: 1.35; }
+.ww-say p { grid-area: 1 / 1; visibility: hidden; text-wrap: pretty; }
+.ww-say p.now { visibility: visible; }
+.ww-say span { display: inline-block; white-space: nowrap; }   /* the number stays with its sentence */
+.ww-say b { display: inline-block; min-width: 19px; margin-right: 3px; padding: 0 5px; border-radius: 10px; background: #1e3a8a; color: #fff; font-size: 0.8em; line-height: 19px; text-align: center; }
+.ww-say.long { font-size: 13px; line-height: 1.3; }
+.ww-marks { grid-area: marks; display: flex; gap: 4px; }
+.ww-marks i { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
+.ww-marks i.was { background: var(--accent); opacity: 0.6; }
+.ww-marks i.now { background: var(--accent-text); }
+.ww-bar { grid-area: bar; display: flex; justify-content: center; gap: 8px; }
+.ww-bar button { height: 46px; min-width: 56px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); color: var(--text); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+#ww-play { min-width: 140px; background: #fff; color: #1e3a8a; border-color: #93c5fd; }
+.ww-links { grid-area: links; display: flex; justify-content: center; gap: 24px; }
+.ww-links > * { min-height: 44px; display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 500; color: var(--text2); text-decoration: underline; text-underline-offset: 3px; }
+.ww-failed { display: none; grid-area: stage; align-self: center; justify-self: center; max-width: 340px; text-align: center; font-size: 15px; line-height: 1.5; }
+.ww-failed a { display: block; padding: 12px; color: inherit; font-weight: 700; }
+#watch-window.failed .ww-failed { display: block; }
+#watch-window:is(.failed, .loading) :is(.ww-say, .ww-marks, .ww-bar, .ww-links) { visibility: hidden; }
+@media (min-width: 700px) and (min-height: 501px) {
+  .ww-box { width: min(1080px, 94%); height: min(880px, 94%); border-radius: 16px; gap: 10px; padding: 12px 20px 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
+  .ww-name { font-size: 20px; } .ww-sport { font-size: 14px; } .ww-say, .ww-say.long { font-size: 17px; line-height: 1.4; }
+  .ww-say p { text-align: center; } .ww-marks { width: min(420px, 100%); justify-self: center; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .ww-box { column-gap: 14px; grid-template: "stage head" auto "stage say" minmax(0, 1fr) "stage marks" auto "stage bar" auto "stage links" auto / minmax(0, 1fr) minmax(210px, 31%); padding-bottom: calc(2px + env(safe-area-inset-bottom)); }
+  .ww-stage { padding: 4px 0 6px; }
+  #ww-play { min-width: 0; flex: 1; } .ww-links { gap: 14px; justify-content: space-between; } .ww-links > * { font-size: 13px; }
+}
 .comm-unpub-btn {
   margin-top: 8px; padding: 3px 10px; font-size: 11px; font-weight: 600;
   color: #ef4444; background: transparent; border: 1px solid #ef444455;
@@ -9284,6 +9330,9 @@ function setAnimSpeed(val) {
 }
 
 function toggleAnimation() {
+  // A ready-made play as it came: it moves on its page for everybody, so here too.
+  const ready = !animInterval && _stepsOnBoard();
+  if (ready) return watchPlay(ready.id, 'board');
   if (!state.isPro && !state.isClub) {
     showFeaturePreview('animation', 'Animated playback is a Pro feature. Watch your tactical sequence come to life automatically.');
     return;
@@ -9647,7 +9696,7 @@ function closeModal(id) {
 // Windows, for keyboards and screen readers: one that opens has a name and
 // takes the focus, Tab stays in it, and the focus goes back to where it was
 // when the last one closes. The account menu does the same, without Tab.
-const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal';
+const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal, #watch-window';
 const isOpen = w => w.classList.contains('open') || w.classList.contains('visible');
 const openWindow = () => [...document.querySelectorAll(WINDOWS)].filter(isOpen).pop();
 let _focusBefore = null;
@@ -11116,11 +11165,11 @@ function renderCommunityGrid() {
     const authorHtml = (t._source === 'published' && t.authorName && t.authorName !== 'CourtDraw Team')
       ? `<a href="/c/${encodeURIComponent(t.authorName)}" class="comm-author" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="View ${author}'s profile">@${author}</a>`
       : `<div class="comm-author">${author}</div>`;
-    // Our own plays that have a moving page (tactics-library.js). A new tab, like
-    // the profiles: the board stays as it is behind it.
+    // Our own plays that have a moving page (tactics-library.js). The play opens in
+    // a window over the list, a page with more than that in a new tab.
     const steps = t._source === 'seed' && window.stepsOf && stepsOf(t.id);
     const stepsLink = steps
-      ? `<a href="${steps.href}" class="comm-steps" target="_blank" rel="noopener" onclick="event.stopPropagation();openedSteps('${t.id}')" aria-label="${steps.words}: ${name}, opens in a new tab"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg><span>${steps.words}</span></a>`
+      ? `<a href="${steps.href}" class="comm-steps" target="_blank" rel="noopener" onclick="openSteps(event,'${t.id}')" aria-label="${steps.words}: ${name}${steps.inApp ? '' : ', opens in a new tab'}"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg><span>${steps.words}</span></a>`
       : '';
     return `<div class="comm-card">
       <button type="button" class="comm-card-open" onclick="handleCommPlayClick(${idx})" aria-label="Load ${name}"></button>
@@ -11140,8 +11189,106 @@ function renderCommunityGrid() {
 
 // ── Play click handler ────────────────────────────────────────────────────────
 
-function openedSteps(id) {
-  try { gtag('event', 'play_steps_open', { play_id: id }); } catch {}
+function openedSteps(id, place) {
+  try { gtag('event', 'play_steps_open', { play_id: id, place }); } catch {}
+}
+function openSteps(e, id) {
+  e.stopPropagation();
+  if (!stepsOf(id).inApp || e.metaKey || e.ctrlKey || e.shiftKey) return openedSteps(id, 'community');   // the page itself
+  e.preventDefault();
+  watchPlay(id, 'community');
+}
+
+// ── A ready-made play that moves ──────────────────────────────────────────────
+// The drawing, the movements and the sentences are taken out of the page of the
+// play, and src/play-motion.js moves them there as well as here.
+let _watch = null;
+
+// The play of ours that is on the board exactly as it came. From the board and
+// not from a note about it: after an undo or a reload it is the same play.
+function _stepsOnBoard() {
+  if (document.body.classList.contains('share-view')) return null;
+  const board = boardContent();
+  return (window.TACTICS_LIBRARY || []).find(t => t.courtId === state.courtId && stepsOf(t.id)?.inApp
+    && JSON.stringify([t.courtId, [{ objects: t.objects, tokens: t.tokens }]]) === board) || null;
+}
+
+function _loadMotion() {
+  return window.playMotion ? null : new Promise((done, failed) => {
+    const s = document.createElement('script');
+    s.src = '/src/play-motion.js'; s.onload = done; s.onerror = failed;
+    document.head.appendChild(s);
+  });
+}
+
+async function watchPlay(id, place) {
+  const play = _libraryPlays().find(t => t.id === id), { href } = stepsOf(id), w = document.getElementById('watch-window'), part = q => w.querySelector(q);
+  const mine = _watch = { play, place, back: document.activeElement };
+  openedSteps(id, place);
+  part('.ww-name').textContent = play.name;
+  part('.ww-sport').textContent = play.sport;
+  part('.ww-tips').href = part('.ww-failed a').href = href;
+  part('.ww-stage').textContent = '';
+  w.setAttribute('aria-label', play.name + ', step by step');
+  w.classList.remove('failed');
+  w.classList.add('open', 'loading');
+  try {
+    const [res] = await Promise.all([fetch(href, { signal: AbortSignal.timeout?.(15000) }), _loadMotion()]);
+    if (!res.ok) throw new Error(res.status);
+    const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+    if (_watch !== mine) return;
+    const moves = JSON.parse(page.getElementById('pl-moves').textContent), says = [...page.querySelectorAll('.pl-steps li')].map(li => ({ beat: Number(li.dataset.b), text: li.textContent }));
+    const beats = moves.beats.map((b, i) => says.map((s, n) => ({ ...s, no: n + 1 })).filter(s => s.beat === i)), long = b => b.map(s => s.text).join(' ').length;
+    part('.ww-say').innerHTML = beats.map(b => `<p>${b.map(s => `<span><b>${s.no}</b> ${escHtml(s.text).replace(' ', '</span> ')}`).join(' ')}</p>`).join('');
+    part('.ww-say').classList.toggle('long', Math.max(...beats.map(long)) > 130);
+    part('.ww-marks').innerHTML = says.map(() => '<i></i>').join('');
+    mine.drawings = [...page.querySelectorAll('.pl-board svg')].map(s => document.importNode(s, true));
+    _fitWatch();
+    mine.motion = window.playMotion({ moves, svgs: [mine.drawing], read: beats.map(b => 900 + long(b) * 42), show: s => {
+      const at = Math.max(0, s.at);
+      w.querySelectorAll('.ww-say p').forEach((p, i) => p.classList.toggle('now', i === at));
+      w.querySelectorAll('.ww-marks i').forEach((m, i) => { m.className = says[i].beat === at ? 'now' : says[i].beat < at ? 'was' : ''; });
+      const b = part('#ww-play'), word = s.playing ? 'Pause' : s.over ? 'Play again' : 'Play';
+      if (b.getAttribute('aria-label') !== word) { b.setAttribute('aria-label', word); b.textContent = (s.playing ? '❚❚ ' : '▶ ') + word; }
+    } });
+    w.classList.remove('loading');
+    if (!mine.motion.still) mine.start = setTimeout(() => { if (_watch === mine && !mine.motion.begun()) mine.motion.play(); }, 700);
+  } catch {
+    if (_watch === mine) { w.classList.remove('loading'); w.classList.add('failed'); }
+  }
+}
+
+// The upright or the lying drawing, as large as the room allows: upright on an
+// upright phone, elsewhere the one with the larger players.
+function _fitWatch() {
+  if (!_watch?.drawings) return;
+  const stage = document.querySelector('.ww-stage'), css = getComputedStyle(stage), W = stage.clientWidth, H = stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+  const four = v => v.split(' ').map(Number), part = s => four(s.dataset.part ||= s.getAttribute('viewBox')), scale = s => { const [, , w, h] = part(s); return Math.min(W / w, H / h); }, players = s => scale(s) * Number(s.querySelector('[data-ball]').dataset.size);
+  const [lying, upright] = ['lying', 'upright'].map(c => _watch.drawings.find(s => s.classList.contains(c)));
+  const s = innerHeight > innerWidth && innerWidth < 600 || players(upright) > players(lying) ? upright : lying, k = scale(s);
+  // More of the court where there is room for it, and never beyond its end.
+  const [x, y, w, h] = part(s), [X, Y, wide, high] = four(s.dataset.room), more = (at, long, from, all, room) => { const n = Math.max(long, Math.min(all, room / k)); return [Math.min(Math.max(at - (n - long) / 2, Math.min(from, at)), Math.max(from + all, at + long) - n), n]; };
+  const [left, across] = more(x, w, X, wide, W), [top, down] = more(y, h, Y, high, H);
+  s.setAttribute('viewBox', [left, top, across, down].map(v => v.toFixed(1)).join(' '));
+  s.style.cssText = `width:${across * k}px;height:${down * k}px`;
+  if (_watch.drawing !== s) { stage.replaceChildren(s); _watch.drawing = s; _watch.motion?.use([s]); }
+}
+atStart(() => new ResizeObserver(_fitWatch).observe(document.querySelector('.ww-stage')));
+
+function closeWatch() {
+  if (!_watch) return;
+  const { motion, back } = _watch;
+  motion?.stop();
+  _watch = null;
+  document.getElementById('watch-window').classList.remove('open');
+  if (back?.isConnected) back.focus({ preventScroll: true });
+}
+function watchedToBoard() {
+  const { play, place } = _watch;
+  closeWatch();
+  if (place === 'board') return;   // it is there
+  closeCommunityLibrary();
+  loadCommunityPlay(play);
 }
 
 function handleCommPlayClick(sliceIdx) {
@@ -11506,6 +11653,7 @@ document.addEventListener('keydown', e => {
   // Escape closes account menu or any open modal
   if (e.key === 'Escape') {
     if (document.body.classList.contains('presentation-mode')) { exitPresentation(); return; }
+    if (_watch) { closeWatch(); return; }
     const commLib = document.getElementById('community-library-modal');
     if (commLib?.classList.contains('open')) { closeCommunityLibrary(); return; }
     const acctMenu = document.getElementById('account-menu');
@@ -12088,6 +12236,22 @@ atStart(init);
     <div id="community-lib-failed" role="status" hidden><span></span> <button onclick="retryLibrary()">Try again</button></div>
     <div id="community-lib-grid"></div>
     <div id="community-lib-pagination"></div>
+  </div>
+</div>
+
+<div id="watch-window" role="dialog" aria-modal="true" onclick="if (event.target === this) closeWatch()">
+  <div class="ww-box">
+    <div class="ww-head"><div><h2 class="ww-name"></h2><p class="ww-sport"></p></div><button type="button" class="ww-close" onclick="closeWatch()" aria-label="Close">✕</button></div>
+    <div class="ww-stage"></div>
+    <div class="ww-say" role="status"></div>
+    <div class="ww-marks" aria-hidden="true"></div>
+    <div class="ww-bar">
+      <button type="button" id="ww-back" onclick="_watch.motion.back()" aria-label="Step back"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2h2.5v12H2zM14 2v12L5.500 8z"/></svg></button>
+      <button type="button" id="ww-play" onclick="_watch.motion.playing() ? _watch.motion.stop() : _watch.motion.play()"></button>
+      <button type="button" id="ww-next" onclick="_watch.motion.next()" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.500 2H14v12h-2.500zM2 2v12l8.500-6z"/></svg></button>
+    </div>
+    <div class="ww-links"><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
+    <p class="ww-failed" role="alert">This play did not load. Check your connection.<a target="_blank" rel="noopener">Open its page</a></p>
   </div>
 </div>
 
