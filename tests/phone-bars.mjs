@@ -302,17 +302,19 @@ test('with the bars closed, drawing near an edge does not open them', async () =
   await ctx.close();
 });
 
+// The bars slide after the phone is turned, and a slow machine needs a second for it: what counts is where they end.
+const settled = async (wrong, page) => { const until = Date.now() + 5000; let w; while ((w = await wrong(page)) && Date.now() < until) await page.waitForTimeout(100); return w; };
 test('turning the phone keeps them open or closed, and the board fits', async () => {
   const { ctx, page } = await ready([390, 760]);
   for (const [w, h] of [[760, 390], [390, 760]]) {
     await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(600);
-    assert(!(await barsWrong(page)), `open, ${w}x${h}: ${await barsWrong(page)}`);
+    const wrong = await settled(barsWrong, page); assert(!wrong, `open, ${w}x${h}: ${wrong}`);
     const u = await page.evaluate(() => onTheEdges()); assert(!u, `${w}x${h}: ${u}`);
   }
   await tap(page, '#toolbar-pin-btn');
   for (const [w, h] of [[760, 390], [390, 760]]) {
     await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(600);
-    assert(!(await cleanWrong(page)), `closed, ${w}x${h}: ${await cleanWrong(page)}`);
+    const wrong = await settled(cleanWrong, page); assert(!wrong, `closed, ${w}x${h}: ${wrong}`);
   }
   await ctx.close();
 });

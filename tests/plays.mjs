@@ -80,6 +80,18 @@ test('every page is written for its own play: no sentence and no longer piece of
   }
   assert(!twice.length, `${twice.length}: ${twice.slice(0, 6).join(' | ')}`);
 });
+test('where nobody may carry the ball it never travels with a player: it waits where he meets it', () => {
+  const HANDS_OFF = ['tennis', 'padel', 'pickleball', 'badminton', 'volleyball'], wrong = [];
+  for (const p of PAGES) movesOf(p, byId(p.id)).beats.forEach((b, i) => { if (HANDS_OFF.includes(p.sport) && b.ball && b.run.some(([, way]) => JSON.stringify(way) === JSON.stringify(b.ball))) wrong.push(`${p.id}, beat ${i + 1}`); });
+  assert(!wrong.length, wrong.join(', '));
+  const m = movesOf(PAGES.find(p => p.id === 'tennis_approach_volley'), byId('tennis_approach_volley')), [t, way] = m.beats[0].run[0];
+  assert(JSON.stringify(m.ball) === JSON.stringify(way.at(-1)) && t === 0 && !m.beats[0].ball, 'the short ball waits where A meets it');
+});
+test('playing out from the back shows the half where it happens, and a little more', () => {
+  const [x, y, w, h] = read('plays/football/playing-out-from-the-back/index.html').match(/class="upright" viewBox="([^"]*)"/)[1].split(' ').map(Number);
+  assert(h <= 600 && w <= 520, `${w} x ${h}`);
+  const room = read('plays/football/playing-out-from-the-back/index.html').match(/class="upright" [^>]*data-room="([^"]*)"/)[1]; assert(room === [x, y, w, h].join(' '), `in the app: ${room}`);
+});
 test('two plays with the same name say in the title and in the heading which sport it is', () => {
   const WORD = { basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i, badminton: /badminton/i, netball: /netball/i };
   let n = 0;
