@@ -139,7 +139,7 @@ test('without JavaScript, and when the motion does not load, it is a picture wit
   for (const o of [{ js: false }, { before: c => c.route(/play-motion\.js/, r => r.abort()) }]) { const { ctx, page } = await open('iPhone', '/', o); await page.waitForTimeout(700); assert(await page.locator('.hero svg[data-moves]').first().isVisible() && !await page.locator('#hero-again').isVisible(), 'the button'); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
 });
 test('"Play again" on the homepage is counted, and only by a press', async () => {
-  const { ctx, page } = await open('iPhone', '/', { still: true, choice: 'yes' }); await page.waitForFunction(() => document.querySelector('.hero .picture.ready')); same(await events(page, 'home_play_again'), [], 'before'); await page.locator('#hero-again').tap(); same(await events(page, 'home_play_again'), [{ play_id: 'basketball_pick_and_roll' }], 'after'); await ctx.close();
+  const { ctx, page } = await open('iPhone', '/', { still: true, choice: 'yes' }); await page.waitForFunction(() => document.querySelector('.hero .picture.ready')); same(await events(page, 'play_again'), [], 'before'); await page.locator('#hero-again').tap(); same(await events(page, 'play_again'), [{ play_id: 'basketball_pick_and_roll' }], 'after'); await ctx.close();
 });
 
 // ── The app ──

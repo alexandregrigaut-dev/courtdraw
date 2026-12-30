@@ -4,9 +4,9 @@
 //
 // Written by: node scripts/sync-plays.mjs
 
-import { boards, movesOf } from './play-pages.mjs';
+import { MOVING_STYLE, movingPicture, movingScript, own } from './moving-picture.mjs';
 import { createRequire } from 'node:module';
-const { PLAY_PAGES, pageOf } = createRequire(import.meta.url)('./play-pages-data.js');
+const { pageOf } = createRequire(import.meta.url)('./play-pages-data.js');
 
 // Page, name on the button, and the court of the small drawing. The first twelve
 // are open on the page, the others fold out.
@@ -29,8 +29,6 @@ const PLAYS = ['basketball_pick_and_roll', 'football_overlap_left', 'volleyball_
 export function homePage(html, plays, { esc, playToSvg, uprightSvg, courtBox, COURT_SVGS }) {
   const play = id => plays.find(p => p.id === id), n = x => +x.toFixed(1);
   const between = (text, name, inner) => { const re = new RegExp(`(<!-- ${name} -->)[\\s\\S]*?([ ]*<!-- /${name} -->)`); if (!re.test(text)) throw new Error(`index.html: no place for ${name}`); return text.replace(re, (_, a, b) => `${a}\n${inner}\n${b}`); };
-  // The names inside a drawing are its own on the whole page.
-  const own = (svg, name) => svg.replace(/(\bid="|url\(#)/g, `$1${name}-`);
 
   // A drawing cut to its court, in the shape of the frame, on the ground of that court.
   function cut(svg, courtId, ratio, attributes = '', room = 24, players = []) {
@@ -54,25 +52,22 @@ export function homePage(html, plays, { esc, playToSvg, uprightSvg, courtBox, CO
   const roll = play('basketball_pick_and_roll');
   files.push(['assets/steps/1.svg', cut(playToSvg({ ...roll, objects: [] }), roll.courtId, 1) + '\n'], ['assets/steps/2.svg', picture(roll.id, 1, 1) + '\n'], ['assets/steps/3.svg', standing(roll.id, 'x').replace(' class="board"', '').replace(' aria-hidden="true"', '') + '\n']);
 
-  // The play at the top moves: the drawings, the movements and the sentences of its
-  // own page. index.html starts src/play-motion.js once the page is there.
-  const page = PLAY_PAGES.find(p => p.id === roll.id), moves = movesOf(page, roll), [flat, upright] = boards(page, roll, moves).split(/\n\s*(?=<svg class="upright")/);
-  const moving = (svg, name, box) => own(`<svg class="board" data-moves="" viewBox="${box}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${svg.replace(/^<svg[^>]*>/, '').replace(/<title>[\s\S]*?<\/title>/, '')}`, name).replace(/\n\s*/g, '');
-  const box = svg => svg.match(/viewBox="([^"]*)"/)[1], says = page.beats.map(b => b.steps.map(s => s.say)); let no = 0;
-  // How long a sentence stays, as in the window of the app.
-  const read = says.map(s => 900 + s.join(' ').length * 42);
+  // The play at the top moves. On the laptop it has the shape of the screen.
+  const top = movingPicture(plays, roll.id, esc), box = svg => svg.match(/viewBox="([^"]*)"/)[1], mark = 'class="board" aria-hidden="true"';
 
   html = between(html, 'boards', `      <div class="devices one" role="img" aria-label="A basketball pick and roll drawn in CourtDraw.">
-        <div class="phone" data-device="phone">${moving(upright, 'h1', box(upright))}</div>
+        <div class="phone" data-device="phone">${top.upright('h1', mark)}</div>
       </div>
       <div class="devices three" role="img" aria-label="Three plays drawn in CourtDraw: a basketball pick and roll, a football overlap and a volleyball attack.">
-        <div class="laptop" data-device="laptop">${moving(flat, 'h2', box(picture(roll.id, 16 / 10)))}</div>
+        <div class="laptop" data-device="laptop">${top.flat('h2', mark, box(picture(roll.id, 16 / 10)))}</div>
         <div class="tablet" data-device="tablet">${lying('football_overlap_left', 4 / 3, 'h3', 1.5)}</div>
         <div class="phone" data-device="phone">${standing('volleyball_pass_set_hit', 'h4')}</div>
       </div>
-      <div class="hero-say">${says.map(s => `<p>${s.map(t => `<b>${++no}</b> ${esc(t)}`).join(' ')}</p>`).join('')}</div>
-      <button type="button" id="hero-again">▶ Play again</button>
-      <script type="application/json" id="hero-moves">${JSON.stringify({ ...moves, read })}</script>`);
+      ${top.says}
+      ${top.again}
+      ${top.data}`);
+  html = between(html, 'moving', movingScript(roll.id));
+  html = html.replace(/ {4}\/\* the play that moves[\s\S]*?\/\* end of the play that moves \*\/\n/, () => `    /* the play that moves: scripts/moving-picture.mjs */\n${MOVING_STYLE}    /* end of the play that moves */\n`);
   const sport = ([page, name, id]) => `        <a class="sport" href="/${page}-tactics-board/"><img src="/assets/courts/${id}.svg" width="150" height="90" alt="" loading="lazy"><span>${esc(name)}</span></a>`;
   html = between(html, 'sports', `      <div class="sports">\n${SPORTS.slice(0, OPEN).map(sport).join('\n')}\n      </div>
       <details>
