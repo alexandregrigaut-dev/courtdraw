@@ -358,8 +358,9 @@ test('it fits every screen: nothing to push sideways, buttons for a thumb, the p
   await Promise.all([SMALL, IPHONE, ANDROID, IPAD, COMPUTER].map(async size => {
     const { ctx, page } = await open(size, '/plays/', { still: true });
     for (const [id, at] of pages) {
-      await page.goto(BASE + at); const s = await page.evaluate(() => { const box = q => { const e = [...document.querySelectorAll(q)].find(e => e.getClientRects().length); const r = e && e.getBoundingClientRect(); return r && [r.left, r.top, r.width, r.height]; };
-        return { over: document.documentElement.scrollWidth - innerWidth, wide: [...document.querySelectorAll('main *')].filter(e => !e.closest('svg') && e.getBoundingClientRect().right > innerWidth + 1).length, board: box('.pl-board'), play: box('#pl-play'), step: box('#pl-step'), go: box('.pl-go'), text: Math.min(...[...document.querySelectorAll('main p, main li')].map(e => parseFloat(getComputedStyle(e).fontSize))) }; });
+      // The width of the screen, not of the page: a phone makes the page wider when something sticks out.
+      await page.goto(BASE + at); if (size === SMALL) await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' }); const s = await page.evaluate(W => { const box = q => { const e = [...document.querySelectorAll(q)].find(e => e.getClientRects().length); const r = e && e.getBoundingClientRect(); return r && [r.left, r.top, r.width, r.height]; };
+        return { over: document.documentElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter(e => !e.closest('svg') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1).map(e => `${e.tagName} ${e.className}`).slice(0, 4).join(', '), board: box('.pl-board'), play: box('#pl-play'), step: box('#pl-step'), go: box('.pl-go'), text: Math.min(...[...document.querySelectorAll('main p, main li')].map(e => parseFloat(getComputedStyle(e).fontSize))) }; }, size[0]);
       assert(s.over <= 0 && !s.wide, `${at} at ${size}: ${s.over} px too wide, ${s.wide}`); assert(s.text >= 13, `${at}: ${s.text} px text`);
       if (!id) continue;
       for (const b of [s.play, s.step, s.go]) assert(b[2] >= 44 && b[3] >= 44, `${at} at ${size}: a button of ${b.slice(2)}`);
