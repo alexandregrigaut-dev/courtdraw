@@ -159,6 +159,7 @@ test('a refusal is reported to the caller, so nothing is marked as sent', async 
 // ── The words in the emails ───────────────────────────────────────────────────
 // The numbers come from the app and its library. Nothing leaves this file.
 const file = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const PLAYS = require(path.join(ROOT, 'tactics-library.js')).length;
 const NAMES = [...file('netlify/functions/send-email.js').split('const templates = {')[1].split('// ─── Handler')[0].matchAll(/^  (\w+): \(/gm)].map(m => m[1]);
 async function allEmails() {
   const out = [];
@@ -174,9 +175,6 @@ test('the emails say how many courts, sports and ready-made plays there really a
   const library = new Function('window', file('tactics-library.js') + '; return window.TACTICS_LIBRARY;')({});
   const real = { courts: ids.length, sports: new Set(ids.map(id => id.replace(/_(singles|doubles|full|half|mini)$/, ''))).size, plays: library.length, librarySports: new Set(library.map(t => t.sport)).size };
   assert(real.courts > 30 && real.plays > 50 && NAMES.length > 20, JSON.stringify([real, NAMES.length]));
-  // The library has grown since. A new number in an email to customers waits for its
-  // own approval; until then the emails say 60, and there are at least that many.
-  const IN_EMAILS = 60; assert(real.plays >= IN_EMAILS, `${real.plays} plays`); real.plays = IN_EMAILS;
   const wrong = [], seen = { courts: 0, sports: 0, plays: 0 };
   for (const [name, text] of await allEmails()) for (const m of text.matchAll(/(\d+)(\+?) (?:ready-made )?(courts|sports|plays)\b(?: across (\d+) sports)?/g)) {
     if (+m[1] < 10) continue;                     // "save 3 plays"
@@ -188,6 +186,16 @@ test('the emails say how many courts, sports and ready-made plays there really a
   assert(seen.courts && seen.sports && seen.plays, JSON.stringify(seen));
 });
 
+// New plays come every week. Nobody has to change an email for them.
+test('ten more plays in the library, and every email that names the number says so', async () => {
+  const library = require(path.join(ROOT, 'tactics-library.js')), before = library.length, words = async () => new Map((await allEmails()).map(([name, text], i) => [`${name} ${i % 2 ? 'paid' : 'free'}`, text]));
+  const now = await words(); let more;
+  try { library.push(...library.slice(0, 10)); more = await words(); } finally { library.length = before; }
+  const changed = [...now].filter(([k, text]) => more.get(k) !== text).map(([k]) => k);
+  assert(changed.length === 6 && ['dripDay10', 'weeklyDigestFree', 'communityLibraryAnnouncement'].every(n => changed.includes(`${n} free`) && changed.includes(`${n} paid`)), changed.join());
+  for (const k of changed) assert(more.get(k).replace(new RegExp(`\\b${before + 10}\\b(?= (ready-made )?plays)`, 'g'), before) === now.get(k), `${k}: more than the number changed`);
+});
+
 // Some of these go to coaches who never saved a play, and the monthly one goes
 // out in the first days of a month and looks back at the last 30 days.
 test('an email does not speak of plays that may not exist, and names the right plan', async () => {
@@ -195,7 +203,7 @@ test('an email does not speak of plays that may not exist, and names the right p
     return { subject: sent[0].subject, words: `${sent[0].subject}\n${sent[0].html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')}`, text: sent[0].text }; };
   const saved = { _opts: { count: 4, spotlightName: 'Corner', spotlightSport: 'Football' } }, paid = { isPaid: true };
   const cases = [
-    ['weeklyDigestFree', undefined, 'Your CourtDraw board is ready', ['Your free plan', 'You have 3 free saves', 'Draw a play for your next session and save it, or open one of the 60 ready-made plays.'], ['waiting', 'saved plays']],
+    ['weeklyDigestFree', undefined, 'Your CourtDraw board is ready', ['Your free plan', 'You have 3 free saves', `Draw a play for your next session and save it, or open one of the ${PLAYS} ready-made plays.`], ['waiting', 'saved plays']],
     ['weeklyDigestActive', saved, 'You saved 4 plays in the last 30 days — keep it up', ['because you have CourtDraw Pro or Club.'], ['plays this month', 'active CourtDraw Pro']],
     ['weeklyDigestActive', { _opts: { count: 1 } }, 'You saved 1 play in the last 30 days — keep it up', [], ['play this month']],
     ['weeklyDigestLapsed', { _opts: {} }, "What's on this month? Your CourtDraw board is ready", ['No new plays saved in the last 30 days.', "Jump back in whenever you're ready — your board is waiting.", 'because you have CourtDraw Pro or Club.'], ['plays are waiting', 'library', 'active CourtDraw Pro']],
@@ -203,10 +211,10 @@ test('an email does not speak of plays that may not exist, and names the right p
     ['reengageEmptySessionsFree', undefined, 'Chain your plays into a session plan — Pro feature', ['Present a session'], ['Present mode']],
     ['reengageZeroPlays', undefined, 'Your CourtDraw board is waiting', ['Your board is ready', 'Draw a play →', 'save up to 3'], ['in a while', 'left off']],
     ['reengageZeroPlays', paid, 'Your CourtDraw board is waiting', ['Your board is ready', 'Draw a play →'], ['in a while', 'left off', 'saved plays', 'save up to 3']],
-    ['dripDay10', undefined, 'Your 7-day CourtDraw Pro trial is waiting', ['video overlay, and clean PNG and PDF exports. You can draw on and change all 60 ready-made plays.'], []],
+    ['dripDay10', undefined, 'Your 7-day CourtDraw Pro trial is waiting', [`video overlay, and clean PNG and PDF exports. You can draw on and change all ${PLAYS} ready-made plays.`], []],
     ['proTrialStarted', undefined, 'Your 7-day CourtDraw Pro trial has started', ['clean PNG exports, and video overlay. You can draw on and change every ready-made play.'], ['tactics library']],
-    ['communityLibraryAnnouncement', undefined, 'New: Browse 60 plays in the Community Library 🌐', ['Open any play. On your own free court you can change it too.'], ['make it yours']],
-    ['communityLibraryAnnouncement', paid, 'New: Browse 60 plays in the Community Library 🌐', ['Find a play you like, load it, and make it yours.'], ['free court']],
+    ['communityLibraryAnnouncement', undefined, `New: Browse ${PLAYS} plays in the Community Library 🌐`, ['Open any play. On your own free court you can change it too.'], ['make it yours']],
+    ['communityLibraryAnnouncement', paid, `New: Browse ${PLAYS} plays in the Community Library 🌐`, ['Find a play you like, load it, and make it yours.'], ['free court']],
   ];
   const wrong = [];
   for (const [template, data, subject, there, gone] of cases) {
