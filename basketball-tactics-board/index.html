@@ -241,6 +241,12 @@
     .says .under-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 2px; }
     .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     .says #hero-again { padding: 0; }
+    @media (max-width: 680px) {   /* the play as high as possible: the line about the free court under it, as on the homepage */
+      .ad-hero .container { display: flex; flex-direction: column; }
+      .ad-hero .container > :first-child { display: contents; }
+      .ad-hero .btn-primary { align-self: center; }
+      .ad-hero .under { order: 1; margin-top: 10px; }
+    }
     @media (min-width: 681px) {
       .device .upright { display: none; }
       .device .wide { display: block; width: auto; height: min(400px, 46vw); max-width: 100%; }
