@@ -18,6 +18,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed
 const all = wrong => assert(!wrong.length, `${wrong.length}: ${wrong.join('; ')}`);
 
 const PLAYS = require(path.join(ROOT, 'tactics-library.js'));
+const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const COURTS = require(path.join(ROOT, 'src/court-svgs.js'));
 const { playToSvg } = require(path.join(ROOT, 'netlify/functions/_play-render.js'));
 const px = t => ({ ...t, x: t.pct[0] * 1000, y: t.pct[1] * 600 });
@@ -117,7 +118,7 @@ test('the page of a sport lists its own plays, each with a link that opens it; t
     const html = read(`${d}/index.html`).replace(/&#39;/g, "'"), sport = Object.keys(PAGE).find(s => `${PAGE[s]}-tactics-board` === d);
     const opened = [...(html.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/) || [''])[0].matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]), want = PLAYS.filter(p => p.sport === sport);
     assert([...new Set(opened)].sort().join() === want.map(p => p.id).sort().join(), `${d}: ${opened}`);
-    assert(want.every(p => html.includes(`href="/play/${p.id}"`) && html.includes(p.description)), `${d}: a play without its page or its words`);
+    assert(want.every(p => html.includes(`href="${pageOf(p.id) || `/play/${p.id}`}"`) && html.includes(p.description)), `${d}: a play without its page or its words`);
     assert(/class="[^"]*sp-plays/.test(html) === !!want.length && !/Load in Board/.test(html), `${d}: the section`);
   }
 });

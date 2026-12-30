@@ -14,6 +14,7 @@
 // Run: node tests/play-pages.mjs
 
 import { createRequire } from 'module';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -82,6 +83,7 @@ process.env.FIREBASE_PRIVATE_KEY = 'x';
 const playPageModule = require(path.join(ROOT, 'netlify/functions/play-page.js'));
 const playPage = playPageModule.handler;
 const { playIdFromEvent } = playPageModule;
+const { PLAY_PAGES, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const { handler: playSitemap } = require(path.join(ROOT, 'netlify/functions/sitemap-plays.js'));
 
 const { handler: playList } = require(path.join(ROOT, 'netlify/functions/get-community-plays.js'));
@@ -349,7 +351,7 @@ test('a play of the library has a page of its own, from the file and not from th
   // The database still holds an older play under this id.
   playDocs = { football_high_press: makePlay({ name: 'The old one' }) };
   dbReads = 0;
-  for (const p of LIBRARY) {
+  for (const p of LIBRARY.filter(p => !pageOf(p.id))) {
     const res = await get(p.id);
     assert(res.statusCode === 200, `${p.id}: ${res.statusCode}`);
     assertIncludes(res.body, `<h1>${p.name}</h1>`, `${p.id}: its name`);
@@ -360,6 +362,14 @@ test('a play of the library has a page of its own, from the file and not from th
     assert((res.body.match(/marker-end/g) || []).length === 2 * p.objects.length, `${p.id}: arrows`);
   }
   assert(dbReads === 0, `${dbReads} reads`);
+});
+
+test('a play with a page under /plays/ has only that one', async () => {
+  assert(PLAY_PAGES.length >= 10, 'no such plays');
+  for (const { id } of PLAY_PAGES) {
+    const res = await get(id);
+    assert(res.statusCode === 301 && res.headers.Location === pageOf(id) && fs.existsSync(path.join(ROOT, pageOf(id), 'index.html')), `${id}: ${res.statusCode} ${(res.headers || {}).Location}`);
+  }
 });
 
 test('an old address goes to the new play with the same idea, or to the library', async () => {
@@ -375,15 +385,15 @@ test('the list and the sitemap have the plays of coaches, and none of the old on
   const list = JSON.parse((await playList({ httpMethod: 'GET' })).body);
   assert(list.plays.map(p => p.id).join() === 'coachplay1234' && list.total === 1, list.plays.map(p => p.id).join());
   const urls = [...(await playSitemap()).body.matchAll(/<loc>.*\/play\/(.*?)<\/loc>/g)].map(m => m[1]);
-  assert(urls.length === 61 && new Set(urls).size === 61 && !urls.includes('padel_rulo'), `${urls.length} addresses`);
-  assert(LIBRARY.every(p => urls.includes(p.id)) && urls.includes('coachplay1234'), 'one is missing');
+  assert(urls.length === 61 - PLAY_PAGES.length && new Set(urls).size === urls.length && !urls.includes('padel_rulo'), `${urls.length} addresses`);
+  assert(LIBRARY.every(p => urls.includes(p.id) === !pageOf(p.id)) && urls.includes('coachplay1234'), 'one is missing');
 });
 
 test('a database that does not answer hides no play of the library', async () => {
   const saved = playDocs;
   playDocs = new Proxy({}, { ownKeys() { throw new Error('simulated outage'); } });
   const { body } = await playSitemap();
-  assert(LIBRARY.every(p => body.includes(`/play/${p.id}<`)), 'one is missing');
+  assert(LIBRARY.every(p => body.includes(`/play/${p.id}<`) === !pageOf(p.id)), 'one is missing');
   playDocs = saved;
 });
 
