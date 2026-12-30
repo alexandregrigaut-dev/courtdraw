@@ -111,7 +111,7 @@ function objToSvg(o, nextId) {
   return '';   // unknown shape: skip it rather than emit broken markup
 }
 
-function tokenToSvg(tk, courtId, turned, size = 1) {
+function tokenToSvg(tk, courtId, turned, size = 1, small = 14) {
   if (!tk || !Array.isArray(tk.pct) || tk.pct.length < 2) return '';
   const cx = num(tk.pct[0]) * 1000;
   const cy = num(tk.pct[1]) * 600;
@@ -127,7 +127,7 @@ function tokenToSvg(tk, courtId, turned, size = 1) {
     // On a phone the board is small: the players are drawn a little larger.
     return `<g class="player" transform="translate(${cx} ${cy}) rotate(-90) scale(${turned})">`
          + `<circle r="22" fill="${fill}" stroke="#fff" stroke-width="4"/>`
-         + `<text y="7" text-anchor="middle" fill="#fff" font-size="${String(tk.label || '').length > 2 ? 14 : 20}"`
+         + `<text y="7" text-anchor="middle" fill="#fff" font-size="${String(tk.label || '').length > 2 ? small : 20}"`
          + ` font-weight="700" font-family="system-ui">${esc(tk.label)}</text></g>`;
   }
   if (size !== 1) return `<g transform="translate(${cx} ${cy}) scale(${size})">${tokenToSvg({ ...tk, pct: [0, 0] }, courtId).replace('font-size="18"', String(tk.label || '').length > 2 ? 'font-size="15"' : 'font-size="18"')}</g>`;
@@ -199,7 +199,7 @@ function uprightSvg(play, { title = '', className = 'upright', show = null, size
   const box = [600 - y2, x1, y2 - y1, x2 - x1].map(v => Number(v.toFixed(1)));
   return `<svg class="${className}" viewBox="${box.join(' ')}" style="background:${groundOf(court)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">`
        + `<title>${esc(title)}</title><g transform="translate(600 0) rotate(90)">${words(withoutName(court))}${words(objects.map((o, i) => wrap('line', i, objToSvg(o, nextId))).join(''))}`
-       + `${inOrder(tokens, order).map(i => wrap('player', i, tokenToSvg(tokens[i], play.courtId, size))).join('')}</g></svg>`;
+       + `${inOrder(tokens, order).map(i => wrap('player', i, tokenToSvg(tokens[i], play.courtId, size, 1, order ? 16 : 14))).join('')}</g></svg>`;
 }
 
 // The same part of the court, lying as on a tablet or a computer.

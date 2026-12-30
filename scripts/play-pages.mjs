@@ -15,7 +15,10 @@ const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname
 const { UPDATED, PLAY_PAGES, addressOf, pageOf } = require('./play-pages-data.js');
 const { closeSvg, uprightSvg, playToSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
-const SPORTS = { basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis' };
+const SPORTS = { basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis',
+  futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball' };
+// What the lines are called: a serve is not a pass.
+const BALL = { tennis: 'Ball', padel: 'Ball', pickleball: 'Ball', volleyball: 'Ball' }, SHOT = { volleyball: 'Attack' };
 
 // ── The movement ──
 // What moves in every beat, as points on the board: the players, and the ball,
@@ -33,6 +36,7 @@ export function movesOf(page, play) {
     const pass = b.moves.find(m => m.ball); if (pass) { holder = who(pass.points[0], early); break; }
     for (const m of b.moves) early[who(m.points[0], early)] = m.points.at(-1);
   }
+  if (holder < 0) holder = page.holds;
   let ball = [...at[holder]]; const start = [...ball];
   const out = beats.map(b => {
     const run = b.moves.filter(m => !m.ball).map(m => { const t = who(m.points[0]); return [t, [[...at[t]], ...m.points.slice(1)]]; });
@@ -60,7 +64,9 @@ export function looksOf(play, moves) {
     for (const [t, points] of b.run) at[t] = points.at(-1);
     at.forEach((a, i) => { for (const c of at.slice(i + 1)) near = Math.min(near, Math.hypot(a[0] - c[0], a[1] - c[1])); });
   }
-  const size = most => Math.min(most, Math.floor(near / DISC * 100) / 100), rank = i => (runs.has(i) ? 2 : 0) + (play.tokens[i].team === 'red' ? 0 : 1);
+  // The ball of a shot stays off the label of whoever stands next to it.
+  const last = moves.beats.filter(b => b.ball).at(-1), end = last && !last.held[1] ? Math.min(...at.map(a => Math.hypot(a[0] - last.ball.at(-1)[0], a[1] - last.ball.at(-1)[1]))) / 27 : 9;
+  const size = most => Math.min(most, Math.floor(Math.min(near / DISC, end) * 100) / 100), rank = i => (runs.has(i) ? 2 : 0) + (play.tokens[i].team === 'red' ? 0 : 1);
   return { lying: size(1), upright: size(UPRIGHT), order: play.tokens.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b) };
 }
 
@@ -114,6 +120,10 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .pl-next .play-card-name a { display: block; }
     .pl-next .play-card-desc { margin-bottom: 0; }
     .pl-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
+    .play-card[hidden] { display: none; }
+    .pl-pick { visibility: hidden; margin: 0 0 8px; color: var(--muted); font-size: 0.95rem; }
+    .pl-pick.ready { visibility: visible; }
+    .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
     .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
@@ -135,16 +145,16 @@ function boards(page, play, moves) {
   const upright = uprightSvg(play, { title, show: page.upright || page.show, size: looks.upright, order: looks.order, wrap }).replace(/<\/g><\/svg>$/, `${ball(1, looks.upright)}</g></svg>`);
   return [lying, upright].join('\n          ');
 }
-const card = (href, play, name, line, own, sport) => `        <div class="play-card">
+const card = (href, play, name, line, own, sport) => `        <div class="play-card"${sport ? ` data-sport="${sport}"` : ''}>
           <a href="${href}" class="play-card-board" tabindex="-1" aria-hidden="true">${playToSvg(play, { title: `${name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`)}</a>
-          <div class="play-card-name"><a href="${href}">${heading(name)}</a>${sport ? `<span class="pl-sport">${esc(sport)}</span>` : ''}</div>
+          <div class="play-card-name"><a href="${href}">${heading(name)}</a>${sport ? `<span class="pl-sport">${esc(SPORTS[sport])}</span>` : ''}</div>
           <p class="play-card-desc">${esc(line)}</p>
         </div>`;
 
 function mainOf(page, play, byId) {
   const moves = movesOf(page, play), sport = SPORTS[page.sport]; let n = 0;
   const steps = page.beats.flatMap((b, k) => b.steps.map(s => `          <li data-b="${k}">${esc(s.say)}</li>`));
-  const lines = [['run', 'Run'], ['pass', 'Pass'], ['shot', 'Shot']].filter(([k]) => play.objects.some(o => (o.type === 'dashed-arrow' ? 'run' : o.color === '#22c55e' ? 'shot' : 'pass') === k));
+  const lines = [['run', 'Run'], ['pass', BALL[page.sport] || 'Pass'], ['shot', SHOT[page.sport] || 'Shot']].filter(([k]) => play.objects.some(o => (o.type === 'dashed-arrow' ? 'run' : o.color === '#22c55e' ? 'shot' : 'pass') === k));
   return `<main>
 <section class="pl-top">
   <div class="container">
@@ -214,13 +224,20 @@ const LIST = {
   description: 'Watch a play move, read what every player does, and take the coaching points to your next session. Basketball, football, hockey, rugby, tennis and more.',
   line: 'Pick a play, watch it move and read what every player does. Then open it on the board, free and without an account.',
 };
+const sportsOf = () => Object.keys(SPORTS).filter(s => PLAY_PAGES.some(p => p.sport === s));
 const listMain = byId => `<main>
 <section class="pl-top">
   <div class="container">
     <h1>${LIST.h1}</h1>
     <p class="pl-when">${LIST.line}</p>
+    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (${PLAY_PAGES.length})</option>${sportsOf().map(s => `<option value="${s}">${SPORTS[s]} (${PLAY_PAGES.filter(p => p.sport === s).length})</option>`).join('')}</select></p>
+    <script>(function () {
+      var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
+      function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; }); }
+      pick.addEventListener('change', show); addEventListener('pageshow', show);
+    })();</script>
     <div class="plays-grid pl-next" style="padding:12px 0 0;">
-${PLAY_PAGES.map((p, i) => card(addressOf(p), byId(p.id), p.name, p.when, `l${i + 1}`, SPORTS[p.sport])).join('\n')}
+${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s)).map((p, i) => card(addressOf(p), byId(p.id), p.name, p.when, `l${i + 1}`, p.sport)).join('\n')}
     </div>
     <p class="pl-links">More plays to open and draw on: <a href="/community">Community Library</a> · <a href="/sports/">All sports</a></p>
   </div>

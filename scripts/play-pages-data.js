@@ -5,10 +5,12 @@
 //           '0a' and '0b' are a line up to its first corner and from there on.
 //           `soon`: starts while the beat before it is still running.
 //   beside  where the ball lies next to the player who has it, if not at [22, 22]
-//   show    the part of a long court that the play needs, from x to x
+//   show    the part of the court that the play needs, [x, x] or [x, x, y, y];
+//           upright: the same for the upright drawing, if it is another one
+//   holds   who has the ball, by number, in a play without a pass
 //   related three other plays of the sport
 //
-// American words for basketball, American football and ice hockey, British ones
+// American words for basketball, volleyball, pickleball, American football and ice hockey, British ones
 // for the others. Every sentence has to match the drawing.
 //
 // After a change: node scripts/sync-plays.mjs, and for a changed play also
@@ -250,6 +252,236 @@ const PLAY_PAGES = [
     easier: 'Feed the return by hand, so that A2 only has to cross and volley.',
     harder: 'A2 may also fake the cross and stay; both partners have to know which it is.',
     related: ['tennis_serve_wide', 'tennis_approach_volley', 'tennis_cross_then_line'],
+  },
+  {
+    id: 'volleyball_w_receive', sport: 'volleyball', slug: 'w-serve-receive', name: 'W Serve Receive', beside: [-22, 22],
+    title: 'W Serve Receive Formation: Volleyball | CourtDraw',
+    description: 'The W serve receive formation in volleyball: a moving diagram of the serve, the pass and the set, with coaching points and common mistakes.',
+    h1: 'W Serve Receive Formation, Step by Step',
+    when: 'Use it with beginners: everybody passes only a small part of the court.',
+    key: 'Blue receives: P1 to P6 stand in the order of the rotation, and P3 is the setter. Red P1 serves. Players without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red P1 serves to P1 in the back row.' }] },
+      { steps: [{ do: [1], say: 'P1 passes the ball to P3, the setter, near the net.' }] },
+      { steps: [{ do: [2], say: 'P4 starts the approach toward the net.' }, { do: [3], say: 'P3 sets the ball to P4 on the left side.' }] }],
+    points: [
+      'The five passers stand in the shape of a W: three in front and two behind.',
+      'Everybody faces the server and watches the ball from the start.',
+      'Call the ball early and loud, so that only one player goes for it.',
+      'Pass the ball high enough that the setter can get under it.'],
+    mistakes: [
+      { wrong: 'Two players watch the ball drop between them.', fix: 'Agree before the serve who takes the ball between two players.' },
+      { wrong: 'Players leave their spots before the serve, and the order of the rotation is wrong.', fix: 'Stay in the right order until the ball is served, then move.' }],
+    easier: 'Throw the ball over the net instead of serving it, and let the setter catch the pass.',
+    harder: 'Serve to a different spot every time, and let P4 attack the set.',
+    related: ['volleyball_double_block', 'volleyball_pass_set_hit', 'volleyball_quick_middle'],
+  },
+  {
+    id: 'volleyball_double_block', sport: 'volleyball', slug: 'double-block', name: 'Double Block', show: [96, 656],
+    title: 'Double Block in Volleyball: Diagram | CourtDraw',
+    description: 'The double block in volleyball: a moving diagram of the blockers and the players who cover behind them, with coaching points and mistakes.',
+    h1: 'Double Block in Volleyball: Blocking and Covering',
+    when: 'Use it against a strong outside hitter.',
+    key: 'Blue defends: OPP and MB block, and L, S and the two OH cover. Red S sets, and red OH attacks. Defenders without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red S sets the ball to the outside.' }, { do: [1], say: 'Red OH comes in to attack.' }] },
+      { soon: true, steps: [{ do: [2], say: 'MB moves along the net and closes the block next to OPP.' }, { do: [3], say: 'The OH at the net drops back to cover the tip.' }] },
+      { steps: [{ do: [4], say: 'Red OH hits cross-court, past the block, to L.' }] }],
+    points: [
+      'OPP takes the place in front of the hitter, and MB comes to OPP.',
+      'MB stops before the jump, so that the block goes straight up.',
+      'Both blockers reach over the net, with no gap between them.',
+      'L stands beside the block, not behind it, where the hard cross-court ball goes.'],
+    mistakes: [
+      { wrong: 'There is a gap between the two blockers, and the ball goes through it.', fix: 'MB closes the gap to OPP first and jumps only then.' },
+      { wrong: 'OH stays at the net and watches, and the tip drops behind the block.', fix: 'OH starts to move as soon as the set goes to the other side.' }],
+    easier: 'Leave out the ball: red OH only jumps, and MB and OPP practice the steps and the jump together.',
+    harder: 'Let red S set to either side, so that MB has to watch the set before moving.',
+    related: ['volleyball_w_receive', 'volleyball_quick_middle', 'volleyball_pass_set_hit'],
+  },
+  {
+    id: 'futsal_pivot_lay_off', sport: 'futsal', slug: 'pivot-play', name: 'Pivot Lay-Off', show: [430, 960],
+    title: 'Futsal Pivot Play: Lay-Off and Shot | CourtDraw',
+    description: 'A futsal pivot play: a moving diagram of the pass to the pivot, the lay-off and the shot, with coaching points, common mistakes and two versions.',
+    h1: 'Futsal Pivot Play: Lay-Off and Shot',
+    when: 'Use it when your pivot is marked from behind.',
+    key: 'Blue attacks: FX at the back, AL and AR on the wings and PI, the pivot, in front. Red defends. Defenders without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'FX plays the ball forward to PI.' }] },
+      { soon: true, steps: [{ do: [1], say: 'AR runs inside from the wing.' }] },
+      { steps: [{ do: [2], say: 'PI lays the ball off to AR.' }] },
+      { steps: [{ do: [3], say: 'AR shoots at goal.' }] }],
+    points: [
+      'PI has their back to the goal and keeps their body between the defender and the ball.',
+      'PI controls the ball with the sole of the foot.',
+      'AR starts while the first pass is on its way.',
+      'The lay-off is soft, so that AR can shoot with the first touch.'],
+    mistakes: [
+      { wrong: 'PI tries to turn past the defender every time.', fix: 'Lay the ball off first, and turn only when the defender stands off.' },
+      { wrong: 'AR waits in the middle and is marked before the ball comes.', fix: 'AR starts from the wing and arrives together with the lay-off.' }],
+    easier: 'Play it without defenders: pass, lay-off, shot, then change places.',
+    harder: 'Let PI choose: lay the ball off to AR, find AL on the other side, or turn and shoot.',
+    related: ['futsal_corner_edge', 'futsal_give_and_go_line', 'futsal_press_first_pass'],
+  },
+  {
+    id: 'futsal_corner_edge', sport: 'futsal', slug: 'corner-routine', name: 'Futsal Corner Routine', show: [560, 960, 50, 480], beside: [-22, 22],
+    title: 'Futsal Corner Routine: Diagram and Steps | CourtDraw',
+    description: 'A futsal corner routine: a moving diagram of the pass back, the shot and the run to the far post, with coaching points and common mistakes.',
+    h1: 'Futsal Corner: Pass Back and Shot',
+    when: 'Use it when the defence stays deep, close to its own goal.',
+    key: 'Blue attacks: AL takes the corner, FX shoots and AR goes to the far post. Red defends. Defenders without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'FX runs into the space in front of the area.' }, { do: [1], say: 'AL plays the corner back to FX.' }] },
+      { steps: [{ do: [2], say: 'FX shoots at the far side of the goal.' }, { do: [3], say: 'AR runs around the last defender to the far post, for the rebound.' }] }],
+    points: [
+      'Take the corner within four seconds: that is the rule.',
+      'AL plays the ball firmly along the floor, past the defenders.',
+      'FX arrives together with the ball and shoots with the first touch.',
+      'AR expects every shot to come back from the goalkeeper or the post.'],
+    mistakes: [
+      { wrong: 'FX waits in the space before the corner is taken, and is marked.', fix: 'FX starts from further back and arrives late.' },
+      { wrong: 'The shot is blocked, and nobody is behind the ball.', fix: 'The fourth outfield player, who is not drawn here, stays back.' }],
+    easier: 'Play it without defenders: corner, shot, rebound.',
+    harder: 'Let a defender run out to FX, who then shoots or passes to AR at the far post.',
+    related: ['futsal_pivot_lay_off', 'futsal_give_and_go_line', 'futsal_press_first_pass'],
+  },
+  {
+    id: 'amfootball_cover_2', sport: 'american-football', slug: 'cover-2-defense', name: 'Cover 2 Defense', show: [180, 650],
+    title: 'Cover 2 Defense: Zone Diagram and Steps | CourtDraw',
+    description: 'Cover 2 defense in football: a moving diagram of the two deep safeties and the short zones, with coaching points, mistakes and two versions.',
+    h1: 'Cover 2 Defense: The Zones, Step by Step',
+    when: 'Use it against teams that like to throw short passes to the outside.',
+    key: 'Blue defends: four linemen (DE and DT), three LB, two CB and two S. Red has the ball. The offense and the defenders without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0, 1], say: 'Both safeties (S) drop back, and each one covers a deep half of the field.' }] },
+      { soon: true, steps: [{ do: [2, 4], say: 'The outside linebackers (LB) drop back and a little to the outside.' }] },
+      { soon: true, steps: [{ do: [3], say: 'The middle linebacker drops back in the middle.' }] }],
+    points: [
+      'S stays deeper than the deepest receiver on that side.',
+      'Each CB covers the short zone near the sideline and does not follow a receiver deep.',
+      'The four linemen rush QB, and the other seven stay in coverage.',
+      'Everybody in a zone watches QB and moves to the ball when it is thrown.'],
+    mistakes: [
+      { wrong: 'A safety comes up for a short pass, and nobody is behind.', fix: 'S goes back first and comes forward only when the ball is in the air.' },
+      { wrong: 'A linebacker runs after one receiver and leaves the zone empty.', fix: 'LB stays in the zone and passes the receiver on to the next defender.' }],
+    easier: 'Walk through it without a throw: snap, drop, freeze, and check every zone.',
+    harder: 'Send a receiver deep down the middle, between the two safeties: that is the weak spot of this defense.',
+    holds: 12,
+    related: ['amfootball_double_slants', 'amfootball_flood_right', 'amfootball_inside_run'],
+  },
+  {
+    id: 'icehockey_212_forecheck', sport: 'ice-hockey', slug: '2-1-2-forecheck', name: '2-1-2 Forecheck', show: [500, 960], beside: [6, 30],
+    title: '2-1-2 Forecheck: Hockey Diagram | CourtDraw',
+    description: 'The 2-1-2 forecheck in hockey: a moving diagram of the two forwards, the center and the defensemen, with coaching points and common mistakes.',
+    h1: '2-1-2 Forecheck: Who Goes Where',
+    when: 'Use it to win the puck back deep in the other team\'s zone.',
+    key: 'Blue forechecks: LW and RW go in first, C follows, and the two D stay behind them. Red has the puck next to its own net. The red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'LW goes in deep and pressures the defenseman with the puck.' }] },
+      { soon: true, steps: [{ do: [1], say: 'RW goes to the other defenseman and takes that pass away.' }, { do: [2], say: 'C follows and stays high in the middle.' }] },
+      { soon: true, steps: [{ do: [3, 4], say: 'Both D move up and hold the blue line.' }] }],
+    points: [
+      'LW comes from one side, so that the defenseman can only go the other way.',
+      'RW goes to the place where the first pass would go.',
+      'C stays between the puck and the middle of the ice.',
+      'The D keep the puck in at the boards, but skate back when red gets past the forwards.'],
+    mistakes: [
+      { wrong: 'LW and RW both go to the puck, and the pass to the other side is open.', fix: 'One goes to the puck, the other one takes the pass away.' },
+      { wrong: 'C goes in deep too, and the middle is open.', fix: 'C stays high until your team has the puck.' }],
+    easier: 'Start without opponents: shoot the puck in, and everybody skates to the right spot.',
+    harder: 'Let red pass from one D to the other, and have LW and RW change jobs on that pass.',
+    holds: 5,
+    related: ['icehockey_umbrella', 'icehockey_breakout', 'icehockey_2_on_1'],
+  },
+  {
+    id: 'pickleball_third_shot_drop', sport: 'pickleball', slug: 'third-shot-drop', name: 'Third Shot Drop',
+    title: 'Third Shot Drop in Pickleball: Diagram | CourtDraw',
+    description: 'The third shot drop in pickleball: a moving diagram of the soft ball into the kitchen and the way to the net, with coaching points and mistakes.',
+    h1: 'Third Shot Drop: How to Get to the Kitchen Line',
+    when: 'Use it when both opponents are at the kitchen line and your team is still at the baseline.',
+    key: 'Blue has served and is at the baseline. Red has returned and is at the kitchen line. The red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A2 drops the ball softly over the net, into the kitchen in front of B1.' }] },
+      { soon: true, steps: [{ do: [1], say: 'A2 moves up to the kitchen line.' }, { do: [2], say: 'A1 moves up at the same time.' }] }],
+    points: [
+      'Hold the paddle loosely and lift the ball with a short, slow swing.',
+      'The ball is highest on your own side of the net and falls into the kitchen.',
+      'Aim low into the kitchen, so that the opponents have to hit the ball up.',
+      'Move up together, and stop when an opponent hits the ball.'],
+    mistakes: [
+      { wrong: 'The drop is too high, and the opponents hit it down at your feet.', fix: 'Stay back for that ball and try the drop again with the next one.' },
+      { wrong: 'One partner moves up and the other one stays back.', fix: 'Move as a pair, so that there is no gap between you.' }],
+    easier: 'Start close to the kitchen line, and take a step back after every good drop.',
+    harder: 'Let B1 and B2 play every ball back, and move up only after a good drop.',
+    related: ['pickleball_return_and_run', 'pickleball_dink_rally', 'pickleball_middle_poach'],
+  },
+  {
+    id: 'football_overlap_left', sport: 'football', slug: 'overlapping-full-back', name: 'Overlapping Full-Back', show: [480, 910, 40, 470], beside: [22, -22],
+    title: 'Overlapping Full-Back: The Overlap Run | CourtDraw',
+    description: 'The overlapping full-back in football: a moving diagram of the overlap run, the pass and the cross, with coaching points and common mistakes.',
+    h1: 'Overlapping Full-Back: The Overlap Run',
+    when: 'Use it when their full-back is alone against your winger.',
+    key: 'Blue attacks: LB is the full-back who overlaps, LW has the ball and ST waits in the middle. Red defends. Defenders without a line stand still here.',
+    beats: [
+      { steps: [{ do: ['0a'], say: 'LB runs forward on the outside of LW.' }] },
+      { steps: [{ do: ['0b'], say: 'LB keeps running past LW.' }, { do: [1], say: 'LW passes into the space in front of LB.' }] },
+      { steps: [{ do: [3], say: 'LB crosses in front of the goal.' }, { do: [2], say: 'ST runs in to meet the cross.' }] }],
+    points: [
+      'LW keeps the ball and keeps their full-back busy until LB arrives.',
+      'LB runs wide, near the touchline, so that one defender cannot cover both.',
+      'The pass goes in front of LB, who does not have to slow down.',
+      'ST starts with the cross, not before it, and so stays onside.'],
+    mistakes: [
+      { wrong: 'LW passes too early, and the defender can follow the ball.', fix: 'LW waits until LB is level.' },
+      { wrong: 'Nobody covers the space that LB has left.', fix: 'A midfielder stays back on that side until the attack is over.' }],
+    easier: 'Play it two against one: LW and LB against RB, and end with the cross.',
+    harder: 'Let LW decide: pass to LB, or go inside alone when RB follows the run.',
+    related: ['football_corner_near_post', 'football_give_and_go', 'football_counter_3v2'],
+  },
+  {
+    id: 'handball_60_defence', sport: 'handball', slug: '6-0-defence', name: '6-0 Defence', show: [40, 420],
+    title: '6-0 Defence in Handball: Diagram | CourtDraw',
+    description: 'The 6-0 defence in handball: a moving diagram of the step out and the shift along the 6-metre line, with coaching points and common mistakes.',
+    h1: '6-0 Defence in Handball: How It Shifts',
+    when: 'Use it to protect the middle in front of your goal.',
+    key: 'Blue defends: 1 to 6 along the 6-metre line and GK in goal. Red has the ball: LB, CB and RB. Defenders without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red CB passes to LB.' }] },
+      { soon: true, steps: [{ do: [1], say: 'Defender 5 steps out to LB.' }, { do: [2], say: 'Defender 4 moves across to close the gap.' }, { do: [3, 4], say: 'Defenders 3 and 2 move the same way.' }] }],
+    points: [
+      'Start to move while the ball is in the air.',
+      '5 steps out with both arms up, against the shot and the pass.',
+      '5 goes back to the line as soon as the ball is passed on.',
+      'Keep your feet outside the goal area: defending inside it can cost you a 7-metre throw.'],
+    mistakes: [
+      { wrong: '5 steps out, and the gap stays open.', fix: '4 moves at the same moment as 5, and 3 and 2 follow.' },
+      { wrong: 'Two defenders go out to the ball, and somebody is free at the line.', fix: 'Only one goes out; the players on both sides stay at the line.' }],
+    easier: 'Play it without shots: red passes slowly from side to side, and the defence shifts on every pass.',
+    harder: 'Add a red pivot between 3 and 4, and let red play at full speed.',
+    related: ['handball_fast_break', 'handball_parallel_attack', 'handball_pivot_screen'],
+  },
+  {
+    id: 'padel_bandeja', sport: 'padel', slug: 'bandeja', name: 'Bandeja',
+    title: 'Bandeja in Padel: Diagram and Steps | CourtDraw',
+    description: 'The bandeja in padel: a moving diagram of the lob, the way back, the shot into the corner and the return to the net, with points and mistakes.',
+    h1: 'Bandeja in Padel: How to Keep the Net',
+    when: 'Use it when a lob is too deep to smash, but you can still hit it before it bounces.',
+    key: 'Blue is at the net: A1 and A2. Red is at the back: B1 and B2. Players without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'B2 plays a lob over A2.' }, { do: [1], say: 'A2 moves back under the ball.' }] },
+      { steps: [{ do: [2], say: 'A2 plays the bandeja deep into the opposite corner.' }] },
+      { soon: true, steps: [{ do: [3], say: 'A2 goes forward to the net again.' }] }],
+    points: [
+      'A2 turns sideways first and then moves back, so that the ball stays in front.',
+      'Hit the ball above your head with slice and control, not with full power.',
+      'Aim deep into the corner, so that the ball stays low after the glass.',
+      'A1 stays at the net and is ready for the next ball.'],
+    mistakes: [
+      { wrong: 'A2 tries to smash every lob.', fix: 'Smash the short ones, and play the bandeja when you have to move back.' },
+      { wrong: 'A2 stays at the back after the shot.', fix: 'Go forward at once: the bandeja is there to keep the net.' }],
+    easier: 'Throw the lob by hand, and let A2 catch the first few before hitting them.',
+    harder: 'Let B1 and B2 play the next ball too, with another lob or a low ball at the feet.',
+    related: ['padel_lob_take_net', 'padel_back_glass', 'padel_serve_net'],
   },
 ];
 
