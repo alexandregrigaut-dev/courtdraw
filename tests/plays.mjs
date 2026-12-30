@@ -408,6 +408,7 @@ test('the list can be narrowed to one sport, and is whole without JavaScript', a
 test('the choice of the sport stays in reach on the way down, and leads back to the first card', async () => {
   for (const size of [SMALL, IPHONE, IPAD, COMPUTER]) {
     const { ctx, page } = await open(size, '/plays/'), choose = page.locator('#pl-sport');
+    await page.addStyleTag({ content: 'body, select, label { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });   // the widest letters: the bar is at its highest
     for (const part of [0.3, 0.6, 0.85]) {
       await page.evaluate(p => scrollTo({ top: (document.querySelector('.plays-grid').offsetTop + document.querySelector('.plays-grid').offsetHeight) * p, behavior: 'instant' }), part); await page.waitForTimeout(120);
       const s = await page.evaluate(() => { const e = document.querySelector('#pl-sport'), r = e.getBoundingClientRect(), nav = document.querySelector('nav').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { top: r.top, bottom: r.bottom, nav: nav.bottom, hit: hit === e, h: innerHeight }; });
