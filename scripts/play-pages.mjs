@@ -68,7 +68,7 @@ export function looksOf(play, moves) {
   // The ball of a shot stays off the label of whoever stands next to it.
   const last = moves.beats.filter(b => b.ball).at(-1), end = last && !last.held[1] ? Math.min(...at.map(a => Math.hypot(a[0] - last.ball.at(-1)[0], a[1] - last.ball.at(-1)[1]))) / 27 : 9;
   const size = most => Math.min(most, Math.floor(Math.min(near / DISC, end) * 100) / 100), rank = i => (runs.has(i) ? 2 : 0) + (play.tokens[i].team === 'red' ? 0 : 1);
-  return { lying: size(1), upright: size(UPRIGHT), order: play.tokens.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b) };
+  return { lying: size(1.2), picture: size(1), upright: size(UPRIGHT), order: play.tokens.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b) };
 }
 
 // ── The page ──
@@ -85,10 +85,6 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .pl-board .upright { display: none; }
     .pl-board [data-ball] { visibility: hidden; }
     .pl-board.ready [data-ball] { visibility: visible; }
-    .pl-board [data-a] { transition: opacity .2s; }
-    .pl-board.on [data-a] { opacity: .22; }
-    .pl-board.on [data-a].was { opacity: .5; }
-    .pl-board.on [data-a].now { opacity: 1; }
     .pl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .pl-bar button { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; visibility: hidden; }
     .pl-bar.ready button { visibility: visible; }
@@ -127,22 +123,29 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
     @media (max-width: 600px) {
-      .pl-top { padding: 20px 0 40px; } .pl-more, .pl-next { padding: 40px 0; }
+      /* The picture, its buttons and the running step on the first screen, as often as they can be. */
+      .breadcrumb { padding: 5px 0; } .pl-top { padding: 10px 0 40px; } .pl-more, .pl-next { padding: 40px 0; }
+      .pl-top h1 { font-size: 1.35rem; margin-bottom: 4px; } .pl-when { font-size: 0.95rem; line-height: 1.4; margin-bottom: 10px; }
+      .pl-grid { gap: 14px; } .pl-bar { margin-top: 8px; } .pl-side h2 { font-size: 1rem; margin-bottom: 4px; } .pl-steps { gap: 0; }
       .pl-open .btn { width: 100%; padding-left: 12px; padding-right: 12px; font-size: 1rem; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
       .pl-board .lying { display: none; } .pl-board .upright { display: block; }
     }
-    @media (prefers-reduced-motion: reduce) { .pl-board [data-a], .pl-steps li { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
 `;
 
 // Every player and every line in a group of its own, so that the page can move them.
+// The ball lies under the players: on its way it never hides a label.
 const wrap = (kind, i, svg) => `<g data-${kind === 'player' ? 't' : 'a'}="${i}">${svg}</g>`;
 function boards(page, play, moves) {
   const title = `${page.name}, ${play.sport} diagram`, looks = looksOf(play, moves), ball = (turned, size) => `<g data-ball="" data-size="${size}" transform="translate(${(moves.ball[0] + moves.beside[0] * size).toFixed(1)} ${(moves.ball[1] + moves.beside[1] * size).toFixed(1)})">${tokenToSvg({ team: 'ball', pct: [0, 0] }, play.courtId, turned, size)}</g>`;
-  const lying = closeSvg(play, { title, show: page.show, size: looks.lying, order: looks.order, wrap }).replace(/<\/svg>$/, `${ball(0, looks.lying)}</svg>`);
-  const upright = uprightSvg(play, { title, show: page.upright || page.show, size: looks.upright, order: looks.order, wrap }).replace(/<\/g><\/svg>$/, `${ball(1, looks.upright)}</g></svg>`);
-  return [lying, upright].join('\n          ');
+  const lying = closeSvg(play, { title, show: page.show, size: looks.lying, order: looks.order, wrap }).replace('<g data-t=', `${ball(0, looks.lying)}<g data-t=`);
+  const upright = uprightSvg(play, { title, show: page.upright || page.show, size: looks.upright, order: looks.order, wrap }).replace('<g data-t=', `${ball(1, looks.upright)}<g data-t=`);
+  // How far the court goes beyond the part that is shown: the window of the app
+  // fills its room with it.
+  const room = (svg, all) => svg.replace(/ viewBox="[^"]*"/, v => `${v} data-room="${all.match(/viewBox="([^"]*)/)[1]}"`);
+  return [room(lying, closeSvg(play)), room(upright, uprightSvg(play, { size: looks.upright }))].join('\n          ');
 }
 const card = (href, play, name, line, own, sport) => `        <div class="play-card"${sport ? ` data-sport="${sport}"` : ''}>
           <a href="${href}" class="play-card-board" tabindex="-1" aria-hidden="true">${playToSvg(play, { title: `${name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`)}</a>
@@ -348,7 +351,7 @@ ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s)).map((p, i) => c
 
 // A share picture has the drawing in its name: a changed play asks for a new one.
 export const pictureOf = (page, play) => `assets/plays/share/${page.slug}-${crypto.createHash('sha1').update(pictureHtml(page, play)).digest('hex').slice(0, 8)}.jpg`;
-const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations: the order and serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.lying, order: looks.order }), 'Watch it move, step by step'); };
+const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations: the order and serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.picture, order: looks.order }), 'Watch it move, step by step'); };
 const cover = (page, drawing, line) => `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:grid;grid-template-columns:1fr 660px;background:#0a1628;color:#fff;font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif}
 .w{padding:56px 20px 48px 56px;display:flex;flex-direction:column}.s{color:#60a5fa;font-size:27px;font-weight:700}h1{font-size:${page.name.length > 22 ? 48 : 60}px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 18px}p{font-size:27px;color:#cbd5e1;line-height:1.4}.f{margin-top:auto;font-size:29px;font-weight:800}
 svg{width:660px;height:630px;display:block}</style><div class="w"><div class="s">${esc(SPORTS[page.sport])}</div><h1>${esc(page.name)}</h1><p>${line}</p><div class="f">CourtDraw</div></div>${drawing}`;
