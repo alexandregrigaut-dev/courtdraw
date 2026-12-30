@@ -1288,6 +1288,7 @@ SHARED_CSS = '''    *, *::before, *::after { box-sizing: border-box; margin: 0; 
     .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
     .nav-links a:hover, .nav-links a.active { color: var(--text); }
     .nav-cta { display: flex; align-items: center; gap: 10px; }
+    @media (max-width: 360px) { nav .nav-logo { gap: 6px; font-size: 1.1rem; } nav .nav-cta { gap: 6px; } nav .nav-cta .btn { padding-left: 10px; padding-right: 10px; } }
     @media (max-width: 820px) { .nav-links { display: none; } }
     footer { border-top: 1px solid var(--border); padding: 48px 0 32px; }
     .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 32px; }
@@ -1300,7 +1301,7 @@ SHARED_CSS = '''    *, *::before, *::after { box-sizing: border-box; margin: 0; 
     .footer-col ul li a:hover { color: var(--text); }
     .footer-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 24px; flex-wrap: wrap; gap: 16px; }
     .footer-bottom p { color: var(--muted); font-size: 0.8rem; }
-    .footer-legal { display: flex; gap: 20px; }
+    .footer-legal { display: flex; flex-wrap: wrap; gap: 20px; }
     .footer-legal a { color: var(--muted); font-size: 0.8rem; }'''
 
 NAV_HTML = '''<nav>
