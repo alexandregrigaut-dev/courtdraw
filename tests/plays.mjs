@@ -195,7 +195,8 @@ test('every run starts at its player and every ball where the ball is', () => {
   for (const p of PAGES) {
     const play = byId(p.id), moves = movesOf(p, play), at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), near = (a, b, d) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= d;
     let ball = moves.ball;
-    assert(at.some(t => near(t, ball, 40)), `${p.id}: nobody has the ball at the start`);
+    // Somebody has it, or it waits where the first run ends (the short ball of the approach shot).
+    assert(at.some(t => near(t, ball, 40)) || moves.beats[0].run.some(([, way]) => near(way.at(-1), ball, 1)), `${p.id}: nobody has the ball at the start`);
     for (const b of moves.beats) {
       for (const [t, points] of b.run) { assert(near(at[t], points[0], 6), `${p.id}: ${play.tokens[t].label} jumps from ${at[t]} to ${points[0]}`); }
       if (b.ball) assert(near(ball, b.ball[0], 6), `${p.id}: the ball jumps from ${ball} to ${b.ball[0]}`);
