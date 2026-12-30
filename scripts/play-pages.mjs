@@ -17,9 +17,9 @@ const { LABELS, ROTATIONS } = require('./volleyball-rotation.js');
 const { closeSvg, uprightSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
 const SPORTS = { basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis',
-  futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball' };
+  futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball', badminton: 'Badminton', netball: 'Netball' };
 // What the lines are called: a serve is not a pass.
-const BALL = { tennis: 'Ball', padel: 'Ball', pickleball: 'Ball', volleyball: 'Ball' }, SHOT = { volleyball: 'Attack' };
+const BALL = { tennis: 'Ball', padel: 'Ball', pickleball: 'Ball', volleyball: 'Ball', badminton: 'Shuttle' }, SHOT = { volleyball: 'Attack', badminton: 'Smash' };
 
 // ── The movement ──
 // What moves in every beat, as points on the board: the players, and the ball,
