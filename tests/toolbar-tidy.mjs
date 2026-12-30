@@ -177,6 +177,11 @@ test('Save, Share and More stay in reach on the Duo and on tablets on their side
       for (const x of [0, 300, 5000]) same(await page.evaluate(x => { document.getElementById('toolbar').scrollLeft = x; return ['btn-save', 'btn-share', 'tb-more-toggle'].map(i => { const e = document.getElementById(i), r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && [r.left + 4, r.right - 4].every(x => e.contains(document.elementFromPoint(x, r.top + r.height / 2))); }); }, x), [true, true, true], `${size}, ${all ? 'open' : 'closed'}, at ${x}`); }
     await ctx.close(); }
 });
+test('on the Duo and a small iPad on its side nothing lies over My Plays before anybody scrolls', async () => {
+  Object.assign(SCREENS, { 'small iPad on its side': [1024, 768] });
+  for (const size of ['Duo', 'small iPad on its side', 'iPad on its side', 'computer']) for (const plan of ['', 'isPro']) { const { ctx, page } = await open(size, '/app?court=football_full', { plan }); await show(page, false);
+    for (const n of [0, 3]) same(await page.evaluate(n => { state.savedTactics = Array.from({ length: n }, (_, i) => ({ id: i + 1, name: 'x' })); updateSaveCounter(); const e = document.getElementById('btn-my-plays'), r = e.getBoundingClientRect(); return [r.left + 2, (r.left + r.right) / 2, r.right - 2].map(x => e.contains(document.elementFromPoint(x, r.top + r.height / 2))); }, n), [true, true, true], `${size} ${plan || 'free'}, ${n} plays`); await ctx.close(); }
+});
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
