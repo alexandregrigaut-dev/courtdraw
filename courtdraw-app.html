@@ -405,6 +405,7 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
 .tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tb-btn.pro-lock .icon { opacity: 0.6; }
+.tb-btn.is-new::before { content: 'New'; position: absolute; top: 1px; right: 0; padding: 0 5px; border-radius: 8px; background: #2563eb; color: #fff; font-size: 9px; font-weight: 700; line-height: 14px; }
 #toolbar #btn-share.pro-lock::after { right: calc(4px + var(--edge, 0px)); }
 .tb-btn.pro-lock::after { content: '🔒'; font-size: 8px; position: absolute; top: 4px; right: 4px; }
 /* ── Toolbar progressive disclosure ───────────────────── */
@@ -596,36 +597,25 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 
 /* Point 7: feature preview modal */
 #modal-feature-preview .modal-sheet { max-width: 400px; }
-/* These two scroll when the window is taller than the screen. */
-.fp-body, .pt-body { overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
+/* It scrolls when the window is taller than the screen. */
+.fp-body { overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
 .fp-body { padding: 24px 28px 28px; text-align: center; }
 .fp-icon { font-size: 52px; margin-bottom: 12px; }
-.fp-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
-.fp-desc { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 20px; }
+.fp-body .fp-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; text-transform: none; }
+/* A play that moves, in place of the icon. Its room is there before the play is. */
+.fp-play { display: none; width: 100%; height: min(230px, 32vh); margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: #3a2010; }
+.fp-play.on { display: block; }
+.fp-play.on + .fp-icon { display: none; }
+.fp-play > svg { display: block; width: 100%; height: 100%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  #modal-feature-preview:has(.fp-play.on) .modal-sheet { max-width: 640px; }
+  .fp-body:has(.fp-play.on) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 20px; padding: 8px 20px 16px; text-align: left; }
+  .fp-body:has(.fp-play.on) .fp-play { grid-row: 1 / 5; height: min(200px, 50vh); margin: 0; }
+  .fp-body:has(.fp-play.on) .fp-title { grid-area: 1 / 2; align-self: end; } .fp-body:has(.fp-play.on) .fp-desc { grid-area: 2 / 2; margin-bottom: 14px; } .fp-body:has(.fp-play.on) .fp-cta { grid-area: 3 / 2; }
+}
+.fp-desc { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
 .fp-cta { width: 100%; }
 
-/* Point 9: phase teaser modal */
-#modal-phase-teaser .modal-sheet { max-width: 420px; }
-.pt-body { padding: 24px 20px 28px; text-align: center; }
-.pt-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
-.pt-sub { color: var(--text2); font-size: 13px; margin-bottom: 18px; }
-.pt-phases { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
-.pt-phase-card {
-  flex: 1; max-width: 110px; border: 2px solid var(--border);
-  border-radius: 10px; padding: 10px 6px; transition: border-color 0.4s, background 0.4s;
-  background: var(--surface2);
-}
-.pt-phase-card.active { border-color: #3b82f6; background: rgba(59,130,246,0.12); }
-.pt-phase-label { font-size: 11px; font-weight: 700; color: var(--text2); margin-bottom: 8px; }
-.pt-phase-arrows { display: flex; flex-direction: column; gap: 4px; align-items: center; }
-.pt-arrow { width: 40px; height: 4px; border-radius: 2px; background: #3b82f6; opacity: 0.3; transition: opacity 0.4s; }
-.pt-phase-card.active .pt-arrow { opacity: 1; }
-.pt-arrow:nth-child(2) { width: 28px; background: #f87171; }
-.pt-arrow:nth-child(3) { width: 34px; }
-.pt-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; }
-.pt-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
-.pt-dot.active { background: #3b82f6; }
-.pt-cta { width: 100%; }
 /* Tactic library */
 /* Library search + filter */
 #library-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
@@ -765,6 +755,12 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 #modal-paywall .modal-close { color: rgba(255,255,255,0.65); }
 #modal-paywall .modal-close:hover { background: rgba(255,255,255,0.07); color: #f1f5f9; }
 #modal-paywall .modal-body { padding: 0 0 4px; }
+/* Opened from a preview about animation: that is the second large tile, under the courts. */
+#modal-paywall.about-animation .pw-cell { order: 2; }
+#modal-paywall.about-animation .pw-courts { order: 0; }
+.pw-far { display: none; }
+#modal-paywall.about-animation .pw-far { display: inline; }
+#modal-paywall.about-animation .pw-animate { order: 1; grid-column: 1/-1; background: linear-gradient(135deg,rgba(59,130,246,0.15) 0%,rgba(59,130,246,0.06) 100%); border-color: rgba(96,165,250,0.35); }
 
 .pw-hero {
   padding: 0 24px 20px; text-align: center;
@@ -2161,7 +2157,17 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 .ww-bar { grid-area: bar; display: flex; justify-content: center; gap: 8px; }
 .ww-bar button { height: 46px; min-width: 56px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); color: var(--text); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
 #ww-play { min-width: 140px; background: #fff; color: #1e3a8a; border-color: #93c5fd; }
-.ww-links { grid-area: links; display: flex; justify-content: center; gap: 24px; }
+.ww-links { grid-area: links; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; }
+/* For free coaches, after the last step. Its room is there from the start. */
+.ww-links > .ww-pro { flex: 1 0 100%; justify-content: center; visibility: hidden; color: var(--accent-text); }
+#watch-window:not(.free) .ww-pro { display: none; }
+#watch-window.over .ww-pro { visibility: visible; }
+/* On a short phone the gaps pay for it, not the court. */
+@media (max-width: 599px) and (max-height: 650px) {
+  .free .ww-box { gap: 2px; } .free .ww-bar button { height: 44px; }
+  .ww-links > .ww-pro { margin: -4px 0 -9px; } .ww-links > :not(.ww-pro) { position: relative; }
+}
+@media (max-width: 340px) and (max-height: 650px) { .free .ww-box { gap: 1px; } .ww-links > .ww-pro { margin: -6px 0 -12px; } }
 .ww-links > * { min-height: 44px; display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 500; color: var(--text2); text-decoration: underline; text-underline-offset: 3px; }
 .ww-failed { display: none; grid-area: stage; align-self: center; justify-self: center; max-width: 340px; text-align: center; font-size: 15px; line-height: 1.5; }
 .ww-failed a { display: block; padding: 12px; color: inherit; font-weight: 700; }
@@ -2178,7 +2184,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   .ww-box { column-gap: 14px; grid-template: "stage head" auto "stage say" minmax(0, 1fr) "stage marks" auto "stage bar" auto "stage links" auto / minmax(0, 1fr) minmax(210px, 31%); padding-bottom: calc(2px + env(safe-area-inset-bottom)); }
   .ww-stage { padding: 4px 0 6px; }
   .ww-bar { gap: 6px; } .ww-bar button { min-width: 44px; padding: 0; white-space: nowrap; } .ww-bar #ww-play { flex: 1; min-width: 0; font-size: clamp(13px, 1.9vw, 14px); }
-  .ww-links { gap: 4px; justify-content: space-between; } .ww-links > * { font-size: 13px; white-space: nowrap; }
+  .ww-links { gap: 0 4px; justify-content: space-between; } .ww-links > * { font-size: 13px; white-space: nowrap; }
 }
 .comm-unpub-btn {
   margin-top: 8px; padding: 3px 10px; font-size: 11px; font-weight: 600;
@@ -2864,7 +2870,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
              with the animation features next; the save cap is the other
              designed trigger. The headline slot goes to the limit people
              actually hit, not to the feature we most want to talk about. -->
-        <div class="pw-cell" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(59,130,246,0.15) 0%,rgba(59,130,246,0.06) 100%);border-color:rgba(96,165,250,0.35);">
+        <div class="pw-cell pw-courts" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(59,130,246,0.15) 0%,rgba(59,130,246,0.06) 100%);border-color:rgba(96,165,250,0.35);">
           <span class="pw-check" style="background:rgba(59,130,246,0.25);border-color:rgba(96,165,250,0.5);">✓</span>
           <div>
             <div class="pw-feat">🏟 All 38 courts unlocked</div>
@@ -2875,9 +2881,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <span class="pw-check">✓</span>
           <div><div class="pw-feat">Unlimited saves</div><div class="pw-feat-sub">no ceiling, ever</div></div>
         </div>
-        <div class="pw-cell">
+        <div class="pw-cell pw-animate">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat">Phase animation</div><div class="pw-feat-sub">up to 5 phases + playback</div></div>
+          <div><div class="pw-feat"><span class="pw-far">▶️ </span>Animate your own plays</div><div class="pw-feat-sub">up to 5 steps, with playback</div></div>
         </div>
         <div class="pw-cell">
           <span class="pw-check">✓</span>
@@ -3077,54 +3083,11 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-feature-preview')">✕</button>
     </div>
     <div class="fp-body">
+      <button type="button" class="fp-play" id="fp-play" onclick="_preview?.motion && (_preview.motion.playing() ? _preview.motion.stop() : _preview.motion.play())"></button>
       <div class="fp-icon" id="fp-icon">⚡</div>
       <div class="fp-title" id="fp-title" style="color:var(--text);">Pro Feature</div>
       <div class="fp-desc" id="fp-desc"></div>
       <button class="btn-accent fp-cta" onclick="skipFeaturePreview()">See pricing →</button>
-    </div>
-  </div>
-</div>
-
-<!-- Point 9: Phase animated teaser -->
-<div class="modal-backdrop" id="modal-phase-teaser">
-  <div class="modal-sheet">
-    <div class="modal-header">
-      <span class="modal-title">Phase Animation</span>
-      <button class="modal-close" aria-label="Close" onclick="closePhaseTeaser()">✕</button>
-    </div>
-    <div class="pt-body">
-      <div class="pt-title">See your play come to life</div>
-      <div class="pt-sub">Build your tactic phase by phase — step through each move during a timeout.</div>
-      <div class="pt-phases">
-        <div class="pt-phase-card active" id="pt-card-0">
-          <div class="pt-phase-label">Phase 1</div>
-          <div class="pt-phase-arrows">
-            <div class="pt-arrow"></div>
-            <div class="pt-arrow"></div>
-          </div>
-        </div>
-        <div class="pt-phase-card" id="pt-card-1">
-          <div class="pt-phase-label">Phase 2</div>
-          <div class="pt-phase-arrows">
-            <div class="pt-arrow"></div>
-            <div class="pt-arrow"></div>
-            <div class="pt-arrow"></div>
-          </div>
-        </div>
-        <div class="pt-phase-card" id="pt-card-2">
-          <div class="pt-phase-label">Phase 3</div>
-          <div class="pt-phase-arrows">
-            <div class="pt-arrow"></div>
-            <div class="pt-arrow"></div>
-          </div>
-        </div>
-      </div>
-      <div class="pt-dots">
-        <div class="pt-dot active" id="pt-dot-0"></div>
-        <div class="pt-dot" id="pt-dot-1"></div>
-        <div class="pt-dot" id="pt-dot-2"></div>
-      </div>
-      <button class="btn-accent pt-cta" onclick="skipPhaseTeaser()">Unlock Phase Animation →</button>
     </div>
   </div>
 </div>
@@ -7197,9 +7160,8 @@ function closeReturnBanner(dismissed) {
 // POINT 7 — Feature preview before paywall
 // ══════════════════════════════════════════════
 const FEATURE_PREVIEWS = {
-  phases:    { icon: '📐', title: 'Phase-by-Phase Animation',   desc: 'Plan your play in up to 5 steps. Each phase shows exactly how players and the ball move. Tap through them during a timeout.' },
   video:     { icon: '📹', title: 'Video & Photo Overlay',      desc: 'Load match footage or a screenshot and draw plays directly on top — frame by frame for video, instant annotation for photos. Perfect for post-match analysis and game prep.' },
-  animation: { icon: '▶️',  title: 'Animated Playback',         desc: 'Watch your tactical sequence play out automatically — perfect for showing your team the full flow of a play.' },
+  animation: { icon: '▶️',  title: 'Animate Your Own Plays',     desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true },
   export:    { icon: '🖼',  title: 'Clean Export — No Watermark', desc: 'Export your play as a high-resolution PNG or PDF with no watermark — ready for presentations, WhatsApp, or your club app.' },
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
   tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
@@ -7209,60 +7171,71 @@ const FEATURE_PREVIEWS = {
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
 
-function showFeaturePreview(featureKey, paywallReason) {
+FEATURE_PREVIEWS.phases = FEATURE_PREVIEWS.animation;   // one feature, two ways to it
+const ANIMATION_REASON = 'Draw your play in up to 5 steps and watch it run. Pro also gives you all 38 courts and unlimited saves.';
+
+function showFeaturePreview(featureKey, paywallReason, source) {
   const preview = FEATURE_PREVIEWS[featureKey];
   if (!preview) { openPaywall(paywallReason, 'feature:' + featureKey); return; }
-  _fpPaywallReason = paywallReason;
-  _fpPaywallSource = 'feature:' + featureKey;
+  _fpPaywallReason = preview.moves ? ANIMATION_REASON : paywallReason;
+  _fpPaywallSource = source || 'feature:' + featureKey;
   document.getElementById('fp-modal-title').textContent = 'Pro Feature';
   document.getElementById('fp-icon').textContent = preview.icon;
   document.getElementById('fp-title').textContent = preview.title;
   document.getElementById('fp-desc').textContent = preview.desc;
+  _movePreview(preview.moves);
   openModal('modal-feature-preview');
 }
 
+// The preview shows a ready-made play that moves, over and over until it is
+// pressed: one of the court that is open, or the pick and roll. Without a
+// connection the icon stands there.
+let _preview = null;
+async function _movePreview(moves) {
+  const box = document.getElementById('fp-play'), mine = _stopPreview();
+  box.classList.toggle('on', !!moves);
+  if (!moves) return;
+  _preview = mine;
+  try {
+    const steps = _libraryPlays().filter(p => stepsOf(p.id)?.inApp), play = steps.find(p => p.courtId === state.courtId) || steps.find(p => p.id === 'basketball_pick_and_roll');
+    const page = await _stepsPage(stepsOf(play.id).href);
+    if (_preview !== mine) return;
+    const svg = document.importNode(page.querySelector('.pl-board .lying'), true);
+    box.replaceChildren(svg);
+    box.style.background = svg.style.background;
+    mine.motion = window.playMotion({ moves: JSON.parse(page.getElementById('pl-moves').textContent), svgs: [svg], show: s => {
+      box.setAttribute('aria-label', s.playing ? 'Pause' : 'Play');
+      clearTimeout(mine.again);
+      if (s.over && mine.motion && !s.playing) mine.again = setTimeout(() => mine.motion.play(), 1600);
+    } });
+    if (!mine.motion.still) mine.motion.play();
+  } catch {
+    if (_preview === mine) box.classList.remove('on');
+  }
+}
+function _stopPreview() {
+  if (_preview) { const { motion, again } = _preview; _preview = null; motion?.stop(); clearTimeout(again); }
+  document.getElementById('fp-play').textContent = '';
+  return {};
+}
+
 function skipFeaturePreview() {
+  const list = _backToList;
+  _backToList = false;   // the paywall comes first
   closeModal('modal-feature-preview');
   openPaywall(_fpPaywallReason, _fpPaywallSource);
+  _backToList = list;
 }
 
-// ══════════════════════════════════════════════
-// POINT 9 — Phase animated teaser
-// ══════════════════════════════════════════════
-let _ptPhase = 0, _ptTimer = null;
-
-function openPhaseTeaser() {
-  _ptPhase = 0;
-  updatePhaseTeaserUI();
-  openModal('modal-phase-teaser');
-  clearTimeout(_ptTimer);
-  _ptAdvance();
-}
-
-function _ptAdvance() {
-  _ptTimer = setTimeout(() => {
-    _ptPhase = (_ptPhase + 1) % 3;
-    updatePhaseTeaserUI();
-    _ptAdvance();
-  }, 1100);
-}
-
-function updatePhaseTeaserUI() {
-  [0,1,2].forEach(i => {
-    document.getElementById(`pt-card-${i}`).classList.toggle('active', i === _ptPhase);
-    document.getElementById(`pt-dot-${i}`).classList.toggle('active', i === _ptPhase);
-  });
-}
-
-function skipPhaseTeaser() {
-  clearTimeout(_ptTimer);
-  closeModal('modal-phase-teaser');
-  openPaywall('Phase-by-phase animation is a Pro feature. Plan each move step by step.', 'phase_animation');
-}
-
-function closePhaseTeaser() {
-  clearTimeout(_ptTimer);
-  closeModal('modal-phase-teaser');
+// From the play window: the preview, and behind it the list of plays again if
+// they came from there.
+let _backToList = false;
+function askToAnimate() {
+  const list = _watch.place === 'community';
+  closeWatch();
+  if (list) document.getElementById('community-library-modal').classList.remove('open');
+  _backToList = list;
+  showFeaturePreview('animation', '', 'play_window');
 }
 
 // ══════════════════════════════════════════════
@@ -7307,8 +7280,10 @@ function openPaywall(reason, source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   // Always reset to default framing before opening
-  document.getElementById('paywall-hero-icon').textContent  = '⚡';
-  document.getElementById('paywall-hero-title').textContent = 'Unlock Everything';
+  const animation = ['feature:animation', 'feature:phases', 'phase_animation', 'play_window'].includes(source);
+  document.getElementById('modal-paywall').classList.toggle('about-animation', animation);
+  document.getElementById('paywall-hero-icon').textContent  = animation ? '▶️' : '⚡';
+  document.getElementById('paywall-hero-title').textContent = animation ? 'Animate Your Own Plays' : 'Unlock Everything';
   document.getElementById('paywall-reason').textContent     = reason || 'Upgrade to Pro to unlock all 38 courts and unlimited saves.';
   paywallShowPlans();
   openModal('modal-paywall');
@@ -7328,6 +7303,7 @@ function openCourtPaywall(freeName) {
     attempted_court: state.courtId || '',
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
+  document.getElementById('modal-paywall').classList.remove('about-animation');
   document.getElementById('paywall-hero-icon').textContent  = '🏟';
   document.getElementById('paywall-hero-title').textContent = `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}`;
   document.getElementById('paywall-reason').textContent     = 'Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.';
@@ -9200,7 +9176,7 @@ async function saveClubName() {
 }
 
 // ══════════════════════════════════════════════
-// PHASE ANIMATION
+// PHASES
 // ══════════════════════════════════════════════
 function saveCurrentPhase() {
   if (!state.phases) return;
@@ -9227,7 +9203,7 @@ function showPhase(idx) {
 }
 
 function addPhase() {
-  if (!state.isPro && !state.isClub) { openPhaseTeaser(); return; }
+  if (!state.isPro && !state.isClub) { showFeaturePreview('phases', '', 'phase_animation'); return; }
   saveCurrentPhase();
   state.phases.push(phaseNow([]));
   loadPhase(state.phases.length - 1);
@@ -9282,7 +9258,7 @@ function updatePhaseUI() {
 }
 
 // ══════════════════════════════════════════════
-// ANIMATED PLAYBACK
+// PLAYBACK
 // ══════════════════════════════════════════════
 // One phase lasts animSpeedMs. First everybody holds, so that the lines can be
 // read; then the players and the ball glide to their place in the next phase, and
@@ -9337,7 +9313,7 @@ function toggleAnimation() {
   const ready = !animInterval && _stepsOnBoard();
   if (ready) return watchPlay(ready.id, 'board');
   if (!state.isPro && !state.isClub) {
-    showFeaturePreview('animation', 'Animated playback is a Pro feature. Watch your tactical sequence come to life automatically.');
+    showFeaturePreview('animation');
     return;
   }
   if (!state.phases || state.phases.length < 2) {
@@ -9567,7 +9543,7 @@ function closeVideo() { closeMedia(); }
 // ── Clip export ──────────────────────────────────────────────────────────
 async function exportClip() {
   if (!state.isPro && !state.isClub) {
-    showFeaturePreview('export', 'Clip export is a Pro feature. Export your phase animation as a shareable video.');
+    showFeaturePreview('export', 'Clip export is a Pro feature. Export your play in steps as a shareable video.');
     return;
   }
   if (!window.MediaRecorder) {
@@ -9695,6 +9671,11 @@ function openModal(id) {
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
   if (id === 'modal-paywall') paywallClosed();
+  if (id === 'modal-feature-preview') _stopPreview();
+  if (_backToList && (id === 'modal-paywall' || id === 'modal-feature-preview')) {
+    _backToList = false;
+    document.getElementById('community-library-modal').classList.add('open');   // as it was left
+  }
 }
 // Windows, for keyboards and screen readers: one that opens has a name and
 // takes the focus, Tab stays in it, and the focus goes back to where it was
@@ -10919,10 +10900,20 @@ async function autoSetUsername(user) {
 
 // ── Open / Close ──────────────────────────────────────────────────────────────
 
+// "New" on the button until it has been opened once: the plays move in there.
+function markCommunity() {
+  const seen = document.body.classList.contains('share-view') || localStorage.getItem('cd_community_opened'), b = document.getElementById('btn-pro-library');
+  b.classList.toggle('is-new', !seen);
+  b.setAttribute('aria-label', 'Community Library' + (seen ? '' : ', new'));
+}
+atStart(markCommunity);
+
 function openCommunityLibrary() {
   const modal = document.getElementById('community-library-modal');
   if (!modal) return;
   modal.classList.add('open');
+  try { localStorage.setItem('cd_community_opened', '1'); } catch {}
+  markCommunity();
   // Pre-filter to the user's free court sport so they see relevant plays immediately
   if (state.freeCourt && !state.isPro && !state.isClub) {
     const fc = COURTS.find(c => c.id === state.freeCourt);
@@ -11224,6 +11215,13 @@ function _loadMotion() {
   });
 }
 
+// The page of a play, and the script that moves it.
+async function _stepsPage(href) {
+  const [res] = await Promise.all([fetch(href, { signal: AbortSignal.timeout?.(15000) }), _loadMotion()]);
+  if (!res.ok) throw new Error(res.status);
+  return new DOMParser().parseFromString(await res.text(), 'text/html');
+}
+
 async function watchPlay(id, place) {
   const play = _libraryPlays().find(t => t.id === id), { href } = stepsOf(id), w = document.getElementById('watch-window'), part = q => w.querySelector(q);
   const mine = _watch = { play, place, back: document.activeElement };
@@ -11234,12 +11232,11 @@ async function watchPlay(id, place) {
   part('.ww-stage').textContent = '';
   part('.ww-use').textContent = place === 'board' ? 'Back to my board' : 'Use on my board';   // it is there already
   w.setAttribute('aria-label', play.name + ', step by step');
-  w.classList.remove('failed');
+  w.classList.remove('failed', 'over');
+  w.classList.toggle('free', !state.isPro && !state.isClub);
   w.classList.add('open', 'loading');
   try {
-    const [res] = await Promise.all([fetch(href, { signal: AbortSignal.timeout?.(15000) }), _loadMotion()]);
-    if (!res.ok) throw new Error(res.status);
-    const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const page = await _stepsPage(href);
     if (_watch !== mine) return;
     const moves = JSON.parse(page.getElementById('pl-moves').textContent), says = [...page.querySelectorAll('.pl-steps li')].map(li => ({ beat: Number(li.dataset.b), text: li.textContent }));
     const beats = moves.beats.map((b, i) => says.map((s, n) => ({ ...s, no: n + 1 })).filter(s => s.beat === i)), long = b => b.map(s => s.text).join(' ').length;
@@ -11252,6 +11249,7 @@ async function watchPlay(id, place) {
       const at = Math.max(0, s.at);
       w.querySelectorAll('.ww-say p').forEach((p, i) => p.classList.toggle('now', i === at));
       w.querySelectorAll('.ww-marks i').forEach((m, i) => { m.className = says[i].beat === at ? 'now' : says[i].beat < at ? 'was' : ''; });
+      w.classList.toggle('over', s.over && !s.playing);
       const b = part('#ww-play'), word = s.playing ? 'Pause' : s.over ? 'Play again' : 'Play';
       if (b.getAttribute('aria-label') !== word) { b.setAttribute('aria-label', word); b.textContent = (s.playing ? '❚❚ ' : '▶ ') + word; }
     } });
@@ -12254,7 +12252,7 @@ atStart(init);
       <button type="button" id="ww-play" onclick="_watch.motion.playing() ? _watch.motion.stop() : _watch.motion.play()"></button>
       <button type="button" id="ww-next" onclick="_watch.motion.next()" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.500 2H14v12h-2.500zM2 2v12l8.500-6z"/></svg></button>
     </div>
-    <div class="ww-links"><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
+    <div class="ww-links"><button type="button" class="ww-pro" onclick="askToAnimate()">Animate your own plays with Pro</button><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
     <p class="ww-failed" role="alert">This play did not load. Check your connection.<a target="_blank" rel="noopener">Open its page</a></p>
   </div>
 </div>

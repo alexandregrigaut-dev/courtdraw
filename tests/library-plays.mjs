@@ -18,7 +18,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed
 const all = wrong => assert(!wrong.length, `${wrong.length}: ${wrong.join('; ')}`);
 
 const PLAYS = require(path.join(ROOT, 'tactics-library.js'));
-const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
+const { PLAY_PAGES, addressOf, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const COURTS = require(path.join(ROOT, 'src/court-svgs.js'));
 const { playToSvg } = require(path.join(ROOT, 'netlify/functions/_play-render.js'));
 const px = t => ({ ...t, x: t.pct[0] * 1000, y: t.pct[1] * 600 });
@@ -145,7 +145,7 @@ test('the lists on the pages are the ones the data gives', async () => {
 });
 
 test('the homepage shows plays that are in the library', () => {
-  const html = read('index.html'), shown = [...html.matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]);
+  const html = read('index.html'), shown = [...html.matchAll(/class="play" href="([^"]*)"/g)].map(m => PLAY_PAGES.find(p => addressOf(p) === m[1])?.id);
   assert(shown.length === 6 && shown.every(id => PLAYS.some(p => p.id === id)), `${shown}`);
   assert(!/Tiki-Taka|Serve &amp; Volley/.test(html), 'a play that is no longer there');
   const ids = [...html.matchAll(/ id="([^"]*)"/g)].map(m => m[1]), twice = ids.filter((x, i) => ids.indexOf(x) !== i);

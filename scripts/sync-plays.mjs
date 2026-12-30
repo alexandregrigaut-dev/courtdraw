@@ -25,7 +25,7 @@ const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, 
 // The basketball page keeps its words until our ads for it are over (21 January 2027): these two plays have a page, and
 // only the address behind the name leads there.
 const QUIET = ['basketball_give_and_go', 'basketball_pass_and_cut'];
-const list = (sport, plays, esc, playToSvg, line = 'Every play is free to open on the board. With Pro you change plays in every sport.', title) => `<section class="sp-section sp-plays">
+const list = (sport, plays, esc, playToSvg, line = 'Watch every play move, step by step, free. With Pro you change plays in every sport and animate your own.', title) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         ${title ? `<h2>${esc(title)}</h2>` : `<span class="badge"><span class="badge-dot"></span>Tactics Library</span>
@@ -48,7 +48,7 @@ ${plays.map((p, i) => `        <div class="play-card">
 // How many plays there are, and in how many sports, stands in many texts. It is
 // counted here and written into every one of them; the emails to customers are
 // left out, their words have their own approval.
-export const counted = (text, plays) => text.replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports))/g, plays.length).replace(/(\bplays in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
+export const counted = (text, plays) => text.replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports|plays move\b))/gi, plays.length).replace(/(\b(?:plays|Free) in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
 const textsOf = (root, dir = '.') => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|netlify|match-day|\.)/.test(f.name) ? [] : f.isDirectory() ? textsOf(root, path.join(dir, f.name)) : /\.(html|txt|py)$|^generate.*\.js$/.test(f.name) ? [path.join(dir, f.name)] : []));
 
 export async function files(root) {

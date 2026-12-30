@@ -102,7 +102,7 @@ const SPORTS = [
 <li><strong>Lob over the net player</strong> — positioning and recovery when the opponents attack with a lob.</li>
 </ul>
 
-<h2>Animating Phases with Pro</h2>
+<h2>Animate Your Own Plays with Pro</h2>
 <p>With Pro, CourtDraw's phase system lets you build a play step by step — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams.</p>
 <p>Plays from the tactics library can be loaded directly into the board, changed, and saved to your own library. Every saved tactic is available offline, so you can coach courtside without a wifi connection.</p>`,
     faqSport: 'tennis',
@@ -1459,7 +1459,7 @@ function buildPage(sport) {
           {
             '@type': 'Question',
             name: `Is there a free ${sport.faqSport} tactics board?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Yes — CourtDraw is completely free to start. Open the ${sport.name} tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all %%SPORTS%% sports, unlimited saves, animated phases, exports without a watermark, and PDF.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Yes — CourtDraw is completely free to start. Open the ${sport.name} tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.` },
           },
           {
             '@type': 'Question',
@@ -1748,7 +1748,7 @@ ${playsSection}
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place & Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. Plays in several phases are part of Pro.</p>
+        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
@@ -1774,7 +1774,7 @@ ${playsSection}
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free ${sport.faqSport} tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the ${sport.name} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animated phases, clean exports, and PDF.</p>
+        <p>Yes — CourtDraw is completely free to start. Open the ${sport.name} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>

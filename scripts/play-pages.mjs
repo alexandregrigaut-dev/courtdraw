@@ -148,7 +148,7 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
 // Every player and every line in a group of its own, so that the page can move them.
 // The ball lies under the players: on its way it never hides a label.
 const wrap = (kind, i, svg) => `<g data-${kind === 'player' ? 't' : 'a'}="${i}">${svg}</g>`;
-function boards(page, play, moves) {
+export function boards(page, play, moves) {
   const title = `${page.name}, ${play.sport} diagram`, looks = looksOf(play, moves), ball = (turned, size) => `<g data-ball="" data-size="${size}" transform="translate(${(moves.ball[0] + moves.beside[0] * size).toFixed(1)} ${(moves.ball[1] + moves.beside[1] * size).toFixed(1)})">${tokenToSvg({ team: 'ball', pct: [0, 0] }, play.courtId, turned, size)}</g>`;
   const lying = closeSvg(play, { title, show: page.show, size: looks.lying, order: looks.order, wrap }).replace('<g data-t=', `${ball(0, looks.lying)}<g data-t=`);
   const upright = uprightSvg(play, { title, show: page.upright || page.show, size: looks.upright, order: looks.order, wrap }).replace('<g data-t=', `${ball(1, looks.upright)}<g data-t=`);
