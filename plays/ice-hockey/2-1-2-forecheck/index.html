@@ -201,10 +201,12 @@
     .pl-next h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 18px; }
     .pl-next .play-card-name a { display: block; }
     .pl-next .play-card-desc { margin-bottom: 0; }
+    .pl-list { scroll-margin-top: 126px; }
+    .play-card-board img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .pl-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
     .play-card[hidden] { display: none; }
     .pl-pick { visibility: hidden; margin: 0 0 8px; color: var(--muted); font-size: 0.95rem; }
-    .pl-pick.ready { visibility: visible; }
+    .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
     .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
     .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
@@ -212,6 +214,11 @@
     @media (max-width: 600px) {
       .pl-top { padding: 20px 0 40px; } .pl-more, .pl-next { padding: 40px 0; }
       .pl-open .btn { width: 100%; padding-left: 12px; padding-right: 12px; font-size: 1rem; }
+      .pl-list .play-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px 14px; padding: 12px; }
+      .pl-list .play-card[hidden] { display: none; }
+      .pl-list .play-card-board { grid-row: 1 / 3; align-self: start; margin: 0; border-radius: 10px; }
+      .pl-list .play-card-name { margin: 0; line-height: 1.3; } .pl-list .play-card-desc { font-size: 0.85rem; line-height: 1.45; }
+      .plays-grid.pl-list { gap: 10px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
       .pl-board .lying { display: none; } .pl-board .upright { display: block; }
@@ -389,92 +396,17 @@
     <h2>More Ice Hockey Plays</h2>
     <div class="plays-grid">
         <div class="play-card">
-          <a href="/plays/ice-hockey/umbrella-power-play/" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Umbrella Power Play, Ice Hockey" width="100%"><title>Umbrella Power Play, Ice Hockey</title><rect width="1000" height="600" fill="#0a1525"/>
-      <rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/>
-      <line x1="374" y1="85" x2="374" y2="515" stroke="#1a4ad4" stroke-width="2.5"/>
-      <line x1="626" y1="85" x2="626" y2="515" stroke="#1a4ad4" stroke-width="2.5"/>
-      <line x1="127" y1="85" x2="127" y2="515" stroke="#ef4444" stroke-width="2"/>
-      <line x1="873" y1="85" x2="873" y2="515" stroke="#ef4444" stroke-width="2"/>
-      <circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <circle cx="500" cy="300" r="6" fill="#1a4a6e"/>
-      <circle cx="223" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="223" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="777" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="777" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="223" cy="200" r="5" fill="#ef4444"/>
-      <circle cx="223" cy="400" r="5" fill="#ef4444"/>
-      <circle cx="777" cy="200" r="5" fill="#ef4444"/>
-      <circle cx="777" cy="400" r="5" fill="#ef4444"/>
-      <path d="M70,200 A57,57 0 0,1 127,257" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M70,400 A57,57 0 0,0 127,343" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M930,200 A57,57 0 0,0 873,257" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M930,400 A57,57 0 0,1 873,343" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <rect x="127" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <rect x="833" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <circle cx="500" cy="300" r="5" fill="#ef4444"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">ICE HOCKEY</text><defs><marker id="r1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M710,145 L650,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r1-m1)" stroke-linecap="round"/><defs><marker id="r1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M650,300 L710,455" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r1-m2)" stroke-linecap="round"/><defs><marker id="r1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M710,455 L873,322" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#r1-m3)" stroke-linecap="round"/><defs><marker id="r1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M837,402 L822,352" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r1-m4)" stroke-linecap="round"/><defs><marker id="r1-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M800,205 L820,245" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r1-m5)" stroke-linecap="round"/><circle cx="650" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="650" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text><circle cx="710" cy="145.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="710" y="153.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="710" cy="454.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="710" y="462.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="800" cy="205.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="800" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="837" cy="402" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="837" y="410" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text><circle cx="715" cy="250.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="715" y="258.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text><circle cx="715" cy="349.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="715" y="357.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text><circle cx="785" cy="270" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="785" y="278" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text><circle cx="785" cy="334.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="785" y="342.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text><circle cx="848" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="848" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">G</text></svg></a>
+          <a href="/plays/ice-hockey/umbrella-power-play/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/icehockey_umbrella.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/ice-hockey/umbrella-power-play/">Umbrella Power Play</a></div>
           <p class="play-card-desc">Use it in a 5-on-4 to get a shot from the top with two players in front of the net.</p>
         </div>
         <div class="play-card">
-          <a href="/play/icehockey_breakout" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Breakout up the Boards, Ice Hockey" width="100%"><title>Breakout up the Boards, Ice Hockey</title><rect width="1000" height="600" fill="#0a1525"/>
-      <rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/>
-      <line x1="374" y1="85" x2="374" y2="515" stroke="#1a4ad4" stroke-width="2.5"/>
-      <line x1="626" y1="85" x2="626" y2="515" stroke="#1a4ad4" stroke-width="2.5"/>
-      <line x1="127" y1="85" x2="127" y2="515" stroke="#ef4444" stroke-width="2"/>
-      <line x1="873" y1="85" x2="873" y2="515" stroke="#ef4444" stroke-width="2"/>
-      <circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <circle cx="500" cy="300" r="6" fill="#1a4a6e"/>
-      <circle cx="223" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="223" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="777" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="777" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="223" cy="200" r="5" fill="#ef4444"/>
-      <circle cx="223" cy="400" r="5" fill="#ef4444"/>
-      <circle cx="777" cy="200" r="5" fill="#ef4444"/>
-      <circle cx="777" cy="400" r="5" fill="#ef4444"/>
-      <path d="M70,200 A57,57 0 0,1 127,257" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M70,400 A57,57 0 0,0 127,343" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M930,200 A57,57 0 0,0 873,257" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M930,400 A57,57 0 0,1 873,343" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <rect x="127" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <rect x="833" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <circle cx="500" cy="300" r="5" fill="#ef4444"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">ICE HOCKEY</text><defs><marker id="r2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M98,235 L245,115" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r2-m1)" stroke-linecap="round"/><defs><marker id="r2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M235,350 L345,235" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r2-m2)" stroke-linecap="round"/><defs><marker id="r2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M245,115 L345,235" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r2-m3)" stroke-linecap="round"/><defs><marker id="r2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M345,235 L610,235" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r2-m4)" stroke-linecap="round"/><defs><marker id="r2-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M320,470 L610,440" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r2-m5)" stroke-linecap="round"/><circle cx="150" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="150" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">G</text><circle cx="98" cy="235.01999999999998" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="98" y="243.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text><circle cx="160" cy="424.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="160" y="432.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text><circle cx="245" cy="115.02000000000001" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="245" y="123.02000000000001" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="235" cy="349.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="235" y="357.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="320" cy="469.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="320" y="477.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="200" cy="205.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="200" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text><circle cx="320" cy="330" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="320" y="338" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F</text></svg></a>
+          <a href="/play/icehockey_breakout" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/icehockey_breakout.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/play/icehockey_breakout">Breakout up the Boards</a></div>
           <p class="play-card-desc">The defenseman passes from behind the net to the winger at the boards, who finds the center in the middle; use it to leave your zone.</p>
         </div>
         <div class="play-card">
-          <a href="/play/icehockey_2_on_1" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2-on-1 Rush, Ice Hockey" width="100%"><title>2-on-1 Rush, Ice Hockey</title><rect width="1000" height="600" fill="#0a1525"/>
-      <rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/>
-      <line x1="374" y1="85" x2="374" y2="515" stroke="#1a4ad4" stroke-width="2.5"/>
-      <line x1="626" y1="85" x2="626" y2="515" stroke="#1a4ad4" stroke-width="2.5"/>
-      <line x1="127" y1="85" x2="127" y2="515" stroke="#ef4444" stroke-width="2"/>
-      <line x1="873" y1="85" x2="873" y2="515" stroke="#ef4444" stroke-width="2"/>
-      <circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <circle cx="500" cy="300" r="6" fill="#1a4a6e"/>
-      <circle cx="223" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="223" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="777" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="777" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="223" cy="200" r="5" fill="#ef4444"/>
-      <circle cx="223" cy="400" r="5" fill="#ef4444"/>
-      <circle cx="777" cy="200" r="5" fill="#ef4444"/>
-      <circle cx="777" cy="400" r="5" fill="#ef4444"/>
-      <path d="M70,200 A57,57 0 0,1 127,257" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M70,400 A57,57 0 0,0 127,343" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M930,200 A57,57 0 0,0 873,257" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <path d="M930,400 A57,57 0 0,1 873,343" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-      <rect x="127" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <rect x="833" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <circle cx="500" cy="300" r="5" fill="#ef4444"/>
-      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">ICE HOCKEY</text><defs><marker id="r3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M540,190 L755,190" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r3-m1)" stroke-linecap="round"/><defs><marker id="r3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M540,410 L795,375" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r3-m2)" stroke-linecap="round"/><defs><marker id="r3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M755,190 L795,375" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r3-m3)" stroke-linecap="round"/><defs><marker id="r3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M795,375 L873,318" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#r3-m4)" stroke-linecap="round"/><circle cx="540" cy="190.01999999999998" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="540" y="198.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="540" cy="409.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="540" y="417.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="705" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="705" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text><circle cx="845" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="845" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">G</text></svg></a>
+          <a href="/play/icehockey_2_on_1" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/icehockey_2_on_1.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/play/icehockey_2_on_1"><span style="white-space:nowrap">2-on-1</span> Rush</a></div>
           <p class="play-card-desc">The puck carrier draws the defenseman and slides the puck across for a quick shot; use it to practice the pass-or-shoot decision.</p>
         </div>

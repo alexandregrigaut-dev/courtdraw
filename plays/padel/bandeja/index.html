@@ -201,10 +201,12 @@
     .pl-next h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 18px; }
     .pl-next .play-card-name a { display: block; }
     .pl-next .play-card-desc { margin-bottom: 0; }
+    .pl-list { scroll-margin-top: 126px; }
+    .play-card-board img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .pl-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
     .play-card[hidden] { display: none; }
     .pl-pick { visibility: hidden; margin: 0 0 8px; color: var(--muted); font-size: 0.95rem; }
-    .pl-pick.ready { visibility: visible; }
+    .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
     .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
     .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
@@ -212,6 +214,11 @@
     @media (max-width: 600px) {
       .pl-top { padding: 20px 0 40px; } .pl-more, .pl-next { padding: 40px 0; }
       .pl-open .btn { width: 100%; padding-left: 12px; padding-right: 12px; font-size: 1rem; }
+      .pl-list .play-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px 14px; padding: 12px; }
+      .pl-list .play-card[hidden] { display: none; }
+      .pl-list .play-card-board { grid-row: 1 / 3; align-self: start; margin: 0; border-radius: 10px; }
+      .pl-list .play-card-name { margin: 0; line-height: 1.3; } .pl-list .play-card-desc { font-size: 0.85rem; line-height: 1.45; }
+      .plays-grid.pl-list { gap: 10px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
       .pl-board .lying { display: none; } .pl-board .upright { display: block; }
@@ -355,43 +362,19 @@
     <h2>More Padel Plays</h2>
     <div class="plays-grid">
         <div class="play-card">
-          <a href="/play/padel_lob_take_net" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lob and Take the Net, Padel" width="100%"><title>Lob and Take the Net, Padel</title><rect width="1000" height="600" fill="#0d2233"/>
-      <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
-      <line x1="201" y1="85" x2="201" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="799" y1="85" x2="799" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="192" y1="300" x2="808" y2="300" stroke="white" stroke-width="2"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="5" rx="0"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADEL</text><defs><marker id="r1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M150,405 L865,165" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r1-m1)" stroke-linecap="round"/><defs><marker id="r1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M150,405 L400,405" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r1-m2)" stroke-linecap="round"/><defs><marker id="r1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M150,195 L400,195" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r1-m3)" stroke-linecap="round"/><defs><marker id="r1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M600,195 L815,190" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r1-m4)" stroke-linecap="round"/><defs><marker id="r1-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M600,405 L815,405" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r1-m5)" stroke-linecap="round"/><circle cx="150" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="150" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="150" cy="405" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="150" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="600" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="600" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="600" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="600" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
-          <div class="play-card-name"><a href="/play/padel_lob_take_net">Lob and Take the Net</a></div>
-          <p class="play-card-desc">Lob over the net players and move forward together while they turn back; the main way to go from defence to attack.</p>
+          <a href="/plays/padel/lob/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/padel_lob_take_net.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/padel/lob/">Lob and Take the Net</a></div>
+          <p class="play-card-desc">Use it from the back of the court while both opponents are at the net.</p>
         </div>
         <div class="play-card">
-          <a href="/play/padel_back_glass" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Defend off the Back Glass, Padel" width="100%"><title>Defend off the Back Glass, Padel</title><rect width="1000" height="600" fill="#0d2233"/>
-      <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
-      <line x1="201" y1="85" x2="201" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="799" y1="85" x2="799" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="192" y1="300" x2="808" y2="300" stroke="white" stroke-width="2"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="5" rx="0"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADEL</text><defs><marker id="r2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M600,195 L70,405 L170,455" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r2-m1)" stroke-linecap="round"/><defs><marker id="r2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M220,400 L170,455" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r2-m2)" stroke-linecap="round"/><defs><marker id="r2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M170,455 L865,160" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r2-m3)" stroke-linecap="round"/><defs><marker id="r2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M170,455 L395,405" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r2-m4)" stroke-linecap="round"/><defs><marker id="r2-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M165,195 L395,195" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r2-m5)" stroke-linecap="round"/><circle cx="165" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="220" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="220" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="600" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="600" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="600" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="600" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
-          <div class="play-card-name"><a href="/play/padel_back_glass">Defend off the Back Glass</a></div>
-          <p class="play-card-desc">Let the deep ball bounce and come off the back glass, then lob and move forward together; use it when the volley is too fast to take early.</p>
+          <a href="/plays/padel/back-glass-defence/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/padel_back_glass.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/padel/back-glass-defence/">Defend off the Back Glass</a></div>
+          <p class="play-card-desc">Use it when a ball is too fast or too deep to be hit before the glass.</p>
         </div>
         <div class="play-card">
-          <a href="/play/padel_serve_net" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Serve and Move In, Padel" width="100%"><title>Serve and Move In, Padel</title><rect width="1000" height="600" fill="#0d2233"/>
-      <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
-      <line x1="201" y1="85" x2="201" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="799" y1="85" x2="799" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="192" y1="300" x2="808" y2="300" stroke="white" stroke-width="2"/>
-      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="5" rx="0"/>
-      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADEL</text><defs><marker id="r3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M185,345 L760,110" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r3-m1)" stroke-linecap="round"/><defs><marker id="r3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M185,345 L400,400" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#r3-m2)" stroke-linecap="round"/><defs><marker id="r3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M860,180 L400,400" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r3-m3)" stroke-linecap="round"/><defs><marker id="r3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M400,400 L865,470" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#r3-m4)" stroke-linecap="round"/><circle cx="400" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="400" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="185" cy="345" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="185" y="353" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="860" cy="180" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="860" y="188" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="860" cy="409.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="860" y="417.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
-          <div class="play-card-name"><a href="/play/padel_serve_net">Serve and Move In</a></div>
-          <p class="play-card-desc">Serve towards the side glass, join your partner at the net and volley deep; use it on every service point.</p>
+          <a href="/plays/padel/serve-and-net/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/padel_serve_net.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/padel/serve-and-net/">Serve and Move to the Net</a></div>
+          <p class="play-card-desc">Use it on every service point, so that your pair has the net from the start.</p>
         </div>
     </div>
     <p class="pl-links"><a href="/padel-tactics-board/">Padel tactics board</a> · <a href="/plays/">All plays, step by step</a></p>

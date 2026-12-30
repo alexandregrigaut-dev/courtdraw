@@ -374,7 +374,7 @@ test('a play with a page under /plays/ has only that one', async () => {
 
 test('an old address goes to the new play with the same idea, or to the library', async () => {
   playDocs = { tennis_net_approach: makePlay(), padel_rulo: makePlay() };
-  for (const [id, to] of [['tennis_net_approach', '/play/tennis_approach_volley'], ['padel_rulo', '/community']]) {
+  for (const [id, to] of [['tennis_net_approach', pageOf('tennis_approach_volley')], ['padel_rulo', '/community']]) {
     const res = await get(id);
     assert(res.statusCode === 301 && res.headers.Location === to, `${id}: ${res.statusCode} ${(res.headers || {}).Location}`);
   }

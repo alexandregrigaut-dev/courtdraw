@@ -33,7 +33,10 @@ const all = (html, re) => [...html.matchAll(re)].map(m => m[1]);
 const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23_zone', 'basketball_pick_and_roll', 'basketball_horns', 'basketball_baseline_box',
   'amfootball_double_slants', 'rugby_line_speed', 'football_corner_near_post', 'tennis_doubles_poach',
   'volleyball_w_receive', 'volleyball_double_block', 'futsal_pivot_lay_off', 'futsal_corner_edge', 'amfootball_cover_2', 'icehockey_212_forecheck', 'pickleball_third_shot_drop', 'football_overlap_left', 'handball_60_defence', 'padel_bandeja',
-  'amfootball_screen_pass', 'pickleball_stacking', 'basketball_triangle', 'icehockey_131_power_play', 'icehockey_122_trap', 'volleyball_51_rotation'];
+  'amfootball_screen_pass', 'pickleball_stacking', 'basketball_triangle', 'icehockey_131_power_play', 'icehockey_122_trap', 'volleyball_51_rotation',
+  'football_give_and_go', 'football_build_up', 'football_counter_3v2', 'football_high_press', 'futsal_give_and_go_line', 'futsal_press_first_pass', 'basketball_give_and_go', 'basketball_pass_and_cut',
+  'tennis_serve_wide', 'tennis_cross_then_line', 'tennis_approach_volley', 'padel_lob_take_net', 'padel_serve_net', 'padel_back_glass', 'pickleball_dink_rally', 'pickleball_return_and_run', 'pickleball_middle_poach',
+  'volleyball_pass_set_hit', 'volleyball_quick_middle', 'amfootball_inside_run'];
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
@@ -63,6 +66,33 @@ test('every page has its parts, and the lengths search engines show', () => {
     assert(!/tactics board|play ?board/i.test(`${title} ${about} ${html.match(/<h1[^>]*>([^<]*)/)[1]}`), `${p.id}: the words of the page of the sport`);
     assert([p.when, ...p.points, p.easier, p.harder, ...p.mistakes.flatMap(m => [m.wrong, m.fix]), ...(p.beats || []).flatMap(b => b.steps.map(s => s.say))].every(s => words(html).includes(s)), `${p.id}: a text is not on the page`);
   }
+});
+// Pages that say the same in the same words are of no use to anybody. The line that says who stands still is a legend.
+const textsOf = p => [p.when, p.key, ...(p.rule || []), ...p.points, p.easier, p.harder, ...p.mistakes.flatMap(m => [m.wrong, m.fix]), ...(p.beats || []).flatMap(b => b.steps.map(s => s.say))].flatMap(t => t.split(/(?<=[.!?:;])\s+/)).filter(t => !/still here\.$/.test(t));
+test('every page is written for its own play: no sentence and no longer piece of one stands on two pages', () => {
+  const seen = {}, twice = [];
+  for (const p of ALL) for (const t of textsOf(p)) {
+    const w = t.toLowerCase().replace(/[^a-z0-9' -]/g, '').split(/\s+/).filter(Boolean), whole = w.length > 4 ? [w.join(' ')] : [];
+    for (let i = 0; i + 8 <= w.length; i++) whole.push(w.slice(i, i + 8).join(' '));
+    for (const k of whole) { if (seen[k] && seen[k] !== p.id) twice.push(`${seen[k]} and ${p.id}: ${k}`); seen[k] = p.id; }
+  }
+  assert(!twice.length, `${twice.length}: ${twice.slice(0, 6).join(' | ')}`);
+});
+test('two plays with the same name say in the title and in the heading which sport it is', () => {
+  const WORD = { basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i };
+  let n = 0;
+  for (const kind of [/give[- ]and[- ]go/i, /poach/i, /high press/i, /corner/i, /fast break|counter/i]) {
+    const same = ALL.filter(p => kind.test(p.h1)); if (new Set(same.map(p => p.sport)).size < 2) continue;
+    for (const p of same) { n++; assert(WORD[p.sport].test(p.title) || WORD[p.sport].test(p.description), `${p.id}: ${p.title}`); if (/give/.test(p.id)) assert(WORD[p.sport].test(p.title) && WORD[p.sport].test(p.h1), `${p.id}: ${p.title} / ${p.h1}`);
+      for (const [sport, re] of Object.entries(WORD)) if (sport !== p.sport && !re.test(p.sport.replace('-', ' ')) && /give/.test(p.id)) assert(!re.test(textsOf(p).join(' ')), `${p.id} speaks of ${sport}`); }
+  }
+  assert(n >= 5, `${n} pages`);
+});
+test('nobody waits in an offside place when the ball is played: the two who break sprint with the ball', () => {
+  const p = PAGES.find(x => x.id === 'football_counter_3v2'), m = movesOf(p, byId(p.id)), play = byId(p.id), at = play.tokens.map(t => t.pct[0] * 1000), last = Math.max(...play.tokens.filter(t => t.team === 'red' && t.label !== 'GK').map(t => t.pct[0] * 1000));
+  const k = m.beats.findIndex((b, i) => i && b.ball && b.held[1] && !b.run.some(([t, pts]) => b.ball[0].join() === pts[0].join())); assert(k > 0, 'no pass');
+  for (const b of m.beats.slice(0, k)) for (const [t, pts] of b.run) at[t] = pts.at(-1)[0];
+  for (const [i, t] of play.tokens.entries()) if (t.team === 'blue' && t.label !== 'CM') assert(at[i] < last, `${t.label} at ${at[i]}, the last defender at ${last}`);
 });
 test('American words for American sports, British words for the others', () => {
   const US = /^(basketball|american-football|ice-hockey|volleyball|pickleball)$/;
@@ -224,6 +254,21 @@ test('the list has the plays of one sport next to each other', () => {
   const order = all(read('plays/index.html'), /class="play-card" data-sport="([^"]*)"/g); assert(order.length === ALL.length, `${order.length} cards`);
   assert(order.filter((s, i) => s !== order[i - 1]).length === new Set(order).size, order.join());
 });
+test('the pictures on the cards are small files of their own that wait until they are needed', () => {
+  const dir = 'assets/plays/cards', want = new Set();
+  for (const [f] of every()) {
+    const m = mainOf(read(f)), boards = all(m, /class="play-card-board"[^>]*>([\s\S]*?)<\/a>/g); assert(boards.length === (f === 'plays/index.html' ? ALL.length : 3), `${f}: ${boards.length}`);
+    for (const b of boards) { const src = (b.match(/^<img src="\/(assets\/plays\/cards\/[a-z0-9_]+\.svg)" alt="" width="1000" height="600" loading="lazy" decoding="async">$/) || [])[1]; assert(src && there(src), `${f}: ${b.slice(0, 120)}`); want.add(src); }
+  }
+  const files = fs.readdirSync(path.join(ROOT, dir)); assert(files.length === want.size, `${files.length} files, ${want.size} used`);
+  for (const f of files) { const s = read(`${dir}/${f}`); assert(/^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(s) && /width="1000" height="600"/.test(s) && s.length < 16000 && !/<(script|image)|href=/.test(s), `${f}: ${s.length}`); }
+  const size = Buffer.byteLength(read('plays/index.html')); assert(size < 90000, `the list has ${size} bytes`);
+});
+test('the basketball page keeps every word until our ads there are over: only the address behind two names is new', () => {
+  const m = mainOf(read('basketball-tactics-board/index.html')), cards = m.split('<div class="play-card">').slice(1);
+  for (const id of ['basketball_give_and_go', 'basketball_pass_and_cut']) { const c = cards.find(c => c.includes(`/app?play=${id}"`)), page = ALL.find(p => p.id === id); assert(c.includes(`<div class="play-card-name"><a href="${address(page)}"`) && !/Step by step/.test(c), `${id}: ${c.slice(-500)}`); }
+  assert(all(m, /(Step by step →)/g).length === 4, 'the others have changed');
+});
 test('the footer leads to the plays, wherever it has this column', () => {
   const LINK = '<li><a href="/plays/">Plays, step by step</a></li>', column = f => read(f).match(/<h[34]>(?:Product)<\/h[34]>\s*<ul>[\s\S]*?<\/ul>/g) || [];
   const pages = fs.readdirSync(ROOT, { recursive: true }).filter(f => f.endsWith('.html') && !/node_modules|^\./.test(f)), with_ = pages.filter(f => column(f).length);
@@ -338,6 +383,25 @@ test('the list can be narrowed to one sport, and is whole without JavaScript', a
   for (const [value, text] of sports) { await choose.selectOption(value); const n = ALL.filter(p => !value || p.sport === value).length; assert(await seen(page) === n && text.includes(`(${n})`), `${text}: ${await seen(page)} instead of ${n}`); }
   assert(!page.wrong.length, page.wrong.join()); await ctx.close();
   const plain = await open(IPHONE, '/plays/', { js: false }); assert(await seen(plain.page) === ALL.length && !await plain.page.locator('#pl-sport').isVisible(), 'without JavaScript'); await plain.ctx.close();
+});
+test('the choice of the sport stays in reach on the way down, and leads back to the first card', async () => {
+  for (const size of [SMALL, IPHONE, IPAD, COMPUTER]) {
+    const { ctx, page } = await open(size, '/plays/'), choose = page.locator('#pl-sport');
+    for (const part of [0.3, 0.6, 0.85]) {
+      await page.evaluate(p => scrollTo({ top: (document.querySelector('.plays-grid').offsetTop + document.querySelector('.plays-grid').offsetHeight) * p, behavior: 'instant' }), part); await page.waitForTimeout(120);
+      const s = await page.evaluate(() => { const e = document.querySelector('#pl-sport'), r = e.getBoundingClientRect(), nav = document.querySelector('nav').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { top: r.top, bottom: r.bottom, nav: nav.bottom, hit: hit === e, h: innerHeight }; });
+      assert(s.hit && s.top >= s.nav - 1 && s.bottom < s.h * 0.4, `${size} at ${part}: ${JSON.stringify(s)}`);
+    }
+    await choose.selectOption('tennis'); await page.waitForTimeout(250);
+    const first = await page.evaluate(() => { const c = [...document.querySelectorAll('.play-card')].find(c => !c.hidden), bar = document.querySelector('.pl-pick').getBoundingClientRect(), r = c.getBoundingClientRect(); return { sport: c.dataset.sport, top: r.top, bar: bar.bottom, h: innerHeight }; });
+    assert(first.sport === 'tennis' && first.top >= first.bar - 1 && first.top < first.h * 0.75, `${size}: ${JSON.stringify(first)}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+  }
+});
+test('on a phone the cards of the list are short, and only the pictures near the screen are loaded', async () => {
+  const { ctx, page } = await open(IPHONE, '/plays/'), sizes = await page.evaluate(() => [...document.querySelectorAll('.play-card')].map(c => c.getBoundingClientRect().height)); assert(Math.max(...sizes) <= 190, `${Math.max(...sizes)} px high`);
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some(e => /plays\/cards/.test(e.name)));
+  const n = await page.evaluate(() => performance.getEntriesByType('resource').filter(e => /plays\/cards/.test(e.name)).length); assert(n > 0 && (engine !== 'chromium' || n < ALL.length), `${n} pictures at the start`);
+  await page.locator('.play-card').nth(2).scrollIntoViewIfNeeded(); await page.waitForFunction(() => { const i = document.querySelectorAll('.play-card img')[2]; return i.complete && i.naturalWidth > 0; }); await ctx.close();
 });
 test('it waits until it can be seen', async () => {
   const p = PAGES[0], { ctx, page } = await open([390, 300], '/plays/'); await page.close();
