@@ -1347,10 +1347,12 @@ body.dialog-open #pwa-banner { display: none; }
 /* Image overlay lives directly in #board-area (outside rotated court-container)
    so it is never affected by the portrait-mode 90° rotation. */
 #image-overlay {
-  position: absolute; z-index: 5; object-fit: cover;
-  opacity: 0.75; pointer-events: none; display: none;
+  position: absolute; z-index: 0; object-fit: cover;
+  pointer-events: none; display: none;
   top: 0; left: 0; width: 100%; height: 100%;
 }
+/* The photo is under the board: the court gets as faint as the photo is strong. */
+body.media-active #court-svg { opacity: var(--court-over-photo, 0.25); }
 /* Controls bar lives in #board-area (outside rotated court-container) so it
    is never rotated in portrait mode. Position relative to board-area. */
 #video-controls-bar {
@@ -2391,14 +2393,14 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <main id="board-area">
   <div id="board-hint" hidden>Drag a player or draw an arrow</div>
   <div id="zoom-hint" role="status" hidden>Zoom with two fingers</div>
+  <!-- Outside court-container, so that portrait-mode rotation never affects it, and before it, so that the drawing lies on the photo -->
+  <img id="image-overlay" alt="">
   <div id="court-container">
     <svg id="court-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
     <video id="video-overlay" playsinline></video>
     <canvas id="drawing-canvas"></canvas>
     <div id="token-layer"></div>
   </div>
-  <!-- Image overlay lives here (outside court-container) so portrait-mode rotation never affects it -->
-  <img id="image-overlay" alt="">
   <!-- Media controls bar — outside court-container so it is never rotated in portrait mode -->
   <div id="video-controls-bar">
     <button class="vc-btn vc-video-only" id="vc-play" title="Play/Pause">▶</button>
@@ -8527,7 +8529,7 @@ async function exportPNG() {
     if (!el) return;
     const w = el.videoWidth || el.naturalWidth || W, h = el.videoHeight || el.naturalHeight || H, scale = Math.min(W / w, H / h);
     oc.save();
-    oc.globalAlpha = parseFloat(el.style.opacity) || 0.75;
+    oc.globalAlpha = _mediaOpacity;
     oc.drawImage(el, (W - w * scale) / 2, (H - h * scale) / 2, w * scale, h * scale);
     oc.restore();
   };
@@ -9457,6 +9459,13 @@ function openMediaUpload() {
 // Legacy alias so any saved onclick="openVideoUpload()" still works
 function openVideoUpload() { openMediaUpload(); }
 
+// How strong the photo or the video is over the court, on the board and in a PNG.
+let _mediaOpacity = 0.75;
+function setMediaOpacity(v) {
+  _mediaOpacity = v;
+  document.getElementById('video-overlay').style.opacity = v;
+  document.body.style.setProperty('--court-over-photo', 1 - v);
+}
 function loadMediaFile(input) {
   const file = input.files && input.files[0];
   if (!file) return;
@@ -9495,17 +9504,15 @@ function loadMediaFile(input) {
 
   // Opacity slider applies to whichever element is active
   document.getElementById('video-opacity').oninput = function() {
-    const v = this.value / 100;
-    if (!isImage) vid.style.opacity = v;
-    else          imgEl.style.opacity = v;
+    setMediaOpacity(this.value / 100);
   };
+  setMediaOpacity(0.75);
 
   if (isImage) {
     state.imageObjectUrl = url;
     bar.setAttribute('data-media-type', 'image');
     imgEl.src = url;
     imgEl.style.display = 'block';
-    imgEl.style.opacity = '0.75';
     bar.classList.add('visible');
     state.mediaLoadStep = _stepNo; // track for smart undo
     // Expand board-area to full viewport so image fills the screen in any orientation
@@ -9528,7 +9535,6 @@ function loadMediaFile(input) {
     vid.src = url;
     vid.load();
     vid.style.display = 'block'; // ← was '' which left display:none from CSS; now explicit
-    vid.style.opacity = '0.75';
     bar.classList.add('visible');
 
     vid.addEventListener('timeupdate', () => {
