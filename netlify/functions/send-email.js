@@ -14,6 +14,7 @@ if (!admin.apps.length) {
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const { recordEmailFailure } = require('./_email-budget');
+const LIBRARY = require('../../tactics-library.js');   // the emails count the ready-made plays here
 
 const FROM     = 'CourtDraw <hello@courtdraw.app>';
 const REPLY_TO = 'hello@courtdraw.app';
@@ -525,7 +526,7 @@ const templates = {
       title: 'Your 7-day Pro trial — nothing to pay before it ends',
       body: `You've been using CourtDraw for a few days now. If you're serious about your coaching prep, Pro is worth trying.<br><br>
              <strong>Everything unlocked for 7 days — completely free:</strong><br>
-             All 38 courts, unlimited saves, phase animation, video overlay, and clean PNG and PDF exports. You can draw on and change all 60 ready-made plays.<br><br>
+             All 38 courts, unlimited saves, phase animation, video overlay, and clean PNG and PDF exports. You can draw on and change all ${LIBRARY.length} ready-made plays.<br><br>
              You need a card to start. Cancel before the trial ends and you pay nothing.`,
       ctaText: 'Claim my free 7-day trial →',
       ctaUrl: `${APP_URL}/#pricing`,
@@ -663,7 +664,7 @@ const templates = {
       label: 'Your free plan',
       labelColor: '#3b82f6',
       title: 'You have 3 free saves',
-      body: `Draw a play for your next session and save it, or open one of the 60 ready-made plays.<br><br>
+      body: `Draw a play for your next session and save it, or open one of the ${LIBRARY.length} ready-made plays.<br><br>
              On the free plan you get 3 saves. When you're ready to build a full library, Pro gives you unlimited saves, all 38 courts, phase animation, and more. First 7 days are free.`,
       ctaText: 'Open the app →',
       ctaUrl: `${APP_URL}/courtdraw-app.html`,
@@ -747,20 +748,20 @@ const templates = {
       label: '🌐 New feature',
       labelColor: '#3b82f6',
       title: 'Your tactics library just got a lot bigger',
-      body: `We just shipped the <strong>Community Library</strong> — a shared collection of 60 ready-made plays across 14 sports, built into CourtDraw.<br><br>
+      body: `We just shipped the <strong>Community Library</strong> — a shared collection of ${LIBRARY.length} ready-made plays across 14 sports, built into CourtDraw.<br><br>
              Open the app, hit the <strong>🌐 Community</strong> button in the toolbar, and you'll find plays for football, basketball, volleyball, tennis, handball, and more — all ready to load onto your board in one click.<br><br>
              No drawing from scratch. No starting from a blank court. ${isPaid ? 'Find a play you like, load it, and make it yours.' : 'Open any play. On your own free court you can change it too.'}<br><br>
              ${proNote}`,
       ctaText,
       ctaUrl,
       features: [
-        { icon: '🌐', label: '60 plays' },
+        { icon: '🌐', label: `${LIBRARY.length} plays` },
         { icon: '⚡', label: 'Load in one click' },
         { icon: '✏️', label: 'Customise anything' },
       ],
       footerNote: "You're receiving this because you have a CourtDraw account."
     };
-    return buildEmail(email, 'New: Browse 60 plays in the Community Library 🌐', data);
+    return buildEmail(email, `New: Browse ${LIBRARY.length} plays in the Community Library 🌐`, data);
   },
 
   // ── Broadcast: Android beta tester recruitment ───────────────────────────────
