@@ -24,6 +24,7 @@ const pw = loadPlaywright();
 const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tests = [];
 const test = (name, fn, only) => tests.push({ name, fn, only });
+const HAS = require(path.join(ROOT, 'tactics-library.js')).length;      // the plays of the library; the tests add one of a coach
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png' };
@@ -74,7 +75,7 @@ test('the library in the app has every play once', async () => {
   await page.evaluate(() => openCommunityLibrary());
   await page.waitForFunction(() => window.__communityPlays && window.__communityPlays.length);
   const ids = await page.evaluate(() => _getCommCurrentPlays().map(t => t.id));
-  assert(ids.length === 61 && new Set(ids).size === 61, `${ids.length} plays, ${new Set(ids).size} different`);
+  assert(ids.length === HAS + 1 && new Set(ids).size === ids.length, `${ids.length} plays, ${new Set(ids).size} different`);
   await ctx.close();
 });
 
@@ -101,7 +102,7 @@ test('the public library: every play, the ball of the sport, the name without @,
   }
   await page.locator('.filter-pill[data-sport="all"]').click();
   while (await page.locator('#load-more-btn').isVisible()) await page.locator('#load-more-btn').click();
-  assert(await page.locator('.play-card').count() === 61, `${await page.locator('.play-card').count()} cards`);
+  assert(await page.locator('.play-card').count() === HAS + 1, `${await page.locator('.play-card').count()} cards`);
   assert(!/\$\{|Array\.from/.test(await page.locator('body').innerText()), 'program code on the page');
   // Seven of blue, five of red, a line every five yards, an arrowhead on every arrow.
   const svg = card('Inside Run').locator('svg');

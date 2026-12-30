@@ -42,6 +42,12 @@ ${plays.map((p, i) => `        <div class="play-card">
     </div>
   </section>`;
 
+// How many plays there are, and in how many sports, stands in many texts. It is
+// counted here and written into every one of them; the emails to customers are
+// left out, their words have their own approval.
+export const counted = (text, plays) => text.replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports))/g, plays.length).replace(/(\bplays in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
+const textsOf = (root, dir = '.') => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|netlify|match-day|\.)/.test(f.name) ? [] : f.isDirectory() ? textsOf(root, path.join(dir, f.name)) : /\.(html|txt|py)$|^generate.*\.js$/.test(f.name) ? [path.join(dir, f.name)] : []));
+
 export async function files(root) {
   const require = createRequire(path.join(root, 'x.js'));
   const plays = require('./tactics-library.js'), { playToSvg, esc } = require('./netlify/functions/_play-render.js');
@@ -54,7 +60,8 @@ export async function files(root) {
   const home = homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'));
   const pe = pePage(root, out.find(([f]) => f === AD.Basketball.file)[1], home[0][1], plays, (title, own, line) => list('', own, esc, playToSvg, line, title), require('./netlify/functions/_play-render.js'));
   const pages = playPages(root, out.find(([f]) => f.startsWith('field-hockey'))[1]);
-  return [...out, ...home, [PE_FILE, pe], ...pages];
+  const made = [...out, ...home, [PE_FILE, pe], ...pages].map(([f, text]) => [f, counted(text, plays)]), known = new Set(made.map(([f]) => path.normalize(f)));
+  return [...made, ...textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).filter(([, text]) => counted(text, plays) !== text).map(([f, text]) => [f, counted(text, plays)])];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

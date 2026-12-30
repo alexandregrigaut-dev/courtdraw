@@ -26,11 +26,11 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
 const pt = ([x, y]) => ({ x, y });
 
-test('there are 60 plays in 14 sports, open to everybody, each with its own id and words', () => {
-  assert(PLAYS.length === 60, `${PLAYS.length} plays`);
+test('there are 66 plays in 14 sports, open to everybody, each with its own id and words', () => {
+  assert(PLAYS.length === 66, `${PLAYS.length} plays`);
   assert(new Set(PLAYS.map(p => p.sport)).size === 14, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
   assert(PLAYS.every(p => !('tier' in p)), 'a play is marked free or pro');
-  for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === 60, `two plays with the same ${k}`);
+  for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === PLAYS.length, `two plays with the same ${k}`);
   all(PLAYS.filter(p => !/^[a-z0-9_]{6,64}$/.test(p.id) || !p.name || p.description.length < 40 || !COURTS[p.courtId] || !/^(Offense|Defense|Set Piece|Drill)$/.test(p.category)).map(p => p.id));
 });
 
@@ -113,10 +113,12 @@ test('the plays of before are hidden by their id, and lead to a new play or to t
 const PAGE = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
 const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d));
+// The basketball page is one our ads lead to: it names its six plays, and stays as it is.
+const NOT_ON_PAGE = ['basketball_triangle'];
 test('the page of a sport lists its own plays, each with a link that opens it; the others have no such list', () => {
   for (const d of pages) {
     const html = read(`${d}/index.html`).replace(/&#39;/g, "'"), sport = Object.keys(PAGE).find(s => `${PAGE[s]}-tactics-board` === d);
-    const opened = [...(html.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/) || [''])[0].matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]), want = PLAYS.filter(p => p.sport === sport);
+    const opened = [...(html.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/) || [''])[0].matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]), want = PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id));
     assert([...new Set(opened)].sort().join() === want.map(p => p.id).sort().join(), `${d}: ${opened}`);
     assert(want.every(p => html.includes(`href="${pageOf(p.id) || `/play/${p.id}`}"`) && html.includes(p.description)), `${d}: a play without its page or its words`);
     assert(/class="[^"]*sp-plays/.test(html) === !!want.length && !/Load in Board/.test(html), `${d}: the section`);
@@ -129,7 +131,7 @@ test('every play on the page of its sport has its board, drawn in the page itsel
     const file = `${{ Rugby: 'rugby-union' }[sport] || sport.toLowerCase().replace(/ /g, '-')}-tactics-board/index.html`, page = read(file);
     const part = page.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/)[0];
     const cards = part.split('<div class="play-card">').slice(1), ids = [...page.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
-    if (cards.length !== PLAYS.filter(p => p.sport === sport).length || cards.some(c => !/<svg [^>]*viewBox="0 0 1000 600"[^>]*role="img"/.test(c.split('play-card-name')[0]))) wrong.push(`${file}: a card without a board`);
+    if (cards.length !== PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id)).length || cards.some(c => !/<svg [^>]*viewBox="0 0 1000 600"[^>]*role="img"/.test(c.split('play-card-name')[0]))) wrong.push(`${file}: a card without a board`);
     if (new Set(ids).size !== ids.length) wrong.push(`${file}: an id twice`);
     for (const [, id] of part.matchAll(/url\(#([^)]+)\)/g)) if (!ids.includes(id)) wrong.push(`${file}: no ${id}`);
     if (/<script/.test(part)) wrong.push(`${file}: a script`);
@@ -154,11 +156,17 @@ test('every sentence about the number of plays or of their sports has the number
   const list = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(f => (/^(node_modules|\.|tests)/.test(f.name) ? [] : f.isDirectory() ? list(path.join(d, f.name)) : [path.join(d, f.name)]));
   const wrong = [];
   // The emails go to customers: their words wait for their own approval.
+  // The texts are written from the library itself: no page is left behind when a play comes in.
+  let count = 0;
   for (const f of list('.').filter(f => /\.(html|js|mjs|py|txt|json|webmanifest)$/.test(f) && !/send-email\.js$|_play-render|play-page\.js/.test(f))) {
-    for (const [m, n] of read(f).matchAll(/(\d+)\+? (?:<[^>]*>)?(?:ready-made |browsable |coaching |play )*(?:plays\b|tactics\b|templates\b)[^.<]{0,30}/g)) if (/\+|ready|brows|template/.test(m) && +n !== PLAYS.length) wrong.push(`${f}: ${m}`);
+    for (const [m, n] of read(f).matchAll(/(\d+)\+? (?:<[^>]*>)?(?:ready-made |browsable |coaching |play )*(?:plays\b|tactics\b|templates\b)[^.<]{0,30}/g)) if (/\+|ready|brows|template|plays in \d/.test(m)) { count++; if (+n !== PLAYS.length) wrong.push(`${f}: ${m}`); }
     for (const [m, n] of read(f).matchAll(/plays[^.<]{0,20} (?:across|in|covering) (\d+) sports/g)) if (+n !== new Set(PLAYS.map(p => p.sport)).size) wrong.push(`${f}: ${m}`);
   }
-  all(wrong);
+  all(wrong); assert(count > 20, `only ${count} sentences found`);
+});
+test('the number in the texts comes from the library, in one place', async () => {
+  const { counted } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs'))), few = Array.from({ length: 7 }, (_, i) => ({ sport: `s${i % 3}` }));
+  assert(counted('The Community Library has 60 ready-made plays in 14 sports. Change all 60 ready-made plays, 38 courts, 60 minutes. 60 plays in 14 sports, free to open. Free keeps 3 plays.', few) === 'The Community Library has 7 ready-made plays in 3 sports. Change all 7 ready-made plays, 38 courts, 60 minutes. 7 plays in 3 sports, free to open. Free keeps 3 plays.');
 });
 
 let passed = 0, failed = 0;
