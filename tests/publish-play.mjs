@@ -237,6 +237,7 @@ test('the library inside the app shows it as typed, and its filters still work',
     window.__communityPlays = plays.map(p => ({ ...p, authorUid: 'u1' }));
     document.getElementById('community-library-modal').classList.add('open');
     commLibState.tab = 'community'; commLibState.sport = 'All'; commLibState.filter = 'All';
+    commLibState.page = 99;   // ours come first
     _renderCommSportTabs(); _renderCommFilterBar(); renderCommunityGrid();
   }, [oddPlay, plain]);
   const modal = () => page.evaluate(() => {

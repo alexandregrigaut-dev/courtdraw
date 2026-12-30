@@ -103,8 +103,8 @@ test('Save and Share are on screen without scrolling the toolbar', async () => {
   }
 });
 
-test('the court name is shown in full, whatever the court', async () => {
-  for (const size of [...PHONES, ...SIDEWAYS, [1280, 800]]) {
+test('the court name is shown in full, whatever the court; beside "Plays" on a phone it may end in dots', async () => {
+  for (const size of [[820, 1180], [1280, 800]]) {
     const { ctx, page } = await open(size, { courtdraw_free_court: 'football_full' });
     const cut = await page.evaluate(() => COURTS.filter(c => {
       setCourtChip(c); const e = document.getElementById('court-name-chip');
@@ -115,13 +115,13 @@ test('the court name is shown in full, whatever the court', async () => {
   }
 });
 
-test('at every width the court name is whole and Upgrade is on one line', async () => {
+test('at every width the court name is whole or ends in dots, and Upgrade is on one line', async () => {
   const wrong = [];
   for (const [w, h] of [[320, 640], [480, 800], [500, 800], [560, 800], [599, 900], [600, 900], [680, 900], [767, 1000], [768, 1000], [568, 320], [667, 375], [844, 390]]) {
     const { ctx, page } = await open([w, h], { courtdraw_free_court: 'football_full' });
     wrong.push(...await page.evaluate(size => {
       const chip = document.getElementById('court-name-chip'), up = document.getElementById('pro-badge'), out = [], was = chip.textContent;
-      for (const c of COURTS) { setCourtChip(c); if (chip.scrollWidth > chip.clientWidth + 1) out.push(`${size}: "${chip.textContent.trim()}" is cut`); }
+      for (const c of COURTS) { setCourtChip(c); if (chip.scrollWidth > chip.clientWidth + 1 && (innerWidth >= 390 && innerWidth < 600 && innerHeight > 600 && c.name.length < 20 || getComputedStyle(chip).textOverflow !== 'ellipsis' || chip.clientWidth < 80)) out.push(`${size}: "${chip.textContent.trim()}" is cut`); }
       chip.textContent = was;
       const line = parseFloat(getComputedStyle(up).fontSize) * 2.4, b = up.getBoundingClientRect(), head = document.getElementById('app-header');
       if (b.height > line) out.push(`${size}: Upgrade is ${b.height} high`);

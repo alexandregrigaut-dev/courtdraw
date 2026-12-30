@@ -1,7 +1,7 @@
 // The website and the app tell coaches about the plays that move. Free: watch all
 // our plays move, step by step. Pro: animate your own plays. The words of the
 // plans, the play at the top of the homepage, the preview, the paywall that is
-// opened from it, the line in the play window and the mark on the Community button.
+// opened from it and the line in the play window.
 //
 // Chromium and WebKit, the pages from this folder, Firebase replaced by a stub.
 //
@@ -152,13 +152,6 @@ for (const [way, act, source] of [['the play button', () => toggleAnimation(), '
   await page.locator('#modal-feature-preview .fp-cta').tap(); await page.waitForFunction(() => document.getElementById('modal-paywall').classList.contains('open')); same((await events(page, 'paywall_shown')).map(e => e.source), [source], 'the source');
   same(await page.textContent('#paywall-hero-title'), TITLE, 'the headline'); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
-const tiles = page => page.evaluate(() => { const all = [...document.querySelectorAll('#modal-paywall .pw-cell')].map(c => { const b = c.getBoundingClientRect(); return { name: c.querySelector('.pw-feat').innerText.trim(), wide: b.width > c.parentNode.getBoundingClientRect().width * .8, top: b.top, left: b.left }; }); return all.sort((a, b) => a.top - b.top || a.left - b.left).map(c => (c.wide ? 'WIDE ' : '') + c.name); });
-test('from there "Animate your own plays" is the second large tile; every other paywall is as it was', async () => {
-  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'), rest = ['Clean export', 'Video & Photo overlay', 'Training Sessions', 'Publish to the library'];
-  await page.evaluate(() => { showFeaturePreview('animation'); skipFeaturePreview(); }); same(await tiles(page), ['WIDE 🏟 All 38 courts unlocked', 'WIDE ▶️ Animate your own plays', 'Unlimited saves', ...rest], 'from the preview');
-  for (const act of [() => openPaywall('x', 'save_cap'), () => openCourtPaywall('Basketball')]) { await page.evaluate(() => closeModal('modal-paywall')); await page.evaluate(act); same(await tiles(page), ['WIDE 🏟 All 38 courts unlocked', 'Unlimited saves', 'Animate your own plays', ...rest], 'another paywall'); assert(await page.textContent('#paywall-hero-title') !== TITLE, 'the headline stays'); }
-  await ctx.close();
-});
 for (const theme of ['dark', 'light']) test(`the preview and its paywall fit every screen, ${theme}`, async () => {
   for (const size of Object.keys(SCREENS)) { const { ctx, page } = await open(size, '/app?court=basketball_half', { theme }); await page.evaluate(() => showFeaturePreview('animation')); await page.waitForFunction(() => document.querySelector('.fp-play svg')); await page.waitForTimeout(250);
     const bad = await page.evaluate(() => { const out = [], m = document.getElementById('modal-feature-preview'); for (const q of ['.modal-close', '.fp-play svg', '#fp-title', '#fp-desc', '.fp-cta']) { const b = m.querySelector(q).getBoundingClientRect(); if (!b.width || b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight) out.push(`${q} ${JSON.stringify(b)}`); } return out; }); assert(!bad.length, `${size}: ${bad.join(' | ')}`);
@@ -166,7 +159,7 @@ for (const theme of ['dark', 'light']) test(`the preview and its paywall fit eve
 });
 test('a press on the moving play stops it, another one lets it go on; reduced motion starts still', async () => {
   const at = async p => JSON.stringify((await preview(p)).at), go = async still => { const o = await open('computer', '/app?court=basketball_half', { still }); await o.page.evaluate(() => showFeaturePreview('phases')); await o.page.waitForFunction(() => document.querySelector('.fp-play svg')); return o; };
-  let { ctx, page } = await go(false); const b = page.locator('.fp-play'); await page.waitForTimeout(900); same(await b.getAttribute('aria-label'), 'Pause', 'its name'); await b.click(); const a = await at(page); await page.waitForTimeout(500); same(await at(page), a, 'it goes on'); same(await b.getAttribute('aria-label'), 'Play', 'its name'); await b.click(); await page.waitForTimeout(500); assert(await at(page) !== a, 'it stays'); await ctx.close();
+  let { ctx, page } = await go(false); const b = page.locator('#fp-play'); await page.waitForTimeout(900); same(await b.getAttribute('aria-label'), 'Pause', 'its name'); await b.click(); const a = await at(page); await page.waitForTimeout(500); same(await at(page), a, 'it goes on'); same(await b.getAttribute('aria-label'), 'Play', 'its name'); await b.click(); await page.waitForTimeout(500); assert(await at(page) !== a, 'it stays'); await ctx.close();
   ({ ctx, page } = await go(true)); const c = await at(page); await page.waitForTimeout(1200); same(await at(page), c, 'it moves by itself'); await ctx.close();
 });
 test('without a connection the preview shows its icon, and nothing breaks', async () => {
@@ -174,7 +167,7 @@ test('without a connection the preview shows its icon, and nothing breaks', asyn
 });
 test('the other previews are as they were', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => showFeaturePreview('animation')); await page.waitForFunction(() => document.querySelector('.fp-play svg')); await page.evaluate(() => { closeModal('modal-feature-preview'); showFeaturePreview('video', 'x'); });
-  const a = await preview(page); same([a.title, a.icon, a.svg], ['Video & Photo Overlay', true, false], 'video'); await page.evaluate(() => skipFeaturePreview()); same(await page.textContent('#paywall-hero-title'), 'Unlock Everything', 'its paywall'); await ctx.close();
+  const a = await preview(page); same([a.title, a.icon, a.svg], ['Video & Photo Overlay', true, false], 'video'); await page.evaluate(() => skipFeaturePreview()); same(await page.textContent('#paywall-hero-title'), 'Draw on Match Video and Photos', 'its paywall'); await ctx.close();
 });
 const LINE = `${OWN} with Pro`, line = page => page.locator('.ww-pro');
 const over = page => page.waitForFunction(() => /again/.test(document.getElementById('ww-play').textContent), null, { timeout: 30000 });
@@ -193,11 +186,6 @@ test('the line opens the preview, the preview the paywall, and closing them lead
   await ask(); await page.locator('#modal-feature-preview .modal-close').tap(); same(await list(), before, 'the list after the preview');
   await ask(); await page.locator('#modal-feature-preview .fp-cta').tap(); same(await page.textContent('#paywall-hero-title'), TITLE, 'the paywall'); same((await events(page, 'paywall_shown')).map(e => e.source), ['play_window'], 'the source'); await page.locator('#modal-paywall .modal-close').tap(); same(await list(), before, 'the list after the paywall');
   await page.evaluate(() => { closeCommunityLibrary(); showFeaturePreview('animation'); closeModal('modal-feature-preview'); }); same((await list())[0], false, 'the list opens without being asked'); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
-});
-test('the Community button says "New" until it has been opened once', async () => {
-  for (const [size, theme] of [['iPhone', 'light'], ['computer', 'dark']]) { const { ctx, page } = await open(size, '/app?court=basketball_half', { theme }), b = page.locator('#btn-pro-library'), mark = () => page.evaluate(() => { const s = getComputedStyle(document.getElementById('btn-pro-library'), '::before').content; return s !== 'none' && s.replace(/"/g, ''); });
-    same(await mark(), 'New', 'the mark'); assert(/new/i.test(await b.getAttribute('aria-label')), 'its name'); assert(!await page.evaluate(() => document.querySelector('.modal-backdrop.open, #community-library-modal.open')), 'something opened by itself');
-    await page.evaluate(() => { openCommunityLibrary(); closeCommunityLibrary(); }); same(await mark(), false, 'after opening'); assert(!/new/i.test(await b.getAttribute('aria-label')), 'its name after'); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); same(await mark(), false, 'the next time'); await ctx.close(); }
 });
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));

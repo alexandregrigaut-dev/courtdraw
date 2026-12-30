@@ -87,6 +87,7 @@ test('CourtDraw Team is a plain name, a coach is a link', async () => {
   await page.evaluate(() => { commLibState.sport = 'All'; renderCommunityGrid(); });
   const who = name => page.locator('.comm-card', { hasText: name }).first().locator('.comm-author').evaluate(e => [e.tagName, e.textContent]);
   assert(String(await who('Give-and-Go')) === 'DIV,CourtDraw Team', await who('Give-and-Go'));
+  await page.evaluate(() => { commLibState.page = 99; renderCommunityGrid(); });   // ours come first
   assert(String(await who('By a coach')) === 'A,@coach_anna', await who('By a coach'));
   await ctx.close();
 });

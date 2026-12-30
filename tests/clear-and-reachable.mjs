@@ -178,6 +178,7 @@ test('the plays of coaches, or of the club, did not load: the others stay, and T
     else assert(await grid.locator('.comm-card, [data-play], button').count() > 1, 'our own plays are gone');
     net.server = COACHES;
     await page.locator('#community-library-modal').getByRole('button', { name: 'Try again' }).click();
+    if (!club) await page.evaluate(() => commSelectSport('Padel'));   // ours come first, theirs in their sport
     await grid.getByText('By a coach').first().waitFor();
     assert(!await note.isVisible(), 'the message stays');
     await ctx.close();
