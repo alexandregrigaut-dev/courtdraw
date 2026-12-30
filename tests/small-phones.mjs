@@ -1,4 +1,4 @@
-// Every page with our footer fits the smallest phones: nothing to push sideways
+// Every page with our footer, and the table of one guide, fits the smallest phones: nothing to push sideways
 // at 320 px, also with a wider font.
 //
 // Run: node tests/small-phones.mjs
@@ -13,8 +13,6 @@ const load = ids => { for (const id of ids) { try { return require(id); } catch 
 const pw = load(['playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js', '/opt/node22/lib/node_modules/playwright/index.js']);
 const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pages = fs.readdirSync(ROOT, { recursive: true }).map(f => f.split(path.sep).join('/')).filter(f => f.endsWith('.html') && !/node_modules|^\./.test(f) && fs.readFileSync(path.join(ROOT, f), 'utf8').includes('class="footer-legal"'));
-// The table of this guide is wider than such a phone: known, and not a matter of the footer.
-const TABLE = 'guides/free-vs-pro-tactics-board-comparison/index.html';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r); });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -27,8 +25,8 @@ for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
     const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }); await ctx.route(u => u.origin !== BASE, r => r.abort());
     const page = await ctx.newPage();
     for (let f; (f = queue.shift());) {
-      await page.goto(`${BASE}/${f}`, { waitUntil: 'domcontentloaded' }); await page.addStyleTag({ content: '.footer-legal { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
-      const s = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - 320, links: [...document.querySelectorAll('.footer-legal a')].filter(a => a.getBoundingClientRect().right > 320).map(a => a.textContent) })); if ((s.over > 0 && f !== TABLE) || s.links.length) bad.push(`${f}: ${s.over} px too wide, ${s.links}`);
+      await page.goto(`${BASE}/${f}`, { waitUntil: 'domcontentloaded' }); await page.addStyleTag({ content: '.footer-legal, .compare-table { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+      const s = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - 320, links: [...document.querySelectorAll('.footer-legal a')].filter(a => a.getBoundingClientRect().right > 320).map(a => a.textContent) })); if (s.over > 0 || s.links.length) bad.push(`${f}: ${s.over} px too wide, ${s.links}`);
     }
     await ctx.close();
   }));
