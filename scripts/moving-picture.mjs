@@ -22,11 +22,11 @@ export function movingPicture(plays, id, esc, words) {
     says: `<div class="hero-say">${said.map(s => `<p>${s.map(t => `<b>${++no}</b> ${esc(t)}`).join(' ')}</p>`).join('')}</div>`,
     again: '<button type="button" id="hero-again">▶ Play again</button>',
     // How long a sentence stays, as in the window of the app.
-    data: `<script type="application/json" id="hero-moves">${JSON.stringify({ ...moves, read: said.map(s => 900 + s.join(' ').length * 42) })}</script>`,
+    data: `<script type="application/json" id="hero-moves">${JSON.stringify({ play: id, ...moves, read: said.map(s => 900 + s.join(' ').length * 42) })}</script>`,
   };
 }
 
-export const movingScript = id => `<script>
+export const MOVING_SCRIPT = `<script>
 // The play at the top runs once, when the page is there and somebody can see it.
 addEventListener('load', function () {
   var picture = document.querySelector('.picture'), again = document.getElementById('hero-again'), says = [].slice.call(document.querySelectorAll('.hero-say p')), moves = JSON.parse(document.getElementById('hero-moves').textContent), s = document.createElement('script');
@@ -37,7 +37,7 @@ addEventListener('load', function () {
       again.classList.toggle('on', now.over && !now.playing);
     } });
     picture.classList.add('ready');
-    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: '${id}' }); motion.play(); };
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
     if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
     // It rests while it is out of sight.
     new IntersectionObserver(function (seen) {

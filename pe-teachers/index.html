@@ -370,7 +370,7 @@
       <div class="hero-say"><p><b>1</b> PG passes to SF, a teammate at the side.</p><p><b>2</b> PG walks away, as if there were nothing left to do.</p><p><b>3</b> PG runs past the defender to the basket. <b>4</b> SF passes the ball back.</p><p><b>5</b> PG shoots from close to the basket.</p></div>
       <div class="under-play"><a href="/plays/">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
       </div>
-      <script type="application/json" id="hero-moves">{"ball":[595,300],"beside":[22,22],"beats":[{"ms":900,"run":[],"lines":[0],"ball":[[595,300],[495,440]],"held":[1,1]},{"ms":900,"run":[[0,[[595,300],[540,235]]]],"lines":[1]},{"ms":1314,"run":[[0,[[540,235],[380,295]]]],"lines":[1,2],"ball":[[495,440],[380,295]],"held":[1,1]},{"ms":900,"run":[],"lines":[3],"ball":[[380,295],[333,300]],"held":[1,0]}],"read":[2580,3042,3630,2370]}</script>
+      <script type="application/json" id="hero-moves">{"play":"basketball_give_and_go","ball":[595,300],"beside":[22,22],"beats":[{"ms":900,"run":[],"lines":[0],"ball":[[595,300],[495,440]],"held":[1,1]},{"ms":900,"run":[[0,[[595,300],[540,235]]]],"lines":[1]},{"ms":1314,"run":[[0,[[540,235],[380,295]]]],"lines":[1,2],"ball":[[495,440],[380,295]],"held":[1,1]},{"ms":900,"run":[],"lines":[3],"ball":[[380,295],[333,300]],"held":[1,0]}],"read":[2580,3042,3630,2370]}</script>
   </div>
 </section>
 
@@ -739,7 +739,7 @@ addEventListener('load', function () {
       again.classList.toggle('on', now.over && !now.playing);
     } });
     picture.classList.add('ready');
-    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: 'basketball_give_and_go' }); motion.play(); };
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
     if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
     // It rests while it is out of sight.
     new IntersectionObserver(function (seen) {

@@ -4,7 +4,7 @@
 //
 // Written by: node scripts/sync-plays.mjs
 
-import { MOVING_STYLE, movingPicture, movingScript, own } from './moving-picture.mjs';
+import { MOVING_SCRIPT, MOVING_STYLE, movingPicture, own } from './moving-picture.mjs';
 import { createRequire } from 'node:module';
 const { pageOf } = createRequire(import.meta.url)('./play-pages-data.js');
 
@@ -66,7 +66,7 @@ export function homePage(html, plays, { esc, playToSvg, uprightSvg, courtBox, CO
       ${top.says}
       ${top.again}
       ${top.data}`);
-  html = between(html, 'moving', movingScript(roll.id));
+  html = between(html, 'moving', MOVING_SCRIPT);
   html = html.replace(/ {4}\/\* the play that moves[\s\S]*?\/\* end of the play that moves \*\/\n/, () => `    /* the play that moves: scripts/moving-picture.mjs */\n${MOVING_STYLE}    /* end of the play that moves */\n`);
   const sport = ([page, name, id]) => `        <a class="sport" href="/${page}-tactics-board/"><img src="/assets/courts/${id}.svg" width="150" height="90" alt="" loading="lazy"><span>${esc(name)}</span></a>`;
   html = between(html, 'sports', `      <div class="sports">\n${SPORTS.slice(0, OPEN).map(sport).join('\n')}\n      </div>

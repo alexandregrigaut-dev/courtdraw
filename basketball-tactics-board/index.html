@@ -341,7 +341,7 @@
       <div class="hero-say"><p><b>1</b> C comes up and sets a screen beside the defender of PG.</p><p><b>2</b> PG dribbles around the screen and toward the wing.</p><p><b>3</b> C turns and rolls down the lane. <b>4</b> PG passes to C on the move.</p><p><b>5</b> C finishes at the hoop.</p></div>
       <div class="under-play"><a href="/plays/#basketball">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
       </div>
-      <script type="application/json" id="hero-moves">{"ball":[580,300],"beside":[22,22],"beats":[{"ms":900,"run":[[1,[[462,190.02],[530,250]]]],"lines":[0]},{"ms":1606,"run":[[0,[[580,300],[545,190],[455,165]]]],"lines":[1],"ball":[[580,300],[545,190],[455,165]],"held":[1,1]},{"ms":1157,"run":[[1,[[530,250],[385,290]]]],"lines":[2,3],"ball":[[455,165],[385,290]],"held":[1,1]},{"ms":900,"run":[],"lines":[4],"ball":[[385,290],[333,300]],"held":[1,0]}],"read":[3210,3000,3420,1866]}</script>
+      <script type="application/json" id="hero-moves">{"play":"basketball_pick_and_roll","ball":[580,300],"beside":[22,22],"beats":[{"ms":900,"run":[[1,[[462,190.02],[530,250]]]],"lines":[0]},{"ms":1606,"run":[[0,[[580,300],[545,190],[455,165]]]],"lines":[1],"ball":[[580,300],[545,190],[455,165]],"held":[1,1]},{"ms":1157,"run":[[1,[[530,250],[385,290]]]],"lines":[2,3],"ball":[[455,165],[385,290]],"held":[1,1]},{"ms":900,"run":[],"lines":[4],"ball":[[385,290],[333,300]],"held":[1,0]}],"read":[3210,3000,3420,1866]}</script>
   </div>
 </section>
 
@@ -699,7 +699,7 @@ addEventListener('load', function () {
       again.classList.toggle('on', now.over && !now.playing);
     } });
     picture.classList.add('ready');
-    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: 'basketball_pick_and_roll' }); motion.play(); };
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
     if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
     // It rests while it is out of sight.
     new IntersectionObserver(function (seen) {

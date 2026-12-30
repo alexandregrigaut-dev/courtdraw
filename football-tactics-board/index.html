@@ -342,7 +342,7 @@
       <div class="under-play"><a href="/plays/#football">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
       </div>
       <ul class="chips"><li class="chip">4-3-3</li><li class="chip">4-4-2</li><li class="chip">4-2-3-1</li><li class="chip">3-5-2</li><li class="chip">4-1-4-1</li><li class="chip">5-3-2</li></ul>
-      <script type="application/json" id="hero-moves">{"ball":[640,165],"beside":[22,-22],"beats":[{"ms":957,"run":[[0,[[530,115.02],[650,82]]]],"lines":[0]},{"ms":1043,"run":[[0,[[650,82],[785,95]]]],"lines":[0,1],"ball":[[640,165],[785,95]],"held":[1,1]},{"ms":981,"run":[[2,[[690,310.02],[815,285]]]],"lines":[3,2],"ball":[[785,95],[815,285]],"held":[1,1]}],"read":[2454,3672,3504]}</script>
+      <script type="application/json" id="hero-moves">{"play":"football_overlap_left","ball":[640,165],"beside":[22,-22],"beats":[{"ms":957,"run":[[0,[[530,115.02],[650,82]]]],"lines":[0]},{"ms":1043,"run":[[0,[[650,82],[785,95]]]],"lines":[0,1],"ball":[[640,165],[785,95]],"held":[1,1]},{"ms":981,"run":[[2,[[690,310.02],[815,285]]]],"lines":[3,2],"ball":[[785,95],[815,285]],"held":[1,1]}],"read":[2454,3672,3504]}</script>
   </div>
 </section>
 
@@ -759,7 +759,7 @@ addEventListener('load', function () {
       again.classList.toggle('on', now.over && !now.playing);
     } });
     picture.classList.add('ready');
-    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: 'football_overlap_left' }); motion.play(); };
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
     if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
     // It rests while it is out of sight.
     new IntersectionObserver(function (seen) {

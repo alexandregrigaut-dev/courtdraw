@@ -8,7 +8,7 @@
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { MOVING_STYLE, movingPicture, movingScript } from './moving-picture.mjs';
+import { MOVING_SCRIPT, MOVING_STYLE, movingPicture } from './moving-picture.mjs';
 import { ANIMATE, WATCH } from './plan-words.mjs';
 
 const OFFLINE = 'Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.';
@@ -263,6 +263,6 @@ ${related}
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
   page = put(page, /( *<\/style>)/, (_, a) => STYLE + a);
-  page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${movingScript(ad.play[0])}\n<!-- /moving -->\n\n</body>`);
+  page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${MOVING_SCRIPT}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=[^"]*"/g, `href="${ad.board}"`);
 }
