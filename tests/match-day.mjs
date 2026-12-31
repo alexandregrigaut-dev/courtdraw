@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { SPORTS, GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from '../match-day/teams.mjs';
+import { SPORTS, GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTime, setTrained, spotsOf, swap } from '../match-day/teams.mjs';
 import { backToFair, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from '../match-day/schedule.mjs';
 import { files } from '../scripts/match-day-page.mjs';
 import { FORMATIONS, getDefaultTokens } from '../src/sports-config.js';
@@ -90,7 +90,7 @@ test('time: only changes that divide well, and what the coach has set stays', ()
 
 test('every formation has the right number of players, and 11v11 is the one of the board', () => {
   for (const [game, { sport, formations }] of Object.entries(GAMES)) for (const [name, spots] of Object.entries(formations)) {
-    const size = { futsal: 5, handball: 7, netball: 7, lacrosse: 10, water_polo: 7, floorball: 6, volleyball: 6 }[game] ?? parseInt(game.replace(/^\D*/, ''), 10);
+    const size = { futsal: 5, handball: 7, netball: 7, lacrosse: 10, water_polo: 7, floorball: 6, volleyball: 6, ice_hockey: 6 }[game] ?? parseInt(game.replace(/^\D*/, ''), 10);
     same([spots.length, linesOf({ game, formation: name }).length], [size, size], `${game} ${name}`);
     if (SPORTS[sport].keeper) assert(spots[0][0] === 'GK' && spots.slice(1).every(p => p[0] !== 'GK'), `${game} ${name}: the goalkeeper`);
     if (/\d/.test(name)) same(name.split('-').reduce((a, x) => a + +x, 1), spots.length, name);
@@ -100,7 +100,7 @@ test('every formation has the right number of players, and 11v11 is the one of t
   // The other sports: the players of the board, who stand where they stand there or near.
   const near = (spots, tokens, what) => { same(spots.map(x => x[0]), tokens.map(t => t.label), `${what}: the players`); spots.forEach(([pos, x, y], i) => assert(Math.hypot(x - tokens[i].pct[0] * 1000, y - tokens[i].pct[1] * 600) < 20, `${what}: ${pos}`)); }, ours = t => t.team === 'blue';
   for (const [game, id] of [['futsal', 'futsal'], ['hockey_11v11', 'field_hockey']]) for (const [name, spots] of Object.entries(GAMES[game].formations)) near(spots, FORMATIONS[id].find(f => f.id === name).tokens.filter(ours), `${game} ${name}`);
-  for (const game of ['netball', 'lacrosse', 'water_polo', 'floorball', 'handball']) same(GAMES[game].formations[''].map(x => x[0]).sort(), getDefaultTokens(game).filter(ours).map(t => t.label).sort(), game);
+  for (const game of ['netball', 'lacrosse', 'water_polo', 'floorball', 'handball', 'ice_hockey']) same(GAMES[game].formations[''].map(x => x[0]).sort(), getDefaultTokens(game).filter(ours).map(t => t.label).sort(), game);
   same(GAMES['5v5'].formations[''], FORMATIONS.basketball_half.find(f => f.id === 'man').tokens.filter(t => t.team === 'blue').map(t => [t.label, Math.round(t.pct[0] * 1000), Math.round(t.pct[1] * 600)]), 'basketball');
 });
 
@@ -109,7 +109,7 @@ test('a new formation: the same position, then the same line, then the nearest s
   const to = setFormation(s, '3-4-1'); same(who(to), { Max: 'GK', Leo: 'LB', Ava: 'CB', Sam: 'RB', Eli: 'LM', Noah: 'CM', Mia: 'CM', Finn: 'RM', Zoe: 'ST' }, '3-2-3 to 3-4-1');
   same(setFormation(to, '3-2-3').court, s.court, 'and back');
   for (const [game, { formations }] of Object.entries(GAMES)) for (const a of Object.keys(formations)) for (const b of Object.keys(formations)) {
-    const one = setFormation(setGame(setText(fresh(), Array.from({ length: 14 }, (_, i) => `P${i}`).join('\n')), game), a), two = setFormation(one, b), is = who(one), now = who(two), la = linesOf(one), lb = linesOf(two);
+    const front = SPORTS[GAMES[game].sport].front ?? 0, one = setFormation(Array.from({ length: front }, (_, i) => `P${i}`).reduce((s, n) => setTrained(s, n, true), setGame(setText(fresh(), Array.from({ length: 14 }, (_, i) => `P${i}`).join('\n')), game)), a), two = setFormation(one, b), is = who(one), now = who(two), la = linesOf(one), lb = linesOf(two);
     same([...two.court].sort(), [...one.court].sort(), `${a} to ${b}: who plays`); same(two.bench, one.bench, `${a} to ${b}: the bench`); same(two.court[0], one.court[0], `${a} to ${b}: goal`);
     const count = (x, pos) => Object.values(x).filter(p => p === pos).length;
     for (const pos of new Set(Object.values(is))) { const kept = one.court.filter(n => is[n] === pos && now[n] === pos).length; assert(kept === Math.min(count(is, pos), count(now, pos)), `${a} to ${b}: only ${kept} stay ${pos}`); }
@@ -334,7 +334,10 @@ test('small phones and large text: nothing too wide, nothing on top of each othe
       if (size[0] < 900) await p.click('.steps [data-go="line-up"]');
       for (const f of Object.keys(formations)) { if (Object.keys(formations).length > 1) await p.selectOption('#formation', f); good(await look(`${game} ${f}`)); }
     }
-    if (size[0] < 900) await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); const bar = await p.$eval('#bar', e => Math.round(e.offsetHeight / innerHeight * 100)); assert(bar <= 60, `${size} text ${text}: the bar with its message covers ${bar}% of the screen`); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
+    // The ticks of rugby, which is the last sport; by lines; then the plan of one that has a bench.
+    if (size[0] < 900) await p.click('.steps [data-go="match"]'); await p.locator('#trained input').first().check(); good(await look('the ticks')); await p.check('[name="sport"][value="ice_hockey"]'); await p.check('[name="equal"][value="equal"]'); good(await look('by lines')); if (size[0] < 900) await p.click('.steps [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); good(await look('plan by lines')); await row(p, 1).click();
+    if (size[0] < 900) await p.click('.steps [data-go="match"]'); await p.click('#more-sports'); await p.click('#all-sports [data-sport="volleyball"]'); await p.check('[value="volleyball_4v4"]');
+    if (size[0] < 900) await p.click('.steps [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); const bar = await p.$eval('#bar', e => Math.round(e.offsetHeight / innerHeight * 100)); assert(bar <= 60, `${size} text ${text}: the bar with its message covers ${bar}% of the screen`); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
     assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
 }, 'browser');

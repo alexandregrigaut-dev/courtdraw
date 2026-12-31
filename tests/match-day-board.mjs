@@ -97,6 +97,7 @@ for (const [name, sizes] of [['upright', [[375, 667], [390, 664], [820, 1180]]],
         for (const m of men) assert(m.left >= pitch.left - 1 && m.right <= pitch.right + 1 && m.top >= pitch.top - 1 && m.bottom <= pitch.bottom + 1, `${what}: ${m.pos} is not on the pitch`);
         if (!viewOf(s.game)) continue;
         if (SPORTS[GAMES[s.game].sport].sets) { const [server, , front] = men; assert(server.pos === 'P1' && front.pos === 'P3' && (up ? server.y - front.y : front.x - server.x) > 50, `${what}: the net is at the wrong end`); continue; }
+        if (SPORTS[GAMES[s.game].sport].front) { const [row, rest] = [men.slice(0, 3), men.slice(3)]; assert(row.map(m => m.pos).join() === '1,2,3' && row.every(f => rest.every(m => (up ? m.y > f.y : m.x < f.x))), `${what}: the front row is not in front`); continue; }
         const [keeper, ...others] = men; assert(keeper.pos === 'GK' && others.every(m => (up ? m.y < keeper.y : m.x > keeper.x)), `${what}: our goal is at the wrong end`);
         assert((up ? pitch.bottom - keeper.bottom : keeper.left - pitch.left) >= 2, `${what}: the goalkeeper is on the line`);
       }
@@ -105,7 +106,7 @@ for (const [name, sizes] of [['upright', [[375, 667], [390, 664], [820, 1180]]],
   }, 'browser');
 
 test('from step 2 to the board: every player is on the same place of the pitch, left is left and right is right', async b => {
-  for (const [size, up] of [[[390, 844], true], [[820, 1180], true], [[844, 390], false]]) for (const [game, formation] of [['9v9', '3-2-3'], ['11v11', '5-3-2'], ['5v5', ''], ...(size[0] === 390 ? [['football_5v5', '2-2'], ['futsal', '1-2-1'], ['handball', ''], ['netball', ''], ['hockey_7v7', '3-2-1'], ['lacrosse', ''], ['water_polo', ''], ['floorball', '']] : [])]) {
+  for (const [size, up] of [[[390, 844], true], [[820, 1180], true], [[844, 390], false]]) for (const [game, formation] of [['9v9', '3-2-3'], ['11v11', '5-3-2'], ['5v5', ''], ...(size[0] === 390 ? [['football_5v5', '2-2'], ['futsal', '1-2-1'], ['handball', ''], ['netball', ''], ['hockey_7v7', '3-2-1'], ['lacrosse', ''], ['water_polo', ''], ['floorball', ''], ['ice_hockey', ''], ['rugby_15', ''], ['rugby_10', ''], ['rugby_7', '']] : [])]) {
     const { ctx, p } = await open(b, size), what = `${size.join(' x ')}, ${game} ${formation}`, sport = GAMES[game].sport; await p.goto(`${BASE}/match-day/?sport=${sport}`);
     await p.fill('#names', Array.from({ length: 14 }, (_, i) => `P${i + 1}`).join('\n')); if (GAMES[game].size) await p.locator(`[name="size"][value="${game}"]`).evaluate(e => e.click());
     await p.click('#bar [data-go="line-up"]'); if (formation) await p.selectOption('#formation', formation);
