@@ -13,7 +13,7 @@ import { homePage } from './home-page.mjs';
 import { PE_FILE, pePage } from './pe-page.mjs';
 import { heading, playPages } from './play-pages.mjs';
 
-const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
+const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey', Lacrosse: 'lacrosse',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
 
 const { pageOf, FREE_MOVES } = createRequire(import.meta.url)('./play-pages-data.js');
@@ -25,7 +25,10 @@ const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, 
 // The basketball page keeps its words until our ads for it are over (21 January 2027): these two plays have a page, and
 // only the address behind the name leads there.
 const QUIET = ['basketball_give_and_go', 'basketball_pass_and_cut'];
-const list = (sport, plays, esc, playToSvg, line = `Open every play free, and watch ${plays.filter(p => FREE_MOVES.includes(p.id)).length} of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.`, title) => `<section class="sp-section sp-plays">
+const lineOf = plays => { const free = plays.filter(p => FREE_MOVES.includes(p.id)).length;
+  return free === plays.length ? 'Open both plays free and watch them move, step by step. With Pro you watch the plays of all sports, change them and animate your own.'
+    : `Open every play free, and watch ${free} of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.`; };
+const list = (sport, plays, esc, playToSvg, line = lineOf(plays), title) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         ${title ? `<h2>${esc(title)}</h2>` : `<span class="badge"><span class="badge-dot"></span>Tactics Library</span>
@@ -53,7 +56,7 @@ export const counted = (text, plays, free = FREE_MOVES) => text.replace(/\b\d+( 
   const each = new Map(plays.map(p => [p.sport, 0])); for (const p of plays) if (free.includes(p.id)) each.set(p.sport, each.get(p.sport) + 1);
   const [n, ...others] = new Set(each.values()); if (others.length || !n) throw new Error(`Not the same number of free moving plays in every sport: ${JSON.stringify([...each])}`);
   return n + mid + each.size;
-}).replace(/\b\d+(?= of them move free\b)/g, () => plays.filter(p => free.includes(p.id)).length).replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports|plays move\b))/gi, plays.length).replace(/(\b(?:plays|Free) in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
+}).replace(/\b\d+(?= of them move free\b)/g, () => plays.filter(p => free.includes(p.id)).length).replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports|plays move\b))/gi, plays.length).replace(/(?<=>All )\d+(?= plays<)/g, plays.length).replace(/(\b(?:plays|Free) in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
 const textsOf = (root, dir = '.') => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|netlify|match-day|\.)/.test(f.name) ? [] : f.isDirectory() ? textsOf(root, path.join(dir, f.name)) : /\.(html|txt|py)$|^generate.*\.js$/.test(f.name) ? [path.join(dir, f.name)] : []));
 
 export async function files(root) {

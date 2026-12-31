@@ -12,7 +12,7 @@
 //   holds   who has the ball, by number, in a play without a pass
 //   related three other plays of the sport
 //
-// American words for basketball, volleyball, pickleball, American football and ice hockey, British ones
+// American words for basketball, volleyball, pickleball, American football, ice hockey and lacrosse, British ones
 // for the others. Every sentence has to match the drawing.
 //
 // After a change: node scripts/sync-plays.mjs, and for a changed play also
@@ -26,7 +26,8 @@ const FREE_MOVES = [
   'tennis_serve_wide', 'tennis_doubles_poach', 'padel_lob_take_net', 'padel_bandeja', 'pickleball_third_shot_drop', 'pickleball_stacking',
   'amfootball_double_slants', 'amfootball_inside_run', 'icehockey_umbrella', 'icehockey_breakout', 'rugby_draw_and_pass', 'rugby_line_speed',
   'netball_circle_feed', 'netball_centre_pass', 'handball_fast_break', 'handball_60_defence', 'futsal_give_and_go_line', 'futsal_pivot_lay_off',
-  'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net'];
+  'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net',
+  'lacrosse_give_and_go', 'lacrosse_4v3'];
 
 const PLAY_PAGES = [
   {
@@ -1575,6 +1576,347 @@ const PLAY_PAGES = [
     easier: 'D kneels or uses a stick turned upside down.',
     harder: 'A second red player chases from the far blue line.',
     related: ['icehockey_breakout', 'icehockey_umbrella', 'icehockey_122_trap'],
+  },
+  {
+    id: 'basketball_flex', sport: 'basketball', slug: 'flex-offense', name: 'Flex Offense',
+    title: 'Flex Offense: Diagram of the Flex Cut | CourtDraw',
+    description: 'The flex offense in basketball: a diagram of the baseline cut, the down screen that follows and the layup, with coaching points and mistakes.',
+    h1: 'Flex Offense: The Baseline Cut and the Down Screen',
+    when: 'Use it with five players who can all pass and screen, and with no star who needs the ball.',
+    key: 'Blue attacks: PG and SG share the top, SF and PF fill the corners, and C is on the block next to SF. There is no defense in this drawing. PF keeps the far corner.',
+    beats: [
+      { steps: [{ do: [0], say: 'PG passes across the top to SG.' }] },
+      { steps: [{ do: [1], say: 'SF cuts along the baseline, close past the screen of C: this is the flex cut.' }, { do: [2], say: 'PG goes down at the same time to screen for C, the player who screens now.' }] },
+      { soon: true, steps: [{ do: [4], say: 'SG passes to SF at the other block at once.' }, { do: [3], say: 'C comes up around PG to the elbow.' }] },
+      { steps: [{ do: [5], say: 'SF lays the ball in.' }] }],
+    points: [
+      'SF waits until the ball is in the hands of SG, then cuts off the hip of C.',
+      'C is set before SF arrives and does not lean into the defender.',
+      'SG catches ready to pass, because the cutter is open for a moment only.',
+      'If nobody is open under the hoop, C has the ball at the elbow and the same cut starts from the other corner.'],
+    mistakes: [
+      { wrong: 'SF runs a wide curve around the screen.', fix: 'Brush shoulders with C, so that the defender has to go the long way.' },
+      { wrong: 'PG watches the cut and forgets the second screen.', fix: 'After the first pass PG counts to one and goes down.' }],
+    easier: 'Walk through it with five players and no defense, first from one corner, then from the other.',
+    harder: 'Let the defenders switch the first screen: then C turns to the hoop instead of coming up.',
+    related: ['basketball_triangle', 'basketball_pass_and_cut', 'basketball_backdoor'],
+  },
+  {
+    id: 'basketball_spain', sport: 'basketball', slug: 'spain-pick-and-roll', name: 'Spain Pick and Roll',
+    title: 'Spain Pick and Roll: Diagram and Steps | CourtDraw',
+    description: 'The Spain pick and roll: a diagram of the ball screen, the back screen on the defender of the big and the pop to the top, with coaching points.',
+    h1: 'Spain Pick and Roll: The Back Screen for the Big',
+    when: 'Use it when the defender of your center stays back in the lane and takes away the normal roll.',
+    key: 'Blue has the ball. SG, the best shooter, starts beside the lane, and SF and PF keep the corners. Red PG guards the ball and red C waits in the lane. Both red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'C comes up and screens red PG.' }] },
+      { steps: [{ do: [1], say: 'PG dribbles over the screen and out to the side.' }, { do: [2], say: 'SG steps in behind red C and sets a back screen.' }] },
+      { steps: [{ do: [3], say: 'C rolls past red C, who is held up by SG.' }] },
+      { steps: [{ do: [4], say: 'SG pops out to the top, ready to shoot.' }, { do: [5], say: 'PG feeds C near the hoop.' }] },
+      { steps: [{ do: [6], say: 'C scores.' }] }],
+    points: [
+      'The timing makes this play: SG arrives when C starts to roll, not before.',
+      'Red C cannot see the back screen coming, so SG leaves a step of room. Without it the referee calls a foul.',
+      'SG pops as soon as C is past, with the hands ready for the ball.',
+      'PG reads two defenders: if both go with C, the open player is SG at the top.'],
+    mistakes: [
+      { wrong: 'SG stands in the lane from the start and shows the play.', fix: 'Start outside the lane and come in late.' },
+      { wrong: 'PG picks up the dribble right after the first screen.', fix: 'Take one more dribble, so that both choices stay open.' }],
+    easier: 'Teach the normal ball screen first, then add SG and leave out red PG.',
+    harder: 'Let the defenders of C and SG switch, so that PG has to find the small defender under the hoop or the big one outside.',
+    related: ['basketball_pick_and_roll', 'basketball_horns', 'basketball_flex'],
+  },
+  {
+    id: 'basketball_backdoor', sport: 'basketball', slug: 'backdoor-cut', name: 'Backdoor Cut',
+    title: 'Backdoor Cut in Basketball: Diagram and Steps | CourtDraw',
+    description: 'The backdoor cut: a basketball diagram of the step to the ball, the cut behind the defender, the bounce pass and the layup, with common mistakes.',
+    h1: 'Backdoor Cut: Punish the Defender Who Denies',
+    when: 'Use it when a defender stands in the passing lane and your wing cannot get the ball.',
+    key: 'Blue has the ball. Red SF denies the pass to the wing. The other defenders are not drawn. C stands at the elbow, away from the lane that SF needs.',
+    beats: [
+      { steps: [{ do: [0], say: 'SF steps out and asks for the ball.' }, { do: [1], say: 'Red SF follows and gets a hand into the passing lane.' }] },
+      { steps: [{ do: [2], say: 'SF plants the outside foot and cuts behind red SF to the hoop.' }] },
+      { soon: true, steps: [{ do: [3], say: 'PG throws a bounce pass that meets SF in the lane.' }] },
+      { steps: [{ do: [4], say: 'SF finishes with a layup.' }] }],
+    points: [
+      'The step to the ball must look real, with both hands up: that brings the defender out.',
+      'Change speed as well as direction: slow on the way out, full speed on the way in.',
+      'PG watches the defender, not SF: the head or the hand in the lane is the signal.',
+      'Nobody else stands on that side below the free-throw line.'],
+    mistakes: [
+      { wrong: 'SF cuts in a curve and gives red SF time to recover.', fix: 'One hard step, then a straight line to the hoop.' },
+      { wrong: 'PG waits for SF to be open and passes too late.', fix: 'The ball leaves the hands when SF passes the shoulder of the defender.' }],
+    easier: 'Put a chair where the defender stands and practice the footwork and the bounce pass on both sides.',
+    harder: 'The defender decides alone to deny or to stay back, and SF either cuts or catches on the wing.',
+    related: ['basketball_give_and_go', 'basketball_flex', 'basketball_beat_zone'],
+  },
+  {
+    id: 'basketball_beat_zone', sport: 'basketball', slug: 'how-to-beat-a-2-3-zone', name: 'High Post Against a 2-3 Zone', beside: [-22, -22],
+    title: 'How to Beat a 2-3 Zone: High Post Play | CourtDraw',
+    description: 'How to beat a 2-3 zone: a diagram of the flash to the free-throw line, the center who steps up and the pass to the big behind him.',
+    h1: 'How to Beat a 2-3 Zone: Flash to the High Post',
+    when: 'Use it when a zone packs the lane and your team only passes around the outside.',
+    key: 'Blue has the ball. Red plays a 2-3 zone, G and G in front, F, C and F behind. The other three red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'PG finds SF out wide.' }, { do: [1], say: 'The near G has to go out to the ball.' }] },
+      { steps: [{ do: [2], say: 'PF flashes from the weak side into the gap at the free-throw line.' }] },
+      { steps: [{ do: [3], say: 'SF passes to PF in the middle of the zone.' }] },
+      { steps: [{ do: [4], say: 'The center of the zone steps up to stop PF.' }, { do: [5], say: 'Blue C moves in behind his back.' }] },
+      { steps: [{ do: [6], say: 'PF drops the ball to C near the hoop.' }] },
+      { steps: [{ do: [7], say: 'C scores from close range.' }] }],
+    points: [
+      'PF arrives with the ball, not early: a player who waits in the gap is soon covered.',
+      'After the catch PF turns and faces the hoop. Only then does the center have to choose.',
+      'If the center stays home, PF takes the open shot from the free-throw line.',
+      'SG stays wide on the weak side, because the pass out is open when both F drop inside.'],
+    mistakes: [
+      { wrong: 'C stands in the lane from the beginning and is called for three seconds.', fix: 'Wait outside the lane and step in on the pass.' },
+      { wrong: 'PF puts the ball on the floor in the crowd.', fix: 'Catch, turn, look: shoot or pass, no dribble.' }],
+    easier: 'Only the center of the zone defends, and PF learns to read one player.',
+    harder: 'All five zone defenders slide with every pass, and your team has to reverse the ball once before the flash.',
+    related: ['basketball_23_zone', 'basketball_horns', 'basketball_press_break'],
+  },
+  {
+    id: 'basketball_press_break', sport: 'basketball', slug: 'press-break', name: 'Press Break', show: [0, 770], upright: [0, 770, 70, 530], tight: true, beside: [-12, 28],
+    title: 'Press Break Against a 1-2-1-1: Diagram | CourtDraw',
+    description: 'A press break in basketball against the 1-2-1-1: a diagram of the inbounds pass, the ball to the middle and the two-on-one at the other end.',
+    h1: 'Press Break: Beat the 1-2-1-1 Full-Court Press',
+    when: 'Use it after a basket of the other team, when they press all over the court and want to trap the first pass.',
+    key: 'Blue brings the ball in. X1 to X5 are the red press: X1 at the ball, X2 and X3 behind, X4 in the middle and X5 as the last player. The far hoop is outside the drawing. X3, X4 and X5 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'PG breaks to the side to get open.' }, { do: [1], say: 'PF passes the ball in to PG.' }] },
+      { steps: [{ do: [2], say: 'PF steps onto the court behind the ball: that is the safe pass.' }, { do: [3, 4], say: 'X1 and X2 run to trap PG.' }, { do: [5], say: 'SF comes back to the middle.' }] },
+      { steps: [{ do: [6], say: 'PG passes to SF before the trap is closed.' }] },
+      { steps: [{ do: [7], say: 'SG sprints along the sideline.' }, { do: [8], say: 'SF turns and hits SG on the run.' }] },
+      { steps: [{ do: [9], say: 'SG attacks with the dribble.' }, { do: [10], say: 'C runs the other side: two against X5.' }] }],
+    points: [
+      'PG catches with both feet on the floor, turns and looks up before any dribble.',
+      'There are always three passes: back to PF, into the middle to SF, up the sideline.',
+      'SF meets the ball. Whoever waits for it gives X4 time to step in front.',
+      'After the middle pass the press is broken, so play fast before the red players get back.'],
+    mistakes: [
+      { wrong: 'PG dribbles into the corner and is stuck between two defenders and two lines.', fix: 'Pass first. The dribble is only for open floor.' },
+      { wrong: 'All five blue players come to the ball.', fix: 'C stays far up the court and keeps X5 there.' }],
+    easier: 'Take X4 and X5 away and only bring the ball over half court.',
+    harder: 'Allow X4 to choose between SF and SG, so that the middle player has to read before passing.',
+    related: ['basketball_beat_zone', 'basketball_baseline_box', 'basketball_backdoor'],
+  },
+  {
+    id: 'football_third_man', sport: 'football', slug: 'third-man-run', name: 'Third-Man Run', show: [430, 900], upright: [430, 900, 46, 554], tight: true, beside: [-20, -24],
+    title: 'Third-Man Run in Football: Diagram and Steps | CourtDraw',
+    description: 'The third-man run in football: a diagram of the pass into the striker, the run from midfield and the lay-off behind the defence, with mistakes.',
+    h1: 'Third-Man Run: Find the Player Nobody Follows',
+    when: 'Use it when your striker is marked tightly and a direct ball behind the defence is not on.',
+    key: 'Blue attacks: CM passes, ST receives and AM is the third man. LW and RW keep the red full-backs busy on the outside. The red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'CM plays a firm ball into the feet of ST.' }] },
+      { soon: true, steps: [{ do: ['1a'], say: 'AM starts to run while that ball is still rolling.' }] },
+      { steps: [{ do: [2], say: 'ST lays it into the path of AM with one touch.' }, { do: ['1b'], say: 'AM goes through the gap between the two CB.' }] },
+      { steps: [{ do: [3], say: 'AM shoots.' }] }],
+    points: [
+      'Offside is judged when ST touches the ball, not when CM passes: until then AM must not have passed the last line.',
+      'ST comes a step towards the ball and shields it from the CB behind.',
+      'The lay-off is soft and goes into the run, never behind it.',
+      'The marker looks at the ball and at ST. That is why AM is free.'],
+    mistakes: [
+      { wrong: 'AM leaves too early and stands behind the defenders.', fix: 'Go when CM looks up, and arrive at the gap together with the second pass.' },
+      { wrong: 'ST takes three touches and the gap closes.', fix: 'Decide before the ball comes: one touch, or hold it and turn back.' }],
+    easier: 'Three players and two cones as defenders: pass, lay-off, shot, then change the roles.',
+    harder: 'A red midfielder tracks AM, so that ST must choose between the lay-off and turning alone.',
+    related: ['football_give_and_go', 'football_overlap_left', 'football_cut_back'],
+  },
+  {
+    id: 'football_cut_back', sport: 'football', slug: 'cut-back', name: 'Cut-Back from the Byline', show: [110, 440], upright: [110, 440, 50, 480], tight: true,
+    title: 'Cut-Back in Football: Diagram and Steps | CourtDraw',
+    description: 'The cut-back from the byline: a football diagram of the winger, the near-post run that pulls a defender away and the shot from the spot.',
+    h1: 'Cut-Back from the Byline: Create a Shot at the Penalty Spot',
+    when: 'Use it when your winger gets behind the full-back and everybody runs towards the goal line.',
+    key: 'Blue attacks: RW has the ball, and LW stays wide on the far side. One red CB goes with ST. The other red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'RW goes past LB on the outside and reaches the byline.' }] },
+      { soon: true, steps: [{ do: [1], say: 'ST sprints to the near post.' }, { do: [2], say: 'A red CB has to go along.' }] },
+      { steps: [{ do: [3], say: 'CM arrives late at the penalty spot.' }, { do: [4], say: 'RW cuts the ball back behind the defenders.' }] },
+      { steps: [{ do: [5], say: 'CM places the shot into the far corner.' }] }],
+    points: [
+      'RW lifts the head before the last touch and picks out a team-mate.',
+      'ST makes the run at full speed, even without getting the ball: it opens the space.',
+      'CM holds back at first. The defenders drop, and the penalty spot becomes free.',
+      'CM is behind the ball when RW plays it, so there can be no offside.'],
+    mistakes: [
+      { wrong: 'RW crosses high into the crowd in front of the keeper.', fix: 'Keep it on the ground and aim behind the retreating line.' },
+      { wrong: 'CM runs into the six-yard box together with ST.', fix: 'Stop at the spot: two different depths are harder to defend.' }],
+    easier: 'No defenders: RW dribbles around a cone, cuts back, and two players take turns with the finish.',
+    harder: 'A second red midfielder chases CM back, and RW decides between the near post and the edge of the box.',
+    related: ['football_overlap_left', 'football_third_man', 'football_corner_near_post'],
+  },
+  {
+    id: 'football_short_corner', sport: 'football', slug: 'short-corner', name: 'Short Corner', show: [110, 440], upright: [110, 400, 40, 446], tight: true, beside: [10, 28],
+    title: 'Short Corner in Football: Diagram and Steps | CourtDraw',
+    description: 'The short corner in football: a diagram of the quick pass, the better crossing angle and the run to the far post, with points and mistakes.',
+    h1: 'Short Corner: Cross from a Better Angle',
+    when: 'Use it when the defenders pack the six-yard box and leave nobody near the corner flag.',
+    key: 'Blue attacks: RW takes the corner, AM comes short, CB arrives at the far post, and ST and CM keep their places. Red LB goes out to the ball. The other red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'AM leaves the box and offers a short pass.' }] },
+      { steps: [{ do: [1], say: 'RW takes the corner short to AM.' }] },
+      { steps: [{ do: [2], say: 'AM takes the ball inside, to the corner of the box.' }, { do: [3], say: 'RW runs back out of the offside position.' }, { do: [4], say: 'Red LB comes out.' }] },
+      { steps: [{ do: [5], say: 'CB starts late and runs to the far post.' }, { do: [6], say: 'AM crosses over the crowd to CB.' }] },
+      { steps: [{ do: [7], say: 'CB heads the ball in.' }] }],
+    points: [
+      'The first pass is quick. If a defender is already out there, take the normal corner.',
+      'From a corner nobody can be offside. From the second ball on everybody can, so RW has to get away from the goal line at once.',
+      'The better angle is the reason for the whole play: AM can now swing the ball away from the keeper.',
+      'CB watches AM and starts only when the head goes down for the cross.'],
+    mistakes: [
+      { wrong: 'RW stays at the corner flag and gets the ball back there.', fix: 'That is offside. Come back level with the last defenders before the next pass.' },
+      { wrong: 'AM needs four touches, and the defence has time to push out.', fix: 'One touch to turn inside, one to set the ball, then cross.' }],
+    easier: 'No defenders: practise the short pass, the turn inside and ten crosses to the far post.',
+    harder: 'Let a second red player come out as well, so that AM has to choose between the cross and a pass to CM.',
+    related: ['football_corner_near_post', 'football_cut_back', 'football_overlap_left'],
+  },
+  {
+    id: 'football_442_shift', sport: 'football', slug: '4-4-2-shift', name: '4-4-2 Shift to the Ball', show: [260, 690], upright: [260, 690, 66, 534], tight: true, beside: [26, -16],
+    title: '4-4-2 Defending: Shift to the Ball | CourtDraw',
+    description: 'How a 4-4-2 shifts to the ball in football: a diagram of the pressing winger, the two sliding lines of four and the strikers, with mistakes.',
+    h1: 'Defending in a 4-4-2: How the Team Shifts to the Ball',
+    when: 'Use it in a middle block, when the other team plays around you from one side to the other.',
+    key: 'Blue defends in a 4-4-2, the goalkeeper is not drawn. Red has the ball: two CB, RB, LB and CM. After the pass the red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red CB plays the ball out to red RB.' }] },
+      { soon: true, steps: [{ do: [1], say: 'LM sprints out and presses red RB.' }, { do: [2, 3], say: 'The strikers shut the way back: one blocks the pass to CB, the other takes CM.' }] },
+      { soon: true, steps: [{ do: [4, 5], say: 'Both CM slide over behind LM.' }, { do: [6], say: 'RM comes far inside.' }] },
+      { soon: true, steps: [{ do: [7, 8, 9, 10], say: 'The back four moves across as one line.' }] }],
+    points: [
+      'The pass is the signal: everybody moves while the ball is rolling, not after it has arrived. On the pitch all these steps happen at the same time.',
+      'LM curves the run a little, so that red RB sees only the touchline.',
+      'The gaps inside a line stay small. The free space is far away from the ball.',
+      'Red LB may stay free: a ball over the whole pitch takes long enough to slide back.'],
+    mistakes: [
+      { wrong: 'RM stays out with red LB, and a hole opens in midfield.', fix: 'Come inside until the middle of the pitch is closed.' },
+      { wrong: 'Only LM goes, and the others watch.', fix: 'Call it together: nobody presses alone.' }],
+    easier: 'Walk through it without opponents: the coach points to a side, and all ten move.',
+    harder: 'Red may switch the ball quickly, and blue has to arrive on the other side before the second touch.',
+    related: ['football_high_press', 'football_build_up', 'football_third_man'],
+  },
+  {
+    id: 'football_rondo_4v2', sport: 'football', slug: '4v2-rondo', name: '4v2 Rondo', show: [182, 532, 125, 475], upright: [182, 532, 125, 475], tight: true,
+    title: '4v2 Rondo: Football Drill, Diagram and Steps | CourtDraw',
+    description: 'The 4v2 rondo in football: a diagram of two passes round the outside and one through the middle, with rules, coaching points and mistakes.',
+    h1: '4v2 Rondo: Two Passes Round, One Pass Through',
+    when: 'Use it at the start of a session, or whenever your players look at the ball instead of the next pass.',
+    key: 'Blue A, B, C and D keep the ball on a square. Red 1 and 2 try to win it. The square is drawn larger than on the grass.',
+    beats: [
+      { steps: [{ do: [0], say: 'A passes along the side to B.' }, { do: [1, 2], say: 'Red 1 goes to the ball, and red 2 covers the middle.' }] },
+      { steps: [{ do: [3], say: 'B plays on to C.' }, { do: [4, 5], say: 'The two red players turn and come from both sides.' }] },
+      { steps: [{ do: [6], say: 'C sees the gap and passes between them to A.' }, { do: [7, 8], say: 'Red has to chase again.' }] }],
+    points: [
+      'Stand side-on, so that you see the ball and the next player at once.',
+      'Two easy passes make the defenders move. The gap in the middle opens because of them.',
+      'Pass firmly along the ground, to the foot that is further away from the defender.',
+      'Whoever has no ball moves a step along the line to offer a clear angle.'],
+    mistakes: [
+      { wrong: 'Everybody waits for the killer pass, and the ball gets stuck.', fix: 'Keep it moving with two touches. The gap comes by itself.' },
+      { wrong: 'The two defenders run after the ball one behind the other.', fix: 'One presses, the other closes the gap, and they talk.' }],
+    easier: 'Make the square larger, or start with one defender.',
+    harder: 'Allow one touch only, or count a pass through the middle as two points.',
+    related: ['football_give_and_go', 'football_build_up', 'football_third_man'],
+  },
+  {
+    id: 'tennis_i_formation', sport: 'tennis', slug: 'i-formation', name: 'I-Formation Serve',
+    title: 'I-Formation in Tennis Doubles: Diagram | CourtDraw',
+    description: 'The I-formation in tennis doubles: a diagram of the serve through the middle, the net player who picks a side and the volley, with mistakes.',
+    h1: 'I-Formation in Doubles: Hide the Side, Then Volley',
+    when: 'Use it when a strong returner has found a rhythm and you want to break it.',
+    key: 'Blue serves: A1 stands close to the centre mark, and A2 crouches at the net near the centre line. Red B1 returns. Red B2 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 serves through the middle, over the crouching A2.' }, { do: [1], say: 'B1 has to step towards the centre.' }] },
+      { steps: [{ do: [2], say: 'A2 comes up and goes to the side they agreed on.' }, { do: [3], say: 'A1 runs to the other side.' }] },
+      { steps: [{ do: [4], say: 'B1 returns into the path of A2.' }] },
+      { steps: [{ do: [5], say: 'A2 volleys short into the empty side.' }] }],
+    points: [
+      'Decide before every point which way A2 goes: a sign behind the back is enough.',
+      'A2 stays low until the serve has passed, below the height of the net.',
+      'A2 leaves when B1 looks down at the ball, not earlier.',
+      'A serve down the centre line keeps the return in the middle, where A2 can reach it.'],
+    mistakes: [
+      { wrong: 'A2 moves too soon, and B1 plays into the hole.', fix: 'Count the bounce of the serve, then go.' },
+      { wrong: 'A1 admires the serve and both stand on the same side.', fix: 'The server starts to run right after landing.' }],
+    easier: 'Serve from the service line at half speed, and let A2 always go to the same side.',
+    harder: 'A2 sometimes only pretends to go, and B1 has to guess.',
+    related: ['tennis_doubles_poach', 'tennis_serve_wide', 'tennis_approach_volley'],
+  },
+  {
+    id: 'volleyball_pipe', sport: 'volleyball', slug: 'pipe-attack', name: 'Pipe Attack', beside: [22, -22], upright: [130, 890, 75, 525],
+    title: 'Pipe Attack in Volleyball: Diagram and Steps | CourtDraw',
+    description: 'The pipe attack in volleyball: a diagram of the fake in the middle, the set behind it and the back-row attack, with coaching points and mistakes.',
+    h1: 'Pipe Attack: The Back-Row Hit Through the Middle',
+    when: 'Use it when S is in the front row and only two attackers are left at the net.',
+    key: 'Blue attacks: L passes, S sets, MB fakes, and OH2 hits from the back row. OH1 waits outside as another choice. Red MB follows the fake. The other red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'L brings the first ball to S.' }] },
+      { soon: true, steps: [{ do: [1], say: 'MB runs in and jumps for a quick ball that never comes.' }, { do: [2], say: 'Red MB goes along with the fake.' }] },
+      { steps: [{ do: [3], say: 'OH2 runs up and takes off behind the three-meter line.' }, { do: [4], say: 'S sets the ball back to OH2, behind MB.' }] },
+      { steps: [{ do: [5], say: 'OH2 hits through the open middle of the block.' }] }],
+    points: [
+      'The last step of OH2 stays behind the line. Landing in front of it is allowed.',
+      'MB must really jump and swing, or no blocker will believe it.',
+      'OH2 starts when S has the ball in the hands: late enough to see the set, fast enough to hit it early.',
+      'The set is lower than a high ball to the outside and stays away from the net.'],
+    mistakes: [
+      { wrong: 'OH2 steps on the line at takeoff, and the point is lost.', fix: 'Start one step further back and practice the run-up without a ball.' },
+      { wrong: 'S looks at OH2 before the set.', fix: 'Look at MB until the last moment.' }],
+    easier: 'Leave MB out, and let S toss the ball up for OH2 behind the line.',
+    harder: 'S chooses between MB and OH2 after a look at the red blocker.',
+    related: ['volleyball_quick_middle', 'volleyball_pass_set_hit', 'volleyball_51_rotation'],
+  },
+  {
+    id: 'lacrosse_give_and_go', sport: 'lacrosse', slug: 'give-and-go', name: 'Give and Go', show: [560, 930], upright: [560, 930, 78, 522], tight: true, beside: [-22, 22],
+    title: 'Give and Go in Lacrosse: Diagram and Steps | CourtDraw',
+    description: 'The give and go in men\'s field lacrosse: a moving diagram of the pass to the wing, the cut past the defender and the shot, with common mistakes.',
+    h1: 'Give and Go in Lacrosse: Pass, Cut, Shoot',
+    when: 'Use it when the defender of M turns the head to follow the ball.',
+    key: 'Blue attacks: M is the midfielder, A1 and A2 are attackmen. D1, D2 and D3 are the red defenders, and G is the goalie. All red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'M passes to A1 on the wing.' }] },
+      { soon: true, steps: [{ do: [1], say: 'M cuts behind the back of D1 toward the goal, stick up.' }] },
+      { steps: [{ do: [2], say: 'A1 feeds M in front of the crease.' }] },
+      { steps: [{ do: [3], say: 'M shoots past the goalie.' }] }],
+    points: [
+      'M goes right after the pass, while D1 is still looking at A1.',
+      'The stick is up by the ear and shows A1 where to throw.',
+      'M catches and shoots outside the crease: no attacker may step into it.',
+      'A2 stays wide on the far side and keeps D3 busy.'],
+    mistakes: [
+      { wrong: 'M jogs after the pass, and D1 has time to turn.', fix: 'One hard step away from the ball, then a sprint to the goal.' },
+      { wrong: 'A1 holds the ball until D3 has come across.', fix: 'Throw on the second step of the cut, ahead of the runner.' }],
+    easier: 'Two players and a cone instead of D1: pass, cut, catch, without a shot.',
+    harder: 'D3 may leave A2 and help. Then A1 looks for A2 on the far side.',
+    related: ['lacrosse_4v3'],
+  },
+  {
+    id: 'lacrosse_4v3', sport: 'lacrosse', slug: '4-on-3-fast-break', name: '4-on-3 Fast Break', show: [510, 930], upright: [510, 930, 78, 522], tight: true, beside: [-14, 24],
+    title: '4-on-3 Fast Break in Lacrosse: Diagram | CourtDraw',
+    description: 'The 4-on-3 fast break in men\'s field lacrosse: a diagram of the carry, the pass across the top, the feed to the crease and the shot.',
+    h1: '4-on-3 Fast Break in Lacrosse: Draw, Pass, Feed',
+    when: 'Use it after a save or a ground ball, while one midfielder is a few steps ahead of everybody.',
+    key: 'Blue attacks with four: M brings the ball, A1 is the attackman at the top, A2 and A3 wait beside the crease. Red defends with D1, D2 and D3. G is the goalie. A3 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'M carries the ball at full speed toward the goal.' }] },
+      { steps: [{ do: [1], say: 'D1 has to step out and stop M.' }] },
+      { steps: [{ do: [2], say: 'M passes across to A1.' }, { do: [3], say: 'D2 leaves A2 and comes up to A1.' }] },
+      { steps: [{ do: [4], say: 'A1 passes down to A2, who is open now.' }, { do: [5], say: 'D3 tries to get across, too late.' }] },
+      { steps: [{ do: [6], say: 'A2 shoots from beside the crease.' }] }],
+    points: [
+      'M does not pass before a defender comes. If nobody steps out, M shoots.',
+      'The ball moves faster than any slide: catch, look, throw.',
+      'A2 and A3 stay outside the crease with their sticks ready, far enough apart that D3 cannot cover both.',
+      'All of it takes a few seconds. After that the other red players are back.'],
+    mistakes: [
+      { wrong: 'M runs down the middle, and D1 can cover M and A1 together.', fix: 'Choose one side early, opposite A1.' },
+      { wrong: 'A2 drifts in behind the defenders and cannot be seen.', fix: 'Hold the place and show the stick to A1.' }],
+    easier: 'Walk through the passes with three defenders who only step, without sticks.',
+    harder: 'A fourth red player chases M from midfield, so that the shot has to come in time.',
+    related: ['lacrosse_give_and_go'],
   },
 ];
 

@@ -1211,7 +1211,7 @@ SPORTS = [
     'family': 'hockey',
     'plays': False,
     'intro': "<p>Lacrosse combines the field structure of football with the individual skill of hockey — fast breaks, man-up offenses, and clearing plays all require precise spatial understanding that verbal coaching can't easily convey. CourtDraw's lacrosse board gives coaches an accurate field view for designing attack patterns, mapping defensive rotations, and diagramming the set plays that turn possession into goals.</p>",
-    'body': '''<h2>Offensive Formation: 2-3-1</h2>
+    'body': '''<h2>Offensive Formation: <span style="white-space:nowrap">2-3-1</span></h2>
 <p>The 2-3-1 is the standard lacrosse offensive formation: two attackers behind the goal, three midfielders across the middle, one attacker at the top of the crease. From this formation, all offensive plays begin. Diagram the formation and show the key spacing rules:</p>
 <ul>
 <li>The two behind-the-goal attackers should always be positioned to force the defense to choose between covering the pass and covering the driving line to goal.</li>
@@ -1441,7 +1441,7 @@ def build_page(sport):
   <div class="container" style="text-align:center;">
     <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
     <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 66 ready-made plays in 14 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 80 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
     <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
   </div>
 </section>'''

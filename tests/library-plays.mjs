@@ -26,9 +26,9 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
 const pt = ([x, y]) => ({ x, y });
 
-test('there are 66 plays in 14 sports, open to everybody, each with its own id and words', () => {
-  assert(PLAYS.length === 66, `${PLAYS.length} plays`);
-  assert(new Set(PLAYS.map(p => p.sport)).size === 14, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
+test('there are 80 plays in 15 sports, open to everybody, each with its own id and words', () => {
+  assert(PLAYS.length === 80, `${PLAYS.length} plays`);
+  assert(new Set(PLAYS.map(p => p.sport)).size === 15, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
   assert(PLAYS.every(p => !('tier' in p)), 'a play is marked free or pro');
   for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === PLAYS.length, `two plays with the same ${k}`);
   all(PLAYS.filter(p => !/^[a-z0-9_]{6,64}$/.test(p.id) || !p.name || p.description.length < 40 || !COURTS[p.courtId] || !/^(Offense|Defense|Set Piece|Drill)$/.test(p.category)).map(p => p.id));
@@ -49,7 +49,7 @@ function outline(id) {
 // The rules put these behind a line: the ball comes back into play from there,
 // the keeper stands on it, or the ball is played after it has bounced.
 const OUTSIDE = {
-  football_corner_near_post: ['RW'], basketball_baseline_box: ['SF'], netball_goal_line_throw_in: ['GK'],
+  football_corner_near_post: ['RW'], football_short_corner: ['RW'], basketball_baseline_box: ['SF'], basketball_press_break: ['PF'], netball_goal_line_throw_in: ['GK'],
   rugby_lineout_off_top: ['2'], fieldhockey_penalty_corner: ['INJ', 'GK', 'D1', 'D2', 'D3'], volleyball_w_receive: ['P1'],
 };
 const BASELINE = /^(tennis|pickleball)/;
@@ -110,11 +110,11 @@ test('the plays of before are hidden by their id, and lead to a new play or to t
 });
 
 // ── The pages ────────────────────────────────────────────────────────────────
-const PAGE = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
+const PAGE = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey', Lacrosse: 'lacrosse',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
 const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d));
-// The basketball page is one our ads lead to: it names its six plays, and stays as it is.
-const NOT_ON_PAGE = ['basketball_triangle'];
+// Our ads lead to the pages of basketball and football: they name six plays each, and lead on to the list of all.
+const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs'))), NOT_ON_PAGE = PLAYS.filter(p => AD[p.sport] && !AD[p.sport].plays[1].includes(p.id)).map(p => p.id);
 test('the page of a sport lists its own plays, each with a link that opens it; the others have no such list', () => {
   for (const d of pages) {
     const html = read(`${d}/index.html`).replace(/&#39;/g, "'"), sport = Object.keys(PAGE).find(s => `${PAGE[s]}-tactics-board` === d);

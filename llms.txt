@@ -1,6 +1,6 @@
 # CourtDraw
 
-> CourtDraw is a browser-based sports coaching tactics board covering 33 sports (football, basketball, tennis, padel, volleyball, rugby, ice hockey, and more). Coaches draw plays, position players and share tactics — no install, no account required to start. On the free plan you have one court of your choice and watch all 66 plays move, step by step; Pro adds all 33 sports and animation for your own plays. Pro is €6/month or €49/year; Club (up to 10 coaches, shared library) is €99/year, both with a 7-day free trial.
+> CourtDraw is a browser-based sports coaching tactics board covering 33 sports (football, basketball, tennis, padel, volleyball, rugby, ice hockey, and more). Coaches draw plays, position players and share tactics — no install, no account required to start. On the free plan you have one court of your choice and watch all 80 plays move, step by step; Pro adds all 33 sports and animation for your own plays. Pro is €6/month or €49/year; Club (up to 10 coaches, shared library) is €99/year, both with a 7-day free trial.
 
 CourtDraw works entirely in the browser as a Progressive Web App: it works offline after the first visit, requires no download, and needs no account for the free tier. Drawing tools include arrows, dashed arrows, curves, zones, text, and an eraser, plus sport-specific player tokens that are pre-positioned automatically. A play can be shared by link or exported as PNG on every plan. Pro adds all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.
 
@@ -9,7 +9,7 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 - [Open the app](https://courtdraw.app/courtdraw-app.html): Start drawing immediately, no sign-up needed.
 - [Homepage](https://courtdraw.app/): Overview, pricing, and FAQ.
 - [All sports](https://courtdraw.app/sports/): Directory of all 33 sports, on 38 courts.
-- [Community library](https://courtdraw.app/community): 66 ready-made plays in 14 sports, free to open, and the plays coaches publish. 28 of them move free, step by step: 2 plays in each of 14 sports. With Pro all of them move.
+- [Community library](https://courtdraw.app/community): 80 ready-made plays in 15 sports, free to open, and the plays coaches publish. 30 of them move free, step by step: 2 plays in each of 15 sports. With Pro all of them move.
 - [Coach profile pages](https://courtdraw.app/c/): Each coach who publishes to the Community library gets a public page at `/c/<username>` listing their plays.
 - Embeddable widget: any saved play can be embedded read-only on an external site via `<iframe src="https://courtdraw.app/embed.html#s=...">`, generated from the app's "Share" button.
 
