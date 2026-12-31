@@ -231,9 +231,30 @@ export function arranged(s, court, bench) {
   const { row } = best, out = court.slice(0, front).filter(name => name !== null && !row.includes(name)), wait = [...out, ...bench].filter(name => !row.includes(name));
   return { court: [...row, ...court.slice(front).map(name => (name === null || row.includes(name) ? wait.shift() ?? null : name))], bench: wait };
 }
+// With uncontested scrums anybody may stand in front, but who has a tick does so first.
+// Only players who are on the pitch anyway change places, so the minutes stay the same.
+// before: the block before this one, to move as few as possible. In a line-up
+// of the coach's own, two who still stand where he has put them stay there.
+export function ticksFirst(s, court, before = null) {
+  if (!s.uncontested || !trainedOf(s).length) return court;
+  const front = sportOf(s).front.length, his = !!before && !isTyped(s), own = i => his && court[i] !== null && court[i] === s.court[i];
+  const could = court.slice(0, front).map((_, i) => court.map((name, at) => ({ name, cost: name === (before ?? court)[i] ? 0 : at === i ? 1 : at < front ? 2 : 3, at })).filter(x => x.name !== null && mayStand(s, x.name, i) && !(x.at !== i && own(i) && own(x.at))));
+  let best = { sum: Infinity };
+  (function choose(row, sum) {
+    if (sum >= best.sum) return;
+    if (row.length === front) { best = { row, sum }; return; }
+    for (const x of could[row.length]) if (!row.includes(x.name)) choose([...row, x.name], sum + x.cost + x.at / 1000);
+    choose([...row, null], sum + 1e3);
+  })([], 0);
+  // The others keep the place they have, or had before; who lost it takes a free one.
+  const out = court.map((_, i) => best.row[i] ?? null), left = () => court.filter(name => name !== null && !out.includes(name));
+  for (const list of [court, before ?? []]) for (const name of left()) { const i = list.indexOf(name); if (i >= 0 && out[i] === null) out[i] = name; }
+  const rest = left();
+  return out.map(name => name ?? rest.shift() ?? null);
+}
 // As long as the coach has moved nobody, name n stands at shirt n: the line-up is made
 // from the list again. Once it is his own, only what must change does.
-function asTyped(s) { const size = spotsOf(s).length; return { ...s, ...arranged(s, Array.from({ length: size }, (_, i) => s.names[i] ?? null), s.names.slice(size)) }; }
+function asTyped(s) { const size = spotsOf(s).length, { court, bench } = arranged(s, Array.from({ length: size }, (_, i) => s.names[i] ?? null), s.names.slice(size)); return { ...s, court: ticksFirst(s, court), bench }; }
 const isTyped = s => { const { court, bench } = asTyped(s); return !!sportOf(s).front && JSON.stringify([court, bench]) === JSON.stringify([s.court, s.bench]); };
 const remade = (before, next) => (isTyped(before) ? asTyped(next) : seated(next));
 // Why a line-up is not possible, in words, or nothing.

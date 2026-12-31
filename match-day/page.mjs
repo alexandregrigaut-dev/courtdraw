@@ -358,7 +358,7 @@ function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
   b.dataset.at = JSON.stringify(at);
   b.lastChild.textContent = name ?? '';
-  const roles = name !== null && frontOf(state) ? rolesOf(state, name) : []; b.classList.toggle('ticked', roles.length > 0); if (roles.length) label += `, ${roles.join(' and ')}`;
+  const roles = name !== null && frontOf(state) ? rolesOf(state, name) : []; b.classList.toggle('ticked', roles.length > 0); b.dataset.roles = b.firstChild.dataset.roles = roles.map(r => r[0].toUpperCase()).join(' '); if (roles.length) label += `, ${roles.join(' and ')}`;
   b.setAttribute('aria-label', label);
   b.setAttribute('aria-pressed', isChosen(at));
 }

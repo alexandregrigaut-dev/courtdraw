@@ -75,7 +75,7 @@ test('as typed, all sizes, 13 to 23 players, any ticks in any order: only who mu
     // Nobody leaves shirt 4 or higher when somebody beside the pitch could have come.
     for (const name of away) assert(!s.bench.some(x => T.rolesOf(s, x).includes(ROLE[front.indexOf(name)])), `${what}: ${name} for nothing`);
     front.forEach((name, j) => { const own = `N${j + 1}`; if (T.rolesOf(s, own).includes(ROLE[j])) assert(name === own || front.includes(own), `${what}: ${own} is not at ${j + 1}`); });
-    const other = all.reduceRight((x, [name]) => T.rolesOf(s, name).reduce((y, r) => T.setTick(y, name, r, true), x), typed(n, game)); same([other.court, other.bench], [s.court, s.bench], `${what}: the order of the ticks`); same([T.setUncontested(s, true).court.slice(0, Math.min(size, n)), T.setUncontested(T.setUncontested(s, true), false)], [SHIRTS(n).slice(0, size), s], `${what}: uncontested`);
+    const other = all.reduceRight((x, [name]) => T.rolesOf(s, name).reduce((y, r) => T.setTick(y, name, r, true), x), typed(n, game)); same([other.court, other.bench], [s.court, s.bench], `${what}: the order of the ticks`); const free = T.setUncontested(s, true), plain = SHIRTS(n).slice(0, size); same([free.court.filter(Boolean).sort(), T.setUncontested(free, false)], [[...plain].sort(), s], `${what}: uncontested, the same players`); if (!plain.some((name, j) => j > 2 && T.rolesOf(s, name).length)) same(free.court.filter((name, j) => j > 2 && name !== null && name !== plain[j] && !T.rolesOf(s, name).length), [], `${what}: nobody moves for nothing`);
   }
 });
 
@@ -163,6 +163,26 @@ test('uncontested scrums: off at the start, then anybody may stand in front, and
   const words = s => drawSheet(sheetOf(s), court(), measure).join('').replace(/<\/text>/g, '\n').replace(/<[^>]*>/g, ''); assert(words(s).includes('Uncontested scrums.') && !words(team(18)).includes('Uncontested'), 'on the sheet'); same([T.setGame(s, '9v9').uncontested, T.isState(T.setGame(s, '9v9'))], [undefined, true], 'football');
 });
 
+// How many of the three places are taken by somebody who can play there.
+const right = (s, court) => court.slice(0, 3).filter((n, i) => n !== null && T.rolesOf(s, n).includes(ROLE[i])).length;
+test('uncontested scrums: who has a tick stands in front first, from the start and when coming on, and the minutes stay the same', () => {
+  let s = T.setUncontested(T.setTick(typed(22), 'N6', 'hooker', true), true); same(s.court, SHIRTS(15).map(n => ({ N2: 'N6', N6: 'N2' }[n] ?? n)), 'the hooker is at 2, and only two have moved'); same(schedule(s).blocks[0].court, s.court, 'the start is the line-up');
+  let seed = 5, helped = 0; const pick = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  for (let i = 0; i < 400; i++) {
+    const [game, size] = Object.entries(SIZES)[pick(3)], n = size - 1 + pick(25 - size); s = typed(n, game); for (let k = pick(8); k > 0; k--) s = T.setTick(s, `N${1 + pick(n)}`, ['prop', 'hooker'][pick(2)], true);
+    if (pick(3) === 0) s = T.setNote(s, `N${1 + pick(n)}`, { from: s.minutes / (s.changes + 1) }); s = T.setUncontested(s, true); const { trained, onlyProp, onlyHooker, ...none } = s, what = `${i}: ${game}, ${n}, ${T.trainedOf(s)}`, now = schedule(s), was = schedule({ ...none, court: s.court }); assert(T.isState(s), what);
+    same(now.players.map(p => p.total), was.players.map(p => p.total), `${what}: the minutes`); now.blocks.forEach((b, j) => { const on = b.court.filter(Boolean); same([...on].sort(), was.blocks[j].court.filter(Boolean).sort(), `${what}, ${j}: who plays`); same(right(s, b.court), most(s, on), `${what}, ${j}: ${b.court}`); helped += right(s, b.court) > right(s, was.blocks[j].court); });
+    if (!T.trainedOf(s).length) same(now.blocks.map(b => b.court), was.blocks.map(b => b.court), `${what}: without a tick nothing changes`);
+  }
+  assert(helped > 100, `only ${helped}`);
+});
+
+test('uncontested scrums: what the coach puts elsewhere by hand stays, also what was saved before', () => {
+  let s = T.setUncontested(T.setTick(T.setTick(typed(17), 'N2', 'hooker', true), 'N17', 'hooker', true), true); same(s.court.slice(0, 6), SHIRTS(6), 'the start'); s = swapInBlock(s, 0, { court: 1 }, { court: 5 }); same([s.court[1], s.court[5], T.isState(s)], ['N6', 'N2', true], 'by hand'); s = T.setText(s, `${s.text}\nNew`); same([s.court[1], s.court[5]], ['N6', 'N2'], 'a new name');
+  for (const { court } of schedule(s).blocks) if (court[1] === 'N6' && court.includes('N2')) same(court.indexOf('N2'), 5, 'as long as both play, they stay'); assert(schedule(s).blocks.every(b => !b.court.includes('N17') || !b.court.includes('N6') || b.court.includes('N2') || b.court[1] === 'N17'), 'who comes on with a tick stands in front');
+  const last = schedule(s).blocks.length - 1, court = schedule(s).blocks[last].court, own = swapInBlock(s, last, { court: 1 }, { court: 9 }); same([schedule(own).blocks[last].court[1], schedule(own).blocks[last].court[9]], [court[9], court[1]], 'a block by hand'); same(swapInBlock(own, last, { court: 1 }, { court: 9 }).edits, [], 'and back');
+});
+
 test('an empty place in the front row is said in words on the sheet and to who opens the link', () => {
   const text = s => drawSheet(unpack(pack(sheetOf(s))), court(), measure).join('').replace(/<\/text>/g, ' ').replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
   for (const game of Object.keys(SIZES)) for (const [k, words] of [[0, '2 props and 1 hooker are'], [1, '1 prop and 1 hooker are'], [2, '1 hooker is']]) assert(text(team(16, k, { game })).includes(`Front row: ${words} missing. Bench`), `${game}, ${k}: ${text(team(16, k, { game })).slice(-500)}`);
@@ -246,7 +266,11 @@ test('prop and hooker on the page: only the ticked place, the reason after a swa
     const { ctx, p } = await open(b, [width, 800], V); await p.fill('#names', ['Bartholomew Featherstonehaugh', ...list(23).split('\n').slice(1)].join('\n')); for (const [n, r] of [['Leo', 'hooker'], ['Ava', 'prop'], ['Sam', 'prop']]) await p.check(box(n, r));
     const all = await p.$$eval('#trained label', all => all.map(e => { const { left, right, height, width } = e.getBoundingClientRect(), row = e.parentNode.firstChild.getBoundingClientRect(); return left >= row.right && right <= innerWidth && height >= 43.5 && width >= 43.5; })); same([all.length, all.every(Boolean), await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)], [46, true, true], `${width}: room`);
     assert(await p.getByRole('group', { name: 'Leo', exact: true }).getByRole('checkbox', { name: 'Hooker' }).isChecked(), 'for a screen reader'); if (width < 900) await step(p, 'line-up'); same(await front(p), ['Sam', 'Leo', 'Ava'], `${width}: the front row`);
-    await p.locator('#men button').nth(0).click(); await p.locator('#men button').nth(1).click(); assert(/^Not possible: (Leo|Sam) has no tick as (prop|hooker)\.$/.test(await p.textContent('#say')), await p.textContent('#say')); assert(/, hooker$/.test(await p.locator('#men button').nth(1).getAttribute('aria-label')), 'the name of the button'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+    await p.locator('#men button').nth(0).click(); await p.locator('#men button').nth(1).click(); assert(/^Not possible: (Leo|Sam) has no tick as (prop|hooker)\.$/.test(await p.textContent('#say')), await p.textContent('#say')); assert(/, hooker$/.test(await p.locator('#men button').nth(1).getAttribute('aria-label')), 'the name of the button'); await ctx.close(); }
+  for (const [width, large] of [[320], [320, true], [390], [540], [820], [1280]]) {
+    const { ctx, p } = await open(b, [width, 800], V); if (large) await p.addStyleTag({ content: 'html { font-size: 150%; }' }); await p.fill('#names', ['Bartholomew Featherstonehaugh', ...list(23).split('\n').slice(1)].join('\n')); for (const [n, r] of [['Leo', 'hooker'], ['Sam', 'prop'], ['Bartholomew Featherstonehaugh', 'prop'], ['Bartholomew Featherstonehaugh', 'hooker'], ['Hugo', 'prop'], ['Alexander', 'hooker'], ['Alexander', 'prop']]) await p.check(box(n, r)); if (width < 900) await step(p, 'line-up');
+    const marks = await p.$$eval('#line-up .ticked', all => all.map(e => { const on = !!e.closest('#men'), [i, b] = e.children, s = getComputedStyle(on ? i : e, '::after'), c = e.getBoundingClientRect(), r = b.getBoundingClientRect(); return [b.textContent.split(' ')[0], s.content.replace(/"/g, ''), parseFloat(s.fontSize) >= 11, on || r.right + parseFloat(s.width) <= c.right, c.left >= 0 && c.right <= innerWidth]; }));
+    same(marks.sort(), [['Alexander', 'P H', true, true, true], ['Bartholomew', 'P H', true, true, true], ['Hugo', 'P', true, true, true], ['Leo', 'H', true, true, true], ['Sam', 'P', true, true, true]], `${width}: the letters`); same([await p.$$eval('#line-up button', all => all.filter(e => !e.matches('.ticked') && /P|H/.test(getComputedStyle(e, '::after').content + getComputedStyle(e.firstChild, '::after').content)).length), await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)], [0, true], `${width}: only with a tick`); assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
 }, 'browser');
 

@@ -122,7 +122,12 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .bench { display: flex; flex-wrap: wrap; gap: 8px; }
 .bench button { min-height: 48px; min-width: 48px; max-width: 100%; padding: 6px 14px; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border: 2px solid #60a5fa; border-radius: 24px; font-weight: 700; }
 .bench i { display: none; }
-.ticked b::after { content: ' ✓'; }
+/* Who is trained for the front row: P, H or both, beside the name or on the shirt. */
+.bench .ticked { display: inline-flex; align-items: center; gap: 7px; }
+.bench .ticked b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bench .ticked::after { content: attr(data-roles); flex: none; padding-top: 2px; font-size: 0.8125rem; font-weight: 800; }
+.men .ticked i { position: relative; }
+.men .ticked i::after { content: attr(data-roles); position: absolute; left: 25px; top: -8px; padding: 0 4px; white-space: nowrap; font-size: 12px; line-height: 16px; color: #fde047; background: #0b1220; border: 1px solid #fff; border-radius: 6px; }
 .ticks > div { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
 .ticks > div > span { flex: 1 1 0; min-width: 0; max-width: 11rem; overflow-wrap: anywhere; line-height: 1.25; font-weight: 600; }
 .ticks label { position: relative; flex: none; }
@@ -907,7 +912,23 @@ function arranged(s, court, bench) {
   const { row } = best, out = court.slice(0, front).filter(name => name !== null && !row.includes(name)), wait = [...out, ...bench].filter(name => !row.includes(name));
   return { court: [...row, ...court.slice(front).map(name => (name === null || row.includes(name) ? wait.shift() ?? null : name))], bench: wait };
 }
-function asTyped(s) { const size = spotsOf(s).length; return { ...s, ...arranged(s, Array.from({ length: size }, (_, i) => s.names[i] ?? null), s.names.slice(size)) }; }
+function ticksFirst(s, court, before = null) {
+  if (!s.uncontested || !trainedOf(s).length) return court;
+  const front = sportOf(s).front.length, his = !!before && !isTyped(s), own = i => his && court[i] !== null && court[i] === s.court[i];
+  const could = court.slice(0, front).map((_, i) => court.map((name, at) => ({ name, cost: name === (before ?? court)[i] ? 0 : at === i ? 1 : at < front ? 2 : 3, at })).filter(x => x.name !== null && mayStand(s, x.name, i) && !(x.at !== i && own(i) && own(x.at))));
+  let best = { sum: Infinity };
+  (function choose(row, sum) {
+    if (sum >= best.sum) return;
+    if (row.length === front) { best = { row, sum }; return; }
+    for (const x of could[row.length]) if (!row.includes(x.name)) choose([...row, x.name], sum + x.cost + x.at / 1000);
+    choose([...row, null], sum + 1e3);
+  })([], 0);
+  const out = court.map((_, i) => best.row[i] ?? null), left = () => court.filter(name => name !== null && !out.includes(name));
+  for (const list of [court, before ?? []]) for (const name of left()) { const i = list.indexOf(name); if (i >= 0 && out[i] === null) out[i] = name; }
+  const rest = left();
+  return out.map(name => name ?? rest.shift() ?? null);
+}
+function asTyped(s) { const size = spotsOf(s).length, { court, bench } = arranged(s, Array.from({ length: size }, (_, i) => s.names[i] ?? null), s.names.slice(size)); return { ...s, court: ticksFirst(s, court), bench }; }
 const isTyped = s => { const { court, bench } = asTyped(s); return !!sportOf(s).front && JSON.stringify([court, bench]) === JSON.stringify([s.court, s.bench]); };
 const remade = (before, next) => (isTyped(before) ? asTyped(next) : seated(next));
 function refusal(s, court, bench) {
@@ -1219,6 +1240,7 @@ function schedule(s) {
   if (s.units) return byLines(s);
   const plan = fair(s), length = lengthOf(s), goal = sportOf(s).keeper, name = p => (p === null ? null : s.names[p]);
   const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name)).map((court, b) => (frontOf(s) ? arranged(s, court, s.names.filter(n => !court.includes(n) && isThere(s, n, b))).court : court));
+  if (s.uncontested) for (let b = 0; b < base.length; b++) base[b] = ticksFirst(s, base[b], base[b - 1] ?? s.court);
   const courts = inPlace(s, base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court)), sure = courts.slice(0, sureOf(s));
   const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: s.edits.some(e => e.block === b) }));
   const players = s.names.map((who, p) => {
@@ -1964,7 +1986,7 @@ function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
   b.dataset.at = JSON.stringify(at);
   b.lastChild.textContent = name ?? '';
-  const roles = name !== null && frontOf(state) ? rolesOf(state, name) : []; b.classList.toggle('ticked', roles.length > 0); if (roles.length) label += `, ${roles.join(' and ')}`;
+  const roles = name !== null && frontOf(state) ? rolesOf(state, name) : []; b.classList.toggle('ticked', roles.length > 0); b.dataset.roles = b.firstChild.dataset.roles = roles.map(r => r[0].toUpperCase()).join(' '); if (roles.length) label += `, ${roles.join(' and ')}`;
   b.setAttribute('aria-label', label);
   b.setAttribute('aria-pressed', isChosen(at));
 }

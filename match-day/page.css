@@ -91,7 +91,12 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .bench { display: flex; flex-wrap: wrap; gap: 8px; }
 .bench button { min-height: 48px; min-width: 48px; max-width: 100%; padding: 6px 14px; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border: 2px solid #60a5fa; border-radius: 24px; font-weight: 700; }
 .bench i { display: none; }
-.ticked b::after { content: ' ✓'; }
+/* Who is trained for the front row: P, H or both, beside the name or on the shirt. */
+.bench .ticked { display: inline-flex; align-items: center; gap: 7px; }
+.bench .ticked b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bench .ticked::after { content: attr(data-roles); flex: none; padding-top: 2px; font-size: 0.8125rem; font-weight: 800; }
+.men .ticked i { position: relative; }
+.men .ticked i::after { content: attr(data-roles); position: absolute; left: 25px; top: -8px; padding: 0 4px; white-space: nowrap; font-size: 12px; line-height: 16px; color: #fde047; background: #0b1220; border: 1px solid #fff; border-radius: 6px; }
 .ticks > div { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
 .ticks > div > span { flex: 1 1 0; min-width: 0; max-width: 11rem; overflow-wrap: anywhere; line-height: 1.25; font-weight: 600; }
 .ticks label { position: relative; flex: none; }
