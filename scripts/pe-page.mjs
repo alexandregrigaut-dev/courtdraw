@@ -27,7 +27,7 @@ const STEPS = [
 const FAQ = [
   ['Do I have to install anything?', 'No, CourtDraw runs in the browser of a phone, tablet, laptop or Chromebook. If your school blocks new websites, ask IT to allow courtdraw.app.'],
   ['Do my students need an account?', 'No. You can share a play with one step by link, and it opens without an account.'],
-  ['Can I use it on a projector?', 'Yes, open the board on the computer that is connected to it. Full-screen presentation is part of the Club plan.'],
+  ['Can I use it on a projector?', 'Yes. Open the board on the computer that is connected to it and press Full screen.'],
   ['Does it work in a gym without internet?', 'Yes, if you have opened it once on that device with a connection. After that, the board also opens without one. Opening a link that somebody sent you still needs internet.'],
   ['Do I have to enter names of students?', 'No. Players are circles with a short label, such as GK or 7.']];
 

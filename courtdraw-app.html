@@ -254,12 +254,13 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   -webkit-background-clip: text; background-clip: text;
 }
 #court-name-chip {
-  background: var(--surface2); border: 1px solid var(--border);
-  border-radius: 20px; padding: 8px 12px;
+  background: var(--surface2) padding-box; box-shadow: inset 0 0 0 1px var(--edge, var(--border));
+  border: solid transparent; border-width: 4px 0; margin: -4px 0;   /* looks 36px high, 44px for a finger */
+  border-radius: 22px; padding: 8px 13px;
   font-size: 12px; font-weight: 500; color: var(--text2);
   cursor: pointer; transition: var(--transition);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  min-width: 0; min-height: 36px;
+  min-width: 0; min-height: 44px;
 }
 #court-and-plays { display: flex; align-items: center; gap: 8px; min-width: 0; }
 #btn-pro-library {
@@ -269,7 +270,7 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
 }
 #btn-pro-library::before { content: ''; position: absolute; inset: -4px 0; }   /* 44px for a finger */
 #btn-pro-library.is-new::after { content: 'New'; padding: 0 6px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 10px; line-height: 16px; }
-#court-name-chip:hover { border-color: var(--accent); color: var(--accent-text); }
+#court-name-chip:hover { --edge: var(--accent); color: var(--accent-text); }
 .header-right { display: flex; align-items: center; gap: 4px; }
 .hdr-btn {
   width: 44px; height: 44px; border-radius: 8px;
@@ -398,8 +399,9 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 @media (min-width: 901px) {
   #toolbar #btn-save, #toolbar #btn-share { position: sticky; z-index: 1; width: 44px; box-shadow: 0 0 0 4px var(--surface); }
   #toolbar :is(#btn-save, #btn-share):not(:hover) { background: var(--surface); }
-  #toolbar #btn-save  { left: 4px;  right: 52px; }
-  #toolbar #btn-share { left: 52px; right: 4px; }
+  #toolbar #btn-save  { left: 4px;  right: 108px; }
+  #toolbar #btn-share { left: 52px; right: 60px; }
+  #toolbar #tb-more-toggle { position: sticky; z-index: 1; left: 100px; right: 4px; width: 52px; background: linear-gradient(rgba(59,130,246,0.12) 0 0), var(--surface); box-shadow: 0 0 0 4px var(--surface); }
 }
 .tool-sep { width: 1px; min-width: 1px; height: 32px; background: var(--border); margin: 0 4px; }
 .tb-btn {
@@ -410,6 +412,8 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
   white-space: nowrap; flex-shrink: 0; position: relative;
 }
 .tb-btn .icon { font-size: 18px; line-height: 1; }
+/* The Duo, a small tablet on its side: all of the short bar has to fit. */
+@media (min-width: 901px) and (max-width: 1100px) { #toolbar { gap: 1px; } #toolbar .tb-btn { padding: 0 4px; } #toolbar .tool-sep { margin: 0 2px; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
 .tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tb-btn.pro-lock .icon { opacity: 0.6; }
@@ -514,6 +518,16 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 .ft-tool p { margin: 2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--text2); }
 .ft-tool a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; text-decoration: none; }
 #follow-list p { margin-bottom: 12px; font-size: 14px; color: var(--text2); }
+#share-ways { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.share-way {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; margin-bottom: 8px; border-radius: 12px; cursor: pointer;
+  background: var(--surface2); border: 1px solid var(--border); color: var(--text); font: inherit; font-weight: 600; text-align: left;
+}
+.share-way:hover { border-color: var(--accent); }
+.share-way .icon { font-size: 20px; line-height: 1; }
+.pro-mark { margin-left: auto; padding: 0 8px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 11px; line-height: 20px; }
+[data-theme="dark"] .pro-mark { background: #fff; color: #1e3a8a; }
+.has-pro .pro-mark { display: none; }
 #follow-list a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; margin-bottom: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-weight: 600; text-decoration: none; }
 .ft-free { text-align: center; font-size: 14px; color: var(--text2); }
 .court-category { margin-bottom: 20px; }
@@ -557,16 +571,13 @@ body:has(.modal-backdrop.open) #board-hint { display: none; }
 #save-counter.warn { background: rgba(245,158,11,0.15); color: var(--warn-text); border-color: rgba(245,158,11,0.3); }
 #save-counter.full { background: rgba(239,68,68,0.15); color: var(--danger-text); border-color: rgba(239,68,68,0.3); cursor: pointer; }
 
-/* My Plays saved-count badge */
+/* My Plays: the number on the corner of the icon, so that icon and word stand as in every other button */
 .myplays-count {
-  display: none;
-  font-size: 10px; font-weight: 700; line-height: 1;
-  padding: 2px 5px; border-radius: 10px; margin-left: 4px;
-  background: rgba(99,102,241,0.25); color: #a5b4fc;
-  border: 1px solid rgba(99,102,241,0.35);
-  vertical-align: middle;
+  display: none; position: absolute; top: 0; left: calc(50% + 4px);
+  font-size: 10px; font-weight: 700; line-height: 14px; min-width: 16px; text-align: center; padding: 0 4px; border-radius: 8px;
+  background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.6);
 }
-.myplays-count.has-plays { display: inline-block; }
+.myplays-count.has-plays { display: block; }
 
 /* Point 2: upgrade toast with CTA */
 #toast.upgrade-toast {
@@ -1444,6 +1455,31 @@ body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wr
 body.presentation-mode #board-area {   /* between the two bars: see fitBars() */
   position: fixed !important; inset: var(--bar-top, 0px) 0 var(--bar-bottom, 0px) !important; padding: 18px 0;
 }
+/* Without a club the board has the whole screen: only Exit lies in a corner of it.
+   With several steps Exit and the steps share one strip: see fitWholeScreen(). */
+body.full-plain #board-area { inset: 0 var(--bar-right, 0px) var(--bar-bottom, 0px) 0 !important; padding: 0; }
+body.full-plain :is(#pres-logo, #pres-club-name) { display: none !important; }
+body.full-plain #pres-top-bar { padding: 0; background: none; pointer-events: none; }
+body.full-plain .pres-exit { width: 44px; padding: 0; flex: none; pointer-events: auto; }
+body.full-plain .pres-exit span { display: none; }
+body.full-plain:not(.full-steps) .pres-exit { position: absolute; border-radius: 50%; opacity: 0.85; }
+#presentation-overlay[data-corner~="top"] .pres-exit { top: calc(6px + env(safe-area-inset-top)); }
+#presentation-overlay[data-corner~="bottom"] .pres-exit { bottom: calc(6px + env(safe-area-inset-bottom)); }
+#presentation-overlay[data-corner~="right"] .pres-exit { right: calc(6px + env(safe-area-inset-right)); }
+#presentation-overlay[data-corner~="left"] .pres-exit { left: calc(6px + env(safe-area-inset-left)); }
+body.full-steps #presentation-overlay {
+  top: auto; flex-direction: row-reverse; align-items: center; pointer-events: auto; background: #0b1220;
+  padding: 4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+}
+body.full-steps #pres-bottom-bar { flex: 1; min-width: 0; gap: 6px; padding: 0; background: none; }
+body.full-steps #pres-play-btn { min-width: 78px; padding: 0 8px; }
+body.full-steps #pres-phase-label { min-width: 0; font-size: 12px; }
+body.full-side #presentation-overlay {
+  top: 0; left: auto; width: calc(78px + env(safe-area-inset-right)); flex-direction: column; justify-content: flex-start; gap: 6px;
+  padding: calc(6px + env(safe-area-inset-top)) calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) 4px;
+}
+body.full-side #pres-bottom-bar { flex-direction: column; }
+body.full-side :is(#pres-bottom-bar .pres-btn, .pres-exit) { width: 70px; min-width: 0; padding: 0; }
 #presentation-overlay {
   display: none; position: fixed; inset: 0; z-index: 200; pointer-events: none;
   flex-direction: column; justify-content: space-between;
@@ -2462,6 +2498,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn" data-tool="eraser" title="Eraser" onclick="setTool('eraser')">
     <span class="icon">⌫</span><span>Erase</span>
   </button>
+  <button class="tb-btn" id="btn-present" title="Full screen" aria-label="Full screen" onclick="enterPresentation()">
+    <span class="icon">⛶</span><span>Full screen</span>
+  </button>
   <button class="tb-btn tb-advanced" data-tool="line" title="Line" onclick="setTool('line')">
     <span class="icon">╱</span><span>Line</span>
   </button>
@@ -2502,13 +2541,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </button>
   <!-- Point 1: save counter pill — shown for free users only -->
   <span id="save-counter" role="status" aria-live="polite" title="Upgrade to Pro for unlimited saves"></span>
-  <button class="tb-btn" id="btn-courts" title="Court picker" onclick="openCourtPicker()">
-    <span class="icon">🏟</span><span>Courts</span>
-  </button>
   <button class="tb-btn" id="btn-save" title="Save tactic" onclick="openSaveDialog()">
     <span class="icon">💾</span><span>Save</span>
   </button>
-  <button class="tb-btn" id="btn-share" title="Share this play by link" onclick="shareBoard()">
+  <button class="tb-btn" id="btn-share" title="Share this play" onclick="shareBoard()">
     <span class="icon">🔗</span><span>Share</span>
   </button>
   <button class="tb-more-btn" id="tb-more-toggle" onclick="toggleToolbarExpanded()" title="More drawing tools">
@@ -2522,9 +2558,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <span class="icon">🗑</span><span>Clear</span>
   </button>
   <div class="tool-sep tb-advanced-sep"></div>
-  <button class="tb-btn tb-advanced" id="btn-clip" title="Export animated clip (MP4/WebM) — phases as a shareable video" onclick="exportClip()">
-    <span class="icon">🎬</span><span>Clip</span>
-  </button>
   <button class="tb-btn tb-advanced" id="btn-sessions" title="Training Sessions — chain plays into a plan" onclick="openSessionBuilder()">
     <span class="icon">📅</span><span>Sessions</span>
   </button>
@@ -2536,9 +2569,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </button>
   <button class="tb-btn tb-advanced" id="btn-png" title="Export PNG" onclick="exportPNG()">
     <span class="icon">🖼</span><span>PNG</span>
-  </button>
-  <button class="tb-btn tb-advanced" id="btn-present" title="Club Presentation Mode" onclick="enterPresentation()">
-    <span class="icon">⛶</span><span>Present</span>
   </button>
   <div class="tool-sep tb-advanced-sep"></div>
   <button class="tb-btn tb-advanced" id="btn-free-tools" title="Free tools: Match Day and Match Chart" onclick="openFreeTools()">
@@ -2765,6 +2795,20 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </div>
 </div>
 
+<!-- Modal: Share a play in steps. With one step Share sends the link at once. -->
+<div class="modal-backdrop" id="modal-share">
+  <div class="modal-sheet" style="max-width:400px;">
+    <div class="modal-header">
+      <span class="modal-title">Share this play</span>
+      <button class="modal-close" aria-label="Close" onclick="closeModal('modal-share')">✕</button>
+    </div>
+    <div class="modal-body" id="share-ways">
+      <button class="share-way" id="share-as-link" onclick="closeModal('modal-share'); shareLink()"><span class="icon" aria-hidden="true">🔗</span><span>Send a link</span><b class="pro-mark">Pro</b></button>
+      <button class="share-way" id="share-as-video" onclick="closeModal('modal-share'); exportClip()"><span class="icon" aria-hidden="true">🎬</span><span>Save as a video</span><b class="pro-mark">Pro</b></button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal: Session Builder -->
 <div class="modal-backdrop" id="modal-session">
   <div class="modal-sheet">
@@ -2829,7 +2873,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       </button>
       <button onclick="closeModal('modal-pro-upgrade'); startCheckout('club');"
         style="width:100%;padding:13px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;">
-        ⬆ <span>Try Club Free — 7 days <span style="font-size:12px;font-weight:500;">· shared library, team colors, presentation mode · €99/yr for up to 10 coaches — about what two Pro plans cost</span></span>
+        ⬆ <span>Try Club Free — 7 days <span style="font-size:12px;font-weight:500;">· shared library, team colors, your name and logo on the full screen · €99/yr for up to 10 coaches — about what two Pro plans cost</span></span>
       </button>
     </div>
   </div>
@@ -2924,7 +2968,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="pw-club-note" id="pw-also">Also in Pro: publish your plays to the library</div>
 
       <div class="pw-club-note">
-        Club adds: shared library · team colors · 10 coaches · presentation mode
+        Club adds: shared library · team colors · 10 coaches · your name and logo on the full screen
       </div>
 
       <!-- Shown in place of the plan buttons when someone picks a plan while
@@ -4102,12 +4146,7 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   const phaseBtn = document.getElementById('btn-add-phase');
   if (phaseBtn) phaseBtn.textContent = isPro ? '+ Phase' : '+ Phase 🔒';
   // Apply/remove pro-lock visual cue on gated toolbar buttons
-  const hasPro = isPro || isClub;
-  ['btn-print', 'btn-video', 'btn-clip'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) btn.classList.toggle('pro-lock', !hasPro);
-  });
-  document.getElementById('btn-present').classList.toggle('pro-lock', !isClub);
+  markLocks();
   // Update header logo (club logo replaces CourtDraw logo for club users)
   updateHeaderLogo();
   if (isClub) updateClubUI();
@@ -4263,6 +4302,8 @@ function portraitBoard() {
   return { ...b, H: b.H - _sheetRoom };
 }
 function portraitRoom() {
+  if (document.body.classList.contains('full-plain'))
+    return { W: window.innerWidth, H: window.innerHeight - _barBottom, top: 0, gap: 0 };
   if (document.body.classList.contains('presentation-mode'))
     return { W: window.innerWidth, H: window.innerHeight - _barTop - _barBottom - 36, top: _barTop + 18, gap: 18 };
   const on     = document.body.classList.contains('mc-on');
@@ -4333,7 +4374,11 @@ function fitBars() {
     document.body.style.setProperty('--bar-bottom', bottom + 'px');
   };
   const presenting = has('presentation-mode');
-  if (presenting) room(height('pres-top-bar'), height('pres-bottom-bar'));
+  if (has('full-plain')) {
+    const [low, wide] = fitWholeScreen();
+    room(0, low);
+    document.body.style.setProperty('--bar-right', wide + 'px');
+  } else if (presenting) room(height('pres-top-bar'), height('pres-bottom-bar'));
   const fit = phoneBars() && has('toolbar-pinned') && !presenting
     && (state.portraitRotated || window.matchMedia('(max-width: 900px) and (orientation: landscape)').matches);
   document.body.classList.toggle('bars-fit', fit);
@@ -4497,6 +4542,7 @@ function syncCanvas() {
   redrawAll();
   repositionTokens();
   _onPlayer?.place();
+  if (document.body.classList.contains('full-plain')) placeExit();
   // Keep video overlay sized to match the canvas whenever the board resizes
   if (window.__videoResizeCb) window.__videoResizeCb();
 }
@@ -7302,7 +7348,6 @@ const PAYWALL_ABOUT = {
   saves:     ['💾', 'Save as Many Plays as You Like'],
   export:    ['🖨', 'Clean Pictures and PDF'],
   notes:     ['📝', 'Notes, Tags and Ratings'],
-  presentation: ['⛶', 'Present on the Whole Screen'],
 };
 const PAYWALL_FEATURE = { phases: 'animation', phase_animation: 'animation', play_window: 'animation', share: 'animation', share_phases: 'animation',
   save_cap: 'saves', save_cap_counter: 'saves', tags: 'notes', rating: 'notes', notes_label: 'notes' };
@@ -8603,8 +8648,14 @@ function exportPDF() {
 // Free for a play with one phase, on the court they may use. On a phone the link
 // goes to the phone's own share sheet, elsewhere to the clipboard.
 function shareBoard() {
-  const paid = state.isPro || state.isClub;
   if (notTheirs()) return;
+  if (!(state.phases?.length > 1)) { shareLink(); return; }
+  // A play in steps can go out as a video as well.
+  document.getElementById('modal-share').classList.toggle('has-pro', state.isPro || state.isClub);
+  openModal('modal-share');
+}
+function shareLink() {
+  const paid = state.isPro || state.isClub;
   if (!paid && state.phases && state.phases.length > 1) {
     openPaywall('Sharing a play with more than one phase is a Pro feature. A play with one phase is free to share.', 'share_phases');
     return;
@@ -9664,14 +9715,18 @@ function offerClip(blob, filename) {
   showToast('Clip downloaded!');
 }
 
-// ── Presentation Mode ─────────────────────────────────────────────────────
+// ── Full screen ───────────────────────────────────────────────────────────
+// For everybody. A club has its name and its logo there.
+function markLocks() {
+  for (const id of ['btn-print', 'btn-video']) document.getElementById(id)?.classList.toggle('pro-lock', !state.isPro && !state.isClub);
+}
+const onWholeScreen = () => document.body.classList.contains('presentation-mode');
+const screenOf = () => document.fullscreenElement || document.webkitFullscreenElement;
 function enterPresentation() {
-  if (!state.isClub) {
-    if (state.isPro) openProUpgradeModal();   // Club for who has Pro
-    else openPaywall('Presentation mode is part of Club: your board on the whole screen, with your club\'s name and logo.', 'feature:presentation');
-    return;
-  }
+  if (onWholeScreen()) return;
   document.body.classList.add('presentation-mode');
+  document.body.classList.toggle('full-plain', !state.isClub);
+  history.pushState({ ...history.state, fullScreen: true }, '');   // so that the back gesture leads to the board
 
   // Set logo + club name
   const logo = document.getElementById('pres-logo');
@@ -9690,17 +9745,49 @@ function enterPresentation() {
 }
 
 function exitPresentation() {
+  if (!onWholeScreen()) return;
   stopAnimation();
-  document.body.classList.remove('presentation-mode');
-  if (document.fullscreenElement) {
-    (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document).catch(() => {});
-  }
+  document.body.classList.remove('presentation-mode', 'full-plain', 'full-steps', 'full-side');
+  if (screenOf()) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
+  if (history.state?.fullScreen) history.back();
   setTimeout(syncCanvas, 80);
 }
 
-// Re-sync canvas whenever fullscreen state changes (enter OR exit)
-document.addEventListener('fullscreenchange', () => { setTimeout(syncCanvas, 60); });
-document.addEventListener('webkitfullscreenchange', () => { setTimeout(syncCanvas, 60); });
+window.addEventListener('popstate', () => { if (!history.state?.fullScreen) exitPresentation(); });
+// Escape and the gestures of a tablet end the full screen of the browser: that is Exit too.
+for (const change of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(change, () => {
+  if (!screenOf()) exitPresentation();
+  setTimeout(syncCanvas, 60);
+});
+
+// Without a club: the room that Exit and the steps take from the board. One step
+// needs none, several have a strip at the bottom or at the right, wherever the
+// court stays larger.
+function fitWholeScreen() {
+  const body = document.body.classList, strip = document.getElementById('presentation-overlay');
+  body.toggle('full-steps', state.phases?.length > 1);
+  body.remove('full-side');
+  if (!body.contains('full-steps')) return [0, 0];
+  const low = strip.offsetHeight;
+  if (state.portraitRotated) return [low, 0];
+  body.add('full-side');
+  const wide = strip.offsetWidth, [x1, y1, x2, y2] = courtBox();
+  const scale = (w, h) => Math.min((w - 2 * COURT_ROOM) / (x2 - x1), (h - 2 * COURT_ROOM) / (y2 - y1));
+  if (scale(innerWidth - wide, innerHeight) >= scale(innerWidth, innerHeight - low)) return [0, wide];
+  body.remove('full-side');
+  return [low, 0];
+}
+// Exit lies on the board: in the first corner where it covers no player.
+function placeExit() {
+  const box = document.getElementById('presentation-overlay'), exit = box.querySelector('.pres-exit');
+  const players = [...document.querySelectorAll('.player-token')].map(t => t.getBoundingClientRect());
+  const free = corner => {
+    box.dataset.corner = corner;
+    const e = exit.getBoundingClientRect();
+    return !players.some(p => p.left < e.right && p.right > e.left && p.top < e.bottom && p.bottom > e.top);
+  };
+  if (!['top right', 'top left', 'bottom right', 'bottom left'].some(free)) box.dataset.corner = 'top right';
+}
 
 // ══════════════════════════════════════════════
 // THEME
@@ -9721,6 +9808,7 @@ function toggleTheme() {
 // ══════════════════════════════════════════════
 function openModal(id) {
   closePlayerMenu();   // it would lie over the window
+  exitPresentation();  // no window is seen there
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id) {
@@ -10740,13 +10828,7 @@ function init() {
   }
   showKeptClub();
   // Apply pro-lock visual cue on gated toolbar buttons (pre-Firebase state)
-  if (!state.isClub) document.getElementById('btn-present').classList.add('pro-lock');
-  if (!state.isPro) {
-    ['btn-print', 'btn-video', 'btn-clip'].forEach(id => {
-      const btn = document.getElementById(id);
-      if (btn) btn.classList.add('pro-lock');
-    });
-  }
+  markLocks();
   // Theme button
   document.getElementById('btn-theme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
   // Build tokens after layout AND sports config are both ready.
@@ -11941,11 +12023,11 @@ function toggleToolbar() {
 // ── Toolbar progressive disclosure ────────────────────────────────────────────
 // Which buttons coaches use, by name, so that the order can follow it.
 function buttonName(b) {
-  return { 'court-name-chip': 'court', 'btn-pro-library': 'plays', 'btn-courts': 'courts', 'pro-badge': 'upgrade', 'tb-more-toggle': 'more' }[b.id]
+  return { 'court-name-chip': 'court', 'btn-pro-library': 'plays', 'share-as-link': 'link', 'share-as-video': 'clip', 'pro-badge': 'upgrade', 'tb-more-toggle': 'more' }[b.id]
     || b.dataset.tool || (b.classList.contains('phase-dot') ? 'phase-dot' : b.classList.contains('color-dot') ? 'color' : b.id.replace(/^btn-/, ''));
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest?.('#app-header button, #phase-bar button, #toolbar button');
+  const b = e.target.closest?.('#app-header button, #phase-bar button, #toolbar button, .share-way');
   if (b) gtag('event', 'button_use', { button: buttonName(b), event_category: 'engagement' });
 }, true);
 
@@ -12279,7 +12361,7 @@ atStart(init);
   <div id="pres-top-bar">
     <img id="pres-logo" src="" alt="" style="display:none;">
     <span id="pres-club-name"></span>
-    <button class="pres-btn pres-exit" onclick="exitPresentation()">✕ Exit</button>
+    <button class="pres-btn pres-exit" title="Exit full screen" aria-label="Exit full screen" onclick="exitPresentation()">✕<span> Exit</span></button>
   </div>
   <div id="pres-bottom-bar">
     <button class="pres-btn" id="pres-prev" aria-label="Previous phase" onclick="prevPhase()">◀</button>

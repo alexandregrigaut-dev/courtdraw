@@ -391,7 +391,7 @@ GUIDES = [
 
 <h2>Branding That Applies Automatically</h2>
 <p>Every coach's exports carry the club's own colors and logo without any manual setup per coach. Set the club's primary and secondary colors once, and every player token across every coach's board matches the kit automatically. PDF exports carry the club logo bottom-left and club name bottom-right — so a handout from the U12 basketball coach and a handout from the first-team football coach both look like they came from the same organization, because they did.</p>
-<p>Presentation mode extends the same idea to team meetings: one tap goes full-screen with the club logo, tactic name, and phase controls — built for a projector at a parent evening or a scouting session, not just a laptop screen in an office.</p>
+<p>The full screen extends the same idea to team meetings: one tap fills the screen with the board. With Club you have your name and logo on the full screen, above the steps of the play — built for a projector at a parent evening or a scouting session, not just a laptop screen in an office.</p>
 
 <h2>Is This Worth It for a Small Multi-Sport Setup?</h2>
 <p>The math is straightforward: €99/year covers up to 10 coaches across every sport the club runs, which works out to roughly €10 per coach per year — less than the cost of most single-sport coaching apps for one coach alone. For a club running two or three sports with a handful of coaches each, that's a meaningful consolidation, not just a discount.</p>""",

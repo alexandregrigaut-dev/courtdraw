@@ -63,7 +63,7 @@ test('it promises only what the app does', () => {
   const s = text(main());
   // There is no cricket, baseball or athletics in the app.
   assert(!/every sport you teach|every sport|all sports|in a minute|60 seconds|free forever/i.test(s + page().match(/<head>[\s\S]*?<\/head>/)[0]), 'a promise that is too large');
-  const present = app().match(/function enterPresentation\(\) \{\s*if \(!state\.(\w+)\)/)[1]; assert(present === 'isClub' && /Full-screen presentation is part of the Club plan/.test(s), 'who has the presentation');
+  assert(/press Full screen/.test(s) && !/part of the Club plan/.test(s), 'the full screen is for everybody');
   const free = +app().match(/FREE_SAVES\s*=\s*(\d+)/)[1]; assert(free === 3 && /[Tt]hree plays are free/.test(s), 'the number of free plays');
   assert(/opened it once on that device/.test(s), 'without internet: only after a first time'); assert(/play with one step/.test(s), 'which plays can be shared free');
   assert(!/\b(teachers?|schools?) (say|love|trust)|[“”]|\d+ (teachers|schools)/i.test(s), 'a quote or a number');

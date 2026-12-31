@@ -1376,7 +1376,8 @@ async function captureShareUrl(page) {
     let toast = null;
     const realToast = window.showToast;
     window.showToast = (m) => { toast = m; };
-    try { shareBoard(); } finally {
+    // With several steps Share first asks: a link or a video.
+    try { (state.phases?.length > 1 ? shareLink : shareBoard)(); } finally {
       window.showToast = realToast;
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: realClipboard });
     }

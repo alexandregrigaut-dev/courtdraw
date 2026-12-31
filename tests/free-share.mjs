@@ -8,6 +8,7 @@
 //
 // Run: node tests/free-share.mjs [part of a test name]
 
+import { attempt } from './lib/why.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -149,7 +150,7 @@ test('a court they may not use is not shared', async () => {
 test('a play with more than one phase stays Pro, and so does the animation', async () => {
   const { ctx, page } = await open(PHONE);
   await page.evaluate(() => { state.phases.push(JSON.parse(JSON.stringify(state.phases[0]))); updatePhaseUI(); });
-  await tapShare(page);
+  await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
   assert(await isOpen(page, 'modal-paywall') && !(await read(page, 'shared')).length && !(await read(page, 'copied')).length, 'shared for free');
   assert(/more than one phase/i.test(await page.textContent('#paywall-reason')), 'it does not say why');
   assert((await events(page, 'paywall_shown'))[0].source === 'share_phases');
@@ -157,7 +158,7 @@ test('a play with more than one phase stays Pro, and so does the animation', asy
   assert(await isOpen(page, 'modal-feature-preview'), 'the animation is free');
   await page.evaluate(() => { closeModal('modal-feature-preview'); addPhase(); });
   assert(await isOpen(page, 'modal-feature-preview') && await page.evaluate(() => state.phases.length) === 2, 'adding a phase is free');
-  await page.evaluate(() => closeModal('modal-feature-preview')); await plan(page, 'club'); await tapShare(page);
+  await page.evaluate(() => closeModal('modal-feature-preview')); await plan(page, 'club'); await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
   assert((await read(page, 'shared')).length === 1, 'Club cannot share it');
   await ctx.close();
 });
@@ -231,19 +232,6 @@ test('Share stands beside Save, in view, on tablets and computers', async () => 
       const [save, share] = await page.evaluate(x => { document.getElementById('toolbar').scrollLeft = x; return ['btn-save', 'btn-share'].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return [b.left, b.right, b.width]; }); }, end);
       assert(save[0] >= 0 && share[2] > 30 && share[0] >= save[1] - 1 && share[0] - save[1] < 12 && share[1] <= size[0], `${size}, More ${more}, bar at ${end}: Save ${save}, Share ${share}`);
     }
-    await ctx.close();
-  }
-});
-
-test('Present has a lock for who has no Club plan, and opens the plans', async () => {
-  for (const who of ['free', 'pro', 'club']) {
-    const { ctx, page } = await open(COMPUTER, '/app', { storage: { ...KNOWN, tb_expanded: '1' } }); if (who !== 'free') await plan(page, who);
-    const locked = await page.evaluate(() => { const b = document.getElementById('btn-present'); return b.getBoundingClientRect().width > 0 && b.classList.contains('pro-lock'); });
-    assert(locked === (who !== 'club'), `${who}: lock ${locked}`);
-    await page.evaluate(() => document.getElementById('btn-present').click()); await page.waitForTimeout(200);
-    const got = [await isOpen(page, who === 'pro' ? 'modal-pro-upgrade' : 'modal-paywall'), await page.evaluate(() => document.body.classList.contains('presentation-mode'))];
-    assert(String(got) === (who === 'club' ? 'false,true' : 'true,false'), `${who}: ${got}`);
-    if (who !== 'club') assert(/presentation mode/i.test(await page.textContent(who === 'pro' ? '#modal-pro-upgrade' : '#paywall-reason')), `${who}: it does not say why`);
     await ctx.close();
   }
 });
@@ -371,8 +359,9 @@ for (const engine of ['chromium', 'webkit']) {
   const queue = [...wanted];
   await Promise.all([1, 2, 3].map(async () => {
     for (let t; (t = queue.shift());) {
-      try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
-      catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+      const error = await attempt(t, engine, browser);
+      if (error === null) { console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
+      else { console.log(`  ✗ [${engine}] ${t.name}\n      ${error}`); failed++; }
     }
   }));
   await browser.close();
