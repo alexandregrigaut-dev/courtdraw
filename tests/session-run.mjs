@@ -153,7 +153,7 @@ test('without the switch Present is the one from before', async () => {
   const { ctx, page } = await open('iPhone', { sessions: [OLD], storage: { courtdraw_preview: '' } }); await list(page); await press(page, '[title="Present session"]'); await page.locator('#session-nav-bar').waitFor(); assert(!await page.locator('#session-run').count(), 'the new one'); await ctx.close();
 });
 test('the PDF is one tap away in the list', async () => {
-  const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('section').nth(4).waitFor(); assert(/1\. Flex Offense · 10 min/.test(await sheet.locator('body').innerText()), 'the list of blocks'); await ctx.close();
+  const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('section').nth(3).waitFor(); assert(/1\. Flex Offense · 10 min/.test(await sheet.locator('body').innerText()), 'the list of blocks'); await ctx.close();
 });
 for (const [size, [w, h]] of Object.entries(SCREENS)) test(`everything on one screen, large to touch, nothing jumps, ${size}`, async () => {
   const { ctx, page } = await opened(size, { sessions: [{ ...FULL, plays: FULL.plays.map((p, i) => (i === 3 ? { ...p, note: 'A long note. '.repeat(20) } : p)) }] }); await start(page); let first = null; const areas = [];

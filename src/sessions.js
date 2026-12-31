@@ -16,7 +16,7 @@
   document.head.insertAdjacentHTML('beforeend', `<style>
 #modal-session.sb .session-row .spi-move, #modal-session.sb .session-row .spi-remove { width: 44px; height: 44px; padding: 0; font-size: 15px; border-radius: 9px; }
 #modal-session.sb .session-row { gap: 6px; flex-wrap: wrap; } #modal-session.sb .session-row-info { flex: 1 0 100%; } #modal-session.sb .session-row-name { font-size: 16px; } #modal-session.sb .session-row-meta { font-size: 13px; }
-#modal-session.sb .session-row .sb-start { flex: 1; font-size: 16px; background: var(--accent); color: var(--on-accent); } #modal-session.sb .btn-accent { min-height: 44px; }
+#modal-session.sb .session-row .sb-start { flex: 1 0 96px; font-size: 16px; background: var(--accent); color: var(--on-accent); } #modal-session.sb .btn-accent { min-height: 44px; }
 #modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
 #modal-session.building .modal-header { padding: 4px 8px 4px 16px; }
 #session-build-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
@@ -276,17 +276,24 @@ span.sb-name { padding: 0 4px; }
   }
 
   // ── A session in the list: Start is the large one ──
+  const waiting = [];   // the links of the first list, until the script is there
   function row(el, s) {
-    const old = el.querySelector('[title="Present session"]'), start = document.createElement('button'), pdf = document.createElement('button');
+    const old = el.querySelector('[title="Present session"]'), start = document.createElement('button'), link = document.createElement('button'), pdf = document.createElement('button');
     start.className = 'spi-move sb-start'; start.title = 'Start session'; start.textContent = '▶ Start';
     start.onclick = () => { if (!window.sessionRun) return showToast('One moment, still loading.'); closeSessionModal(); sessionRun.start(s); };
+    link.className = 'spi-move'; link.title = 'Share by link'; link.textContent = '🔗';
+    link.onclick = () => showToast('One moment, still loading.');
     pdf.className = 'spi-move'; pdf.title = 'Print or PDF'; pdf.textContent = '🖨';
     pdf.onclick = () => exportSessionPDF(s);
-    old.replaceWith(start, pdf);
+    old.replaceWith(start, link, pdf);
+    if (window.sessionShare) sessionShare.prepare(link, s); else waiting.push([link, s]);
   }
-  const more = document.createElement('script');
-  more.src = '/src/session-run.js';
-  document.head.append(more);
+  for (const part of ['run', 'share']) {
+    const more = document.createElement('script');
+    more.src = `/src/session-${part}.js`;
+    if (part === 'share') more.onload = () => { for (const [b, s] of waiting.splice(0)) sessionShare.prepare(b, s); };
+    document.head.append(more);
+  }
 
   // ── The window ──
   function show(draft) {

@@ -17,6 +17,7 @@ const BOARD_FILES = [
   '/src/signup-analytics.js',
   '/src/sessions.js',
   '/src/session-run.js',
+  '/src/session-share.js',
   '/src/play-motion.js',
   '/tactics-library.js'
 ];

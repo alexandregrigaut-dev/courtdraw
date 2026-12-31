@@ -89,7 +89,7 @@
   // for the whole session, because on a court the internet comes and goes.
   function readyMade(id) {
     const steps = window.stepsOf?.(id);
-    if (!steps?.inApp) return null;
+    if (!steps?.inApp || run.shared && !mayWatch(id)) return null;   // by link, a play of Pro is its drawing
     return pages[id] ||= _stepsPage(steps.href).then(stepsFrom).catch(() => null);
   }
   function moving(steps) {
@@ -219,10 +219,11 @@
   function letSleep() { lock?.release?.().catch(() => {}); lock = null; }
   document.addEventListener('visibilitychange', stayAwake);
 
-  function start(session) {
+  // shared: it came by link, and nobody has to have Pro here.
+  function start(session, shared) {
     if (!session?.plays?.length) return showToast('This session is empty.');
     const r = interrupted(session);
-    run = { session, at: r ? r.at : 0, spent: r ? r.spent : [], since: null };
+    run = { session, at: r ? r.at : 0, spent: r ? r.spent : [], since: null, shared };
     // What ran when the phone closed the page went on running on the court.
     if (r?.since) run.spent[r.at] = (r.spent[r.at] || 0) + Date.now() - r.since;
     $('.sr-anew').hidden = !run.at;
@@ -245,7 +246,7 @@
     run = mover = pages = null;
     letSleep();
     box.classList.remove('open'); stage.textContent = '';
-    setPageColor('#1d4ed8');
+    setPageColor(document.querySelector('#session-cover.open') ? '#0a1628' : '#1d4ed8');
     if (whole && screenOf()) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
     whole = false;
     if (history.state?.sessionRun) history.back();

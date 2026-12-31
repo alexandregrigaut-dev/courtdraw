@@ -8,7 +8,7 @@
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <!-- A shared play leaves the address before anything else can read it. -->
   <!-- This tab keeps it for a reload, also the one a phone does by itself. -->
-  <script>(function(k,at){if(location.hash.indexOf('#s=')===0){window.sharedPlay=location.hash;history.replaceState(null,'',at);}try{var n=performance.getEntriesByType('navigation')[0],v=JSON.parse(sessionStorage.getItem(k)||'null');if(window.sharedPlay)sessionStorage.setItem(k,JSON.stringify({at:at,play:window.sharedPlay}));else if(v&&v.at===at&&(v.back||document.wasDiscarded||!n||n.type!=='navigate')){window.sharedPlay=v.play;sessionStorage.setItem(k,JSON.stringify({at:at,play:v.play}));}else sessionStorage.removeItem(k);}catch(e){}})('courtdraw_shared',location.pathname+location.search);</script>
+  <script>(function(k,at){if(/^#(s|session)=/.test(location.hash)){window.sharedPlay=location.hash;history.replaceState(null,'',at);}try{var n=performance.getEntriesByType('navigation')[0],v=JSON.parse(sessionStorage.getItem(k)||'null');if(window.sharedPlay)sessionStorage.setItem(k,JSON.stringify({at:at,play:window.sharedPlay}));else if(v&&v.at===at&&(v.back||document.wasDiscarded||!n||n.type!=='navigate')){window.sharedPlay=v.play;sessionStorage.setItem(k,JSON.stringify({at:at,play:v.play}));}else sessionStorage.removeItem(k);}catch(e){}if(/^#session=/.test(window.sharedPlay)){window.sharedSession=window.sharedPlay;delete window.sharedPlay;}})('courtdraw_shared',location.pathname+location.search);</script>
   <script src="/src/privacy-choice.js" data-meta data-app></script>
   <!-- Only for somebody who had a club here last time: see showKeptClub -->
   <script>try{if(localStorage.getItem('courtdraw_club_look')){window.keptSessionScript=document.createElement('script');keptSessionScript.src='/src/kept-session.js';document.head.appendChild(keptSessionScript);}}catch(e){}</script>
@@ -196,7 +196,7 @@ body.presentation-mode #pc-bar { display: none; }
 body.pc-on #pwa-banner { display: none; }
 /* A sheet or a full-screen list starts below the question, so that it can be
    answered at any moment, also on the first visit. */
-body.pc-on :is(.modal-backdrop, #pro-library-modal, #community-library-modal, #pwa-ios-modal, #watch-window) { top: var(--pc-h); }
+body.pc-on :is(.modal-backdrop, #pro-library-modal, #community-library-modal, #pwa-ios-modal, #watch-window, #session-cover, #session-run) { top: var(--pc-h); }
 body.pc-on :is(.modal-sheet, #pro-lib-panel, #community-lib-panel) { max-height: min(88vh, calc(100vh - var(--pc-h) - 12px)); max-height: min(88dvh, calc(100dvh - var(--pc-h) - 12px)); }
 body.pc-on #pwa-ios-modal-box { box-sizing: border-box; max-height: calc(100vh - var(--pc-h)); max-height: calc(100dvh - var(--pc-h)); overflow-y: auto; }
 body.mc-on #board-area { padding-top: 18px; }
@@ -5839,7 +5839,7 @@ function placeHint() {
     if (!state.tokenPositions.length) return;
     try { _hint = !localStorage.getItem('cd_board_hint') && !state.freeCourt && !state.savedTactics.length; } catch { _hint = false; }
   }
-  const alone = _hint && !playersSheetOpen() && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay;
+  const alone = _hint && !playersSheetOpen() && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay && !window.sharedSession;
   el.hidden = !alone;
   if (!alone) return;
   const board = canvas.parentElement.parentElement.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
@@ -6872,8 +6872,12 @@ function withSessionScript(then) {
   s.onerror = () => { s.remove(); showToast('Training Sessions did not load. Check your connection.', 4000); };
   document.head.appendChild(s);
 }
-// A block of a session is a play of the coach, a ready-made one or has no drawing.
-const blockPlay = p => (p.libraryId ? _libraryPlays().find(t => t.id === p.libraryId)
+// The link of a session, opened where the board is open: the top of this page takes it out of the address.
+window.addEventListener('hashchange', () => { if (/^#session=/.test(location.hash)) location.reload(); });
+
+// A block of a session is a play of the coach (in a session that came by link the play
+// itself), a ready-made one or has no drawing.
+const blockPlay = p => (p.play ? asOwnerSawIt(p.play) : p.libraryId ? _libraryPlays().find(t => t.id === p.libraryId)
   : p.tacticId ? asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId)) : null);
 const blockName = p => blockPlay(p)?.name || p.name || (p.kind ? 'Block' : '(deleted play)');
 
@@ -7165,10 +7169,12 @@ function exitSessionPresent() {
 function exportSessionPDF(session = _presentSession) {
   if (!session?.plays.length) return;
   return printPlays(session.name || 'Session', async () => {
-    const plays = [];
+    const plays = [], v2 = newSessions() || session.plays.some(isNewBlock);
+    // First the whole session on one page. What has no drawing needs no page of its own then.
+    if (v2) plays.push({ name: session.name || 'Session', pictures: [], words: true, rows: session.plays.map((p, i) => [i + 1, blockName(p), p.duration ? `${p.duration} min` : '', p.note || '']),
+      notes: `${session.plays.reduce((n, p) => n + (p.duration || 0), 0)} min` });
     for (const [i, p] of session.plays.entries()) {
       const tactic = blockPlay(p), name = `${i + 1}. ${blockName(p)}${p.duration ? ` · ${p.duration} min` : ''}`;
-      if (p.kind) { plays.push({ name, notes: p.note, words: true, pictures: [] }); continue; }
       if (!tactic) continue;
       const phases = tactic.phases?.length ? tactic.phases
         : [{ objects: tactic.objects, tokens: tactic.tokens?.length ? tactic.tokens : getDefaultTokensForCourt(tactic.courtId) }];
@@ -8585,7 +8591,7 @@ async function printPlays(title, plays) {
   try { made = (await plays()).filter(p => p.pictures.length || p.words); if (!made.length) throw new Error('nothing to print'); }
   catch (err) { console.warn('[CourtDraw] print:', err); win.close(); showToast('Export failed — could not render court.'); return; }
   const sheets = made.flatMap(p => {
-    const many = p.pictures.length > 1, list = p.words ? [`<section><h1>${e(p.name)}</h1>${p.notes ? `<p>${e(p.notes)}</p>` : ''}</section>`] : [];
+    const many = p.pictures.length > 1, list = p.words ? [`<section><h1>${e(p.name)}</h1>${p.notes ? `<p>${e(p.notes)}</p>` : ''}<table>${p.rows.map(r => `<tr>${r.map(c => `<td>${e(String(c))}</td>`).join('')}</tr>`).join('')}</table></section>`] : [];
     for (let i = 0; i < p.pictures.length; i += 4) {
       const head = i ? '' : (p.name ? `<h1>${e(p.name)}</h1>` : '') + (p.notes ? `<p>${e(p.notes)}</p>` : '');
       list.push(`<section class="${many ? 'many' : 'one'}">${head}<div>${p.pictures.slice(i, i + 4).map((src, j) =>
@@ -8606,6 +8612,7 @@ button{min-height:44px;padding:8px 16px;border:1.5px solid #fff;border-radius:8p
 section{padding:12px 16px}
 h1{font-size:16px;margin-bottom:4px} p{font-size:13px;line-height:1.4;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere}
 figcaption{font-size:13px;font-weight:700;margin-bottom:3px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4} td{border-top:1px solid #cbd5e1;padding:7px 14px 7px 0;vertical-align:top;overflow-wrap:anywhere} td:nth-child(2){font-weight:700;width:34%} td:nth-child(3){white-space:nowrap} td:nth-child(4){white-space:pre-wrap;width:50%} tr{break-inside:avoid}
 img{width:100%;height:auto;display:block}
 .many div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 @page{size:landscape;margin:10mm}
@@ -9921,7 +9928,7 @@ function closeModal(id) {
 // Windows, for keyboards and screen readers: one that opens has a name and
 // takes the focus, Tab stays in it, and the focus goes back to where it was
 // when the last one closes. The account menu does the same, without Tab.
-const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal, #watch-window, #session-run';
+const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal, #watch-window, #session-cover, #session-run';
 const isOpen = w => w.classList.contains('open') || w.classList.contains('visible');
 const openWindow = () => [...document.querySelectorAll(WINDOWS)].filter(isOpen).pop();
 let _focusBefore = null;
@@ -10776,6 +10783,7 @@ function init() {
   const _namedCourt = COURTS.some(c => c.id === _query.get('court'));
   const _invited = _namedCourt && _query.get('utm_source') === 'shared_board';
   _fromSharedPlay = sharedBoard ? 'shared' : _invited ? 'own' : null;
+  if (window.sharedSession) withSessionScript(() => {});   // src/session-share.js shows it
   startBars();
   buildColors();
   buildSelectBar();
@@ -10964,7 +10972,7 @@ function init() {
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the court their link names: the sport is chosen. Nor over a play
     // or the library they asked for. Nor over a board they have begun to use.
-    if (!hasBegun && !sharedBoard && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    if (!hasBegun && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
