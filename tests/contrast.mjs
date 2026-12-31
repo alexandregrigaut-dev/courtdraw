@@ -139,6 +139,11 @@ const SCREENS = {
     openSessionBuilder(); for (let i = 0; i < 100 && !window.sessionBuilder; i++) await new Promise(r => setTimeout(r, 50));
     sessionBuilder.edit(state.savedSessions[0]); if (!document.querySelector('.sb-total.over')) throw new Error('no session');
   },
+  onCourt:    async () => {
+    for (let i = 0; i < 100 && !window.sessionRun; i++) await new Promise(r => setTimeout(r, 50));
+    sessionRun.start(state.savedSessions[0]); if (!document.querySelector('.sr-note').textContent) throw new Error('no note');
+  },
+  offCourt:   () => document.querySelector('.sr-exit').click(),
   adding:     () => document.getElementById('session-build-view').classList.add('adding'),
   formations: () => { switchCourt('football_full', false, true); toggleFormationsPanel(); },
   toast:      () => showToast('Saved to your plays', 9000),

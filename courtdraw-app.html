@@ -4472,26 +4472,31 @@ let _courtBox = null, _courtBoxOf = null;
 // Where the lines of the court on the screen are.
 function courtBox() {
   if (courtSvg.firstElementChild === _courtBoxOf && _courtBox) return _courtBox;
+  _courtBoxOf = courtSvg.firstElementChild;
+  return (_courtBox = linesOf(courtSvg, state.courtId));
+}
+function linesOf(svg, courtId) {
   let x1 = 1000, y1 = 600, x2 = 0, y2 = 0;
-  for (const e of courtSvg.querySelectorAll('rect, line, circle, ellipse, path, polygon, polyline')) {
+  for (const e of svg.querySelectorAll('rect, line, circle, ellipse, path, polygon, polyline')) {
     if (e.closest('defs, clipPath') || e.hasAttribute('clip-path')) continue;
     const b = e.getBBox();
     if (b.width >= 1000) continue;                              // the ground
     x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height);
   }
-  _courtBoxOf = courtSvg.firstElementChild;
-  return (_courtBox = x2 > x1 && y2 > y1 && state.courtId !== 'whiteboard' ? [x1, y1, x2, y2] : [0, 0, 1000, 600]);
+  return x2 > x1 && y2 > y1 && courtId !== 'whiteboard' ? [x1, y1, x2, y2] : [0, 0, 1000, 600];
 }
 // Everything on the board, as [x1, y1, x2, y2] on it and the room it needs in px.
 // A player is seen whole, also on the edge of the board; a line ends there.
 function thingsOnBoard(phases = state.phases || []) {
+  return thingsIn([...phases, { tokens: state.tokenPositions, objects: state.objects }]);
+}
+function thingsIn(phases) {
   const all = [];
   const add = (tokens, objects) => {
     for (const t of tokens || []) if (t && Array.isArray(t.pct)) all.push([t.pct[0] * 1000, t.pct[1] * 600, t.pct[0] * 1000, t.pct[1] * 600, t.team === 'ball' ? 9 : 17, true]);
     for (const o of objects || []) { const b = o && getObjectBbox(o); if (b) all.push([b.minX, b.minY, b.maxX, b.maxY, 8]); }
   };
   for (const p of phases) if (p) add(p.tokens, p.objects);
-  add(state.tokenPositions, state.objects);
   return all.filter(b => b.slice(0, 5).every(Number.isFinite));
 }
 function startView(elW, elH) {
@@ -6949,6 +6954,7 @@ function renderSessionList() {
     row.querySelector('[title="Present session"]').addEventListener('click', () => { closeSessionModal(); presentSession(i); });
     row.querySelector('[title="Edit session"]').addEventListener('click', () => editSession(i));
     row.querySelector('[title="Delete session"]').addEventListener('click', () => deleteSession(i));
+    if (newSessions()) window.sessionBuilder?.row(row, s);
     body.appendChild(row);
   }
 }
@@ -7156,11 +7162,11 @@ function exitSessionPresent() {
 }
 
 // ── Export session as PDF ────────────────────
-function exportSessionPDF() {
-  if (!_presentSession || !_presentSession.plays.length) return;
-  return printPlays(_presentSession.name || 'Session', async () => {
+function exportSessionPDF(session = _presentSession) {
+  if (!session?.plays.length) return;
+  return printPlays(session.name || 'Session', async () => {
     const plays = [];
-    for (const [i, p] of _presentSession.plays.entries()) {
+    for (const [i, p] of session.plays.entries()) {
       const tactic = blockPlay(p), name = `${i + 1}. ${blockName(p)}${p.duration ? ` · ${p.duration} min` : ''}`;
       if (p.kind) { plays.push({ name, notes: p.note, words: true, pictures: [] }); continue; }
       if (!tactic) continue;
@@ -9915,7 +9921,7 @@ function closeModal(id) {
 // Windows, for keyboards and screen readers: one that opens has a name and
 // takes the focus, Tab stays in it, and the focus goes back to where it was
 // when the last one closes. The account menu does the same, without Tab.
-const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal, #watch-window';
+const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal, #watch-window, #session-run';
 const isOpen = w => w.classList.contains('open') || w.classList.contains('visible');
 const openWindow = () => [...document.querySelectorAll(WINDOWS)].filter(isOpen).pop();
 let _focusBefore = null;
@@ -11452,6 +11458,14 @@ async function _stepsPage(href) {
   return new DOMParser().parseFromString(await res.text(), 'text/html');
 }
 
+// What moves in it: the movements, the sentences of every beat, how long each beat
+// stays at least so that they can be read, and the lying and the upright drawing.
+function stepsFrom(page) {
+  const moves = JSON.parse(page.getElementById('pl-moves').textContent), says = [...page.querySelectorAll('.pl-steps li')].map(li => ({ beat: Number(li.dataset.b), text: li.textContent }));
+  const beats = moves.beats.map((b, i) => says.map((s, n) => ({ ...s, no: n + 1 })).filter(s => s.beat === i)), long = beats.map(b => b.map(s => s.text).join(' ').length);
+  return { moves, says, beats, long, read: long.map(n => 900 + n * 42), drawings: [...page.querySelectorAll('.pl-board svg')].map(s => document.importNode(s, true)) };
+}
+
 // Two of our plays in every sport move for everybody, the others with Pro, Club or
 // a trial. Every way to a play that moves goes through watchPlay().
 const mayWatch = id => stepsOf(id).free || state.isPro || state.isClub;
@@ -11515,14 +11529,13 @@ async function openWatch(id, place) {
   try {
     const page = await _stepsPage(href);
     if (_watch !== mine) return;
-    const moves = JSON.parse(page.getElementById('pl-moves').textContent), says = [...page.querySelectorAll('.pl-steps li')].map(li => ({ beat: Number(li.dataset.b), text: li.textContent }));
-    const beats = moves.beats.map((b, i) => says.map((s, n) => ({ ...s, no: n + 1 })).filter(s => s.beat === i)), long = b => b.map(s => s.text).join(' ').length;
+    const { moves, says, beats, long, read, drawings } = stepsFrom(page);
     part('.ww-say').innerHTML = beats.map(b => `<p>${b.map(s => `<span><b>${s.no}</b> ${escHtml(s.text).replace(' ', '</span> ')}`).join(' ')}</p>`).join('');
-    part('.ww-say').classList.toggle('long', Math.max(...beats.map(long)) > 130);
+    part('.ww-say').classList.toggle('long', Math.max(...long) > 130);
     part('.ww-marks').innerHTML = says.map(() => '<i></i>').join('');
-    mine.drawings = [...page.querySelectorAll('.pl-board svg')].map(s => document.importNode(s, true));
+    mine.drawings = drawings;
     _fitWatch();
-    mine.motion = window.playMotion({ moves, svgs: [mine.drawing], read: beats.map(b => 900 + long(b) * 42), show: s => {
+    mine.motion = window.playMotion({ moves, svgs: [mine.drawing], read, show: s => {
       const at = Math.max(0, s.at);
       w.querySelectorAll('.ww-say p').forEach((p, i) => p.classList.toggle('now', i === at));
       w.querySelectorAll('.ww-marks i').forEach((m, i) => { m.className = says[i].beat === at ? 'now' : says[i].beat < at ? 'was' : ''; });
@@ -11540,18 +11553,18 @@ async function openWatch(id, place) {
 
 // The upright or the lying drawing, as large as the room allows: upright on an
 // upright phone, elsewhere the one with the larger players.
-function _fitWatch() {
-  if (!_watch?.drawings) return;
-  const stage = document.querySelector('.ww-stage'), css = getComputedStyle(stage), W = stage.clientWidth, H = stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+function _fitWatch() { if (_watch?.drawings) fitDrawing(_watch, document.querySelector('.ww-stage')); }
+function fitDrawing(on, stage) {
+  const css = getComputedStyle(stage), W = stage.clientWidth, H = stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
   const four = v => v.split(' ').map(Number), part = s => four(s.dataset.part ||= s.getAttribute('viewBox')), scale = s => { const [, , w, h] = part(s); return Math.min(W / w, H / h); }, players = s => scale(s) * Number(s.querySelector('[data-ball]').dataset.size);
-  const [lying, upright] = ['lying', 'upright'].map(c => _watch.drawings.find(s => s.classList.contains(c)));
+  const [lying, upright] = ['lying', 'upright'].map(c => on.drawings.find(s => s.classList.contains(c)));
   const s = innerHeight > innerWidth && innerWidth < 600 || players(upright) > players(lying) ? upright : lying, k = scale(s);
   // More of the court where there is room for it, and never beyond its end.
   const [x, y, w, h] = part(s), [X, Y, wide, high] = four(s.dataset.room), more = (at, long, from, all, room) => { const n = Math.max(long, Math.min(all, room / k)); return [Math.min(Math.max(at - (n - long) / 2, Math.min(from, at)), Math.max(from + all, at + long) - n), n]; };
   const [left, across] = more(x, w, X, wide, W), [top, down] = more(y, h, Y, high, H);
   s.setAttribute('viewBox', [left, top, across, down].map(v => v.toFixed(1)).join(' '));
   s.style.cssText = `width:${across * k}px;height:${down * k}px`;
-  if (_watch.drawing !== s) { stage.replaceChildren(s); _watch.drawing = s; _watch.motion?.use([s]); }
+  if (on.drawing !== s) { stage.replaceChildren(s); on.drawing = s; on.motion?.use([s]); }
 }
 atStart(() => new ResizeObserver(_fitWatch).observe(document.querySelector('.ww-stage')));
 

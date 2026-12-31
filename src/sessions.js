@@ -15,7 +15,8 @@
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #modal-session.sb .session-row .spi-move, #modal-session.sb .session-row .spi-remove { width: 44px; height: 44px; padding: 0; font-size: 15px; border-radius: 9px; }
-#modal-session.sb .session-row { gap: 6px; } #modal-session.sb .btn-accent { min-height: 44px; }
+#modal-session.sb .session-row { gap: 6px; flex-wrap: wrap; } #modal-session.sb .session-row-info { flex: 1 0 100%; } #modal-session.sb .session-row-name { font-size: 16px; } #modal-session.sb .session-row-meta { font-size: 13px; }
+#modal-session.sb .session-row .sb-start { flex: 1; font-size: 16px; background: var(--accent); color: var(--on-accent); } #modal-session.sb .btn-accent { min-height: 44px; }
 #modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
 #modal-session.building .modal-header { padding: 4px 8px 4px 16px; }
 #session-build-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
@@ -157,7 +158,7 @@ span.sb-name { padding: 0 4px; }
     const li = document.createElement('li'), play = blockPlay(p), hasNote = !!p.note || noteOpen.has(p), last = now.plays.length - 1;
     li.className = 'sb-block';
     li.innerHTML = `<div class="sb-row"><span class="sb-grip" aria-hidden="true">⠿</span>
-      <span class="sb-pic" aria-hidden="true">${p.kind ? KINDS.find(k => k[0] === p.kind)?.[3] || '✏️' : play ? thumb(play) : '?'}</span>
+      <span class="sb-pic" aria-hidden="true">${p.kind ? sessionBuilder.iconOf(p.kind) : play ? thumb(play) : '?'}</span>
       ${p.kind ? '<input type="text" class="sb-name" maxlength="50" placeholder="Name of the block" aria-label="Name of the block" autocomplete="off">' : `<span class="sb-name">${e(blockName(p))}</span>`}
       <button class="sb-out">✕</button></div>
       <div class="sb-row"><button class="sb-less">−</button><span class="sb-time"><input type="number" class="sb-min" inputmode="numeric" min="1" max="999" placeholder="–"><span aria-hidden="true">min</span></span><button class="sb-plusmin">+</button>
@@ -204,9 +205,10 @@ span.sb-name { padding: 0 4px; }
       for (let i = from - 1; i >= 0 && spot[from].top + by < spot[i].mid; i--) to = i;
       all.forEach((b, i) => { if (b !== li) b.style.transform = i > from && i <= to ? `translateY(${-step}px)` : i < from && i >= to ? `translateY(${step}px)` : ''; });
     };
-    const roll = () => {
-      const b = plan.getBoundingClientRect(), before = plan.scrollTop;
-      plan.scrollTop += y < b.top + 50 ? -8 : y > b.bottom - 50 ? 8 : 0;
+    let last = performance.now();
+    const roll = now => {
+      const b = plan.getBoundingClientRect(), before = plan.scrollTop, by = Math.min(40, Math.max(1, (now - last) / 2)); last = now;
+      plan.scrollTop += y < b.top + 50 ? -by : y > b.bottom - 50 ? by : 0;
       if (plan.scrollTop !== before) place();
       frame = requestAnimationFrame(roll);
     };
@@ -273,6 +275,19 @@ span.sb-name { padding: 0 4px; }
     }
   }
 
+  // ── A session in the list: Start is the large one ──
+  function row(el, s) {
+    const old = el.querySelector('[title="Present session"]'), start = document.createElement('button'), pdf = document.createElement('button');
+    start.className = 'spi-move sb-start'; start.title = 'Start session'; start.textContent = '▶ Start';
+    start.onclick = () => { if (!window.sessionRun) return showToast('One moment, still loading.'); closeSessionModal(); sessionRun.start(s); };
+    pdf.className = 'spi-move'; pdf.title = 'Print or PDF'; pdf.textContent = '🖨';
+    pdf.onclick = () => exportSessionPDF(s);
+    old.replaceWith(start, pdf);
+  }
+  const more = document.createElement('script');
+  more.src = '/src/session-run.js';
+  document.head.append(more);
+
   // ── The window ──
   function show(draft) {
     now = draft; noteOpen = new Set(); sport = null;
@@ -303,6 +318,8 @@ span.sb-name { padding: 0 4px; }
     _sessionEditIdx = i < 0 ? null : i;
     _sessionDraft = { name: now.name, plays: now.plays.map(p => (p.kind ? { ...p, name: p.name.trim() || 'Block' } : p)) };
     dropDraft(); view.style.display = 'none';
+    // Its ready-made plays are kept with the board (sw.js), so that they move without internet too.
+    for (const p of now.plays) { const steps = p.libraryId && stepsOf(p.libraryId); if (steps?.inApp) fetch(steps.href).catch(() => {}); }
     storeSession(now.name.trim() || today(), now.target ? { target: now.target } : undefined);
   }
 
@@ -317,5 +334,5 @@ span.sb-name { padding: 0 4px; }
   $('.sb-back').onclick = () => { if (changed() && !confirm('Leave without saving? Your changes are lost.')) return; dropDraft(); showList(); };
 
   box.classList.add('sb');
-  window.sessionBuilder = { open, edit };
+  window.sessionBuilder = { open, edit, row, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
 })();
