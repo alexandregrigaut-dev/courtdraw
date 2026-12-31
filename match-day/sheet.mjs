@@ -5,10 +5,12 @@
 //   { game, formation, periods, minutes, changes, names, notes, courts }
 //   courts  for each block a name or null for each spot; notes as in teams.mjs.
 //           trained: who has the tick for the front row, never in a link; uncontested.
-//           In sets also liberos and allSets, when they are there. By lines there
+//           In sets also liberos and allSets, when they are there, and with rotations:
+//           true all that is said about them: see SPORTS in teams.mjs. By lines there
 //           are no courts and no notes, but lines: see lineSheet() in lines.mjs
-import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf, rolesOf } from './teams.mjs';
+import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf, rotatedBy, rolesOf } from './teams.mjs';
 import { countWords, goalWords, lineBlocks, linePlayers, lineSheet, unitWords } from './lines.mjs';
+import { rotationsOf, setsOf } from './rotations.mjs';
 import { blocksFrom, blocksOf, frontMissing, lengthOf, minutes, schedule, shortTime, sureOf, timeThere } from './schedule.mjs';
 
 export function sheetOf(s) {
@@ -16,8 +18,9 @@ export function sheetOf(s) {
   const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
   const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
     .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
-  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.onlyProp ? { onlyProp: s.onlyProp } : {}), ...(s.onlyHooker ? { onlyHooker: s.onlyHooker } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.rotations ? { ...given(rotatedBy(s)), ...(s.bySetter ? { bySetter: true } : {}), rotations: true } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.onlyProp ? { onlyProp: s.onlyProp } : {}), ...(s.onlyHooker ? { onlyHooker: s.onlyHooker } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
 }
+const given = lists => Object.fromEntries(Object.entries(lists).filter(([, list]) => list.length));
 // What there is to read on it: { title, blocks, players }, who is only in goal last.
 export function readSheet(x) {
   if (x.lines) {
@@ -56,7 +59,7 @@ export function withoutNames(names) {
 export function relabel({ trained, onlyProp, onlyHooker, ...x }, labels) {
   const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
   if (x.lines) return { ...x, names: labels, lines: { ...x.lines, keeper: to(x.lines.keeper), other: to(x.lines.other), orders: x.lines.orders.map(o => o.map(to)) } };
-  return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}) };
+  return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}), ...given(Object.fromEntries(Object.entries(rotatedBy(x)).map(([key, list]) => [key, list.map(to)]))) };
 }
 
 // Numbers of a few bits each, then the names, as letters that every messenger
@@ -64,10 +67,10 @@ export function relabel({ trained, onlyProp, onlyHooker, ...x }, labels) {
 // Links are out there: the order of the games and formations stays. The first four
 // games keep the link of the beginning, which has room for eight; the others have
 // one with room for 64, and those in sets a third kind, with sets for minutes.
-// A fourth one carries lines.
+// A fourth one carries lines, and a fifth one sets with their rotations.
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', NOBODY = 31, OLDEST = 4;
 const sum = text => { let h = 7; for (const c of text) h = (h * 31 + c.charCodeAt(0)) % 1296; return h.toString(36).padStart(2, '0'); };
-const kindOf = (game, lines) => (lines ? 4 : SPORTS[GAMES[game].sport].sets ? 3 : Object.keys(GAMES).indexOf(game) < OLDEST ? 1 : 2);
+const kindOf = (game, lines, rotations) => (lines ? 4 : SPORTS[GAMES[game].sport].sets ? (rotations ? 5 : 3) : Object.keys(GAMES).indexOf(game) < OLDEST ? 1 : 2);
 export function pack(x) {
   let bits = '';
   const put = (n, size) => { bits += n.toString(2).padStart(size, '0'); }, who = name => (name === null ? NOBODY : x.names.indexOf(name)), ending = () => {
@@ -75,7 +78,7 @@ export function pack(x) {
     const text = bits.match(/.{1,6}/g).map(b => LETTERS[parseInt(b.padEnd(6, '0'), 2)]).join('');
     return text + sum(text);
   }, length = lengthOf(x), game = Object.keys(GAMES).indexOf(x.game);
-  const kind = kindOf(x.game, x.lines);
+  const kind = kindOf(x.game, x.lines, x.rotations), inSets = kind === 3 || kind === 5;
   put(kind, 4); put(game, kind === 1 ? 3 : 6);
   put(Object.keys(GAMES[x.game].formations).indexOf(x.formation), 4);
   if (kind === 4) {
@@ -83,7 +86,8 @@ export function pack(x) {
     put(x.periods, 3); put(x.minutes, 6); put(count[0], 3); put(count[1], 3); put(+share, 1); put(forwards, 5); put(who(keeper), 5); put(who(other), 5); put(x.names.length, 5); for (const name of orders.flat()) put(who(name), 5);
     return ending();
   }
-  put(x.periods, 3); if (kind === 3) { put(x.changes, 1); put(+!!x.allSets, 1); put(liberosOf(x).length, 2); for (const name of liberosOf(x)) put(who(name), 5); } else { put(x.minutes, 6); put(x.changes, 3); }
+  put(x.periods, 3); if (inSets) { put(x.changes, 1); put(+!!x.allSets, 1); put(liberosOf(x).length, 2); for (const name of liberosOf(x)) put(who(name), 5); } else { put(x.minutes, 6); put(x.changes, 3); }
+  if (kind === 5) { put(+!!x.bySetter, 1); for (const list of Object.values(rotatedBy(x))) { put(list.length, 5); for (const name of list) put(who(name), 5); } }
   if (sportOf(x).front) put(+!!x.uncontested, 1);
   put(x.names.length, 5); put(x.notes.length, 5);
   for (const n of x.notes) { put(who(n.name), 5); put(n.from / length, 5); put(n.to === null ? blocksOf(x) : n.to / length, 5); }
@@ -97,12 +101,13 @@ export function unpack(packed) {
   const bits = [...text].map(c => LETTERS.indexOf(c).toString(2).padStart(6, '0')).join('');
   let at = 0; const take = size => { const n = parseInt(bits.slice(at, at + size) || '0', 2); at += size; return n; };
   const link = take(4), game = Object.keys(GAMES)[take(link === 1 ? 3 : 6)];
-  if (!game || (link === 4 ? !sportOf({ game }).units : kindOf(game) !== link || sportOf({ game }).units === 'always')) return null;
+  if (!game || (link === 4 ? !sportOf({ game }).units : kindOf(game, null, link === 5) !== link || sportOf({ game }).units === 'always')) return null;
   const formation = Object.keys(GAMES[game].formations)[take(4)];
   if (formation === undefined) return null;
   if (link === 4) return unpackLines({ game, formation }, take, () => { const bytes = []; while (at + 8 <= bits.length) bytes.push(take(8)); return new TextDecoder().decode(new Uint8Array(bytes)).split('\n'); });
   let x = { game, formation, periods: take(3) }, liberos = [];
-  if (link === 3) { x = setAllSets({ ...x, minutes: 1, changes: take(1) }, take(1)); liberos = Array.from({ length: take(2) }, () => take(5)); } else x = { ...x, minutes: take(6), changes: take(3) };
+  if (link === 3 || link === 5) { x = setAllSets({ ...x, minutes: 1, changes: take(1) }, take(1)); liberos = Array.from({ length: take(2) }, () => take(5)); } else x = { ...x, minutes: take(6), changes: take(3) };
+  const bySetter = link === 5 && take(1), turns = link === 5 ? Object.keys(rotatedBy(x)).map(key => [key, Array.from({ length: take(5) }, () => take(5))]) : [];
   if (sportOf(x).front && take(1)) x = { ...x, uncontested: true };
   const count = take(5), late = take(5);
   if (!isTime(x) || !count || count > MOST || late > count) return null;
@@ -114,7 +119,9 @@ export function unpack(packed) {
   if (!notes.every(([p, from, to]) => known(p) && from < to && to <= blocks) || new Set(notes.map(n => n[0])).size !== late) return null;
   if (!courts.every(c => c.every(i => i === NOBODY || known(i)) && new Set(c.filter(known)).size === c.filter(known).length)) return null;
   if (liberos.length > 2 || (liberos.length && !GAMES[game].libero) || !liberos.every(i => known(i) && !courts.flat().includes(i)) || new Set(liberos).size !== liberos.length) return null;
-  return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })), ...(liberos.length ? { liberos: liberos.map(i => names[i]) } : {}) };
+  const [setters, relieved, servedFor] = turns.map(([, list]) => list);
+  if (turns.some(([, list]) => !list.every(i => known(i) && !liberos.includes(i)) || new Set(list).size !== list.length) || (relieved?.length && !liberos.length) || servedFor?.some(i => !relieved.includes(i)) || setters?.length > count) return null;
+  return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })), ...(liberos.length ? { liberos: liberos.map(i => names[i]) } : {}), ...given(Object.fromEntries(turns.map(([key, list]) => [key, list.map(i => names[i])]))), ...(bySetter ? { bySetter: true } : {}), ...(link === 5 ? { rotations: true } : {}) };
 }
 
 function unpackLines(what, take, rest) {
@@ -161,18 +168,46 @@ const LEAST = 9, FILL = 26;
 export function drawSheet(x, court, measure, { toFill = false } = {}) {
   const best = down => [[1, true], [2, true], [2], [3], [4]].map(([columns, beside]) => drawWith(x, court, measure, columns, !!beside, down)).filter(Boolean).reduce((a, b) => ((b.pages.length - a.pages.length || b.cramped - a.cramped || a.size - b.size) < 0 ? b : a));
   const plain = best(0), filled = toFill && plain.pages.length === 1 ? best(FILL) : null;
-  return (filled?.pages.length === 1 ? filled : plain).pages;
+  return [...(filled?.pages.length === 1 ? filled : plain).pages, ...(x.rotations ? rotationsOf(x).map(one => drawRotations(x, one, measure)) : [])];
 }
-// { pages, size, cramped } with the size of the changes, or null when it does not work like that.
-function drawWith(x, court, measure, columns, beside, lower) {
-  const { title, blocks, players } = readSheet(x), { width: W, height: H } = PAPER, n = v => Math.round(v * 100) / 100;
-  const write = (px, y, text, size, { bold = false, end = '' } = {}) => (text === '' ? '' : `<text x="${n(px)}" y="${n(y)}" font-size="${size}"${bold ? ' font-weight="700"' : ''}${end ? ` text-anchor="${end}"` : ''}>${clean(text)}</text>`);
-  const rule = (x1, y, x2, wide) => `<path d="M${n(x1)} ${n(y)}H${n(x2)}" stroke="#000" stroke-width="${wide}"/>`;
+// To write, to cut what is too long, and lines.
+const round = v => Math.round(v * 100) / 100;
+function penOf(measure) {
+  const write = (px, y, text, size, { bold = false, end = '', white = false } = {}) => (text === '' ? '' : `<text x="${round(px)}" y="${round(y)}" font-size="${size}"${bold ? ' font-weight="700"' : ''}${end ? ` text-anchor="${end}"` : ''}${white ? ' fill="#fff"' : ''}>${clean(text)}</text>`);
+  const rule = (x1, y, x2, wide) => `<path d="M${round(x1)} ${round(y)}H${round(x2)}" stroke="#000" stroke-width="${wide}"/>`;
   const cut = (text, size, bold, room) => {
     if (measure(text, size, bold) <= room) return text;
     let all = [...text]; while (all.length > 1 && measure(`${all.join('').trim()}…`, size, bold) > room) all.pop();
     return `${all.join('').trim()}…`;
   };
+  return { write, rule, cut };
+}
+// A sheet with the rotations of one set: two courts beside each other, the net on top.
+// Who serves has a black mark, the setter an S and the libero an L.
+function drawRotations(x, { rows, courts, words, setter, libero, away, ...one }, measure) {
+  const { write, rule, cut } = penOf(measure), { width: W, height: H } = PAPER, page = [], apart = 26, wide = (W - apart) / 2, lines = [];
+  for (const w of words) for (const word of w.split(' ')) { const line = `${lines.at(-1) ?? ''} ${word}`.trim(); if (!lines.length || word === w.split(' ')[0] || measure(line, 11, false) > W) lines.push(word); else lines[lines.length - 1] = line; }
+  const top = 60, foot = H - FOOT - 14 * lines.length, step = (foot - top) / Math.ceil(courts.length / 2), high = Math.min(120, step - 42);
+  const who = [setter === null ? '' : `S is the setter, ${setter}.`, libero === null || !away.length ? '' : `L is the libero, ${libero}.`].filter(Boolean).join(' '), title = `Rotations, ${setsOf(one)}`;
+  page.push(write(0, 20, 'Match Day', 22, { bold: true }), write(W, 20, readSheet(x).title, 12, { bold: true, end: 'end' }), rule(0, 29, W, 1.5), write(0, 47, title, 14, { bold: true }), write(W, 47, cut(who, 12, false, W - measure(title, 14, true) - 20), 12, { end: 'end' }));
+  courts.forEach((c, k) => {
+    const x0 = (k % 2) * (wide + apart), y0 = top + Math.floor(k / 2) * step, y1 = y0 + 21, cell = wide / Math.max(...rows.map(r => r.length)), half = high / 2;
+    page.push(write(x0, y0 + 14, c.head, 14, { bold: true }), write(x0 + wide, y0 + 14, c.note, 11, { end: 'end' }), `<rect x="${round(x0)}" y="${round(y1)}" width="${round(wide)}" height="${round(high)}" fill="none" stroke="#000"/>`, rule(x0 - 5, y1, x0 + wide + 5, 4), `<path d="M${round(x0)} ${round(y1 + half)}H${round(x0 + wide)}" stroke="#000" stroke-width="0.75" stroke-dasharray="4 3"/>`);
+    rows.forEach((row, r) => row.forEach((pos, i) => {
+      const p = c.spots.find(s => s.pos === pos), mid = x0 + wide / 2 + (i - (row.length - 1) / 2) * cell, y = y1 + r * half + half / 2, tag = [pos, p.serves ? 'serves' : '', p.setter ? 'S' : '', p.libero ? 'L' : ''].filter(Boolean).join(' '), long = measure(tag, 9.5, true) + 8; let size = 15;
+      while (size > 10 && measure(p.name ?? '', size, true) > cell - 6) size -= 0.5;
+      if (p.serves) page.push(`<rect x="${round(mid - long / 2)}" y="${round(y - 19)}" width="${round(long)}" height="14" rx="3" fill="#000"/>`);
+      page.push(write(mid, y - 8.6, tag, 9.5, { bold: p.serves, end: 'middle', white: p.serves }), write(mid, y + 11, p.name === null ? '–' : cut(p.name, size, true, cell - 6), size, { bold: true, end: 'middle' }));
+    }));
+    page.push(write(x0, y1 + high + 13, cut(c.said, 11, false, wide), 11));
+  });
+  lines.forEach((line, i) => page.push(write(0, foot + 10 + i * 14, line, 11)));
+  page.push(write(W, H - 3, 'courtdraw.app/match-day', 9, { end: 'end' }));
+  return page.join('');
+}
+// { pages, size, cramped } with the size of the changes, or null when it does not work like that.
+function drawWith(x, court, measure, columns, beside, lower) {
+  const { title, blocks, players } = readSheet(x), { width: W, height: H } = PAPER, n = round, { write, rule, cut } = penOf(measure);
 
   // The changes, in one size: rows with their height. In sets the first one is a row
   // too: who starts each set and who is on the bench, and in the middle who comes for whom.

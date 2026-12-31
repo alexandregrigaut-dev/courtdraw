@@ -34,7 +34,9 @@ export const MOST = 24, LONGEST = 30, MOST_PERIODS = 4, MOST_MINUTES = 60;
 //   sets    the match is played in sets and not by the clock: `periods` are the
 //           sets there can be, 3 or 5, a set counts as 1 in `minutes`, and
 //           `changes` is 1 when pairs change in the middle of each set. allSets is
-//           there and true when all are played, liberos when there is one or two
+//           there and true when all are played, liberos when there is one or two.
+//           For the rotations, when there are some: setters, relieved (for whom the
+//           libero comes in) and servedFor, all [names]; bySetter and rotations: true
 //   units   whole lines change on the go: see lines.mjs. 'always', or as a 'choice'
 //   front   what each of the first spots is in the front row: only for players whom
 //           the coach has ticked for it. The state has then trained: [names] when
@@ -266,17 +268,35 @@ export function setText(s, text) {
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
   if (s.units) s = { ...s, units: { ...s.units, own: s.units.own.map(x => ({ ...x, order: x.order.map(keep) })) } };
-  return remade(was, { ...withRoles({ ...withLiberos(s, liberos), names }, rolesStill(s, names)), text, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+  const turns = Object.fromEntries(Object.entries(rotatedBy(s)).map(([key, list]) => [key, list.map(keep).filter(Boolean)]));
+  return remade(was, { ...withRoles(withTurns({ ...withLiberos(s, liberos), names }, turns), rolesStill(s, names)), text, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
 
 // In volleyball one or two may be the libero: neither on the court nor on the bench,
 // and outside the fair share. A team without one does not know the word.
 export const liberosOf = s => s.liberos ?? [];
 function withLiberos({ liberos, ...s }, now) { return now.length ? { ...s, liberos: now } : s; }
+// Who sets, for whom the libero comes in, and for whom of them the libero serves. The
+// same names count in every set; in one with two setters it is the first of the list.
+const TURNS = ['setters', 'relieved', 'servedFor'], TURN_WISHES = ['bySetter', 'rotations'];
+export const rotatedBy = s => Object.fromEntries(TURNS.map(key => [key, s[key] ?? []]));
+export function withTurns(s, part) {
+  const now = { ...rotatedBy(s), ...part }, next = { ...s }, free = name => s.names.includes(name) && !liberosOf(s).includes(name), wish = key => part[key] ?? s[key];
+  now.setters = now.setters.filter(free); now.relieved = liberosOf(s).length ? now.relieved.filter(free) : []; now.servedFor = now.servedFor.filter(name => now.relieved.includes(name));
+  for (const key of [...TURNS, ...TURN_WISHES]) delete next[key];
+  return { ...next, ...Object.fromEntries(TURNS.filter(key => now[key].length).map(key => [key, now[key]])), ...Object.fromEntries(TURN_WISHES.filter(wish).map(key => [key, true])) };
+}
+// In a set with these six: this one, or nobody of them.
+export function chooseFor(s, key, six, name) { return withTurns(s, { [key]: name === null ? rotatedBy(s)[key].filter(n => !six.includes(n)) : [name, ...rotatedBy(s)[key].filter(n => n !== name)] }); }
+function areTurns(s) {
+  const names = (list, from) => list === undefined || (Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => from.includes(n))), others = s.names.filter(n => !liberosOf(s).includes(n));
+  if (!sportOf(s).sets) return [...TURNS, ...TURN_WISHES].every(key => s[key] === undefined);
+  return names(s.setters, others) && names(s.relieved, liberosOf(s).length ? others : []) && names(s.servedFor, s.relieved ?? []) && TURN_WISHES.every(key => s[key] === undefined || s[key] === true);
+}
 export function setAllSets({ allSets, ...s }, all) { return all ? { ...s, allSets: true } : s; }
 export function setLiberos(s, now) {
   const court = s.court.map(n => (now.includes(n) ? null : n)), back = liberosOf(s).filter(n => !now.includes(n));
-  return seated({ ...withLiberos(s, now), court, bench: [...s.bench.filter(n => !now.includes(n)), ...back] });
+  return seated(withTurns({ ...withLiberos(s, now), court, bench: [...s.bench.filter(n => !now.includes(n)), ...back] }, {}));
 }
 
 // By lines, or by minutes as before.
@@ -312,6 +332,7 @@ export function setGame(s, game) {
   // A time in sets says nothing about one in minutes, nor when somebody comes.
   if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
   if (!GAMES[game].libero) s = setLiberos(s, []);
+  if (!sportOf({ game }).sets) s = withTurns(s, { setters: [], bySetter: false, rotations: false });
   const typed = isTyped(s);
   if (!SPORTS[GAMES[game].sport].front) { const { uncontested, ...rest } = withRoles(s, () => []); s = rest; }
   s = setByLines(s, SPORTS[GAMES[game].sport].units === 'always');
@@ -361,6 +382,7 @@ export function isState(s) {
   if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
+  if (!areTurns(s)) return false;
   const some = (list, of) => list === undefined || (!!sportOf(s).front && Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => of.includes(n)));
   if (!some(s.trained, s.names) || !some(s.onlyProp, trainedOf(s)) || !some(s.onlyHooker, trainedOf(s)) || s.onlyProp?.some(n => s.onlyHooker?.includes(n)) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];
