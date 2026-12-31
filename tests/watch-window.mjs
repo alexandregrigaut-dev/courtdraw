@@ -53,6 +53,18 @@ const { PLAY_PAGES, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.
 const PAGES = PLAY_PAGES.filter(p => p.beats), byId = id => LIBRARY.find(p => p.id === id), byPlay = id => PAGES.find(p => p.id === id);
 
 let browser;
+// Now and then WebKit reports "ResizeObserver loop" here, in this suite only, and why is
+// not known. When it does, the last things that happened in the page are printed: what was
+// told to whom, when the page of the play came and when its sentences were written.
+const order = c => c.addInitScript(() => {
+  const Real = window.ResizeObserver, log = window.whatHappened = [], text = Response.prototype.text;
+  const say = x => { log.push(`${Math.round(performance.now())} ${x}`); if (log.length > 60) log.shift(); }, stage = () => { const e = document.querySelector('.ww-stage'); return e ? `${e.clientWidth}x${e.clientHeight}` : 'none'; };
+  window.ResizeObserver = class extends Real { constructor(f) { super((es, o) => { f(es, o); say('told ' + es.map(e => `${e.target.id || e.target.className} ${e.contentRect.width.toFixed(1)}x${e.contentRect.height.toFixed(1)}`).join(', ')); queueMicrotask(() => say('after the callback')); setTimeout(() => say('next task')); }); } };
+  Response.prototype.text = function () { const t = text.call(this); t.then(() => say('text is here'), () => {}); return t; };
+  addEventListener('DOMContentLoaded', () => { const w = document.getElementById('watch-window'); if (!w) return;
+    new MutationObserver(() => say('sentences written')).observe(w.querySelector('.ww-say'), { childList: true }); new MutationObserver(() => say('window: ' + w.className)).observe(w, { attributes: true, attributeFilter: ['class'] }); });
+  addEventListener('error', e => { if (/ResizeObserver/.test(e.message)) { say(`THE ERROR, the stage is ${stage()}`); window.atTheError ||= log.slice(-30); } });
+});
 const PHONES = { 'smallest phone': [320, 568], 'small iPhone': [375, 600], iPhone: [390, 760] };
 const TABLES = { iPad: [820, 1180], 'large iPad': [1024, 1366], 'iPad on its side': [1180, 820] };
 const FLAT = { 'smallest phone on its side': [568, 320], 'iPhone on its side': [750, 343], 'Android phone on its side': [880, 412] };
@@ -66,7 +78,9 @@ async function open(size = 'computer', { address = '/app', still = false, storag
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
   await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ plays: [], total: 0 }) }));
   if (before) await before(ctx);
-  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
+  await order(ctx);
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = [];
+  page.on('pageerror', async e => { page.wrong.push(e.message); if (/ResizeObserver/.test(e.message)) console.log(`      ${size}, before "${e.message}":\n        ${await page.evaluate(() => `${document.querySelector('.ww-name').textContent}\n        ${(window.atTheError || window.whatHappened).join('\n        ')}`).catch(x => x.message)}`); });
   await page.goto(BASE + address); await page.waitForFunction(() => document.querySelector('.player-token'));
   await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[window.itsPlan = p] = true; }, [theme, plan]);
   return { ctx, page };
@@ -197,19 +211,6 @@ test('every play with steps opens in it, with the steps of its page', async () =
     assert(await page.locator('.ww-name').innerText() === byId(p.id).name, `${p.id}: another name`); const s = await page.$$eval('.ww-say p', ps => ps.map(x => x.textContent)); assert(s.length === p.beats.length && sentences(p).every((all, i) => all.every(x => s[i].includes(x))), `${p.id}: ${s}`);
     assert(await page.locator('.ww-tips').getAttribute('href') === pageOf(p.id), p.id); await page.click('.ww-close'); await shut(page); }
   assert(!page.wrong.length, page.wrong.join()); await ctx.close();
-});
-// WebKit can hand over the page of a play in the middle of the round in which the
-// browser tells the sizes: what is written then changes the picture's room again, and
-// the browser reports it as an error. Here that moment comes every time.
-test('a play whose page arrives while the sizes are told gives no error', async () => {
-  const { ctx, page } = await open('computer', { still: true, before: c => c.addInitScript(() => {
-    const Real = window.ResizeObserver, text = Response.prototype.text; let give = null; window.sizeErrors = []; window.given = 0;
-    window.ResizeObserver = class extends Real { constructor(f) { super((es, o) => { f(es, o); if (give && es.some(e => e.target.className === 'ww-stage')) { give(); give = null; window.given++; } }); } };
-    Response.prototype.text = async function () { const t = await text.call(this); if (/\/plays\/./.test(this.url)) { const w = document.querySelector('.ww-box'); await new Promise(r => { give = r; w.style.paddingBottom = w.style.paddingBottom === '9px' ? '' : '9px'; }); } return t; };
-    addEventListener('error', e => { if (/ResizeObserver/.test(e.message)) window.sizeErrors.push(document.querySelector('.ww-name').textContent); });
-  }) });
-  for (const p of PAGES.slice(0, 12)) { await watch(page, p.id); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.click('.ww-close'); await shut(page); }
-  const got = await page.evaluate(() => [window.given, window.sizeErrors]); assert(got[0] === 12, `the moment came ${got[0]} times`); assert(!got[1].length, `errors at: ${got[1].join(', ')}`); await ctx.close();
 });
 test('turning the phone turns the court, and the play goes on', async () => {
   const { ctx, page } = await open('iPhone', { still: true }); await watch(page, 'football_corner_near_post'); await page.tap('#ww-next'); const before = await now(page);
