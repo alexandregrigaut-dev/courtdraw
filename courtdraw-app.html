@@ -1472,26 +1472,34 @@ body.presentation-mode > :not(#board-area, #presentation-overlay, #text-input-wr
 .sel-action-btn:hover  { background: rgba(255,255,255,0.16); }
 .sel-action-btn:active { background: rgba(255,255,255,0.24); transform: scale(0.92); }
 .sel-action-btn.del    { color: #f87171; }
-body.presentation-mode #board-area {   /* between the two bars: see fitBars() */
-  position: fixed !important; inset: var(--bar-top, 0px) 0 var(--bar-bottom, 0px) !important; padding: 18px 0;
-}
-/* Without a club the board has the whole screen: only Exit lies in a corner of it.
+/* The board has the whole screen, and the ground of the court goes on to its edges
+   (--ground: see syncCanvas). Exit lies in a corner, the name of a club in another.
    With several steps Exit and the steps share one strip: see fitWholeScreen(). */
-body.full-plain #board-area { inset: 0 var(--bar-right, 0px) var(--bar-bottom, 0px) 0 !important; padding: 0; }
-body.full-plain :is(#pres-logo, #pres-club-name) { display: none !important; }
-body.full-plain #pres-top-bar { padding: 0; background: none; pointer-events: none; }
-body.full-plain .pres-exit { width: 44px; padding: 0; flex: none; pointer-events: auto; }
-body.full-plain .pres-exit span { display: none; }
-body.full-plain:not(.full-steps) .pres-exit { position: absolute; border-radius: 50%; opacity: 0.85; }
-#presentation-overlay[data-corner~="top"] .pres-exit { top: calc(6px + env(safe-area-inset-top)); }
-#presentation-overlay[data-corner~="bottom"] .pres-exit { bottom: calc(6px + env(safe-area-inset-bottom)); }
-#presentation-overlay[data-corner~="right"] .pres-exit { right: calc(6px + env(safe-area-inset-right)); }
-#presentation-overlay[data-corner~="left"] .pres-exit { left: calc(6px + env(safe-area-inset-left)); }
+body.presentation-mode { background: var(--ground); }
+body.presentation-mode #board-area {
+  position: fixed !important; inset: 0 var(--bar-right, 0px) var(--bar-bottom, 0px) 0 !important; padding: 0; background: var(--ground);
+}
+.pres-exit { width: 44px; pointer-events: auto; }
+body:not(.full-steps) .pres-exit { position: absolute; border-radius: 50%; opacity: 0.85; }
+#presentation-overlay [data-corner~="top"] { top: calc(6px + env(safe-area-inset-top)); }
+#presentation-overlay [data-corner~="bottom"] { bottom: calc(6px + max(var(--bar-bottom, 0px), env(safe-area-inset-bottom))); }
+#presentation-overlay [data-corner~="right"] { right: calc(6px + max(var(--bar-right, 0px), env(safe-area-inset-right))); }
+#presentation-overlay [data-corner~="left"] { left: calc(6px + env(safe-area-inset-left)); }
+#pres-club {   /* small enough for the strip beside the lines, large where there is room */
+  position: fixed; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 8px;
+  max-width: min(calc(100vw - 70px - var(--bar-right, 0px)), 460px); background: rgba(11,18,32,0.75); color: #fff; font-size: 13px;
+}
+#pres-club.large { gap: 10px; height: 48px; padding: 0 14px 0 10px; border-radius: 12px; font-size: 18px; }
+#pres-club.narrow { max-width: 40vw; }
+#pres-club[hidden], #pres-club [hidden] { display: none; }
+#pres-logo { height: 20px; max-width: 90px; object-fit: contain; border-radius: 3px; flex: none; }
+#pres-club.large #pres-logo { height: 36px; max-width: 130px; }
+#pres-club-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-weight: 900; }
 body.full-steps #presentation-overlay {
   top: auto; flex-direction: row-reverse; align-items: center; pointer-events: auto; background: #0b1220;
   padding: 4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
 }
-body.full-steps #pres-bottom-bar { flex: 1; min-width: 0; gap: 6px; padding: 0; background: none; }
+body.full-steps #pres-bottom-bar { flex: 1; min-width: 0; gap: 6px; }
 body.full-steps #pres-play-btn { min-width: 78px; padding: 0 8px; }
 body.full-steps #pres-phase-label { min-width: 0; font-size: 12px; }
 body.full-side #presentation-overlay {
@@ -1505,27 +1513,16 @@ body.full-side :is(#pres-bottom-bar .pres-btn, .pres-exit) { width: 70px; min-wi
   flex-direction: column; justify-content: space-between;
 }
 body.presentation-mode #presentation-overlay { display: flex; }
-#pres-top-bar {
-  display: flex; align-items: center; gap: 12px;
-  padding: calc(8px + env(safe-area-inset-top)) 16px 8px; pointer-events: all;
-  background: rgba(0,0,0,0.6);
-}
-#pres-bottom-bar {
-  display: flex; align-items: center; justify-content: center; gap: 12px;
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); pointer-events: all;
-  background: rgba(0,0,0,0.6);
-}
+#pres-bottom-bar { display: flex; align-items: center; justify-content: center; pointer-events: all; background: #0b1220; }
 .pres-btn {
   background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.4);
   color: #fff; border-radius: 8px; padding: 8px 14px; min-height: 44px; flex-shrink: 0;
   font-size: 14px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
 }
 .pres-btn:hover { background: rgba(0,0,0,0.6); }
-.pres-btn.pres-exit { background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
+.pres-btn.pres-exit { padding: 0; background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
 #pres-play-btn.playing { background: rgba(127,29,29,0.7); border-color: rgba(239,68,68,0.5); }
 #pres-phase-label { color: #fff; font-size: 13px; min-width: 80px; text-align: center; }
-#pres-logo { height: 32px; max-width: 120px; object-fit: contain; border-radius: 4px; }
-#pres-club-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-family: 'Cabinet Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 900; }
 /* A player's name, with the bin beside it */
 .token-text { position: fixed; z-index: 300; }
 /* Beside a tapped player: see openPlayerMenu() */
@@ -4333,10 +4330,8 @@ function portraitBoard() {
   return { ...b, H: b.H - _sheetRoom };
 }
 function portraitRoom() {
-  if (document.body.classList.contains('full-plain'))
-    return { W: window.innerWidth, H: window.innerHeight - _barBottom, top: 0, gap: 0 };
   if (document.body.classList.contains('presentation-mode'))
-    return { W: window.innerWidth, H: window.innerHeight - _barTop - _barBottom - 36, top: _barTop + 18, gap: 18 };
+    return { W: window.innerWidth, H: window.innerHeight - _barBottom, top: 0, gap: 0 };
   const on     = document.body.classList.contains('mc-on');
   if (document.body.classList.contains('bars-fit')) {
     const top = _stripHeight + _barTop + 18;
@@ -4405,11 +4400,11 @@ function fitBars() {
     document.body.style.setProperty('--bar-bottom', bottom + 'px');
   };
   const presenting = has('presentation-mode');
-  if (has('full-plain')) {
+  if (presenting) {
     const [low, wide] = fitWholeScreen();
     room(0, low);
     document.body.style.setProperty('--bar-right', wide + 'px');
-  } else if (presenting) room(height('pres-top-bar'), height('pres-bottom-bar'));
+  }
   const fit = phoneBars() && has('toolbar-pinned') && !presenting
     && (state.portraitRotated || window.matchMedia('(max-width: 900px) and (orientation: landscape)').matches);
   document.body.classList.toggle('bars-fit', fit);
@@ -4573,7 +4568,9 @@ function syncCanvas() {
   redrawAll();
   repositionTokens();
   _onPlayer?.place();
-  if (document.body.classList.contains('full-plain')) placeExit();
+  // Beyond the edge of the board, on the full screen: the ground of this court goes on.
+  document.body.style.setProperty('--ground', courtSvg.querySelector('rect')?.getAttribute('fill') || '#0b1220');
+  if (onWholeScreen()) placeCorners();
   // Keep video overlay sized to match the canvas whenever the board resizes
   if (window.__videoResizeCb) window.__videoResizeCb();
 }
@@ -6094,7 +6091,7 @@ function freeRoom() {
   const v = window.visualViewport, room = { left: v?.offsetLeft || 0, top: v?.offsetTop || 0 };
   room.right = room.left + (v?.width || window.innerWidth); room.bottom = room.top + (v?.height || window.innerHeight);
   const middle = window.innerHeight / 2;
-  for (const id of ['app-header', 'trial-banner', 'phase-bar', 'toolbar', 'pwa-banner', 'pres-top-bar', 'pres-bottom-bar', 'players-sheet']) {
+  for (const id of ['app-header', 'trial-banner', 'phase-bar', 'toolbar', 'pwa-banner', 'pres-bottom-bar', 'players-sheet']) {
     const e = document.getElementById(id), b = e.getBoundingClientRect();
     if (!b.height || !b.width || getComputedStyle(e).visibility === 'hidden') continue;
     if (e.matches('#players-sheet.side')) room.right = Math.min(room.right, b.left);
@@ -9768,29 +9765,31 @@ const screenOf = () => document.fullscreenElement || document.webkitFullscreenEl
 function enterPresentation() {
   if (onWholeScreen()) return;
   document.body.classList.add('presentation-mode');
-  document.body.classList.toggle('full-plain', !state.isClub);
   history.pushState({ ...history.state, fullScreen: true }, '');   // so that the back gesture leads to the board
 
-  // Set logo + club name
-  const logo = document.getElementById('pres-logo');
-  const nameEl = document.getElementById('pres-club-name');
-  if (logo) {
-    if (state.clubLogoUrl) { logo.src = state.clubLogoUrl; logo.alt = (state.clubName || 'Club') + ' logo'; logo.style.display = 'block'; }
-    else logo.style.display = 'none';
-  }
-  if (nameEl) nameEl.textContent = state.clubName || 'CourtDraw';
+  const club = document.getElementById('pres-club'), logo = document.getElementById('pres-logo'), name = (state.isClub && state.clubName) || '';
+  logo.hidden = !(state.isClub && state.clubLogoUrl);
+  logo.alt = name ? '' : 'The logo of the club';   // the name stands beside it
+  if (!logo.hidden) logo.src = state.clubLogoUrl;
+  document.getElementById('pres-club-name').textContent = name;
+  document.getElementById('pres-club-name').hidden = !name;
+  club.hidden = logo.hidden && !name;
 
   // Request fullscreen; syncCanvas runs on fullscreenchange below
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().catch(() => { syncCanvas(); });
   else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
   syncCanvas();   // an iPhone has no full screen
+  setPageColor(document.body.style.getPropertyValue('--ground'));
 }
+// The color of the bar that some browsers keep above the page.
+const setPageColor = color => { document.querySelector('meta[name="theme-color"]').content = color; };
 
 function exitPresentation() {
   if (!onWholeScreen()) return;
   stopAnimation();
-  document.body.classList.remove('presentation-mode', 'full-plain', 'full-steps', 'full-side');
+  document.body.classList.remove('presentation-mode', 'full-steps', 'full-side');
+  setPageColor('#1d4ed8');
   if (screenOf()) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
   if (history.state?.fullScreen) history.back();
   setTimeout(syncCanvas, 80);
@@ -9803,7 +9802,7 @@ for (const change of ['fullscreenchange', 'webkitfullscreenchange']) document.ad
   setTimeout(syncCanvas, 60);
 });
 
-// Without a club: the room that Exit and the steps take from the board. One step
+// The room that Exit and the steps take from the board. One step
 // needs none, several have a strip at the bottom or at the right, wherever the
 // court stays larger.
 function fitWholeScreen() {
@@ -9820,16 +9819,31 @@ function fitWholeScreen() {
   body.remove('full-side');
   return [low, 0];
 }
-// Exit lies on the board: in the first corner where it covers no player.
-function placeExit() {
-  const box = document.getElementById('presentation-overlay'), exit = box.querySelector('.pres-exit');
-  const players = [...document.querySelectorAll('.player-token')].map(t => t.getBoundingClientRect());
-  const free = corner => {
-    box.dataset.corner = corner;
-    const e = exit.getBoundingClientRect();
-    return !players.some(p => p.left < e.right && p.right > e.left && p.top < e.bottom && p.bottom > e.top);
+// Exit and the name of a club lie on the board: each in the first corner where it
+// covers no player of any step, the name also beside the lines of the court, large
+// if it can be.
+function placeCorners() {
+  const board = courtSvg.getBoundingClientRect(), exit = document.querySelector('.pres-exit'), club = document.getElementById('pres-club');
+  const onScreen = ([x1, y1, x2, y2, room = 0]) => {   // a board held upright is turned to the right
+    const w = board.width, h = board.height;
+    const [left, top, right, bottom] = state.portraitRotated ? [w - y2 / 600 * w, x1 / 1000 * h, w - y1 / 600 * w, x2 / 1000 * h] : [x1 / 1000 * w, y1 / 600 * h, x2 / 1000 * w, y2 / 600 * h];
+    return { left: board.left + left - room, top: board.top + top - room, right: board.left + right + room, bottom: board.top + bottom + room };
   };
-  if (!['top right', 'top left', 'bottom right', 'bottom left'].some(free)) box.dataset.corner = 'top right';
+  const players = thingsOnBoard().filter(t => t[5]).map(onScreen), lines = onScreen(courtBox());
+  const place = (e, corners, others) => corners.some(corner => {
+    e.dataset.corner = corner;
+    const b = e.getBoundingClientRect();
+    return !others.some(o => o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top);
+  });
+  const corners = ['top right', 'top left', 'bottom right', 'bottom left'];
+  if (!place(exit, corners, players)) exit.dataset.corner = 'top right';
+  if (club.hidden) return;
+  const taken = [...players, exit.getBoundingClientRect()], forName = ['top left', 'bottom left', 'bottom right', 'top right'];
+  for (const [size, others] of [['large', [...taken, lines]], ['', [...taken, lines]], ['narrow', [...taken, lines]], ['', taken], ['narrow', taken]]) {
+    club.className = size;
+    if (place(club, forName, others)) return;
+  }
+  club.dataset.corner = 'top left';
 }
 
 // ══════════════════════════════════════════════
@@ -12452,11 +12466,8 @@ atStart(init);
 
 <!-- Presentation Mode Overlay -->
 <div id="presentation-overlay">
-  <div id="pres-top-bar">
-    <img id="pres-logo" src="" alt="" style="display:none;">
-    <span id="pres-club-name"></span>
-    <button class="pres-btn pres-exit" title="Exit full screen" aria-label="Exit full screen" onclick="exitPresentation()">✕<span> Exit</span></button>
-  </div>
+  <button class="pres-btn pres-exit" title="Exit full screen" aria-label="Exit full screen" onclick="exitPresentation()">✕</button>
+  <div id="pres-club" hidden><img id="pres-logo" alt="" hidden onload="syncCanvas()" onerror="this.hidden = true; this.parentElement.hidden = !this.nextElementSibling.textContent; syncCanvas()"><span id="pres-club-name"></span></div>
   <div id="pres-bottom-bar">
     <button class="pres-btn" id="pres-prev" aria-label="Previous phase" onclick="prevPhase()">◀</button>
     <button class="pres-btn" id="pres-play-btn" onclick="toggleAnimation()">▶ Play</button>

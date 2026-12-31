@@ -364,12 +364,12 @@ test('a link that ends up in the address does not change the bars of the one who
   }
 });
 
-test('presentation mode has the whole screen between its own two bars, and the bars are back after it', async () => {
+test('the full screen of a club has everything but the strip of the steps, and the bars are back after it', async () => {
   for (const size of [[390, 760], [844, 390]]) {
     const { ctx, page } = await ready(size);
     await page.evaluate(() => { state.isClub = true; state.phases.push(structuredClone(state.phases[0])); updatePhaseUI(); document.documentElement.requestFullscreen = undefined; document.documentElement.webkitRequestFullscreen = undefined; enterPresentation(); }); await page.waitForTimeout(300);
-    const r = await page.evaluate(() => { const b = document.getElementById('board-area').getBoundingClientRect(); const edge = id => document.getElementById(id).getBoundingClientRect(); return [b.top - edge('pres-top-bar').bottom, edge('pres-bottom-bar').top - b.bottom, edge('pres-top-bar').top, edge('pres-bottom-bar').bottom, document.getElementById('toolbar').offsetHeight].join(); });
-    assert(r === `0,0,0,${size[1]},0`, `${size}: ${r}`);
+    const r = await page.evaluate(() => { const b = document.getElementById('board-area').getBoundingClientRect(), s = document.getElementById('presentation-overlay').getBoundingClientRect(); return [b.left, b.top, Math.max(s.top - b.bottom, s.left - b.right), s.right, s.bottom, document.getElementById('toolbar').offsetHeight].join(); });
+    assert(r === `0,0,0,${size},0`, `${size}: ${r}`);
     await page.evaluate(() => exitPresentation()); await page.waitForTimeout(400);
     assert(!(await barsWrong(page)), `${size}: ${await barsWrong(page)}`);
     await ctx.close();

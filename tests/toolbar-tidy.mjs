@@ -156,8 +156,41 @@ test('Exit goes to a corner where no player stands', async () => {
 test('a window that opens there leaves the whole screen first, so that it is seen', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await forAll(page); await steps(page, 2); await enter(page); await page.click('#pres-play-btn'); await page.waitForTimeout(150); same([await full(page), await page.locator('#modal-feature-preview').isVisible()], [false, true], 'Play without Pro'); await ctx.close();
 });
-test('Club keeps its name and logo', async () => {
-  for (const size of ['iPhone', 'phone on its side', 'computer']) { const { ctx, page } = await open(size, '/app?court=basketball_half', { plan: 'isClub' }); await page.evaluate(() => { state.clubName = 'TC Example'; state.clubLogoUrl = '/assets/can/link.webp'; }); await enter(page); same([await page.locator('#pres-logo').isVisible(), await page.locator('#pres-club-name').innerText()], [true, 'TC Example'], size); await ctx.close(); }
+// A club: the same large court, its name and logo beside it.
+const allCourts = page => page.evaluate(() => Object.fromEntries(COURTS.map(c => { state.courtId = c.id; state.objects = []; document.getElementById('court-svg').innerHTML = c.svg(); resetTokensToDefaults(); state.phases = state.phases.map(() => ({ objects: [], tokens: structuredClone(state.tokenPositions) })); syncCanvas();
+  const box = e => { const r = e?.getBoundingClientRect(); return r?.width ? [r.left, r.top, r.right, r.bottom] : null; }, hit = (a, b) => a && b && a[0] < b[2] - .5 && a[2] > b[0] + .5 && a[1] < b[3] - .5 && a[3] > b[1] + .5, brand = box(document.getElementById('pres-club'));
+  const lines = [...document.querySelectorAll('#court-svg :is(rect, line, circle, path, ellipse, polyline, polygon)')].filter(e => !e.closest('defs, clipPath') && !e.hasAttribute('clip-path') && e.getBBox().width < 1000).map(box).filter(Boolean), court = lines.length ? [0, 1, 2, 3].map(k => Math[k < 2 ? 'min' : 'max'](...lines.map(l => l[k]))) : null;
+  return [c.id, { scale: Math.round(_view.scale * 1000), brand, inside: !brand || (brand[0] >= 0 && brand[1] >= 0 && brand[2] <= innerWidth && brand[3] <= innerHeight), players: [...document.querySelectorAll('.player-token')].filter(t => hit(brand, box(t))).length, exit: hit(brand, box(document.querySelector('.pres-exit'))), strip: document.body.classList.contains('full-steps') && hit(brand, box(document.getElementById('presentation-overlay'))), court: hit(brand, court) }]; })));
+for (const size of FULL) test(`${size}: a club has the same large court, with its name and logo where no player stands`, async () => {
+  const seen = {};
+  for (const plan of ['', 'isClub']) { const { ctx, page } = await open(size, '/app?court=basketball_half', { plan }); await forAll(page); await page.evaluate(() => { state.clubName = 'Example Racquet Club'; state.clubLogoUrl = '/assets/can/link.webp'; });
+    for (const n of [1, 3]) { await steps(page, n); await enter(page); seen[plan + n] = await allCourts(page); await page.evaluate(() => exitPresentation()); await page.waitForTimeout(150); }
+    assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
+  for (const n of [1, 3]) { const free = seen['' + n], club = seen['isClub' + n], ids = Object.keys(free);
+    same(ids.filter(id => free[id].scale !== club[id].scale), [], `${n} steps: not the same court`); same(ids.filter(id => free[id].brand), [], 'a name without Club');
+    for (const [what, bad] of Object.entries({ 'not there': c => !c.brand, 'outside': c => !c.inside, 'over a player': c => c.players, 'under Exit': c => c.exit, 'over the steps': c => c.strip })) same(ids.filter(id => bad(club[id])), [], `${n} steps, the name is ${what}`);
+    const over = ids.filter(id => id !== 'whiteboard' && club[id].court); assert(over.length <= 4, `${n} steps: it lies on ${over.length} courts: ${over}`); }
+});
+test('the name of the club is whole or cut with dots, and a finger reaches the board through it', async () => {
+  for (const size of ['smallest phone', 'phone on its side', 'computer']) for (const [name, logo] of [['TC Example', ''], ['The Very Long Name of a Sports Club With Many Teams and Words', '/assets/can/link.webp'], ['', '/assets/can/link.webp'], ['', '']]) { const { ctx, page } = await open(size, '/app?court=football_full', { plan: 'isClub', storage: { courtdraw_free_court: 'football_full' } }); await forAll(page); await page.evaluate(([n, l]) => { state.clubName = n; state.clubLogoUrl = l; }, [name, logo]); await enter(page); await page.waitForTimeout(150);
+    const b = await page.locator('#pres-club').boundingBox(); same([!!b, await page.locator('#pres-logo').isVisible(), await page.locator('#pres-club-name').innerText().catch(() => '')], [!!(name || logo), !!logo, name], `${size}: ${name}`);
+    if (b) { assert(b.x >= 0 && b.x + b.width <= SCREENS[size][0] - 50 && b.height <= 60, `${size}: ${JSON.stringify(b)}`); same(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y).closest('#board-area'), [b.x + b.width / 2, b.y + b.height / 2]), true, 'it takes the finger'); } await ctx.close(); }
+});
+test('a logo that does not load leaves the name alone', async () => {
+  const { ctx, page } = await open('iPhone', '/app?court=basketball_half', { plan: 'isClub' }); await forAll(page); await page.evaluate(() => { state.clubName = 'TC Example'; state.clubLogoUrl = '/no-such-logo.png'; }); await enter(page); await page.waitForTimeout(300); same([await page.locator('#pres-logo').isVisible(), await page.locator('#pres-club-name').innerText()], [false, 'TC Example'], 'what is seen'); await ctx.close();
+});
+
+// The ground of the court goes on to every edge: no blue of the page around it.
+Object.assign(SCREENS, { 'tall phone': [390, 844], 'tall phone on its side': [844, 390] });
+for (const theme of ['dark', 'light']) test(`${theme}: the ground around every court is the ground of that court, and the page has its color back after it`, async () => {
+  for (const size of ['iPhone', 'tall phone', 'tall phone on its side', 'Duo', 'iPad', 'computer']) { const { ctx, page } = await open(size, '/app?court=basketball_half', { theme }); await forAll(page);
+    const look = () => page.evaluate(() => [document.body, document.getElementById('board-area')].map(e => getComputedStyle(e).backgroundColor).concat(document.querySelector('meta[name=theme-color]').content)), before = await look();
+    for (const n of [1, 3]) { await steps(page, n); await enter(page);
+      same(await page.evaluate(() => COURTS.filter(c => { state.courtId = c.id; document.getElementById('court-svg').innerHTML = c.svg(); syncCanvas(); const g = document.createElement('i'); g.style.color = document.querySelector('#court-svg rect').getAttribute('fill'); return !g.style.color || [document.body, document.getElementById('board-area')].some(e => getComputedStyle(e).backgroundColor !== g.style.color); }).map(c => c.id)), [], `${size}: another ground`);
+      await page.evaluate(() => { const c = COURTS.find(c => c.id === 'basketball_half'); state.courtId = c.id; document.getElementById('court-svg').innerHTML = c.svg(); syncCanvas(); });
+      const shot = (await page.screenshot()).toString('base64'), blue = await page.evaluate(async shot => { const i = new Image(); i.src = 'data:image/png;base64,' + shot; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const at = (a, b) => [...x.getImageData(a * (i.width - 1) | 0, b * (i.height - 1) | 0, 1, 1).data], out = []; for (let k = 0; k <= 1; k += .05) for (const p of [[k, 0], [k, 1], [0, k], [1, k]]) { const [r, , b] = at(...p); if (b > r + 60) out.push(p.map(v => v.toFixed(2)).join()); } return out; }, shot); same(blue, [], `${size}, ${n} steps: blue at the edge`);
+      await page.evaluate(() => exitPresentation()); await page.waitForTimeout(150); }
+    same(await look(), before, `${size}: after it`); await ctx.close(); }
 });
 test('the back gesture leaves the whole screen, not the board, and Exit leaves nothing behind', async () => {
   for (const plan of ['isClub', '']) { const { ctx, page } = await open('iPhone', '/app?court=basketball_half', { plan }); await forAll(page); await page.evaluate(() => { window.sameBoard = true; }); const address = page.url();
