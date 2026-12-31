@@ -65,7 +65,7 @@ async function open(size = 'computer', { address = '/app?court=basketball_half',
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
-    { courtdraw_preview: 'sessions', courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
+    { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
       courtdraw_tactics_guest: JSON.stringify(PLAYS), courtdraw_sessions_guest: JSON.stringify(sessions), ...storage });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
@@ -100,7 +100,7 @@ async function linkOf(sessions = [FULL], o = {}) {
   return { link: link.replace(BASE, ''), said, asked };
 }
 // Somebody else: no account, no switch, no plays.
-const NOBODY = { plan: '', sessions: [], storage: { courtdraw_preview: '', courtdraw_tactics_guest: '[]' } };
+const NOBODY = { plan: '', sessions: [], storage: { courtdraw_tactics_guest: '[]' } };
 async function visit(size, link, o = {}) { const v = await open(size, { ...NOBODY, address: link, ...o, storage: { ...NOBODY.storage, ...o.storage } }); await v.page.locator('#session-cover.open').waitFor(); return v; }
 const cover = page => page.evaluate(() => { const c = document.getElementById('session-cover'), t = (e, q) => e.querySelector(q)?.textContent.trim() || ''; return { name: t(c, 'h2'), sum: t(c, '.sc-sum'), blocks: [...c.querySelectorAll('.sc-list li')].map(l => [t(l, '.sc-name'), t(l, '.sc-min'), t(l, '.sc-note')]) }; });
 const go = async page => { await press(page, '.sc-start'); await page.locator('#session-run.open').waitFor(); };
@@ -176,6 +176,9 @@ test('the PDF starts with the whole session on one page, and has no page for a b
   same(await sheet.locator('section').count(), 4, 'pages'); same(await sheet.locator('section h1').allInnerTexts(), ['Tuesday U14', '1. Flex Offense · 10 min', '3. Give and move', '4. Thumbs up · 8 min'], 'pages'); await ctx.close();
 });
 
+test('the privacy page says what a link contains', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8'); assert(page.includes('<li><strong>Shared boards and training sessions</strong>: a board or a session you share by link is contained in the link itself. Anyone who has the link can see it.</li>'), 'the sentence'); assert(page.includes('Last updated: January 2027'), 'the date');
+});
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {

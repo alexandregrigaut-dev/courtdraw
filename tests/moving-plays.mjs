@@ -226,7 +226,7 @@ test('a session prints every phase of its plays, with the notes', async () => {
   const sheet = await print(page, () => { saveCurrentPhase(); const play = (id, notes, phases) => ({ id, name: `Play ${id}`, notes, courtId: 'football_full', positions: 2, objects: phases[0].objects, tokens: phases[0].tokens, phases });
     state.savedTactics = [play(1, 'Go <early>', state.phases), play(2, '', state.phases.slice(0, 1))]; _presentSession = { name: 'Monday', plays: [{ tacticId: 1, duration: 10 }, { tacticId: 2 }] }; exportSessionPDF(); });
   assert(await sheet.locator('img').count() === 4, `${await sheet.locator('img').count()} pictures`); const text = await sheet.locator('body').innerText();
-  assert(/1\. Play 1 · 10 min/.test(text) && /Go <early>/.test(text) && /Phase 3/.test(text) && /2\. Play 2/.test(text), text); assert(await pages(sheet) === 2, `${await pages(sheet)} pages`); await ctx.close();
+  assert(/1\. Play 1 · 10 min/.test(text) && /Go <early>/.test(text) && /Phase 3/.test(text) && /2\. Play 2/.test(text) && /1\s+Play 1\s+10 min/.test(text), text); assert(await pages(sheet) === 3, `${await pages(sheet)} pages`); await ctx.close();
 }, 'chromium');
 
 for (const n of [0, 5]) test(`the print page fits a phone, ${n || 1} phase${n ? 's' : ''}`, async () => {

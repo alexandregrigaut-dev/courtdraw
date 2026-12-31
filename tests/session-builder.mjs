@@ -1,6 +1,5 @@
 // Training sessions, second version: a session of plays, ready-made ones as well, and
 // blocks without a drawing, each with minutes and a note, against a target.
-// Behind a switch in the address until it goes live: /app?preview=sessions.
 //
 // The real app in Chromium and WebKit, Firebase replaced by a stub.
 //
@@ -62,7 +61,7 @@ const own = (id, name, courtId) => ({ id, name, courtId, tags: '', notes: '', po
   tokens: [{ team: 'blue', label: '1', pct: [0.3, 0.5] }, { team: 'red', label: '2', pct: [0.5, 0.4] }] });
 const PLAYS = [own(11, 'Thumbs up', 'basketball_half'), own(12, 'Serve and stay', 'tennis_singles')];
 const OLD = { id: 5, name: 'Monday', plays: [{ tacticId: 11, duration: 10 }, { tacticId: 12, duration: 0 }], ts: 1000 };
-async function open(size = 'computer', { address = '/app?preview=sessions&court=basketball_half', plan = 'isPro', theme = 'dark', sessions = [], storage = {}, before = () => {} } = {}) {
+async function open(size = 'computer', { address = '/app?court=basketball_half', plan = 'isPro', theme = 'dark', sessions = [], storage = {}, before = () => {} } = {}) {
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
@@ -93,22 +92,18 @@ const kept = page => page.evaluate(() => JSON.parse(localStorage.getItem('courtd
 const save = async page => { await toPlan(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); };
 const found = page => page.locator('.sb-found .sb-play b').allTextContents();
 
-// ── The switch ──
-test('without the switch the window is the one from before, and nothing new is loaded', async () => {
-  const { ctx, page } = await open('computer', { address: '/app?court=basketball_half', sessions: [OLD] }); await list(page);
-  assert(/^2 plays · 10 min · /.test(await page.locator('.session-row-meta').textContent()), await page.locator('.session-row-meta').textContent());
-  await page.click('[title="Edit session"]'); assert(await page.locator('#session-edit-view').isVisible() && !await page.locator('#session-build-view').count(), 'the new one');
-  same(await page.locator('.spi-name').allTextContents(), ['Thumbs up', 'Serve and stay'], 'plays'); await page.click('#session-edit-view .btn-accent');
-  same((await kept(page)).map(({ ts, ...s }) => s), [{ id: 5, name: 'Monday', plays: OLD.plays }], 'kept as before'); assert(!page.asked.some(p => /sessions\.js/.test(p)), 'the new script came'); await ctx.close();
+// ── For everybody with Pro or Club ──
+test('every coach with Pro gets the new window, without anything in the address, and the sessions from before are in it', async () => {
+  for (const [plan, address] of [['isPro', '/app?court=basketball_half'], ['isClub', '/app'], ['isPro', '/app?preview=off&court=basketball_half']]) { const { ctx, page } = await open('iPhone', { address, plan, sessions: [OLD] }); await list(page); await page.locator('[title="Print or PDF"]').waitFor();
+    same(await page.locator('.session-row button').evaluateAll(b => b.map(b => b.title)), ['Start session', 'Share by link', 'Print or PDF', 'Edit session', 'Delete session'], `${plan} ${address}`); await press(page, '[title="Edit session"]'); await page.locator('#session-build-view').waitFor(); same(await page.locator('.sb-name').allTextContents(), ['Thumbs up', 'Serve and stay'], 'plays'); assert(!await page.locator('#session-edit-view').isVisible(), 'the one from before'); await ctx.close(); }
 });
-test('the switch stays on for this device, and ?preview=off turns it off', async () => {
-  const { ctx, page } = await open('iPhone'); await page.evaluate(() => { openSessionBuilder(); openSessionBuilder(); }); await fresh(page); same(await page.locator('.sb-save').count(), 1, 'windows after two quick taps'); await again(page); await fresh(page);
-  await again(page, '/app?preview=off&court=basketball_half'); await list(page); await press(page, '#session-list-view .btn-accent'); assert(await page.locator('#session-edit-view').isVisible(), 'still on'); await again(page); assert(!await page.evaluate(() => newSessions()), 'on again'); await ctx.close();
+test('a first session on a device that knows nothing, and two quick taps', async () => {
+  const { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half' }); await page.evaluate(() => { openSessionBuilder(); openSessionBuilder(); }); await page.locator('#modal-session.open').waitFor(); assert(/warm-up/.test(await page.locator('#session-list-body').innerText()), 'words'); await fresh(page); same(await page.locator('.sb-save').count(), 1, 'windows'); await ctx.close();
 });
-test('the switch gives nobody a feature: without Pro the same window about Pro opens', async () => {
+test('without Pro the same window about Pro opens as before', async () => {
   const { ctx, page } = await open('iPhone', { plan: '' }); await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-feature-preview.open').waitFor(); assert(!await page.locator('#modal-session.open').count(), 'open'); await ctx.close();
 });
-test('a session made with the new blocks opens in the new window on a device without the switch', async () => {
+test('a session made with the new blocks opens with everything', async () => {
   const s = { id: 9, name: 'New', target: 45, plays: [{ kind: 'water', name: 'Water break', duration: 2 }], ts: 9 }, { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half', sessions: [OLD, s] }); await list(page);
   await press(page, page.locator('[title="Edit session"]').first()); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Water break'], 'blocks'); await ctx.close();
 });
@@ -140,7 +135,7 @@ test('ready-made plays come in with one tap: the sport of the court first, then 
   const [s] = await kept(page); same(s.plays, [{ libraryId: 'basketball_flex', duration: 10 }, { tacticId: 12, duration: 10 }], 'kept'); same(s.target, 60, 'target'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('a sport that has no plays shows all of them', async () => {
-  const { ctx, page } = await open('iPhone', { address: '/app?preview=sessions&court=squash' }); await fresh(page); await toAdd(page); same(await page.locator('.sb-sport').inputValue(), '', 'sport'); await ctx.close();
+  const { ctx, page } = await open('iPhone', { address: '/app?court=squash' }); await fresh(page); await toAdd(page); same(await page.locator('.sb-sport').inputValue(), '', 'sport'); await ctx.close();
 });
 test('blocks without a drawing: five, and one with a name of its own', async () => {
   const { ctx, page } = await open('iPhone'); await fresh(page); for (const n of ['Warm-up', 'Water break', 'Game', 'Talk', 'Cool-down']) await add(page, n); await add(page, 'Own block'); await toPlan(page);

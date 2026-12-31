@@ -65,7 +65,7 @@ async function open(size = 'computer', { address = '/app?court=basketball_half',
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
-    { courtdraw_preview: 'sessions', courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
+    { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
       courtdraw_tactics_guest: JSON.stringify(PLAYS), courtdraw_sessions_guest: JSON.stringify(sessions), ...storage });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
@@ -165,9 +165,6 @@ test('a play that was deleted says so, and the session goes on', async () => {
 });
 test('the arrow keys go through the session and the board does not hear them', async () => {
   const { ctx, page } = await opened('computer'); const tool = () => page.evaluate(() => JSON.stringify([state.tool, state.color])), before = await board(page), had = await tool(); await start(page); await page.keyboard.press('ArrowRight'); same((await says(page)).at, '2 of 5', 'right'); await page.keyboard.press('ArrowLeft'); same((await says(page)).at, '1 of 5', 'left'); await page.keyboard.press('e'); await page.keyboard.press('1'); await page.keyboard.press('Escape'); same(await board(page), before, 'the board'); same(await tool(), had, 'the tool'); await ctx.close();
-});
-test('without the switch Present is the one from before', async () => {
-  const { ctx, page } = await open('iPhone', { sessions: [OLD], storage: { courtdraw_preview: '' } }); await list(page); await press(page, '[title="Present session"]'); await page.locator('#session-nav-bar').waitFor(); assert(!await page.locator('#session-run').count(), 'the new one'); await ctx.close();
 });
 test('the PDF is one tap away in the list', async () => {
   const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('section').nth(3).waitFor(); assert(/1\. Flex Offense · 10 min/.test(await sheet.locator('body').innerText()), 'the list of blocks'); await ctx.close();
