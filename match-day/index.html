@@ -113,6 +113,8 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .men b { display: block; width: fit-content; max-width: 100%; margin: -3px auto 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; background: #0b1220; color: #fff; border-radius: 5px; font-weight: 700; font-size: min(0.8125rem, 16px); line-height: 1.4; }
 .men .empty i { background: rgba(11, 18, 32, 0.55); color: #fff; border-style: dashed; }
 .men .empty b { visibility: hidden; }
+/* An empty place is as large as the others, for the finger. */
+.men b:empty::before { content: '\00a0'; }
 .men .turns b { visibility: visible; font-weight: 600; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bench-title { margin: 12px 0 6px; }
@@ -467,7 +469,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
     <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
   </div>
 </div>
-<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey, floorball and rugby union. Type your players, set the line-up and get a plan with fair playing time for everyone. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
+<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey, floorball and rugby union. Type your players, set the line-up and get a plan with fair playing time. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
 <p id="also">Also free: <a href="/match-chart">Match Chart, for tennis matches</a></p>
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="/">CourtDraw</a><a href="/privacy">Privacy</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --></footer>
@@ -487,7 +489,7 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const stays = blocks > 0 && keeper[0] !== null && keeper.every(k => k === keeper[0]) ? keeper[0] : null;
   const names = [...new Set(spots.map(s => s.line))], L = range(names.length);
   const lineOf = spots.map(s => names.indexOf(s.line)), room = L.map(l => lineOf.filter(x => x === l).length);
-  const mayBe = P.map(p => L.map(l => players[p].not !== names[l]));
+  const mayBe = P.map(p => L.map(l => players[p].not === undefined || players[p].not !== names[l]));
   const mayPlay = P.map(p => B.map(b => there[p][b] && keeper[b] !== p && p !== stays));
   const sharing = B.map(b => P.filter(p => there[p][b] && p !== stays).length);
   const unit = sharing.reduce((a, k) => (k ? a / gcd(a, k) * k : a), 1);

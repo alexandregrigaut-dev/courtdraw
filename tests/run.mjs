@@ -32,7 +32,7 @@ if (args.includes('--list')) { console.log(files.join('\n')); process.exit(0); }
 // a file goes to: one that is not here, or takes longer by now, still runs.
 const SECONDS = {
   'smoke.mjs': 430, 'paywall-recovery.mjs': 280, 'cookie-choice.mjs': 115, 'click-ids.mjs': 40, 'fast-start.mjs': 45, 'phone-board.mjs': 110, 'phone-bars.mjs': 120, 'free-share.mjs': 70, 'windows.mjs': 60, 'one-position.mjs': 60,
-  'double-purchase.mjs': 60, 'match-day-app.mjs': 120, 'match-day-board.mjs': 90, 'match-day-sports.mjs': 25, 'match-day-volleyball.mjs': 20, 'match-day-lines.mjs': 25, 'withdrawal.mjs': 60, 'google-first-tap.mjs': 45, 'paywall-signin.mjs': 45,
+  'double-purchase.mjs': 60, 'match-day-app.mjs': 120, 'match-day-board.mjs': 90, 'match-day-sports.mjs': 25, 'match-day-volleyball.mjs': 20, 'match-day-lines.mjs': 25, 'match-day-rugby.mjs': 25, 'withdrawal.mjs': 60, 'google-first-tap.mjs': 45, 'paywall-signin.mjs': 45,
   'pending-checkout.mjs': 45, 'who-is-on.mjs': 110, 'player-menu.mjs': 75, 'first-use.mjs': 90, 'board-draft.mjs': 25, 'saved-plays.mjs': 25, 'account-plays.mjs': 60, 'first-visit.mjs': 60, 'shared-play.mjs': 20, 'undo.mjs': 25, 'moving-plays.mjs': 60, 'phase-bar.mjs': 45, 'large-courts.mjs': 70, 'follow-links.mjs': 60, 'plays.mjs': 95, 'rotation.mjs': 40, 'small-phones.mjs': 25, 'watch-steps.mjs': 60, 'watch-window.mjs': 100, 'easier-editing.mjs': 50, 'player-size.mjs': 20, 'club-look.mjs': 35, 'signed-in.mjs': 40, 'free-tools.mjs': 45, 'sign-in-form.mjs': 25, 'auth-domain.mjs': 20, 'install-banner.mjs': 60,
 };
 const SMOKE_PIECES = 3;   // smoke.mjs reads which piece to run from PART

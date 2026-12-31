@@ -220,7 +220,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
   </div>
 </div>
-<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey, floorball and rugby union. Type your players, set the line-up and get a plan with fair playing time for everyone. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
+<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey, floorball and rugby union. Type your players, set the line-up and get a plan with fair playing time. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
 <p id="also">Also free: <a href="${app ? home : ''}/match-chart">Match Chart, for tennis matches</a></p>
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="${app ? home : ''}/">CourtDraw</a><a href="${app ? home : ''}/privacy">Privacy</a><a href="${app ? home : ''}/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>

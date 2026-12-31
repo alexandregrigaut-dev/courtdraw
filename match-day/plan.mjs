@@ -34,7 +34,7 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const stays = blocks > 0 && keeper[0] !== null && keeper.every(k => k === keeper[0]) ? keeper[0] : null;
   const names = [...new Set(spots.map(s => s.line))], L = range(names.length);
   const lineOf = spots.map(s => names.indexOf(s.line)), room = L.map(l => lineOf.filter(x => x === l).length);
-  const mayBe = P.map(p => L.map(l => players[p].not !== names[l]));
+  const mayBe = P.map(p => L.map(l => players[p].not === undefined || players[p].not !== names[l]));
   const mayPlay = P.map(p => B.map(b => there[p][b] && keeper[b] !== p && p !== stays));
 
   // ── The targets, in whole numbers: a block is `unit` ─────────────────────
