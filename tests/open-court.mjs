@@ -73,7 +73,7 @@ async function open(address, size, storage = {}) {
   await go(address);
   return { ctx, page, go };
 }
-const seen = page => page.evaluate(() => ({ court: state.courtId, free: state.freeCourt || '', drawn: state.objects.length, said: said.join(' | '),
+const seen = page => page.evaluate(() => ({ court: state.courtId, free: state.freeCourt || '', drawn: state.objects.length, said: said.join(' | '), row: document.getElementById('board-strip').hidden ? '' : [...document.getElementById('board-strip').children].map(c => c.textContent).join(' '),
   over: [...document.querySelectorAll('.modal-backdrop.open, #community-library-modal.open')].map(e => e.id).join() }));
 
 for (const size of ['phone', 'computer']) test(`${size}: ?court= opens that court at once, with the cookie question still open, and the first drawing makes it theirs`, async () => {
@@ -88,7 +88,7 @@ for (const size of ['phone', 'computer']) test(`${size}: ?court= opens that cour
     await page.mouse.move(...xy(.42, .42)); await page.mouse.down(); await page.mouse.move(...xy(.58, .55), { steps: 5 }); await page.mouse.up();
     await page.waitForTimeout(1000);
     b = await seen(page);
-    assert(b.drawn === 1 && b.free === court && (court === 'ice_hockey' ? /^This court is yours/ : /^Half and full court are yours/).test(b.said.split(' | ').find(m => /yours/.test(m)) || ''), `${court}: ${b.drawn} drawn, free court '${b.free}', said '${b.said}'`);
+    assert(b.drawn === 1 && b.free === court && /yours, free\..*Share Save$/i.test(b.row), `${court}: ${b.drawn} drawn, free court '${b.free}', said '${b.row}'`);
     await ctx.close();
   }
 });
@@ -210,11 +210,11 @@ test('half and full court: every other sport stays one court', async () => {
 
 test('half and full court: the first drawing gives both and says so, and the list says it before', async () => {
   const LINE = 'Basketball and football: half and full court.';
-  for (const [court, words] of [['basketball_half', /^Half and full court are yours, free\./], ['padel', /^This court is yours, free\./]]) {
+  for (const [court, words] of [['basketball_half', /^Yours, free\. Send or keep it:/], ['padel', /^Yours, free\. Send or keep it:/]]) {
     const { ctx, page } = await open(`/app?court=${court}`, 'phone', { ...ANSWERED, cd_welcomed: '1' });
     await cards(page); assert((await page.locator('#court-grid-container').textContent()).includes(LINE), 'the list does not say it'); await page.evaluate(() => closeModal('modal-court-picker'));
     await drawLine(page); await page.waitForTimeout(1000);
-    const b = await seen(page); assert(b.free === court && b.said.split(' | ').some(m => words.test(m)), `${court}: ${b.free}, "${b.said}"`);
+    const b = await seen(page); assert(b.free === court && words.test(b.row), `${court}: ${b.free}, "${b.row}"`);
     await ctx.close();
   }
 });

@@ -84,18 +84,19 @@ const draw = (page, [x1, y1] = [300, 250], [x2, y2] = [560, 330]) => page.evalua
   const fire = (type, p) => canvas.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1, ...at(p) }));
   fire('pointerdown', a); for (let i = 1; i <= 6; i++) fire('pointermove', [a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6]); fire('pointerup', b); return state.objects.at(-1);
 }, [[x1, y1], [x2, y2]]);
-const hint = page => page.evaluate(() => { const h = document.getElementById('board-hint'), r = h?.getBoundingClientRect(); return !r?.width || getComputedStyle(h).visibility === 'hidden' ? null : { words: h.textContent.trim(), box: [r.left, r.top, r.right, r.bottom] }; });
+// In the free place of the court on a computer, in the row under it elsewhere.
+const hint = page => page.evaluate(() => { for (const id of ['board-hint', 'board-strip']) { const h = document.getElementById(id), r = h?.getBoundingClientRect(); if (r?.width && h.checkVisibility({ visibilityProperty: true }) && /Pull a player/.test(h.textContent) && !document.querySelector('.modal-backdrop.open')) return { words: h.textContent.trim(), row: id === 'board-strip', box: [r.left, r.top, r.right, r.bottom] }; } return null; });
 // The hint comes with the next picture the browser draws, and a browser that has
 // just started may take a moment for that.
-const shown = async page => { await page.waitForFunction(() => { const h = document.getElementById('board-hint'); return h.getBoundingClientRect().width && getComputedStyle(h).visibility !== 'hidden'; }).catch(() => {}); return hint(page); };
+const shown = async page => { await page.waitForFunction(() => ['board-hint', 'board-strip'].some(id => { const h = document.getElementById(id); return h.getBoundingClientRect().width && /Pull a player/.test(h.textContent); })).catch(() => {}); return hint(page); };
 
 test('the first board says what to do, beside the players, until the first touch and only once', async () => {
   for (const size of ['phone', 'small phone', 'tablet', 'phone sideways', 'computer']) for (const court of ['football_full', 'basketball_half', 'tennis_singles']) {
-    const { ctx, page } = await open(size, { court }), h = await shown(page); assert(h && h.words === 'Drag a player or draw an arrow', `${size} ${court}: ${JSON.stringify(h)}`);
-    const bad = await page.evaluate(([l, t, r, b]) => { const over = e => { const q = e.getBoundingClientRect(); return q.width && q.left < r && q.right > l && q.top < b && q.bottom > t; };
-      return [...[...document.querySelectorAll('.player-token')].filter(over).map(e => e.textContent || 'the ball'), ...['app-header', 'toolbar', 'phase-bar'].filter(id => { const e = document.getElementById(id); return e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && over(e); }), l < 0 || r > innerWidth || t < 0 || b > innerHeight ? 'outside' : ''].filter(Boolean).join(); }, h.box);
+    const { ctx, page } = await open(size, { court }), h = await shown(page); assert(h && h.words === 'Pull a player to move it. Start beside one to draw.' && h.row === (size !== 'computer'), `${size} ${court}: ${JSON.stringify(h)}`);
+    const bad = await page.evaluate(([l, t, r, b, row]) => { const over = e => { const q = e.getBoundingClientRect(); return q.width && q.left < r && q.right > l && q.top < b && q.bottom > t; };
+      return [...(row ? [] : [...document.querySelectorAll('.player-token')].filter(over).map(e => e.textContent || 'the ball')), ...['app-header', 'toolbar', ...(row ? [] : ['phase-bar'])].filter(id => { const e = document.getElementById(id); return e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && over(e); }), l < 0 || r > innerWidth || t < 0 || b > innerHeight ? 'outside' : ''].filter(Boolean).join(); }, [...h.box, h.row]);
     assert(!bad, `${size} ${court}: over ${bad}`);
-    assert(await page.evaluate(([l, t, r, b]) => !document.elementFromPoint((l + r) / 2, (t + b) / 2)?.closest('#board-hint'), h.box), 'it takes the finger');
+    assert(h.row || await page.evaluate(([l, t, r, b]) => !document.elementFromPoint((l + r) / 2, (t + b) / 2)?.closest('#board-hint'), h.box), 'it takes the finger');
     if (court === 'football_full') { await draw(page); assert(!await hint(page), `${size}: still there after a drawing`); await page.evaluate(() => { state.objects = []; redrawAll(); renderTokensFromState(); }); assert(!await hint(page), 'it came back'); }
     else { await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); assert(!await hint(page), `${size} ${court}: again on the second visit`); }
     await ctx.close();
@@ -112,7 +113,7 @@ test('the full screen of a fresh board shows the court without the hint, and it 
   for (const size of ['phone', 'phone sideways', 'tablet', 'computer']) {
     const { ctx, page } = await open(size, { court: 'basketball_half' }); assert(await shown(page), `${size}: no hint on the board`);
     await page.evaluate(() => enterPresentation()); await page.waitForFunction(() => document.body.classList.contains('presentation-mode')); await page.waitForTimeout(400);
-    const over = await page.evaluate(() => ['board-hint', 'zoom-hint', 'players-hint'].filter(id => document.getElementById(id).checkVisibility({ visibilityProperty: true }))); assert(!over.length, `${size}: ${over} on the full screen`);
+    const over = await page.evaluate(() => ['board-hint', 'board-strip', 'zoom-hint', 'players-hint'].filter(id => document.getElementById(id).checkVisibility({ visibilityProperty: true }))); assert(!over.length, `${size}: ${over} on the full screen`);
     await page.evaluate(() => exitPresentation()); assert(await shown(page), `${size}: gone after Exit`); await ctx.close();
   }
 });
@@ -143,8 +144,8 @@ test('on a computer Dash stands next to Arrow, and Save and Share are still ther
 });
 
 test('the first drawing gives the court, and says how to send the play', async () => {
-  const { page } = await open('phone', { court: 'basketball_half' }); await draw(page); await page.waitForTimeout(1300); const said = await page.evaluate(() => window.said);
-  assert(said.some(m => m === 'Half and full court are yours, free. Tap Share to send your play.') && !said.some(m => /pro\b|upgrade|33 sports/i.test(m)), said.join(' | ')); assert(await page.evaluate(() => state.freeCourt) === 'basketball_half', 'no free court');
+  const { page } = await open('phone', { court: 'basketball_half' }); await draw(page); await page.waitForTimeout(1300); const said = [await page.locator('#board-strip').evaluate(e => [...e.children].map(c => c.textContent).join(' '))];
+  assert(/Yours, free\.\s+Send or keep it:\s+Share\s+Save/.test(said[0]) && !said.some(m => /pro\b|upgrade|33 sports/i.test(m)), said.join(' | ')); assert(await page.evaluate(() => state.freeCourt) === 'basketball_half', 'no free court');
 });
 
 test('lines are a little thicker on a phone, and the same in a picture', async () => {
