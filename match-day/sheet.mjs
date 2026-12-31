@@ -7,7 +7,7 @@
 //           trained: who has the tick for the front row, never in a link; uncontested.
 //           In sets also liberos and allSets, when they are there. By lines there
 //           are no courts and no notes, but lines: see lineSheet() in lines.mjs
-import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf, trainedOf } from './teams.mjs';
+import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf, rolesOf } from './teams.mjs';
 import { countWords, goalWords, lineBlocks, linePlayers, lineSheet, unitWords } from './lines.mjs';
 import { blocksFrom, blocksOf, frontMissing, lengthOf, minutes, schedule, shortTime, sureOf, timeThere } from './schedule.mjs';
 
@@ -16,7 +16,7 @@ export function sheetOf(s) {
   const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
   const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
     .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
-  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.onlyProp ? { onlyProp: s.onlyProp } : {}), ...(s.onlyHooker ? { onlyHooker: s.onlyHooker } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
 }
 // What there is to read on it: { title, blocks, players }, who is only in goal last.
 export function readSheet(x) {
@@ -30,7 +30,7 @@ export function readSheet(x) {
   const length = lengthOf(x), all = blocksOf(x), goal = sportOf(x).keeper, { sets } = sportOf(x), sure = x.courts.slice(0, sureOf(x));
   const players = x.names.map(name => {
     const total = sure.filter(c => c.includes(name)).length, inGoal = goal ? x.courts.filter(c => c[0] === name).length : 0, { from, to } = timeThere(x, name);
-    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : '', trainedOf(x).includes(name) ? 'front row' : ''].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
+    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : '', rolesOf(x, name).join(' and ')].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
   }), last = p => p.keeper || !!p.libero;
   return {
     title: `${titleOf(x)}, ${!sets ? `${x.periods} × ${x.minutes} minutes` : `${x.allSets ? '' : 'best of '}${x.periods} sets`}`,
@@ -49,7 +49,7 @@ export function withoutNames(names) {
     return one;
   });
 }
-export function relabel({ trained, ...x }, labels) {
+export function relabel({ trained, onlyProp, onlyHooker, ...x }, labels) {
   const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
   if (x.lines) return { ...x, names: labels, lines: { ...x.lines, keeper: to(x.lines.keeper), other: to(x.lines.other), orders: x.lines.orders.map(o => o.map(to)) } };
   return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}) };

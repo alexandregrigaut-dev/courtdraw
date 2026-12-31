@@ -135,7 +135,8 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
       <legend>Front row</legend>
       <div id="front-ticks">
         <p class="sub" id="trained-words">Trained for the front row</p>
-        <div class="ticks" id="trained" role="group" aria-labelledby="trained-words" aria-describedby="about-front"></div>
+        <p class="note" id="who-front">Check who can play prop (1 and 3) and who can play hooker (2).</p>
+        <div class="ticks" id="trained" role="group" aria-labelledby="trained-words" aria-describedby="who-front about-front"></div>
         <p class="note" id="about-front"></p>
       </div>
       <label class="check"><input type="checkbox" id="uncontested" aria-describedby="about-uncontested"> Uncontested scrums</label>
