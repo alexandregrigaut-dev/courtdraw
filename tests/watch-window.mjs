@@ -57,7 +57,7 @@ const PHONES = { 'smallest phone': [320, 568], 'small iPhone': [375, 600], iPhon
 const TABLES = { iPad: [820, 1180], 'large iPad': [1024, 1366], 'iPad on its side': [1180, 820] };
 const FLAT = { 'smallest phone on its side': [568, 320], 'iPhone on its side': [750, 343], 'Android phone on its side': [880, 412] };
 const SCREENS = { ...PHONES, ...TABLES, computer: [1440, 900], ...FLAT };
-async function open(size = 'computer', { address = '/app', still = false, storage = {}, theme = 'dark', plan = '' } = {}) {
+async function open(size = 'computer', { address = '/app', still = false, storage = {}, theme = 'dark', plan = '', before } = {}) {
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: still ? 'reduce' : 'no-preference' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
@@ -65,6 +65,7 @@ async function open(size = 'computer', { address = '/app', still = false, storag
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
   await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ plays: [], total: 0 }) }));
+  if (before) await before(ctx);
   const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
   await page.goto(BASE + address); await page.waitForFunction(() => document.querySelector('.player-token'));
   await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[window.itsPlan = p] = true; }, [theme, plan]);
@@ -147,6 +148,14 @@ for (const theme of ['dark', 'light']) test(`${theme} theme: every word can be r
     for (const e of w.querySelectorAll('.ww-name, .ww-sport, .ww-close, .ww-say p, .ww-say b, #ww-back, #ww-play, #ww-next, .ww-pro, .ww-use, .ww-tips')) { const chain = []; for (let x = e; x && x !== document; x = x.parentElement) chain.unshift(getComputedStyle(x).backgroundColor); const ground = chain.reduce((b, o) => css(rgb(o, b)), 'rgb(0,0,0)'), ink = rgb(getComputedStyle(e).color, ground), a = lum(ink), b = lum(rgb(ground, ground)), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if (ratio < 4.5) out.push(`${e.className || e.id || e.tagName}: ${ratio.toFixed(1)}`); }
     return out; });
   assert(!bad.length, bad.join(' | ')); await ctx.close();
+});
+
+// Moving something from inside a size observer makes the browser report "ResizeObserver
+// loop" as a page error, now and then. Written down here: what an observer changed at once.
+const watchObservers = c => c.addInitScript(() => { window.atOnce = []; const Real = window.ResizeObserver; window.ResizeObserver = class extends Real { constructor(f) { super((es, o) => { const look = () => es.map(e => e.target.outerHTML), was = look(); f(es, o); look().forEach((h, i) => { if (h !== was[i]) window.atOnce.push(es[i].target.className || es[i].target.id); }); }); } }; });
+test('a window that changes its size is drawn again in the next frame, not from inside the observer', async () => {
+  const { ctx, page } = await open('iPad', { still: true, before: watchObservers }); await watch(page, 'tennis_doubles_poach'); await page.setViewportSize({ width: 1180, height: 820 });
+  await page.waitForFunction(() => document.querySelector('.ww-stage svg').classList.contains('lying')); const once = await page.evaluate(() => atOnce); assert(!once.length, `changed at once: ${once}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 
 // ── How it runs ──
