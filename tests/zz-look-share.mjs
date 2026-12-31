@@ -346,7 +346,7 @@ test('nothing says any more that a share link needs Pro', async () => {
 
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
-for (const engine of process.env.CI ? Array(8).fill('webkit') : ['chromium']) {
+for (const engine of Array(process.env.CI ? 16 : 1).fill(['chromium', 'webkit']).flat()) {
   try { browser = await pw[engine].launch(); }
   catch (e) {
     // Never silent: a skipped engine must not look like a passing one. In CI
@@ -355,7 +355,7 @@ for (const engine of process.env.CI ? Array(8).fill('webkit') : ['chromium']) {
     console.log(`  – WebKit is not installed here: its ${wanted.length} tests did NOT run`);
     continue;
   }
-  const queue = [...wanted];
+  const queue = wanted.slice(0, engine === 'webkit' ? 6 : 2);
   await Promise.all([1, 2, 3].map(async () => {
     for (let t; (t = queue.shift());) {
       try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }

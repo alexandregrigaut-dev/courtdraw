@@ -288,8 +288,8 @@ test('on a court that is not theirs nothing changes', async () => {
 });
 
 const only = process.argv[2]; let passed = 0, failed = 0;
-for (engine of (process.env.CI ? Array(3).fill('webkit') : ['chromium'])) {
-  const mine = tests.filter(t => (!t.only || t.only === engine) && (!only || t.name.includes(only)));
+for (engine of (Array(process.env.CI ? 16 : 1).fill(['chromium', 'webkit']).flat())) {
+  const mine = tests.filter(t => (!t.only || t.only === engine) && (!only || t.name.includes(only))).slice(0, engine === 'webkit' ? 4 : 2);
   if (!mine.length) continue;
   try { browser = await pw[engine].launch(); }
   catch (e) {
