@@ -64,13 +64,13 @@ ${app ? `  <!-- A line-up that comes along from the browser leaves the address f
   <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0${app ? ', viewport-fit=cover' : ''}" />
-  <title>${app ? 'Match Day' : own ? text(own.title) : 'Free Soccer &amp; Basketball Substitution Planner | CourtDraw'}</title>
-  <meta name="description" content="${own ? text(own.description) : 'Free line-up and substitution plan with fair playing time, for youth football, soccer, basketball, hockey, netball and more. Print it or share a link.'}" />
+  <title>${app ? 'Match Day' : own ? text(own.title) : `Free Substitution Planner for ${Object.keys(SPORTS).length} Team Sports | CourtDraw`}</title>
+  <meta name="description" content="${own ? text(own.description) : 'Free line-up and substitution plan with fair playing time for football (soccer), basketball, hockey, volleyball, netball and more. One sheet to print or share.'}" />
   <link rel="canonical" href="https://courtdraw.app/match-day/${own ? `${own.slug}/` : ''}" />
   <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CourtDraw" />
-  <meta property="og:title" content="${own ? `Match Day: ${text(own.heading[0].toLowerCase() + own.heading.slice(1))}` : 'Match Day: line-up, changes and fair minutes'}" />
+  <meta property="og:title" content="${own ? text(own.heading) : 'Match Day: line-up, changes and fair minutes'}" />
   <meta property="og:description" content="${own ? text(own.description) : 'The whole match on one sheet. Free for coaches of youth teams: football, soccer, basketball and more sports.'}" />
   <meta property="og:image" content="https://courtdraw.app/match-day/share.png" />
   <meta property="og:image:width" content="1200" />
