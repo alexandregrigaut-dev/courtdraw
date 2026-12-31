@@ -206,8 +206,8 @@ span.sb-name { padding: 0 4px; }
       all.forEach((b, i) => { if (b !== li) b.style.transform = i > from && i <= to ? `translateY(${-step}px)` : i < from && i >= to ? `translateY(${step}px)` : ''; });
     };
     let last = performance.now();
-    const roll = now => {
-      const b = plan.getBoundingClientRect(), before = plan.scrollTop, by = Math.min(40, Math.max(1, (now - last) / 2)); last = now;
+    const roll = now => {   // as far as the time that went by, so that a slow device is as quick
+      const b = plan.getBoundingClientRect(), before = plan.scrollTop, by = Math.min(100, Math.max(1, (now - last) / 2)); last = now;
       plan.scrollTop += y < b.top + 50 ? -by : y > b.bottom - 50 ? by : 0;
       if (plan.scrollTop !== before) place();
       frame = requestAnimationFrame(roll);

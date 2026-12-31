@@ -173,8 +173,9 @@ for (const size of ['iPhone', 'computer', 'iPad']) test(`dragging a block to ano
   await page.locator('.sb-plan').evaluate(e => { e.scrollTop = 0; }); await drag(0, 2); same(await names(page), ['Water break', 'Game', 'Warm-up', 'Talk'], 'down'); await drag(2, 0); same(await names(page), ['Warm-up', 'Water break', 'Game', 'Talk'], 'back up');
   await drag(0, 2, 'pointercancel'); same(await names(page), ['Warm-up', 'Water break', 'Game', 'Talk'], 'a drag the phone took away'); same(page.wrong, [], 'errors'); await ctx.close();
 });
-test('with the mouse to the end of a long session: the list scrolls along', async () => {
+for (const slow of [false, true]) test(`with the mouse to the end of a long session: the list scrolls along${slow ? ', on a device that draws five pictures a second' : ''}`, async () => {
   const plays = Array.from({ length: 14 }, (_, i) => ({ kind: 'own', name: `Block ${i + 1}`, duration: 5 })), { ctx, page } = await open('computer', { sessions: [{ id: 9, name: 'Long', plays, ts: 9 }] }); await list(page); await page.click('[title="Edit session"]');
+  if (slow) await page.evaluate(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 200); window.cancelAnimationFrame = clearTimeout; });
   const grip = await page.locator('.sb-grip').first().boundingBox(), b = await page.locator('.sb-plan').boundingBox(); await page.mouse.move(grip.x + 20, grip.y + 20); await page.mouse.down(); await page.mouse.move(grip.x + 20, b.y + b.height - 10, { steps: 6 });
   await page.waitForFunction(() => { const p = document.querySelector('.sb-plan'); return p.scrollTop + p.clientHeight >= p.scrollHeight - 2; }); await page.waitForTimeout(100); await page.mouse.up(); same((await names(page)).slice(-2), ['Block 14', 'Block 1'], 'order'); same((await names(page))[0], 'Block 2', 'first'); await ctx.close();
 });
