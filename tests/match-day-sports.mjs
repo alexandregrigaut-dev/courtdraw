@@ -91,6 +91,7 @@ test('teams and links from before open as before', () => {
 });
 
 // ── Every sport ──────────────────────────────────────────────────────────────
+const FIVE = 'IQEoUAAEQyAKIxwBEMgCmGdNYXgKTGVvCkF2YQpTYW0KTm9haApNaWEKRWxpClpvZQ7l';
 const NEW = Object.keys(GAMES).slice(4);
 test('each game says itself what it is: nothing asks for the name of a sport, or for the letters GK', () => {
   for (const [sport, x] of Object.entries(T.SPORTS)) { assert(typeof x.keeper === 'boolean' && typeof x.down === 'boolean' && [1, 5].includes(x.step) && x.name && GAMES[x.first].sport === sport, sport); assert(createRequire(import.meta.url)('../src/court-svgs.js')[x.court], `${sport}: no court`); }
@@ -116,6 +117,11 @@ test('the clock: down in quarters where it does so in the sport, else the minute
 });
 test('the new links: a second kind, the old kind only for the first four games', () => {
   for (const game of Object.keys(GAMES)) { const x = sheetOf(team(game, 13)), link = pack(x); same([pack(unpack(link)), readSheet(unpack(link))], [link, readSheet(x)], game); assert('EFGH'.includes(link[0]) === Object.keys(GAMES).indexOf(game) < 4 && 'EFGHI'.includes(link[0]), `${game}: ${link[0]}`); }
+});
+test('each sheet says which sport it is where the number of players does not', () => {
+  same(Object.values(GAMES).map(g => g.title).slice(0, 7), ['Basketball', '7v7', '9v9', '11v11', 'Football 5v5', 'Futsal', 'Handball'], 'the titles'); same(new Set(Object.values(GAMES).map(g => g.title)).size, Object.keys(GAMES).length, 'no title twice');
+  // A sheet of the first day with these sports: only its title is new.
+  same(readSheet(unpack(FIVE)).title, 'Football 5v5, 1-2-1, 2 × 20 minutes', 'the title'); same(pack(sheetOf(team('football_5v5', 8))), FIVE, 'the link');
 });
 test('every line-up fits: names have room, and nobody stands on another', () => {
   for (const [game, { formations }] of Object.entries(GAMES)) for (const formation of Object.keys(formations)) {
