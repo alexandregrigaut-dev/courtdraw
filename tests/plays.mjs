@@ -25,6 +25,8 @@ const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRA
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
 const { ALL, movesOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
 const PAGES = ALL.filter(p => !p.rotation);
+// Two in every sport move on their page, the others in the app (two-free-plays.mjs, watch-window.mjs).
+const { FREE_MOVES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), MOVING = PAGES.filter(p => FREE_MOVES.includes(p.id));
 const SITE = 'https://courtdraw.app', address = p => `/plays/${p.sport}/${p.slug}/`, file = p => `plays/${p.sport}/${p.slug}/index.html`;
 const words = html => html.replace(/<(style|script|svg)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
 const mainOf = html => html.match(/<main>[\s\S]*<\/main>/)[0];
@@ -157,7 +159,7 @@ test('every page has a share picture of its own play, in the right size', async 
 test('every link leads somewhere', () => {
   for (const [f] of every()) for (const href of all(read(f), /href="(\/[^"#]*)/g)) {
     const [at, query = ''] = href.split('?');
-    if (at === '/app' || at === '/courtdraw-app.html') { const id = (query.match(/^play=(.*)/) || [])[1], court = (query.match(/^court=(.*)/) || [])[1]; assert(!query || (id ? byId(id) : read('courtdraw-app.html').includes(`id:'${court}'`) || read('src/court-svgs.js').includes(court)), `${f}: ${href}`); continue; }
+    if (at === '/app' || at === '/courtdraw-app.html') { const id = (query.match(/^play=([^&]*)(&watch=1)?$/) || [])[1], court = (query.match(/^court=(.*)/) || [])[1]; assert(!query || (id ? byId(id) : read('courtdraw-app.html').includes(`id:'${court}'`) || read('src/court-svgs.js').includes(court)), `${f}: ${href}`); continue; }
     const old = at.match(/^\/play\/(.+)/);
     if (old) { assert(byId(old[1]) && !WANT.includes(old[1]), `${f}: ${href}`); continue; }
     assert(there(at.slice(1) + (at.endsWith('/') ? 'index.html' : '')) || there(`${at.slice(1)}.html`), `${f}: ${href} is not there`);
@@ -166,7 +168,7 @@ test('every link leads somewhere', () => {
 test('the page leads to its sport, to three other plays, and once into the board', () => {
   for (const p of ALL) {
     const m = mainOf(read(file(p)));
-    assert(all(m, /href="\/app([^"]*)"/g).join() === `?play=${p.id}`, `${p.id}: ${all(m, /href="\/app([^"]*)"/g)}`);
+    assert(all(m, /href="\/app([^"]*)"/g).join() === `${p.rotation || MOVING.includes(p) ? '' : `?play=${p.id}&watch=1,`}?play=${p.id}`, `${p.id}: ${all(m, /href="\/app([^"]*)"/g)}`);
     assert(m.includes(`href="/${p.sport}-tactics-board/"`), `${p.id}: sport`);
     for (const id of p.related) { const own = ALL.find(x => x.id === id); assert(m.includes(`href="${own ? address(own) : `/play/${id}`}"`), `${p.id}: ${id}`); }
     assert(words(m).includes('Free, no account needed'), `${p.id}: free`);
@@ -224,7 +226,7 @@ test('the ball always lies beside the player who has it, not beside an opponent'
 
 test('blue players that move are drawn over red ones that stand still, and everybody is there once', () => {
   for (const p of PAGES) {
-    const play = byId(p.id), runs = new Set(movesOf(p, play).beats.flatMap(b => b.run.map(([t]) => t))), svgs = read(file(p)).match(/<div class="pl-board">([\s\S]*?)<div class="pl-bar">/)[1].split('</svg>\n').filter(s => /data-ball/.test(s));
+    const play = byId(p.id), runs = new Set(movesOf(p, play).beats.flatMap(b => b.run.map(([t]) => t))), svgs = read(file(p)).match(/<div class="pl-board[^>]*>([\s\S]*?)<div class="pl-bar">/)[1].split('</svg>\n').filter(s => /data-ball/.test(s));
     assert(svgs.length === 2, `${p.id}: ${svgs.length} drawings`);
     for (const svg of svgs) {
       const order = all(svg, /data-t="(\d+)"/g).map(Number), at = t => order.indexOf(t);
@@ -353,8 +355,8 @@ const moved = s => s.who.filter(([x, y]) => Math.abs(x) + Math.abs(y) > 1).lengt
 const ended = page => page.waitForFunction(() => /again/i.test(document.querySelector('#pl-play').innerText), null, { timeout: 20000 });
 const endOf = p => { const play = byId(p.id), at = play.tokens.map(() => [0, 0]); for (const b of movesOf(p, play).beats) for (const [t, pts] of b.run) at[t] = [pts.at(-1)[0] - play.tokens[t].pct[0] * 1000, pts.at(-1)[1] - play.tokens[t].pct[1] * 600]; return at; };
 
-test('the play starts by itself, runs to its end and stops there, on every page', async () => {
-  for (let k = 0; k < PAGES.length; k += 7) await Promise.all(PAGES.slice(k, k + 7).map(async (p, n) => {
+test('the play starts by itself, runs to its end and stops there, on every page of a free play', async () => {
+  for (let k = 0; k < MOVING.length; k += 7) await Promise.all(MOVING.slice(k, k + 7).map(async (p, n) => {
     const i = k + n, { ctx, page } = await open([COMPUTER, IPHONE, IPAD, ANDROID][i % 4], address(p));
     // 'Play again' is only there after a run to the end, and nobody has pressed anything. The first step may be over before we look.
     await ended(page); await page.waitForTimeout(400);
@@ -390,7 +392,7 @@ test('nobody covers anybody: every player and every label can be seen, at the st
     const { ctx, page } = await open(size, '/plays/', { still: true });
     for (const p of PAGES) {
       await page.goto(BASE + address(p));
-      for (let k = 0; k <= p.beats.length; k++) {
+      for (let k = 0; k <= (MOVING.includes(p) ? p.beats.length : 0); k++) {   // the others step by step: watch-window.mjs
         if (k) await page.click('#pl-step');
         for (const t of await covered(page)) if (t.hid > 1 / 3 || t.lost > 0.05 || t.px < least || !t.inside) bad.push(`${p.id} at ${size[0]}, ${k ? `step ${k}` : 'start'}: ${t.name} ${Math.round(t.hid * 100)}% covered, label ${Math.round(t.lost * 100)}%, ${t.px.toFixed(1)} px${t.inside ? '' : ', cut off'}`);
       }
@@ -461,7 +463,7 @@ test('Pause stops it, Play goes on, Step goes one step at a time', async () => {
   assert(s.who.every(([x, y], t) => Math.hypot(x - endOf(p)[t][0], y - endOf(p)[t][1]) < 1.5), 'not at the end after the last step'); await ctx.close();
 });
 test('two quick taps on Step are two steps', async () => {
-  const p = PAGES.find(x => x.id === 'basketball_horns'), { ctx, page } = await open(COMPUTER, address(p), { still: true });
+  const p = PAGES.find(x => x.id === 'basketball_pick_and_roll'), { ctx, page } = await open(COMPUTER, address(p), { still: true });
   await page.click('#pl-step'); await page.click('#pl-step'); const s = await now(page); assert(s.step === '1' && moved(s) === 2, JSON.stringify(s)); await ctx.close();
 });
 test('who asked for less motion sees a picture that stays, and steps without gliding', async () => {
@@ -490,7 +492,7 @@ test('it fits every screen: nothing to push sideways, buttons for a thumb, the p
     for (const [id, at] of pages) {
       // The width of the screen, not of the page: a phone makes the page wider when something sticks out.
       await page.goto(BASE + at); if (size === SMALL) await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' }); const s = await page.evaluate(W => { const box = q => { const e = [...document.querySelectorAll(q)].find(e => e.getClientRects().length); const r = e && e.getBoundingClientRect(); return r && [r.left, r.top, r.width, r.height]; };
-        return { over: document.documentElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter(e => !e.closest('svg') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1).map(e => `${e.tagName} ${e.className}`).slice(0, 4).join(', '), board: box('.pl-board'), play: box('#pl-play'), step: box('#pl-step'), go: box('.pl-go'), text: Math.min(...[...document.querySelectorAll('main p, main li')].map(e => parseFloat(getComputedStyle(e).fontSize))) }; }, size[0]);
+        return { over: document.documentElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter(e => !e.closest('svg') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1).map(e => `${e.tagName} ${e.className}`).slice(0, 4).join(', '), board: box('.pl-board'), play: box('#pl-play, #pl-watch'), step: box('#pl-step, #pl-watch'), go: box('.pl-go'), text: Math.min(...[...document.querySelectorAll('main p, main li')].map(e => parseFloat(getComputedStyle(e).fontSize))) }; }, size[0]);
       assert(s.over <= 0 && !s.wide, `${at} at ${size}: ${s.over} px too wide, ${s.wide}`); assert(s.text >= 13, `${at}: ${s.text} px text`);
       if (!id) continue;
       for (const b of [s.play, s.step, s.go]) assert(b[2] >= 44 && b[3] >= 44, `${at} at ${size}: a button of ${b.slice(2)}`);

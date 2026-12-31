@@ -8,20 +8,20 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neutral Zone Trap: The 1-2-2, Step by Step | CourtDraw</title>
-  <meta name="description" content="The 1-2-2 neutral zone trap in hockey: a moving diagram of how the first forward steers the puck to the boards and how the others close the ice." />
+  <meta name="description" content="The 1-2-2 neutral zone trap in hockey: a diagram of how the first forward steers the puck to the boards and how the others close the ice." />
   <link rel="canonical" href="https://courtdraw.app/plays/ice-hockey/neutral-zone-trap/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/plays/ice-hockey/neutral-zone-trap/" />
   <meta property="og:title" content="Neutral Zone Trap: The 1-2-2, Step by Step | CourtDraw" />
-  <meta property="og:description" content="The 1-2-2 neutral zone trap in hockey: a moving diagram of how the first forward steers the puck to the boards and how the others close the ice." />
-  <meta property="og:image" content="https://courtdraw.app/assets/plays/share/neutral-zone-trap-456a29ca.jpg" />
+  <meta property="og:description" content="The 1-2-2 neutral zone trap in hockey: a diagram of how the first forward steers the puck to the boards and how the others close the ice." />
+  <meta property="og:image" content="https://courtdraw.app/assets/plays/share/neutral-zone-trap-8eb0942e.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Neutral Zone Trap: The 1-2-2, Step by Step | CourtDraw" />
-  <meta name="twitter:description" content="The 1-2-2 neutral zone trap in hockey: a moving diagram of how the first forward steers the puck to the boards and how the others close the ice." />
-  <meta name="twitter:image" content="https://courtdraw.app/assets/plays/share/neutral-zone-trap-456a29ca.jpg" />
+  <meta name="twitter:description" content="The 1-2-2 neutral zone trap in hockey: a diagram of how the first forward steers the puck to the boards and how the others close the ice." />
+  <meta name="twitter:image" content="https://courtdraw.app/assets/plays/share/neutral-zone-trap-8eb0942e.jpg" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -168,12 +168,16 @@
     .pl-board svg { width: 100%; height: auto; max-height: 58vh; }
     .pl-board .upright { display: none; }
     .pl-board [data-ball] { visibility: hidden; }
-    .pl-board.ready [data-ball] { visibility: visible; }
+    .pl-board:is(.ready, .still) [data-ball] { visibility: visible; }
     .pl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .pl-bar button { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; visibility: hidden; }
     .pl-bar.ready button { visibility: visible; }
     #pl-play { min-width: 128px; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     #pl-step { padding: 10px 18px; }
+    #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
+    .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
+    .pl-free a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
     .pl-lines { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.85rem; }
     .pl-lines span::before { content: ''; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #22c55e; }
     .pl-lines .run::before { border-top: 3px dashed #60a5fa; }
@@ -280,7 +284,7 @@
     <p class="pl-when">Use it to slow down a team that is fast with the puck, for example when you are ahead.</p>
     <div class="pl-grid">
       <div>
-        <div class="pl-board">
+        <div class="pl-board still">
           <svg class="lying" viewBox="330 55 530 490" data-room="40 55 920 490" style="background:#0a1525" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neutral Zone Trap: 1-2-2, Ice Hockey diagram"><title>Neutral Zone Trap: 1-2-2, Ice Hockey diagram</title><rect width="1000" height="600" fill="#0a1525"/>
       <rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/>
@@ -343,10 +347,10 @@
     </svg></g></g><g data-t="6"><g class="player" transform="translate(745 430.02) rotate(-90) scale(1)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">D</text></g></g><g data-t="7"><g class="player" transform="translate(570 105) rotate(-90) scale(1)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">RW</text></g></g><g data-t="8"><g class="player" transform="translate(600 330) rotate(-90) scale(1)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="9"><g class="player" transform="translate(575 495) rotate(-90) scale(1)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">LW</text></g></g><g data-t="5"><g class="player" transform="translate(770 300) rotate(-90) scale(1)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">D</text></g></g><g data-t="0"><g class="player" transform="translate(655 300) rotate(-90) scale(1)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="1"><g class="player" transform="translate(520 184.98000000000002) rotate(-90) scale(1)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">LW</text></g></g><g data-t="2"><g class="player" transform="translate(520 415.02) rotate(-90) scale(1)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">RW</text></g></g><g data-t="3"><g class="player" transform="translate(400 214.98000000000002) rotate(-90) scale(1)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">D</text></g></g><g data-t="4"><g class="player" transform="translate(400 385.02000000000004) rotate(-90) scale(1)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">D</text></g></g></g></svg>
         </div>
         <div class="pl-bar">
-          <button type="button" class="btn" id="pl-play">Play</button>
-          <button type="button" class="btn btn-ghost" id="pl-step">Step</button>
+          <a class="btn" id="pl-watch" href="/app?play=icehockey_122_trap&watch=1">Watch it move in CourtDraw</a>
           <p class="pl-lines"><span class="run">Run</span><span class="pass">Pass</span></p>
         </div>
+        <p class="pl-free">Free to watch: <a href="/plays/ice-hockey/umbrella-power-play/">Umbrella Power Play</a> <a href="/plays/ice-hockey/breakout/">Breakout up the Boards</a></p>
       </div>
       <div class="pl-side">
         <h2>Step by Step</h2>
@@ -483,6 +487,5 @@
   </div>
 </footer>
 
-<script src="/src/play-motion.js" defer></script>
 </body>
 </html>

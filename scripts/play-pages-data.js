@@ -17,7 +17,16 @@
 //
 // After a change: node scripts/sync-plays.mjs, and for a changed play also
 // node scripts/play-pages.mjs --pictures
-const UPDATED = '2026-12-30';
+const UPDATED = '2026-12-31';
+
+// The plays that move for everybody, two in every sport. All others move with Pro.
+// Nowhere else: the app, the pages and the numbers in the texts take it from here.
+const FREE_MOVES = [
+  'basketball_pick_and_roll', 'basketball_give_and_go', 'football_overlap_left', 'football_give_and_go', 'volleyball_51_rotation', 'volleyball_pass_set_hit',
+  'tennis_serve_wide', 'tennis_doubles_poach', 'padel_lob_take_net', 'padel_bandeja', 'pickleball_third_shot_drop', 'pickleball_stacking',
+  'amfootball_double_slants', 'amfootball_inside_run', 'icehockey_umbrella', 'icehockey_breakout', 'rugby_draw_and_pass', 'rugby_line_speed',
+  'netball_circle_feed', 'netball_centre_pass', 'handball_fast_break', 'handball_60_defence', 'futsal_give_and_go_line', 'futsal_pivot_lay_off',
+  'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net'];
 
 const PLAY_PAGES = [
   {
@@ -47,7 +56,7 @@ const PLAY_PAGES = [
   {
     id: 'basketball_horns', sport: 'basketball', slug: 'horns-set', name: 'Horns Set',
     title: 'Horns Set in Basketball: Diagram and Steps | CourtDraw',
-    description: 'The horns set in basketball: a moving diagram from the elbows to the roll and the pop, with coaching points, common mistakes and two versions.',
+    description: 'The horns set in basketball: a diagram from the elbows to the roll and the pop, with coaching points, common mistakes and two versions.',
     h1: 'Horns Set: Basketball Play, Step by Step',
     when: 'Use it to give one ball handler three choices: the drive, the big who rolls and the big who pops out.',
     key: 'Blue has the ball. C and PF start at the elbows, SG and SF in the corners. Red PG guards the ball. Defenders without a line stand still here.',
@@ -70,7 +79,7 @@ const PLAY_PAGES = [
   {
     id: 'basketball_baseline_box', sport: 'basketball', slug: 'baseline-out-of-bounds-box', name: 'Baseline Out of Bounds: Box Set',
     title: 'Baseline Out of Bounds Play: Box Set | CourtDraw',
-    description: 'A baseline out of bounds play from a box set: a moving diagram of the screen, the cut and the close shot, with coaching points and mistakes.',
+    description: 'A baseline out of bounds play from a box set: a diagram of the screen, the cut and the close shot, with coaching points and mistakes.',
     h1: 'Baseline Out of Bounds Play from a Box Set',
     when: 'Use it to get a close shot when you inbound the ball from the baseline, next to the hoop you attack.',
     key: 'Blue has the ball. SF inbounds; the other four stand in a box around the lane.',
@@ -94,7 +103,7 @@ const PLAY_PAGES = [
   {
     id: 'basketball_23_zone', sport: 'basketball', slug: '2-3-zone-defense', name: '2-3 Zone Defense',
     title: '2-3 Zone Defense Diagram: How It Shifts | CourtDraw',
-    description: '2-3 zone defense diagram that moves: see where all five defenders go when the ball is passed to the wing, with coaching points and mistakes.',
+    description: '2-3 zone defense diagram: see where all five defenders go when the ball is passed to the wing, with coaching points and mistakes.',
     h1: '2-3 Zone Defense: How to Shift to the Wing',
     when: 'Use it to protect the lane against a team that likes to drive.',
     key: 'Red plays the zone: two guards (G) in front, two forwards (F) and the center (C) behind. Blue has the ball.',
@@ -190,7 +199,7 @@ const PLAY_PAGES = [
   {
     id: 'football_corner_near_post', sport: 'football', slug: 'near-post-corner', name: 'Near-Post Corner', show: [96, 530, 30, 470], upright: [96, 306, 36, 454],
     title: 'Near-Post Corner Routine: Diagram and Steps | CourtDraw',
-    description: 'A near-post corner routine for football: a moving diagram of the run, the flick-on and the finish at the back post, with points and mistakes.',
+    description: 'A near-post corner routine for football: a diagram of the run, the flick-on and the finish at the back post, with points and mistakes.',
     h1: 'Near-Post Corner: Flick-On to the Back Post',
     when: 'Use it when the goalkeeper stays on the line.',
     key: 'Blue attacks: RW takes the corner, ST runs to the near post, and two centre-backs (CB) come in. Red defends. Defenders without a line stand still here.',
@@ -258,7 +267,7 @@ const PLAY_PAGES = [
   {
     id: 'volleyball_w_receive', sport: 'volleyball', slug: 'w-serve-receive', name: 'W Serve Receive', beside: [-22, 22],
     title: 'W Serve Receive Formation: Volleyball | CourtDraw',
-    description: 'The W serve receive formation in volleyball: a moving diagram of the serve, the pass and the set, with coaching points and common mistakes.',
+    description: 'The W serve receive formation in volleyball: a diagram of the serve, the pass and the set, with coaching points and common mistakes.',
     h1: 'W Serve Receive Formation, Step by Step',
     when: 'Use it with beginners: everybody passes only a small part of the court.',
     key: 'Blue receives: P1 to P6 stand in the order of the rotation, and P3 is the setter. Red P1 serves. Players without a line stand still here.',
@@ -281,7 +290,7 @@ const PLAY_PAGES = [
   {
     id: 'volleyball_double_block', sport: 'volleyball', slug: 'double-block', name: 'Double Block', show: [96, 656],
     title: 'Double Block in Volleyball: Diagram | CourtDraw',
-    description: 'The double block in volleyball: a moving diagram of the blockers and the players who cover behind them, with coaching points and mistakes.',
+    description: 'The double block in volleyball: a diagram of the blockers and the players who cover behind them, with coaching points and mistakes.',
     h1: 'Double Block in Volleyball: Blocking and Covering',
     when: 'Use it against a strong outside hitter.',
     key: 'Blue defends: OPP and MB block, and L, S and the two OH cover. Red S sets, and red OH attacks. Defenders without a line stand still here.',
@@ -328,7 +337,7 @@ const PLAY_PAGES = [
   {
     id: 'futsal_corner_edge', sport: 'futsal', slug: 'corner-routine', name: 'Futsal Corner Routine', show: [560, 960, 50, 480], beside: [-22, 22],
     title: 'Futsal Corner Routine: Diagram and Steps | CourtDraw',
-    description: 'A futsal corner routine: a moving diagram of the pass back, the shot and the run to the far post, with coaching points and common mistakes.',
+    description: 'A futsal corner routine: a diagram of the pass back, the shot and the run to the far post, with coaching points and common mistakes.',
     h1: 'Futsal Corner: Pass Back and Shot',
     when: 'Use it when the defence stays deep, close to its own goal.',
     key: 'Blue attacks: AL takes the corner, FX shoots and AR goes to the far post. Red defends. Defenders without a line stand still here.',
@@ -350,7 +359,7 @@ const PLAY_PAGES = [
   {
     id: 'amfootball_cover_2', sport: 'american-football', slug: 'cover-2-defense', name: 'Cover 2 Defense', show: [180, 650],
     title: 'Cover 2 Defense: Zone Diagram and Steps | CourtDraw',
-    description: 'Cover 2 defense in football: a moving diagram of the two deep safeties and the short zones, with coaching points, mistakes and two versions.',
+    description: 'Cover 2 defense in football: a diagram of the two deep safeties and the short zones, with coaching points, mistakes and two versions.',
     h1: 'Cover 2 Defense: The Zones, Step by Step',
     when: 'Use it against teams that like to throw short passes to the outside.',
     key: 'Blue defends: four linemen (DE and DT), three LB, two CB and two S. Red has the ball. The offense and the defenders without a line stand still here.',
@@ -374,7 +383,7 @@ const PLAY_PAGES = [
   {
     id: 'icehockey_212_forecheck', sport: 'ice-hockey', slug: '2-1-2-forecheck', name: '2-1-2 Forecheck', show: [500, 960], beside: [6, 30],
     title: '2-1-2 Forecheck: Hockey Diagram | CourtDraw',
-    description: 'The 2-1-2 forecheck in hockey: a moving diagram of the two forwards, the center and the defensemen, with coaching points and common mistakes.',
+    description: 'The 2-1-2 forecheck in hockey: a diagram of the two forwards, the center and the defensemen, with coaching points and common mistakes.',
     h1: '2-1-2 Forecheck: Who Goes Where',
     when: 'Use it to win the puck back deep in the other team\'s zone.',
     key: 'Blue forechecks: LW and RW go in first, C follows, and the two D stay behind them. Red has the puck next to its own net. The red players stand still here.',
@@ -513,7 +522,7 @@ const PLAY_PAGES = [
   {
     id: 'amfootball_screen_pass', sport: 'american-football', slug: 'screen-pass', name: 'Running Back Screen', show: [250, 740], upright: [270, 740, 150, 505],
     title: 'Screen Pass: Running Back Screen Diagram | CourtDraw',
-    description: 'The running back screen pass: a moving diagram of the drop, the rush, the linemen and the catch, with coaching points and common mistakes.',
+    description: 'The running back screen pass: a diagram of the drop, the rush, the linemen and the catch, with coaching points and common mistakes.',
     h1: 'Screen Pass to the Running Back, Step by Step',
     when: 'Use it against a defense that rushes the quarterback hard.',
     key: 'Blue attacks: QB, RB and five linemen (LT, LG, C, RG and RT). Red defends. The receivers are not drawn. Players without a line stand still here.',
@@ -559,7 +568,7 @@ const PLAY_PAGES = [
   {
     id: 'basketball_triangle', sport: 'basketball', slug: 'triangle-offense', name: 'Triangle Offense', beside: [22, -22],
     title: 'Triangle Offense: Diagram and First Cut | CourtDraw',
-    description: 'The triangle offense in basketball: a moving diagram of the first pass, the cut to the corner and the pass to the post, with coaching points.',
+    description: 'The triangle offense in basketball: a diagram of the first pass, the cut to the corner and the pass to the post, with coaching points.',
     h1: 'Triangle Offense: The First Pass and Cut',
     when: 'Use it with a team that passes well and wants everybody to touch the ball.',
     key: 'Blue attacks: PG and SG start at the top, SF and PF are on the wings, and C is in the post. The defenders are not drawn. PF stands still here.',
@@ -582,7 +591,7 @@ const PLAY_PAGES = [
   {
     id: 'icehockey_131_power_play', sport: 'ice-hockey', slug: '1-3-1-power-play', name: '1-3-1 Power Play', show: [560, 960], beside: [-22, 22],
     title: '1-3-1 Power Play: Hockey Diagram and Steps | CourtDraw',
-    description: 'The 1-3-1 power play in hockey: a moving diagram of the passes across the top and the shot from the slot, with coaching points and mistakes.',
+    description: 'The 1-3-1 power play in hockey: a diagram of the passes across the top and the shot from the slot, with coaching points and mistakes.',
     h1: '1-3-1 Power Play, Step by Step',
     when: 'Use it on a 5-on-4 when you have a player with a quick shot in the slot.',
     key: 'Blue has one more player: D at the point, LW, C and RW across the middle, and F in front of the net. Red defends with four players in a box and the goalie, who stand still here.',
@@ -608,7 +617,7 @@ const PLAY_PAGES = [
   {
     id: 'icehockey_122_trap', sport: 'ice-hockey', slug: 'neutral-zone-trap', name: 'Neutral Zone Trap: 1-2-2', show: [330, 860], beside: [22, -22],
     title: 'Neutral Zone Trap: The 1-2-2, Step by Step | CourtDraw',
-    description: 'The 1-2-2 neutral zone trap in hockey: a moving diagram of how the first forward steers the puck to the boards and how the others close the ice.',
+    description: 'The 1-2-2 neutral zone trap in hockey: a diagram of how the first forward steers the puck to the boards and how the others close the ice.',
     h1: 'Neutral Zone Trap: How the 1-2-2 Works',
     when: 'Use it to slow down a team that is fast with the puck, for example when you are ahead.',
     key: 'Blue defends: C goes first, LW and RW are the second line, and the two D are the third. Red comes out of its own zone. Red players without a line stand still here.',
@@ -655,7 +664,7 @@ const PLAY_PAGES = [
   {
     id: 'football_build_up', sport: 'football', slug: 'playing-out-from-the-back', name: 'Playing Out from the Back', show: [60, 620], upright: [60, 620, 46, 554], tight: true, beside: [-20, 24],
     title: 'Playing Out from the Back: Diagram | CourtDraw',
-    description: 'Playing out from the back in football: a moving diagram of the build-up from the goalkeeper over the left-back into midfield, with coaching points.',
+    description: 'Playing out from the back in football: a diagram of the build-up from the goalkeeper over the left-back into midfield, with coaching points.',
     h1: 'Playing Out from the Back: From Goalkeeper to Midfield',
     when: 'Use it against a team that presses with only one striker and leaves your centre-backs time on the ball.',
     key: 'Blue builds up: GK, two CB who have split, LB and RB near the touchlines, and CM in front of them. Red ST presses, RW and CM wait. All three red players stand still here.',
@@ -679,7 +688,7 @@ const PLAY_PAGES = [
   {
     id: 'football_counter_3v2', sport: 'football', slug: '3v2-counter-attack', name: 'Counter-Attack 3v2', show: [320, 910], upright: [345, 910, 110, 490],
     title: '3v2 Counter-Attack in Football: Diagram | CourtDraw',
-    description: 'The 3v2 counter-attack in football: a moving diagram of the run through the middle, the two wide sprints, the pass and the finish, with mistakes.',
+    description: 'The 3v2 counter-attack in football: a diagram of the run through the middle, the two wide sprints, the pass and the finish, with mistakes.',
     h1: '3v2 Counter-Attack: Carry, Release, Finish',
     when: 'Use it in the seconds after you win the ball, before the other team is back in its shape.',
     key: 'Blue breaks: CM has the ball, LW and RW are outside. Two red CB are left in front of the goal, and red CM has lost the ball. The red players stand still here.',
@@ -702,7 +711,7 @@ const PLAY_PAGES = [
   {
     id: 'football_high_press', sport: 'football', slug: 'high-press', name: 'High Press', show: [480, 910], upright: [550, 910, 70, 530],
     title: 'High Press in Football: Diagram and Roles | CourtDraw',
-    description: 'The high press in football: a moving diagram of the short pass, the striker who closes it down and the team-mates who shut the way out.',
+    description: 'The high press in football: a diagram of the short pass, the striker who closes it down and the team-mates who shut the way out.',
     h1: 'High Press in Football: Shut the Goalkeeper\'s Short Pass',
     when: 'Use it when their goalkeeper plays short and you want to win the ball close to the goal.',
     key: 'Blue presses: ST in front, LW, RW and CM behind. Red has the ball: GK, two CB, RB, LB and CM. The red players stand still here.',
@@ -749,7 +758,7 @@ const PLAY_PAGES = [
   {
     id: 'futsal_press_first_pass', sport: 'futsal', slug: 'press-the-first-pass', name: 'Press the First Pass', show: [390, 960],
     title: 'Futsal Pressing: Shut Down the First Pass | CourtDraw',
-    description: 'Futsal pressing after the goalkeeper\'s throw: a moving diagram of who goes to the ball, who takes the line and who guards the middle, with mistakes.',
+    description: 'Futsal pressing after the goalkeeper\'s throw: a diagram of who goes to the ball, who takes the line and who guards the middle, with mistakes.',
     h1: 'Futsal Pressing: Win the Ball from the Goalkeeper\'s Throw',
     when: 'Use it when their goalkeeper likes to throw the ball short.',
     key: 'Blue presses: PI in front, AL and AR on the wings, FX at the back. Red GK has the ball. The red players stand still here.',
@@ -796,7 +805,7 @@ const PLAY_PAGES = [
   {
     id: 'basketball_pass_and_cut', sport: 'basketball', slug: '5-out-pass-and-cut', name: '5-Out Pass and Cut', beside: [22, -22],
     title: '5-Out Offense: Pass and Cut Diagram | CourtDraw',
-    description: 'The 5-out pass and cut offense: a moving diagram of the pass, the cut to the hoop and how the others fill the open spots, with coaching points.',
+    description: 'The 5-out pass and cut offense: a diagram of the pass, the cut to the hoop and how the others fill the open spots, with coaching points.',
     h1: '5-Out Offense: Pass, Cut and Fill',
     when: 'Use it as a first team offense for any age group: there are no set positions to learn.',
     key: 'All five blue players start around the three-point line, and the lane is empty. There are no defenders in this drawing. C stays in the near corner.',
@@ -843,7 +852,7 @@ const PLAY_PAGES = [
   {
     id: 'tennis_cross_then_line', sport: 'tennis', slug: 'cross-court-then-down-the-line', name: 'Cross-Court, Then Down the Line', beside: [-22, 22],
     title: 'Cross-Court, Then Down the Line: Tennis | CourtDraw',
-    description: 'When to change direction in a tennis rally: a moving diagram of the cross-court exchange and the ball down the line, with points and mistakes.',
+    description: 'When to change direction in a tennis rally: a diagram of the cross-court exchange and the ball down the line, with points and mistakes.',
     h1: 'Cross-Court, Then Down the Line: When to Change',
     when: 'Use it to teach patience: rally on the diagonal and attack only the right ball.',
     key: 'Blue A and red B rally from corner to corner. Only one exchange is drawn; in a match there may be many before the change.',
@@ -866,7 +875,7 @@ const PLAY_PAGES = [
   {
     id: 'tennis_approach_volley', sport: 'tennis', slug: 'approach-and-volley', name: 'Approach and Volley',
     title: 'Approach Shot and Volley: Tennis Diagram | CourtDraw',
-    description: 'The approach shot and volley in tennis: a moving diagram of the short ball, the way to the net and the volley into the open side, with mistakes.',
+    description: 'The approach shot and volley in tennis: a diagram of the short ball, the way to the net and the volley into the open side, with mistakes.',
     h1: 'Approach Shot and Volley, Step by Step',
     when: 'Use it when your opponent stays back and leaves a ball short.',
     key: 'Blue A comes to the net, red B defends from the baseline. The short ball from B, which starts it all, is not drawn: it waits where A meets it.',
@@ -914,7 +923,7 @@ const PLAY_PAGES = [
   {
     id: 'padel_serve_net', sport: 'padel', slug: 'serve-and-net', name: 'Serve and Move to the Net',
     title: 'Padel Serve: Follow It to the Net | CourtDraw',
-    description: 'The serve in padel and the way to the net: a moving diagram of the serve towards the side glass, the return and the deep volley, with mistakes.',
+    description: 'The serve in padel and the way to the net: a diagram of the serve towards the side glass, the return and the deep volley, with mistakes.',
     h1: 'The Padel Serve and the Way to the Net',
     when: 'Use it on every service point, so that your pair has the net from the start.',
     key: 'Blue serves: A2 stands behind the service line, A1 is already at the net. Red receives. B1 and B2 stand still here.',
@@ -938,7 +947,7 @@ const PLAY_PAGES = [
   {
     id: 'padel_back_glass', sport: 'padel', slug: 'back-glass-defence', name: 'Defend off the Back Glass',
     title: 'Padel Back Glass: How to Defend off It | CourtDraw',
-    description: 'How to defend off the back glass in padel: a moving diagram of the rebound, the lob and the way forward, with coaching points and common mistakes.',
+    description: 'How to defend off the back glass in padel: a diagram of the rebound, the lob and the way forward, with coaching points and common mistakes.',
     h1: 'Back Glass Defence in Padel, Step by Step',
     when: 'Use it when a ball is too fast or too deep to be hit before the glass.',
     key: 'Red B1 attacks from the net. Blue A2 defends in the corner, and A1 is the partner. B1 and B2 stand still here.',
@@ -961,7 +970,7 @@ const PLAY_PAGES = [
   {
     id: 'pickleball_dink_rally', sport: 'pickleball', slug: 'cross-court-dink-drill', name: 'Cross-Court Dink Rally',
     title: 'Pickleball Dink Drill: Cross-Court Rally | CourtDraw',
-    description: 'A cross-court dink drill for pickleball: a moving diagram of the soft ball into the kitchen and back, with three coaching points and two versions.',
+    description: 'A cross-court dink drill for pickleball: a diagram of the soft ball into the kitchen and back, with three coaching points and two versions.',
     h1: 'Cross-Court Dinks: A Simple Pickleball Drill',
     when: 'Use it to warm up and to build a soft touch.',
     key: 'A2 and B1 rally, and their partners A1 and B2 wait. Nobody has to run: all four players stand still here.',
@@ -982,7 +991,7 @@ const PLAY_PAGES = [
   {
     id: 'pickleball_return_and_run', sport: 'pickleball', slug: 'return-of-serve', name: 'Deep Return and Move Up', beside: [-22, 22],
     title: 'Pickleball Return of Serve: Deep, Then Up | CourtDraw',
-    description: 'The return of serve in pickleball: a moving diagram of the deep ball down the middle and the run to the kitchen line, with coaching points.',
+    description: 'The return of serve in pickleball: a diagram of the deep ball down the middle and the run to the kitchen line, with coaching points.',
     h1: 'Return of Serve in Pickleball: Hit Deep and Move Up',
     when: 'Use it on every return, because your partner is already at the kitchen line and you want to be there too.',
     key: 'Red serves: B1 is the server and B2 the partner. Blue receives: A2 returns, and A1 waits at the kitchen line. Both red players stand still here.',
@@ -1005,7 +1014,7 @@ const PLAY_PAGES = [
   {
     id: 'pickleball_middle_poach', sport: 'pickleball', slug: 'poaching', name: 'Poach and Switch', beside: [-22, 22],
     title: 'Poaching in Pickleball: Cross and Switch | CourtDraw',
-    description: 'Poaching in pickleball doubles: a moving diagram of the step across, the put-away and how the partners switch sides, with points and mistakes.',
+    description: 'Poaching in pickleball doubles: a diagram of the step across, the put-away and how the partners switch sides, with points and mistakes.',
     h1: 'Poaching in Pickleball: Cross, Finish, Switch',
     when: 'Use it when an opponent floats a ball too high through the middle.',
     key: 'All four players are at the kitchen line. Red B2 hits the high ball, A1 takes it and A2 covers. The two red players stand still here.',
@@ -1049,7 +1058,7 @@ const PLAY_PAGES = [
   {
     id: 'volleyball_quick_middle', sport: 'volleyball', slug: 'quick-attack', name: 'Quick Middle Attack', beside: [22, -22], upright: [160, 820, 75, 525],
     title: 'Quick Attack in Volleyball: Middle Hitter | CourtDraw',
-    description: 'The quick attack through the middle in volleyball: a moving diagram of the pass, the early jump and the short set, with coaching points.',
+    description: 'The quick attack through the middle in volleyball: a diagram of the pass, the early jump and the short set, with coaching points.',
     h1: 'Quick Attack in Volleyball: Beat the Block in the Middle',
     when: 'Use it after a good first pass, when S does not have to move.',
     key: 'Blue attacks: L passes, S sets, MB hits the quick ball and OH is the second option. The three red players stand still here.',
@@ -1096,7 +1105,7 @@ const PLAY_PAGES = [
   {
     id: 'amfootball_flood_right', sport: 'american-football', slug: 'flood-concept', name: 'Flood Right', show: [330, 800],
     title: 'Flood Concept: Football Route Diagram | CourtDraw',
-    description: 'The flood concept in football: a moving diagram of three routes to one side at three depths, the rollout and the throw, with reads and mistakes.',
+    description: 'The flood concept in football: a diagram of three routes to one side at three depths, the rollout and the throw, with reads and mistakes.',
     h1: 'Flood Concept: Three Routes to One Side',
     when: 'Use it against a zone defense: two defenders on one side cannot cover three receivers at three depths.',
     key: 'WR runs deep, TE breaks out in the middle and RB goes to the flat. C and RG are drawn, the rest of the line is not. LB, CB and FS stand still here.',
@@ -1165,7 +1174,7 @@ const PLAY_PAGES = [
   {
     id: 'badminton_doubles_attack', sport: 'badminton', slug: 'front-and-back-attack', name: 'Front-and-Back Attack',
     title: 'Badminton Doubles Attack: Front and Back | CourtDraw',
-    description: 'Attacking formation in badminton doubles: a moving diagram of the smash from the back, the partner at the front and the target in the middle.',
+    description: 'Attacking formation in badminton doubles: a diagram of the smash from the back, the partner at the front and the target in the middle.',
     h1: 'Badminton Doubles: The Front-and-Back Attack',
     when: 'Use it in doubles as soon as the other pair has to lift.',
     key: 'Blue attacks: A1 at the back, A2 at the front. Red defends side by side, and both red players stand still here.',
@@ -1187,7 +1196,7 @@ const PLAY_PAGES = [
   {
     id: 'badminton_doubles_defence', sport: 'badminton', slug: 'side-by-side-defence', name: 'Side-by-Side Defence',
     title: 'Badminton Doubles Defence: Side by Side | CourtDraw',
-    description: 'Defending in badminton doubles: a moving diagram of the lift and of how the partners go from front and back to side by side, with common mistakes.',
+    description: 'Defending in badminton doubles: a diagram of the lift and of how the partners go from front and back to side by side, with common mistakes.',
     h1: 'Badminton Doubles Defence: Lift and Go Side by Side',
     when: 'Use it whenever you or your partner has to lift, because a smash will follow.',
     key: 'Blue defends. A2 lifts from the front, A1 is behind. Red B1 smashes from the back, and B2 stays at the front and stands still here.',
@@ -1258,7 +1267,7 @@ const PLAY_PAGES = [
   {
     id: 'netball_goal_line_throw_in', sport: 'netball', slug: 'goal-line-throw-in', name: 'Goal-Line Throw-In', show: [20, 680], beside: [22, -22],
     title: 'Netball Throw-In from the Goal Line: Set Play | CourtDraw',
-    description: 'A netball throw-in from your own goal line: a moving diagram of the short pass to GD and the way over WD to C, with coaching points and mistakes.',
+    description: 'A netball throw-in from your own goal line: a diagram of the short pass to GD and the way over WD to C, with coaching points and mistakes.',
     h1: 'Goal-Line Throw-In in Netball: Bring the Ball Out',
     when: 'Use it when the ball has gone out over your own goal line and it is your throw.',
     key: 'Blue brings the ball out: GK throws in, then GD, WD and C. The four red players stand still here.',
@@ -1283,7 +1292,7 @@ const PLAY_PAGES = [
   {
     id: 'netball_defend_centre_pass', sport: 'netball', slug: 'defend-the-centre-pass', name: 'Defend the Centre Pass', show: [70, 580], upright: [70, 580, 75, 525],
     title: 'Defending the Netball Centre Pass | CourtDraw',
-    description: 'How to defend a centre pass in netball: a moving diagram of WD and GD on the inside shoulder of WA and GA, with coaching points and mistakes.',
+    description: 'How to defend a centre pass in netball: a diagram of WD and GD on the inside shoulder of WA and GA, with coaching points and mistakes.',
     h1: 'Defending the Centre Pass in Netball',
     when: 'Use it when the other team has the centre pass and always finds WA with the first ball.',
     key: 'Red has the centre pass. Blue defends: WD marks WA, GD marks GA. The two C, red GS and blue GK stand still here.',
@@ -1328,7 +1337,7 @@ const PLAY_PAGES = [
   {
     id: 'rugby_hands_wide', sport: 'rugby-union', slug: 'hands-to-the-wing', name: 'Hands to the Wing', beside: [-31, 0], show: [300, 840], upright: [300, 840, 125, 530],
     title: 'Rugby Backline Passing: Hands to the Wing | CourtDraw',
-    description: 'Passing along the backline in rugby: a moving diagram of the ball from the scrum-half through the hands to the wing, with points and mistakes.',
+    description: 'Passing along the backline in rugby: a diagram of the ball from the scrum-half through the hands to the wing, with points and mistakes.',
     h1: 'Hands to the Wing: Rugby Backline Passing',
     when: 'Use it when the defence stands narrow and there is space near the touchline.',
     key: 'Blue has the ball: 9, 10, 12, 13 and the wing, 14. To keep the passing clear, only 14 runs in the drawing. The four red players stand still here.',
@@ -1353,7 +1362,7 @@ const PLAY_PAGES = [
   {
     id: 'rugby_lineout_off_top', sport: 'rugby-union', slug: 'off-the-top-lineout', name: 'Lineout off the Top', show: [380, 760], upright: [380, 760, 20, 478], beside: [0, 29],
     title: 'Off-the-Top Lineout in Rugby: Diagram | CourtDraw',
-    description: 'The off-the-top lineout in rugby: a moving diagram of the throw, the ball from the jumper to the scrum-half and the attack in midfield, with mistakes.',
+    description: 'The off-the-top lineout in rugby: a diagram of the throw, the ball from the jumper to the scrum-half and the attack in midfield, with mistakes.',
     h1: 'Off-the-Top Lineout: Quick Ball for the Backs',
     when: 'Use it when you want to attack in midfield before the defence comes forward.',
     key: 'Blue throws in: 2 is the hooker, 4 jumps between 1 and 3, and 9, 10 and 12 wait outside. Red contests with three. All red players stand still here.',
@@ -1402,7 +1411,7 @@ const PLAY_PAGES = [
   {
     id: 'fieldhockey_switch_back', sport: 'field-hockey', slug: 'switch-the-play', name: 'Switch Around the Back', show: [100, 560],
     title: 'Switching Play in Field Hockey: Diagram | CourtDraw',
-    description: 'Switching the play around the back in field hockey: a moving diagram of the ball from the right back to the left and up the line, with mistakes.',
+    description: 'Switching the play around the back in field hockey: a diagram of the ball from the right back to the left and up the line, with mistakes.',
     h1: 'Switching the Play Around the Back in Field Hockey',
     when: 'Use it when the opponents have closed the right side and the left is free.',
     key: 'Blue has the ball with RB, two CB and LB. LM comes to help. The three red forwards stand still here.',
@@ -1427,7 +1436,7 @@ const PLAY_PAGES = [
   {
     id: 'fieldhockey_sideline_press', sport: 'field-hockey', slug: 'sideline-press', name: 'Press Towards the Sideline', show: [540, 930], upright: [540, 930, 50, 550],
     title: 'Field Hockey Press: Trap at the Sideline | CourtDraw',
-    description: 'A press in field hockey that leads to the sideline: a moving diagram of the forward who blocks the pass across and the trap around the wide player.',
+    description: 'A press in field hockey that leads to the sideline: a diagram of the forward who blocks the pass across and the trap around the wide player.',
     h1: 'Field Hockey Press: Lead Them to the Sideline',
     when: 'Use it when their defenders build up slowly and you want to win the ball near their circle.',
     key: 'Blue presses with CF, LF, RF and CM. Red has the ball: a CB passes to RB, and the rest of the red team stands still here.',
@@ -1474,7 +1483,7 @@ const PLAY_PAGES = [
   {
     id: 'handball_parallel_attack', sport: 'handball', slug: 'parallel-attack', name: 'Attack the Gaps', show: [590, 970], beside: [-22, 22],
     title: 'Handball Parallel Attack: Diagram | CourtDraw',
-    description: 'The parallel attack in handball: a moving diagram of how each back runs at a gap, draws a defender and passes on until the wing is free to shoot.',
+    description: 'The parallel attack in handball: a diagram of how each back runs at a gap, draws a defender and passes on until the wing is free to shoot.',
     h1: 'Handball Parallel Attack: Gap by Gap to the Wing',
     when: 'Use it as your basic attack against a defence that stands along the six-metre line.',
     key: 'Blue attacks from CB to LB to LW, and RB waits. Four red defenders are drawn with numbers. The red players and RB stand still here.',
@@ -1498,7 +1507,7 @@ const PLAY_PAGES = [
   {
     id: 'handball_pivot_screen', sport: 'handball', slug: 'pivot-screen', name: 'Pivot Screen', show: [590, 970], upright: [600, 960, 120, 460],
     title: 'Pivot Screen in Handball: Diagram | CourtDraw',
-    description: 'The pivot screen in handball: a moving diagram of the block on the defender, the run of the left back through the gap and the shot, with mistakes.',
+    description: 'The pivot screen in handball: a diagram of the block on the defender, the run of the left back through the gap and the shot, with mistakes.',
     h1: 'Pivot Screen in Handball: Open the Gap for the Back',
     when: 'Use it against a flat 6-0 defence, when your backs cannot find a gap on their own.',
     key: 'Blue attacks with CB, LB and the pivot, PV. Red 4 and 3 are the two defenders in the middle. All red players stand still here.',
@@ -1547,7 +1556,7 @@ const PLAY_PAGES = [
   {
     id: 'icehockey_2_on_1', sport: 'ice-hockey', slug: '2-on-1-rush', name: '2-on-1 Rush', show: [460, 960],
     title: '2-on-1 Hockey Rush: Pass or Shoot? | CourtDraw',
-    description: 'The 2-on-1 rush in hockey: a moving diagram of the entry, the pass across and the quick shot, with the read on the defenseman and common mistakes.',
+    description: 'The 2-on-1 rush in hockey: a diagram of the entry, the pass across and the quick shot, with the read on the defenseman and common mistakes.',
     h1: '2-on-1 Rush in Hockey: Pass or Shoot',
     when: 'Use it to practice the decision that comes up on almost every odd-man rush.',
     key: 'Blue attacks: LW has the puck and RW is on the other side. Red D defends alone in front of the goalie, G. Both red players stand still here.',
@@ -1573,4 +1582,4 @@ const addressOf = p => `/plays/${p.sport}/${p.slug}/`;
 // The address of the page of a play: its own, or the short one every play has.
 const pageOf = id => { const p = PLAY_PAGES.find(p => p.id === id); return p ? addressOf(p) : null; };
 
-module.exports = { UPDATED, PLAY_PAGES, addressOf, pageOf };
+module.exports = { UPDATED, PLAY_PAGES, FREE_MOVES, addressOf, pageOf };

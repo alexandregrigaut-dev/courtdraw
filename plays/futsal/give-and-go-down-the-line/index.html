@@ -168,12 +168,16 @@
     .pl-board svg { width: 100%; height: auto; max-height: 58vh; }
     .pl-board .upright { display: none; }
     .pl-board [data-ball] { visibility: hidden; }
-    .pl-board.ready [data-ball] { visibility: visible; }
+    .pl-board:is(.ready, .still) [data-ball] { visibility: visible; }
     .pl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .pl-bar button { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; visibility: hidden; }
     .pl-bar.ready button { visibility: visible; }
     #pl-play { min-width: 128px; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     #pl-step { padding: 10px 18px; }
+    #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
+    .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
+    .pl-free a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
     .pl-lines { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.85rem; }
     .pl-lines span::before { content: ''; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #22c55e; }
     .pl-lines .run::before { border-top: 3px dashed #60a5fa; }
@@ -280,7 +284,7 @@
     <p class="pl-when">Use it when the defender on the wing stands tight on the player with the ball.</p>
     <div class="pl-grid">
       <div>
-        <div class="pl-board">
+        <div class="pl-board" data-play="futsal_give_and_go_line">
           <svg class="lying" viewBox="420 55 540 490" data-room="40 55 920 490" style="background:#2a1a0e" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Give-and-Go Down the Line, Futsal diagram"><title>Give-and-Go Down the Line, Futsal diagram</title><rect width="1000" height="600" fill="#2a1a0e"/>
       <rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>

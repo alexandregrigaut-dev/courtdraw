@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { MOVING_SCRIPT, MOVING_STYLE, movingPicture } from './moving-picture.mjs';
-import { ANIMATE, WATCH } from './plan-words.mjs';
+import { ANIMATE, WATCH, WATCH_FREE } from './plan-words.mjs';
 
 const OFFLINE = 'Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.';
 export const AD = {
@@ -31,8 +31,8 @@ export const AD = {
       ['Draw the play', 'Use solid arrows for passes and dashed arrows for cuts, or open a ready-made play and change it.'],
       ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
     plays: ['Six plays, free to open. All of them are on the half court.', ['basketball_pick_and_roll', 'basketball_give_and_go', 'basketball_horns', 'basketball_pass_and_cut', 'basketball_23_zone', 'basketball_baseline_box']],
-    free: ['One court of your choice. Basketball: half and full court.', '3 saved plays', WATCH, 'Every ready-made play to open', 'Formations', 'Sharing a one-step play by link', 'Pictures with a small CourtDraw mark'],
-    pro: ['All %%COURTS%% courts', 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'],
+    free: ['One court of your choice. Basketball: half and full court.', '3 saved plays', WATCH_FREE, 'Every ready-made play to open', 'Formations', 'Sharing a one-step play by link', 'Pictures with a small CourtDraw mark'],
+    pro: ['All %%COURTS%% courts', WATCH, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'],
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
     faq: [
       ['Is there a free basketball tactics board?', "Yes. CourtDraw is free on one court of your choice, with 3 saved plays and sharing by link. Basketball: half and full court. You don't need an account or a card to start."],
@@ -60,9 +60,9 @@ export const AD = {
       ['Pick a formation', 'Tap Formations and choose one. The players move into place.'],
       ['Make it yours', 'Drag players, and tap one to change its label to a shirt number or initials.'],
       ['Send it', 'Draw the runs and passes, then tap Share and send the link.']]],
-    plays: ['Watch six moves, step by step, free. You can change the ones on your free pitch.', ['football_overlap_left', 'football_high_press', 'football_build_up', 'football_counter_3v2', 'football_give_and_go', 'football_corner_near_post']],
-    free: ['One pitch of your choice. Football: half and full pitch.', '3 saved plays', WATCH, 'Every ready-made play to open', 'Formations', 'Sharing a one-step play by link', 'Pictures with a small CourtDraw mark'],
-    pro: ['All %%COURTS%% courts and pitches', 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'],
+    plays: ['Six moves, free to open and to change on your free pitch. Watch two of them move, step by step; with Pro all of them do.', ['football_overlap_left', 'football_high_press', 'football_build_up', 'football_counter_3v2', 'football_give_and_go', 'football_corner_near_post']],
+    free: ['One pitch of your choice. Football: half and full pitch.', '3 saved plays', WATCH_FREE, 'Every ready-made play to open', 'Formations', 'Sharing a one-step play by link', 'Pictures with a small CourtDraw mark'],
+    pro: ['All %%COURTS%% courts and pitches', WATCH, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'],
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
       ['Is there a free football tactics board?', "Yes. CourtDraw is free on one pitch of your choice, with 3 saved plays and sharing by link. Football: half and full pitch. You don't need an account or a card to start."],

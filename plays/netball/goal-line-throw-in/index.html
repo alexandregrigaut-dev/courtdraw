@@ -8,20 +8,20 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Netball Throw-In from the Goal Line: Set Play | CourtDraw</title>
-  <meta name="description" content="A netball throw-in from your own goal line: a moving diagram of the short pass to GD and the way over WD to C, with coaching points and mistakes." />
+  <meta name="description" content="A netball throw-in from your own goal line: a diagram of the short pass to GD and the way over WD to C, with coaching points and mistakes." />
   <link rel="canonical" href="https://courtdraw.app/plays/netball/goal-line-throw-in/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/plays/netball/goal-line-throw-in/" />
   <meta property="og:title" content="Netball Throw-In from the Goal Line: Set Play | CourtDraw" />
-  <meta property="og:description" content="A netball throw-in from your own goal line: a moving diagram of the short pass to GD and the way over WD to C, with coaching points and mistakes." />
-  <meta property="og:image" content="https://courtdraw.app/assets/plays/share/goal-line-throw-in-dc2cd53e.jpg" />
+  <meta property="og:description" content="A netball throw-in from your own goal line: a diagram of the short pass to GD and the way over WD to C, with coaching points and mistakes." />
+  <meta property="og:image" content="https://courtdraw.app/assets/plays/share/goal-line-throw-in-badcafb0.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Netball Throw-In from the Goal Line: Set Play | CourtDraw" />
-  <meta name="twitter:description" content="A netball throw-in from your own goal line: a moving diagram of the short pass to GD and the way over WD to C, with coaching points and mistakes." />
-  <meta name="twitter:image" content="https://courtdraw.app/assets/plays/share/goal-line-throw-in-dc2cd53e.jpg" />
+  <meta name="twitter:description" content="A netball throw-in from your own goal line: a diagram of the short pass to GD and the way over WD to C, with coaching points and mistakes." />
+  <meta name="twitter:image" content="https://courtdraw.app/assets/plays/share/goal-line-throw-in-badcafb0.jpg" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -168,12 +168,16 @@
     .pl-board svg { width: 100%; height: auto; max-height: 58vh; }
     .pl-board .upright { display: none; }
     .pl-board [data-ball] { visibility: hidden; }
-    .pl-board.ready [data-ball] { visibility: visible; }
+    .pl-board:is(.ready, .still) [data-ball] { visibility: visible; }
     .pl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .pl-bar button { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; visibility: hidden; }
     .pl-bar.ready button { visibility: visible; }
     #pl-play { min-width: 128px; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     #pl-step { padding: 10px 18px; }
+    #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
+    .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
+    .pl-free a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
     .pl-lines { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.85rem; }
     .pl-lines span::before { content: ''; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #22c55e; }
     .pl-lines .run::before { border-top: 3px dashed #60a5fa; }
@@ -280,7 +284,7 @@
     <p class="pl-when">Use it when the ball has gone out over your own goal line and it is your throw.</p>
     <div class="pl-grid">
       <div>
-        <div class="pl-board">
+        <div class="pl-board still">
           <svg class="lying" viewBox="18.6 55 661.4 490" data-room="18.6 55 941.4 490" style="background:#0d2233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal-Line Throw-In, Netball diagram"><title>Goal-Line Throw-In, Netball diagram</title><rect width="1000" height="600" fill="#0d2233"/>
       <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
@@ -309,10 +313,10 @@
     </svg></g></g><g data-t="4"><g class="player" transform="translate(135 330) rotate(-90) scale(1.17)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GS</text></g></g><g data-t="5"><g class="player" transform="translate(262 391.98) rotate(-90) scale(1.17)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GA</text></g></g><g data-t="6"><g class="player" transform="translate(398 268.02) rotate(-90) scale(1.17)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WA</text></g></g><g data-t="7"><g class="player" transform="translate(452 366) rotate(-90) scale(1.17)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="0"><g class="player" transform="translate(55 420) rotate(-90) scale(1.17)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="1"><g class="player" transform="translate(215 360) rotate(-90) scale(1.17)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GD</text></g></g><g data-t="2"><g class="player" transform="translate(325 175.02) rotate(-90) scale(1.17)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WD</text></g></g><g data-t="3"><g class="player" transform="translate(460 310.02000000000004) rotate(-90) scale(1.17)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g></g></svg>
         </div>
         <div class="pl-bar">
-          <button type="button" class="btn" id="pl-play">Play</button>
-          <button type="button" class="btn btn-ghost" id="pl-step">Step</button>
+          <a class="btn" id="pl-watch" href="/app?play=netball_goal_line_throw_in&watch=1">Watch it move in CourtDraw</a>
           <p class="pl-lines"><span class="run">Run</span><span class="pass">Pass</span></p>
         </div>
+        <p class="pl-free">Free to watch: <a href="/plays/netball/centre-pass/">Centre Pass to WA</a> <a href="/plays/netball/circle-feed/">Feed the Circle</a></p>
       </div>
       <div class="pl-side">
         <h2>Step by Step</h2>
@@ -448,6 +452,5 @@
   </div>
 </footer>
 
-<script src="/src/play-motion.js" defer></script>
 </body>
 </html>

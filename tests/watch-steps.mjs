@@ -55,7 +55,7 @@ const LIBRARY = require(path.join(ROOT, 'tactics-library.js'));
 const COACH = { id: 'coach-play', name: 'By a coach', authorName: 'coach_anna', sport: 'Table Tennis', courtId: 'table_tennis', objects: [], phases: [], currentPhase: 0, saveCount: 0,
   tokens: [{ team: 'blue', label: 'QB', pct: [0.4, 0.5] }, { team: 'ball', label: '', pct: [0.5, 0.5] }] };
 // One coach uses the id of a play of ours: it is still a play of a coach.
-const PLAYS = [COACH, { ...COACH, id: 'basketball_horns', name: 'Horns of a coach' }];
+const PLAYS = [COACH, { ...COACH, id: 'basketball_pick_and_roll', name: 'Horns of a coach' }];
 const { PLAY_PAGES, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const wordsOf = p => (p.id === 'volleyball_51_rotation' ? 'See all six rotations' : 'Watch it step by step');
 
@@ -96,7 +96,7 @@ test('the list in the library file is the list of the pages, and nothing more', 
   }
   assert(PLAY_PAGES.length > 25 && PLAY_PAGES.every(p => LIBRARY.some(l => l.id === p.id)), 'a page without a play');
   assert(!win.stepsOf('constructor') && !win.stepsOf(undefined), 'an address for no play');
-  const more = text.slice(text.lastIndexOf('\n];')).length; assert(more < 80 * PLAY_PAGES.length, `${more} bytes more`);
+  const more = text.slice(text.lastIndexOf('\n];')).length; assert(more < 100 * PLAY_PAGES.length, `${more} bytes more`);
   // A new page gets its link when the file is made again, and a play without a page has none.
   const { build } = await import(path.join(ROOT, 'scripts/build-library.mjs')), some = PLAY_PAGES.find(p => p.id === 'football_give_and_go');
   for (const pages of [PLAY_PAGES, PLAY_PAGES.filter(p => p !== some)]) {
@@ -109,7 +109,7 @@ test('app: every play with a page has the link, no other play has one', async ()
   const { ctx, page } = await open('/app'); await community(page);
   const seen = [];
   for (let more = true; more;) {
-    seen.push(...await page.$$eval('.comm-card', cs => cs.map(c => { const a = c.querySelectorAll('.comm-steps'); return { name: c.querySelector('.comm-card-name').textContent, by: c.querySelector('.comm-author').textContent, n: a.length, href: a[0]?.getAttribute('href'), words: a[0]?.textContent.trim(), label: a[0]?.getAttribute('aria-label'), target: a[0]?.target, rel: a[0]?.rel }; })));
+    seen.push(...await page.$$eval('.comm-card', cs => cs.map(c => { const a = c.querySelectorAll('.comm-steps'); return { name: c.querySelector('.comm-card-name').textContent, by: c.querySelector('.comm-author').textContent, n: a.length, href: a[0]?.getAttribute('href'), words: a[0]?.querySelector('span').textContent, label: a[0]?.getAttribute('aria-label'), target: a[0]?.target, rel: a[0]?.rel }; })));
     more = await page.evaluate(() => { const b = document.querySelector('#community-lib-pagination .comm-pag-btn:last-child'); if (!b || b.disabled || getComputedStyle(document.getElementById('community-lib-pagination')).display === 'none') return false; b.click(); return true; });
   }
   assert(seen.length === LIBRARY.length + PLAYS.length, `${seen.length} cards`);
@@ -151,7 +151,7 @@ for (const size of Object.keys(SCREENS)) test(`app, ${size}: a touch area of 44 
 
 for (const size of ['iPhone', 'computer']) test(`app, ${size}: the link opens the play over the list, the card puts the play on the board`, async () => {
   const { ctx, page } = await open('/app?court=american_football', { size }); await community(page, 'Basketball');
-  const play = LIBRARY.find(p => p.id === 'basketball_horns'), before = await page.evaluate(() => [state.courtId, JSON.stringify(state.tokenPositions || null), state.objects.length].join()), tap = l => (size === 'iPhone' ? l.tap() : l.click());
+  const play = LIBRARY.find(p => p.id === 'basketball_pick_and_roll'), before = await page.evaluate(() => [state.courtId, JSON.stringify(state.tokenPositions || null), state.objects.length].join()), tap = l => (size === 'iPhone' ? l.tap() : l.click());
   await tap(card(page, play.name).locator('.comm-steps')); await page.waitForFunction(() => document.querySelector('#watch-window.open .ww-stage svg')); assert(ctx.pages().length === 1, 'the link opened a tab');
   await tap(page.locator('.ww-close')); assert(!await page.locator('#watch-window').isVisible(), 'the window stays');
   // The way of a computer to a new tab still leads to the page.
@@ -177,7 +177,7 @@ test('app: a phone that shows the page in place of the board loses no drawing', 
   const { ctx, page } = await open('/app?court=american_football', { size: 'Android phone' });
   await page.evaluate(() => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); redrawAll(); });
   await community(page, 'Basketball');
-  await card(page, LIBRARY.find(p => p.id === 'basketball_horns').name).locator('.comm-steps').tap(); const link = page.locator('.ww-tips'); await link.evaluate(a => a.removeAttribute('target'));
+  await card(page, LIBRARY.find(p => p.id === 'basketball_pick_and_roll').name).locator('.comm-steps').tap(); const link = page.locator('.ww-tips'); await link.evaluate(a => a.removeAttribute('target'));
   await link.tap(); await page.waitForURL(/\/plays\//);
   // Back, and by the way of a coach without a Back button: the installed app starts again.
   await page.goto(BASE + '/app'); await page.waitForFunction(() => document.querySelector('.player-token') && state.objects.length === 1);
@@ -186,8 +186,8 @@ test('app: a phone that shows the page in place of the board loses no drawing', 
 
 for (const choice of ['no', 'yes']) test(`app: the event names the play, and with the answer "${choice}" ${choice === 'yes' ? 'Google gets it' : 'nobody gets it'}`, async () => {
   const { ctx, page, asked } = await open('/app', { choice }); await community(page, 'Basketball');
-  await card(page, LIBRARY.find(p => p.id === 'basketball_horns').name).locator('.comm-steps').click();
-  assert(await events(page) === 'basketball_horns', await events(page));
+  await card(page, LIBRARY.find(p => p.id === 'basketball_pick_and_roll').name).locator('.comm-steps').click();
+  assert(await events(page) === 'basketball_pick_and_roll', await events(page));
   assert(asked.some(u => /googletagmanager/.test(u)) === (choice === 'yes'), `${choice}: ${asked}`); await ctx.close();
 });
 
@@ -199,13 +199,13 @@ for (const size of ['iPhone', 'Android phone', 'iPad', 'computer']) test(`commun
     const cards = all.map(c => { const a = c.querySelectorAll('.play-card-steps'), name = c.querySelector('.play-card-name').textContent, k = box(c), foot = box(c.querySelector('.play-card-footer'));
       for (const d of all) if (Math.abs(box(d).top - k.top) < 1 && (Math.abs(box(d).bottom - k.bottom) > 1 || Math.abs(box(d.querySelector('.play-card-footer')).top - foot.top) > 1)) { bad.push(name + ': not in line'); break; }
       if (a[0]) { const r = box(a[0]); if (r.height < 44 || r.left < k.left || r.right > k.right || r.bottom > foot.top + 1 || r.top < box(c.querySelector('.play-card-name')).bottom - 1) bad.push(`${name}: ${JSON.stringify(r)}`); }
-      return { name, by: c.querySelector('.play-card-author').textContent, n: a.length, href: a[0]?.getAttribute('href'), words: a[0]?.textContent.trim(), label: a[0]?.getAttribute('aria-label') || '', title: c.querySelector('.play-card-link').getAttribute('href') }; }); return { cards, bad }; });
+      return { name, by: c.querySelector('.play-card-author').textContent, n: a.length, href: a[0]?.getAttribute('href'), words: a[0]?.querySelector('span').textContent, label: a[0]?.getAttribute('aria-label') || '', title: c.querySelector('.play-card-link').getAttribute('href') }; }); return { cards, bad }; });
   assert(!bad.length, bad.slice(0, 4).join(' | ')); assert(cards.length === LIBRARY.length + PLAYS.length, `${cards.length} cards`);
   for (const c of cards) { const ours = c.by === 'by CourtDraw Team', play = ours && LIBRARY.find(p => p.name === c.name && (pageOf(p.id) || null) === (c.href || null));
     assert(ours ? play : !c.n, `${c.name} ${c.by}: ${c.href}`); if (c.n) assert(c.words === wordsOf(play) && c.label.startsWith(c.words) && c.label.includes(c.name), JSON.stringify(c));
     if (ours) assert(c.title === (pageOf(play.id) || `/play/${play.id}`), `${c.name}: ${c.title}`); }
   assert(cards.filter(c => c.n).length === PLAY_PAGES.length, 'not every page has its link');
-  const id = 'basketball_horns', link = page.locator(`.play-card-steps[href="${pageOf(id)}"]`); await (SCREENS[size][2] ? link.tap() : link.click()); await page.waitForURL('**' + pageOf(id)); await ctx.close();
+  const id = 'basketball_pick_and_roll', link = page.locator(`.play-card-steps[href="${pageOf(id)}"]`); await (SCREENS[size][2] ? link.tap() : link.click()); await page.waitForURL('**' + pageOf(id)); await ctx.close();
 });
 
 let passed = 0, failed = 0;

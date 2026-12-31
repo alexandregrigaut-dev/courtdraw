@@ -12,10 +12,13 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { UPDATED, PLAY_PAGES, addressOf, pageOf } = require('./play-pages-data.js');
+const { UPDATED, PLAY_PAGES, FREE_MOVES, addressOf, pageOf } = require('./play-pages-data.js');
 const { LABELS, ROTATIONS } = require('./volleyball-rotation.js');
 const { closeSvg, uprightSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
+// The others keep their drawing, their steps and all their words, and move in the app
+// for who has Pro. What moves stands in their page too: the app takes it from there.
+const moves4all = page => FREE_MOVES.includes(page.id);
 const SPORTS = { basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis',
   futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball', badminton: 'Badminton', netball: 'Netball' };
 // What the lines are called: a serve is not a pass.
@@ -87,12 +90,16 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .pl-board svg { width: 100%; height: auto; max-height: 58vh; }
     .pl-board .upright { display: none; }
     .pl-board [data-ball] { visibility: hidden; }
-    .pl-board.ready [data-ball] { visibility: visible; }
+    .pl-board:is(.ready, .still) [data-ball] { visibility: visible; }
     .pl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .pl-bar button { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; visibility: hidden; }
     .pl-bar.ready button { visibility: visible; }
     #pl-play { min-width: 128px; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     #pl-step { padding: 10px 18px; }
+    #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
+    .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
+    .pl-free a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
     .pl-lines { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.85rem; }
     .pl-lines span::before { content: ''; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #22c55e; }
     .pl-lines .run::before { border-top: 3px dashed #60a5fa; }
@@ -162,9 +169,9 @@ export function boards(page, play, moves) {
 // The picture on a card is a file of its own: a browser loads it when the card comes near.
 const cardFile = id => `assets/plays/cards/${id}.svg`;
 const cardSvg = (play, page) => closeSvg(play, { title: `${play.name}, ${play.sport}`, show: page && page.show }).replace('<svg class="lying"', '<svg width="1000" height="600"');
-const card = (href, play, name, line, sport) => `        <div class="play-card"${sport ? ` data-sport="${sport}"` : ''}>
+const card = (href, play, name, line, sport, free) => `        <div class="play-card"${sport ? ` data-sport="${sport}"` : ''}>
           <a href="${href}" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/${cardFile(play.id)}" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
-          <div class="play-card-name"><a href="${href}">${heading(name)}</a>${sport ? `<span class="pl-sport">${esc(SPORTS[sport])}</span>` : ''}</div>
+          <div class="play-card-name"><a href="${href}">${heading(name)}</a>${sport ? `<span class="pl-sport">${esc(SPORTS[sport])}${free ? '<b class="pl-moves">Moves free</b>' : ''}</span>` : ''}</div>
           <p class="play-card-desc">${esc(line)}</p>
         </div>`;
 
@@ -308,14 +315,15 @@ function mainOf(page, play, byId) {
     <p class="pl-when">${esc(page.when)}</p>
     <div class="pl-grid">
       <div>
-        <div class="pl-board">
+        <div class="pl-board${moves4all(page) ? `" data-play="${page.id}` : ' still'}">
           ${boards(page, play, moves)}
         </div>
         <div class="pl-bar">
-          <button type="button" class="btn" id="pl-play">Play</button>
-          <button type="button" class="btn btn-ghost" id="pl-step">Step</button>
+          ${moves4all(page) ? `<button type="button" class="btn" id="pl-play">Play</button>
+          <button type="button" class="btn btn-ghost" id="pl-step">Step</button>` : `<a class="btn" id="pl-watch" href="/app?play=${page.id}&watch=1">Watch it move in CourtDraw</a>`}
           <p class="pl-lines">${lines.map(([k, w]) => `<span class="${k}">${w}</span>`).join('')}</p>
-        </div>
+        </div>${moves4all(page) ? '' : `
+        <p class="pl-free">Free to watch: ${PLAY_PAGES.filter(p => p.sport === page.sport && moves4all(p)).map(p => `<a href="${addressOf(p)}">${heading(p.name)}</a>`).join(' ')}</p>`}
       </div>
       <div class="pl-side">
         <h2>Step by Step</h2>
@@ -341,8 +349,8 @@ ${nextOf(page, byId)}
 
 const LIST = {
   title: 'Coaching Plays, Explained Step by Step | CourtDraw', h1: 'Coaching Plays, Step by Step',
-  description: 'Watch a play move, read what every player does, and take the coaching points to your next session. Basketball, football, hockey, rugby, tennis and more.',
-  line: 'Pick a play, watch it move and read what every player does. Then open it on the board, free and without an account.',
+  description: 'Coaching plays with a drawing, every step and coaching points. 2 plays in each of 14 sports move: basketball, football, hockey, rugby, tennis and more.',
+  line: 'Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 14 sports move for free, with Pro all 66 plays move.',
 };
 const sportsOf = () => Object.keys(SPORTS).filter(s => PLAY_PAGES.some(p => p.sport === s));
 const listMain = byId => `<main>
@@ -360,7 +368,7 @@ const listMain = byId => `<main>
       addEventListener('pageshow', show);
     })();</script>
     <div class="plays-grid pl-next pl-list" style="padding:12px 0 0;">
-${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s)).map(p => card(addressOf(p), byId(p.id), p.name, p.when, p.sport)).join('\n')}
+${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s).sort((a, b) => moves4all(b) - moves4all(a))).map(p => card(addressOf(p), byId(p.id), p.name, p.when, p.sport, moves4all(p))).join('\n')}
     </div>
     <p class="pl-links">More plays to open and draw on: <a href="/community">Community Library</a> · <a href="/sports/">All sports</a></p>
   </div>
@@ -369,7 +377,7 @@ ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s)).map(p => card(a
 
 // A share picture has the drawing in its name: a changed play asks for a new one.
 export const pictureOf = (page, play) => `assets/plays/share/${page.slug}-${crypto.createHash('sha1').update(pictureHtml(page, play)).digest('hex').slice(0, 8)}.jpg`;
-const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations: the order and serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.picture, order: looks.order }), 'Watch it move, step by step'); };
+const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations: the order and serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.picture, order: looks.order }), moves4all(page) ? 'Watch it move, step by step' : 'Every step explained'); };
 const cover = (page, drawing, line) => `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:grid;grid-template-columns:1fr 660px;background:#0a1628;color:#fff;font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif}
 .w{padding:56px 20px 48px 56px;display:flex;flex-direction:column}.s{color:#60a5fa;font-size:27px;font-weight:700}h1{font-size:${page.name.length > 22 ? 48 : 60}px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 18px}p{font-size:27px;color:#cbd5e1;line-height:1.4}.f{margin-top:auto;font-size:29px;font-weight:800}
 svg{width:660px;height:630px;display:block}</style><div class="w"><div class="s">${esc(SPORTS[page.sport])}</div><h1>${esc(page.name)}</h1><p>${line}</p><div class="f">CourtDraw</div></div>${drawing}`;
@@ -393,7 +401,7 @@ export function playPages(root, frame) {
   };
   const home = ['Home', '/'], top = ['Plays', '/plays/'];
   const out = PLAY_PAGES.map(p => [`plays/${p.sport}/${p.slug}/index.html`, build({ title: p.title, description: p.description, address: addressOf(p), crumbs: [home, top, [p.name, addressOf(p)]],
-    main: mainOf(p, byId(p.id), byId), picture: pictureOf(p, byId(p.id)), motion: p.rotation ? 'rotation' : 'play-motion' })]);
+    main: mainOf(p, byId(p.id), byId), picture: pictureOf(p, byId(p.id)), motion: p.rotation ? 'rotation' : moves4all(p) && 'play-motion' })]);
   out.push(['plays/index.html', build({ title: LIST.title, description: LIST.description, address: '/plays/', crumbs: [home, top], main: listMain(byId) })]);
 
   const pictures = new Set(PLAY_PAGES.flatMap(p => [p.id, ...p.related])); for (const id of pictures) out.push([cardFile(id), cardSvg(byId(id), PLAY_PAGES.find(p => p.id === id))]);

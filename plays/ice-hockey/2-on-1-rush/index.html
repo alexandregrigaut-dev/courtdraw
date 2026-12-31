@@ -8,20 +8,20 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2-on-1 Hockey Rush: Pass or Shoot? | CourtDraw</title>
-  <meta name="description" content="The 2-on-1 rush in hockey: a moving diagram of the entry, the pass across and the quick shot, with the read on the defenseman and common mistakes." />
+  <meta name="description" content="The 2-on-1 rush in hockey: a diagram of the entry, the pass across and the quick shot, with the read on the defenseman and common mistakes." />
   <link rel="canonical" href="https://courtdraw.app/plays/ice-hockey/2-on-1-rush/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/plays/ice-hockey/2-on-1-rush/" />
   <meta property="og:title" content="2-on-1 Hockey Rush: Pass or Shoot? | CourtDraw" />
-  <meta property="og:description" content="The 2-on-1 rush in hockey: a moving diagram of the entry, the pass across and the quick shot, with the read on the defenseman and common mistakes." />
-  <meta property="og:image" content="https://courtdraw.app/assets/plays/share/2-on-1-rush-c0f6f92d.jpg" />
+  <meta property="og:description" content="The 2-on-1 rush in hockey: a diagram of the entry, the pass across and the quick shot, with the read on the defenseman and common mistakes." />
+  <meta property="og:image" content="https://courtdraw.app/assets/plays/share/2-on-1-rush-cc6fb3fe.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="2-on-1 Hockey Rush: Pass or Shoot? | CourtDraw" />
-  <meta name="twitter:description" content="The 2-on-1 rush in hockey: a moving diagram of the entry, the pass across and the quick shot, with the read on the defenseman and common mistakes." />
-  <meta name="twitter:image" content="https://courtdraw.app/assets/plays/share/2-on-1-rush-c0f6f92d.jpg" />
+  <meta name="twitter:description" content="The 2-on-1 rush in hockey: a diagram of the entry, the pass across and the quick shot, with the read on the defenseman and common mistakes." />
+  <meta name="twitter:image" content="https://courtdraw.app/assets/plays/share/2-on-1-rush-cc6fb3fe.jpg" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -168,12 +168,16 @@
     .pl-board svg { width: 100%; height: auto; max-height: 58vh; }
     .pl-board .upright { display: none; }
     .pl-board [data-ball] { visibility: hidden; }
-    .pl-board.ready [data-ball] { visibility: visible; }
+    .pl-board:is(.ready, .still) [data-ball] { visibility: visible; }
     .pl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .pl-bar button { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; visibility: hidden; }
     .pl-bar.ready button { visibility: visible; }
     #pl-play { min-width: 128px; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     #pl-step { padding: 10px 18px; }
+    #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
+    .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
+    .pl-free a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
     .pl-lines { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.85rem; }
     .pl-lines span::before { content: ''; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #22c55e; }
     .pl-lines .run::before { border-top: 3px dashed #60a5fa; }
@@ -280,7 +284,7 @@
     <p class="pl-when">Use it to practice the decision that comes up on almost every odd-man rush.</p>
     <div class="pl-grid">
       <div>
-        <div class="pl-board">
+        <div class="pl-board still">
           <svg class="lying" viewBox="460 55 500 490" data-room="40 55 920 490" style="background:#0a1525" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2-on-1 Rush, Ice Hockey diagram"><title>2-on-1 Rush, Ice Hockey diagram</title><rect width="1000" height="600" fill="#0a1525"/>
       <rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/>
@@ -343,10 +347,10 @@
     </svg></g></g><g data-t="2"><g class="player" transform="translate(705 300) rotate(-90) scale(1.23)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">D</text></g></g><g data-t="3"><g class="player" transform="translate(845 300) rotate(-90) scale(1.23)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">G</text></g></g><g data-t="0"><g class="player" transform="translate(540 190.01999999999998) rotate(-90) scale(1.23)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">LW</text></g></g><g data-t="1"><g class="player" transform="translate(505 409.98) rotate(-90) scale(1.23)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">RW</text></g></g></g></svg>
         </div>
         <div class="pl-bar">
-          <button type="button" class="btn" id="pl-play">Play</button>
-          <button type="button" class="btn btn-ghost" id="pl-step">Step</button>
+          <a class="btn" id="pl-watch" href="/app?play=icehockey_2_on_1&watch=1">Watch it move in CourtDraw</a>
           <p class="pl-lines"><span class="run">Run</span><span class="pass">Pass</span><span class="shot">Shot</span></p>
         </div>
+        <p class="pl-free">Free to watch: <a href="/plays/ice-hockey/umbrella-power-play/">Umbrella Power Play</a> <a href="/plays/ice-hockey/breakout/">Breakout up the Boards</a></p>
       </div>
       <div class="pl-side">
         <h2>Step by Step</h2>
@@ -481,6 +485,5 @@
   </div>
 </footer>
 
-<script src="/src/play-motion.js" defer></script>
 </body>
 </html>

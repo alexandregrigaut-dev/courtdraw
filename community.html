@@ -158,6 +158,8 @@
     }
     .play-card-steps span { text-decoration: underline; text-underline-offset: 3px; }
     .play-card-steps:hover { color: #93c5fd; }
+    .play-card-steps b { padding: 0 8px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 0.72rem; line-height: 20px; }
+    .play-card-steps b.pro { background: #1d4ed8; color: #fff; }
     .play-card-footer {
       display: flex; align-items: center; justify-content: space-between;
       margin-top: auto; padding-top: 10px;
@@ -196,7 +198,7 @@
   <!-- Court SVG definitions for thumbnail rendering -->
   <script src="/src/court-svgs.js"></script>
   <script src="/src/play-html.js"></script>
-  <script src="/tactics-library.js?v=56"></script>
+  <script src="/tactics-library.js?v=57"></script>
 </head>
 <body>
 
@@ -222,7 +224,7 @@
 <section class="hero">
   <div class="hero-badge">Community</div>
   <h1>Ready-made plays to open on your board</h1>
-  <p>Watch all 66 plays move, step by step, free. With Pro you change plays in every sport and animate your own.</p>
+  <p>Open every play free, and watch 2 plays in each of 14 sports move, step by step. With Pro all 66 plays move, you change them in every sport and animate your own.</p>
   <a href="/app?community=1" class="hero-cta">Open in CourtDraw →</a>
 </section>
 
@@ -288,7 +290,7 @@
       <div class="play-card-body">
         <div class="play-card-sport">${emoji} ${e(sportLabel)}</div>
         <div class="play-card-name"><a class="play-card-link" href="${steps ? steps.href : `/play/${encodeURIComponent(play.id)}`}">${e(name)}</a></div>
-        ${steps ? `<a class="play-card-steps" href="${steps.href}" aria-label="${steps.words}: ${e(name)}"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg><span>${steps.words}</span></a>` : ''}
+        ${steps ? `<a class="play-card-steps" href="${steps.href}" aria-label="${steps.words}: ${e(name)}${steps.free ? ', free' : ', part of Pro'}"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg><span>${steps.words}</span>${steps.free ? '<b>Free</b>' : '<b class="pro">Pro</b>'}</a>` : ''}
         <div class="play-card-footer">
           <span class="play-card-author">by ${author === 'CourtDraw Team' ? '' : '@'}${e(author)}</span>
           <span class="play-card-saves">${saves > 0 ? `Loaded ${saves} time${saves === 1 ? '' : 's'}` : ''}</span>
