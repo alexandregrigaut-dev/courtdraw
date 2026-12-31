@@ -150,16 +150,25 @@ export function lineBlocks(x, sheet) {
     for (const k of upTo(MOST_LINES)) for (const u of units.filter(q => q.line === k)) for (const p of u.players) if (!unit.court.includes(p.name)) rest.push({ name: p.name, place: `${label(u)} ${p.pos}`, first: p === u.players.find(q => !unit.court.includes(q.name)) });
     const moved = units.some(u => u.players.some(p => p.moved)), head = sheet.orders.length < 2 || i ? '' : `Period ${period + 1}${!period ? '' : moved ? ', new places in bold' : ', the same lines'}`;
     over.forEach((name, k) => rest.push({ name, place: 'No line', first: !k }));
-    return { court: unit.court, bench: rest.map(r => r.name), places: rest, time: [label(unit), sheet.orders.length > 1 ? `period ${period + 1}` : ''], unit, period, first: !i, head, moved, over, in: [], out: [], moves: [] };
+    return { court: unit.court, bench: rest.map(r => r.name), places: rest, time: [label(unit), sheet.orders.length > 1 ? `period ${period + 1}` : ''], unit: { ...unit, open: unit.open.map(o => ({ ...o, stays: secondTurn(unit, o, units) })) }, period, first: !i, head, moved, over, in: [], out: [], moves: [] };
   }));
 }
 export function linePlayers(x, sheet) {
   const all = x.periods * x.minutes, ice = iceOf(x, sheet), none = { from: 0, to: 0, notes: [], target: null, field: 0 };
   return x.names.map(name => (name === sheet.keeper || name === sheet.other
-    ? { ...none, name, goal: sheet.other === null ? all : all / 2, total: sheet.other === null ? all : all / 2, keeper: true } : { ...none, name, goal: 0, field: Math.round(ice.get(name) * all), total: Math.round(ice.get(name) * all), keeper: false }));
+    ? { ...none, name, goal: sheet.other === null ? all : all / 2, total: sheet.other === null ? all : all / 2, keeper: true } : { ...none, name, goal: 0, field: half(ice.get(name) * all), total: half(ice.get(name) * all), keeper: false }));
 }
+// To half a minute, as in the other sports.
+const half = m => Math.round(m * 2 + 1e-6) / 2;
 export const halfOf = periods => (periods % 2 === 0 ? `period ${periods / 2 + 1}` : periods === 1 ? 'the middle of the match' : `the middle of period ${(periods + 1) / 2}`);
 export const goalWords = (x, sheet) => (sheet.keeper === null ? [] : [`In goal: ${sheet.keeper}`, ...(sheet.other === null ? [] : [`From ${halfOf(x.periods)}: ${sheet.other}`])]);
+// Who takes an open place comes from the line before or after this one, and so plays two
+// turns, one after the other. With four lines one of them has a rest in between.
+export function secondTurn(unit, open, units) {
+  const all = units.filter(u => u.back === unit.back), apart = u => { const d = Math.abs(u.line - unit.line); return Math.min(d, all.length - d); };
+  const stay = open.by.filter(name => apart(all.find(u => u.players.some(p => p.name === name))) === 1);
+  return !stay.length ? '' : stay.length === open.by.length ? (stay.length > 1 ? 'Each of them stays on for a second turn.' : 'Stays on for a second turn.') : `${stay.slice(0, -1).join(', ')}${stay.length > 1 ? ' and ' : ''}${stay.at(-1)} ${stay.length > 1 ? 'stay' : 'stays'} on for a second turn.`;
+}
 // "lines 1, 2, pair 3", to say which stay as they were.
 export const unitWords = all => [[false, 'line'], [true, 'pair']].map(([back, word]) => [all.filter(u => u.back === back), word]).filter(([us]) => us.length).map(([us, word]) => `${word}${us.length > 1 ? 's' : ''} ${us.map(u => u.line + 1).join(', ')}`).join(', ');
 const several = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;

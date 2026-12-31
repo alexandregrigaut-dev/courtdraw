@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { GAMES, MOST, fresh, setFormation, setGame, setNote, setText, setTime } from '../match-day/teams.mjs';
+import { GAMES, SPORTS, MOST, fresh, setFormation, setGame, setNote, setText, setTime } from '../match-day/teams.mjs';
 import { possibleChanges } from '../match-day/plan.mjs';
 import { schedule, swapInBlock } from '../match-day/schedule.mjs';
 import { PAPER, asSvg, drawSheet, pack, readSheet, relabel, sheetOf, unpack, withoutNames } from '../match-day/sheet.mjs';
@@ -82,7 +82,10 @@ test('a link that is cut short, changed or made up opens nothing', () => {
   assert(opened > 100 && opened < 4000, `${opened} opened`);
 });
 test('without names: a shirt number or initials, all different, and nothing else of a name', () => {
-  same(withoutNames(['7 Leo', 'Mia', 'Max', 'Mary Ann', 'Jean-Luc', '12', '7 Sam', '7', 'zoé', 'O\'Neil', '👟', 'Leo (2)', 'Leo']), ['7', 'M', 'M2', 'MA', 'JL', '12', '7 (2)', '7 (3)', 'Z', 'ON', '?', 'L', 'L2'], 'labels');
+  same(withoutNames(['7 Leo', 'Mia', 'Max', 'Mary Ann', 'Jean-Luc', '12', '7 Sam', '7', 'zoé', 'O\'Neil', '👟', 'Leo (2)', 'Leo']), ['7', 'Mi', 'Ma', 'MA', 'JL', '12', '7 (2)', '7 (3)', 'Z', 'ON', '?', 'Le', 'Le2'], 'labels');
+  same(withoutNames(['Anna', 'Ali', 'Bea', 'Mary Ann', 'Mia Adams', 'Zoé', 'Zara']), ['An', 'Al', 'B', 'MaA', 'MiA', 'Zo', 'Za'], 'two with the same letter');
+  // A whole name never goes out, also a short one, and nobody gets the name of another.
+  for (const names of [['Al', 'Ali'], ['Bo', 'Bob', 'Ben'], ['Jo', 'Jo Ann', 'JO B'], ['Li', 'Lia', 'Liam', 'li'], ALL]) { const all = withoutNames(names); assert(new Set(all).size === names.length && all.every(l => !names.some(n => n.toLowerCase() === l.toLowerCase())), `${names}: ${all}`); }
 });
 
 // ── The drawing ──────────────────────────────────────────────────────────────
@@ -91,6 +94,21 @@ test('usual teams: one page, 14 points or more for times and names, nothing outs
     ...Object.entries(GAMES).slice(4).flatMap(([game, { time, formations }]) => [2, 5].map(more => [game, Object.values(formations)[0].length + more, time])), ['lacrosse', 20, [4, 10, 1]], ['netball', 12, [4, 15, 0]]]) {
     const x = sheetOf(team(game, count, time)), pages = drawn(x), what = `${game}, ${count} players, ${time}`; same(pages.length, 1, what); check(pages, x, what);
   }
+});
+test('up to 24 players in every sport: names and minutes have 9 points or more, everybody is there, and nothing overlaps', () => {
+  for (const [game, { formations, time }] of Object.entries(GAMES)) for (let count = Object.values(formations)[0].length; count <= 24; count += 3) {
+    const x = sheetOf(team(game, count, time)), what = `${game}, ${count} players`, pages = drawSheet(x, court(GAMES[game].sport), measure), list = texts(pages[0]), from = list.findIndex(t => /^(Minutes|Sets)/.test(t.text) && t.y > 200), rows = list.slice(from + 1, -1);
+    assert(from > 0 && rows.every(t => t.size >= 9), `${what}: ${rows.filter(t => t.size < 9).map(t => `${t.text} ${t.size}`)}`); for (const { name } of readSheet(x).players) assert(rows.some(t => t.text === name || (t.text.endsWith('…') && name.startsWith(t.text.slice(0, -1)))), `${what}: ${name} is missing`);
+    for (const a of rows) for (const b of rows) if (a !== b && a.y === b.y && !a.end && b.end && b.x > a.x && !rows.some(c => c.y === a.y && c.x > a.x && c.x < b.x && !c.end)) assert(a.x + measure(a.text, a.size, false) <= b.x - measure(b.text, b.size, b.bold) + 0.5, `${what}: ${a.text} on ${b.text}`);
+    const lowest = Math.max(...list.slice(0, from).filter(t => !/ page 2\.$/.test(t.text)).map(t => t.y)); if (list[from].x === 0) assert(lowest < list[from].y - 10, `${what}: the minutes on ${lowest}`);
+  }
+});
+test('on paper there are lines for the team, the opponent and the date, only while it stays one page', () => {
+  let without = 0; for (const [game, { formations, time }] of Object.entries(GAMES)) for (const more of [2, 6, 12]) for (const changes of [time[2], SPORTS[GAMES[game].sport].sets ? 1 : 3]) {
+    const count = Math.min(24, Object.values(formations)[0].length + more), x = sheetOf(team(game, count, [time[0], time[1], changes])), at = court(GAMES[game].sport), plain = drawSheet(x, at, measure), paper = drawSheet(x, at, measure, { toFill: true }), what = `${game}, ${count} players`; same(paper.length, plain.length, what);
+    assert(!plain.join('').includes('Opponent'), 'on the picture'); const there = ['Team', 'Opponent', 'Date'].filter(w => texts(paper[0]).some(t => t.text === w)).length; assert(there === 3 || (there === 0 && same(paper, plain, what) === undefined), what); if (!there) without++; else check(paper, x, what);
+  }
+  assert(without, 'always there, also on two pages');
 });
 test('very many changes go on on a second page, never in small type; long names are cut', () => {
   const long = ALL.map((n, i) => `${i} ${n}-Bartholomew Montgomery`);
@@ -102,9 +120,11 @@ function check(pages, x, what) {
   const { blocks } = readSheet(x), side = PAPER.width - 190, all = pages.map(texts);
   all.forEach((list, i) => { for (const t of list) { const wide = measure(t.text, t.size, t.bold); assert(t.y <= PAPER.height && t.y > 0 && t.x >= 0 && (t.end || t.x + (t.middle ? wide / 2 : wide) <= PAPER.width + 1), `${what}: "${t.text}" is outside: ${JSON.stringify(t)}`); } });
   // A time or name of the changes: left of the start, below the headings.
-  const changes = all.flatMap((list, i) => list.filter(t => t.y > 50 && t.y < PAPER.height - 16 && (i || t.x < side)));
+  // With many players the minutes stand below everything, from one side to the other.
+  const below = pages.map((_, i) => all[i].find(t => /^(Minutes|Sets \(|Sets$)/.test(t.text) && t.x === 0 && t.y > 90)?.y ?? PAPER.height);
+  const changes = all.flatMap((list, i) => list.filter(t => t.y > (list.some(o => o.text === 'Opponent') ? 76 : 50) && t.y < Math.min(below[i], PAPER.height - 16) && (i || t.x < side)));
   for (const b of blocks.slice(1)) for (const part of b.time.filter(Boolean)) if (pages[0].includes('IN<')) assert(changes.some(t => t.size >= 14 && t.text === part.replace("'", '&#39;')), `${what}: ${part}`);
-  const small = changes.filter(t => t.size < 14 && !/^(IN|OUT|MOVE|ON|BENCH|,| [A-Z]{1,3}\d?,?)$/.test(t.text)); assert(!small.length, `${what}: small: ${small.map(t => t.text)}`);
+  const small = changes.filter(t => t.size < 14 && !/^(IN|OUT|MOVE|ON|BENCH|,| [A-Z]{1,3}\d?,?| \d{1,2},?)$/.test(t.text)); assert(!small.length, `${what}: small: ${small.map(t => t.text)}`);
   if (pages.length === 1) for (const t of changes) assert(t.x + measure(t.text, t.size, t.bold) <= side - 5, `${what}: "${t.text}" runs into the court`);
 }
 test('black and white, and a name is never code', () => {
@@ -164,7 +184,7 @@ test('a broken link says so, and a name in a link is never code', async b => {
 
 test('print: one page on A4 and on US Letter, and the page is as it was afterwards', async (b, engine) => {
   const { ctx, p } = await plan(b, { init: () => { window.print = () => { window.printed = (window.printed || 0) + 1; dispatchEvent(new Event('beforeprint')); window.onPaper = document.querySelector('#paper').textContent; dispatchEvent(new Event('afterprint')); }; } });
-  await p.click('#print'); same(await p.evaluate(() => [window.printed, /10'.*Ruby.*Minutes.*Leo/s.test(window.onPaper), document.querySelector('#paper').children.length, document.body.classList.contains('on-paper')]), [1, true, 0, false], 'the button');
+  await p.click('#print'); same(await p.evaluate(() => [window.printed, /Team.*Opponent.*Date.*10'.*Ruby.*Minutes.*Leo/s.test(window.onPaper), document.querySelector('#paper').children.length, document.body.classList.contains('on-paper')]), [1, true, 0, false], 'the button');
   await p.emulateMedia({ media: 'print' }); await p.evaluate(() => dispatchEvent(new Event('beforeprint'))); same(await p.$$eval('body > *', all => all.filter(e => e.offsetParent || e.getClientRects().length).map(e => e.id)), ['paper'], 'only the sheet');
   // As wide as it is drawn, so that 14 points stay 14 points.
   await p.setViewportSize({ width: 740, height: 1000 }); const wide = await p.$eval('#paper > svg', e => e.getBoundingClientRect().width); assert(Math.abs(wide * 0.75 - PAPER.width) < 1, `${wide * 0.75} points`); await p.evaluate(() => dispatchEvent(new Event('afterprint'))); await p.emulateMedia({ media: null });
@@ -207,7 +227,10 @@ test('to the board: this court and these positions, and no name', async b => {
 
 test('?sport= chooses the sport while there are no players, and leaves the address; the rest stays', async b => {
   const { ctx, p } = await open(b, { to: '/match-day/?utm_source=x&sport=basketball&gclid=1' }), sport = () => p.$eval('[name="sport"]:checked', e => e.value); same([await sport(), new URL(p.url()).search], ['basketball', '?utm_source=x&gclid=1'], 'basketball'); await p.reload(); same(await sport(), 'basketball', 'after a reload'); assert(await p.isDisabled('#undo'), 'nothing to undo');
-  await p.goto(`${BASE}/match-day/?sport=curling`); same([await sport(), new URL(p.url()).search], ['basketball', ''], 'another word'); await p.goto(`${BASE}/match-day/?sport=football`); same(await sport(), 'football', 'no players yet'); await p.fill('#names', 'Leo\nMia'); await p.goto(`${BASE}/match-day/?sport=basketball`); same([await sport(), await p.textContent('#count'), new URL(p.url()).search], ['football', '2', ''], 'a kept team stays'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+  await p.goto(`${BASE}/match-day/?sport=curling`); same([await sport(), new URL(p.url()).search], ['basketball', ''], 'another word'); await p.goto(`${BASE}/match-day/?sport=football`); same(await sport(), 'football', 'no players yet'); await p.fill('#names', 'Leo\nMia'); await p.goto(`${BASE}/match-day/?sport=basketball`); same([await sport(), await p.textContent('#count'), new URL(p.url()).search], ['football', '2', ''], 'a kept team stays');
+  // It is asked about, and the coach decides: on the site and in the app.
+  assert(await p.isVisible('#other-sport'), 'no question'); same([await p.textContent('#other-words'), await p.textContent('#other-yes')], ['Your team here is set up for Football / Soccer. Change it to basketball? The players stay. Undo brings the old line-up back.', 'Change to basketball'], 'the question'); await p.click('#other-no'); same([await sport(), await p.isVisible('#other-sport')], ['football', false], 'no'); await p.reload(); assert(!await p.isVisible('#other-sport'), 'asks again');
+  for (const to of ['/match-day/?sport=rugby_union', '/match-day/app/?sport=volleyball']) { await p.goto(BASE + to); await p.click('#other-yes'); same([await sport(), await p.inputValue('#names')], [to.split('=')[1], 'Leo\nMia'], to); } await p.goto(`${BASE}/match-day/?sport=volleyball`); assert(!await p.isVisible('#other-sport'), 'the same sport'); assert(!p.errors.length, p.errors.join()); await ctx.close();
 }, 'browser');
 
 test('counted only after "Accept", with the sport and nothing else', async b => {

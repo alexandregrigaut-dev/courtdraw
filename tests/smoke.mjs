@@ -173,37 +173,35 @@ test('app: completing a save fires play_saved', async (page) => {
 // must not fire on a stray line, and it must route into the instrumented
 // save path rather than a parallel one.
 
-/** NUDGE_IDLE_MS is a top-level const, reachable in page scope but not on window. */
-const nudgeIdleMs = (page) => page.evaluate(() => NUDGE_IDLE_MS);
+/** The coach comes back to the page, from another tab or another app. */
+const comeBack = async (page) => { await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(300); };
 
 test('nudge: does not fire below the object threshold', async (page) => {
   await openAppPastWelcome(page);
-  await drawStroke(page);
-  await drawStroke(page);                       // two objects — under the minimum
-  await page.waitForTimeout(await nudgeIdleMs(page) + 2500);
+  await drawStroke(page);                       // one object — under the minimum
+  await comeBack(page);
   const fired = await firedEvents(page);
   assert(!fired.includes('save_nudge_shown'),
-    'two strokes is not a play; the nudge must stay quiet');
+    'one stroke is not a play; the nudge must stay quiet');
 });
 
-test('nudge: fires once drawing stops, and routes into the save dialog', async (page) => {
+test('nudge: fires when they come back, and routes into the save dialog', async (page) => {
   await openAppPastWelcome(page);
   await drawStroke(page);
-  await drawStroke(page);
   await drawStroke(page);                       // at the minimum
-  await page.waitForTimeout(await nudgeIdleMs(page) + 2500);
+  assert(!(await firedEvents(page)).includes('save_nudge_shown'), 'not in the middle of drawing');
+  await comeBack(page);
 
   const fired = await firedEvents(page);
-  assertIncludes(fired, 'save_nudge_shown', 'three objects plus idle should nudge');
+  assertIncludes(fired, 'save_nudge_shown', 'two objects and a return should nudge');
   const shown = await eventParams(page, 'save_nudge_shown');
-  assertEq(shown?.objects_count, 3, 'the nudge should report how much was drawn');
-  assert(await page.locator('#toast.show').count() === 1, 'the nudge should be visible as a toast');
+  assertEq(shown?.objects_count, 2, 'the nudge should report how much was drawn');
 
-  await page.locator('#toast-cta-btn').click();
+  await page.locator('#board-strip button', { hasText: 'Save it' }).click();
   await page.waitForTimeout(600);
   const after = await firedEvents(page);
-  assertIncludes(after, 'save_nudge_accepted', 'tapping the CTA should report acceptance');
-  assertIncludes(after, 'save_dialog_opened', 'the CTA must open the real save dialog');
+  assertIncludes(after, 'save_nudge_accepted', 'tapping the button should report acceptance');
+  assertIncludes(after, 'save_dialog_opened', 'the button must open the real save dialog');
   assert(await page.locator('#modal-save-quick').isVisible(), 'save dialog should be open');
   const opened = await eventParams(page, 'save_dialog_opened');
   assertEq(opened?.source, 'nudge', 'nudge-driven opens must be attributable');
@@ -211,31 +209,25 @@ test('nudge: fires once drawing stops, and routes into the save dialog', async (
 
 test('nudge: dismissing it reports the reason, and it does not return', async (page) => {
   await openAppPastWelcome(page);
-  for (let i = 0; i < 3; i++) await drawStroke(page);
-  await page.waitForTimeout(await nudgeIdleMs(page) + 2500);
-  await page.locator('#toast-dismiss-btn').click();
+  for (let i = 0; i < 2; i++) await drawStroke(page);
+  await comeBack(page);
+  await page.locator('#board-strip .bs-words').click();
   await page.waitForTimeout(400);
   const after = await firedEvents(page);
   assertIncludes(after, 'save_nudge_dismissed', 'dismissing should report itself');
   assertEq((await eventParams(page, 'save_nudge_dismissed'))?.method, 'button',
     'an active reject should be distinguishable from a timeout');
 
-  // The ✕ handler used to hide the toast without clearing the auto-hide timer,
-  // so the same dismissal reported twice — 'button' now, 'timeout' later. Wait
-  // past the toast's own lifetime and confirm only one outcome was recorded.
-  await page.waitForTimeout(await page.evaluate(() => NUDGE_VISIBLE_MS) + 2500);
+  // One reminder, one outcome: not a second report when its time is over.
+  await page.waitForTimeout(await page.evaluate(() => NUDGE_VISIBLE_MS) + 1000);
   const settled = await firedEvents(page);
   assertEq(settled.filter(n => n === 'save_nudge_dismissed').length, 1,
-    'one toast must yield exactly one outcome, or the funnel is unreadable');
-  // Drawing again must not summon it a second time. Invoking the trigger
-  // directly rather than idling again keeps the suite fast and asserts the
-  // once-per-session guard itself, not the timer.
+    'one reminder must yield exactly one outcome, or the funnel is unreadable');
   await drawStroke(page);
-  await page.evaluate(() => maybeShowSaveNudge());
-  await page.waitForTimeout(400);
+  await comeBack(page);
   const final = await firedEvents(page);
   assertEq(final.filter(n => n === 'save_nudge_shown').length, 1,
-    'the nudge is once per session; a repeat would be nagging');
+    'the nudge is once per visit; a repeat would be nagging');
 });
 
 test('app: toolbar Save still reports itself as the toolbar', async (page) => {

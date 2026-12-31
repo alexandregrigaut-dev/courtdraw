@@ -1452,6 +1452,11 @@ def build_page(sport):
     plays_html = '''
   <section class="sp-section sp-plays"></section>'''
 
+  # The page of Match Day for this sport, when there is one: scripts/match-day-sports.mjs.
+  match_day = {'volleyball': ('volleyball', 'line-up sheet for volleyball'), 'ice-hockey': ('ice-hockey', 'line sheet for ice hockey'), 'field-hockey': ('field-hockey', 'team sheet for field hockey'), 'rugby-union': ('rugby', 'team sheet for rugby'), 'netball': ('netball', 'rotation planner for netball')}.get(sport['slug'])
+  match_day_link = f'''
+    <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/{match_day[0]}/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">{match_day[1]}</a></p>''' if match_day else ''
+
   related_links = '\n      '.join(
     f'<a href="/{slug}-tactics-board/" class="related-link">{get_sport_name(slug)} Tactics Board</a>'
     for slug in related
@@ -1663,7 +1668,7 @@ def build_page(sport):
       {related_links}
       <a href="/" class="related-link">← CourtDraw Home</a>
       <a href="/sports/" class="related-link">All %%SPORTS%% Sports →</a>
-    </div>
+    </div>{match_day_link}
   </div>
 </section>
 

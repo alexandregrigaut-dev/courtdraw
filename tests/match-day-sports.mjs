@@ -56,27 +56,28 @@ function asBefore() {
 }
 if (process.env.FREEZE) { console.log(JSON.stringify(asBefore(), null, 2)); process.exit(0); }
 // What the code before the other sports did, for each game and formation: places,
-// lines, state, plan, times, sheet, link, drawing.
+// lines, state, plan, times, sheet, link, drawing. Since the initials have two letters when
+// two are the same (Mia and Max: Mi and Ma), written new: nothing else was different.
 const FROZEN = {
   '5v5 court': 'a875e7d7be8c',
-  '5v5': '5fcae653685d',
+  '5v5': '7ec4c6f9ad4e',
   '7v7 court': 'a36f789d064d',
-  '7v7 2-3-1': 'c3644d0c3428',
-  '7v7 3-2-1': '54d92df3cf5a',
-  '7v7 2-2-2': 'e7fb4e790ccd',
-  '7v7 2-1-2-1': 'a3b3718c3cd7',
+  '7v7 2-3-1': '4935698b1371',
+  '7v7 3-2-1': 'f03bd818a9a4',
+  '7v7 2-2-2': 'dd48bc84bee0',
+  '7v7 2-1-2-1': 'ede96d86c794',
   '9v9 court': 'a36f789d064d',
-  '9v9 3-2-3': '17b0d1cc3d1a',
-  '9v9 3-3-2': 'a65ca3639c56',
-  '9v9 3-4-1': 'a1bda442f402',
-  '9v9 2-4-2': 'ab1eb074b843',
+  '9v9 3-2-3': '71626467cbcb',
+  '9v9 3-3-2': '652fa7e5125b',
+  '9v9 3-4-1': 'cfb8187503d6',
+  '9v9 2-4-2': '1dc641f7f374',
   '11v11 court': 'a36f789d064d',
-  '11v11 4-3-3': '64e6353d940e',
-  '11v11 4-4-2': '889907cc96ad',
-  '11v11 4-2-3-1': '00ba14d1a9a3',
-  '11v11 3-5-2': 'a86d16645e77',
-  '11v11 4-1-4-1': 'd32866ff35b7',
-  '11v11 5-3-2': 'b8cf4b1708c6',
+  '11v11 4-3-3': '23e177a5a4d5',
+  '11v11 4-4-2': '70771ca6a620',
+  '11v11 4-2-3-1': '35ffa2bcb912',
+  '11v11 3-5-2': '75a3a7b813f3',
+  '11v11 4-1-4-1': 'b1e47d1e255c',
+  '11v11 5-3-2': '95959e2989a9',
   'from one to another': '9c9200082ff4',
 };
 test('football and basketball do what they did before the other sports came, to the last letter', () => {

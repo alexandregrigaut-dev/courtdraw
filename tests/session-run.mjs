@@ -144,7 +144,7 @@ test('back to a block: its minutes go on where they were', async () => {
 });
 for (const how of ['Exit', 'the back gesture', 'Escape', 'Finish']) test(`${how} brings the own board back untouched`, async () => {
   const { ctx, page } = await opened(how === 'Escape' ? 'computer' : 'iPhone', how === 'Finish' ? { storage: at(4) } : {}); await page.evaluate(() => { state.objects.push({ type: 'line', color: '#fff', lineWidth: 4, points: [[100, 100], [300, 300]] }); saveCurrentPhase(); syncCanvas(); }); const before = await board(page), length = await page.evaluate(() => history.length);
-  await start(page); if (how !== 'Finish') { await next(page); await next(page); await drawn(page); } how === 'Exit' ? await press(page, '.sr-exit') : how === 'Finish' ? await next(page) : how === 'Escape' ? await page.keyboard.press('Escape') : await page.goBack(); await page.waitForFunction(() => !document.querySelector('#session-run.open'));
+  await start(page); if (how !== 'Finish') { await next(page); await next(page); await drawn(page); } how === 'Exit' ? await press(page, '.sr-exit') : how === 'Finish' ? (await next(page), await next(page)) : how === 'Escape' ? await page.keyboard.press('Escape') : await page.goBack(); await page.waitForFunction(() => !document.querySelector('#session-run.open'));
   same(await board(page), before, 'the board'); assert(!await page.locator('.modal-backdrop.open').count(), 'a window is open'); assert(!await page.evaluate(() => history.state?.sessionRun), 'a step too many for the back gesture'); assert(await page.evaluate(() => locks.every(l => l.released)), 'the screen stays awake'); assert(new URL(page.url()).pathname === '/app', page.url()); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('the end of the full screen is Exit, but not when a call or another app ended it', async () => {
@@ -167,7 +167,7 @@ test('a phone that cannot stay awake runs the session all the same', async () =>
 test('a session that was interrupted goes on at its block, and starts anew when asked, finished, changed or old', async () => {
   const { ctx, page } = await opened('iPhone'); await start(page); await next(page); await page.reload(); await started(page); await start(page); same((await says(page)).at, '2 of 5', 'after a reload'); await press(page, page.getByRole('button', { name: 'From the start' })); same((await says(page)).at, '1 of 5', 'from the start'); assert(/^(10:00|9:5\d)$/.test((await says(page)).clock), 'the old minutes'); await ctx.close();
   for (const [what, storage] of [['changed', at(3, [], 5)], ['old', at(3, [], 9, Date.now() - 5 * 3600e3)]]) { const b = await opened('iPhone', { storage }); await start(b.page); same((await says(b.page)).at, '1 of 5', what); await b.ctx.close(); }
-  const c = await opened('iPhone', { storage: at(4) }); await start(c.page); await next(c.page); await start(c.page); same((await says(c.page)).at, '1 of 5', 'finished'); await c.ctx.close();
+  const c = await opened('iPhone', { storage: at(4) }); await start(c.page); await next(c.page); await next(c.page); await start(c.page); same((await says(c.page)).at, '1 of 5', 'finished'); await c.ctx.close();
 });
 test('without internet: the plays move that were there at the start, the others are drawings', async () => {
   const { ctx, page } = await opened('iPhone', { sessions: [{ ...FULL, plays: [{ kind: 'talk', name: 'Talk', duration: 1 }, FULL.plays[0], { libraryId: 'basketball_pick_and_roll', duration: 5 }] }], before: c => c.route(/\/plays\/basketball\/pick-and-roll/, r => r.abort()) });

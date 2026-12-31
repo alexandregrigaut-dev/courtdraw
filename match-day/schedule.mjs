@@ -2,7 +2,7 @@
 // changes the coach makes in it. Who plays when comes from plan.mjs.
 import { changesBetween, fairPlan } from './plan.mjs';
 import { changePlaces, lineBlocks, linePlayers, lineSheet, linesKey } from './lines.mjs';
-import { canChangeKeeper, frontFirst, frontOf, isTrained, liberosOf, linesOf, noteOf, refusal, seated, sportOf, spotsOf, trainedOf } from './teams.mjs';
+import { arranged, canChangeKeeper, frontOf, liberosOf, linesOf, noteOf, refusal, rolesOf, seated, sportOf, spotsOf } from './teams.mjs';
 
 export const blocksOf = s => s.periods * (s.changes + 1), lengthOf = s => s.minutes / (s.changes + 1);
 // In sets, only those that are certain are shared: 2 in best of 3, or all of them.
@@ -21,7 +21,9 @@ export const secondKeeper = s => (s.second && s.second !== s.court[0] ? s.second
 // What fairPlan needs. As long as this is the same, so is the plan.
 export function inputOf(s) {
   const blocks = sureOf(s), goal = sportOf(s).keeper, skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
-  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...(frontOf(s) && !isTrained(s, name) ? { not: lines[0] } : {}) }));
+  // The front row has lines of its own: who has no tick for one is never in it.
+  const notIn = name => { const not = lines.slice(0, frontOf(s)).filter((_, i) => !rolesOf(s, name).includes(sportOf(s).front[i])); return not.length ? { not } : {}; };
+  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...notIn(name) }));
   const there = (name, b) => name !== null && players[index(name)].from <= b && b < players[index(name)].to;
   const change = goal && s.keeperChanges && canChangeKeeper(s), second = secondKeeper(s);
   return {
@@ -79,7 +81,7 @@ export function settle(before, after) {
 export function schedule(s) {
   if (s.units) return byLines(s);
   const plan = fair(s), length = lengthOf(s), goal = sportOf(s).keeper, name = p => (p === null ? null : s.names[p]);
-  const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name)).map(court => frontFirst(s, court));
+  const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name)).map((court, b) => (frontOf(s) ? arranged(s, court, s.names.filter(n => !court.includes(n) && isThere(s, n, b))).court : court));
   const courts = inPlace(s, base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court)), sure = courts.slice(0, sureOf(s));
   const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: s.edits.some(e => e.block === b) }));
   const players = s.names.map((who, p) => {
@@ -154,13 +156,18 @@ function words(s, courts, base, players) {
   if (little.length) all.push(`${little.length > 3 ? `${little.length} players play` : `${[little.slice(0, -1).join(', '), little.at(-1)].filter(Boolean).join(' and ')} ${little.length > 1 ? 'play' : 'plays'}`} less than half of the match.`);
   return all;
 }
-// How many are missing in the front row, and from when.
+// Who is missing in the front row, and from when: a prop, a hooker, or both.
 export function frontMissing(s, courts) {
-  const missing = courts.map(c => c.slice(0, frontOf(s)).filter(n => n === null).length), most = Math.max(...missing), b = missing.indexOf(most), when = missing.every(k => k === most) ? '' : b ? ` from ${longTime(s, b)}` : ' at the start';
-  return most ? { most, words: `${missingWords(most)}${when}.` } : null;
+  const row = (sportOf(s).front ?? []).slice(0, frontOf(s)), groups = new Map(); let most = 0;
+  for (const role of new Set(row)) {
+    const missing = courts.map(c => row.filter((r, i) => r === role && c[i] === null).length), n = Math.max(...missing), b = missing.indexOf(n); if (!n) continue;
+    const when = missing.every(k => k === n) ? '' : b ? ` from ${longTime(s, b)}` : ' at the start'; groups.set(when, [...(groups.get(when) ?? []), [n, role]]);
+  }
+  for (const c of courts) most = Math.max(most, row.filter((_, i) => c[i] === null).length);
+  const words = [...groups].map(([when, all]) => `${all.map(([n, role]) => `${n} ${role}${n > 1 ? 's' : ''}`).join(' and ')} ${all.length > 1 || all[0][0] > 1 ? 'are' : 'is'} missing${when}`);
+  return most ? { most, words: `Front row: ${words.join(', ')}.`, todo: `Tick ${most === 1 ? 'one more player' : `${most} more players`}, or choose Uncontested scrums.` } : null;
 }
-function frontWords(s, courts) { const m = frontMissing(s, courts); return m ? [`${m.words} ${m.most === 1 ? 'That place stays' : 'Those places stay'} empty.`] : []; }
-export const missingWords = n => `Front row: ${n} trained ${n === 1 ? 'player is' : 'players are'} missing`;
+function frontWords(s, courts) { const m = frontMissing(s, courts); return m ? [`${m.words} ${m.most === 1 ? 'That place stays' : 'Those places stay'} empty. ${m.todo}`] : []; }
 
 // The coach swaps two in a block. The first block is the line-up itself; in the
 // others it is an edit, and gone when the block is as it was.
