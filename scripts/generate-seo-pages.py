@@ -190,8 +190,8 @@ SPORTS = [
     'name': 'Squash',
     'faqSport': 'squash',
     'primaryKeyword': 'squash tactics board',
-    'title': 'Squash Tactics Board — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online squash tactics board for coaches. Draw T-control patterns, attacking boasts, ghost drills, and serving tactics. Works on iPad, offline.',
+    'title': 'Squash Board Online: Draw Court Diagrams Free | CourtDraw',
+    'metaDesc': 'Draw squash drills and patterns on a court diagram in your browser. Move the players, add shots and runs, save a picture. Free, no account.',
     'h1': 'Squash Tactics Board',
     'emoji': '🎾',
     'courtIds': [('squash','Squash Court')],
@@ -357,8 +357,8 @@ SPORTS = [
     'name': 'Handball',
     'faqSport': 'handball',
     'primaryKeyword': 'handball tactics board',
-    'title': 'Handball Tactics Board — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online handball tactics board for coaches. Draw 6-0 defence, fast-break wings, pivot screens, and 9m crossing plays. Works on iPad offline.',
+    'title': 'Handball Tactics Board Online, Free | CourtDraw',
+    'metaDesc': 'Draw handball plays in your browser: 6-0 defence, fast break, pivot screen. The players are already on the court. Free on one court, no account.',
     'h1': 'Handball Tactics Board',
     'emoji': '🤾',
     'courtIds': [('handball','Handball Court')],
@@ -461,8 +461,8 @@ SPORTS = [
     'name': 'Netball',
     'faqSport': 'netball',
     'primaryKeyword': 'netball tactics board',
-    'title': 'Netball Tactics Board — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online netball tactics board for coaches. Draw circle-edge attacks, centre-pass patterns, defensive pressures, and GS positioning. Works on iPad.',
+    'title': 'Netball Tactics Board & Whiteboard Online | CourtDraw',
+    'metaDesc': 'Free netball board with all seven positions on the court. Draw a centre pass or a circle feed, or open a ready-made play. No download, no account.',
     'h1': 'Netball Tactics Board',
     'emoji': '🏐',
     'courtIds': [('netball','Netball Court')],
@@ -594,8 +594,8 @@ SPORTS = [
     'name': 'Beach Volleyball',
     'faqSport': 'beach volleyball',
     'primaryKeyword': 'beach volleyball tactics board',
-    'title': 'Beach Volleyball Tactics Board — Draw Plays | CourtDraw',
-    'metaDesc': 'Free online beach volleyball tactics board for coaches. Draw line-cut-angle decisions, poaching, sun tactics, wind adjustments, and defensive positioning.',
+    'title': 'Beach Volleyball Board Online: Draw Plays | CourtDraw',
+    'metaDesc': 'Free beach volleyball board for coaches. Move both pairs, draw serve, pass and attack, and send the drawing by link. No download, no account.',
     'h1': 'Beach Volleyball Tactics Board',
     'emoji': '🏐',
     'courtIds': [('beach_volleyball','Beach Volleyball Court')],
@@ -725,9 +725,9 @@ SPORTS = [
 <li><strong>Pivô decoy run</strong> — pivô's run pulls the defender away from the zone, creating space for a late-arriving ala to receive in the vacated area.</li>
 </ul>
 <h2>Pressing Systems</h2>
-<p>Because the court is small and the ball stays live off the boards, pressing in futsal is extremely effective. Three main pressing shapes:</p>
+<p>Because the court is small and there is little time on the ball, pressing in futsal is extremely effective. Three main pressing shapes:</p>
 <ul>
-<li><strong>4-0 high press</strong> — all four outfield players press aggressively in the opponent's half, trapping the ball against the boards.</li>
+<li><strong>4-0 high press</strong> — all four outfield players press aggressively in the opponent's half and trap the ball at the touchline.</li>
 <li><strong>2-2 press</strong> — two players press the ball, two cover the passing options; more structured but less intense than the 4-0.</li>
 <li><strong>Drop and trap</strong> — allow the opponent to bring the ball forward, then spring a pressing trap at the halfway line using the touchline as an additional boundary.</li>
 </ul>
@@ -774,8 +774,8 @@ SPORTS = [
     'name': 'Rugby Union',
     'faqSport': 'rugby union',
     'primaryKeyword': 'rugby union tactics board',
-    'title': 'Rugby Union Tactics Board — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online rugby union tactics board for coaches. Draw lineout drives, scrum plays, back-line moves, kick tactics, and defensive patterns. Works on iPad.',
+    'title': 'Rugby Tactics Board Online, Free | CourtDraw',
+    'metaDesc': 'Free rugby board for coaches. Drag the players, draw lineouts, backs moves and defence, and send a drawing by link. No download, no account.',
     'h1': 'Rugby Union Tactics Board',
     'emoji': '🏉',
     'courtIds': [('rugby_union','Rugby Union Pitch')],
@@ -886,8 +886,8 @@ SPORTS = [
     'name': 'American Football',
     'faqSport': 'american football',
     'primaryKeyword': 'american football playbook',
-    'title': 'American Football Playbook — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online American football playbook tool for coaches. Draw offensive formations, blitz packages, cover-2 zones, red zone plays, and kickoff returns. Works on iPad.',
+    'title': 'Draw Football Plays Online Free: Play Diagrams | CourtDraw',
+    'metaDesc': 'Draw American football plays in your browser: routes, runs and blocks. Open a ready-made play or start from a formation. No download, no account.',
     'h1': 'American Football Playbook',
     'emoji': '🏈',
     'courtIds': [('american_football','Football Field')],
@@ -1005,8 +1005,8 @@ SPORTS = [
     'name': 'Ice Hockey',
     'faqSport': 'ice hockey',
     'primaryKeyword': 'ice hockey tactics board',
-    'title': 'Ice Hockey Tactics Board — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online ice hockey tactics board for coaches. Draw power plays, breakout patterns, forecheck systems, and defensive zone coverage. Works on iPad.',
+    'title': 'Ice Hockey Whiteboard Online: Draw Plays Free | CourtDraw',
+    'metaDesc': 'Draw hockey plays on a rink in your browser. Open a breakout, a forecheck or a power play and change it. Free on one rink, no download, no account.',
     'h1': 'Ice Hockey Tactics Board',
     'emoji': '🏒',
     'courtIds': [('ice_hockey','Ice Hockey Rink')],
@@ -1047,8 +1047,8 @@ SPORTS = [
     'name': 'Roller Hockey',
     'faqSport': 'roller hockey',
     'primaryKeyword': 'roller hockey tactics board',
-    'title': 'Roller Hockey Tactics Board — Draw Plays | CourtDraw',
-    'metaDesc': 'Free online roller hockey tactics board for coaches. Draw 4v4 power plays, forecheck patterns, defensive positioning, and rink-specific transition plays. Works on iPad.',
+    'title': 'Roller Hockey Board Online: Draw Plays Free | CourtDraw',
+    'metaDesc': 'Draw roller hockey plays on a rink in your browser. Drag the players, add passes, runs and shots, save a picture. Free on one rink, no account.',
     'h1': 'Roller Hockey Tactics Board',
     'emoji': '🏒',
     'courtIds': [('roller_hockey','Roller Hockey Rink')],
