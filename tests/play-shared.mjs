@@ -158,7 +158,9 @@ test('the line is not there for Pro and Club', async () => {
 // one with the steps and Play stays, above "Draw your own", beside it on the side.
 Object.assign(SCREENS, { 'iPad Pro': [1024, 1366] });
 const UPRIGHT = ['smallest phone', '375', 'iPhone', '430', 'Duo upright', 'iPad', 'iPad Pro'], SIDE = ['small phone on its side', 'phone on its side'];
-const hidden = page => page.waitForFunction(() => !document.body.classList.contains('pt-chrome-visible') && !document.body.classList.contains('ls-chrome-visible')).then(() => page.waitForTimeout(350));
+// The bars slide: measured is what stands when the slide is over, however slowly the browser draws.
+const settled = page => page.waitForFunction(() => document.getAnimations().every(a => !(a instanceof CSSTransition) || a.playState === 'finished')).then(() => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
+const hidden = page => page.waitForFunction(() => !document.body.classList.contains('pt-chrome-visible') && !document.body.classList.contains('ls-chrome-visible')).then(() => settled(page));
 const lines = page => page.evaluate(() => { const r = document.querySelector('#court-svg, #board-area svg').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); });
 // What of the bar cannot be seen or touched, and what it lies on.
 const bar = page => page.evaluate(() => {
@@ -184,7 +186,7 @@ for (const [where, sizes] of [['on small phones', UPRIGHT.slice(0, 3)], ['on lar
     const first = await lines(page); await hidden(page); same(await bar(page), [], `${size} ${court}`); same(await lines(page), first, `${size} ${court}: the court`);
     await page.locator('#btn-phase-next').tap(); await page.waitForFunction(() => state.currentPhase === 1); await page.locator('#btn-phase-prev').tap(); await page.locator('#btn-play-anim').tap(); await page.waitForFunction(() => !!animInterval); same(await asked(page), false, size);
     same(await page.evaluate(() => /(pt|ls)-chrome-visible/.test(document.body.className)), false, `${size}: the other bars stay away`); same(await bar(page), [], `${size}: while it plays`);
-    await page.waitForFunction(() => state.currentPhase === 2 && !animInterval, null, { timeout: 9000 }); await page.evaluate(() => openBars()); await page.waitForTimeout(350); same(await lines(page), first, `${size} ${court}: with all bars`); same(page.wrong, [], size); await ctx.close(); }
+    await page.waitForFunction(() => state.currentPhase === 2 && !animInterval, null, { timeout: 9000 }); await page.evaluate(() => openBars()); await settled(page); same(await lines(page), first, `${size} ${court}: with all bars`); same(page.wrong, [], size); await ctx.close(); }
 });
 test('Play says what it is, for the eye and for a screen reader', async () => {
   const { ctx, page } = await open('iPhone', link(3), { storage: NEW }); await hidden(page); const said = () => page.evaluate(() => { const b = document.getElementById('btn-play-anim'); return [getComputedStyle(b, '::after').content.replace(/"/g, '').trim(), b.getAttribute('aria-label')]; });
