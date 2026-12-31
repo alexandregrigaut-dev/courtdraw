@@ -175,6 +175,8 @@
     #pl-play { min-width: 128px; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     #pl-step { padding: 10px 18px; }
     #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
+    .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
+    @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
     .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
     .pl-free a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
@@ -315,7 +317,7 @@
     </svg></g></g><g data-t="2"><g class="player" transform="translate(945 214.98000000000002) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B1</text></g></g><g data-t="3"><g class="player" transform="translate(925 400.02) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B2</text></g></g><g data-t="0"><g class="player" transform="translate(345 199.98) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A1</text></g></g><g data-t="1"><g class="player" transform="translate(75 409.98) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A2</text></g></g></g></svg>
         </div>
         <div class="pl-bar">
-          <a class="btn" id="pl-watch" href="/app?play=pickleball_return_and_run&watch=1">Watch it move in CourtDraw</a>
+          <a class="btn" id="pl-watch" href="/app?play=pickleball_return_and_run&watch=1" aria-label="Watch it move in CourtDraw, part of Pro"><span>Watch it move in CourtDraw</span><b class="pl-pro">Pro</b></a>
           <p class="pl-lines"><span class="run">Run</span><span class="pass">Ball</span></p>
         </div>
         <p class="pl-free">Free to watch: <a href="/plays/pickleball/third-shot-drop/">Third Shot Drop</a> <a href="/plays/pickleball/stacking/">Stacking</a></p>

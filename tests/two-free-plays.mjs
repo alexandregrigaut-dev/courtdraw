@@ -191,6 +191,10 @@ test('the free numbers in the texts are counted too', async () => {
   same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', LIBRARY), `Watch 2 plays in each of 14 sports move, ${FREE_MOVES.length} of them move free`, 'today'); same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', some, three), 'Watch 3 plays in each of 2 sports move, 6 of them move free', 'another day'); let threw = false; try { counted('Watch 2 plays in each of 14 sports move', LIBRARY, FREE_MOVES.slice(1)); } catch { threw = true; } assert(threw, 'a sport with fewer');
 });
 
+test('on a play page the way into the app carries the Pro mark for a Pro play, a free one has none', async () => {
+  for (const [id, free] of [['basketball_horns', false], ['football_corner_near_post', false], ['basketball_pick_and_roll', true], ['volleyball_51_rotation', true]]) for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) { const { ctx, page } = await open(size, pageOf(id));
+    const mark = page.locator('main .pl-pro'); same(await mark.count(), free ? 0 : 1, `${id}: marks`); if (!free) { same([await mark.innerText(), await page.locator('#pl-watch').getAttribute('aria-label')], ['Pro', 'Watch it move in CourtDraw, part of Pro'], 'its words'); const [m, b] = [await mark.boundingBox(), await page.locator('#pl-watch').boundingBox()]; assert(m.x > b.x && m.x + m.width < b.x + b.width && m.y > b.y && m.y + m.height < b.y + b.height && b.x + b.width <= SCREENS[size][0] && b.height <= 50, `${id} ${size}: ${JSON.stringify([m, b])}`); } await ctx.close(); }
+});
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
