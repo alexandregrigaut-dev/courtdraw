@@ -262,6 +262,8 @@ footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; p
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
 
 @media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out { display: none; } }
+/* Many rows on a small phone, also with very large text. */
+@media (max-width: 379px) { .full .men i { width: 36px; height: 36px; line-height: 32px; } }
 @media (min-width: 380px) { .men { --man: 64px; } .men b { font-size: min(0.875rem, 17px); } }
 @media (min-width: 900px) {
   .top { max-width: 1000px; margin: 0 auto; padding: 10px 14px; }
@@ -1611,7 +1613,7 @@ function showLines(units) {
 }
 function showCourt(court, sport) {
   for (const c of court.querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== sport);
-  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width);
+  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width); court.classList.toggle('full', !!view?.close);
 }
 function options(select, all, value) {
   const of = JSON.stringify(all);

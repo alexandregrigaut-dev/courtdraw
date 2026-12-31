@@ -188,7 +188,7 @@ function showLines(units) {
 // A court that is shown from end to end is narrower, or it would not fit on a phone.
 function showCourt(court, sport) {
   for (const c of court.querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== sport);
-  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width);
+  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width); court.classList.toggle('full', !!view?.close);
 }
 function options(select, all, value) {
   const of = JSON.stringify(all);
