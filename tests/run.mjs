@@ -32,7 +32,7 @@ if (args.includes('--list')) { console.log(files.join('\n')); process.exit(0); }
 // a file goes to: one that is not here, or takes longer by now, still runs.
 const SECONDS = {
   'smoke.mjs': 435, 'watch-window.mjs': 310, 'paywall-recovery.mjs': 285, 'match-day-app.mjs': 220, 'phone-bars.mjs': 190, 'plays.mjs': 185,
-  'who-is-on.mjs': 175, 'toolbar-tidy.mjs': 150, 'cookie-choice.mjs': 130, 'phone-board.mjs': 120, 'play-shared.mjs': 120, 'first-use.mjs': 110,
+  'who-is-on.mjs': 175, 'toolbar-tidy.mjs': 150, 'cookie-choice.mjs': 130, 'phone-board.mjs': 120, 'play-shared.mjs': 240, 'first-use.mjs': 110,
   'follow-links.mjs': 100, 'website-order.mjs': 90, 'install-banner.mjs': 80, 'keep-drawings.mjs': 70, 'player-menu.mjs': 70, 'windows.mjs': 70,
   'double-purchase.mjs': 60, 'session-builder.mjs': 60, 'plays-button.mjs': 55, 'tell-moving-plays.mjs': 55, 'account-plays.mjs': 50,
   'one-position.mjs': 50, 'pending-checkout.mjs': 50, 'free-share.mjs': 45, 'google-first-tap.mjs': 45, 'large-courts.mjs': 45, 'open-court.mjs': 45,

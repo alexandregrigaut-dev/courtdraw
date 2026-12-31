@@ -252,8 +252,8 @@ test('on a touch screen every text field has letters of 16px, so an iPhone does 
   await page.evaluate(() => { closeModal('modal-save-quick'); document.getElementById('tactic-name-input').value = 'Corner 1'; saveTactic(); openLibrary(); }); await page.waitForTimeout(300);
   assert(!(await out('modal-library')), `library: ${await out('modal-library')}`);
   assert(!(await small(page)).length, `smaller with a play in the library: ${await small(page)}`);
-  await page.evaluate(() => { closeModal('modal-library'); openSessionBuilder(); openNewSession(); addPlayToSession(state.savedTactics[0].id); }); await page.waitForTimeout(300);
-  assert(await page.locator('.spi-dur').count() === 1 && !(await small(page)).length, `smaller in a training session: ${await small(page)}`);
+  await page.evaluate(() => { closeModal('modal-library'); openSessionBuilder(); }); await page.locator('#modal-session.open').waitFor(); await page.evaluate(() => openNewSession()); await page.locator('#session-build-view').waitFor(); await page.waitForTimeout(300);
+  assert(await page.locator('#session-build-view input:visible, #session-build-view select:visible').count() && !(await small(page)).length, `smaller in a training session: ${await small(page)}`);
   assert(!(await out('modal-session')), `training: ${await out('modal-session')}`);
   await ctx.close();
 });

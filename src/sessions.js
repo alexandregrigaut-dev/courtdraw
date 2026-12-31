@@ -1,6 +1,6 @@
 // Training Sessions, second version: put a session together from plays (the coach's
 // own and ready-made ones) and blocks without a drawing. Loaded by the board when the
-// window opens, see newSessions() there. It uses the board's own functions and keeps
+// window opens, see withSessionScript() there. It uses the board's own functions and keeps
 // a session where it was always kept; a block is one of
 //   { tacticId, duration, note? }    a play of the coach
 //   { libraryId, duration, note? }   a ready-made play
