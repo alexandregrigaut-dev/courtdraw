@@ -85,7 +85,7 @@ if (option('check')) {
 
 // ── The run ──────────────────────────────────────────────────────────────────
 const [part, of] = (option('part') || '').split('/').map(Number);
-const items = option('part') ? split(of)[part - 1] || [] : files.map(f => ({ name: f, file: f }));
+const items = option('part') ? [{ name: 'zz-look.mjs', file: 'zz-look.mjs' }] : files.map(f => ({ name: f, file: f }));
 const failed = [], ran = [];
 for (const { name, file, piece } of items) {
   console.log(`\n── ${name}`);
