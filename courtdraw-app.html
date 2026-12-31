@@ -8,7 +8,7 @@
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <!-- A shared play leaves the address before anything else can read it. -->
   <!-- This tab keeps it for a reload, also the one a phone does by itself. -->
-  <script>(function(k,at){if(location.hash.indexOf('#s=')===0){window.sharedPlay=location.hash;history.replaceState(null,'',at);}try{var n=performance.getEntriesByType('navigation')[0],v=JSON.parse(sessionStorage.getItem(k)||'null');if(window.sharedPlay)sessionStorage.setItem(k,JSON.stringify({at:at,play:window.sharedPlay}));else if(v&&v.at===at&&(v.back||document.wasDiscarded||!n||n.type!=='navigate')){window.sharedPlay=v.play;sessionStorage.setItem(k,JSON.stringify({at:at,play:v.play}));}else sessionStorage.removeItem(k);}catch(e){}})('courtdraw_shared',location.pathname+location.search);</script>
+  <script>(function(k,at){if(/^#(s|session)=/.test(location.hash)){window.sharedPlay=location.hash;history.replaceState(null,'',at);}try{var n=performance.getEntriesByType('navigation')[0],v=JSON.parse(sessionStorage.getItem(k)||'null');if(window.sharedPlay)sessionStorage.setItem(k,JSON.stringify({at:at,play:window.sharedPlay}));else if(v&&v.at===at&&(v.back||document.wasDiscarded||!n||n.type!=='navigate')){window.sharedPlay=v.play;sessionStorage.setItem(k,JSON.stringify({at:at,play:v.play}));}else sessionStorage.removeItem(k);}catch(e){}if(/^#session=/.test(window.sharedPlay)){window.sharedSession=window.sharedPlay;delete window.sharedPlay;}})('courtdraw_shared',location.pathname+location.search);</script>
   <script src="/src/privacy-choice.js" data-meta data-app></script>
   <!-- Only for somebody who had a club here last time: see showKeptClub -->
   <script>try{if(localStorage.getItem('courtdraw_club_look')){window.keptSessionScript=document.createElement('script');keptSessionScript.src='/src/kept-session.js';document.head.appendChild(keptSessionScript);}}catch(e){}</script>
@@ -196,7 +196,7 @@ body.presentation-mode #pc-bar { display: none; }
 body.pc-on #pwa-banner { display: none; }
 /* A sheet or a full-screen list starts below the question, so that it can be
    answered at any moment, also on the first visit. */
-body.pc-on :is(.modal-backdrop, #pro-library-modal, #community-library-modal, #pwa-ios-modal, #watch-window) { top: var(--pc-h); }
+body.pc-on :is(.modal-backdrop, #pro-library-modal, #community-library-modal, #pwa-ios-modal, #watch-window, #session-cover, #session-run) { top: var(--pc-h); }
 body.pc-on :is(.modal-sheet, #pro-lib-panel, #community-lib-panel) { max-height: min(88vh, calc(100vh - var(--pc-h) - 12px)); max-height: min(88dvh, calc(100dvh - var(--pc-h) - 12px)); }
 body.pc-on #pwa-ios-modal-box { box-sizing: border-box; max-height: calc(100vh - var(--pc-h)); max-height: calc(100dvh - var(--pc-h)); overflow-y: auto; }
 body.mc-on #board-area { padding-top: 18px; }
@@ -4472,26 +4472,31 @@ let _courtBox = null, _courtBoxOf = null;
 // Where the lines of the court on the screen are.
 function courtBox() {
   if (courtSvg.firstElementChild === _courtBoxOf && _courtBox) return _courtBox;
+  _courtBoxOf = courtSvg.firstElementChild;
+  return (_courtBox = linesOf(courtSvg, state.courtId));
+}
+function linesOf(svg, courtId) {
   let x1 = 1000, y1 = 600, x2 = 0, y2 = 0;
-  for (const e of courtSvg.querySelectorAll('rect, line, circle, ellipse, path, polygon, polyline')) {
+  for (const e of svg.querySelectorAll('rect, line, circle, ellipse, path, polygon, polyline')) {
     if (e.closest('defs, clipPath') || e.hasAttribute('clip-path')) continue;
     const b = e.getBBox();
     if (b.width >= 1000) continue;                              // the ground
     x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height);
   }
-  _courtBoxOf = courtSvg.firstElementChild;
-  return (_courtBox = x2 > x1 && y2 > y1 && state.courtId !== 'whiteboard' ? [x1, y1, x2, y2] : [0, 0, 1000, 600]);
+  return x2 > x1 && y2 > y1 && courtId !== 'whiteboard' ? [x1, y1, x2, y2] : [0, 0, 1000, 600];
 }
 // Everything on the board, as [x1, y1, x2, y2] on it and the room it needs in px.
 // A player is seen whole, also on the edge of the board; a line ends there.
 function thingsOnBoard(phases = state.phases || []) {
+  return thingsIn([...phases, { tokens: state.tokenPositions, objects: state.objects }]);
+}
+function thingsIn(phases) {
   const all = [];
   const add = (tokens, objects) => {
     for (const t of tokens || []) if (t && Array.isArray(t.pct)) all.push([t.pct[0] * 1000, t.pct[1] * 600, t.pct[0] * 1000, t.pct[1] * 600, t.team === 'ball' ? 9 : 17, true]);
     for (const o of objects || []) { const b = o && getObjectBbox(o); if (b) all.push([b.minX, b.minY, b.maxX, b.maxY, 8]); }
   };
   for (const p of phases) if (p) add(p.tokens, p.objects);
-  add(state.tokenPositions, state.objects);
   return all.filter(b => b.slice(0, 5).every(Number.isFinite));
 }
 function startView(elW, elH) {
@@ -5834,7 +5839,7 @@ function placeHint() {
     if (!state.tokenPositions.length) return;
     try { _hint = !localStorage.getItem('cd_board_hint') && !state.freeCourt && !state.savedTactics.length; } catch { _hint = false; }
   }
-  const alone = _hint && !playersSheetOpen() && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay;
+  const alone = _hint && !playersSheetOpen() && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay && !window.sharedSession;
   el.hidden = !alone;
   if (!alone) return;
   const board = canvas.parentElement.parentElement.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
@@ -6845,6 +6850,37 @@ let _sessionEditIdx   = null;  // index in state.savedSessions (null = new)
 let _presentSession   = null;  // session being presented
 let _presentPlayIdx   = 0;
 
+// The second version, with ready-made plays, blocks without a drawing, notes and a
+// target (src/sessions.js). Until it is for everybody it needs the switch in the
+// address: ?preview=sessions turns it on for this device, ?preview=off turns it off.
+// A session that was made with it opens in it everywhere, so that nothing of it is lost.
+try {
+  const _preview = new URLSearchParams(location.search).get('preview');
+  if (_preview === 'sessions') localStorage.setItem('courtdraw_preview', 'sessions');
+  else if (_preview === 'off') localStorage.removeItem('courtdraw_preview');
+} catch { /* no storage: the window from before */ }
+const isNewBlock = p => !p.tacticId || p.note !== undefined;
+function newSessions() {
+  try { if (localStorage.getItem('courtdraw_preview') === 'sessions') return true; } catch {}
+  return state.savedSessions.some(s => s.target || (s.plays || []).some(isNewBlock));
+}
+function withSessionScript(then) {
+  if (window.sessionBuilder) return then();
+  const s = document.createElement('script');
+  s.src = '/src/sessions.js';
+  s.onload = then;
+  s.onerror = () => { s.remove(); showToast('Training Sessions did not load. Check your connection.', 4000); };
+  document.head.appendChild(s);
+}
+// The link of a session, opened where the board is open: the top of this page takes it out of the address.
+window.addEventListener('hashchange', () => { if (/^#session=/.test(location.hash)) location.reload(); });
+
+// A block of a session is a play of the coach (in a session that came by link the play
+// itself), a ready-made one or has no drawing.
+const blockPlay = p => (p.play ? asOwnerSawIt(p.play) : p.libraryId ? _libraryPlays().find(t => t.id === p.libraryId)
+  : p.tacticId ? asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId)) : null);
+const blockName = p => blockPlay(p)?.name || p.name || (p.kind ? 'Block' : '(deleted play)');
+
 // Storage helpers
 function sessionsKey() {
   const uid = window.__currentUser && window.__currentUser.uid;
@@ -6873,6 +6909,7 @@ function openSessionBuilder() {
     showFeaturePreview('session', 'Training Sessions are a Pro feature. Chain 3–8 plays into a session plan, set drill durations, and export the whole session as a PDF.');
     return;
   }
+  if (newSessions()) return withSessionScript(() => sessionBuilder.open());
   showSessionListView();
   openModal('modal-session');
 }
@@ -6882,6 +6919,7 @@ function closeSessionModal() { closeModal('modal-session'); }
 function showSessionListView() {
   document.getElementById('session-list-view').style.display = 'flex';
   document.getElementById('session-edit-view').style.display = 'none';
+  document.getElementById('modal-session').classList.remove('building');
   document.getElementById('session-modal-title').textContent = 'Training Sessions';
   renderSessionList();
 }
@@ -6899,20 +6937,20 @@ function renderSessionList() {
   const sessions = state.savedSessions;
   const e = escHtml;
   if (!sessions.length) {
-    body.innerHTML = `<div class="empty-state"><div class="es-icon">📅</div><h3>No sessions yet</h3><p>Chain your saved plays into a training plan.</p></div>`;
+    body.innerHTML = `<div class="empty-state"><div class="es-icon">📅</div><h3>No sessions yet</h3><p>${newSessions() ? 'Put plays, a warm-up and breaks together, with minutes and notes.' : 'Chain your saved plays into a training plan.'}</p></div>`;
     return;
   }
   body.innerHTML = '';
   for (let i = sessions.length - 1; i >= 0; i--) {
     const s = sessions[i];
-    const count = (s.plays || []).length;
+    const count = (s.plays || []).length, what = (s.plays || []).some(p => !p.tacticId) ? 'block' : 'play';
     const totalMin = (s.plays || []).reduce((acc, p) => acc + (p.duration || 0), 0);
     const row = document.createElement('div');
     row.className = 'session-row';
     row.innerHTML = `
       <div class="session-row-info">
         <div class="session-row-name">${e(s.name)}</div>
-        <div class="session-row-meta">${count} play${count !== 1 ? 's' : ''}${totalMin ? ' · ' + totalMin + ' min' : ''} · ${new Date(s.ts).toLocaleDateString()}</div>
+        <div class="session-row-meta">${count} ${what}${count !== 1 ? 's' : ''}${totalMin ? ' · ' + totalMin + ' min' : ''} · ${new Date(s.ts).toLocaleDateString()}</div>
       </div>
       <button class="spi-move" title="Present session" style="color:var(--accent-text);border-color:var(--accent);">▶</button>
       <button class="spi-move" title="Edit session">✏</button>
@@ -6920,12 +6958,14 @@ function renderSessionList() {
     row.querySelector('[title="Present session"]').addEventListener('click', () => { closeSessionModal(); presentSession(i); });
     row.querySelector('[title="Edit session"]').addEventListener('click', () => editSession(i));
     row.querySelector('[title="Delete session"]').addEventListener('click', () => deleteSession(i));
+    if (newSessions()) window.sessionBuilder?.row(row, s);
     body.appendChild(row);
   }
 }
 
 // ── Edit view ────────────────────────────────
 function openNewSession() {
+  if (newSessions()) return withSessionScript(() => sessionBuilder.edit(null));
   _sessionDraft = { name: '', plays: [] };
   _sessionEditIdx = null;
   document.getElementById('session-name-input').value = '';
@@ -6938,6 +6978,7 @@ function openNewSession() {
 
 function editSession(i) {
   const s = state.savedSessions[i];
+  if (newSessions()) return withSessionScript(() => sessionBuilder.edit(s));
   _sessionDraft = { name: s.name, plays: JSON.parse(JSON.stringify(s.plays || [])) };
   _sessionEditIdx = i;
   document.getElementById('session-name-input').value = s.name;
@@ -7034,7 +7075,11 @@ function saveSessionDraft() {
   const name = document.getElementById('session-name-input').value.trim();
   if (!name) { showToast('Please give your session a name.'); document.getElementById('session-name-input').focus(); return; }
   if (!_sessionDraft.plays.length) { showToast('Add at least one play to the session.'); return; }
-  const session = { id: _sessionEditIdx !== null ? state.savedSessions[_sessionEditIdx].id : Date.now(), name, plays: _sessionDraft.plays,
+  storeSession(name);
+}
+// `more` is what the second version keeps besides: the target.
+function storeSession(name, more) {
+  const session = { id: _sessionEditIdx !== null ? state.savedSessions[_sessionEditIdx].id : Date.now(), name, plays: _sessionDraft.plays, ...more,
     ts: Math.max(Date.now(), (_sessionEditIdx !== null ? playTime(state.savedSessions[_sessionEditIdx]) : 0) + 1) };
   if (_sessionEditIdx !== null) {
     state.savedSessions[_sessionEditIdx] = session;
@@ -7071,7 +7116,7 @@ function _loadSessionPlay(idx) {
   if (!_presentSession) return;
   const p = _presentSession.plays[idx];
   if (!p) return;
-  const tactic = asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId));
+  const tactic = blockPlay(p);
   if (tactic) {
     clearAuthorCredit();
     state.objects = JSON.parse(JSON.stringify(tactic.objects || []));
@@ -7084,7 +7129,7 @@ function _loadSessionPlay(idx) {
     switchCourt(tactic.courtId, false, true);
     boardIsKept();
     setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
-  } else {
+  } else if (!p.kind) {   // a warm-up or a break has no drawing: the board stays
     showToast('Play not found — it may have been deleted.');
   }
   _updateSessionNavBar();
@@ -7094,8 +7139,7 @@ function _updateSessionNavBar() {
   if (!_presentSession) return;
   const total = _presentSession.plays.length;
   const p     = _presentSession.plays[_presentPlayIdx];
-  const tactic = p ? state.savedTactics.find(t => t.id === p.tacticId) : null;
-  const playName = tactic ? tactic.name : `Play ${_presentPlayIdx + 1}`;
+  const playName = p && (p.kind || blockPlay(p)) ? blockName(p) : `Play ${_presentPlayIdx + 1}`;
   document.getElementById('snb-name').textContent = _presentSession.name;
   const durStr = p && p.duration ? ` · ${p.duration} min` : '';
   document.getElementById('snb-prog').textContent = `${playName}${durStr} (${_presentPlayIdx + 1} / ${total})`;
@@ -7122,17 +7166,20 @@ function exitSessionPresent() {
 }
 
 // ── Export session as PDF ────────────────────
-function exportSessionPDF() {
-  if (!_presentSession || !_presentSession.plays.length) return;
-  return printPlays(_presentSession.name || 'Session', async () => {
-    const plays = [];
-    for (const [i, p] of _presentSession.plays.entries()) {
-      const tactic = asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId));
+function exportSessionPDF(session = _presentSession) {
+  if (!session?.plays.length) return;
+  return printPlays(session.name || 'Session', async () => {
+    const plays = [], v2 = newSessions() || session.plays.some(isNewBlock);
+    // First the whole session on one page. What has no drawing needs no page of its own then.
+    if (v2) plays.push({ name: session.name || 'Session', pictures: [], words: true, rows: session.plays.map((p, i) => [i + 1, blockName(p), p.duration ? `${p.duration} min` : '', p.note || '']),
+      notes: `${session.plays.reduce((n, p) => n + (p.duration || 0), 0)} min` });
+    for (const [i, p] of session.plays.entries()) {
+      const tactic = blockPlay(p), name = `${i + 1}. ${blockName(p)}${p.duration ? ` · ${p.duration} min` : ''}`;
       if (!tactic) continue;
       const phases = tactic.phases?.length ? tactic.phases
         : [{ objects: tactic.objects, tokens: tactic.tokens?.length ? tactic.tokens : getDefaultTokensForCourt(tactic.courtId) }];
       try {
-        plays.push({ name: `${i + 1}. ${tactic.name}${p.duration ? ` · ${p.duration} min` : ''}`, notes: tactic.notes,
+        plays.push({ name, notes: [p.note, tactic.notes].filter(Boolean).join('\n'),
           pictures: await phasePictures(tactic.courtId, phases) });
       } catch (err) { console.warn('Session PDF: failed to render play', tactic.name, err); }
     }
@@ -8541,10 +8588,10 @@ async function printPlays(title, plays) {
   if (!win) { showToast('Allow pop-ups to use Print / PDF'); return; }
   win.document.write('<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px system-ui;padding:20px">Preparing your print…</p>');
   let made;
-  try { made = (await plays()).filter(p => p.pictures.length); if (!made.length) throw new Error('nothing to print'); }
+  try { made = (await plays()).filter(p => p.pictures.length || p.words); if (!made.length) throw new Error('nothing to print'); }
   catch (err) { console.warn('[CourtDraw] print:', err); win.close(); showToast('Export failed — could not render court.'); return; }
   const sheets = made.flatMap(p => {
-    const many = p.pictures.length > 1, list = [];
+    const many = p.pictures.length > 1, list = p.words ? [`<section><h1>${e(p.name)}</h1>${p.notes ? `<p>${e(p.notes)}</p>` : ''}<table>${p.rows.map(r => `<tr>${r.map(c => `<td>${e(String(c))}</td>`).join('')}</tr>`).join('')}</table></section>`] : [];
     for (let i = 0; i < p.pictures.length; i += 4) {
       const head = i ? '' : (p.name ? `<h1>${e(p.name)}</h1>` : '') + (p.notes ? `<p>${e(p.notes)}</p>` : '');
       list.push(`<section class="${many ? 'many' : 'one'}">${head}<div>${p.pictures.slice(i, i + 4).map((src, j) =>
@@ -8565,6 +8612,7 @@ button{min-height:44px;padding:8px 16px;border:1.5px solid #fff;border-radius:8p
 section{padding:12px 16px}
 h1{font-size:16px;margin-bottom:4px} p{font-size:13px;line-height:1.4;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere}
 figcaption{font-size:13px;font-weight:700;margin-bottom:3px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4} td{border-top:1px solid #cbd5e1;padding:7px 14px 7px 0;vertical-align:top;overflow-wrap:anywhere} td:nth-child(2){font-weight:700;width:34%} td:nth-child(3){white-space:nowrap} td:nth-child(4){white-space:pre-wrap;width:50%} tr{break-inside:avoid}
 img{width:100%;height:auto;display:block}
 .many div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 @page{size:landscape;margin:10mm}
@@ -9880,7 +9928,7 @@ function closeModal(id) {
 // Windows, for keyboards and screen readers: one that opens has a name and
 // takes the focus, Tab stays in it, and the focus goes back to where it was
 // when the last one closes. The account menu does the same, without Tab.
-const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal, #watch-window';
+const WINDOWS = '.modal-backdrop, #community-library-modal, #pwa-ios-modal, #watch-window, #session-cover, #session-run';
 const isOpen = w => w.classList.contains('open') || w.classList.contains('visible');
 const openWindow = () => [...document.querySelectorAll(WINDOWS)].filter(isOpen).pop();
 let _focusBefore = null;
@@ -10735,6 +10783,7 @@ function init() {
   const _namedCourt = COURTS.some(c => c.id === _query.get('court'));
   const _invited = _namedCourt && _query.get('utm_source') === 'shared_board';
   _fromSharedPlay = sharedBoard ? 'shared' : _invited ? 'own' : null;
+  if (window.sharedSession) withSessionScript(() => {});   // src/session-share.js shows it
   startBars();
   buildColors();
   buildSelectBar();
@@ -10923,7 +10972,7 @@ function init() {
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the court their link names: the sport is chosen. Nor over a play
     // or the library they asked for. Nor over a board they have begun to use.
-    if (!hasBegun && !sharedBoard && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    if (!hasBegun && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -11417,6 +11466,14 @@ async function _stepsPage(href) {
   return new DOMParser().parseFromString(await res.text(), 'text/html');
 }
 
+// What moves in it: the movements, the sentences of every beat, how long each beat
+// stays at least so that they can be read, and the lying and the upright drawing.
+function stepsFrom(page) {
+  const moves = JSON.parse(page.getElementById('pl-moves').textContent), says = [...page.querySelectorAll('.pl-steps li')].map(li => ({ beat: Number(li.dataset.b), text: li.textContent }));
+  const beats = moves.beats.map((b, i) => says.map((s, n) => ({ ...s, no: n + 1 })).filter(s => s.beat === i)), long = beats.map(b => b.map(s => s.text).join(' ').length);
+  return { moves, says, beats, long, read: long.map(n => 900 + n * 42), drawings: [...page.querySelectorAll('.pl-board svg')].map(s => document.importNode(s, true)) };
+}
+
 // Two of our plays in every sport move for everybody, the others with Pro, Club or
 // a trial. Every way to a play that moves goes through watchPlay().
 const mayWatch = id => stepsOf(id).free || state.isPro || state.isClub;
@@ -11480,14 +11537,13 @@ async function openWatch(id, place) {
   try {
     const page = await _stepsPage(href);
     if (_watch !== mine) return;
-    const moves = JSON.parse(page.getElementById('pl-moves').textContent), says = [...page.querySelectorAll('.pl-steps li')].map(li => ({ beat: Number(li.dataset.b), text: li.textContent }));
-    const beats = moves.beats.map((b, i) => says.map((s, n) => ({ ...s, no: n + 1 })).filter(s => s.beat === i)), long = b => b.map(s => s.text).join(' ').length;
+    const { moves, says, beats, long, read, drawings } = stepsFrom(page);
     part('.ww-say').innerHTML = beats.map(b => `<p>${b.map(s => `<span><b>${s.no}</b> ${escHtml(s.text).replace(' ', '</span> ')}`).join(' ')}</p>`).join('');
-    part('.ww-say').classList.toggle('long', Math.max(...beats.map(long)) > 130);
+    part('.ww-say').classList.toggle('long', Math.max(...long) > 130);
     part('.ww-marks').innerHTML = says.map(() => '<i></i>').join('');
-    mine.drawings = [...page.querySelectorAll('.pl-board svg')].map(s => document.importNode(s, true));
+    mine.drawings = drawings;
     _fitWatch();
-    mine.motion = window.playMotion({ moves, svgs: [mine.drawing], read: beats.map(b => 900 + long(b) * 42), show: s => {
+    mine.motion = window.playMotion({ moves, svgs: [mine.drawing], read, show: s => {
       const at = Math.max(0, s.at);
       w.querySelectorAll('.ww-say p').forEach((p, i) => p.classList.toggle('now', i === at));
       w.querySelectorAll('.ww-marks i').forEach((m, i) => { m.className = says[i].beat === at ? 'now' : says[i].beat < at ? 'was' : ''; });
@@ -11505,18 +11561,18 @@ async function openWatch(id, place) {
 
 // The upright or the lying drawing, as large as the room allows: upright on an
 // upright phone, elsewhere the one with the larger players.
-function _fitWatch() {
-  if (!_watch?.drawings) return;
-  const stage = document.querySelector('.ww-stage'), css = getComputedStyle(stage), W = stage.clientWidth, H = stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+function _fitWatch() { if (_watch?.drawings) fitDrawing(_watch, document.querySelector('.ww-stage')); }
+function fitDrawing(on, stage) {
+  const css = getComputedStyle(stage), W = stage.clientWidth, H = stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
   const four = v => v.split(' ').map(Number), part = s => four(s.dataset.part ||= s.getAttribute('viewBox')), scale = s => { const [, , w, h] = part(s); return Math.min(W / w, H / h); }, players = s => scale(s) * Number(s.querySelector('[data-ball]').dataset.size);
-  const [lying, upright] = ['lying', 'upright'].map(c => _watch.drawings.find(s => s.classList.contains(c)));
+  const [lying, upright] = ['lying', 'upright'].map(c => on.drawings.find(s => s.classList.contains(c)));
   const s = innerHeight > innerWidth && innerWidth < 600 || players(upright) > players(lying) ? upright : lying, k = scale(s);
   // More of the court where there is room for it, and never beyond its end.
   const [x, y, w, h] = part(s), [X, Y, wide, high] = four(s.dataset.room), more = (at, long, from, all, room) => { const n = Math.max(long, Math.min(all, room / k)); return [Math.min(Math.max(at - (n - long) / 2, Math.min(from, at)), Math.max(from + all, at + long) - n), n]; };
   const [left, across] = more(x, w, X, wide, W), [top, down] = more(y, h, Y, high, H);
   s.setAttribute('viewBox', [left, top, across, down].map(v => v.toFixed(1)).join(' '));
   s.style.cssText = `width:${across * k}px;height:${down * k}px`;
-  if (_watch.drawing !== s) { stage.replaceChildren(s); _watch.drawing = s; _watch.motion?.use([s]); }
+  if (on.drawing !== s) { stage.replaceChildren(s); on.drawing = s; on.motion?.use([s]); }
 }
 atStart(() => new ResizeObserver(_fitWatch).observe(document.querySelector('.ww-stage')));
 
@@ -12967,6 +13023,7 @@ onAuthStateChanged(auth, async user => {
 
     function showPtChrome() {
       document.body.classList.add('pt-chrome-visible');
+      clearTimeout(_ptWelcomeTimer);   // the one of the start would close them sooner
       clearTimeout(ptHideTimer);
       if (!isPinned()) {
         ptHideTimer = setTimeout(hidePtChrome, HIDE_DELAY);
@@ -12986,6 +13043,7 @@ onAuthStateChanged(auth, async user => {
     document.addEventListener('touchstart', function(e) {
       if (!state.portraitRotated) return;
       if (e.target.closest('#app-header, #phase-bar, #toolbar, #toolbar-pin-btn, #select-action-bar')) {
+        clearTimeout(_ptWelcomeTimer);
         clearTimeout(ptHideTimer);
         if (!isPinned()) ptHideTimer = setTimeout(hidePtChrome, HIDE_DELAY);
       }

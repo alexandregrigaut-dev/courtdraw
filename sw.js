@@ -15,6 +15,10 @@ const BOARD_FILES = [
   '/src/firebase.js',
   '/src/auth.js',
   '/src/signup-analytics.js',
+  '/src/sessions.js',
+  '/src/session-run.js',
+  '/src/session-share.js',
+  '/src/play-motion.js',
   '/tactics-library.js'
 ];
 
@@ -82,7 +86,8 @@ self.addEventListener('fetch', event => {
 
   const isPage = req.mode === 'navigate'
     || url.pathname.endsWith('.html')
-    || url.pathname === '/';
+    || url.pathname === '/'
+    || /^\/plays\/[^/]+\/[^/]+\/$/.test(url.pathname);   // the app takes the steps of a play from its page
 
   if (isPage || BOARD_FILES.includes(url.pathname)) {
     const key = keyOf(url);

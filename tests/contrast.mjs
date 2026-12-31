@@ -134,6 +134,25 @@ const SCREENS = {
   library:    () => { state.savedTactics = [{ id: 's1', name: 'My play', courtId: 'tennis_singles', tags: 'press', notes: 'note', rating: 3, objects: [], tokens: [], createdAt: Date.now() }]; openLibrary(); },
   community:  async () => { await openCommunityLibrary(); await new Promise(r => setTimeout(r, 400)); },
   sessions:   () => { state.isPro = true; openSessionBuilder(); },
+  builder:    async () => {
+    state.savedSessions = [{ id: 1, name: 'Monday', target: 30, ts: 1, plays: [{ kind: 'warmup', name: '', duration: 40, note: 'Slowly' }, { libraryId: 'basketball_flex', duration: 10 }] }];
+    openSessionBuilder(); for (let i = 0; i < 100 && !window.sessionBuilder; i++) await new Promise(r => setTimeout(r, 50));
+    sessionBuilder.edit(state.savedSessions[0]); if (!document.querySelector('.sb-total.over')) throw new Error('no session');
+  },
+  onCourt:    async () => {
+    for (let i = 0; i < 100 && !window.sessionRun; i++) await new Promise(r => setTimeout(r, 50));
+    sessionRun.start(state.savedSessions[0]); if (!document.querySelector('.sr-note').textContent) throw new Error('no note');
+  },
+  offCourt:   () => document.querySelector('.sr-exit').click(),
+  byLink:     async () => {
+    window.sharedSession = '#session=j' + btoa(JSON.stringify({ name: 'Tuesday', plays: [{ kind: 'game', name: 'Game', duration: 8, note: 'First to 7' }] }));
+    document.querySelector('script[src*="session-share"]')?.remove(); delete window.sessionShare;
+    await new Promise(r => { const s = document.createElement('script'); s.src = '/src/session-share.js'; s.onload = r; document.head.append(s); });
+    for (let i = 0; i < 100 && !document.querySelector('#session-cover.open'); i++) await new Promise(r => setTimeout(r, 50));
+    if (!document.querySelector('.sc-note')) throw new Error('no session');
+  },
+  readIt:     () => { document.querySelector('.sc-close').click(); document.getElementById('session-cover').remove(); },
+  adding:     () => document.getElementById('session-build-view').classList.add('adding'),
   formations: () => { switchCourt('football_full', false, true); toggleFormationsPanel(); },
   toast:      () => showToast('Saved to your plays', 9000),
   playing:    () => document.getElementById('btn-play-anim').classList.add('playing'),

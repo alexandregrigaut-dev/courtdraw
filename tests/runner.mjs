@@ -124,6 +124,13 @@ test('the check notices a part that is missing, empty, or did something twice', 
   }
 });
 
+test('a file that is much slower than its part was planned for is named, and nothing fails for it', () => {
+  const slow = (name, seconds) => inParts({ change: d => { for (let i = 1; i <= PARTS; i++) rewrite(d, i, j => { for (const x of j.ran) if (x.name.startsWith(name)) x.seconds = seconds; }); } });
+  const { code, out } = slow('b.mjs', 90);
+  assert(code === 0 && /slower than planned.*: b\.mjs 90 s$/im.test(out), `${code} ${out}`);
+  for (const [name, seconds] of [['b.mjs', 20], ['smoke.mjs', 150]]) { const { code, out } = slow(name, seconds); assert(code === 0 && !/slower than planned/i.test(out), `${name}: ${out}`); }
+});
+
 test('the pieces of smoke.mjs together have each of its tests once', () => {
   const list = PART => spawnSync(process.execPath, [path.join(HERE, 'smoke.mjs')], { encoding: 'utf8', env: { ...process.env, LIST_TESTS: '1', PART } });
   const lines = r => r.stdout.trim().split('\n').filter(Boolean);
