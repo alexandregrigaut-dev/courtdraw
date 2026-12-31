@@ -15,22 +15,27 @@
 .sr-of { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: #cbd5e1; }
 #session-run button { color: #fff; font: 700 16px system-ui, sans-serif; border-radius: 12px; border: 1px solid #475569; background: #1e293b; min-height: 44px; padding: 0 14px; }
 #session-run button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+#session-run .sr-exit { flex-shrink: 0; white-space: nowrap; }
 #session-run .sr-anew { font-size: 13px; padding: 0 8px; white-space: nowrap; }
 .sr-stage { grid-area: stage; min-height: 0; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .sr-stage svg, .sr-stage canvas { display: block; flex-shrink: 0; border-radius: 10px; }
-.sr-words { width: 100%; max-height: 100%; overflow-y: auto; text-align: center; }
-.sr-icon { font-size: clamp(56px, 16vmin, 120px); line-height: 1.3; }
+.sr-words { width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.sr-icon { font-size: clamp(48px, 13vmin, 110px); line-height: 1.25; flex-shrink: 0; }
 .sr-text { grid-area: text; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 10px; height: 98px; }
 .sr-say { display: flex; flex-direction: column; min-height: 0; gap: 2px; }
 .sr-name { margin: 0; font: 800 21px/1.2 'Cabinet Grotesk', system-ui, sans-serif; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex-shrink: 0; }
 .sr-note { margin: 0; font-size: 16px; line-height: 1.35; color: #e2e8f0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; -webkit-overflow-scrolling: touch; }
-.sr-words .sr-note { font-size: clamp(19px, 4.6vmin, 32px); padding: 0 8px; }
+.sr-words .sr-note { font-size: clamp(19px, 4.6vmin, 32px); padding: 0 8px; width: 100%; }
 .sr-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 #session-run .sr-clock { font-size: 24px; font-variant-numeric: tabular-nums; min-width: 104px; padding: 0 8px; background: none; border-color: #334155; }
 /* A tap on the minutes stops them: the sign says what it does. */
 .sr-clock::before { content: '❚❚'; font-size: 0.45em; vertical-align: 0.35em; margin-right: 0.7em; color: #cbd5e1; } .sr-clock.rests::before { content: '▶'; font-size: 0.6em; vertical-align: 0.15em; }
 #session-run .sr-clock.over { color: #fcd34d; }
 #session-run .sr-clock.rests { color: #94a3b8; border-color: #475569; border-style: dashed; }
+/* Without a drawing the minutes are what is read from the court: size() makes them as large as the room. */
+#session-run .sr-words .sr-clock { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; padding: 0 0 6px; border-color: transparent; font-weight: 800; line-height: 1; white-space: nowrap; }
+#session-run .sr-words .sr-clock.rests { border-color: #475569; }
+.sr-words .sr-clock::before { content: '❚❚ Pause'; order: 1; margin: 4px 0 0; vertical-align: 0; font-size: 16px; line-height: 1.3; font-weight: 700; } .sr-words .sr-clock.rests::before { content: '▶ Go on'; font-size: 16px; vertical-align: 0; }
 #session-run .sr-play { font-size: 14px; min-width: 108px; padding: 0 8px; white-space: nowrap; }
 .sr-bar { grid-area: bar; display: grid; grid-template-columns: minmax(76px, 1fr) 2fr; gap: 10px; }
 #session-run .sr-bar button { min-height: 72px; font-size: 19px; border-radius: 16px; min-width: 0; }
@@ -48,6 +53,7 @@
   .sr-of { display: none; } .sr-at { flex: 1; } .sr-text { height: auto; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; }
   .sr-side { flex-direction: row; justify-content: space-between; }
 }
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 96px; padding: 0 5px; font-size: 13px; } }
 @media (min-aspect-ratio: 5/4) and (max-height: 700px) { #session-run .sr-bar button { min-height: 64px; font-size: 17px; padding: 0 8px; } }
 </style>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="session-run" role="dialog" aria-modal="true" aria-label="Training session" tabindex="-1">
@@ -79,9 +85,19 @@
     c.style.visibility = min ? '' : 'hidden';
     if (!min) { c.textContent = ''; return; }
     const left = min * 60 - Math.floor(had() / 1000), s = Math.abs(left), text = `${left < 0 ? '+' : ''}${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    if (c.textContent !== text) c.textContent = text;
+    if (c.textContent !== text) { const longer = text.length > c.textContent.length; c.textContent = text; if (longer) size(); }
     c.classList.toggle('over', left < 0); c.classList.toggle('rests', !run.since);
     c.setAttribute('aria-label', `${left < 0 ? 'Over time' : 'Time left'} ${text.replace('+', '')}, ${run.since ? 'pause' : 'go on'}`);
+  }
+
+  // The large minutes: as wide as the room, and never so high that the note has no place.
+  // Measured for the longest time of the block, so that 10:00 and 9:59 have one size.
+  const ruler = document.createElement('canvas').getContext('2d');
+  function size() {
+    const c = $('.sr-words .sr-clock');
+    if (!c) return;
+    const min = run.session.plays[run.at].duration, longest = [`${min}:00`, c.textContent].map(t => { ruler.font = '800 100px system-ui, sans-serif'; return ruler.measureText(t.replace(/\d/g, '0')).width / 100; });
+    c.style.fontSize = Math.floor(Math.min(stage.clientWidth * 0.94 / Math.max(...longest), stage.clientHeight * 0.4)) + 'px';
   }
 
   // ── The drawing ──
@@ -175,11 +191,13 @@
     $('.sr-next small').textContent = after ? blockName(after) : '';
     $('.sr-play').style.visibility = 'hidden';
     run.since = Date.now(); clock(); keep();
-    $('.sr-say').append(note);
+    $('.sr-say').append(note); $('.sr-side').prepend($('.sr-clock')); $('.sr-clock').style.fontSize = '';
     stage.textContent = '';
     if (!play) {   // words only: they get the room of the drawing
       stage.innerHTML = `<div class="sr-words"><div class="sr-icon" aria-hidden="true">${p.kind ? e(window.sessionBuilder.iconOf(p.kind)) : '🗑'}</div></div>`;
+      if (p.duration) stage.firstChild.append($('.sr-clock'));
       stage.firstChild.append(note);
+      size();
       return;
     }
     // A page that does not come soon is not waited for: the drawing is there at once.
@@ -269,7 +287,7 @@
     if (ev.key === 'Escape') close(); else if (ev.key === 'ArrowRight') { if (run.at < run.session.plays.length - 1) go(run.at + 1); } else if (ev.key === 'ArrowLeft') go(run.at - 1); else return;
     ev.preventDefault(); ev.stopImmediatePropagation();
   }, true);
-  new ResizeObserver(() => mover?.fit()).observe(stage);
+  new ResizeObserver(() => { mover?.fit(); if (run) size(); }).observe(stage);
 
   $('.sr-exit').onclick = close;
   $('.sr-back').onclick = () => go(run.at - 1);

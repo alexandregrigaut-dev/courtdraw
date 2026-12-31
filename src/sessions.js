@@ -17,6 +17,7 @@
 #modal-session.sb .session-row .spi-move, #modal-session.sb .session-row .spi-remove { width: 44px; height: 44px; padding: 0; font-size: 15px; border-radius: 9px; }
 #modal-session.sb .session-row { gap: 6px; flex-wrap: wrap; } #modal-session.sb .session-row-info { flex: 1 0 100%; } #modal-session.sb .session-row-name { font-size: 16px; } #modal-session.sb .session-row-meta { font-size: 13px; }
 #modal-session.sb .session-row .sb-start { flex: 1 0 96px; font-size: 16px; background: var(--accent); color: var(--on-accent); } #modal-session.sb .btn-accent { min-height: 44px; }
+@media (max-width: 359px) { #modal-session.sb .session-row { gap: 3px; padding-left: 8px; padding-right: 8px; } #modal-session.sb .session-row .sb-start { flex-basis: 60px; padding: 0; font-size: 14px; white-space: nowrap; } }
 #modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
 #modal-session.building .modal-header { padding: 4px 8px 4px 16px; }
 #session-build-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }

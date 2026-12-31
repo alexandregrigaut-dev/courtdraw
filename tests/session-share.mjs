@@ -168,6 +168,7 @@ for (const size of Object.keys(SCREENS)) test(`the session that came by link is 
 });
 for (const size of ['smallest phone', 'iPhone', 'iPad']) test(`the buttons of a session in the list are all there, ${size}`, async () => {
   const { ctx, page } = await opened(size); await list(page); const b = await page.evaluate(() => [...document.querySelectorAll('.session-row button')].map(b => { const r = b.getBoundingClientRect(); return [b.title, r.left, r.top, r.right, r.bottom]; })); same(b.map(x => x[0]), ['Start session', 'Share by link', 'Print or PDF', 'Edit session', 'Delete session'], 'buttons');
+  for (const x of b) assert(Math.abs(x[2] - b[0][2]) < 1, `${x[0]} on another line: ${JSON.stringify(b)}`); const cut = await page.locator('.sb-start').first().evaluate(e => [e.scrollWidth - e.clientWidth, e.getClientRects().length]); same(cut, [0, 1], 'the word Start');
   b.forEach((x, i) => { assert(x[1] >= 0 && x[3] <= SCREENS[size][0] && x[3] - x[1] >= 44 && x[4] - x[2] >= 44, `${x}`); b.slice(i + 1).forEach(y => assert(!(x[1] < y[3] && y[1] < x[3] && x[2] < y[4] && y[2] < x[4]), `${x[0]} over ${y[0]}`)); }); await ctx.close();
 });
 test('the PDF starts with the whole session on one page, and has no page for a block without a drawing', async () => {
