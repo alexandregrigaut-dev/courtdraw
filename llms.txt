@@ -17,7 +17,7 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 
 - [Share a Tactics Board on WhatsApp](https://courtdraw.app/guides/share-tactics-board-whatsapp/): How to get a diagram from CourtDraw to a team group chat in seconds.
 - [One Tactics Board for a Multi-Sport Club](https://courtdraw.app/guides/one-tactics-board-multi-sport-club/): How the Club plan covers multiple sports and coaches under one shared library.
-- [How to Build a Training Session Plan](https://courtdraw.app/guides/how-to-build-a-training-session-plan/): Chaining saved plays into a timed session with the Session Builder.
+- [How to Build a Training Session Plan](https://courtdraw.app/guides/how-to-build-a-training-session-plan/): Ready-made plays, own plays, a warm-up and breaks in one timed session, started on court and sent by link. Training Sessions are part of Pro.
 - [Digital vs. Whiteboard Coaching](https://courtdraw.app/guides/digital-vs-whiteboard-coaching/): What actually changes when a coach switches from a physical whiteboard.
 - [Tennis Drill Diagrams Every Coach Should Have](https://courtdraw.app/guides/tennis-drill-diagrams-for-coaches/): Core cone patterns, feeding drills, and doubles rotations worth drawing once and reusing every session.
 - [How to Plan a Junior Tennis Lesson](https://courtdraw.app/guides/how-to-plan-a-junior-tennis-lesson/): A repeatable four-block structure for a 60-minute junior lesson.

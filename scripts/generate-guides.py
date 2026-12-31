@@ -426,55 +426,57 @@ GUIDES = [
     {
         "slug": "how-to-build-a-training-session-plan",
         "breadcrumb": "How to Build a Training Session Plan",
-        "title": "How to Build a Training Session Plan From Saved Plays | CourtDraw",
-        "og_title": "How to Build a Training Session Plan From Saved Plays",
-        "meta_desc": "Turn individual saved tactics into a full training session with timed drills — then export the whole thing as a handout for assistant coaches.",
+        "title": "How to Build a Training Session Plan | CourtDraw",
+        "og_title": "How to Build a Training Session Plan",
+        "meta_desc": "Put ready-made plays, your own plays, a warm-up and breaks into one timed training session, start it on court, and send it by link or print it.",
         "eyebrow": "📅 Session Planning",
-        "h1": "How to Build a Training Session Plan From Saved Plays",
-        "hero_sub": "A session plan is more than a list of drills — it's a sequence, with a duration attached to each one, that an assistant coach could run without you standing next to them. Here's how to build one from tactics you've already saved.",
-        "hero_fine": "Session Builder is a Pro feature · 7-day free trial",
+        "h1": "How to Build a Training Session Plan",
+        "hero_sub": "A session plan is more than a list of drills: it has an order and minutes for every part, so that an assistant coach could run it without you standing next to them. Here's how to build one from ready-made plays, your own plays, a warm-up, breaks and games, and how to run it on court.",
+        "hero_fine": "Training Sessions are a Pro feature · 7-day free trial",
         "cta_primary": "Start a Session Free →",
         "steps_heading": "Building a Session, Step by Step",
         "steps": [
-            ("Save the plays first", "Draw and save each drill or tactic you want in the session as its own tactic in your library."),
-            ("Open Session Builder", "Chain 3–8 saved plays into a session in the order you'll actually run them."),
-            ("Set drill durations", "Attach a duration to each play — this is what turns a list of drills into a real timed plan."),
-            ("Export as PDF", "Export the whole session as a multi-page PDF, ready to hand to an assistant coach."),
+            ("Add plays and blocks", "Ready-made plays, your own plays, a warm-up, breaks and games."),
+            ("Set the order and the minutes", "Drag the blocks into place and see how much of the training is left."),
+            ("Start it on court", "A large drawing, plays that move, the time that is left, and Next."),
+            ("Send it or print it", "One link for your assistant, or the whole session on paper or as a PDF."),
         ],
         "faq_heading": "Session Planning — Questions",
         "body": """      <h2>Why a List of Drills Isn't a Session Plan</h2>
 <p>Most training "plans" are a list of drill names scribbled the morning of practice — useful as a personal reminder, useless as something you could hand to an assistant coach and expect them to run unsupervised. A real session plan needs three things a list doesn't have: the tactical detail of each drill, the order they run in, and how long each one actually gets. Without the third part especially, sessions run long, the last two drills get cut, and players never get to the part of practice that mattered most.</p>
 
-<h2>Step 1 — Save Each Drill as Its Own Tactic</h2>
-<p>Before building a session, each individual drill or tactic needs to exist as a saved play in your library — the warm-up rondo, the possession drill, the shape work, the finishing exercise, whatever's on the plan for that day. Draw each one on the appropriate court, with player tokens and movement arrows, and save it with a name that'll make sense to whoever runs it later.</p>
+<h2>Step 1 — Put the Session Together</h2>
+<p>Open <strong>Sessions</strong> in the app and start a new one. The plays come from two places: our ready-made plays, and the plays you saved yourself. You don't have to draw or save anything first, because a ready-made play goes straight into the session. Then add the parts that need no drawing: a warm-up, a water break, a game, a talk, a cool-down, or a block with a name of your own.</p>
 
-<h2>Step 2 — Chain Plays Into a Session</h2>
-<p>The Session Builder takes 3 to 8 saved plays and chains them into a single session, in the order you'll run them on the pitch. This is the part a folder of separate saved tactics can't do on its own — it turns individual plays into a sequence with a clear start and end point.</p>
+<h2>Step 2 — Bring It Into Order</h2>
+<p>Drag a block to its place, or move it with its arrows. The order is half of the plan: the warm-up first, what is new while the players are still fresh, and the game at the end. A list of separate drills can't show that. A session with a clear start and end can.</p>
 
-<h2>Step 3 — Attach a Duration to Each Drill</h2>
-<p>Every play in the session gets its own duration. This is the detail that actually makes a session plan usable by someone other than you: instead of "we'll do the rondo for a while," the plan says 10 minutes, and whoever's running the session — you, an assistant, a parent helper — knows exactly when to move to the next drill. Set realistic durations here rather than aspirational ones; a session plan that assumes everything runs perfectly on time will still run over.</p>
+<h2>Step 3 — Give Every Block Its Minutes</h2>
+<p>Choose how long the training is, for example 60 minutes, and set the minutes of every block. The app adds them up and shows how many are left, or how many you are over. This is what makes a plan usable by someone other than you: instead of "we'll do the rondo for a while," it says 10 minutes, and whoever runs the session knows when to move on. Set realistic minutes; a plan that assumes everything runs perfectly on time will still run over. A short note on a block says what to watch for or what equipment you need.</p>
 
-<h2>Step 4 — Step Through It On the Pitch</h2>
-<p>Once built, you can step through each play in the session directly from your phone or tablet at the pitch — no need to flip between separate saved tactics mid-session. This matters most when you're coaching solo and don't have a spare hand to be scrolling through a folder of unrelated saved plays.</p>
+<h2>Step 4 — Start It on Court</h2>
+<p>Press <strong>Start</strong> and the session fills the screen of your phone or tablet, one block at a time: a large drawing, the name, your note and the time that is left. Ready-made plays move, step by step. Your own plays move too if you drew them in steps; the others stay a drawing. <strong>Next</strong> brings the next block, and if a block runs over, the clock keeps counting so that you see by how much.</p>
+<p><img src="/assets/can/session.webp" width="540" height="360" loading="lazy" alt="A training session on court: the drawing of the play, the time that is left and the button for the next block" style="width:100%;max-width:540px;height:auto;margin:20px 0;border:1px solid #2a3f5c;border-radius:14px;"></p>
 
-<h2>Step 5 — Export the Whole Session as a PDF</h2>
-<p>The finished session exports as a multi-page PDF — one page per drill, each showing the diagram and its duration. Hand this to an assistant coach, a parent helper running a station, or keep it as a written record of what a given week of training actually covered. Club accounts get their branding on every page automatically, so a handout from any coach on staff looks consistent.</p>""",
+<h2>Step 5 — Send It by Link or Print It</h2>
+<p>Send the session to your assistant with one link. It opens in the browser, without an account, with every block, its minutes and your notes, and your assistant can start it on court as well. Ready-made plays that need Pro are shown there as drawings. Or print it, or save it as a PDF: the whole plan on the first page, then every play with its drawing.</p>
+""",
         "faqs": [
             (
                 "How many drills can I put in one session?",
-                "Session Builder chains 3 to 8 saved plays into a single session. For longer sessions, split into two session plans rather than overloading one.",
+                "Up to 20 blocks. Plays, the warm-up, breaks and games all count as blocks.",
             ),
             (
                 "Do I need to save each drill separately before building a session?",
-                "Yes — Session Builder works from your existing saved tactics library, so each drill needs to exist as its own saved play first.",
+                "No. Ready-made plays go straight into a session. Only a drill that you draw yourself has to be saved first.",
             ),
             (
                 "Can I hand the session plan to someone else to run?",
-                "Yes. Export the session as a multi-page PDF and hand it to an assistant coach — each page shows the diagram and the duration for that drill, so it's runnable without you there to explain it.",
+                "Yes. Send it by link: it opens in the browser without an account, with every block, its minutes and your notes, and can be started on court. Ready-made plays that need Pro are shown there as drawings. Or print the session, or save it as a PDF.",
             ),
             (
-                "Is Session Builder available on the free plan?",
-                "No, Session Builder is a Pro feature. The free plan covers drawing, saving up to 3 tactics, and PNG export on one court.",
+                "Are Training Sessions part of the free plan?",
+                "No, Training Sessions are a Pro feature. Whoever you send a session to can open and start it without Pro. The free plan covers drawing, saving up to 3 tactics, and PNG export on one court.",
             ),
         ],
         "related": [
@@ -485,7 +487,7 @@ GUIDES = [
             ("/guides/", "← All Guides"),
         ],
         "cta_heading": 'Build Your First <span class="gradient-text">Session Plan</span>',
-        "cta_sub": "Chain saved plays into a timed session and export it as a handout. Pro feature, 7-day free trial.",
+        "cta_sub": "Plays, a warm-up and breaks with their minutes, ready to start on court. Pro feature, 7-day free trial.",
     },
     {
         "slug": "digital-vs-whiteboard-coaching",
