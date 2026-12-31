@@ -87,18 +87,29 @@ const play = async page => { await page.evaluate(() => { stopAnimation(); if (st
 const asked = page => isOpen(page, 'modal-feature-preview');
 const opens = (page, id = 'modal-feature-preview') => page.locator(`#${id}.open`).waitFor();   // the answer to a tap may come a moment later
 const NEW = { courtdraw_free_court: 'tennis_singles' };
+// Open for as long as the test needs them: a slow engine takes longer for its taps than a coach.
+const keepBars = page => page.evaluate(() => document.body.classList.add('toolbar-pinned')).then(() => bars(page));
 
 test('a shared play in steps plays for everybody, on any court, with and without an account', async () => {
-  for (const size of ['iPhone', 'iPad', 'computer', 'phone on its side']) for (const plan of ['', 'isPro', 'isClub']) { const { ctx, page } = await open(size, link(3, 'football_full'), { plan, storage: NEW }); await bars(page);
+  for (const size of ['iPhone', 'iPad', 'computer', 'phone on its side']) for (const plan of ['', 'isPro', 'isClub']) { const { ctx, page } = await open(size, link(3, 'football_full'), { plan, storage: NEW }); await keepBars(page);
     same([await play(page), await asked(page)], [true, false], `${size} ${plan}`); await page.waitForFunction(() => state.currentPhase === 2, null, { timeout: 7000 }); await page.waitForFunction(() => !animInterval); same(await page.evaluate(() => document.getElementById('btn-play-anim').textContent), '▶', 'after it'); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
 });
 test('looking at every step first changes nothing, and it plays on the full screen too', async () => {
-  const { ctx, page } = await open('iPhone', link(3), { storage: NEW }); await bars(page); for (const s of ['next', 'next', 'prev', 'prev']) await page.click('#btn-phase-' + s); same(await play(page), true, 'after the steps'); await page.evaluate(() => stopAnimation());
+  const { ctx, page } = await open('iPhone', link(3), { storage: NEW }); await keepBars(page); for (const s of ['next', 'next', 'prev', 'prev']) await page.click('#btn-phase-' + s); same(await play(page), true, 'after the steps'); await page.evaluate(() => stopAnimation());
   await page.evaluate(() => { document.documentElement.requestFullscreen = document.documentElement.webkitRequestFullscreen = undefined; enterPresentation(); }); await page.click('#pres-play-btn'); await page.waitForTimeout(150); same([await runs(page), await full(page)], [true, true], 'on the full screen'); await ctx.close();
 });
 test('the play is still the sender\'s after a reload', async () => {
   const { ctx, page } = await open('computer', link(2), { storage: NEW }); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token') && state.phases?.length === 2); same(await play(page), true, 'reloaded'); await ctx.close();
 });
+
+// The bars of a shared play hide themselves a moment after the start. Not under a finger.
+for (const [how, use] of [['a tap on the step', p => p.locator('#btn-phase-next').tap()], ['the three dots', p => p.evaluate(() => { document.body.classList.remove('pt-chrome-visible'); openBars(); })]])
+  test(`the bars of a shared play stay for three seconds after ${how}`, async () => {
+    for (const size of ['iPhone', 'iPad']) { const { ctx, page } = await open(size, link(3), { storage: NEW, before: c => c.clock.install() }); const there = () => page.evaluate(() => document.body.classList.contains('pt-chrome-visible'));
+      await page.clock.pauseAt(Date.now() + 60000); await page.evaluate(() => { state.portraitRotated = false; syncCanvas(); });   // as at the start: 2.5 s from now
+      await page.clock.runFor(2000); same(await there(), true, `${size}: open at the start`); await use(page); await page.clock.runFor(2500); same(await there(), true, `${size}: 2.5 s after it`);
+      await page.clock.runFor(1000); same(await there(), false, `${size}: 3.5 s after it`); await ctx.close(); }
+  });
 
 // Every way to an own play. Each starts from the shared play, on their own court.
 const WAYS = {
