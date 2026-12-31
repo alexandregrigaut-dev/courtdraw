@@ -153,6 +153,77 @@ test('the line is not there for Pro and Club', async () => {
   for (const plan of ['isPro', 'isClub']) { const { ctx, page } = await open('computer', link(3), { plan }); await page.evaluate(() => markLocks()); assert(!await page.locator('#share-footer-pro').isVisible(), plan); await ctx.close(); }
 });
 
+// ── Play stays on the screen ──
+// On a phone and an upright tablet the bars of a shared play hide themselves. The
+// one with the steps and Play stays, above "Draw your own", beside it on the side.
+Object.assign(SCREENS, { 'iPad Pro': [1024, 1366] });
+const UPRIGHT = ['smallest phone', '375', 'iPhone', '430', 'Duo upright', 'iPad', 'iPad Pro'], SIDE = ['small phone on its side', 'phone on its side'];
+const hidden = page => page.waitForFunction(() => !document.body.classList.contains('pt-chrome-visible') && !document.body.classList.contains('ls-chrome-visible')).then(() => page.waitForTimeout(350));
+const lines = page => page.evaluate(() => { const r = document.querySelector('#court-svg, #board-area svg').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); });
+// What of the bar cannot be seen or touched, and what it lies on.
+const bar = page => page.evaluate(() => {
+  const wrong = [], box = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
+  const foot = document.getElementById('share-footer'), shown = foot.offsetHeight > 0, me = box(document.getElementById('phase-bar'));
+  for (const id of ['btn-phase-prev', 'phase-label', 'btn-phase-next', 'btn-play-anim']) { const e = document.getElementById(id), r = box(e);
+    if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) wrong.push(`${id} outside`);
+    else if (!e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) wrong.push(`${id} covered`);
+    if (e.tagName === 'BUTTON' && (r.width < 34 || r.height < 40)) wrong.push(`${id} ${r.width}x${r.height}`);
+    if (e.scrollWidth > e.clientWidth + 1 && e.tagName === 'BUTTON') wrong.push(`${id} cut`);
+    for (const x of shown ? foot.querySelectorAll('a, button, img, svg') : []) if (x.getClientRects().length && hit(r, box(x))) wrong.push(`${id} on ${x.id || x.tagName}`); }
+  for (const e of document.querySelectorAll('#share-footer a, #share-footer button')) if (e.offsetHeight && (box(e).right > innerWidth || !e.contains(document.elementFromPoint(box(e).left + box(e).width / 2, box(e).top + box(e).height / 2)))) wrong.push(`${e.id} not free`);
+  const up = innerHeight > innerWidth; if (shown && up && Math.abs(me.bottom - box(foot).top) > 1) wrong.push(`${me.bottom} not on ${box(foot).top}`);
+  if (Math.abs((shown ? box(foot).bottom : me.bottom) - innerHeight) > 1) wrong.push('not at the bottom');
+  for (const id of ['app-header', 'toolbar']) { const r = box(document.getElementById(id)); if (r.bottom > 0 && r.top < innerHeight) wrong.push(`${id} is there`); }
+  for (const t of document.querySelectorAll('.player-token')) if (hit(box(t), me)) wrong.push('on a player');
+  const [x1, y1, x2, y2] = courtBox(), m = courtSvg.getScreenCTM(); for (const [x, y] of [[x1, y1], [x2, y2], [x1, y2], [x2, y1]]) { const p = new DOMPoint(x, y).matrixTransform(m); if (p.x > me.left + 1 && p.x < me.right - 1 && p.y > me.top + 1 && p.y < me.bottom - 1) wrong.push('on the court'); }
+  for (const d of document.querySelectorAll('#pt-bottom-hint')) if (d.offsetHeight) for (const id of ['btn-play-anim', 'btn-phase-next', 'share-footer-cta']) if (hit(box(d), box(document.getElementById(id))) && document.getElementById(id).offsetHeight) wrong.push(`the dots on ${id}`);
+  return wrong;
+});
+for (const [where, sizes] of [['on small phones', UPRIGHT.slice(0, 3)], ['on larger screens', UPRIGHT.slice(3)], ['on the side', SIDE]]) test(`Play and the steps stay when the other bars hide, ${where}, and the court does not move`, async () => {
+  for (const size of sizes) for (const court of ['basketball_half', 'football_full']) { const { ctx, page } = await open(size, link(3, court), { storage: NEW }); await page.waitForTimeout(400); await page.evaluate(() => { animSpeedMs = 700; });
+    const first = await lines(page); await hidden(page); same(await bar(page), [], `${size} ${court}`); same(await lines(page), first, `${size} ${court}: the court`);
+    await page.locator('#btn-phase-next').tap(); await page.waitForFunction(() => state.currentPhase === 1); await page.locator('#btn-phase-prev').tap(); await page.locator('#btn-play-anim').tap(); await page.waitForFunction(() => !!animInterval); same(await asked(page), false, size);
+    same(await page.evaluate(() => /(pt|ls)-chrome-visible/.test(document.body.className)), false, `${size}: the other bars stay away`); same(await bar(page), [], `${size}: while it plays`);
+    await page.waitForFunction(() => state.currentPhase === 2 && !animInterval, null, { timeout: 9000 }); await page.evaluate(() => openBars()); await page.waitForTimeout(350); same(await lines(page), first, `${size} ${court}: with all bars`); same(page.wrong, [], size); await ctx.close(); }
+});
+test('Play says what it is, for the eye and for a screen reader', async () => {
+  const { ctx, page } = await open('iPhone', link(3), { storage: NEW }); await hidden(page); const said = () => page.evaluate(() => { const b = document.getElementById('btn-play-anim'); return [getComputedStyle(b, '::after').content.replace(/"/g, '').trim(), b.getAttribute('aria-label')]; });
+  same(await said(), ['Play', 'Play animation'], 'before'); await page.locator('#btn-play-anim').tap(); await page.waitForFunction(() => !!animInterval); same((await said())[0], 'Stop', 'while it plays'); await ctx.close();
+});
+test('on the side the court is as large as without the steps, upright it gives the height of one bar at most', async () => {
+  for (const size of ['iPhone', 'iPad', ...SIDE]) for (const court of ['basketball_half', 'football_full']) { const all = [];
+    for (const n of [1, 3]) { const { ctx, page } = await open(size, link(n, court), { storage: NEW }); await hidden(page); all.push(await page.evaluate(() => _view.scale)); await ctx.close(); }
+    const [one, three] = all; assert(SIDE.includes(size) ? Math.abs(one - three) < .001 : three >= one * (1 - 50 / SCREENS[size][1] * 1.4), `${size} ${court}: ${all}`); }
+});
+test('who has an account sees Play too, at the bottom of the screen', async () => {
+  for (const size of ['iPhone', 'iPad', 'phone on its side']) for (const plan of ['', 'isPro']) { const { ctx, page } = await open(size, link(3, 'football_full'), { storage: NEW, plan }); await page.evaluate(() => { document.body.classList.add('is-signed-in'); markLocks(); updatePhaseUI(); syncCanvas(); });
+    await page.waitForTimeout(400); const first = await lines(page); await hidden(page); same(await bar(page), [], `${size} ${plan}`); same(await lines(page), first, `${size}: the court`); await ctx.close(); }
+});
+// The colours are measured on the ground each button really lies on.
+test('the bar that stays covers nothing of the footer, cuts no word and can be read, light and dark', async () => {
+  for (const size of ['smallest phone', 'iPhone', 'iPad', ...SIDE]) for (const theme of ['light', 'dark']) { const { ctx, page } = await open(size, link(3), { storage: NEW, theme }); await hidden(page);
+    same(await page.evaluate(() => {
+      const wrong = [], css = e => getComputedStyle(e), n = c => c.match(/[\d.]+/g).map(Number), lum = c => c.slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+      const over = (c, g) => { const [r, gr, b, a = 1] = n(c); return [r, gr, b].map((v, i) => v * a + g[i] * (1 - a)); }, el = id => document.getElementById(id);
+      const phaseBar = el('phase-bar'), foot = el('share-footer'), side = innerWidth > innerHeight; let ground = over(css(foot).backgroundColor, [0, 0, 0]); if (!side) ground = over(css(phaseBar).backgroundColor, [20, 40, 30]);
+      if (css(phaseBar).boxShadow !== 'none') wrong.push('a shade on the footer');
+      for (const id of ['phase-label', 'btn-phase-next', 'btn-play-anim', ...(side ? [] : ['pt-bottom-hint'])]) { const g = over(css(el(id)).backgroundColor, ground), [a, b] = [lum(over(css(el(id)).color, g)), lum(g)].sort((x, y) => y - x), c = (a + .05) / (b + .05); if (c < 4.5) wrong.push(`${id} ${c.toFixed(1)}`); }
+      const line = el('share-footer-pro'); if (line.scrollHeight > line.clientHeight + 1 || line.getBoundingClientRect().top < foot.getBoundingClientRect().top || line.getBoundingClientRect().bottom > innerHeight) wrong.push('the line is cut');
+      if (parseFloat(css(el('btn-play-anim')).paddingLeft) < 4 || el('btn-play-anim').scrollWidth > el('btn-play-anim').clientWidth) wrong.push('Play has no room');
+      return wrong; }), [], `${size} ${theme}`); await ctx.close(); }
+});
+test('the bar goes with the others on a drawing without steps, and on an own board', async () => {
+  for (const size of ['iPhone', 'phone on its side']) { const away = p => p.evaluate(() => { const r = document.getElementById('phase-bar').getBoundingClientRect(); return r.top >= innerHeight; });
+    { const { ctx, page } = await open(size, link(1), { storage: NEW }); await hidden(page); same(await away(page), true, `${size}: one step`); await ctx.close(); }
+    const { ctx, page } = await open(size, link(3), { storage: NEW }); await hidden(page); await page.locator('#share-footer-cta').tap(); await page.waitForFunction(() => !document.body.classList.contains('share-view') && document.querySelector('.player-token'));
+    same(await page.evaluate(() => document.body.classList.contains('steps-stay')), false, `${size}: Draw your own`); await ctx.close(); }
+});
+test('a player moved on the shared play moves neither the court nor the bar; Clear ends it', async () => {
+  const { ctx, page } = await open('iPhone', link(3), { storage: { courtdraw_free_court: 'basketball_half' } }); await hidden(page); const first = await lines(page); await WAYS['a player moved'](page); await page.waitForTimeout(300); same([await bar(page), await lines(page)], [[], first], 'moved');
+  await page.locator('#btn-play-anim').tap(); await opens(page); same(await runs(page), false, 'own play'); await page.evaluate(() => { closeModal('modal-feature-preview'); state.phases = null; resetTokensToDefaults(); state.phases = [phaseNow()]; state.currentPhase = 0; updatePhaseUI(); }); await page.waitForTimeout(400);
+  same(await page.evaluate(() => document.getElementById('phase-bar').getBoundingClientRect().top >= innerHeight), true, 'an empty board'); await ctx.close();
+});
+
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {

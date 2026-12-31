@@ -1905,6 +1905,46 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
   body.portrait-mode.pt-chrome-visible #toolbar-pin-btn { width: 60px; padding: 0 3px; gap: 3px; }
   #phase-bar > #btn-add-phase { min-width: 40px; padding: 8px 3px; }
 }
+/* ── A shared play in steps: the bar with the steps and Play stays ─────────────
+   On phones and upright tablets the bars of a shared play hide themselves. This
+   one stays above "Draw your own", on the side in the same row, where the height
+   is needed for the court. "+ Phase" keeps its place, so that Play never moves
+   sideways under a finger. */
+body.steps-stay { --rest: var(--sf-h, env(safe-area-inset-bottom)); }
+body.steps-stay #phase-bar > button { min-width: 40px; height: 40px; flex-shrink: 0; }
+body.steps-stay #btn-play-anim { white-space: nowrap; }
+body.steps-stay #btn-play-anim::after { content: ' Play'; }
+body.steps-stay #btn-play-anim.playing::after { content: ' Stop'; }
+body.portrait-mode.steps-stay #phase-bar { padding-right: 128px; transition: transform 0.22s ease, bottom 0.22s ease; }
+body.portrait-mode.steps-stay:not(.pt-chrome-visible) #phase-bar { transform: none; bottom: var(--rest); }
+/* Without the footer: down to the edge, under the line of an iPhone too. */
+body.portrait-mode.steps-stay.is-signed-in:not(.pt-chrome-visible) #phase-bar { box-shadow: 0 40px 0 rgba(29, 78, 216, 0.92); }
+[data-theme="light"] body.portrait-mode.steps-stay.is-signed-in:not(.pt-chrome-visible) #phase-bar { box-shadow: 0 40px 0 rgba(239, 246, 255, 0.93); }
+body.portrait-mode.steps-stay:not(.pt-chrome-visible) #btn-add-phase { visibility: hidden; }
+body.portrait-mode.steps-stay #pt-bottom-hint { bottom: var(--rest); height: var(--phase-bar-h); padding: 0 18px; color: var(--text); text-shadow: none; }
+@media (max-width: 480px) { body.portrait-mode.steps-stay #phase-bar { padding-right: 78px; } }
+@media (max-width: 350px) { body.portrait-mode.steps-stay #phase-bar { padding-right: 64px; } body.steps-stay #phase-bar > button { min-width: 34px; } body.steps-stay #phase-bar > #btn-play-anim { padding: 0 5px; } }
+@media (max-width: 900px) and (orientation: landscape) {
+  body.steps-stay { --steps-w: calc(290px + env(safe-area-inset-left)); }
+  body.steps-stay.is-signed-in { --sf-h: calc(48px + env(safe-area-inset-bottom)); }
+  body.steps-stay #board-area { padding-bottom: 18px; }
+  body.steps-stay #phase-bar { justify-content: flex-start; padding-left: calc(12px + env(safe-area-inset-left)); }
+  body.steps-stay:not(.ls-chrome-visible) #phase-bar {
+    transform: none; right: auto; bottom: 0; width: var(--steps-w); height: var(--rest); padding-right: 0; padding-bottom: env(safe-area-inset-bottom);
+    background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  body.steps-stay:not(.ls-chrome-visible):not(.is-signed-in) #phase-bar > :is(.phase-nav, #phase-label, #btn-play-anim, #btn-phase-more) { color: #f1f5f9; }
+  body.steps-stay:not(.ls-chrome-visible):not(.is-signed-in) #btn-play-anim { background: rgba(255,255,255,0.12); border-color: #93c5fd; }
+  body.steps-stay.is-signed-in:not(.ls-chrome-visible) #phase-bar { width: auto; right: 0; justify-content: center; background: var(--surface); }
+  body.steps-stay #share-footer strong { display: none; }
+  body.steps-stay:not(.ls-chrome-visible) #btn-add-phase { display: none; }
+  body.steps-stay #share-footer { padding-left: var(--steps-w); }
+}
+@media (max-width: 640px) and (orientation: landscape) {
+  body.steps-stay { --steps-w: calc(222px + env(safe-area-inset-left)); }
+  body.steps-stay #phase-label { min-width: 0; }
+  body.steps-stay #phase-label span { display: none; }
+}
 /* Counter-rotate player tokens so their labels read upright in portrait */
 body.portrait-mode .player-token {
   transform: translate(-50%, -50%) rotate(-90deg);
@@ -4353,7 +4393,9 @@ function portraitRoom() {
   const bar    = id => document.getElementById(id).offsetHeight;
   const gap    = asking ? bar('app-header') : on ? 18 : 0;
   const shared = bar('share-footer');   // 0 when it is not shown
-  const bottom = (asking ? bar('phase-bar') + bar('toolbar') : 0) + (shared && shared + 18);
+  const stays  = document.body.classList.contains('steps-stay');   // the bar with Play, above that one or above the edge
+  const rest   = stays ? bar('phase-bar') + (shared || parseFloat(getComputedStyle(document.getElementById('toolbar')).paddingBottom)) : shared;
+  const bottom = (asking ? bar('phase-bar') + bar('toolbar') : 0) + (rest && rest + 18);
   const top    = (on ? _stripHeight : 0) + gap;
   return { W: window.innerWidth, H: window.innerHeight - top - bottom, top, gap };
 }
@@ -9376,6 +9418,14 @@ function addPhase() {
 function prevPhase() { if (state.currentPhase > 0) loadPhase(state.currentPhase - 1); }
 function nextPhase() { if (state.phases && state.currentPhase < state.phases.length - 1) loadPhase(state.currentPhase + 1); }
 
+// A shared play in steps keeps its bar with Play. An own board starts on another
+// page or without steps, and there it goes with the others.
+function markStepsStay() {
+  const has = document.body.classList, stays = has.contains('share-view') && state.phases?.length > 1;
+  if (has.contains('steps-stay') === stays) return;
+  has.toggle('steps-stay', stays);
+  scheduleSyncCanvas();
+}
 function updatePhaseUI() {
   if (!state.phases) return;
   const total = state.phases.length;
@@ -9396,6 +9446,7 @@ function updatePhaseUI() {
     d.onclick = () => loadPhase(i);
     dotsEl.appendChild(d);
   }
+  markStepsStay();
   // Show speed selector + cumulative/loop toggles only when multi-phase (Pro/Club)
   const hasMulti = total > 1 && (state.isPro || state.isClub);
   document.getElementById('phase-bar').classList.toggle('has-phases', hasMulti);
@@ -10753,6 +10804,7 @@ function init() {
   const _query = new URLSearchParams(location.search);
   if (sharedBoard) {
     document.body.classList.add('share-view');
+    markStepsStay();
     document.getElementById('share-footer-cta').href = '/app?court=' + encodeURIComponent(state.courtId)
       + '&utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop';
     gtag('event', 'shared_play_opened', { event_category: 'engagement', court_id: state.courtId });
@@ -12952,6 +13004,7 @@ onAuthStateChanged(auth, async user => {
     document.addEventListener('touchstart', function(e) {
       if (!isLandscapeMobile() || phoneBars()) return;           // a phone has the three dots
       if (e.target.closest('#mc-card')) return;   // its own link and X
+      if (e.target.closest('#phase-bar') && !document.body.classList.contains('ls-chrome-visible')) return;   // Play on a shared play
       const y = e.touches[0].clientY;
       const h = window.innerHeight;
 
