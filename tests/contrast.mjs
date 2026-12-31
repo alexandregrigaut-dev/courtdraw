@@ -140,6 +140,8 @@ const SCREENS = {
   toggles:    () => ['btn-loop', 'btn-cumulative'].forEach(i => document.getElementById(i).classList.add('active')),
   counter:    () => { const c = document.getElementById('save-counter'); c.textContent = '1 free save left'; c.className = 'warn'; },
   counterOut: () => { const c = document.getElementById('save-counter'); c.textContent = '0 free saves left'; c.className = 'full'; },
+  // With a club and two steps: its name and the strip with the steps.
+  fullScreen: () => { Object.assign(state, { isPro: true, isClub: true, clubName: 'Riverside Club' }); addPhase(); enterPresentation(); if (!document.body.matches('.presentation-mode.full-steps')) throw new Error('the full screen has no steps'); },
 };
 
 for (const [view, viewport] of Object.entries(VIEWS)) for (const theme of ['dark', 'light']) {
