@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import * as T from '../match-day/teams.mjs';
 import { packTeam, unpackTeam } from '../match-day/carry.mjs';
 import { blocksOf, schedule, settle, swapInBlock } from '../match-day/schedule.mjs';
-import { asSvg, drawSheet, pack, readSheet, relabel, sheetOf, unpack, withoutNames } from '../match-day/sheet.mjs';
+import { PAPER, asSvg, drawSheet, pack, readSheet, relabel, sheetOf, unpack, withoutNames } from '../match-day/sheet.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -102,6 +102,8 @@ test('uncontested scrums: off at the start, then anybody may stand in front, and
 test('an empty place in the front row is said in words on the sheet and to who opens the link', () => {
   const text = s => drawSheet(unpack(pack(sheetOf(s))), court(), measure).join('').replace(/<\/text>/g, ' ').replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
   for (const game of Object.keys(SIZES)) for (const [k, words] of [[0, '3 trained players are'], [1, '2 trained players are'], [2, '1 trained player is']]) assert(text(team(16, k, { game })).includes(`Front row: ${words} missing. Bench`), `${game}, ${k}: ${text(team(16, k, { game })).slice(-500)}`);
+  // Nothing written on the right side goes over the edge of the paper.
+  for (const s of [team(16, 0), team(16, 2), T.setNote(team(18, ['Leo', 'Sam', 'Mia']), 'Mia', { to: 25 })]) for (const [, at, words] of drawSheet(sheetOf(s), court(), measure).join('').matchAll(/<text ([^>]*)>(.*?)<\/text>/g)) { const x = +/x="([\d.]+)"/.exec(at)[1], size = +/font-size="([\d.]+)"/.exec(at)[1]; if (/Front row:|missing/.test(words)) assert(x + measure(words, size, /font-weight/.test(at)) <= PAPER.width, `over the edge: ${words}`); }
   assert(text(T.setNote(team(18, ['Leo', 'Sam', 'Mia']), 'Mia', { to: 25 })).includes("Front row: 1 trained player is missing from 25'. Bench"), 'from half-time'); for (const s of [team(16, 3), team(16, 0, { free: true }), T.setGame(team(3), '9v9')]) assert(!text(s).includes('Front row'), 'nobody is missing');
 });
 
