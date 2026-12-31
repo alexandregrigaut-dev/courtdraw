@@ -58,6 +58,11 @@ test('below the picture one line leads to the board of the same sport, in words 
   const all = ALL.map(([sport, { slug, board }]) => { const [, href, said] = about(slug).match(/<\/figure>\s*<p class="to-draw"><a href="([^"]+)">([^<]+)<\/a><\/p>/); same([href, said], [`/${board[0]}/`, board[1]], slug); assert(fs.existsSync(path.join(ROOT, board[0], 'index.html')) && board[0].startsWith(sport.replace(/_/g, '-')), `${slug}: ${href}`); assert(/^Draw your .* watch (it|them) move$/.test(said), said); return said; });
   assert(new Set(all).size === ALL.length, 'the same words twice'); assert(!/to-draw"/.test(read('match-day/index.html').replace(/<style[\s\S]*?<\/style>/, '')), 'on the main page');
 });
+test('and the board of each of these sports leads back, also when its page is written again', () => {
+  for (const [, { slug, board }] of ALL) { const back = f => [...read(f).matchAll(/<p class="match-day-link"[^>]*>Free with it: <a href="([^"]+)"/g)].map(m => m[1]); same(back(`${board[0]}/index.html`), [at(slug)], board[0]); }
+  for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) for (const [, { slug, board }] of ALL) assert(new RegExp(`'${board[0].replace('-tactics-board', '')}': [\\[(]'${slug}', '[^']+'[\\])]`).test(read(f)), `${f}: ${slug}`);
+  for (const other of ['football', 'basketball', 'handball']) assert(!read(`${other}-tactics-board/index.html`).includes('match-day-link'), other);
+});
 test('what the words promise is what the tool does', () => {
   const team = (sport, names = SPORT_PAGES[sport].example.names) => T.setText(T.setGame(T.fresh(), SPORTS[sport].first), names.join('\n')), partsOf = (s, part) => { const all = {}; for (const b of schedule(s).blocks) b.court.forEach((name, i) => { (all[name] ??= new Set()).add(part(i)); }); return Object.values(all).filter(x => x.size > 1).length; };
   const net = team('netball'); same([net.periods, net.changes, partsOf(net, i => GAMES.netball.lines[i])], [4, 0, 0], 'netball: quarters, no change inside, and nobody leaves the own part');
