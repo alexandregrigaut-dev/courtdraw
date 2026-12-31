@@ -5,6 +5,7 @@
 //
 // example: the team on the picture of the sheet, match-day/<slug>/sheet.webp, which
 // match-day-examples.mjs takes. Its width and height stand in match-day-page.mjs.
+// board: the page of the tactics board for this sport, and the words of the link to it.
 // No sentence stands on two pages, only this last one: tests/match-day-pages.mjs.
 const LAST = '<p class="last">Print the sheet for the bench, save it as a picture or send a link. Free, no account. Names stay on your device unless you share them.</p>';
 
@@ -27,6 +28,7 @@ export const SPORT_PAGES = {
 ${LAST}`,
     alt: 'A printed Match Day sheet for volleyball: the six starters on the court, who plays in each of three sets, and how many sets every player gets',
     caption: 'One sheet for the whole match: 10 players, best of 3.',
+    board: ['volleyball-tactics-board', 'Draw your volleyball plays and send them to your team'],
     example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo'], libero: 'Jo' },
   },
   ice_hockey: {
@@ -47,6 +49,7 @@ ${LAST}`,
 ${LAST}`,
     alt: 'A printed Match Day sheet for ice hockey: three forward lines and three pairs of defenders, who fills in by turns, and about how many minutes every player gets',
     caption: '15 players: line 3 is one short, so its right wing changes by turns.',
+    board: ['ice-hockey-tactics-board', 'Draw your breakout and send it to your team'],
     example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico', 'Olga'] },
   },
   field_hockey: {
@@ -67,6 +70,7 @@ ${LAST}`,
 ${LAST}`,
     alt: 'A printed Match Day sheet for field hockey: eleven players on the pitch in a 4-3-3, who comes on and goes off in each of four quarters, and how many minutes every player gets',
     caption: '15 players, four quarters: one stays in goal, 14 share the other ten places.',
+    board: ['field-hockey-tactics-board', 'Draw your penalty corner and send it to your team'],
     example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico', 'Olga'], time: { periods: 4, minutes: 15, changes: 1 } },
   },
   // Coaches say rugby.
@@ -89,6 +93,7 @@ ${LAST}`,
 ${LAST}`,
     alt: 'A printed Match Day sheet for rugby: fifteen players on the pitch by number, who comes on and goes off in each half, and how many minutes every player gets',
     caption: '22 players: four can play prop, two can play hooker.',
+    board: ['rugby-union-tactics-board', 'Draw your lineout and send it to your team'],
     example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico', 'Olga', 'Pia', 'Quinn', 'Rosa', 'Sam', 'Theo', 'Uma', 'Vera'], prop: ['Ana', 'Cleo', 'Theo', 'Vera'], hooker: ['Bea', 'Uma'] },
   },
   netball: {
@@ -109,6 +114,7 @@ ${LAST}`,
 ${LAST}`,
     alt: 'A printed Match Day sheet for netball: seven players on the court with their positions, the changes for each of four quarters, and how many minutes every player gets',
     caption: 'Ten players, and who comes on in which position in every quarter.',
+    board: ['netball-tactics-board', 'Draw your centre pass and send it to your team'],
     example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo'] },
   },
 };

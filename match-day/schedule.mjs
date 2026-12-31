@@ -165,9 +165,9 @@ export function frontMissing(s, courts) {
   }
   for (const c of courts) most = Math.max(most, row.filter((_, i) => c[i] === null).length);
   const words = [...groups].map(([when, all]) => `${all.map(([n, role]) => `${n} ${role}${n > 1 ? 's' : ''}`).join(' and ')} ${all.length > 1 || all[0][0] > 1 ? 'are' : 'is'} missing${when}`);
-  return most ? { most, words: `Front row: ${words.join(', ')}.` } : null;
+  return most ? { most, words: `Front row: ${words.join(', ')}.`, todo: `Tick ${most === 1 ? 'one more player' : `${most} more players`}, or choose Uncontested scrums.` } : null;
 }
-function frontWords(s, courts) { const m = frontMissing(s, courts); return m ? [`${m.words} ${m.most === 1 ? 'That place stays' : 'Those places stay'} empty.`] : []; }
+function frontWords(s, courts) { const m = frontMissing(s, courts); return m ? [`${m.words} ${m.most === 1 ? 'That place stays' : 'Those places stay'} empty. ${m.todo}`] : []; }
 
 // The coach swaps two in a block. The first block is the line-up itself; in the
 // others it is an edit, and gone when the block is as it was.

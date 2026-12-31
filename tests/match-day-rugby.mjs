@@ -53,7 +53,7 @@ test('the places: 15 near the ones of the board, 1 to 10 and 1 to 7, the front r
 });
 
 test('no tick comes from the app: a new team has none, and three places are empty', () => {
-  for (const game of Object.keys(SIZES)) { const s = team(20, [], { game }); same([s.trained, s.uncontested, s.court.slice(0, 3), s.court.slice(3).includes(null), s.bench.length], [undefined, undefined, [null, null, null], false, 20 - SIZES[game] + 3], game); holds(s, game); same(schedule(s).words[0], 'Front row: 2 props and 1 hooker are missing. Those places stay empty.', 'the words'); }
+  for (const game of Object.keys(SIZES)) { const s = team(20, [], { game }); same([s.trained, s.uncontested, s.court.slice(0, 3), s.court.slice(3).includes(null), s.bench.length], [undefined, undefined, [null, null, null], false, 20 - SIZES[game] + 3], game); holds(s, game); same(schedule(s).words[0], 'Front row: 2 props and 1 hooker are missing. Those places stay empty. Tick 3 more players, or choose Uncontested scrums.', 'the words'); }
 });
 
 // ── The two faults of the first evening ──────────────────────────────────────
@@ -105,8 +105,8 @@ test('a prop is never at 2 and a hooker never at 1 or 3: the example, and every 
 
 test('the line says which one is missing', () => {
   const say = (list, note = x => x) => schedule(note(list.reduce((s, [name, role]) => T.setTick(s, name, role, true), typed(22)))).words[0] ?? '', P1 = ['N1', 'prop'], H = ['N2', 'hooker'], P3 = ['N3', 'prop'];
-  same([say([]), say([P1, P3]), say([P1, H]), say([H]), say([P1]), say([P1, H, P3])], ['Front row: 2 props and 1 hooker are missing. Those places stay empty.', 'Front row: 1 hooker is missing. That place stays empty.', 'Front row: 1 prop is missing. That place stays empty.', 'Front row: 2 props are missing. Those places stay empty.', 'Front row: 1 prop and 1 hooker are missing. Those places stay empty.', ''], 'words');
-  same(say([P1, H, P3], s => T.setNote(s, 'N2', { to: 25 })), "Front row: 1 hooker is missing from 25'. That place stays empty.", 'the hooker leaves'); same(say([P1, H, P3], s => T.setNote(T.setNote(s, 'N2', { from: 25 }), 'N3', { to: 25 })), "Front row: 1 prop is missing from 25', 1 hooker is missing at the start. That place stays empty.", 'one after the other');
+  same([say([]), say([P1, P3]), say([P1, H]), say([H]), say([P1]), say([P1, H, P3])], ['Front row: 2 props and 1 hooker are missing. Those places stay empty. Tick 3 more players, or choose Uncontested scrums.', 'Front row: 1 hooker is missing. That place stays empty. Tick one more player, or choose Uncontested scrums.', 'Front row: 1 prop is missing. That place stays empty. Tick one more player, or choose Uncontested scrums.', 'Front row: 2 props are missing. Those places stay empty. Tick 2 more players, or choose Uncontested scrums.', 'Front row: 1 prop and 1 hooker are missing. Those places stay empty. Tick 2 more players, or choose Uncontested scrums.', ''], 'words');
+  same(say([P1, H, P3], s => T.setNote(s, 'N2', { to: 25 })), "Front row: 1 hooker is missing from 25'. That place stays empty. Tick one more player, or choose Uncontested scrums.", 'the hooker leaves'); same(say([P1, H, P3], s => T.setNote(T.setNote(s, 'N2', { from: 25 }), 'N3', { to: 25 })), "Front row: 1 prop is missing from 25', 1 hooker is missing at the start. That place stays empty. Tick one more player, or choose Uncontested scrums.", 'one after the other');
 });
 
 test('what was saved or sent with the one tick of before opens as both', () => {
@@ -130,7 +130,7 @@ test('late, early and not twice: the front row holds also then, and the app says
     const game = Object.keys(SIZES)[pick(3)], n = SIZES[game] + pick(25 - SIZES[game]); let s = team(n, pick(7), { game }); const part = s.minutes / (s.changes + 1);
     for (let j = pick(6); j > 0; j--) { const from = pick(3); s = T.setNote(s, s.names[pick(3) ? n - 1 - pick(Math.min(n, 6)) : pick(n)], [{ from: from * part }, { to: (from + 1) * part }, { noDouble: true }][pick(3)]); } holds(s, `${i}: ${game}, ${n}, ${T.trainedOf(s)} ${JSON.stringify(s.notes)}`);
   }
-  const s = T.setNote(team(18, ['Leo', 'Sam', 'Mia']), 'Mia', { to: 25 }); same(schedule(s).words, ["Front row: 1 prop is missing from 25'. That place stays empty."], 'early'); same(schedule(T.setNote(team(18, ['Leo', 'Sam', 'Mia']), 'Mia', { from: 25 })).words[0], 'Front row: 1 prop is missing at the start. That place stays empty.', 'late');
+  const s = T.setNote(team(18, ['Leo', 'Sam', 'Mia']), 'Mia', { to: 25 }); same(schedule(s).words, ["Front row: 1 prop is missing from 25'. That place stays empty. Tick one more player, or choose Uncontested scrums."], 'early'); same(schedule(T.setNote(team(18, ['Leo', 'Sam', 'Mia']), 'Mia', { from: 25 })).words[0], 'Front row: 1 prop is missing at the start. That place stays empty. Tick one more player, or choose Uncontested scrums.', 'late');
 });
 
 test('a swap that puts somebody without a tick in front, or leaves an empty place there, changes nothing', () => {

@@ -48,12 +48,21 @@ test('each page is itself for Google: own title, description, heading and addres
 test('the words: 100 to 200 of them, free and no account, and no sentence twice', () => {
   const said = new Map();
   for (const [sport, { slug }] of ALL) {
-    const text = words(about(slug)), n = text.split(' ').length; assert(n >= 100 && n <= 200, `${slug}: ${n} words`); assert(/free/i.test(text) && /no account/i.test(text), `${slug}: free, no account`);
+    const text = words(about(slug).replace(/<p class="to-draw">[\s\S]*?<\/p>/, '')), n = text.split(' ').length; assert(n >= 100 && n <= 200, `${slug}: ${n} words`); assert(/free/i.test(text) && /no account/i.test(text), `${slug}: free, no account`);
     assert(!/kids|guarantee|best |#1|officially|&nbsp;/i.test(text.replace(/best of/gi, '')), `${slug}: ${text}`);
     for (const s of [...sentences(about(slug)), SPORT_PAGES[sport].caption]) { assert(!said.has(s), `${slug} and ${said.get(s)}: ${s}`); said.set(s, slug); }
   }
 });
 
+test('below the picture one line leads to the board of the same sport, in words of its own', () => {
+  const all = ALL.map(([sport, { slug, board }]) => { const [, href, said] = about(slug).match(/<\/figure>\s*<p class="to-draw"><a href="([^"]+)">([^<]+)<\/a><\/p>/); same([href, said], [`/${board[0]}/`, board[1]], slug); assert(fs.existsSync(path.join(ROOT, board[0], 'index.html')) && board[0].startsWith(sport.replace(/_/g, '-')), `${slug}: ${href}`); assert(/^Draw your .* and send (it|them) to your team$/.test(said), said); return said; });
+  assert(new Set(all).size === ALL.length, 'the same words twice'); assert(!/to-draw"/.test(read('match-day/index.html').replace(/<style[\s\S]*?<\/style>/, '')), 'on the main page');
+});
+test('and the board of each of these sports leads back, also when its page is written again', () => {
+  for (const [, { slug, board }] of ALL) { const back = f => [...read(f).matchAll(/<p class="match-day-link"[^>]*>Free with it: <a href="([^"]+)"/g)].map(m => m[1]); same(back(`${board[0]}/index.html`), [at(slug)], board[0]); }
+  for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) for (const [, { slug, board }] of ALL) assert(new RegExp(`'${board[0].replace('-tactics-board', '')}': [\\[(]'${slug}', '[^']+'[\\])]`).test(read(f)), `${f}: ${slug}`);
+  for (const other of ['football', 'basketball', 'handball']) assert(!read(`${other}-tactics-board/index.html`).includes('match-day-link'), other);
+});
 test('what the words promise is what the tool does', () => {
   const team = (sport, names = SPORT_PAGES[sport].example.names) => T.setText(T.setGame(T.fresh(), SPORTS[sport].first), names.join('\n')), partsOf = (s, part) => { const all = {}; for (const b of schedule(s).blocks) b.court.forEach((name, i) => { (all[name] ??= new Set()).add(part(i)); }); return Object.values(all).filter(x => x.size > 1).length; };
   const net = team('netball'); same([net.periods, net.changes, partsOf(net, i => GAMES.netball.lines[i])], [4, 0, 0], 'netball: quarters, no change inside, and nobody leaves the own part');
@@ -75,7 +84,7 @@ test('the main page keeps its address, counts its sports, and names the others; 
   const description = one(main, '<meta name="description" content="([^"]*)"'); assert(description.length <= 160 && ['soccer', 'basketball', 'hockey', 'Free'].every(x => description.includes(x)), description);
   const row = one(main, '<p id="also-for">([\\s\\S]*?)</p>'); same([...row.matchAll(/href="([^"]*)"/g)].map(m => m[1]), ALL.map(([, { slug }]) => at(slug)), 'the row'); assert(words(row).startsWith('Also for: '), row);
   for (const [, { slug }] of ALL) assert(one(read(file(slug)), '<p id="also-for">([\\s\\S]*?)</p>').includes('href="/match-day/"'), `${slug}: no way back`);
-  assert(!/id="also-for"|<body[^>]*data-for|id="other-sport"/.test(app), 'in the app'); assert(!/id="other-sport"|<body[^>]*data-for/.test(main), 'in the main page');
+  assert(!/id="also-for"|<body[^>]*data-for/.test(app), 'in the app'); assert(!/<body[^>]*data-for/.test(main), 'in the main page'); for (const f of [main, app]) assert(/id="other-sport"[^>]*hidden/.test(f), 'the question about the saved team');
 });
 
 test('the same tool on every page, and a picture of a sheet that is there and small', () => {
@@ -121,7 +130,7 @@ test('a saved team of another sport stays as it is until the coach says yes, and
   await p.reload(); await p.click('#other-yes'); same([await p.isVisible('#other-sport'), await sportOn(p), await names(p), await p.isVisible('#names')], [false, sport, NAMES.join('\n'), true], 'yes'); same(await p.evaluate(() => document.activeElement.id), 'h-match', 'the keyboard has lost its place');
   await p.click('#undo'); same([await sportOn(p), await p.isChecked('[name="size"][value="7v7"]'), sorted(await kept(p))], ['football', true, sorted(before)], 'undo'); assert(!await p.isVisible('#other-sport'), 'asked again');
   await p.reload(); await p.click('#more-sports'); await p.click('#all-sports [data-sport="handball"]'); assert(!await p.isVisible('#other-sport'), 'still asks about a team that has changed'); await p.reload(); await p.click('#again'); await p.click('#yes'); assert(!await p.isVisible('#other-sport'), 'asks about nobody');
-  await p.goto(`${BASE}/match-day/`); assert(!await p.locator('#other-sport').count(), 'on the main page'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+  await p.goto(`${BASE}/match-day/`); assert(!await p.isVisible('#other-sport'), 'on the main page'); assert(!p.errors.length, p.errors.join()); await ctx.close();
 }, 'browser');
 
 test('the question comes on every step, and never over a shared sheet', async b => {
