@@ -13,7 +13,7 @@ import { homePage } from './home-page.mjs';
 import { PE_FILE, pePage } from './pe-page.mjs';
 import { heading, playPages } from './play-pages.mjs';
 
-const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey',
+const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey', Lacrosse: 'lacrosse',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
 
 const { pageOf, FREE_MOVES } = createRequire(import.meta.url)('./play-pages-data.js');
@@ -25,7 +25,10 @@ const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, 
 // The basketball page keeps its words until our ads for it are over (21 January 2027): these two plays have a page, and
 // only the address behind the name leads there.
 const QUIET = ['basketball_give_and_go', 'basketball_pass_and_cut'];
-const list = (sport, plays, esc, playToSvg, line = `Open every play free, and watch ${plays.filter(p => FREE_MOVES.includes(p.id)).length} of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.`, title) => `<section class="sp-section sp-plays">
+const lineOf = plays => { const free = plays.filter(p => FREE_MOVES.includes(p.id)).length;
+  return free === plays.length ? 'Open both plays free and watch them move, step by step. With Pro you watch the plays of all sports, change them and animate your own.'
+    : `Open every play free, and watch ${free} of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.`; };
+const list = (sport, plays, esc, playToSvg, line = lineOf(plays), title) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         ${title ? `<h2>${esc(title)}</h2>` : `<span class="badge"><span class="badge-dot"></span>Tactics Library</span>

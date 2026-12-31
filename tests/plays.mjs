@@ -25,7 +25,7 @@ const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRA
 const { AD } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/ad-pages.mjs')));
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
 const { ALL, movesOf, looksOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
-const PAGES = ALL.filter(p => !p.rotation);
+const PAGES = ALL.filter(p => !p.rotation), PLAYS_OF = p => ALL.filter(x => x.sport === p.sport);
 // Two in every sport move on their page, the others in the app (two-free-plays.mjs, watch-window.mjs).
 const { FREE_MOVES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), MOVING = PAGES.filter(p => FREE_MOVES.includes(p.id));
 const SITE = 'https://courtdraw.app', address = p => `/plays/${p.sport}/${p.slug}/`, file = p => `plays/${p.sport}/${p.slug}/index.html`;
@@ -42,7 +42,8 @@ const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23
   'volleyball_pass_set_hit', 'volleyball_quick_middle', 'amfootball_inside_run',
   'amfootball_flood_right', 'badminton_clear_drop', 'badminton_smash_net', 'badminton_doubles_attack', 'badminton_doubles_defence', 'netball_centre_pass', 'netball_circle_feed', 'netball_goal_line_throw_in', 'netball_defend_centre_pass',
   'rugby_draw_and_pass', 'rugby_hands_wide', 'rugby_lineout_off_top', 'fieldhockey_give_and_go', 'fieldhockey_switch_back', 'fieldhockey_sideline_press', 'handball_fast_break', 'handball_parallel_attack', 'handball_pivot_screen', 'icehockey_breakout', 'icehockey_2_on_1',
-  'basketball_flex', 'basketball_spain', 'basketball_backdoor', 'basketball_beat_zone', 'basketball_press_break', 'football_third_man', 'football_cut_back'];
+  'basketball_flex', 'basketball_spain', 'basketball_backdoor', 'basketball_beat_zone', 'basketball_press_break', 'football_third_man', 'football_cut_back',
+  'football_short_corner', 'football_442_shift', 'football_rondo_4v2', 'tennis_i_formation', 'volleyball_pipe', 'lacrosse_give_and_go', 'lacrosse_4v3'];
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
@@ -64,7 +65,7 @@ test('every page has its parts, and the lengths search engines show', () => {
   const seen = new Set();
   for (const p of ALL) {
     assert(p.points.length >= 3 && p.points.length <= 4 && p.mistakes.length === 2 && p.mistakes.every(m => m.wrong && m.fix) && p.easier && p.harder && p.when && p.key, `${p.id}: a part is missing`);
-    assert(p.related.length === 3 && new Set(p.related).size === 3 && p.related.every(id => byId(id) && id !== p.id && byId(id).sport === byId(p.id).sport), `${p.id}: related`);
+    const others = PLAYS_OF(p).length - 1; assert(p.related.length === Math.min(3, others) && new Set(p.related).size === p.related.length && p.related.every(id => byId(id) && id !== p.id && byId(id).sport === byId(p.id).sport), `${p.id}: related`);
     const html = read(file(p)), title = words(html.match(/<title>([^<]*)/)[1]).trim(), about = words(html.match(/name="description" content="([^"]*)"/)[1]).trim();
     assert(title.length < 60 && about.length < 155 && about.length > 70, `${p.id}: ${title.length} and ${about.length}`);
     for (const s of [title, about]) { assert(!seen.has(s), `twice: ${s}`); seen.add(s); }
@@ -97,7 +98,7 @@ test('playing out from the back shows the half where it happens, and a little mo
   const room = read('plays/football/playing-out-from-the-back/index.html').match(/class="upright" [^>]*data-room="([^"]*)"/)[1]; assert(room === [x, y, w, h].join(' '), `in the app: ${room}`);
 });
 test('two plays with the same name say in the title and in the heading which sport it is', () => {
-  const WORD = { basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i, badminton: /badminton/i, netball: /netball/i };
+  const WORD = { basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i, badminton: /badminton/i, netball: /netball/i, lacrosse: /lacrosse/i };
   let n = 0;
   for (const kind of [/give[- ]and[- ]go/i, /poach/i, /high press/i, /corner/i, /fast break|counter/i]) {
     const same = ALL.filter(p => kind.test(p.h1)); if (new Set(same.map(p => p.sport)).size < 2) continue;
@@ -113,7 +114,7 @@ test('nobody waits in an offside place when the ball is played: the two who brea
   for (const [i, t] of play.tokens.entries()) if (t.team === 'blue' && t.label !== 'CM') assert(at[i] < last, `${t.label} at ${at[i]}, the last defender at ${last}`);
 });
 test('American words for American sports, British words for the others', () => {
-  const US = /^(basketball|american-football|ice-hockey|volleyball|pickleball)$/;
+  const US = /^(basketball|american-football|ice-hockey|volleyball|pickleball|lacrosse)$/;
   for (const p of ALL) {
     const text = JSON.stringify(p), wrong = US.test(p.sport) ? /\b(defence|centre|practise|colour|pitch)\b/i : /\b(defense|center|practice (the|a|against)|color)\b/i;
     assert(!wrong.test(text), `${p.id}: ${text.match(wrong)}`);
@@ -167,7 +168,7 @@ test('every link leads somewhere', () => {
     assert(there(at.slice(1) + (at.endsWith('/') ? 'index.html' : '')) || there(`${at.slice(1)}.html`), `${f}: ${href} is not there`);
   }
 });
-test('the page leads to its sport, to three other plays, and once into the board', () => {
+test('the page leads to its sport, to its other plays, and once into the board', () => {
   for (const p of ALL) {
     const m = mainOf(read(file(p)));
     assert(all(m, /href="\/app([^"]*)"/g).join() === `${p.rotation || MOVING.includes(p) ? '' : `?play=${p.id}&watch=1,`}?play=${p.id}`, `${p.id}: ${all(m, /href="\/app([^"]*)"/g)}`);
@@ -308,7 +309,7 @@ test('the list has the plays of one sport next to each other', () => {
 test('the pictures on the cards are small files of their own that wait until they are needed', () => {
   const dir = 'assets/plays/cards', want = new Set();
   for (const [f] of every()) {
-    const m = mainOf(read(f)), boards = all(m, /class="play-card-board"[^>]*>([\s\S]*?)<\/a>/g); assert(boards.length === (f === 'plays/index.html' ? ALL.length : 3), `${f}: ${boards.length}`);
+    const m = mainOf(read(f)), boards = all(m, /class="play-card-board"[^>]*>([\s\S]*?)<\/a>/g); assert(boards.length === (f === 'plays/index.html' ? ALL.length : Math.min(3, PLAYS_OF(ALL.find(p => file(p) === f)).length - 1)), `${f}: ${boards.length}`);
     for (const b of boards) { const src = (b.match(/^<img src="\/(assets\/plays\/cards\/[a-z0-9_]+\.svg)" alt="" width="1000" height="600" loading="lazy" decoding="async">$/) || [])[1]; assert(src && there(src), `${f}: ${b.slice(0, 120)}`); want.add(src); }
   }
   const files = fs.readdirSync(path.join(ROOT, dir)); assert(files.length === want.size, `${files.length} files, ${want.size} used`);

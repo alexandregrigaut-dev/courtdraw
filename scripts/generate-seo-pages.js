@@ -1373,7 +1373,7 @@ const SPORTS = [
     family: 'hockey',
     plays: false,
     intro: `<p>Lacrosse combines the field structure of football with the individual skill of hockey — fast breaks, man-up offenses, and clearing plays all require precise spatial understanding that verbal coaching can't easily convey. CourtDraw's lacrosse board gives coaches an accurate field view for designing attack patterns, mapping defensive rotations, and diagramming the set plays that turn possession into goals.</p>`,
-    body: `<h2>Offensive Formation: 2-3-1</h2>
+    body: `<h2>Offensive Formation: <span style="white-space:nowrap">2-3-1</span></h2>
 <p>The 2-3-1 is the standard lacrosse offensive formation: two attackers behind the goal, three midfielders across the middle, one attacker at the top of the crease. From this formation, all offensive plays begin. Diagram the formation and show the key spacing rules:</p>
 <ul>
 <li>The two behind-the-goal attackers should always be positioned to force the defense to choose between covering the pass and covering the driving line to goal.</li>

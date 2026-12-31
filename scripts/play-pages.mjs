@@ -20,7 +20,7 @@ const SITE = 'https://courtdraw.app';
 // for who has Pro. What moves stands in their page too: the app takes it from there.
 const moves4all = page => FREE_MOVES.includes(page.id);
 const SPORTS = { basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis',
-  futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball', badminton: 'Badminton', netball: 'Netball' };
+  futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball', badminton: 'Badminton', netball: 'Netball', lacrosse: 'Lacrosse' };
 // What the lines are called: a serve is not a pass.
 const BALL = { tennis: 'Ball', padel: 'Ball', pickleball: 'Ball', volleyball: 'Ball', badminton: 'Shuttle' }, SHOT = { volleyball: 'Attack', badminton: 'Smash' };
 
@@ -297,7 +297,7 @@ ${page.mistakes.map(m => `      <p><strong>${esc(m.wrong)}</strong> ${esc(m.fix)
 </section>`;
 const nextOf = (page, byId) => `<section class="pl-next">
   <div class="container">
-    <h2>More ${esc(SPORTS[page.sport])} Plays</h2>
+    <h2>${page.related.length > 1 ? `More ${esc(SPORTS[page.sport])} Plays` : `Another ${esc(SPORTS[page.sport])} Play`}</h2>
     <div class="plays-grid">
 ${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description); }).join('\n')}
     </div>
