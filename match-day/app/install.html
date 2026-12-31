@@ -103,12 +103,22 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .men b { display: block; width: fit-content; max-width: 100%; margin: -3px auto 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; background: #0b1220; color: #fff; border-radius: 5px; font-weight: 700; font-size: min(0.8125rem, 16px); line-height: 1.4; }
 .men .empty i { background: rgba(11, 18, 32, 0.55); color: #fff; border-style: dashed; }
 .men .empty b { visibility: hidden; }
+/* An empty place is as large as the others, for the finger. */
+.men b:empty::before { content: '\00a0'; }
 .men .turns b { visibility: visible; font-weight: 600; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bench-title { margin: 12px 0 6px; }
 .bench { display: flex; flex-wrap: wrap; gap: 8px; }
 .bench button { min-height: 48px; min-width: 48px; max-width: 100%; padding: 6px 14px; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border: 2px solid #60a5fa; border-radius: 24px; font-weight: 700; }
 .bench i { display: none; }
+.ticked b::after { content: ' ✓'; }
+.ticks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ticks label { position: relative; max-width: 100%; }
+.ticks input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.ticks span { display: block; min-width: 48px; padding: 10px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.6; text-align: center; font-weight: 700; border: 1.5px solid var(--line); border-radius: 12px; }
+.ticks :checked + span { background: var(--blue); border-color: var(--light); color: #fff; }
+.ticks :checked + span::before { content: '✓ '; }
+.ticks :focus-visible + span { outline: 3px solid var(--light); outline-offset: 2px; }
 /* The other lines: each one begins a row. */
 .bench.in-lines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bench.in-lines .first { grid-column-start: 1; }
@@ -252,6 +262,8 @@ footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; p
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
 
 @media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out { display: none; } }
+/* Many rows on a small phone, also with very large text. */
+@media (max-width: 379px) { .full .men i { width: 36px; height: 36px; line-height: 32px; } }
 /* A long message in very large text must not cover the page above it. */
 @media (max-width: 379px) { #say { font-size: min(1rem, 22px); line-height: 1.3; } }
 @media (min-width: 380px) { .men { --man: 64px; } .men b { font-size: min(0.875rem, 17px); } }
@@ -333,8 +345,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
     <fieldset>
       <legend>Sport</legend>
       <div class="sports"><div class="choice"><label><input type="radio" name="sport" value="football"><span>Football / Soccer</span></label><label><input type="radio" name="sport" value="basketball"><span>Basketball</span></label></div><button type="button" id="more-sports" aria-expanded="false" aria-controls="all-sports">More sports</button></div>
-      <div id="all-sports" role="group" aria-label="More sports" hidden><button type="button" data-sport="basketball">Basketball</button><button type="button" data-sport="field_hockey">Field hockey</button><button type="button" data-sport="floorball">Floorball</button><button type="button" data-sport="football">Football / Soccer</button><button type="button" data-sport="futsal">Futsal</button><button type="button" data-sport="handball">Handball</button><button type="button" data-sport="ice_hockey">Ice hockey</button><button type="button" data-sport="lacrosse">Men’s lacrosse</button><button type="button" data-sport="netball">Netball</button><button type="button" data-sport="volleyball">Volleyball</button><button type="button" data-sport="water_polo">Water polo</button></div>
-      <div class="choice" id="sizes"><label><input type="radio" name="size" value="volleyball_4v4"><span>4v4</span></label><label><input type="radio" name="size" value="football_5v5"><span>5v5</span></label><label><input type="radio" name="size" value="volleyball"><span>6v6</span></label><label><input type="radio" name="size" value="7v7"><span>7v7</span></label><label><input type="radio" name="size" value="hockey_7v7"><span>7v7</span></label><label><input type="radio" name="size" value="9v9"><span>9v9</span></label><label><input type="radio" name="size" value="11v11"><span>11v11</span></label><label><input type="radio" name="size" value="hockey_11v11"><span>11v11</span></label></div>
+      <div id="all-sports" role="group" aria-label="More sports" hidden><button type="button" data-sport="basketball">Basketball</button><button type="button" data-sport="field_hockey">Field hockey</button><button type="button" data-sport="floorball">Floorball</button><button type="button" data-sport="football">Football / Soccer</button><button type="button" data-sport="futsal">Futsal</button><button type="button" data-sport="handball">Handball</button><button type="button" data-sport="ice_hockey">Ice hockey</button><button type="button" data-sport="lacrosse">Men’s lacrosse</button><button type="button" data-sport="netball">Netball</button><button type="button" data-sport="rugby_union">Rugby union</button><button type="button" data-sport="volleyball">Volleyball</button><button type="button" data-sport="water_polo">Water polo</button></div>
+      <div class="choice" id="sizes"><label><input type="radio" name="size" value="volleyball_4v4"><span>4v4</span></label><label><input type="radio" name="size" value="football_5v5"><span>5v5</span></label><label><input type="radio" name="size" value="volleyball"><span>6v6</span></label><label><input type="radio" name="size" value="7v7"><span>7v7</span></label><label><input type="radio" name="size" value="hockey_7v7"><span>7v7</span></label><label><input type="radio" name="size" value="rugby_7"><span>7s</span></label><label><input type="radio" name="size" value="9v9"><span>9v9</span></label><label><input type="radio" name="size" value="rugby_10"><span>10s</span></label><label><input type="radio" name="size" value="11v11"><span>11v11</span></label><label><input type="radio" name="size" value="hockey_11v11"><span>11v11</span></label><label><input type="radio" name="size" value="rugby_15"><span>15s</span></label></div>
     </fieldset>
     <label class="label" for="names">Players <span id="count">0</span></label>
     <textarea id="names" rows="8" placeholder="Leo&#10;Mia&#10;7 Sam" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="about-names"></textarea>
@@ -367,6 +379,17 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
       <label class="check"><input type="checkbox" id="pairs"> Change pairs in the middle of a set</label>
       <p class="note" id="about-sets"></p>
     </fieldset>
+    <fieldset class="time" id="front-box" hidden>
+      <legend>Front row</legend>
+      <div id="front-ticks">
+        <p class="sub" id="trained-words">Trained for the front row</p>
+        <div class="ticks" id="trained" role="group" aria-labelledby="trained-words" aria-describedby="about-front"></div>
+        <p class="note" id="about-front"></p>
+      </div>
+      <label class="check"><input type="checkbox" id="uncontested" aria-describedby="about-uncontested"> Uncontested scrums</label>
+      <p class="note" id="about-uncontested">Only when the referee or your competition says so.</p>
+      <p class="note" id="ask-front">Check how many front-row players your competition asks for. Your competition’s rules come first.</p>
+    </fieldset>
     <fieldset id="libero-box" hidden>
       <legend>Libero</legend>
       <select id="libero-1" aria-label="Libero"></select>
@@ -386,7 +409,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   <section id="line-up" data-board aria-labelledby="h-line-up">
     <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
     <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
-    <div class="court"><svg data-sport="basketball" viewBox="-8 -8 476 464" aria-hidden="true"><g transform="matrix(0 1 -1 0 530 -276)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/></g></svg><svg data-sport="football" viewBox="-8 0 496 578" aria-hidden="true"><g transform="matrix(0 -1 1 0 -60 700)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="130" y="60" width="740" height="480" fill="#2d6a4f"/><rect x="130" y="60" width="740" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="65" fill="none" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="4" fill="white"/><rect x="130" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="754" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="130" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><rect x="831" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><circle cx="208" cy="300" r="5" fill="white"/><circle cx="792" cy="300" r="5" fill="white"/><path d="M246,247 A65,65 0 0,1 246,353" fill="none" stroke="white" stroke-width="2"/><path d="M754,247 A65,65 0 0,0 754,353" fill="none" stroke="white" stroke-width="2"/><path d="M130,60 A10,10 0 0,1 140,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,60 A10,10 0 0,0 860,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M130,540 A10,10 0 0,0 140,530" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,540 A10,10 0 0,1 860,530" fill="none" stroke="white" stroke-width="1.5"/></g></svg><svg data-sport="futsal" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="43" fill="none" stroke="white" stroke-width="2"/><path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/><path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/><rect x="70" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="910" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><circle cx="199" cy="300" r="5" fill="white"/><circle cx="801" cy="300" r="5" fill="white"/><circle cx="285" cy="300" r="4" fill="white" opacity="0.7"/><circle cx="715" cy="300" r="4" fill="white" opacity="0.7"/></g></svg><svg data-sport="handball" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/><rect x="70" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="910" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/><path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/><path d="M150,85 A199,199 0 0,1 269,268 L269,332 A199,199 0 0,1 150,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><path d="M850,85 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 850,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><circle cx="221" cy="300" r="5" fill="white"/><circle cx="779" cy="300" r="5" fill="white"/></g></svg><svg data-sport="netball" viewBox="-8 0 446 876" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 938)"><rect width="1000" height="600" fill="#0d2233"/><rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="13" fill="none" stroke="white" stroke-width="2"/><path d="M70,162 A138,138 0 0,1 208,300 A138,138 0 0,1 70,438" fill="none" stroke="white" stroke-width="2"/><path d="M930,162 A138,138 0 0,0 792,300 A138,138 0 0,0 930,438" fill="none" stroke="white" stroke-width="2"/></g></svg><svg data-sport="field_hockey" viewBox="-8 0 496 578" aria-hidden="true"><g transform="matrix(0 -1 1 0 -60 671)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="101" y="60" width="798" height="480" fill="#2d6a4f"/><rect x="101" y="60" width="798" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="145" y1="54" x2="145" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="145" y1="540" x2="145" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="54" x2="188" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="540" x2="188" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="54" x2="232" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="540" x2="232" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="54" x2="276" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="540" x2="276" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="54" x2="319" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="540" x2="319" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="54" x2="363" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="540" x2="363" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="54" x2="407" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="540" x2="407" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="54" x2="450" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="540" x2="450" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="54" x2="494" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="540" x2="494" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="54" x2="538" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="540" x2="538" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="54" x2="581" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="540" x2="581" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="54" x2="625" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="540" x2="625" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="54" x2="669" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="540" x2="669" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="54" x2="712" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="540" x2="712" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="54" x2="756" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="540" x2="756" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="54" x2="800" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="540" x2="800" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="54" x2="843" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="540" x2="843" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="54" x2="887" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="540" x2="887" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="104" x2="101" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="104" x2="905" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="147" x2="101" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="147" x2="905" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="191" x2="101" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="191" x2="905" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="235" x2="101" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="235" x2="905" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="278" x2="101" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="278" x2="905" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="322" x2="101" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="322" x2="905" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="365" x2="101" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="365" x2="905" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="409" x2="101" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="409" x2="905" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="453" x2="101" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="453" x2="905" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="496" x2="101" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="496" x2="905" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><line x1="301" y1="60" x2="301" y2="540" stroke="white" stroke-width="1.5"/><line x1="699" y1="60" x2="699" y2="540" stroke="white" stroke-width="1.5"/><circle cx="500" cy="300" r="3" fill="white"/><path d="M101,156 A128,128 0 0,1 229,284 L229,316 A128,128 0 0,1 101,444" fill="none" stroke="white" stroke-width="2"/><path d="M101,121 A163,163 0 0,1 264,284 L264,316 A163,163 0 0,1 101,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><path d="M899,156 A128,128 0 0,0 771,284 L771,316 A128,128 0 0,0 899,444" fill="none" stroke="white" stroke-width="2"/><path d="M899,121 A163,163 0 0,0 736,284 L736,316 A163,163 0 0,0 899,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><rect x="101" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="883" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><circle cx="157" cy="300" r="4" fill="white"/><circle cx="843" cy="300" r="4" fill="white"/></g></svg><svg data-sport="lacrosse" viewBox="-8 0 480 876" aria-hidden="true"><g transform="matrix(0 -1 1 0 -68 938)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="70" y="68" width="860" height="464" fill="#2d6a4f"/><rect x="70" y="68" width="860" height="464" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="68" x2="500" y2="532" stroke="white" stroke-width="2"/><circle cx="175" cy="300" r="23" fill="none" stroke="white" stroke-width="2"/><circle cx="825" cy="300" r="23" fill="none" stroke="white" stroke-width="2"/><path d="M175,292 L175,308 L160,300 Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1.5"/><path d="M825,292 L825,308 L840,300 Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1.5"/><line x1="344" y1="68" x2="344" y2="532" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/><line x1="656" y1="68" x2="656" y2="532" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/></g></svg><svg data-sport="water_polo" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 652)"><rect width="1000" height="600" fill="#0a1830"/><rect x="140" y="85" width="720" height="430" fill="#1a4a6e"/><rect x="140" y="85" width="720" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2.5"/><line x1="260" y1="85" x2="260" y2="515" stroke="white" stroke-width="1.5" stroke-dasharray="6,4"/><line x1="740" y1="85" x2="740" y2="515" stroke="white" stroke-width="1.5" stroke-dasharray="6,4"/><line x1="188" y1="85" x2="188" y2="515" stroke="#ef4444" stroke-width="2"/><line x1="812" y1="85" x2="812" y2="515" stroke="#ef4444" stroke-width="2"/><rect x="140" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/><rect x="805" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/></g></svg><svg data-sport="floorball" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#0d1525"/><rect x="70" y="85" width="860" height="430" fill="#1e2a3e" rx="20"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3" rx="20"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/><rect x="131" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/><rect x="783" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/><rect x="131" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/><rect x="855" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/></g></svg><svg data-sport="volleyball" viewBox="-8 0 446 458" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 520)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#5a3a2e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4,4"/><circle cx="490" cy="300" r="5" fill="white"/><circle cx="510" cy="300" r="5" fill="white"/></g></svg><svg data-sport="ice_hockey" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#0a1525"/><rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/><line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/><line x1="374" y1="85" x2="374" y2="515" stroke="#1a4ad4" stroke-width="2.5"/><line x1="626" y1="85" x2="626" y2="515" stroke="#1a4ad4" stroke-width="2.5"/><line x1="127" y1="85" x2="127" y2="515" stroke="#ef4444" stroke-width="2"/><line x1="873" y1="85" x2="873" y2="515" stroke="#ef4444" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/><circle cx="500" cy="300" r="6" fill="#1a4a6e"/><circle cx="223" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="223" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="777" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="777" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="223" cy="200" r="5" fill="#ef4444"/><circle cx="223" cy="400" r="5" fill="#ef4444"/><circle cx="777" cy="200" r="5" fill="#ef4444"/><circle cx="777" cy="400" r="5" fill="#ef4444"/><path d="M70,200 A57,57 0 0,1 127,257" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M70,400 A57,57 0 0,0 127,343" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M930,200 A57,57 0 0,0 873,257" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M930,400 A57,57 0 0,1 873,343" fill="none" stroke="#ef4444" stroke-width="1.5"/><rect x="127" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/><rect x="833" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/><circle cx="500" cy="300" r="5" fill="#ef4444"/></g></svg><div id="men" class="men" role="group" aria-label="On the court"></div></div>
+    <div class="court"><svg data-sport="basketball" viewBox="-8 -8 476 464" aria-hidden="true"><g transform="matrix(0 1 -1 0 530 -276)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/></g></svg><svg data-sport="football" viewBox="-8 0 496 578" aria-hidden="true"><g transform="matrix(0 -1 1 0 -60 700)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="130" y="60" width="740" height="480" fill="#2d6a4f"/><rect x="130" y="60" width="740" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="65" fill="none" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="4" fill="white"/><rect x="130" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="754" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="130" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><rect x="831" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><circle cx="208" cy="300" r="5" fill="white"/><circle cx="792" cy="300" r="5" fill="white"/><path d="M246,247 A65,65 0 0,1 246,353" fill="none" stroke="white" stroke-width="2"/><path d="M754,247 A65,65 0 0,0 754,353" fill="none" stroke="white" stroke-width="2"/><path d="M130,60 A10,10 0 0,1 140,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,60 A10,10 0 0,0 860,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M130,540 A10,10 0 0,0 140,530" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,540 A10,10 0 0,1 860,530" fill="none" stroke="white" stroke-width="1.5"/></g></svg><svg data-sport="futsal" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="43" fill="none" stroke="white" stroke-width="2"/><path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/><path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/><rect x="70" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="910" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><circle cx="199" cy="300" r="5" fill="white"/><circle cx="801" cy="300" r="5" fill="white"/><circle cx="285" cy="300" r="4" fill="white" opacity="0.7"/><circle cx="715" cy="300" r="4" fill="white" opacity="0.7"/></g></svg><svg data-sport="handball" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/><rect x="70" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="910" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/><path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/><path d="M150,85 A199,199 0 0,1 269,268 L269,332 A199,199 0 0,1 150,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><path d="M850,85 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 850,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><circle cx="221" cy="300" r="5" fill="white"/><circle cx="779" cy="300" r="5" fill="white"/></g></svg><svg data-sport="netball" viewBox="-8 0 446 876" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 938)"><rect width="1000" height="600" fill="#0d2233"/><rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="13" fill="none" stroke="white" stroke-width="2"/><path d="M70,162 A138,138 0 0,1 208,300 A138,138 0 0,1 70,438" fill="none" stroke="white" stroke-width="2"/><path d="M930,162 A138,138 0 0,0 792,300 A138,138 0 0,0 930,438" fill="none" stroke="white" stroke-width="2"/></g></svg><svg data-sport="field_hockey" viewBox="-8 0 496 578" aria-hidden="true"><g transform="matrix(0 -1 1 0 -60 671)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="101" y="60" width="798" height="480" fill="#2d6a4f"/><rect x="101" y="60" width="798" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="145" y1="54" x2="145" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="145" y1="540" x2="145" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="54" x2="188" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="540" x2="188" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="54" x2="232" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="540" x2="232" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="54" x2="276" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="540" x2="276" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="54" x2="319" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="540" x2="319" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="54" x2="363" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="540" x2="363" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="54" x2="407" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="540" x2="407" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="54" x2="450" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="540" x2="450" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="54" x2="494" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="540" x2="494" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="54" x2="538" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="540" x2="538" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="54" x2="581" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="540" x2="581" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="54" x2="625" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="540" x2="625" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="54" x2="669" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="540" x2="669" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="54" x2="712" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="540" x2="712" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="54" x2="756" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="540" x2="756" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="54" x2="800" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="540" x2="800" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="54" x2="843" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="540" x2="843" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="54" x2="887" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="540" x2="887" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="104" x2="101" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="104" x2="905" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="147" x2="101" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="147" x2="905" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="191" x2="101" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="191" x2="905" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="235" x2="101" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="235" x2="905" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="278" x2="101" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="278" x2="905" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="322" x2="101" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="322" x2="905" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="365" x2="101" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="365" x2="905" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="409" x2="101" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="409" x2="905" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="453" x2="101" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="453" x2="905" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="496" x2="101" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="496" x2="905" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><line x1="301" y1="60" x2="301" y2="540" stroke="white" stroke-width="1.5"/><line x1="699" y1="60" x2="699" y2="540" stroke="white" stroke-width="1.5"/><circle cx="500" cy="300" r="3" fill="white"/><path d="M101,156 A128,128 0 0,1 229,284 L229,316 A128,128 0 0,1 101,444" fill="none" stroke="white" stroke-width="2"/><path d="M101,121 A163,163 0 0,1 264,284 L264,316 A163,163 0 0,1 101,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><path d="M899,156 A128,128 0 0,0 771,284 L771,316 A128,128 0 0,0 899,444" fill="none" stroke="white" stroke-width="2"/><path d="M899,121 A163,163 0 0,0 736,284 L736,316 A163,163 0 0,0 899,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><rect x="101" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="883" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><circle cx="157" cy="300" r="4" fill="white"/><circle cx="843" cy="300" r="4" fill="white"/></g></svg><svg data-sport="lacrosse" viewBox="-8 0 480 876" aria-hidden="true"><g transform="matrix(0 -1 1 0 -68 938)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="70" y="68" width="860" height="464" fill="#2d6a4f"/><rect x="70" y="68" width="860" height="464" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="68" x2="500" y2="532" stroke="white" stroke-width="2"/><circle cx="175" cy="300" r="23" fill="none" stroke="white" stroke-width="2"/><circle cx="825" cy="300" r="23" fill="none" stroke="white" stroke-width="2"/><path d="M175,292 L175,308 L160,300 Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1.5"/><path d="M825,292 L825,308 L840,300 Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1.5"/><line x1="344" y1="68" x2="344" y2="532" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/><line x1="656" y1="68" x2="656" y2="532" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/></g></svg><svg data-sport="water_polo" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 652)"><rect width="1000" height="600" fill="#0a1830"/><rect x="140" y="85" width="720" height="430" fill="#1a4a6e"/><rect x="140" y="85" width="720" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2.5"/><line x1="260" y1="85" x2="260" y2="515" stroke="white" stroke-width="1.5" stroke-dasharray="6,4"/><line x1="740" y1="85" x2="740" y2="515" stroke="white" stroke-width="1.5" stroke-dasharray="6,4"/><line x1="188" y1="85" x2="188" y2="515" stroke="#ef4444" stroke-width="2"/><line x1="812" y1="85" x2="812" y2="515" stroke="#ef4444" stroke-width="2"/><rect x="140" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/><rect x="805" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/></g></svg><svg data-sport="floorball" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#0d1525"/><rect x="70" y="85" width="860" height="430" fill="#1e2a3e" rx="20"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3" rx="20"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/><rect x="131" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/><rect x="783" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/><rect x="131" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/><rect x="855" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/></g></svg><svg data-sport="volleyball" viewBox="-8 0 446 458" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 520)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#5a3a2e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4,4"/><circle cx="490" cy="300" r="5" fill="white"/><circle cx="510" cy="300" r="5" fill="white"/></g></svg><svg data-sport="ice_hockey" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#0a1525"/><rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/><line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/><line x1="374" y1="85" x2="374" y2="515" stroke="#1a4ad4" stroke-width="2.5"/><line x1="626" y1="85" x2="626" y2="515" stroke="#1a4ad4" stroke-width="2.5"/><line x1="127" y1="85" x2="127" y2="515" stroke="#ef4444" stroke-width="2"/><line x1="873" y1="85" x2="873" y2="515" stroke="#ef4444" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/><circle cx="500" cy="300" r="6" fill="#1a4a6e"/><circle cx="223" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="223" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="777" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="777" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="223" cy="200" r="5" fill="#ef4444"/><circle cx="223" cy="400" r="5" fill="#ef4444"/><circle cx="777" cy="200" r="5" fill="#ef4444"/><circle cx="777" cy="400" r="5" fill="#ef4444"/><path d="M70,200 A57,57 0 0,1 127,257" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M70,400 A57,57 0 0,0 127,343" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M930,200 A57,57 0 0,0 873,257" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M930,400 A57,57 0 0,1 873,343" fill="none" stroke="#ef4444" stroke-width="1.5"/><rect x="127" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/><rect x="833" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/><circle cx="500" cy="300" r="5" fill="#ef4444"/></g></svg><svg data-sport="rugby_union" viewBox="-8 0 446 600" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 640)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="70" y="91" width="860" height="418" fill="#2d6a4f"/><rect x="70" y="91" width="860" height="418" fill="none" stroke="white" stroke-width="3"/><line x1="131" y1="91" x2="131" y2="509" stroke="white" stroke-width="2.5"/><line x1="869" y1="91" x2="869" y2="509" stroke="white" stroke-width="2.5"/><line x1="500" y1="91" x2="500" y2="509" stroke="white" stroke-width="2"/><line x1="294" y1="91" x2="294" y2="509" stroke="white" stroke-width="1.5"/><line x1="706" y1="91" x2="706" y2="509" stroke="white" stroke-width="1.5"/><line x1="426" y1="91" x2="426" y2="509" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/><line x1="574" y1="91" x2="574" y2="509" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/></g></svg><div id="men" class="men" role="group" aria-label="On the court"></div></div>
     <p class="note" id="serve" hidden>You serve in the order of the numbers. If they serve first, P2 is your first server.</p>
     <h2 class="bench-title" id="h-bench">On the bench</h2>
     <div id="bench" class="bench" role="group" aria-label="On the bench"></div>
@@ -445,7 +468,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
     <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
   </div>
 </div>
-<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey and floorball. Type your players, set the line-up and get a plan with fair playing time for everyone. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
+<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey, floorball and rugby union. Type your players, set the line-up and get a plan with fair playing time. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
 <p id="also">Also free: <a href="https://courtdraw.app/match-chart">Match Chart, for tennis matches</a></p>
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="https://courtdraw.app/">CourtDraw</a><a href="https://courtdraw.app/privacy">Privacy</a><a href="https://courtdraw.app/privacy#cookies" data-cookie-settings>Cookie settings</a><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --></footer>
@@ -482,6 +505,7 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const stays = blocks > 0 && keeper[0] !== null && keeper.every(k => k === keeper[0]) ? keeper[0] : null;
   const names = [...new Set(spots.map(s => s.line))], L = range(names.length);
   const lineOf = spots.map(s => names.indexOf(s.line)), room = L.map(l => lineOf.filter(x => x === l).length);
+  const mayBe = P.map(p => L.map(l => players[p].not === undefined || players[p].not !== names[l]));
   const mayPlay = P.map(p => B.map(b => there[p][b] && keeper[b] !== p && p !== stays));
   const sharing = B.map(b => P.filter(p => there[p][b] && p !== stays).length);
   const unit = sharing.reduce((a, k) => (k ? a / gcd(a, k) * k : a), 1);
@@ -513,14 +537,14 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
         const at = queue[head], d = far[at]; head = (head + 1) % N; size--; waiting[at] = 0;
         work += at < n ? blocks * K : n;
         if (at < n) {
-          for (let b = 0; b < blocks; b++) if (line[at][b] < 0 && mayPlay[at][b]) for (let l = 0; l < K; l++) go(n + b * K + l, d + (home[at] !== l ? PLACE_IN_LINE : 0), at, at, l);
+          for (let b = 0; b < blocks; b++) if (line[at][b] < 0 && mayPlay[at][b]) for (let l = 0; l < K; l++) if (mayBe[at][l]) go(n + b * K + l, d + (home[at] !== l ? PLACE_IN_LINE : 0), at, at, l);
           continue;
         }
         const b = Math.floor((at - n) / K), m = (at - n) % K;
         for (let p = 0; p < n; p++) if (line[p][b] === m && !fixed(p, b)) {
           const back = d - (home[p] !== m ? PLACE_IN_LINE : 0);
           go(p, back, at, p, -1);
-          for (let l = 0; l < K; l++) if (l !== m) go(n + b * K + l, back + (home[p] !== l ? PLACE_IN_LINE : 0), at, p, l);
+          for (let l = 0; l < K; l++) if (l !== m && mayBe[p][l]) go(n + b * K + l, back + (home[p] !== l ? PLACE_IN_LINE : 0), at, p, l);
         }
       }
       let end = -1;
@@ -536,13 +560,13 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   }
   const homes = [], base = P.map(p => (set[p] ? lineOf[first.indexOf(p)] : null));
   const kinds = new Map();
-  for (const p of P) if (base[p] === null && p !== stays) { const k = mayPlay[p].join(); kinds.set(k, [...(kinds.get(k) || []), p]); }
+  for (const p of P) if (base[p] === null && p !== stays) { const k = `${mayPlay[p]} ${mayBe[p]}`; kinds.set(k, [...(kinds.get(k) || []), p]); }
   const open = [...kinds.values()];
   (function divide(k, i, l, home) {
     if (homes.length >= 400) return;
     if (k === open.length) { homes.push(home); return; }
     if (i === open[k].length) return divide(k + 1, 0, 0, home);
-    for (let m = l; m < L.length; m++) divide(k, i + 1, m, home.map((h, p) => (p === open[k][i] ? m : h)));
+    for (let m = l; m < L.length; m++) if (mayBe[open[k][i]][m]) divide(k, i + 1, m, home.map((h, p) => (p === open[k][i] ? m : h)));
   })(0, 0, 0, base);
   const uneven = home => L.reduce((a, l) => a + home.filter(h => h === l).length ** 2 / room[l], 0);
   homes.sort((a, b) => uneven(a) - uneven(b));
@@ -599,10 +623,10 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
       if (work > end) return false;
       const l = line[p][b], m = line[q][b];
       if (p === q || l < 0 || fixed(p, b) || fixed(q, b)) continue;
-      if (m >= 0) { if (p < q && l !== m && attempt([[p, b, m], [q, b, l]])) made = true; continue; }
-      if (!mayPlay[q][b]) continue;
+      if (m >= 0) { if (p < q && l !== m && mayBe[p][m] && mayBe[q][l] && attempt([[p, b, m], [q, b, l]])) made = true; continue; }
+      if (!mayPlay[q][b] || !mayBe[q][l]) continue;
       if ((done[p] - done[q]) * unit - target[p] + target[q] === unit && attempt([[p, b, -1], [q, b, l]])) { done[p]--; done[q]++; made = true; continue; }
-      for (const c of B) if (c !== b && line[q][c] >= 0 && line[p][c] < 0 && mayPlay[p][c] && !fixed(q, c)
+      for (const c of B) if (c !== b && line[q][c] >= 0 && line[p][c] < 0 && mayPlay[p][c] && mayBe[p][line[q][c]] && !fixed(q, c)
         && attempt([[p, b, -1], [q, b, l], [q, c, -1], [p, c, line[q][c]]])) { made = true; break; }
     }
     return made;
@@ -614,7 +638,7 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
     for (let i = 0; i < 60; i++) {
       const [p, q, r] = [chance(n), chance(n), chance(n)], [b, c] = [chance(blocks), chance(blocks)];
       if ((done[p] - done[q]) * unit - target[p] + target[q] !== unit || r === p || r === q || b === c || [p, q, r].includes(stays)) continue;
-      if (line[p][b] < 0 || line[r][b] >= 0 || !mayPlay[r][b] || fixed(p, b) || line[r][c] < 0 || line[q][c] >= 0 || !mayPlay[q][c] || fixed(r, c)) continue;
+      if (line[p][b] < 0 || line[r][b] >= 0 || !mayPlay[r][b] || fixed(p, b) || line[r][c] < 0 || line[q][c] >= 0 || !mayPlay[q][c] || fixed(r, c) || !mayBe[r][line[p][b]] || !mayBe[q][line[r][c]]) continue;
       all.push([[p, b, -1], [r, b, line[p][b]], [r, c, -1], [q, c, line[r][c]]]);
     }
     return all;
@@ -701,6 +725,7 @@ const SPORTS = {
   floorball: { name: 'Floorball', court: 'floorball', view: { width: 446, height: 520, left: 77, top: 582, spread: [240, 360], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, units: 'choice', first: 'floorball' },
   volleyball: { name: 'Volleyball', court: 'volleyball', view: { width: 446, height: 458, left: 77, top: 520 }, keeper: false, down: false, step: 1, sets: true, first: 'volleyball' },
   ice_hockey: { name: 'Ice hockey', court: 'ice_hockey', view: { width: 446, height: 520, left: 77, top: 582, spread: [220, 380], rows: [88.5, 71, 11] }, keeper: true, down: true, step: 1, units: 'always', time: 'ice', first: 'ice_hockey' },
+  rugby_union: { name: 'Rugby union', court: 'rugby_union', view: { width: 446, height: 600, left: 77, top: 640, spread: [98, 428], rows: [0, 90, 9], close: 14.3 }, keeper: false, down: false, step: 5, front: 3, first: 'rugby_15' },
 };
 const sportOf = s => SPORTS[GAMES[s.game].sport];
 const BACK3 = [['GK', 150, 300], ['LB', 205, 150], ['CB', 190, 300], ['RB', 205, 450]], BACK2 = [['GK', 150, 300], ['LB', 200, 190], ['RB', 200, 410]];
@@ -761,6 +786,12 @@ const GAMES = {
     Square: [['P1', 190, 420], ['P2', 410, 420], ['P3', 410, 180], ['P4', 190, 180]] } },
   ice_hockey: { sport: 'ice_hockey', title: 'Ice hockey', lines: ['GK', 'D', 'D', 'A', 'A', 'A'], time: [3, 15, 0], formations: {
     '': [['GK', 150, 300], ['LD', 220, 180], ['RD', 220, 420], ['LW', 380, 150], ['C', 320, 300], ['RW', 380, 450]] } },
+  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', lines: [...Array(3).fill('F'), ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
+    '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 240], ['5', 369, 360], ['6', 310, 180], ['7', 310, 420], ['8', 310, 300], ['9', 251, 243], ['10', 212, 340], ['11', 132, 125], ['12', 191, 428], ['13', 191, 195], ['14', 132, 475], ['15', 98, 300]] } },
+  rugby_10: { sport: 'rugby_union', title: 'Rugby tens', size: '10s', lines: [...Array(3).fill('F'), ...Array(2).fill('P'), ...Array(5).fill('B')], time: [2, 10, 1], formations: {
+    '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 235], ['5', 369, 365], ['6', 300, 240], ['7', 240, 335], ['8', 180, 430], ['9', 175, 170], ['10', 98, 300]] } },
+  rugby_7: { sport: 'rugby_union', title: 'Rugby sevens', size: '7s', lines: [...Array(3).fill('F'), ...Array(4).fill('B')], time: [2, 7, 1], formations: {
+    '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 340, 240], ['5', 270, 340], ['6', 200, 440], ['7', 180, 170]] } },
 };
 function linesOf({ game, formation }) {
   if (GAMES[game].lines) return GAMES[game].lines;
@@ -782,8 +813,8 @@ function onBoard(game, spot, upright) {
   return upright ? at.map(n => 1 - n) : at;
 }
 function roomFor(s, i) {
-  const all = spotsOf(s).map(spot => onPage(s.game, spot)), me = all[i];
-  return Math.min(34, 2 * me.left, 2 * (100 - me.left), ...all.filter(o => o !== me && Math.abs(o.top - me.top) < 17).map(o => Math.abs(o.left - me.left) - 1));
+  const all = spotsOf(s).map(spot => onPage(s.game, spot)), me = all[i], close = sportOf(s).view?.close ?? 17;
+  return Math.min(34, 2 * me.left, 2 * (100 - me.left), ...all.filter(o => o !== me && Math.abs(o.top - me.top) < close).map(o => Math.abs(o.left - me.left) - 1));
 }
 function parseNames(text) {
   let lines = text.split(/\r?\n/).map(l => l.replace(/^[\s•·*–—-]+/, '').trim()).filter(Boolean);
@@ -804,9 +835,32 @@ function isTime(s) {
 }
 function timeOf(game) { const [periods, minutes, changes] = GAMES[game].time; return { periods, minutes, changes }; }
 const seated = s => {
-  const bench = [...s.bench], court = s.court.map(name => name ?? bench.shift() ?? null);
+  const front = frontOf(s), out = s.court.filter((name, i) => i < front && name !== null && !isTrained(s, name)), bench = [...out, ...s.bench];
+  const court = frontFirst(s, s.court.map(name => (out.includes(name) ? null : name)), bench).map((name, i) => name ?? (i < front ? null : bench.shift() ?? null));
   return { ...s, court, bench };
 };
+const trainedOf = s => s.trained ?? [], isTrained = (s, name) => trainedOf(s).includes(name);
+const frontOf = s => (s.uncontested ? 0 : sportOf(s).front ?? 0);
+function frontFirst(s, court, bench = []) {
+  const row = [...court];
+  for (let i = 0; i < frontOf(s); i++) if (row[i] === null) {
+    const from = bench.findIndex(name => isTrained(s, name)), at = row.findIndex((name, j) => j >= frontOf(s) && name !== null && isTrained(s, name));
+    if (from >= 0) [row[i]] = bench.splice(from, 1); else if (at >= 0) { row[i] = row[at]; row[at] = null; }
+  }
+  return row;
+}
+function refusal(s, court, bench) {
+  const front = court.slice(0, frontOf(s)), wrong = front.find(name => name !== null && !isTrained(s, name)), needed = [...court.slice(front.length), ...bench].find(name => name !== null && isTrained(s, name));
+  if (wrong) return `Not possible: ${wrong} has no tick for the front row.`;
+  return front.includes(null) && needed ? `Not possible: ${needed} is needed in the front row.` : '';
+}
+function withTrained({ trained, ...s }, now) { return now.length ? { ...s, trained: now } : s; }
+const setTrained = (s, name, yes) => seated(withTrained(s, s.names.filter(n => (n === name ? yes : isTrained(s, n)))));
+function setUncontested({ uncontested, ...s }, yes) { return seated(yes ? { ...s, uncontested: true } : s); }
+function stillTrained(s, names) {
+  const plain = n => n.replace(/ \(\d+\)$/, ''), many = (all, n) => all.filter(x => plain(x) === plain(n)).length;
+  return trainedOf(s).filter(n => names.includes(n) && many(names, n) === many(s.names, n));
+}
 function setText(s, text) {
   const names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
   if (names.length === s.names.length) s.names.forEach((old, i) => { if (!now.has(old) && !before.has(names[i])) renamed.set(old, names[i]); });
@@ -815,7 +869,7 @@ function setText(s, text) {
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
   if (s.units) s = { ...s, units: { ...s.units, own: s.units.own.map(x => ({ ...x, order: x.order.map(keep) })) } };
-  return seated({ ...withLiberos(s, liberos), text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+  return seated({ ...withTrained(withLiberos(s, liberos), stillTrained(s, names)), text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
 const liberosOf = s => s.liberos ?? [];
 function withLiberos({ liberos, ...s }, now) { return now.length ? { ...s, liberos: now } : s; }
@@ -848,13 +902,14 @@ function setGame(s, game) {
   if (game === s.game) return s;
   if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
   if (!GAMES[game].libero) s = setLiberos(s, []);
+  if (!SPORTS[GAMES[game].sport].front) { const { uncontested, ...rest } = withTrained(s, []); s = rest; }
   s = setByLines(s, SPORTS[GAMES[game].sport].units === 'always');
   const formation = Object.keys(GAMES[game].formations)[0], size = GAMES[game].formations[formation].length;
   const usual = timeOf(s.game), untouched = Object.keys(usual).every(k => usual[k] === s[k]);      // a time the coach has set stays
   const next = { ...s, ...(untouched ? timeOf(game) : {}), game, formation };
   if (GAMES[game].sport === GAMES[s.game].sport) return moveTo(s, next);
   const everybody = [...s.court.filter(Boolean), ...s.bench];
-  return { ...next, court: Array.from({ length: size }, (_, i) => everybody[i] ?? null), bench: everybody.slice(size) };
+  return seated({ ...next, court: Array.from({ length: size }, (_, i) => everybody[i] ?? null), bench: everybody.slice(size) });
 }
 function setTime(s, part) {
   if (sportOf(s).sets) { const next = { ...s, ...part }; return { ...next, periods: next.periods > 3 ? 5 : 3, minutes: 1, changes: next.changes ? 1 : 0 }; }
@@ -885,9 +940,10 @@ function isState(s) {
   if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
+  if ((s.trained !== undefined && (!sportOf(s).front || !Array.isArray(s.trained) || !s.trained.length || new Set(s.trained).size !== s.trained.length || !s.trained.every(n => s.names.includes(n)))) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];
   return s.court.length === spotsOf(s).length && placed.every(text) && [...placed].sort().join('\n') === [...s.names].sort().join('\n')
-    && new Set(placed).size === placed.length && !(s.court.includes(null) && s.bench.length);
+    && new Set(placed).size === placed.length && !(s.court.slice(frontOf(s)).includes(null) && s.bench.length);
 }
 const MOST_LINES = 4;
 const upTo = k => Array.from({ length: k }, (_, i) => i), nameKey = list => [...list].sort().join('\n');
@@ -1023,7 +1079,7 @@ function timeThere(s, name) {
 const secondKeeper = s => (s.second && s.second !== s.court[0] ? s.second : s.bench[0] ?? s.court.slice(1).find(Boolean) ?? null);
 function inputOf(s) {
   const blocks = sureOf(s), goal = sportOf(s).keeper, skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
-  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble }));
+  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...(frontOf(s) && !isTrained(s, name) ? { not: lines[0] } : {}) }));
   const there = (name, b) => name !== null && players[index(name)].from <= b && b < players[index(name)].to;
   const change = goal && s.keeperChanges && canChangeKeeper(s), second = secondKeeper(s);
   return {
@@ -1069,7 +1125,7 @@ function settle(before, after) {
 function schedule(s) {
   if (s.units) return byLines(s);
   const plan = fair(s), length = lengthOf(s), goal = sportOf(s).keeper, name = p => (p === null ? null : s.names[p]);
-  const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name));
+  const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name)).map(court => frontFirst(s, court));
   const courts = inPlace(s, base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court)), sure = courts.slice(0, sureOf(s));
   const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: s.edits.some(e => e.block === b) }));
   const players = s.names.map((who, p) => {
@@ -1109,7 +1165,8 @@ const isThere = (s, name, b) => { const { from, to } = timeThere(s, name); retur
 const minutes = m => `${Math.floor(m) || (m % 1 ? '' : 0)}${m % 1 ? '½' : ''}`;
 const amount = (s, n) => `${minutes(n)} ${sportOf(s).sets ? (n > 1 ? 'sets' : 'set') : n === 1 ? 'minute' : 'minutes'}`;
 function words(s, courts, base, players) {
-  const all = [], empty = Math.max(0, ...courts.map(c => c.filter(n => n === null).length));
+  const all = [], empty = Math.max(0, ...courts.map(c => c.slice(frontOf(s)).filter(n => n === null).length));
+  if (frontOf(s)) all.push(...frontWords(s, courts));
   if (empty) all.push(empty === 1 ? 'You are one player short: a spot stays empty.' : `You are ${empty} players short: some spots stay empty.`);
   const counted = players.filter(p => p.target !== null), most = (list, by) => list.reduce((a, p) => (by(p) > by(a) || (by(p) === by(a) && p.total !== p.was && a.total === a.was) ? p : a));
   if (s.edits.length && counted.length > 1) {
@@ -1125,8 +1182,16 @@ function words(s, courts, base, players) {
   }
   const twice = (rows, name) => rows.some((c, b) => b && isThere(s, name, b) && isThere(s, name, b - 1) && !c.includes(name) && !rows[b - 1].includes(name));
   for (const p of players) if (p.note.noDouble && twice(courts, p.name)) all.push(twice(base, p.name) ? `${p.name} still sits twice in a row: fair minutes come first.` : `${p.name} now sits twice in a row.`);
+  const little = sportOf(s).front ? players.filter(p => !p.from && p.to === courts.length && p.total * 2 < s.periods * s.minutes).map(p => p.name) : [];
+  if (little.length) all.push(`${little.length > 3 ? `${little.length} players play` : `${[little.slice(0, -1).join(', '), little.at(-1)].filter(Boolean).join(' and ')} ${little.length > 1 ? 'play' : 'plays'}`} less than half of the match.`);
   return all;
 }
+function frontMissing(s, courts) {
+  const missing = courts.map(c => c.slice(0, frontOf(s)).filter(n => n === null).length), most = Math.max(...missing), b = missing.indexOf(most), when = missing.every(k => k === most) ? '' : b ? ` from ${longTime(s, b)}` : ' at the start';
+  return most ? { most, words: `${missingWords(most)}${when}.` } : null;
+}
+function frontWords(s, courts) { const m = frontMissing(s, courts); return m ? [`${m.words} ${m.most === 1 ? 'That place stays' : 'Those places stay'} empty.`] : []; }
+const missingWords = n => `Front row: ${n} trained ${n === 1 ? 'player is' : 'players are'} missing`;
 function swapInBlock(s, b, one, two) {
   if (s.units) {
     const x = schedule(s).blocks[b], name = at => ('court' in at ? x.court[at.court] : x.bench[at.bench]);
@@ -1137,9 +1202,9 @@ function swapInBlock(s, b, one, two) {
   [la[i], lb[j]] = [lb[j], la[i]];
   if (b === 0) {
     const rest = [...s.bench, ...s.court].filter(n => n !== null && !court.includes(n));
-    return settle(s, { ...s, court: court.map(n => n ?? rest.shift() ?? null), bench: rest });
+    return refusal(s, court, rest) ? s : settle(s, seated({ ...s, court, bench: rest }));
   }
-  if (inSet(s, b) && 'court' in one && 'court' in two) return s;
+  if ((inSet(s, b) && 'court' in one && 'court' in two) || refusal(s, court, bench)) return s;
   const others = s.edits.filter(e => e.block !== b), was = schedule({ ...s, edits: others }).blocks[b].court;
   return { ...s, remade: false, edits: JSON.stringify(court) === JSON.stringify(was) ? others : [...others, { block: b, court }] };
 }
@@ -1149,7 +1214,7 @@ function sheetOf(s) {
   const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
   const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
     .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
-  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}) };
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
 }
 function readSheet(x) {
   if (x.lines) {
@@ -1161,7 +1226,7 @@ function readSheet(x) {
   const length = lengthOf(x), all = blocksOf(x), goal = sportOf(x).keeper, { sets } = sportOf(x), sure = x.courts.slice(0, sureOf(x));
   const players = x.names.map(name => {
     const total = sure.filter(c => c.includes(name)).length, inGoal = goal ? x.courts.filter(c => c[0] === name).length : 0, { from, to } = timeThere(x, name);
-    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : ''].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
+    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : '', trainedOf(x).includes(name) ? 'front row' : ''].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
   }), last = p => p.keeper || !!p.libero;
   return {
     title: `${titleOf(x)}, ${!sets ? `${x.periods} × ${x.minutes} minutes` : `${x.allSets ? '' : 'best of '}${x.periods} sets`}`,
@@ -1177,7 +1242,7 @@ function withoutNames(names) {
     return one;
   });
 }
-function relabel(x, labels) {
+function relabel({ trained, ...x }, labels) {
   const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
   if (x.lines) return { ...x, names: labels, lines: { ...x.lines, keeper: to(x.lines.keeper), other: to(x.lines.other), orders: x.lines.orders.map(o => o.map(to)) } };
   return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}) };
@@ -1201,6 +1266,7 @@ function pack(x) {
     return ending();
   }
   put(x.periods, 3); if (kind === 3) { put(x.changes, 1); put(+!!x.allSets, 1); put(liberosOf(x).length, 2); for (const name of liberosOf(x)) put(who(name), 5); } else { put(x.minutes, 6); put(x.changes, 3); }
+  if (sportOf(x).front) put(+!!x.uncontested, 1);
   put(x.names.length, 5); put(x.notes.length, 5);
   for (const n of x.notes) { put(who(n.name), 5); put(n.from / length, 5); put(n.to === null ? blocksOf(x) : n.to / length, 5); }
   for (const name of x.courts.flat()) put(who(name), 5);
@@ -1218,6 +1284,7 @@ function unpack(packed) {
   if (link === 4) return unpackLines({ game, formation }, take, () => { const bytes = []; while (at + 8 <= bits.length) bytes.push(take(8)); return new TextDecoder().decode(new Uint8Array(bytes)).split('\n'); });
   let x = { game, formation, periods: take(3) }, liberos = [];
   if (link === 3) { x = setAllSets({ ...x, minutes: 1, changes: take(1) }, take(1)); liberos = Array.from({ length: take(2) }, () => take(5)); } else x = { ...x, minutes: take(6), changes: take(3) };
+  if (sportOf(x).front && take(1)) x = { ...x, uncontested: true };
   const count = take(5), late = take(5);
   if (!isTime(x) || !count || count > MOST || late > count) return null;
   const blocks = blocksOf(x), length = lengthOf(x), notes = Array.from({ length: late }, () => [take(5), take(5), take(5)]);
@@ -1238,6 +1305,7 @@ function unpackLines(what, take, rest) {
   if (!orders.every(o => new Set([...o, keeper, ...(other === NOBODY ? [] : [other])]).size === n && o.every(i => i < n))) return null;
   return { ...x, names, notes: [], lines: { count, forwards, keeper: names[keeper], other: other === NOBODY ? null : names[other], share, orders: orders.map(o => o.map(i => names[i])) } };
 }
+const frontLine = x => (x.uncontested ? 'Uncontested scrums.' : sportOf(x).front ? frontMissing(x, x.courts)?.words ?? '' : '');
 const SERVE = ['We serve first: P1 serves.', 'They serve first: P2 serves.'];
 const lineWords = x => [...goalWords(x, x.lines), `${countWords(x.lines.count)} take turns.`, ...(readSheet(x).blocks[0]?.over.length ? [`In no line: ${readSheet(x).blocks[0].over.join(', ')}`] : [])];
 const setsWords = x => (x.allSets ? 'Sets' : `Sets (${(x.periods + 1) / 2} of ${x.periods} are certain)`);
@@ -1316,9 +1384,10 @@ function drawSheet(x, court, measure) {
   let down = 54 + courtHigh + 16;
   const each = SIDE / Math.ceil(start.bench.length / 5) - 8, bench = [[]];
   for (const name of start.bench) { const text = start.bench.length < 6 || measure(start.bench.join(', '), 11, false) < 4 * SIDE ? cut(name, 11, false, SIDE - 8) : cut(name, 11, false, each); if (measure([...bench.at(-1), text].join(', '), 11, false) > SIDE - 6) bench.push([]); bench.at(-1).push(text); }
-  const wrapped = line => line.split(' ').reduce((all, w) => { const longer = `${all.at(-1)} ${w}`.trim(); return measure(longer, 11, false) <= SIDE ? [...all.slice(0, -1), longer] : [...all, w]; }, ['']);
-  if (sets || lines) for (const line of lines ? lineWords(x).flatMap(wrapped) : SERVE) { page.push(write(x0, down, cut(line, 11, false, SIDE), 11)); down += 14; }
+  const wrapped = (line, bold = false) => line.split(' ').reduce((all, w) => { const longer = `${all.at(-1)} ${w}`.trim(); return measure(longer, 11, bold) <= SIDE ? [...all.slice(0, -1), longer] : [...all, w]; }, ['']);
+  if (sets || lines) for (const line of lines ? lineWords(x).flatMap(l => wrapped(l)) : SERVE) { page.push(write(x0, down, cut(line, 11, false, SIDE), 11)); down += 14; }
   else {
+    if (frontLine(x)) { for (const line of wrapped(frontLine(x), !x.uncontested)) { page.push(write(x0, down, line, 11, { bold: !x.uncontested })); down += 14; } down += 2; }
     page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
     (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
   }
@@ -1341,16 +1410,16 @@ const VERSION = 1;
 function packTeam(s) {
   const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
   const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
-    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
+    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets] : []), ...(sportOf(s).front ? [trainedOf(s).map(at), +!!s.uncontested] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function unpackTeam(text) {
   try {
     const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
-    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), bySets = !!sportOf({ game }).sets;
+    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), { sets: bySets, front } = sportOf({ game });
     const name = i => (i === -1 ? null : names[i]);
     const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
-      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(liberos && !bySets ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets ? { allSets: true } : {}) });
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}) });
     return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
   } catch { return null; }
 }
@@ -1455,6 +1524,8 @@ function hint() {
   if (chosen) return `${nameAt(chosen) ?? 'Empty spot'}: now tap the other player.`;
   if (step === 'plan' && !wide.matches) return openBlock === null || !players ? '' : 'Tap two to swap, or drag.';
   if (!players) return 'Add your players first.';
+  const front = state.court.slice(0, frontOf(state)).filter(n => n === null).length;
+  if (front) return `${missingWords(front)}.`;
   if (empty) return `${empty === 1 ? '1 spot is' : `${empty} spots are`} empty.`;
   return 'Tap two to swap, or drag.';
 }
@@ -1501,6 +1572,7 @@ function show() {
   $('time-box').hidden = !!sets; $('sets-box').hidden = $('serve').hidden = !sets;
   for (const r of document.querySelectorAll('[name="sets"]')) { r.checked = +r.value === state.periods; r.nextSibling.textContent = `${state.allSets ? '' : 'Best of '}${r.value}${state.allSets ? ' sets' : ''}`; }
   $('every-set').checked = !!state.allSets; $('pairs').checked = state.changes === 1;
+  showFront();
   const liberos = liberosOf(state), nobody = ['', 'Nobody'], but = no => state.names.filter(n => n !== no).map(n => [n, n]);
   $('libero-box').hidden = !GAMES[state.game].libero || (state.names.length <= spotsOf(state).length && !liberos.length);
   options($('libero-1'), [nobody, ...but(liberos[1])], liberos[0] ?? ''); options($('libero-2'), [nobody, ...but(liberos[0])], liberos[1] ?? ''); $('libero-more').hidden = !liberos.length;
@@ -1521,6 +1593,15 @@ function show() {
   if (!state.names.length) askNames(false);
   showPlan();
 }
+function showFront() {
+  const { front } = sportOf(state), box = $('trained'); $('front-box').hidden = !front; if (!front) return;
+  $('front-ticks').hidden = !!state.uncontested; $('uncontested').checked = !!state.uncontested;
+  while (box.children.length > state.names.length) box.lastChild.remove();
+  while (box.children.length < state.names.length) { const tick = el('input'); tick.type = 'checkbox'; box.append(el('label', '', tick, el('span'))); }
+  state.names.forEach((name, i) => { const [tick, words] = box.children[i].children; tick.value = name; tick.checked = isTrained(state, name); words.textContent = name; });
+  $('about-front').textContent = state.names.length ? `${frontWord(state)} Only you set a tick, and only players with one stand at 1, 2 and 3.` : 'Add your players first, then tick who is trained.';
+}
+const frontWord = s => { const n = s.court.slice(0, frontOf(s)).filter(x => x === null).length, k = s.names.filter(x => isTrained(s, x)).length; return n ? `${missingWords(n)}.` : `${k} players are ticked.`; };
 function showLines(units) {
   $('kind-box').hidden = units !== 'choice'; $('lines-box').hidden = !state.units;
   for (const r of document.querySelectorAll('[name="kind"]')) r.checked = (r.value === 'lines') === !!state.units;
@@ -1535,7 +1616,7 @@ function showLines(units) {
 }
 function showCourt(court, sport) {
   for (const c of court.querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== sport);
-  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width);
+  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width); court.classList.toggle('full', !!view?.close);
 }
 function options(select, all, value) {
   const of = JSON.stringify(all);
@@ -1546,7 +1627,7 @@ function team(on, men, benchBox) {
   const spots = spotsOf(state), { court, bench, places } = teamOn(on), turns = !!places && !state.court.includes(null);
   buttons(men, spots.length, (b, i) => {
     const at = { on, court: i }, pos = spots[i][0], name = court[i], { left, top } = onPage(state.game, spots[i]);
-    paint(b, at, name, `${name ?? (turns ? 'By turns' : 'Empty spot')}, ${pos}`);
+    paint(b, at, name, `${name ?? (turns ? 'By turns' : 'Empty spot')}, ${/^\d/.test(pos) ? 'number ' : ''}${pos}`);
     b.style.left = `${left}%`; b.style.top = `${top}%`;
     b.classList.toggle('empty', name === null); if (name === null && turns) b.lastChild.textContent = 'by turns';
     b.classList.toggle('turns', name === null && turns);
@@ -1623,7 +1704,7 @@ function drawPlan() {
   $('late').hidden = !!units || !state.notes.some(x => x.from || x.to !== null);
   rows($('minutes-of'), order.length, (b, i) => {
     const p = order[i];
-    const notes = units ? '' : [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : ''].filter(Boolean).join(', ');
+    const notes = units ? '' : [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : '', isTrained(state, p.name) ? 'front row' : ''].filter(Boolean).join(', ');
     b.replaceChildren(...minutesRow(p, all, notes));
     b.classList.toggle('keeper', p.keeper); b.disabled = !!p.libero || !!units;
     b.dataset.player = p.name; b.setAttribute('aria-expanded', p.name === openPlayer);
@@ -1641,6 +1722,7 @@ function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
   b.dataset.at = JSON.stringify(at);
   b.lastChild.textContent = name ?? '';
+  const ticked = name !== null && !!frontOf(state) && isTrained(state, name); b.classList.toggle('ticked', ticked); if (ticked) label += ', trained for the front row';
   b.setAttribute('aria-label', label);
   b.setAttribute('aria-pressed', isChosen(at));
 }
@@ -1668,6 +1750,9 @@ function trade(a, b) {
     return change(swap(state, { court: 0 }, { court: one === null ? state.court.indexOf(who) : state.court.findIndex((n, i) => i > 0 && (n === null || n === two)) }), 'the swap', { say: `${who} has a new spot.` });
   }
   const say = one === null || two === null ? `${one ?? two} has a new spot.` : `${one} and ${two} swapped.`;
+  const [court, bench] = [[...teamOn(a.on).court], [...teamOn(a.on).bench]], list = at => ('court' in at ? [court, at.court] : [bench, at.bench]), [la, i] = list(a), [lb, j] = list(b);
+  [la[i], lb[j]] = [two, one]; const why = refusal(state, court, bench.filter(n => n !== null));
+  if (why) { chosen = null; show(); return tell(why); }
   if (a.on !== 'plan') return change(state.units ? changePlaces(state, one, two) : swap(state, a, b), 'the swap', { say });
   const next = swapInBlock(state, openBlock, a, b);
   if (next === state) { chosen = null; show(); return tell(state.units ? 'Choose the goalkeeper in the line-up.' : 'Within a set nobody changes the place. Swap with the bench.'); }
@@ -1878,7 +1963,7 @@ function showShared() {
     man.style.left = `${left}%`; man.style.top = `${top}%`; man.style.width = `max(var(--man), ${roomFor(shared, i)}%)`;
     return man;
   }));
-  $('shared-bench').textContent = lines ? lineWords(shared).join(' ') : sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
+  $('shared-bench').textContent = lines ? lineWords(shared).join(' ') : sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `${frontLine(shared) ? `${frontLine(shared)} ` : ''}Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
   if (sets) { $('h-shared-start').textContent = 'Set 1'; $('h-shared-changes').textContent = 'Sets'; $('h-shared-minutes').textContent = setsWords(shared); $('shared-changes').className = 'in-sets'; }
   if (lines) { $('h-shared-start').textContent = 'Line 1 and pair 1'; $('h-shared-changes').textContent = 'Lines'; $('h-shared-minutes').textContent = 'Minutes, about'; $('shared-changes').className = 'in-sets'; }
   const still = !sets && !lines && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
@@ -1894,6 +1979,8 @@ document.addEventListener('change', e => {
   if (e.target.name === 'kind') { const next = setByLines(state, e.target.value === 'lines'); change(next, 'the kind of plan', { say: rhythm(next) }); }
   if (e.target.name === 'lines' || e.target.name === 'defenders') { const next = chooseCount(state, +(e.target.name !== 'lines'), +e.target.value); change(next, 'the number of lines', { say: `${countWords(countOf(next))}.` }); }
   if (e.target.name === 'equal') { const next = { ...state, units: { ...state.units, share: e.target.value === 'equal' } }; change(next, 'equal time', { say: shareWords(next) }); }
+  if (e.target.closest('#trained')) { const next = setTrained(state, e.target.value, e.target.checked); change(next, 'the tick for the front row', { say: `${e.target.value}: ${e.target.checked ? 'ticked' : 'no tick'}. ${frontWord(next)}` }); }
+  if (e.target.id === 'uncontested') change(setUncontested(state, e.target.checked), 'uncontested scrums', { say: e.target.checked ? 'Uncontested scrums: anybody may stand in the front row.' : 'Only ticked players stand in the front row.' });
   if (e.target.name === 'sets') sets(setTime(state, { periods: +e.target.value }));
   if (e.target.id === 'every-set') sets(setAllSets(state, e.target.checked));
   if (e.target.id === 'pairs') sets(setTime(state, { changes: +e.target.checked }));

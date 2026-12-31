@@ -70,7 +70,7 @@ test('18 players and 8 blocks: short enough for every messenger, in letters they
 test('a link from today opens the same sheet for ever', () => {
   const x = unpack('FAnkwAAiGQpjoAkQyKWdAEhGVSzIAkQykWdAEhGoizIAkIlFWY5uFJgUghSmFJwUmhSKFLQUjBSkFJQUkgpw');
   same([x.game, x.formation, x.periods, x.minutes, x.changes, x.names.join(' '), x.courts[0].join(' ')], ['9v9', '3-2-3', 2, 30, 2, '7 L A S N M E Z F R J I', '7 L A S N M E Z F'], 'the sheet');
-  same(Object.entries(GAMES).map(([g, { formations }]) => `${g}: ${Object.keys(formations).join(' ')}`), ['5v5: ', '7v7: 2-3-1 3-2-1 2-2-2 2-1-2-1', '9v9: 3-2-3 3-3-2 3-4-1 2-4-2', '11v11: 4-3-3 4-4-2 4-2-3-1 3-5-2 4-1-4-1 5-3-2', 'football_5v5: 1-2-1 2-2 2-1-1', 'futsal: 1-2-1 2-2 1-3 3-1', 'handball: ', 'netball: ', 'hockey_11v11: 4-3-3 4-4-2 3-4-3 3-3-3-1', 'hockey_7v7: 2-3-1 3-2-1 2-2-2', 'lacrosse: ', 'water_polo: ', 'floorball: ', 'volleyball: ', 'volleyball_4v4: Diamond Square', 'ice_hockey: '], 'new ones go to the end');
+  same(Object.entries(GAMES).map(([g, { formations }]) => `${g}: ${Object.keys(formations).join(' ')}`), ['5v5: ', '7v7: 2-3-1 3-2-1 2-2-2 2-1-2-1', '9v9: 3-2-3 3-3-2 3-4-1 2-4-2', '11v11: 4-3-3 4-4-2 4-2-3-1 3-5-2 4-1-4-1 5-3-2', 'football_5v5: 1-2-1 2-2 2-1-1', 'futsal: 1-2-1 2-2 1-3 3-1', 'handball: ', 'netball: ', 'hockey_11v11: 4-3-3 4-4-2 3-4-3 3-3-3-1', 'hockey_7v7: 2-3-1 3-2-1 2-2-2', 'lacrosse: ', 'water_polo: ', 'floorball: ', 'volleyball: ', 'volleyball_4v4: Diamond Square', 'ice_hockey: ', 'rugby_15: ', 'rugby_10: ', 'rugby_7: '], 'new ones go to the end');
 });
 test('a link that is cut short, changed or made up opens nothing', () => {
   const good = pack(sheetOf(team('9v9', 12, [2, 30, 2])));

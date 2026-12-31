@@ -157,7 +157,7 @@ const pick = async (p, sport) => { await p.click('#more-sports'); await p.click(
 test('choosing a sport: two taps, one row that never grows, the one used last comes first', async b => {
   const { ctx, p } = await open(b, [320, 568]), top = () => p.$eval('#names', e => Math.round(e.getBoundingClientRect().top)), was = await top();
   same([await shownSports(p), await p.isVisible('#all-sports'), await p.evaluate(() => localStorage.getItem('courtdraw_match_day_sports'))], [['football', 'basketball'], false, null], 'the first visit');
-  await p.click('#more-sports'); same(await p.$$eval('#all-sports button:not([hidden])', all => all.map(e => e.textContent)), ['Field hockey', 'Floorball', 'Futsal', 'Handball', 'Ice hockey', 'Men’s lacrosse', 'Netball', 'Volleyball', 'Water polo'], 'the others');
+  await p.click('#more-sports'); same(await p.$$eval('#all-sports button:not([hidden])', all => all.map(e => e.textContent)), ['Field hockey', 'Floorball', 'Futsal', 'Handball', 'Ice hockey', 'Men’s lacrosse', 'Netball', 'Rugby union', 'Volleyball', 'Water polo'], 'the others');
   assert(await p.$$eval('#all-sports button:not([hidden])', all => all.every(e => { const r = e.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 && r.bottom <= document.querySelector('#bar').getBoundingClientRect().top; })), 'not all in sight');
   await p.click('#all-sports [data-sport="field_hockey"]'); same([await chosen(p), await shownSports(p), await p.isVisible('#all-sports'), await top()], ['field_hockey', ['field_hockey', 'football'], false, was], 'hockey, and the players are where they were');
   assert(await p.isVisible('label:has([value="hockey_7v7"])') && !await p.isVisible('label:has([value="9v9"])'), 'the sizes of hockey');

@@ -1,10 +1,10 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, isState, liberosOf, noteOf, onBoard, onPage, parseNames, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTime, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, frontOf, isState, isTrained, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTime, setTrained, setUncontested, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
 import { changePlaces, chooseCount, countOf, countWords, halfOf, lineUp, otherKeeper, possibleCounts, shareWords, skatersOf, suggested } from './lines.mjs';
-import { amount, backToFair, blocksOf, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
-import { SERVE, asSvg, drawSheet, lineWords, pack, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
+import { amount, backToFair, blocksOf, isReady, lengthOf, longTime, minutes, missingWords, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
+import { SERVE, asSvg, drawSheet, frontLine, lineWords, pack, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
@@ -83,6 +83,8 @@ function hint() {
   if (chosen) return `${nameAt(chosen) ?? 'Empty spot'}: now tap the other player.`;
   if (step === 'plan' && !wide.matches) return openBlock === null || !players ? '' : 'Tap two to swap, or drag.';
   if (!players) return 'Add your players first.';
+  const front = state.court.slice(0, frontOf(state)).filter(n => n === null).length;
+  if (front) return `${missingWords(front)}.`;
   if (empty) return `${empty === 1 ? '1 spot is' : `${empty} spots are`} empty.`;
   return 'Tap two to swap, or drag.';
 }
@@ -137,6 +139,7 @@ function show() {
   $('time-box').hidden = !!sets; $('sets-box').hidden = $('serve').hidden = !sets;
   for (const r of document.querySelectorAll('[name="sets"]')) { r.checked = +r.value === state.periods; r.nextSibling.textContent = `${state.allSets ? '' : 'Best of '}${r.value}${state.allSets ? ' sets' : ''}`; }
   $('every-set').checked = !!state.allSets; $('pairs').checked = state.changes === 1;
+  showFront();
   const liberos = liberosOf(state), nobody = ['', 'Nobody'], but = no => state.names.filter(n => n !== no).map(n => [n, n]);
   $('libero-box').hidden = !GAMES[state.game].libero || (state.names.length <= spotsOf(state).length && !liberos.length);
   options($('libero-1'), [nobody, ...but(liberos[1])], liberos[0] ?? ''); options($('libero-2'), [nobody, ...but(liberos[0])], liberos[1] ?? ''); $('libero-more').hidden = !liberos.length;
@@ -159,6 +162,16 @@ function show() {
   if (!state.names.length) askNames(false);
   showPlan();
 }
+// The front row: a tick for each player, and only the coach sets it.
+function showFront() {
+  const { front } = sportOf(state), box = $('trained'); $('front-box').hidden = !front; if (!front) return;
+  $('front-ticks').hidden = !!state.uncontested; $('uncontested').checked = !!state.uncontested;
+  while (box.children.length > state.names.length) box.lastChild.remove();
+  while (box.children.length < state.names.length) { const tick = el('input'); tick.type = 'checkbox'; box.append(el('label', '', tick, el('span'))); }
+  state.names.forEach((name, i) => { const [tick, words] = box.children[i].children; tick.value = name; tick.checked = isTrained(state, name); words.textContent = name; });
+  $('about-front').textContent = state.names.length ? `${frontWord(state)} Only you set a tick, and only players with one stand at 1, 2 and 3.` : 'Add your players first, then tick who is trained.';
+}
+const frontWord = s => { const n = s.court.slice(0, frontOf(s)).filter(x => x === null).length, k = s.names.filter(x => isTrained(s, x)).length; return n ? `${missingWords(n)}.` : `${k} players are ticked.`; };
 // By lines: how many, the same ones or equal time, and what that would change.
 function showLines(units) {
   $('kind-box').hidden = units !== 'choice'; $('lines-box').hidden = !state.units;
@@ -175,7 +188,7 @@ function showLines(units) {
 // A court that is shown from end to end is narrower, or it would not fit on a phone.
 function showCourt(court, sport) {
   for (const c of court.querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== sport);
-  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width);
+  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width); court.classList.toggle('full', !!view?.close);
 }
 function options(select, all, value) {
   const of = JSON.stringify(all);
@@ -187,7 +200,7 @@ function team(on, men, benchBox) {
   const spots = spotsOf(state), { court, bench, places } = teamOn(on), turns = !!places && !state.court.includes(null);
   buttons(men, spots.length, (b, i) => {
     const at = { on, court: i }, pos = spots[i][0], name = court[i], { left, top } = onPage(state.game, spots[i]);
-    paint(b, at, name, `${name ?? (turns ? 'By turns' : 'Empty spot')}, ${pos}`);
+    paint(b, at, name, `${name ?? (turns ? 'By turns' : 'Empty spot')}, ${/^\d/.test(pos) ? 'number ' : ''}${pos}`);
     b.style.left = `${left}%`; b.style.top = `${top}%`;
     b.classList.toggle('empty', name === null); if (name === null && turns) b.lastChild.textContent = 'by turns';
     b.classList.toggle('turns', name === null && turns);
@@ -273,7 +286,7 @@ function drawPlan() {
   $('late').hidden = !!units || !state.notes.some(x => x.from || x.to !== null);
   rows($('minutes-of'), order.length, (b, i) => {
     const p = order[i];
-    const notes = units ? '' : [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : ''].filter(Boolean).join(', ');
+    const notes = units ? '' : [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : '', isTrained(state, p.name) ? 'front row' : ''].filter(Boolean).join(', ');
     b.replaceChildren(...minutesRow(p, all, notes));
     b.classList.toggle('keeper', p.keeper); b.disabled = !!p.libero || !!units;
     b.dataset.player = p.name; b.setAttribute('aria-expanded', p.name === openPlayer);
@@ -291,6 +304,7 @@ function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
   b.dataset.at = JSON.stringify(at);
   b.lastChild.textContent = name ?? '';
+  const ticked = name !== null && !!frontOf(state) && isTrained(state, name); b.classList.toggle('ticked', ticked); if (ticked) label += ', trained for the front row';
   b.setAttribute('aria-label', label);
   b.setAttribute('aria-pressed', isChosen(at));
 }
@@ -325,6 +339,10 @@ function trade(a, b) {
     return change(swap(state, { court: 0 }, { court: one === null ? state.court.indexOf(who) : state.court.findIndex((n, i) => i > 0 && (n === null || n === two)) }), 'the swap', { say: `${who} has a new spot.` });
   }
   const say = one === null || two === null ? `${one ?? two} has a new spot.` : `${one} and ${two} swapped.`;
+  // Said with the reason, and nothing changes.
+  const [court, bench] = [[...teamOn(a.on).court], [...teamOn(a.on).bench]], list = at => ('court' in at ? [court, at.court] : [bench, at.bench]), [la, i] = list(a), [lb, j] = list(b);
+  [la[i], lb[j]] = [two, one]; const why = refusal(state, court, bench.filter(n => n !== null));
+  if (why) { chosen = null; show(); return tell(why); }
   if (a.on !== 'plan') return change(state.units ? changePlaces(state, one, two) : swap(state, a, b), 'the swap', { say });
   const next = swapInBlock(state, openBlock, a, b);
   if (next === state) { chosen = null; show(); return tell(state.units ? 'Choose the goalkeeper in the line-up.' : 'Within a set nobody changes the place. Swap with the bench.'); }
@@ -566,7 +584,7 @@ function showShared() {
     man.style.left = `${left}%`; man.style.top = `${top}%`; man.style.width = `max(var(--man), ${roomFor(shared, i)}%)`;
     return man;
   }));
-  $('shared-bench').textContent = lines ? lineWords(shared).join(' ') : sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
+  $('shared-bench').textContent = lines ? lineWords(shared).join(' ') : sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `${frontLine(shared) ? `${frontLine(shared)} ` : ''}Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
   if (sets) { $('h-shared-start').textContent = 'Set 1'; $('h-shared-changes').textContent = 'Sets'; $('h-shared-minutes').textContent = setsWords(shared); $('shared-changes').className = 'in-sets'; }
   if (lines) { $('h-shared-start').textContent = 'Line 1 and pair 1'; $('h-shared-changes').textContent = 'Lines'; $('h-shared-minutes').textContent = 'Minutes, about'; $('shared-changes').className = 'in-sets'; }
   const still = !sets && !lines && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
@@ -584,6 +602,8 @@ document.addEventListener('change', e => {
   if (e.target.name === 'kind') { const next = setByLines(state, e.target.value === 'lines'); change(next, 'the kind of plan', { say: rhythm(next) }); }
   if (e.target.name === 'lines' || e.target.name === 'defenders') { const next = chooseCount(state, +(e.target.name !== 'lines'), +e.target.value); change(next, 'the number of lines', { say: `${countWords(countOf(next))}.` }); }
   if (e.target.name === 'equal') { const next = { ...state, units: { ...state.units, share: e.target.value === 'equal' } }; change(next, 'equal time', { say: shareWords(next) }); }
+  if (e.target.closest('#trained')) { const next = setTrained(state, e.target.value, e.target.checked); change(next, 'the tick for the front row', { say: `${e.target.value}: ${e.target.checked ? 'ticked' : 'no tick'}. ${frontWord(next)}` }); }
+  if (e.target.id === 'uncontested') change(setUncontested(state, e.target.checked), 'uncontested scrums', { say: e.target.checked ? 'Uncontested scrums: anybody may stand in the front row.' : 'Only ticked players stand in the front row.' });
   if (e.target.name === 'sets') sets(setTime(state, { periods: +e.target.value }));
   if (e.target.id === 'every-set') sets(setAllSets(state, e.target.checked));
   if (e.target.id === 'pairs') sets(setTime(state, { changes: +e.target.checked }));
