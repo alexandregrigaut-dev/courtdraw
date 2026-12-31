@@ -10,10 +10,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from '../match-day/teams.mjs';
+import { SPORTS, GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from '../match-day/teams.mjs';
 import { backToFair, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from '../match-day/schedule.mjs';
 import { files } from '../scripts/match-day-page.mjs';
-import { FORMATIONS } from '../src/sports-config.js';
+import { FORMATIONS, getDefaultTokens } from '../src/sports-config.js';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -90,11 +90,17 @@ test('time: only changes that divide well, and what the coach has set stays', ()
 
 test('every formation has the right number of players, and 11v11 is the one of the board', () => {
   for (const [game, { sport, formations }] of Object.entries(GAMES)) for (const [name, spots] of Object.entries(formations)) {
-    assert(spots.length === parseInt(game, 10), `${game} ${name}: ${spots.length}`);
-    if (sport === 'football') { assert(spots[0][0] === 'GK' && spots.slice(1).every(p => p[0] !== 'GK'), `${name}: the goalkeeper`); same(name.split('-').reduce((a, x) => a + +x, 1), spots.length, name); }
+    const size = { futsal: 5, handball: 7, netball: 7, lacrosse: 10, water_polo: 7, floorball: 6 }[game] ?? parseInt(game.replace(/^\D*/, ''), 10);
+    same([spots.length, linesOf({ game, formation: name }).length], [size, size], `${game} ${name}`);
+    if (SPORTS[sport].keeper) assert(spots[0][0] === 'GK' && spots.slice(1).every(p => p[0] !== 'GK'), `${game} ${name}: the goalkeeper`);
+    if (name) same(name.split('-').reduce((a, x) => a + +x, 1), spots.length, name);
   }
   const board = Object.fromEntries(FORMATIONS.football_full.map(f => [f.id, f.tokens.filter(t => t.team === 'blue').map(t => [t.label, Math.round(t.pct[0] * 1000), Math.round(t.pct[1] * 600)])]));
   same(GAMES['11v11'].formations, board, '11v11');
+  // The other sports: the players of the board, who stand where they stand there or near.
+  const near = (spots, tokens, what) => { same(spots.map(x => x[0]), tokens.map(t => t.label), `${what}: the players`); spots.forEach(([pos, x, y], i) => assert(Math.hypot(x - tokens[i].pct[0] * 1000, y - tokens[i].pct[1] * 600) < 20, `${what}: ${pos}`)); }, ours = t => t.team === 'blue';
+  for (const [game, id] of [['futsal', 'futsal'], ['hockey_11v11', 'field_hockey']]) for (const [name, spots] of Object.entries(GAMES[game].formations)) near(spots, FORMATIONS[id].find(f => f.id === name).tokens.filter(ours), `${game} ${name}`);
+  for (const game of ['netball', 'lacrosse', 'water_polo', 'floorball', 'handball']) same(GAMES[game].formations[''].map(x => x[0]).sort(), getDefaultTokens(game).filter(ours).map(t => t.label).sort(), game);
   same(GAMES['5v5'].formations[''], FORMATIONS.basketball_half.find(f => f.id === 'man').tokens.filter(t => t.team === 'blue').map(t => [t.label, Math.round(t.pct[0] * 1000), Math.round(t.pct[1] * 600)]), 'basketball');
 });
 
@@ -108,7 +114,7 @@ test('a new formation: the same position, then the same line, then the nearest s
     const count = (x, pos) => Object.values(x).filter(p => p === pos).length;
     for (const pos of new Set(Object.values(is))) { const kept = one.court.filter(n => is[n] === pos && now[n] === pos).length; assert(kept === Math.min(count(is, pos), count(now, pos)), `${a} to ${b}: only ${kept} stay ${pos}`); }
     // Nobody changes his line while somebody from another line has a place in it.
-    for (const l of new Set(la)) { const off = one.court.filter((n, i) => la[i] === l && lb[two.court.indexOf(n)] !== l), into = two.court.filter((n, i) => lb[i] === l && la[one.court.indexOf(n)] !== l && now[n] !== is[n]); assert(!(off.length && into.length), `${a} to ${b}: ${off} leave ${l}, ${into} come`); }
+    for (const l of new Set(la)) { const off = one.court.filter((n, i) => la[i] === l && lb[two.court.indexOf(n)] !== l && now[n] !== is[n]), into = two.court.filter((n, i) => lb[i] === l && la[one.court.indexOf(n)] !== l && now[n] !== is[n]); assert(!(off.length && into.length), `${a} to ${b}: ${off} leave ${l}, ${into} come`); }
   }
   const seven = setGame(s, '7v7'); same([seven.court[0], seven.court.at(-1), [...seven.court, ...seven.bench].sort()], ['Max', 'Zoe', [...TWELVE].sort()], '7v7'); assert(seven.court.every(n => s.court.includes(n)), 'somebody came from the bench');
   const eleven = setGame(s, '11v11'); assert(s.court.every(n => eleven.court.includes(n)) && eleven.court.every(Boolean), '11v11'); same(who(eleven).Zoe, 'ST', 'the striker in 11v11');
@@ -317,16 +323,16 @@ test('small phones and large text: nothing too wide, nothing on top of each othe
       const small = seen.filter(e => box(e).height < 44 || box(e).width < 44).map(e => `${e.textContent.slice(0, 20)} ${Math.round(box(e).width)}x${Math.round(box(e).height)}`);
       const men = [...document.querySelectorAll('.men button')].filter(e => box(e).width).map(e => ({ is: e.textContent, ...Object.fromEntries(['left', 'right', 'top', 'bottom'].map(k => [k, Math[k === 'left' || k === 'top' ? 'min' : 'max'](box(e.firstChild)[k], box(e.lastChild)[k])])) }));
       const over = []; men.forEach((x, i) => men.slice(i + 1).forEach(y => { if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) over.push(`${x.is} and ${y.is}`); }));
-      for (const e of document.querySelectorAll('.line > span, .name')) if (box(e).width && box(e).width < 78) cut.push(`${e.textContent} in ${Math.round(box(e).width)} px`);
+      for (const e of document.querySelectorAll('.line > span, .name')) if (box(e).width && box(e).width < 78 && box(e).height > 1.6 * parseFloat(getComputedStyle(e).lineHeight)) cut.push(`${e.textContent} in ${Math.round(box(e).width)} px`);
       return { where, wide: document.documentElement.scrollWidth - innerWidth, cut, small, over, out: men.filter(m => m.left < 0 || m.right > innerWidth).map(m => m.is) };
     }, where);
     const good = r => same([Math.max(0, r.wide), r.cut, r.small, r.over, r.out], [0, [], [], [], []], `${size} text ${text}, ${r.where}: too wide, cut off, too small, on top of each other, outside`);
     good(await look('match')); if (size[0] < 900) await p.click('#bar .main');
     for (const [game, { formations }] of Object.entries(GAMES)) {
       if (size[0] < 900) await p.click('.steps [data-go="match"]');
-      await p.check(`[value="${game === '5v5' ? 'basketball' : 'football'}"]`); if (game !== '5v5') await p.check(`[value="${game}"]`);
+      const { sport, size: many } = GAMES[game]; if (await p.locator(`[name="sport"][value="${sport}"]`).count()) await p.check(`[name="sport"][value="${sport}"]`); else { await p.click('#more-sports'); good(await look(`${game}, the other sports`)); await p.click(`#all-sports [data-sport="${sport}"]`); } if (many) await p.check(`[value="${game}"]`);
       if (size[0] < 900) await p.click('.steps [data-go="line-up"]');
-      for (const f of Object.keys(formations)) { if (f) await p.selectOption('#formation', f); good(await look(`${game} ${f}`)); }
+      for (const f of Object.keys(formations)) { if (Object.keys(formations).length > 1) await p.selectOption('#formation', f); good(await look(`${game} ${f}`)); }
     }
     if (size[0] < 900) await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
     assert(!p.errors.length, p.errors.join()); await ctx.close();

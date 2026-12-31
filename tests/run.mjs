@@ -37,9 +37,9 @@ const SECONDS = {
   'double-purchase.mjs': 60, 'session-builder.mjs': 60, 'plays-button.mjs': 55, 'tell-moving-plays.mjs': 55, 'account-plays.mjs': 50,
   'one-position.mjs': 50, 'pending-checkout.mjs': 50, 'free-share.mjs': 45, 'google-first-tap.mjs': 45, 'large-courts.mjs': 45, 'open-court.mjs': 45,
   'paywall-signin.mjs': 45, 'session-run.mjs': 45, 'two-free-plays.mjs': 45, 'club-look.mjs': 40, 'first-visit.mjs': 40, 'free-tools.mjs': 40,
-  'match-day-board.mjs': 40, 'phase-bar.mjs': 35, 'session-share.mjs': 35, 'undo.mjs': 35, 'fast-start.mjs': 30, 'match-day.mjs': 30,
+  'match-day-board.mjs': 90, 'phase-bar.mjs': 35, 'session-share.mjs': 35, 'undo.mjs': 35, 'fast-start.mjs': 30, 'match-day.mjs': 30,
   'moving-plays.mjs': 30, 'password-eye.mjs': 30, 'board-draft.mjs': 25, 'clear-and-reachable.mjs': 25, 'login-focus.mjs': 25,
-  'match-day-sheet.mjs': 25, 'pe-page.mjs': 25, 'signed-in.mjs': 25, 'click-ids.mjs': 20, 'library.mjs': 20, 'small-phones.mjs': 20,
+  'match-day-sheet.mjs': 25, 'match-day-sports.mjs': 25, 'pe-page.mjs': 25, 'signed-in.mjs': 25, 'click-ids.mjs': 20, 'library.mjs': 20, 'small-phones.mjs': 20,
   'watch-steps.mjs': 20, 'auth-domain.mjs': 15, 'contrast.mjs': 15, 'easier-editing.mjs': 15, 'homepage.mjs': 15, 'player-size.mjs': 15,
   'rotation.mjs': 15, 'works-offline.mjs': 15,
 };

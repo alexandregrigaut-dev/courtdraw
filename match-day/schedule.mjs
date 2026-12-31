@@ -1,9 +1,8 @@
 // Match Day: from the line-up to the plan, with names and minutes, and the
 // changes the coach makes in it. Who plays when comes from plan.mjs.
 import { changesBetween, fairPlan } from './plan.mjs';
-import { GAMES, canChangeKeeper, linesOf, noteOf, spotsOf } from './teams.mjs';
+import { canChangeKeeper, linesOf, noteOf, sportOf, spotsOf } from './teams.mjs';
 
-const hasGoal = s => GAMES[s.game].sport === 'football';
 export const blocksOf = s => s.periods * (s.changes + 1), lengthOf = s => s.minutes / (s.changes + 1);
 
 // The blocks a player is there for. Who comes in the middle of a block starts
@@ -17,7 +16,7 @@ export const secondKeeper = s => (s.second && s.second !== s.court[0] ? s.second
 
 // What fairPlan needs. As long as this is the same, so is the plan.
 export function inputOf(s) {
-  const blocks = blocksOf(s), goal = hasGoal(s), skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
+  const blocks = blocksOf(s), goal = sportOf(s).keeper, skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
   const players = s.names.map(name => ({ ...timeThere(s, name), noDouble: noteOf(s, name).noDouble }));
   const there = (name, b) => name !== null && players[index(name)].from <= b && b < players[index(name)].to;
   const change = goal && s.keeperChanges && canChangeKeeper(s), second = secondKeeper(s);
@@ -48,7 +47,7 @@ export function settle(before, after) {
 //   court    a name or null for each spot, the goalkeeper first
 //   players  [{ name, goal, field, total, fair, keeper, note }]  in minutes
 export function schedule(s) {
-  const plan = fair(s), length = lengthOf(s), goal = hasGoal(s), name = p => (p === null ? null : s.names[p]);
+  const plan = fair(s), length = lengthOf(s), goal = sportOf(s).keeper, name = p => (p === null ? null : s.names[p]);
   const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name));
   const courts = base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court);
   const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: courts[b] !== base[b] }));
@@ -71,17 +70,17 @@ export function blocksFrom(s, courts) {
     };
   });
 }
-// In football the minutes count up: ["30'", 'half-time']. In basketball the clock
-// counts down in each period: ['Q1', '4:00 left'], ['Q2', 'start'].
+// In football the minutes count up: ["30'", 'half-time']. In basketball and others
+// the clock counts down in each period: ['Q1', '4:00 left'], ['Q2', 'start'].
 export function timeOfBlock(s, b) {
   const perPeriod = s.changes + 1, period = Math.floor(b / perPeriod) + 1, inside = b % perPeriod, left = s.minutes - inside * lengthOf(s);
   if (!b) return ['Start', ''];
-  if (!hasGoal(s)) return [`${{ 4: 'Q', 2: 'H' }[s.periods] ?? 'P'}${period}`, inside ? `${Math.floor(left)}:${left % 1 ? '30' : '00'} left` : 'start'];
+  if (sportOf(s).down) return [`${{ 4: 'Q', 2: 'H' }[s.periods] ?? 'P'}${period}`, inside ? `${Math.floor(left)}:${left % 1 ? '30' : '00'} left` : 'start'];
   return [`${minutes(b * lengthOf(s))}'`, inside ? '' : b * 2 === blocksOf(s) ? 'half-time' : s.periods === 4 ? `quarter ${period}` : `period ${period}`];
 }
 // In a list, and beside a name: "Q1, 4:00 left" and "Q1 4:00".
-export const longTime = (s, b) => (hasGoal(s) ? timeOfBlock(s, b)[0] : timeOfBlock(s, b).join(', ').replace(', start', ' start'));
-export const shortTime = (s, b) => (hasGoal(s) ? timeOfBlock(s, b)[0] : timeOfBlock(s, b).join(' ').replace(/ (left|start)$/, ''));
+export const longTime = (s, b) => (sportOf(s).down ? timeOfBlock(s, b).join(', ').replace(', start', ' start') : timeOfBlock(s, b)[0]);
+export const shortTime = (s, b) => (sportOf(s).down ? timeOfBlock(s, b).join(' ').replace(/ (left|start)$/, '') : timeOfBlock(s, b)[0]);
 const isThere = (s, name, b) => { const { from, to } = timeThere(s, name); return b >= from && b < to; };
 
 // 7.5 is "7½".
