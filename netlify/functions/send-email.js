@@ -748,7 +748,7 @@ const templates = {
       label: '🌐 New feature',
       labelColor: '#3b82f6',
       title: 'Your tactics library just got a lot bigger',
-      body: `We just shipped the <strong>Community Library</strong> — a shared collection of ${LIBRARY.length} ready-made plays across 14 sports, built into CourtDraw.<br><br>
+      body: `We just shipped the <strong>Community Library</strong> — a shared collection of ${LIBRARY.length} ready-made plays across ${new Set(LIBRARY.map(play => play.sport)).size} sports, built into CourtDraw.<br><br>
              Open the app, hit the <strong>🌐 Community</strong> button in the toolbar, and you'll find plays for football, basketball, volleyball, tennis, handball, and more — all ready to load onto your board in one click.<br><br>
              No drawing from scratch. No starting from a blank court. ${isPaid ? 'Find a play you like, load it, and make it yours.' : 'Open any play. On your own free court you can change it too.'}<br><br>
              ${proNote}`,
