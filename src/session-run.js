@@ -16,6 +16,7 @@
 #session-run button { color: #fff; font: 700 16px system-ui, sans-serif; border-radius: 12px; border: 1px solid #475569; background: #1e293b; min-height: 44px; padding: 0 14px; }
 #session-run button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 #session-run .sr-exit { flex-shrink: 0; white-space: nowrap; }
+.sr-pro { flex: 0 0 98px; font-size: 13px; line-height: 1.25; text-align: right; color: #cbd5e1; } .sr-pro[hidden], .sr-pro:not([hidden]) + .sr-play { display: none; }
 #session-run .sr-anew { font-size: 13px; padding: 0 8px; white-space: nowrap; }
 .sr-stage { grid-area: stage; min-height: 0; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .sr-stage svg, .sr-stage canvas { display: block; flex-shrink: 0; border-radius: 10px; }
@@ -28,15 +29,17 @@
 .sr-words .sr-note { font-size: clamp(19px, 4.6vmin, 32px); padding: 0 8px; width: 100%; }
 .sr-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 #session-run .sr-clock { font-size: 24px; font-variant-numeric: tabular-nums; min-width: 104px; padding: 0 8px; background: none; border-color: #334155; }
-/* A tap on the minutes stops them: the sign says what it does. */
-.sr-clock::before { content: '❚❚'; font-size: 0.45em; vertical-align: 0.35em; margin-right: 0.7em; color: #cbd5e1; } .sr-clock.rests::before { content: '▶'; font-size: 0.6em; vertical-align: 0.15em; }
+/* A tap on the minutes stops them: the words under them say so, and that it is not the play. */
+#session-run .sr-side .sr-clock { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; gap: 2px; padding: 3px 8px 5px; min-height: 48px; white-space: nowrap; }
+.sr-clock::before { content: '❚❚ Pause clock'; order: 1; font-size: 12px; font-weight: 700; color: #cbd5e1; } .sr-clock.rests::before { content: '▶ Start clock'; }
 #session-run .sr-clock.over { color: #fcd34d; }
 #session-run .sr-clock.rests { color: #94a3b8; border-color: #475569; border-style: dashed; }
 /* Without a drawing the minutes are what is read from the court: size() makes them as large as the room. */
 #session-run .sr-words .sr-clock { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; padding: 0 0 6px; border-color: transparent; font-weight: 800; line-height: 1; white-space: nowrap; }
 #session-run .sr-words .sr-clock.rests { border-color: #475569; }
-.sr-words .sr-clock::before { content: '❚❚ Pause'; order: 1; margin: 4px 0 0; vertical-align: 0; font-size: 16px; line-height: 1.3; font-weight: 700; } .sr-words .sr-clock.rests::before { content: '▶ Go on'; font-size: 16px; vertical-align: 0; }
-#session-run .sr-play { font-size: 14px; min-width: 108px; padding: 0 8px; white-space: nowrap; }
+.sr-words .sr-clock::before { margin: 4px 0 0; font-size: 16px; line-height: 1.3; }
+.sr-done { margin: 0; font: 800 clamp(24px, 6vmin, 44px)/1.25 'Cabinet Grotesk', system-ui, sans-serif; padding: 0 12px; }
+#session-run .sr-play { font-size: 14px; min-width: 122px; padding: 0 8px; white-space: nowrap; }
 .sr-bar { grid-area: bar; display: grid; grid-template-columns: minmax(76px, 1fr) 2fr; gap: 10px; }
 #session-run .sr-bar button { min-height: 72px; font-size: 19px; border-radius: 16px; min-width: 0; }
 #session-run .sr-next { background: #fff; color: #0a1628; border-color: #fff; }
@@ -44,7 +47,7 @@
 #session-run button:disabled { opacity: 0.35; }
 @media (min-width: 700px) and (min-height: 701px) {
   #session-run { gap: 14px; padding-left: calc(24px + env(safe-area-inset-left)); padding-right: calc(24px + env(safe-area-inset-right)); padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-  .sr-text { height: 112px; } .sr-name { font-size: 30px; } .sr-note { font-size: 20px; } #session-run .sr-clock { font-size: 36px; min-width: 160px; } #session-run .sr-play { font-size: 16px; min-width: 130px; }
+  .sr-text { height: 112px; } .sr-name { font-size: 30px; } .sr-note { font-size: 20px; } #session-run .sr-clock { font-size: 36px; min-width: 160px; } #session-run .sr-play { font-size: 16px; min-width: 144px; } .sr-side .sr-clock::before { font-size: 14px; } .sr-words .sr-clock::before { font-size: 20px; }
   #session-run .sr-bar button { min-height: 84px; font-size: 23px; } .sr-next small { font-size: 15px; }
 }
 /* Wider than high: the words and the buttons stand beside the court, so that it is as high as the screen. */
@@ -53,11 +56,11 @@
   .sr-of { display: none; } .sr-at { flex: 1; } .sr-text { height: auto; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; }
   .sr-side { flex-direction: row; justify-content: space-between; }
 }
-@media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 96px; padding: 0 5px; font-size: 13px; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 104px; padding: 0 4px; font-size: 12.5px; } }
 @media (min-aspect-ratio: 5/4) and (max-height: 700px) { #session-run .sr-bar button { min-height: 64px; font-size: 17px; padding: 0 8px; } }
 </style>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="session-run" role="dialog" aria-modal="true" aria-label="Training session" tabindex="-1">
-  <div class="sr-head"><button type="button" class="sr-exit">✕ Exit</button><span class="sr-at" role="status"></span><span class="sr-of"></span><button type="button" class="sr-play"></button></div>
+  <div class="sr-head"><button type="button" class="sr-exit">✕ Exit</button><span class="sr-at" role="status"></span><span class="sr-of"></span><span class="sr-pro" hidden>This play moves with Pro</span><button type="button" class="sr-play"></button></div>
   <div class="sr-stage"></div>
   <div class="sr-text"><div class="sr-say"><h2 class="sr-name"></h2><p class="sr-note"></p></div><div class="sr-side"><button type="button" class="sr-clock"></button><button type="button" class="sr-anew" hidden>From the start</button></div></div>
   <div class="sr-bar"><button type="button" class="sr-back">Back</button><button type="button" class="sr-next"><span></span><small></small></button></div>
@@ -70,6 +73,7 @@
   // ── Where it was, for a phone that closes the page in between ──
   const runKey = () => sessionsKey().replace('sessions', 'session_run');
   function keep() {
+    if (run.after) return;   // the example is not kept
     const { session, at, spent, since } = run;
     try { localStorage.setItem(runKey(), JSON.stringify({ id: session.id, ts: session.ts, at, spent, since, t: Date.now() })); } catch {}
   }
@@ -81,13 +85,16 @@
   const had = () => (run.spent[run.at] || 0) + (run.since ? Date.now() - run.since : 0);
   function rest() { if (run.since) { run.spent[run.at] = had(); run.since = null; } }
   function clock() {
-    const c = $('.sr-clock'), min = run.session.plays[run.at].duration;
+    const p = run.session.plays[run.at];
+    if (!p) return;   // at the end
+    $('.sr-pro').hidden = !forPro(p);
+    const c = $('.sr-clock'), min = p.duration;
     c.style.visibility = min ? '' : 'hidden';
     if (!min) { c.textContent = ''; return; }
     const left = min * 60 - Math.floor(had() / 1000), s = Math.abs(left), text = `${left < 0 ? '+' : ''}${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     if (c.textContent !== text) { const longer = text.length > c.textContent.length; c.textContent = text; if (longer) size(); }
     c.classList.toggle('over', left < 0); c.classList.toggle('rests', !run.since);
-    c.setAttribute('aria-label', `${left < 0 ? 'Over time' : 'Time left'} ${text.replace('+', '')}, ${run.since ? 'pause' : 'go on'}`);
+    c.setAttribute('aria-label', `${run.since ? 'Pause' : 'Start'} clock, ${left < 0 ? 'over time' : 'time left'} ${text.replace('+', '')}`);
   }
 
   // The large minutes: as wide as the room, and never so high that the note has no place.
@@ -96,7 +103,7 @@
   function size() {
     const c = $('.sr-words .sr-clock');
     if (!c) return;
-    const min = run.session.plays[run.at].duration, longest = [`${min}:00`, c.textContent].map(t => { ruler.font = '800 100px system-ui, sans-serif'; return ruler.measureText(t.replace(/\d/g, '0')).width / 100; });
+    const min = run.session.plays[run.at]?.duration, longest = [`${min}:00`, c.textContent].map(t => { ruler.font = '800 100px system-ui, sans-serif'; return ruler.measureText(t.replace(/\d/g, '0')).width / 100; });
     c.style.fontSize = Math.floor(Math.min(stage.clientWidth * 0.94 / Math.max(...longest), stage.clientHeight * 0.4)) + 'px';
   }
 
@@ -108,6 +115,8 @@
     if (!steps?.inApp || run.shared && !mayWatch(id)) return null;   // by link, a play of Pro is its drawing
     return pages[id] ||= _stepsPage(steps.href).then(stepsFrom).catch(() => null);
   }
+  // By link: why it stands still, once it is known who is looking.
+  const forPro = p => !!(run.shared && p.libraryId && window.stepsOf?.(p.libraryId)?.inApp && !mayWatch(p.libraryId) && window.__signInKnown && !planUnknown());
   function moving(steps) {
     const me = { ...steps, drawing: null };
     me.drawings = steps.drawings.map(s => s.cloneNode(true));
@@ -174,7 +183,7 @@
     return [Math.max(0, x1), Math.max(0, y1), Math.min(1000, x2), Math.min(600, y2)];
   }
   function button(playing, over) {
-    const b = $('.sr-play'), word = playing ? 'Pause' : over ? 'Play again' : 'Play';
+    const b = $('.sr-play'), word = playing ? 'Pause play' : over ? 'Play again' : 'Play';
     if (b.dataset.word !== word) { b.dataset.word = word; b.textContent = (playing ? '❚❚ ' : '▶ ') + word; }
   }
 
@@ -221,8 +230,29 @@
   function go(to) {
     if (to < 0) return;
     rest(); $('.sr-anew').hidden = true;
-    if (to >= run.session.plays.length) { try { localStorage.removeItem(runKey()); } catch {} return close(); }
+    if (to >= run.session.plays.length) {
+      if (run.at < run.session.plays.length) return end();
+      const { after } = run;
+      close();
+      return after?.act();
+    }
+    if (run.at === run.session.plays.length) stayAwake();
     run.at = to; show();
+  }
+
+  // After the last block: what was done, in one line. The minutes are the ones that ran;
+  // of the example the ones it is made of.
+  function end() {
+    const all = run.session.plays, n = all.length, min = Math.round(run.after ? all.reduce((m, p) => m + p.duration, 0) : run.spent.reduce((m, t) => m + (t || 0), 0) / 60000);
+    if (!run.after) try { localStorage.removeItem(runKey()); } catch {}
+    mover?.stop(); mover = null; run.at = n;
+    letSleep();
+    $('.sr-at').textContent = $('.sr-name').textContent = note.textContent = $('.sr-next small').textContent = '';
+    $('.sr-back').disabled = false; $('.sr-pro').hidden = true;
+    $('.sr-next span').textContent = run.after?.word || 'Close';
+    $('.sr-play').style.visibility = 'hidden';
+    $('.sr-side').prepend($('.sr-clock')); $('.sr-clock').style.visibility = 'hidden'; $('.sr-clock').style.fontSize = '';
+    stage.innerHTML = `<div class="sr-words" role="status"><div class="sr-icon" aria-hidden="true">✅</div><p class="sr-done">Done: ${n} block${n > 1 ? 's' : ''}${min ? `, ${min} minute${min > 1 ? 's' : ''}` : ''}</p></div>`;
   }
 
   // ── The screen ──
@@ -237,11 +267,12 @@
   function letSleep() { lock?.release?.().catch(() => {}); lock = null; }
   document.addEventListener('visibilitychange', stayAwake);
 
-  // shared: it came by link, and nobody has to have Pro here.
-  function start(session, shared) {
+  // shared: it came by link, and nobody has to have Pro here. after: the example, and
+  // what its last button says and does ({ word, act }).
+  function start(session, shared, after) {
     if (!session?.plays?.length) return showToast('This session is empty.');
-    const r = interrupted(session);
-    run = { session, at: r ? r.at : 0, spent: r ? r.spent : [], since: null, shared };
+    const r = after ? null : interrupted(session);
+    run = { session, at: r ? r.at : 0, spent: r ? r.spent : [], since: null, shared, after };
     // What ran when the phone closed the page went on running on the court.
     if (r?.since) run.spent[r.at] = (r.spent[r.at] || 0) + Date.now() - r.since;
     $('.sr-anew').hidden = !run.at;
@@ -297,5 +328,15 @@
   $('.sr-play').onclick = () => (mover.playing() ? mover.stop() : mover.play());
   $('.sr-clock').onclick = () => { if (run.since) rest(); else run.since = Date.now(); clock(); keep(); };
 
+  // A training to try without Pro: plays that move for free, of the sport of the court
+  // where there are any (of volleyball one moves here).
+  window.sessionExample = () => {
+    const free = _libraryPlays().filter(p => window.stepsOf?.(p.id)?.inApp && stepsOf(p.id).free), here = window.sessionBuilder.sportOf(state.courtId), sport = free.some(p => p.sport === here) ? here : 'Basketball';
+    const notes = ['Walk through it first, then at match speed.', 'Change roles after a few turns.'];
+    return { id: 'example', ts: 0, name: `${sport} training, an example`, plays: [
+      { kind: 'warmup', name: 'Warm-up', duration: 10, note: 'Easy pace to start. Your notes for each block stand here.' },
+      ...free.filter(p => p.sport === sport).slice(0, 2).map((p, i) => ({ libraryId: p.id, duration: 10, note: notes[i] })),
+      { kind: 'game', name: 'Game', duration: 15, note: 'Play for points. Use what you just practised.' }] };
+  };
   window.sessionRun = { start };
 })();

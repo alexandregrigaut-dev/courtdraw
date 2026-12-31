@@ -237,14 +237,13 @@ test('Pro and Club are never touched, not even while their plan is still loading
 });
 
 test('who has a free court keeps it, and hears nothing again', async () => {
-  for (const size of BOTH) { const { ctx, page } = await open(size, '?court=handball', { courtdraw_free_court: 'handball' }); await pull(page, PLAYER); await share(page); await page.waitForTimeout(1200); await is(page, 'handball', size.join()); assert(!(await page.evaluate(() => said.join('|'))).includes('yours, free'), 'said again'); await ctx.close(); }
+  for (const size of BOTH) { const { ctx, page } = await open(size, '?court=handball', { courtdraw_free_court: 'handball' }); await pull(page, PLAYER); await share(page); await page.waitForTimeout(1200); await is(page, 'handball', size.join()); assert(!/yours, free/i.test(await page.evaluate(() => said.join('|') + document.getElementById('board-strip').textContent)), 'said again'); await ctx.close(); }
 });
 
-const YOURS = 'This court is yours, free. Tap Share to send your play.';
 test('it is said once, on its own court, and not over another message', async () => {
-  const { ctx, page } = await open(PHONE, '?court=handball'), toast = page.locator('#toast'), count = () => page.evaluate(t => said.filter(m => m === t).length, YOURS);
-  await pull(page, PLAYER); await page.waitForTimeout(1100); assert(await toast.innerText() === YOURS, await toast.innerText()); await pull(page, BALL); await page.waitForTimeout(1200); assert(await count() === 1, `said ${await count()} times`); await ctx.close();
-  const o = await open(PHONE, '?court=handball'); await share(o.page); await o.page.waitForTimeout(1200); assert(/Link copied/.test(await o.page.locator('#toast').innerText()), 'the word about the link is gone'); await o.page.waitForFunction(t => document.querySelector('#toast.show')?.textContent === t, YOURS, { timeout: 9000 }); await o.ctx.close();
+  const { ctx, page } = await open(PHONE, '?court=handball'), row = page.locator('#board-strip'); await page.evaluate(() => { window.times = 0; const s = sayInRow; sayInRow = (k, ...x) => { const r = s(k, ...x); if (k === 'yours' && r) times++; return r; }; });
+  await pull(page, PLAYER); await page.waitForTimeout(1100); assert(/^Yours, free\./.test(await row.innerText()), await row.innerText()); await pull(page, BALL); await page.waitForTimeout(1200); assert(await page.evaluate(() => times) === 1, `said ${await page.evaluate(() => times)} times`); await ctx.close();
+  const o = await open(PHONE, '?court=handball'); await share(o.page); await o.page.waitForTimeout(1200); assert(/Link copied/.test(await o.page.locator('#toast').innerText()) && !await o.page.locator('#board-strip').isVisible(), 'both at once'); await o.page.waitForFunction(() => document.getElementById('board-strip').textContent === 'This court is yours, free.', null, { timeout: 9000 }); await o.ctx.close();
 });
 
 test('the list says what is true', async () => {
@@ -252,9 +251,9 @@ test('the list says what is true', async () => {
   assert(text.includes('The first court you use is yours, free. Basketball and football: half and full court.') && !text.includes('draw on is yours'), text.slice(0, 200)); await ctx.close();
 });
 
-test('"Drag a player or draw an arrow" is away while the Players panel is open', async () => {
+test('the first words are away while the Players panel is open', async () => {
   for (const size of BOTH) {
-    const { ctx, page } = await open(size, '?court=football_full', { cd_board_hint: null }), hint = page.locator('#board-hint'); await hint.waitFor({ state: 'visible' });
+    const { ctx, page } = await open(size, '?court=football_full', { cd_board_hint: null }), hint = size === PHONE ? page.locator('#board-strip') : page.locator('#board-hint'); await hint.waitFor({ state: 'visible' });
     await page.locator('#btn-players').click(); await page.waitForTimeout(250); assert(!await hint.isVisible(), 'over the open panel'); await page.locator('.ps-done').click(); await page.waitForTimeout(250); assert(await hint.isVisible(), 'not back, though nothing was done');
     await page.locator('#btn-players').click(); await page.locator('#players-sheet [data-who]').first().click(); await page.locator('.ps-done').click(); await page.waitForTimeout(250); assert(!await hint.isVisible(), 'back after a change'); await ctx.close();
   }
