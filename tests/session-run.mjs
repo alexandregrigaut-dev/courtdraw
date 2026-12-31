@@ -65,7 +65,7 @@ async function open(size = 'computer', { address = '/app?court=basketball_half',
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
-    { courtdraw_preview: 'sessions', courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
+    { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
       courtdraw_tactics_guest: JSON.stringify(PLAYS), courtdraw_sessions_guest: JSON.stringify(sessions), ...storage });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: FIREBASE, headers: { 'access-control-allow-origin': '*' } }));
@@ -131,6 +131,14 @@ test('the large minutes stop with a tap, go below zero, and do not change their 
 test('the large minutes follow a phone that is turned', async () => {
   const { ctx, page } = await opened('iPhone', { storage: at(4), before: c => c.addInitScript(() => { Element.prototype.requestFullscreen = Element.prototype.webkitRequestFullscreen = undefined; }) }); await start(page); const font = () => page.locator('.sr-clock').evaluate(c => parseFloat(getComputedStyle(c).fontSize)), a = await font(); await page.setViewportSize({ width: 750, height: 343 }); await page.waitForFunction(a => parseFloat(getComputedStyle(document.querySelector('.sr-clock')).fontSize) !== a, a); const fits = await page.evaluate(() => { const c = document.querySelector('.sr-clock').getBoundingClientRect(), s = document.querySelector('.sr-stage').getBoundingClientRect(); return c.left >= s.left && c.right <= s.right && c.top >= s.top && c.bottom <= s.bottom; }); assert(fits, 'it leaves its place'); await ctx.close();
 });
+// Moving something from inside a size observer makes the browser report "ResizeObserver
+// loop" as a page error, now and then. Written down here: what an observer changed at once.
+const watchObservers = c => c.addInitScript(() => { window.atOnce = []; const Real = window.ResizeObserver; window.ResizeObserver = class extends Real { constructor(f) { super((es, o) => { const look = () => es.map(e => e.target.outerHTML), was = look(); f(es, o); look().forEach((h, i) => { if (h !== was[i]) window.atOnce.push(es[i].target.className || es[i].target.id); }); }); } }; });
+test('a phone that is turned: the play and the large minutes are drawn again in the next frame, not from inside the observer', async () => {
+  for (const n of [0, 2, 4]) { const { ctx, page } = await opened('iPhone', { storage: at(n), before: async c => { await watchObservers(c); await c.addInitScript(() => { Element.prototype.requestFullscreen = Element.prototype.webkitRequestFullscreen = undefined; }); } }); await start(page); if (n < 4) await drawn(page);
+    const wide = () => page.evaluate(() => { const e = document.querySelector('.sr-stage :is(svg, canvas, .sr-clock)').getBoundingClientRect(); return Math.round(e.width) + 'x' + Math.round(e.height); }), was = await wide(); await page.setViewportSize({ width: 750, height: 343 });
+    await page.waitForFunction(w => { const e = document.querySelector('.sr-stage :is(svg, canvas, .sr-clock)').getBoundingClientRect(); return Math.round(e.width) + 'x' + Math.round(e.height) !== w; }, was); same(await page.evaluate(() => atOnce), [], `block ${n + 1}: changed at once`); same(page.wrong, [], `block ${n + 1}`); await ctx.close(); }
+});
 test('back to a block: its minutes go on where they were', async () => {
   const { ctx, page } = await opened('iPhone', { storage: at(1, [300000]) }); await start(page); await back(page); assert(/^(5:00|4:5\d)$/.test((await says(page)).clock), (await says(page)).clock); await ctx.close();
 });
@@ -147,6 +155,11 @@ test('the end of the full screen is Exit, but not when a call or another app end
 });
 test('the screen stays awake, also after another app was in front', async () => {
   const { ctx, page } = await opened('iPhone'); await start(page); await page.waitForFunction(() => locks.length === 1 && locks[0].kind === 'screen'); await page.evaluate(() => { locks[0].released = true; locks[0].dispatchEvent(new Event('release')); document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForFunction(() => locks.length === 2); await ctx.close();
+});
+test('the screen stays awake for the whole session, block after block, and sleeps again after it', async () => {
+  const { ctx, page } = await opened('iPhone', { before: c => c.clock.install() }); await start(page); await page.waitForFunction(() => locks.length === 1); const awake = async what => same(await page.evaluate(() => locks.map(l => l.released)), [false], what);
+  for (let minute = 1; minute <= 8; minute++) { await page.clock.fastForward(60000); await page.clock.runFor(1000); await awake(`after ${minute} minutes without a touch`); } assert(/^1:[45]\d$/.test((await says(page)).clock), `the time did not go by: ${(await says(page)).clock}`);
+  for (let i = 2; i <= 5; i++) { await next(page); await page.clock.fastForward(240000); await page.clock.runFor(1000); await awake(`in block ${i}`); } await next(page); await page.waitForFunction(() => locks.every(l => l.released)); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('a phone that cannot stay awake runs the session all the same', async () => {
   const { ctx, page } = await opened('iPhone', { before: c => c.addInitScript(() => Object.defineProperty(navigator, 'wakeLock', { value: undefined })) }); await start(page); await next(page); same((await says(page)).name, 'Water break', 'block'); same(page.wrong, [], 'errors'); await ctx.close();
@@ -165,9 +178,6 @@ test('a play that was deleted says so, and the session goes on', async () => {
 });
 test('the arrow keys go through the session and the board does not hear them', async () => {
   const { ctx, page } = await opened('computer'); const tool = () => page.evaluate(() => JSON.stringify([state.tool, state.color])), before = await board(page), had = await tool(); await start(page); await page.keyboard.press('ArrowRight'); same((await says(page)).at, '2 of 5', 'right'); await page.keyboard.press('ArrowLeft'); same((await says(page)).at, '1 of 5', 'left'); await page.keyboard.press('e'); await page.keyboard.press('1'); await page.keyboard.press('Escape'); same(await board(page), before, 'the board'); same(await tool(), had, 'the tool'); await ctx.close();
-});
-test('without the switch Present is the one from before', async () => {
-  const { ctx, page } = await open('iPhone', { sessions: [OLD], storage: { courtdraw_preview: '' } }); await list(page); await press(page, '[title="Present session"]'); await page.locator('#session-nav-bar').waitFor(); assert(!await page.locator('#session-run').count(), 'the new one'); await ctx.close();
 });
 test('the PDF is one tap away in the list', async () => {
   const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('section').nth(3).waitFor(); assert(/1\. Flex Offense · 10 min/.test(await sheet.locator('body').innerText()), 'the list of blocks'); await ctx.close();

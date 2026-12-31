@@ -287,7 +287,8 @@
     if (ev.key === 'Escape') close(); else if (ev.key === 'ArrowRight') { if (run.at < run.session.plays.length - 1) go(run.at + 1); } else if (ev.key === 'ArrowLeft') go(run.at - 1); else return;
     ev.preventDefault(); ev.stopImmediatePropagation();
   }, true);
-  new ResizeObserver(() => { mover?.fit(); if (run) size(); }).observe(stage);
+  // In the next frame: from inside the observer the browser reports a "ResizeObserver loop".
+  new ResizeObserver(() => requestAnimationFrame(() => { mover?.fit(); if (run) size(); })).observe(stage);
 
   $('.sr-exit').onclick = close;
   $('.sr-back').onclick = () => go(run.at - 1);

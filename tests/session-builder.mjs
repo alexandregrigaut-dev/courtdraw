@@ -1,6 +1,5 @@
 // Training sessions, second version: a session of plays, ready-made ones as well, and
 // blocks without a drawing, each with minutes and a note, against a target.
-// Behind a switch in the address until it goes live: /app?preview=sessions.
 //
 // The real app in Chromium and WebKit, Firebase replaced by a stub.
 //
@@ -62,7 +61,7 @@ const own = (id, name, courtId) => ({ id, name, courtId, tags: '', notes: '', po
   tokens: [{ team: 'blue', label: '1', pct: [0.3, 0.5] }, { team: 'red', label: '2', pct: [0.5, 0.4] }] });
 const PLAYS = [own(11, 'Thumbs up', 'basketball_half'), own(12, 'Serve and stay', 'tennis_singles')];
 const OLD = { id: 5, name: 'Monday', plays: [{ tacticId: 11, duration: 10 }, { tacticId: 12, duration: 0 }], ts: 1000 };
-async function open(size = 'computer', { address = '/app?preview=sessions&court=basketball_half', plan = 'isPro', theme = 'dark', sessions = [], storage = {}, before = () => {} } = {}) {
+async function open(size = 'computer', { address = '/app?court=basketball_half', plan = 'isPro', theme = 'dark', sessions = [], storage = {}, before = () => {} } = {}) {
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
@@ -93,22 +92,18 @@ const kept = page => page.evaluate(() => JSON.parse(localStorage.getItem('courtd
 const save = async page => { await toPlan(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); };
 const found = page => page.locator('.sb-found .sb-play b').allTextContents();
 
-// ── The switch ──
-test('without the switch the window is the one from before, and nothing new is loaded', async () => {
-  const { ctx, page } = await open('computer', { address: '/app?court=basketball_half', sessions: [OLD] }); await list(page);
-  assert(/^2 plays · 10 min · /.test(await page.locator('.session-row-meta').textContent()), await page.locator('.session-row-meta').textContent());
-  await page.click('[title="Edit session"]'); assert(await page.locator('#session-edit-view').isVisible() && !await page.locator('#session-build-view').count(), 'the new one');
-  same(await page.locator('.spi-name').allTextContents(), ['Thumbs up', 'Serve and stay'], 'plays'); await page.click('#session-edit-view .btn-accent');
-  same((await kept(page)).map(({ ts, ...s }) => s), [{ id: 5, name: 'Monday', plays: OLD.plays }], 'kept as before'); assert(!page.asked.some(p => /sessions\.js/.test(p)), 'the new script came'); await ctx.close();
+// ── For everybody with Pro or Club ──
+test('every coach with Pro gets the new window, without anything in the address, and the sessions from before are in it', async () => {
+  for (const [plan, address] of [['isPro', '/app?court=basketball_half'], ['isClub', '/app'], ['isPro', '/app?preview=off&court=basketball_half']]) { const { ctx, page } = await open('iPhone', { address, plan, sessions: [OLD] }); await list(page); await page.locator('[title="Print or PDF"]').waitFor();
+    same(await page.locator('.session-row button').evaluateAll(b => b.map(b => b.title)), ['Start session', 'Share by link', 'Print or PDF', 'Edit session', 'Delete session'], `${plan} ${address}`); await press(page, '[title="Edit session"]'); await page.locator('#session-build-view').waitFor(); same(await page.locator('.sb-name').allTextContents(), ['Thumbs up', 'Serve and stay'], 'plays'); assert(!await page.locator('#session-edit-view').isVisible(), 'the one from before'); await ctx.close(); }
 });
-test('the switch stays on for this device, and ?preview=off turns it off', async () => {
-  const { ctx, page } = await open('iPhone'); await page.evaluate(() => { openSessionBuilder(); openSessionBuilder(); }); await fresh(page); same(await page.locator('.sb-save').count(), 1, 'windows after two quick taps'); await again(page); await fresh(page);
-  await again(page, '/app?preview=off&court=basketball_half'); await list(page); await press(page, '#session-list-view .btn-accent'); assert(await page.locator('#session-edit-view').isVisible(), 'still on'); await again(page); assert(!await page.evaluate(() => newSessions()), 'on again'); await ctx.close();
+test('a first session on a device that knows nothing, and two quick taps', async () => {
+  const { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half' }); await page.evaluate(() => { openSessionBuilder(); openSessionBuilder(); }); await page.locator('#modal-session.open').waitFor(); assert(/warm-up/.test(await page.locator('#session-list-body').innerText()), 'words'); await fresh(page); same(await page.locator('.sb-save').count(), 1, 'windows'); await ctx.close();
 });
-test('the switch gives nobody a feature: without Pro the same window about Pro opens', async () => {
+test('without Pro the same window about Pro opens as before', async () => {
   const { ctx, page } = await open('iPhone', { plan: '' }); await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-feature-preview.open').waitFor(); assert(!await page.locator('#modal-session.open').count(), 'open'); await ctx.close();
 });
-test('a session made with the new blocks opens in the new window on a device without the switch', async () => {
+test('a session made with the new blocks opens with everything', async () => {
   const s = { id: 9, name: 'New', target: 45, plays: [{ kind: 'water', name: 'Water break', duration: 2 }], ts: 9 }, { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half', sessions: [OLD, s] }); await list(page);
   await press(page, page.locator('[title="Edit session"]').first()); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Water break'], 'blocks'); await ctx.close();
 });
@@ -140,7 +135,7 @@ test('ready-made plays come in with one tap: the sport of the court first, then 
   const [s] = await kept(page); same(s.plays, [{ libraryId: 'basketball_flex', duration: 10 }, { tacticId: 12, duration: 10 }], 'kept'); same(s.target, 60, 'target'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('a sport that has no plays shows all of them', async () => {
-  const { ctx, page } = await open('iPhone', { address: '/app?preview=sessions&court=squash' }); await fresh(page); await toAdd(page); same(await page.locator('.sb-sport').inputValue(), '', 'sport'); await ctx.close();
+  const { ctx, page } = await open('iPhone', { address: '/app?court=squash' }); await fresh(page); await toAdd(page); same(await page.locator('.sb-sport').inputValue(), '', 'sport'); await ctx.close();
 });
 test('blocks without a drawing: five, and one with a name of its own', async () => {
   const { ctx, page } = await open('iPhone'); await fresh(page); for (const n of ['Warm-up', 'Water break', 'Game', 'Talk', 'Cool-down']) await add(page, n); await add(page, 'Own block'); await toPlan(page);
@@ -172,6 +167,16 @@ for (const size of ['iPhone', 'computer', 'iPad']) test(`dragging a block to ano
     await page.evaluate(([x, y, y2, end]) => { const g = document.elementFromPoint(x, y), say = (type, y) => g.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y })); g.setPointerCapture = () => {}; say('pointerdown', y); for (let i = 1; i <= 8; i++) say('pointermove', y + (y2 - y) * i / 8 + Math.sign(y2 - y) * 4 * i / 8); say(end, y2); }, [x, y, y2, end]); };
   await page.locator('.sb-plan').evaluate(e => { e.scrollTop = 0; }); await drag(0, 2); same(await names(page), ['Water break', 'Game', 'Warm-up', 'Talk'], 'down'); await drag(2, 0); same(await names(page), ['Warm-up', 'Water break', 'Game', 'Talk'], 'back up');
   await drag(0, 2, 'pointercancel'); same(await names(page), ['Warm-up', 'Water break', 'Game', 'Talk'], 'a drag the phone took away'); same(page.wrong, [], 'errors'); await ctx.close();
+});
+// A real finger, as the browser gets it: the grip moves the block and the list stays, beside the grip the finger scrolls the list.
+for (const size of ['iPhone', 'Android phone', 'Duo', 'iPad']) test(`a finger on the grip moves the block and not the list, ${size}`, async () => {
+  if (browser.browserType().name() !== 'chromium') return;   // only there can a test put a finger on the glass
+  const plays = Array.from({ length: 14 }, (_, i) => ({ kind: 'own', name: `Block ${i + 1}`, duration: 5 })), { ctx, page } = await open(size, { sessions: [{ id: 9, name: 'Long', plays, ts: 9 }] }); await list(page); await press(page, '[title="Edit session"]'); await page.locator('#session-build-view').waitFor();
+  await page.evaluate(() => { window.taken = 0; document.addEventListener('pointercancel', () => { taken++; }, true); }); const cdp = await ctx.newCDPSession(page), finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), top = () => page.locator('.sb-plan').evaluate(e => e.scrollTop);
+  const middle = async (q, i) => { const b = await page.locator(q).nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }, pull = async ([x, y], by, during) => { await finger('touchStart', x, y); for (let i = 1; i <= 12; i++) { await finger('touchMove', x, y + by * i / 12); await page.waitForTimeout(16); } await during?.(); await finger('touchEnd'); };
+  const from = await middle('.sb-grip', 0), to = await middle('.sb-grip', 2); await pull(from, to[1] - from[1] + 6, async () => assert(await page.locator('.sb-block.held').count() === 1, 'the block is not held')); same((await names(page)).slice(0, 4), ['Block 2', 'Block 3', 'Block 1', 'Block 4'], 'down'); same(await top(), 0, 'the list moved');
+  const a = await middle('.sb-grip', 2), b = await middle('.sb-grip', 0); await pull(a, b[1] - a[1] - 6); same((await names(page)).slice(0, 4), ['Block 1', 'Block 2', 'Block 3', 'Block 4'], 'back up'); same(await page.evaluate(() => taken), 0, 'the phone took the drag away');
+  const c = await middle('.sb-name', 2); await pull(c, -90); await page.waitForFunction(() => document.querySelector('.sb-plan').scrollTop > 30); same((await names(page)).slice(0, 3), ['Block 1', 'Block 2', 'Block 3'], 'scrolling'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 for (const slow of [false, true]) test(`with the mouse to the end of a long session: the list scrolls along${slow ? ', on a device that draws five pictures a second' : ''}`, async () => {
   const plays = Array.from({ length: 14 }, (_, i) => ({ kind: 'own', name: `Block ${i + 1}`, duration: 5 })), { ctx, page } = await open('computer', { sessions: [{ id: 9, name: 'Long', plays, ts: 9 }] }); await list(page); await page.click('[title="Edit session"]');

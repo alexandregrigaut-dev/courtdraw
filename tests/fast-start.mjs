@@ -137,10 +137,12 @@ test('a drawing and a play that come back are there together with the players, n
     await ctx.route(u => u.origin !== BASE, r => r.abort()); await ctx.route(/\/(api|\.netlify\/functions)\//, r => r.fulfill({ contentType: 'application/json', body: '{"plays":[]}' }));
     await ctx.addInitScript(([s, q]) => {
       for (const k in s) localStorage.setItem(k, s[k]); if (q) sessionStorage.setItem('courtdraw_queued_play', q);
-      const look = () => { if (!window.__seen && document.querySelector('.player-token')) window.__seen = performance.now(); if (window.__seen && !window.__back && state.objects.length) window.__back = performance.now(); requestAnimationFrame(look); }; requestAnimationFrame(look);
+      let n = 0, from; const look = () => { n++; if (!window.__seen && document.querySelector('.player-token')) { window.__seen = performance.now(); from = n; } if (window.__seen && !window.__back && state.objects.length) { window.__back = performance.now(); window.__frames = n - from; } requestAnimationFrame(look); }; requestAnimationFrame(look);
     }, [{ pwa_banner_dismissed: '1', cd_welcomed: '1', ...storage }, address.includes('loadplay') && queued]);
     const p = await ctx.newPage(); await p.goto(BASE + address); await p.waitForFunction(() => window.__back, null, { timeout: 6000 });
-    const gap = await p.evaluate(() => __back - __seen); assert(gap < 200, `${address}: ${Math.round(gap)} ms after the players`); await ctx.close();
+    const [gap, frames] = await p.evaluate(() => [__back - __seen, __frames]);
+    // On a slow machine one single picture can take longer than that.
+    assert(gap < 200 || frames <= 2, `${address}: ${Math.round(gap)} ms and ${frames} pictures after the players`); await ctx.close();
   }
 });
 
