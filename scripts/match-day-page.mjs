@@ -90,7 +90,8 @@ ${read('match-day/page.css')}  </style>
   const aboutOf = own => `<section id="about" class="own" aria-labelledby="h-about"><div>
 ${own.about}
 </div>
-<figure><img src="/match-day/${own.slug}/sheet.webp" width="${PICTURE.width}" height="${PICTURE.height}" alt="${text(own.alt)}" loading="lazy"><figcaption>${text(own.caption)}</figcaption></figure></section>`;
+<div class="shown"><figure><img src="/match-day/${own.slug}/sheet.webp" width="${PICTURE.width}" height="${PICTURE.height}" alt="${text(own.alt)}" loading="lazy"><figcaption>${text(own.caption)}</figcaption></figure>
+<p class="to-draw"><a href="/${own.board[0]}/">${text(own.board[1])}</a></p></div></section>`;
   const body = (app, sport, own = SPORT_PAGES[sport]) => `<header class="top">
   <a href="${app ? home : ''}/" aria-label="CourtDraw, home">${logo}</a>
   ${own ? '<p class="brand">Match Day</p>' : '<h1>Match Day</h1>'}
@@ -103,11 +104,11 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
     <p id="carried-words"></p>
     <div><button type="button" class="btn" id="carried-yes">Keep it</button><button type="button" class="btn ghost" id="carried-no">No, thanks</button></div>
   </section>
-` : ''}${own ? `  <section id="other-sport" class="told asks" aria-labelledby="other-words" hidden>
+` : ''}  <section id="other-sport" class="told asks" aria-labelledby="other-words" hidden>
     <p id="other-words"></p>
-    <div><button type="button" class="btn" id="other-yes">Change to ${SPORTS[sport].name.toLowerCase()}</button><button type="button" class="btn ghost" id="other-no">Keep it</button></div>
+    <div><button type="button" class="btn" id="other-yes">Change</button><button type="button" class="btn ghost" id="other-no">Keep it</button></div>
   </section>
-` : ''}  <section id="match" aria-labelledby="h-match">
+  <section id="match" aria-labelledby="h-match">
     <h2 id="h-match" tabindex="-1" class="unseen">Match</h2>
     <fieldset>
       <legend>Sport</legend>
@@ -178,6 +179,7 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
     <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
     <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
     <div class="court">${COURTS.map(court).join('')}<div id="men" class="men" role="group" aria-label="On the court"></div></div>
+    <p class="libero-line" hidden></p>
     <p class="note" id="serve" hidden>You serve in the order of the numbers. If they serve first, P2 is your first server.</p>
     <h2 class="bench-title" id="h-bench">On the bench</h2>
     <div id="bench" class="bench" role="group" aria-label="On the bench"></div>
@@ -203,6 +205,7 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
       <div id="block-panel" data-board>
         <p class="note" id="is-line-up">This is your line-up. When you change it, the plan is made again.</p>
         <div class="court" id="plan-court"><div id="plan-men" class="men" role="group" aria-label="On the court in this block"></div></div>
+        <p class="libero-line" hidden></p>
         <h3 class="bench-title" id="h-plan-bench">On the bench</h3>
         <div id="plan-bench" class="bench" role="group" aria-label="On the bench in this block"></div>
         <p class="note" id="plan-nobody">Nobody.</p>
