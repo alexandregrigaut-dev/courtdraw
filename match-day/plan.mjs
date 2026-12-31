@@ -19,7 +19,8 @@ const TRIES = 4000;                       // small teams get many, large ones a 
 // device. Only large teams with many blocks reach these.
 const FILLS = 4e6, EXCHANGES = 5e6;
 
-// players  [{ from, to, noDouble }]  there from block `from` until before block `to`
+// players  [{ from, to, noDouble, not }]  there from block `from` until before block
+//          `to`; not: a line this player must never be in, also when a place stays empty
 // spots    [{ pos, line }]           the places on the court, without the goal
 // start    [player, ...]             who starts, one for each spot
 // goal     [player, ...]             who is in goal, for each block; or nothing
@@ -33,6 +34,7 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const stays = blocks > 0 && keeper[0] !== null && keeper.every(k => k === keeper[0]) ? keeper[0] : null;
   const names = [...new Set(spots.map(s => s.line))], L = range(names.length);
   const lineOf = spots.map(s => names.indexOf(s.line)), room = L.map(l => lineOf.filter(x => x === l).length);
+  const mayBe = P.map(p => L.map(l => players[p].not !== names[l]));
   const mayPlay = P.map(p => B.map(b => there[p][b] && keeper[b] !== p && p !== stays));
 
   // ── The targets, in whole numbers: a block is `unit` ─────────────────────
@@ -75,14 +77,14 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
         const at = queue[head], d = far[at]; head = (head + 1) % N; size--; waiting[at] = 0;
         work += at < n ? blocks * K : n;
         if (at < n) {
-          for (let b = 0; b < blocks; b++) if (line[at][b] < 0 && mayPlay[at][b]) for (let l = 0; l < K; l++) go(n + b * K + l, d + (home[at] !== l ? PLACE_IN_LINE : 0), at, at, l);
+          for (let b = 0; b < blocks; b++) if (line[at][b] < 0 && mayPlay[at][b]) for (let l = 0; l < K; l++) if (mayBe[at][l]) go(n + b * K + l, d + (home[at] !== l ? PLACE_IN_LINE : 0), at, at, l);
           continue;
         }
         const b = Math.floor((at - n) / K), m = (at - n) % K;
         for (let p = 0; p < n; p++) if (line[p][b] === m && !fixed(p, b)) {
           const back = d - (home[p] !== m ? PLACE_IN_LINE : 0);
           go(p, back, at, p, -1);
-          for (let l = 0; l < K; l++) if (l !== m) go(n + b * K + l, back + (home[p] !== l ? PLACE_IN_LINE : 0), at, p, l);
+          for (let l = 0; l < K; l++) if (l !== m && mayBe[p][l]) go(n + b * K + l, back + (home[p] !== l ? PLACE_IN_LINE : 0), at, p, l);
         }
       }
       let end = -1;
@@ -101,13 +103,13 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   // Players who are there at the same time are the same for this.
   const homes = [], base = P.map(p => (set[p] ? lineOf[first.indexOf(p)] : null));
   const kinds = new Map();
-  for (const p of P) if (base[p] === null && p !== stays) { const k = mayPlay[p].join(); kinds.set(k, [...(kinds.get(k) || []), p]); }
+  for (const p of P) if (base[p] === null && p !== stays) { const k = `${mayPlay[p]} ${mayBe[p]}`; kinds.set(k, [...(kinds.get(k) || []), p]); }
   const open = [...kinds.values()];
   (function divide(k, i, l, home) {
     if (homes.length >= 400) return;
     if (k === open.length) { homes.push(home); return; }
     if (i === open[k].length) return divide(k + 1, 0, 0, home);
-    for (let m = l; m < L.length; m++) divide(k, i + 1, m, home.map((h, p) => (p === open[k][i] ? m : h)));
+    for (let m = l; m < L.length; m++) if (mayBe[open[k][i]][m]) divide(k, i + 1, m, home.map((h, p) => (p === open[k][i] ? m : h)));
   })(0, 0, 0, base);
   // First those with as many players for each place in every line.
   const uneven = home => L.reduce((a, l) => a + home.filter(h => h === l).length ** 2 / room[l], 0);
@@ -171,11 +173,11 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
       if (work > end) return false;
       const l = line[p][b], m = line[q][b];
       if (p === q || l < 0 || fixed(p, b) || fixed(q, b)) continue;
-      if (m >= 0) { if (p < q && l !== m && attempt([[p, b, m], [q, b, l]])) made = true; continue; }
-      if (!mayPlay[q][b]) continue;
+      if (m >= 0) { if (p < q && l !== m && mayBe[p][m] && mayBe[q][l] && attempt([[p, b, m], [q, b, l]])) made = true; continue; }
+      if (!mayPlay[q][b] || !mayBe[q][l]) continue;
       // One block from p to q, when they only change roles by it.
       if ((done[p] - done[q]) * unit - target[p] + target[q] === unit && attempt([[p, b, -1], [q, b, l]])) { done[p]--; done[q]++; made = true; continue; }
-      for (const c of B) if (c !== b && line[q][c] >= 0 && line[p][c] < 0 && mayPlay[p][c] && !fixed(q, c)
+      for (const c of B) if (c !== b && line[q][c] >= 0 && line[p][c] < 0 && mayPlay[p][c] && mayBe[p][line[q][c]] && !fixed(q, c)
         && attempt([[p, b, -1], [q, b, l], [q, c, -1], [p, c, line[q][c]]])) { made = true; break; }
     }
     return made;
@@ -193,7 +195,7 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
     for (let i = 0; i < 60; i++) {
       const [p, q, r] = [chance(n), chance(n), chance(n)], [b, c] = [chance(blocks), chance(blocks)];
       if ((done[p] - done[q]) * unit - target[p] + target[q] !== unit || r === p || r === q || b === c || [p, q, r].includes(stays)) continue;
-      if (line[p][b] < 0 || line[r][b] >= 0 || !mayPlay[r][b] || fixed(p, b) || line[r][c] < 0 || line[q][c] >= 0 || !mayPlay[q][c] || fixed(r, c)) continue;
+      if (line[p][b] < 0 || line[r][b] >= 0 || !mayPlay[r][b] || fixed(p, b) || line[r][c] < 0 || line[q][c] >= 0 || !mayPlay[q][c] || fixed(r, c) || !mayBe[r][line[p][b]] || !mayBe[q][line[r][c]]) continue;
       all.push([[p, b, -1], [r, b, line[p][b]], [r, c, -1], [q, c, line[r][c]]]);
     }
     return all;

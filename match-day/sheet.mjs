@@ -4,9 +4,10 @@
 //
 //   { game, formation, periods, minutes, changes, names, notes, courts }
 //   courts  for each block a name or null for each spot; notes as in teams.mjs.
+//           trained: who has the tick for the front row, never in a link; uncontested.
 //           In sets also liberos and allSets, when they are there. By lines there
 //           are no courts and no notes, but lines: see lineSheet() in lines.mjs
-import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf } from './teams.mjs';
+import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf, trainedOf } from './teams.mjs';
 import { countWords, goalWords, lineBlocks, linePlayers, lineSheet, unitWords } from './lines.mjs';
 import { blocksFrom, blocksOf, lengthOf, minutes, schedule, shortTime, sureOf, timeThere } from './schedule.mjs';
 
@@ -15,7 +16,7 @@ export function sheetOf(s) {
   const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
   const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
     .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
-  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}) };
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
 }
 // What there is to read on it: { title, blocks, players }, who is only in goal last.
 export function readSheet(x) {
@@ -29,7 +30,7 @@ export function readSheet(x) {
   const length = lengthOf(x), all = blocksOf(x), goal = sportOf(x).keeper, { sets } = sportOf(x), sure = x.courts.slice(0, sureOf(x));
   const players = x.names.map(name => {
     const total = sure.filter(c => c.includes(name)).length, inGoal = goal ? x.courts.filter(c => c[0] === name).length : 0, { from, to } = timeThere(x, name);
-    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : ''].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
+    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : '', trainedOf(x).includes(name) ? 'front row' : ''].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
   }), last = p => p.keeper || !!p.libero;
   return {
     title: `${titleOf(x)}, ${!sets ? `${x.periods} × ${x.minutes} minutes` : `${x.allSets ? '' : 'best of '}${x.periods} sets`}`,
@@ -48,7 +49,7 @@ export function withoutNames(names) {
     return one;
   });
 }
-export function relabel(x, labels) {
+export function relabel({ trained, ...x }, labels) {
   const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
   if (x.lines) return { ...x, names: labels, lines: { ...x.lines, keeper: to(x.lines.keeper), other: to(x.lines.other), orders: x.lines.orders.map(o => o.map(to)) } };
   return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}) };
@@ -79,6 +80,7 @@ export function pack(x) {
     return ending();
   }
   put(x.periods, 3); if (kind === 3) { put(x.changes, 1); put(+!!x.allSets, 1); put(liberosOf(x).length, 2); for (const name of liberosOf(x)) put(who(name), 5); } else { put(x.minutes, 6); put(x.changes, 3); }
+  if (sportOf(x).front) put(+!!x.uncontested, 1);
   put(x.names.length, 5); put(x.notes.length, 5);
   for (const n of x.notes) { put(who(n.name), 5); put(n.from / length, 5); put(n.to === null ? blocksOf(x) : n.to / length, 5); }
   for (const name of x.courts.flat()) put(who(name), 5);
@@ -97,6 +99,7 @@ export function unpack(packed) {
   if (link === 4) return unpackLines({ game, formation }, take, () => { const bytes = []; while (at + 8 <= bits.length) bytes.push(take(8)); return new TextDecoder().decode(new Uint8Array(bytes)).split('\n'); });
   let x = { game, formation, periods: take(3) }, liberos = [];
   if (link === 3) { x = setAllSets({ ...x, minutes: 1, changes: take(1) }, take(1)); liberos = Array.from({ length: take(2) }, () => take(5)); } else x = { ...x, minutes: take(6), changes: take(3) };
+  if (sportOf(x).front && take(1)) x = { ...x, uncontested: true };
   const count = take(5), late = take(5);
   if (!isTime(x) || !count || count > MOST || late > count) return null;
   const blocks = blocksOf(x), length = lengthOf(x), notes = Array.from({ length: late }, () => [take(5), take(5), take(5)]);
@@ -119,6 +122,7 @@ function unpackLines(what, take, rest) {
   return { ...x, names, notes: [], lines: { count, forwards, keeper: names[keeper], other: other === NOBODY ? null : names[other], share, orders: orders.map(o => o.map(i => names[i])) } };
 }
 
+export const UNCONTESTED = 'Uncontested scrums';
 // Who serves first is decided at the net, and changes with every set.
 export const SERVE = ['We serve first: P1 serves.', 'They serve first: P2 serves.'];
 export const lineWords = x => [...goalWords(x, x.lines), `${countWords(x.lines.count)} take turns.`, ...(readSheet(x).blocks[0]?.over.length ? [`In no line: ${readSheet(x).blocks[0].over.join(', ')}`] : [])];
@@ -222,6 +226,7 @@ export function drawSheet(x, court, measure) {
   const wrapped = line => line.split(' ').reduce((all, w) => { const longer = `${all.at(-1)} ${w}`.trim(); return measure(longer, 11, false) <= SIDE ? [...all.slice(0, -1), longer] : [...all, w]; }, ['']);
   if (sets || lines) for (const line of lines ? lineWords(x).flatMap(wrapped) : SERVE) { page.push(write(x0, down, cut(line, 11, false, SIDE), 11)); down += 14; }
   else {
+    if (x.uncontested) { page.push(write(x0, down, `${UNCONTESTED}.`, 11)); down += 16; }
     page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
     (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
   }
