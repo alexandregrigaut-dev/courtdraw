@@ -12,11 +12,14 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { MOVING_SCRIPT, MOVING_STYLE, movingPicture } from './moving-picture.mjs';
 import { heading } from './play-pages.mjs';
-import { ANIMATE, WATCH, WATCH_FREE } from './plan-words.mjs';
+import { ANIMATE, SESSIONS, WATCH, WATCH_FREE } from './plan-words.mjs';
 
 const OFFLINE = 'Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.';
+// On a phone the first visit has the question about cookies below: a good third of the drawing is what is left to see.
+const START = MOVING_SCRIPT.replace('{ threshold: 0.5 }).observe(picture)', "{ threshold: 0.35 }).observe(picture.querySelector('.device'))");
+if (START === MOVING_SCRIPT) throw new Error('ad-pages: the script of the moving play has changed');
 const FREE = ['3 saved plays', WATCH_FREE, 'Every ready-made play to open', 'Formations', 'Sharing a one-step play by link', 'Pictures with a small CourtDraw mark'];
-const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'];
+const PRO = ['All %%COURTS%% courts', WATCH, SESSIONS, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'];
 export const AD = {
   Basketball: {
     file: 'basketball-tactics-board/index.html', board: '/app?court=basketball_half',
@@ -56,7 +59,7 @@ export const AD = {
     line: 'Pick a formation, drag the players and send the line-up to your team by link.',
     button: 'Set Up Your Team Free', play: ['football_overlap_left', 'Open the Overlapping Full-Back'],
     under: 'Free on one pitch. No download, no account, no card.',
-    picture: { more: '/plays/#football', formations: 'football_full', wide: '255 40 645 430', alt: 'An overlap drawn on a football pitch in CourtDraw: the left-back runs outside the winger, gets the pass and crosses.' },
+    formations: 'football_full', picture: { more: '/plays/#football', wide: '255 40 645 430', alt: 'An overlap drawn on a football pitch in CourtDraw: the left-back runs outside the winger, gets the pass and crosses.' },
     benefits: [
       ['Your line-up in a few taps', 'Choose from six formations, including 4-3-3, 4-4-2 and 3-5-2, then drag any player.'],
       ['The team sees it before training', 'Send the link to your group. It opens in the browser, with nothing to install.'],
@@ -200,7 +203,7 @@ ${MOVING_STYLE}    /* end of first screen, benefits and plans */
 `;
 
 // The play that moves, its sentence and the way to the other plays of the sport.
-export const movingDevice = (top, { alt, more, wide, after = '' }) => `<div class="picture">
+export const movingDevice = (top, { alt, more, wide }) => `<div class="picture">
       <div class="device" role="img" aria-label="${alt}">
       ${top.upright('up', 'class="upright" aria-hidden="true"')}
       ${top.flat('wide', 'class="wide" aria-hidden="true"', wide)}
@@ -208,7 +211,7 @@ export const movingDevice = (top, { alt, more, wide, after = '' }) => `<div clas
       <div class="says">
       ${top.says}
       <div class="under-play"><a href="${more}">More plays, step by step</a>${top.again}</div>
-      </div>${after}
+      </div>
       ${top.data}`;
 
 // One drawing of the library cut to the court, lying down and standing up. The
@@ -230,8 +233,8 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
   const put = (text, re, to) => { if (!re.test(text)) throw new Error(`${ad.file}: ${re} is not there`); return text.replace(re, typeof to === 'function' ? to : () => to); };
   const link = `<a href="${ad.board}" class="btn btn-primary btn-lg">${ad.button}</a>`;
   const { picture: pic } = ad, top = movingPicture(plays, ad.play[0], esc);
-  // The formations of the app: under the picture on the football page, else in the first box.
-  const chipsOf = court => `\n      <ul class="chips">${getFormations(court).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>`, chips = pic.formations ? chipsOf(pic.formations) : '';
+  // The formations of the app stand in the first box: under the picture they push the play down on a phone.
+  const chipsOf = court => `\n      <ul class="chips">${getFormations(court).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>`;
   const item = ([h, p], tag) => `<${tag}>${heading(h)}</${tag}>\n        <p>${esc(p)}</p>`;
   const list = l => `<ul>${l.map(x => `<li>${esc(fill(x))}</li>`).join('')}</ul>`;
 
@@ -276,7 +279,7 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
       <div><a href="/app?play=${ad.play[0]}" class="play">${esc(ad.play[1])}</a></div>
       <p class="under">${esc(ad.under)}</p>
     </div>
-    ${movingDevice(top, { ...pic, alt: esc(pic.alt), after: chips })}
+    ${movingDevice(top, { ...pic, alt: esc(pic.alt) })}
   </div>
 </section>
 
@@ -347,6 +350,6 @@ ${related}
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
   page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
-  page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${ad.plays ? MOVING_SCRIPT : MOVING_SCRIPT.replace('.observe(picture)', ".observe(picture.querySelector('.device'))")}\n<!-- /moving -->\n\n</body>`);
+  page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${START}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=/g, 'href="/app?court=');
 }

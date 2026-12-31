@@ -10,6 +10,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
+const SESSIONS = 'Training Sessions: plan it, start it on court, send it by link';
+
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
   for (const id of ['playwright', 'playwright-core',
@@ -76,11 +78,12 @@ for (const [sport, want] of Object.entries(PAGE)) {
     const seen = [...main().matchAll(/<div class="faq-item">\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [text(m[1]), text(m[2])]); assert(seen.length === 5 && JSON.stringify(faq) === JSON.stringify(seen), JSON.stringify([faq, seen]));
   });
   test(`${sport}: every promise is what the app does`, () => {
-    const s = text(main()); none([...s.matchAll(/38\+|60 seconds|single tap|Free forever|Covers:|Browse All Sports|side by side|solid arrows? for passes and runs/gi)].map(m => m[0])); none([...text(page()).matchAll(new RegExp(want.never, 'gi'))].map(m => m[0]));
+    const s0 = main(), s = text(s0), list = h => [...s0.match(new RegExp(`<h3>${h}</h3>\\s*<ul>([\\s\\S]*?)</ul>`))[1].matchAll(/<li>([^<]*)/g)].map(m => m[1]); none([...s.matchAll(/38\+|60 seconds|single tap|Free forever|Covers:|Browse All Sports|side by side|solid arrows? for passes and runs/gi)].map(m => m[0])); none([...text(page()).matchAll(new RegExp(want.never, 'gi'))].map(m => m[0]));
     assert(s.includes(`All ${COURTS} courts${sport === 'football' ? ' and pitches' : ''}`), 'the number of courts'); assert(s.includes(want.price) && /€6 a month or €49 a year/.test(s), 'the price');
     const six = [...main().matchAll(/class="play-card-name"><a href="([^"]+)"/g)].map(m => (PLAY_PAGES.find(p => addressOf(p) === m[1]) || { id: m[1].replace(/^\/play\//, '') }).id); const all = want.order ? want.order.map(p => `${sport}_${p}`) : PLAYS.filter(p => p.sport === want.name).map(p => p.id); assert(six.join() === all.join() && six.length > 3, six.join());
     if (sport === 'basketball') assert(PLAYS.filter(p => p.sport === 'Basketball' && want.order.includes(p.id.replace('basketball_', ''))).every(p => p.courtId === 'basketball_half'), 'not all on the half court');
-    else { const names = getFormations(want.court).map(f => f.name); assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); }
+    else { const names = getFormations(want.court).map(f => f.name); assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); assert(/<div class="box">(?:(?!<\/div>)[\s\S])*class="chips"/.test(s0) && !/class="chips"/.test(s0.match(/<section class="sp-hero[\s\S]*?<\/section>/)[0]), 'the formations push the play down'); }
+    assert(list('Pro adds').indexOf(SESSIONS) === 2, `sessions: ${list('Pro adds')}`);
     const prices = read('index.html'), of = c => prices.match(new RegExp(`${c}: \\{[^}]*proMonthly: (\\d+)[^}]*proYearly: (\\d+)`)).slice(1).join(); assert(of('EUR') === '6,49' && of(/£/.test(want.price) ? 'GBP' : 'USD') === want.price.match(/\d+/g).join(), 'the price in the app is another');
   });
   test(`${sport}: the buttons open the right board`, () => {
@@ -99,10 +102,10 @@ for (const [sport, want] of Object.entries(PAGE)) {
 }
 // 390 x 664 is what Safari leaves of the page on an iPhone. The question about cookies takes 64 px
 // of it on the first visit; the font of the test computers is wider and breaks the heading once more.
-test('futsal and volleyball: on a phone the play starts by itself, without scrolling', async b => {
-  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1]]) for (const sport of ['futsal', 'volleyball']) {
-    const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.origin !== BASE, r => r.abort()); if (!asks) await p.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }))); await p.goto(`${BASE}/${sport}-tactics-board/`);
-    await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${sport} ${w}x${h}: it does not start`); }); await p.close();
+test('on a phone the play starts by itself, without scrolling, on every page our ads lead to as well', async b => {
+  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1]]) for (const at of ['futsal-tactics-board', 'volleyball-tactics-board', 'basketball-tactics-board', 'football-tactics-board', 'pe-teachers']) {
+    const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.origin !== BASE, r => r.abort()); if (!asks) await p.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }))); await p.goto(`${BASE}/${at}/`);
+    await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
   }
 }, 'browser');
 test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball'[\])]/.test(read(f)), f); });

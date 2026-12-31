@@ -10,7 +10,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -80,6 +80,11 @@ test('the site says how many courts and sports the app really has', () => {
   assert(words('index.html').includes(`${n.sports} sports`) && words('index.html').includes(`${n.courts} `), 'the homepage names neither');
 });
 
+test('the year at the end of every page is the one of sync-plays.mjs, which writes it everywhere', async () => {
+  const { YEAR, counted } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs')).href), out = []; let n = 0; assert(YEAR >= 2027, `YEAR ${YEAR}`);
+  const walk = dir => { for (const f of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) { const at = path.posix.join(dir, f.name); if (/^(node_modules|tests|netlify|match-day|\.)/.test(f.name)) continue; if (f.isDirectory()) walk(at); else if (/\.html$|^generate-.*\.(js|py)$/.test(f.name)) for (const m of read(at).matchAll(/(?:©|&copy;) *(\d{4})/g)) { n++; if (+m[1] !== YEAR) out.push(`${at}: ${m[1]}`); } } };
+  walk('.'); none(out); assert(n > 130, `only ${n} pages`); assert(counted('<p>© 2026 CourtDraw. Season 2026, 3 plays.</p>', []) === `<p>© ${YEAR} CourtDraw. Season 2026, 3 plays.</p>`, 'more than the footer changes');
+});
 test('the privacy page says that training sessions are copied to the account', () => {
   assert(read('privacy.html').includes('When you are signed in, your training sessions are copied to our database too, so that you find them on your other devices.'), 'it does not');
 });

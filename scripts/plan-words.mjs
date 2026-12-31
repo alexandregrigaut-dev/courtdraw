@@ -6,3 +6,4 @@ export const WATCH_FREE = 'Watch 2 plays in each of 14 sports move, step by step
 export const WATCH = 'Watch all 66 plays move, step by step';
 export const OWN = 'Animate your own plays';
 export const ANIMATE = `${OWN}, up to 5 steps`;
+export const SESSIONS = 'Training Sessions: plan it, start it on court, send it by link';
