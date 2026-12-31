@@ -145,10 +145,12 @@ test('"Play again" on the homepage is counted, and only by a press', async () =>
 // ── The app ──
 const TITLE = 'Animate Your Own Plays', TEXT = 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.';
 const own = page => page.evaluate(() => { const p = state.tokenPositions[1].pct; p[0] += .04; renderTokensFromState(); });
+// Up to 8 s: WebKit without a screen now and then draws a page about once a second.
+const moves = async (page, now, was) => { for (let k = 0; k < 80 && await now() === was; k++) await page.waitForTimeout(100); assert(await now() !== was, 'it does not move'); };
 const preview = page => page.evaluate(() => { const m = document.getElementById('modal-feature-preview'), s = m.querySelector('.fp-play svg'), g = s && [...s.querySelectorAll('[data-t]')].map(x => x.getAttribute('transform')); return { open: m.classList.contains('open'), title: document.getElementById('fp-title').textContent, text: document.getElementById('fp-desc').textContent, icon: !!document.getElementById('fp-icon').getClientRects().length, svg: !!s && s.getBoundingClientRect().width > 100, at: g }; });
 for (const [way, act, source] of [['the play button', () => toggleAnimation(), 'feature:animation'], ['"+ Phase"', () => addPhase(), 'phase_animation']]) test(`${way} of a free coach opens a play that moves, then the paywall about animation`, async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await own(page); await page.evaluate(act); await page.waitForFunction(() => document.querySelector('.fp-play svg'));
-  const a = await preview(page); same([a.open, a.title, a.text, a.icon, a.svg], [true, TITLE, TEXT, false, true], 'the preview'); await page.waitForTimeout(1300); assert(JSON.stringify((await preview(page)).at) !== JSON.stringify(a.at), 'it does not move');
+  const a = await preview(page); same([a.open, a.title, a.text, a.icon, a.svg], [true, TITLE, TEXT, false, true], 'the preview'); await moves(page, async () => JSON.stringify((await preview(page)).at), JSON.stringify(a.at));
   await page.locator('#modal-feature-preview .fp-cta').tap(); await page.waitForFunction(() => document.getElementById('modal-paywall').classList.contains('open')); same((await events(page, 'paywall_shown')).map(e => e.source), [source], 'the source');
   same(await page.textContent('#paywall-hero-title'), TITLE, 'the headline'); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
@@ -159,7 +161,7 @@ for (const theme of ['dark', 'light']) test(`the preview and its paywall fit eve
 });
 test('a press on the moving play stops it, another one lets it go on; reduced motion starts still', async () => {
   const at = async p => JSON.stringify((await preview(p)).at), go = async still => { const o = await open('computer', '/app?court=basketball_half', { still }); await o.page.evaluate(() => showFeaturePreview('phases')); await o.page.waitForFunction(() => document.querySelector('.fp-play svg')); return o; };
-  let { ctx, page } = await go(false); const b = page.locator('#fp-play'); await page.waitForTimeout(900); same(await b.getAttribute('aria-label'), 'Pause', 'its name'); await b.click(); const a = await at(page); await page.waitForTimeout(500); same(await at(page), a, 'it goes on'); same(await b.getAttribute('aria-label'), 'Play', 'its name'); await b.click(); await page.waitForTimeout(500); assert(await at(page) !== a, 'it stays'); await ctx.close();
+  let { ctx, page } = await go(false); const b = page.locator('#fp-play'); await page.waitForTimeout(900); same(await b.getAttribute('aria-label'), 'Pause', 'its name'); await b.click(); const a = await at(page); await page.waitForTimeout(500); same(await at(page), a, 'it goes on'); same(await b.getAttribute('aria-label'), 'Play', 'its name'); await b.click(); await moves(page, () => at(page), a); await ctx.close();
   ({ ctx, page } = await go(true)); const c = await at(page); await page.waitForTimeout(1200); same(await at(page), c, 'it moves by itself'); await ctx.close();
 });
 test('without a connection the preview shows its icon, and nothing breaks', async () => {

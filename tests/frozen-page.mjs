@@ -6,14 +6,26 @@
  * Usage:  node tests/frozen-page.mjs
  */
 import assert from 'node:assert/strict';
-import { attempt } from './lib/why.mjs';
+import { attempt, WATCH } from './lib/why.mjs';
+import { createRequire } from 'node:module';
 
-const page = frames => ({ evaluate: async () => JSON.stringify({ frames, seen: 'visible' }) });
-const browser = frames => ({ contexts: () => [{ pages: () => [page(60), page(frames)] }] });
+const require = createRequire(import.meta.url);
+function loadPlaywright() {
+  for (const id of ['playwright', 'playwright-core',
+                    '/opt/node-tools/node_modules/playwright/index.js',
+                    '/opt/node22/lib/node_modules/playwright/index.js']) {
+    try { return require(id); } catch { /* try next */ }
+  }
+  throw new Error('Playwright not found. Install it:  npm i -g playwright');
+}
+const { chromium } = loadPlaywright();
+
+const page = (frames, least = 90) => ({ evaluate: async () => JSON.stringify({ frames, seen: 'visible', least }) });
+const browser = (frames, least) => ({ contexts: () => [{ pages: () => [page(60), page(frames, least)] }] });
 const late = () => { throw new Error('page.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for element to be stable'); };
-async function go(engine, frames, ...rounds) {
+async function go(engine, was, ...rounds) {
   let runs = 0; const said = [];
-  const error = await attempt({ name: 'a tap', fn: async () => { rounds[runs++]?.(); } }, engine, browser(frames), line => said.push(line));
+  const error = await attempt({ name: 'a tap', fn: async () => { rounds[runs++]?.(); } }, engine, browser(...[was].flat()), line => said.push(line));
   return { runs, error, said: said.join('\n') };
 }
 const cases = {
@@ -23,6 +35,13 @@ const cases = {
   'it hangs again: red': async () => { const r = await go('webkit', 1, late, late, late); assert.equal(r.runs, 2); assert.match(r.error, /Timeout.*to be stable.*"frames":1/s); },
   'the second time something is wrong: red': async () => { const r = await go('webkit', 1, late, () => { throw new Error('the animation is free'); }); assert.equal(r.runs, 2); assert.equal(r.error, 'the animation is free'); },
   'the page still draws: red at once, with what the tap waited for': async () => { const r = await go('webkit', 60, late); assert.equal(r.runs, 1); assert.match(r.error, /to be stable/); },
+  'it did not draw during the test and draws again now: once more': async () => { const r = await go('webkit', [25, 3], late); assert.equal(r.runs, 2); assert.equal(r.error, null); assert.match(r.said, /"least":3/); },
+  'slow, but it always drew: red at once': async () => { const r = await go('webkit', [25, 20], late); assert.equal(r.runs, 1); assert.match(r.error, /"least":20/); },
+  'the counter in a page: it draws, it stops drawing, and our own code that blocks it is no excuse': async () => {
+    const b = await chromium.launch(), least = async (before, during) => { const c = await b.newContext(); await c.addInitScript(before); await c.addInitScript(WATCH); const p = await c.newPage(); await p.goto('data:text/html,<p>x'); await p.waitForTimeout(500); await p.evaluate(during); await p.waitForTimeout(3600); const n = await p.evaluate(() => window.__least()); await c.close(); return n; };
+    const none = () => {}, stop = () => { const f = requestAnimationFrame.bind(window); window.requestAnimationFrame = c => f(t => { if (!window.halt) c(t); else window.held = c; }); };
+    const [draws, stops, blocked] = await Promise.all([least(none, none), least(stop, () => { window.halt = true; }), least(none, () => { const end = Date.now() + 3500; while (Date.now() < end); })]); await b.close();
+    assert(draws > 20, `draws: ${draws}`); assert(stops <= 5, `stops: ${stops}`); assert(blocked > 5, `blocked: ${blocked}`); },
   'Chromium: red at once': async () => { const r = await go('chromium', 1, late); assert.equal(r.runs, 1); assert.match(r.error, /Timeout/); },
   'a wrong answer: red at once': async () => { const r = await go('webkit', 1, () => { throw new Error('shared for free\nmore'); }); assert.equal(r.runs, 1); assert.equal(r.error, 'shared for free'); },
 };
