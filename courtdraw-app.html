@@ -1021,7 +1021,12 @@ body.share-view.is-signed-in #share-footer { display: none; }
   flex-shrink: 0; transition: background 0.15s;
 }
 #share-footer-cta:hover { background: #2563eb; }
+/* A shared play in steps: one line about own moving plays, for who has no Pro. */
+#share-footer-pro { display: none; min-height: 44px; padding: 0 6px; border: 0; background: none; color: #93c5fd; font: inherit; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+body.shared-steps:not(.may-animate) #share-footer-pro { display: block; }
 @media (max-width: 400px) { #share-footer-text { display: none; } }
+@media (max-width: 1000px) { body.shared-steps:not(.may-animate) #share-footer-text { display: none; } }
+@media (max-width: 400px) { body.shared-steps #share-footer { gap: 6px; padding-left: 10px; padding-right: 10px; font-size: 12px; } body.shared-steps:not(.may-animate) #share-footer strong { display: none; } }
 
 /* Text input */
 #text-input-wrap {
@@ -2595,6 +2600,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </svg>
   <strong>CourtDraw</strong>
   <span id="share-footer-text">You're viewing a shared play. Draw your own: free, no account needed.</span>
+  <button type="button" id="share-footer-pro" onclick="showFeaturePreview('animation', '', 'shared_play')">Animate your own plays with Pro</button>
   <a id="share-footer-cta" href="/app?utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop">Draw your own →</a>
 </div>
 
@@ -7349,7 +7355,7 @@ const PAYWALL_ABOUT = {
   export:    ['🖨', 'Clean Pictures and PDF'],
   notes:     ['📝', 'Notes, Tags and Ratings'],
 };
-const PAYWALL_FEATURE = { phases: 'animation', phase_animation: 'animation', play_window: 'animation', share: 'animation', share_phases: 'animation',
+const PAYWALL_FEATURE = { phases: 'animation', phase_animation: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', share_phases: 'animation',
   save_cap: 'saves', save_cap_counter: 'saves', tags: 'notes', rating: 'notes', notes_label: 'notes' };
 
 function showPaywall([icon, title], reason, first) {
@@ -9410,11 +9416,18 @@ function setAnimSpeed(val) {
   if (animInterval) { stopAnimation(); startAnimation(); }
 }
 
+// Own plays move with Pro. A play in steps that a coach sent by link plays for
+// everybody, as long as it is exactly the one that came: compared by what is on
+// the board, so that no way of changing it can be forgotten here.
+let _sharedAs = null;
+function mayAnimate() {
+  return state.isPro || state.isClub || (state.phases?.length > 1 && document.body.classList.contains('share-view') && boardContent() === _sharedAs);
+}
 function toggleAnimation() {
   // A ready-made play as it came: it moves on its page for everybody, so here too.
   const ready = !animInterval && _stepsOnBoard();
   if (ready) return watchPlay(ready.id, 'board');
-  if (!state.isPro && !state.isClub) {
+  if (!animInterval && !mayAnimate()) {
     showFeaturePreview('animation');
     return;
   }
@@ -9718,6 +9731,7 @@ function offerClip(blob, filename) {
 // ── Full screen ───────────────────────────────────────────────────────────
 // For everybody. A club has its name and its logo there.
 function markLocks() {
+  document.body.classList.toggle('may-animate', state.isPro || state.isClub);
   for (const id of ['btn-print', 'btn-video']) document.getElementById(id)?.classList.toggle('pro-lock', !state.isPro && !state.isClub);
 }
 const onWholeScreen = () => document.body.classList.contains('presentation-mode');
@@ -10856,7 +10870,8 @@ function init() {
         state.currentPhase = 0;
       }
       updatePhaseUI();
-      if (state.keptAs === null) state.keptAs = boardContent();
+      if (state.keptAs === null) state.keptAs = _sharedAs = boardContent();
+      document.body.classList.toggle('shared-steps', !!_sharedAs && state.phases.length > 1);
     } else {
       buildTokens();
     }
