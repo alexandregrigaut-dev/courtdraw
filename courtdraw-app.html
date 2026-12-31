@@ -11494,7 +11494,11 @@ function _loadMotion() {
 async function _stepsPage(href) {
   const [res] = await Promise.all([fetch(href, { signal: AbortSignal.timeout?.(15000) }), _loadMotion()]);
   if (!res.ok) throw new Error(res.status);
-  return new DOMParser().parseFromString(await res.text(), 'text/html');
+  const text = await res.text();
+  // In a task of its own: WebKit can go on here in the middle of the round in which
+  // it tells the sizes, and what is written then comes too late for that round.
+  await new Promise(r => setTimeout(r));
+  return new DOMParser().parseFromString(text, 'text/html');
 }
 
 // What moves in it: the movements, the sentences of every beat, how long each beat

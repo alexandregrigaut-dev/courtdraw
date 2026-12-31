@@ -198,6 +198,19 @@ test('every play with steps opens in it, with the steps of its page', async () =
     assert(await page.locator('.ww-tips').getAttribute('href') === pageOf(p.id), p.id); await page.click('.ww-close'); await shut(page); }
   assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
+// WebKit can hand over the page of a play in the middle of the round in which the
+// browser tells the sizes: what is written then changes the picture's room again, and
+// the browser reports it as an error. Here that moment comes every time.
+test('a play whose page arrives while the sizes are told gives no error', async () => {
+  const { ctx, page } = await open('computer', { still: true, before: c => c.addInitScript(() => {
+    const Real = window.ResizeObserver, text = Response.prototype.text; let give = null; window.sizeErrors = []; window.given = 0;
+    window.ResizeObserver = class extends Real { constructor(f) { super((es, o) => { f(es, o); if (give && es.some(e => e.target.className === 'ww-stage')) { give(); give = null; window.given++; } }); } };
+    Response.prototype.text = async function () { const t = await text.call(this); if (/\/plays\/./.test(this.url)) { const w = document.querySelector('.ww-box'); await new Promise(r => { give = r; w.style.paddingBottom = w.style.paddingBottom === '9px' ? '' : '9px'; }); } return t; };
+    addEventListener('error', e => { if (/ResizeObserver/.test(e.message)) window.sizeErrors.push(document.querySelector('.ww-name').textContent); });
+  }) });
+  for (const p of PAGES.slice(0, 12)) { await watch(page, p.id); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.click('.ww-close'); await shut(page); }
+  const got = await page.evaluate(() => [window.given, window.sizeErrors]); assert(got[0] === 12, `the moment came ${got[0]} times`); assert(!got[1].length, `errors at: ${got[1].join(', ')}`); await ctx.close();
+});
 test('turning the phone turns the court, and the play goes on', async () => {
   const { ctx, page } = await open('iPhone', { still: true }); await watch(page, 'football_corner_near_post'); await page.tap('#ww-next'); const before = await now(page);
   await page.setViewportSize({ width: 760, height: 390 }); await page.waitForTimeout(250); const l = await look(page), after = await now(page);
