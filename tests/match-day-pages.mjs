@@ -10,9 +10,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { SPORT_PAGES } from '../scripts/match-day-sports.mjs';
-import { GAMES, SPORTS } from '../match-day/teams.mjs';
+import * as T from '../match-day/teams.mjs';
+import { schedule } from '../match-day/schedule.mjs';
+import { readSheet, sheetOf } from '../match-day/sheet.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { GAMES, SPORTS } = T, ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const tests = [];
 const test = (name, fn, only) => tests.push({ name, fn, only });
@@ -22,6 +24,8 @@ const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(
 const ALL = Object.entries(SPORT_PAGES), HOME = 'https://courtdraw.app', at = slug => `/match-day/${slug}/`, file = slug => `match-day/${slug}/index.html`;
 const one = (text, re) => { const all = [...text.matchAll(new RegExp(re, 'g'))]; assert(all.length === 1, `${re}: ${all.length} times`); return all[0][1]; };
 const words = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+// Each sentence, heading and point; without the last lines, which are the same everywhere.
+const sentences = html => html.replace(/<p class="last">[\s\S]*?<\/p>|<figure>[\s\S]*/g, '').split(/<\/(?:h2|p|li)>/).flatMap(x => words(x).split(/(?<=[.?!:])\s+/)).filter(Boolean);
 const about = slug => one(read(file(slug)), '<section id="about"[^>]*>([\\s\\S]*?)</section>');
 
 // ── The files ────────────────────────────────────────────────────────────────
@@ -40,11 +44,19 @@ test('each page is itself for Google: own title, description, heading and addres
 
 test('the words: 100 to 200 of them, free and no account, and no sentence twice', () => {
   const said = new Map();
-  for (const [, { slug }] of ALL) {
+  for (const [sport, { slug }] of ALL) {
     const text = words(about(slug)), n = text.split(' ').length; assert(n >= 100 && n <= 200, `${slug}: ${n} words`); assert(/free/i.test(text) && /no account/i.test(text), `${slug}: free, no account`);
     assert(!/kids|guarantee|best |#1|officially|&nbsp;/i.test(text.replace(/best of/gi, '')), `${slug}: ${text}`);
-    for (const s of text.split(/(?<=[.?!])\s+/).filter(s => s.split(' ').length > 7)) { assert(!said.has(s), `${slug} and ${said.get(s)}: ${s}`); said.set(s, slug); }
+    for (const s of [...sentences(about(slug)), SPORT_PAGES[sport].caption]) { assert(!said.has(s), `${slug} and ${said.get(s)}: ${s}`); said.set(s, slug); }
   }
+});
+
+test('what the words promise is what the tool does', () => {
+  const team = (sport, names = SPORT_PAGES[sport].example.names) => T.setText(T.setGame(T.fresh(), SPORTS[sport].first), names.join('\n')), partsOf = (s, part) => { const all = {}; for (const b of schedule(s).blocks) b.court.forEach((name, i) => { (all[name] ??= new Set()).add(part(i)); }); return Object.values(all).filter(x => x.size > 1).length; };
+  const net = team('netball'); same([net.periods, net.changes, partsOf(net, i => GAMES.netball.lines[i])], [4, 0, 0], 'netball: quarters, no change inside, and nobody leaves the own part');
+  const { trained } = SPORT_PAGES.rugby_union.example; let rugby = team('rugby_union'); for (const name of trained) rugby = T.setTrained(rugby, name, true); same(partsOf(rugby, i => i < 8), 0, 'rugby: a forward among the backs'); assert(schedule(rugby).blocks.every(b => b.court.slice(0, 3).every(n => trained.includes(n))), 'rugby: the front row'); const on = name => schedule(rugby).blocks.map(b => +b.court.includes(name)).join(''); assert(rugby.names.some(n => /10+1/.test(on(n))), 'rugby: nobody comes on again');
+  const text = words(read(file('rugby-union')).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')); assert(text.includes('Your competition’s rules come first.') && !/World Rugby|RFU|England|Half Game|\bsafe|\blaws?\b/i.test(text), 'rugby: a word that must not be there');
+  const ice = readSheet(sheetOf(team('ice_hockey'))).blocks; same(ice.filter(b => b.unit.open.length).map(b => b.unit.open.map(o => o.pos).join()), ['RW'], 'ice hockey: one place by turns');
 });
 
 test('the main page keeps its address and title, and names the others; the app has none of this', () => {
