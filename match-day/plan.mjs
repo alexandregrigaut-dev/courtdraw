@@ -20,7 +20,7 @@ const TRIES = 4000;                       // small teams get many, large ones a 
 const FILLS = 4e6, EXCHANGES = 5e6;
 
 // players  [{ from, to, noDouble, not }]  there from block `from` until before block
-//          `to`; not: a line this player must never be in, also when a place stays empty
+//          `to`; not: lines this player must never be in, also when a place stays empty
 // spots    [{ pos, line }]           the places on the court, without the goal
 // start    [player, ...]             who starts, one for each spot
 // goal     [player, ...]             who is in goal, for each block; or nothing
@@ -34,7 +34,7 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const stays = blocks > 0 && keeper[0] !== null && keeper.every(k => k === keeper[0]) ? keeper[0] : null;
   const names = [...new Set(spots.map(s => s.line))], L = range(names.length);
   const lineOf = spots.map(s => names.indexOf(s.line)), room = L.map(l => lineOf.filter(x => x === l).length);
-  const mayBe = P.map(p => L.map(l => players[p].not === undefined || players[p].not !== names[l]));
+  const mayBe = P.map(p => L.map(l => !players[p].not?.includes(names[l])));
   const mayPlay = P.map(p => B.map(b => there[p][b] && keeper[b] !== p && p !== stays));
 
   // ── The targets, in whole numbers: a block is `unit` ─────────────────────

@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { SPORTS, GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTime, setTrained, spotsOf, swap } from '../match-day/teams.mjs';
+import { SPORTS, GAMES, MOST, complete, fresh, isState, linesOf, parseNames, setFormation, setGame, setNote, setText, setTick, setTime, spotsOf, swap } from '../match-day/teams.mjs';
 import { backToFair, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from '../match-day/schedule.mjs';
 import { files } from '../scripts/match-day-page.mjs';
 import { FORMATIONS, getDefaultTokens } from '../src/sports-config.js';
@@ -109,7 +109,7 @@ test('a new formation: the same position, then the same line, then the nearest s
   const to = setFormation(s, '3-4-1'); same(who(to), { Max: 'GK', Leo: 'LB', Ava: 'CB', Sam: 'RB', Eli: 'LM', Noah: 'CM', Mia: 'CM', Finn: 'RM', Zoe: 'ST' }, '3-2-3 to 3-4-1');
   same(setFormation(to, '3-2-3').court, s.court, 'and back');
   for (const [game, { formations }] of Object.entries(GAMES)) for (const a of Object.keys(formations)) for (const b of Object.keys(formations)) {
-    const front = SPORTS[GAMES[game].sport].front ?? 0, one = setFormation(Array.from({ length: front }, (_, i) => `P${i}`).reduce((s, n) => setTrained(s, n, true), setGame(setText(fresh(), Array.from({ length: 14 }, (_, i) => `P${i}`).join('\n')), game)), a), two = setFormation(one, b), is = who(one), now = who(two), la = linesOf(one), lb = linesOf(two);
+    const front = SPORTS[GAMES[game].sport].front?.length ?? 0, one = setFormation(Array.from({ length: front }, (_, i) => `P${i}`).reduce((s, n) => ['prop', 'hooker'].reduce((x, role) => setTick(x, n, role, true), s), setGame(setText(fresh(), Array.from({ length: 14 }, (_, i) => `P${i}`).join('\n')), game)), a), two = setFormation(one, b), is = who(one), now = who(two), la = linesOf(one), lb = linesOf(two);
     same([...two.court].sort(), [...one.court].sort(), `${a} to ${b}: who plays`); same(two.bench, one.bench, `${a} to ${b}: the bench`); same(two.court[0], one.court[0], `${a} to ${b}: goal`);
     const count = (x, pos) => Object.values(x).filter(p => p === pos).length;
     for (const pos of new Set(Object.values(is))) { const kept = one.court.filter(n => is[n] === pos && now[n] === pos).length; assert(kept === Math.min(count(is, pos), count(now, pos)), `${a} to ${b}: only ${kept} stay ${pos}`); }

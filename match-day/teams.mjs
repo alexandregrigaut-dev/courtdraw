@@ -36,9 +36,10 @@ export const MOST = 24, LONGEST = 30, MOST_PERIODS = 4, MOST_MINUTES = 60;
 //           `changes` is 1 when pairs change in the middle of each set. allSets is
 //           there and true when all are played, liberos when there is one or two
 //   units   whole lines change on the go: see lines.mjs. 'always', or as a 'choice'
-//   front   so many of the first spots are the front row: only for players with the
-//           tick of the coach. The state has then trained: [names] when there are
-//           some, and uncontested: true when anybody may stand there
+//   front   what each of the first spots is in the front row: only for players whom
+//           the coach has ticked for it. The state has then trained: [names] when
+//           there are some, onlyProp and onlyHooker: [names] for those of them who
+//           are not both, and uncontested: true when anybody may stand there
 //   time    what is shared there, when it is not called time
 export const SPORTS = {
   basketball: { name: 'Basketball', court: 'basketball_half', view: null, keeper: false, down: true, step: 1, first: '5v5' },
@@ -52,7 +53,7 @@ export const SPORTS = {
   floorball: { name: 'Floorball', court: 'floorball', view: { width: 446, height: 520, left: 77, top: 582, spread: [240, 360], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, units: 'choice', first: 'floorball' },
   volleyball: { name: 'Volleyball', court: 'volleyball', view: { width: 446, height: 458, left: 77, top: 520 }, keeper: false, down: false, step: 1, sets: true, first: 'volleyball' },
   ice_hockey: { name: 'Ice hockey', court: 'ice_hockey', view: { width: 446, height: 520, left: 77, top: 582, spread: [220, 380], rows: [88.5, 71, 11] }, keeper: true, down: true, step: 1, units: 'always', time: 'ice', first: 'ice_hockey' },
-  rugby_union: { name: 'Rugby union', court: 'rugby_union', view: { width: 446, height: 600, left: 77, top: 640, spread: [98, 428], rows: [0, 90, 9], close: 14.3 }, keeper: false, down: false, step: 5, front: 3, first: 'rugby_15' },
+  rugby_union: { name: 'Rugby union', court: 'rugby_union', view: { width: 446, height: 600, left: 77, top: 640, spread: [98, 428], rows: [0, 90, 9], close: 14.3 }, keeper: false, down: false, step: 5, front: ['prop', 'hooker', 'prop'], first: 'rugby_15' },
 };
 export const sportOf = s => SPORTS[GAMES[s.game].sport];
 
@@ -126,11 +127,11 @@ export const GAMES = {
   ice_hockey: { sport: 'ice_hockey', title: 'Ice hockey', lines: ['GK', 'D', 'D', 'A', 'A', 'A'], time: [3, 15, 0], formations: {
     '': [['GK', 150, 300], ['LD', 220, 180], ['RD', 220, 420], ['LW', 380, 150], ['C', 320, 300], ['RW', 380, 450]] } },
   // The numbers are the places. Those of 15 are near the ones of the board.
-  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', lines: [...Array(3).fill('F'), ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
+  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', lines: [...'RHR', ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 240], ['5', 369, 360], ['6', 310, 180], ['7', 310, 420], ['8', 310, 300], ['9', 251, 243], ['10', 212, 340], ['11', 132, 125], ['12', 191, 428], ['13', 191, 195], ['14', 132, 475], ['15', 98, 300]] } },
-  rugby_10: { sport: 'rugby_union', title: 'Rugby tens', size: '10s', lines: [...Array(3).fill('F'), ...Array(2).fill('P'), ...Array(5).fill('B')], time: [2, 10, 1], formations: {
+  rugby_10: { sport: 'rugby_union', title: 'Rugby tens', size: '10s', lines: [...'RHR', ...Array(2).fill('P'), ...Array(5).fill('B')], time: [2, 10, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 235], ['5', 369, 365], ['6', 300, 240], ['7', 240, 335], ['8', 180, 430], ['9', 175, 170], ['10', 98, 300]] } },
-  rugby_7: { sport: 'rugby_union', title: 'Rugby sevens', size: '7s', lines: [...Array(3).fill('F'), ...Array(4).fill('B')], time: [2, 7, 1], formations: {
+  rugby_7: { sport: 'rugby_union', title: 'Rugby sevens', size: '7s', lines: [...'RHR', ...Array(4).fill('B')], time: [2, 7, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 340, 240], ['5', 270, 340], ['6', 200, 440], ['7', 180, 170]] } },
 };
 // Defence, midfield and attack are in the name of the formation: a wing-back
@@ -198,54 +199,74 @@ export function isTime(s) {
 }
 function timeOf(game) { const [periods, minutes, changes] = GAMES[game].time; return { periods, minutes, changes }; }
 
-export const seated = s => {
-  const front = frontOf(s), out = s.court.filter((name, i) => i < front && name !== null && !isTrained(s, name)), bench = [...out, ...s.bench];
-  const court = frontFirst(s, s.court.map(name => (out.includes(name) ? null : name)), bench).map((name, i) => name ?? (i < front ? null : bench.shift() ?? null));
-  return { ...s, court, bench };
-};
+// Empty places are filled from the bench; in the front row only by who may stand there.
+export const seated = s => ({ ...s, ...arranged(s, s.court, s.bench) });
 
 // ── The front row ────────────────────────────────────────────────────────────
 // A tick is always the coach's own: nothing here sets one. Without enough players
-// who have it, places in the front row stay empty.
-export const trainedOf = s => s.trained ?? [], isTrained = (s, name) => trainedOf(s).includes(name);
-export const frontOf = s => (s.uncontested ? 0 : sportOf(s).front ?? 0);
-// Empty places there go to who has the tick: from the bench, else from another place.
-export function frontFirst(s, court, bench = []) {
-  const row = [...court];
-  for (let i = 0; i < frontOf(s); i++) if (row[i] === null) {
-    const from = bench.findIndex(name => isTrained(s, name)), at = row.findIndex((name, j) => j >= frontOf(s) && name !== null && isTrained(s, name));
-    if (from >= 0) [row[i]] = bench.splice(from, 1); else if (at >= 0) { row[i] = row[at]; row[at] = null; }
-  }
-  return row;
+// who have it, places in the front row stay empty. With one tick for all three
+// places, as in the first version, a player is both.
+const ROLES = ['prop', 'hooker'], ONLY = { prop: 'onlyProp', hooker: 'onlyHooker' };
+export const trainedOf = s => s.trained ?? [];
+export const rolesOf = (s, name) => (trainedOf(s).includes(name) ? ROLES.filter(r => !ROLES.some(o => o !== r && s[ONLY[o]]?.includes(name))) : []);
+export const frontOf = s => (s.uncontested ? 0 : sportOf(s).front?.length ?? 0);
+const mayStand = (s, name, i) => rolesOf(s, name).includes(sportOf(s).front[i]);
+const emptyIn = (s, court) => court.slice(0, frontOf(s)).filter(name => name === null).length;
+// As many places of the front row as possible are filled, and as few players as
+// possible move: who is there stays, then somebody comes from the bench, then from
+// another place. Who has to leave the front row waits as the first of the bench.
+export function arranged(s, court, bench) {
+  const front = frontOf(s), all = [...court, ...bench], cost = (at, i) => (at === i ? 0 : at < front ? 1 : at < court.length ? 100 : 10) + at / 1000;
+  // For each place the three who would cost least: two of them can be needed elsewhere.
+  const could = court.slice(0, front).map((_, i) => all.map((name, at) => ({ name, at, cost: cost(at, i) })).filter(x => x.name !== null && mayStand(s, x.name, i)).sort((x, y) => x.cost - y.cost).slice(0, front));
+  let best = { sum: Infinity };
+  (function choose(row, sum) {
+    if (sum >= best.sum) return;
+    if (row.length === front) { best = { row, sum }; return; }
+    for (const x of could[row.length]) if (!row.includes(x.name)) choose([...row, x.name], sum + x.cost);
+    choose([...row, null], sum + 1e4);
+  })([], 0);
+  const { row } = best, out = court.slice(0, front).filter(name => name !== null && !row.includes(name)), wait = [...out, ...bench].filter(name => !row.includes(name));
+  return { court: [...row, ...court.slice(front).map(name => (name === null || row.includes(name) ? wait.shift() ?? null : name))], bench: wait };
 }
+// As long as the coach has moved nobody, name n stands at shirt n: the line-up is made
+// from the list again. Once it is his own, only what must change does.
+function asTyped(s) { const size = spotsOf(s).length; return { ...s, ...arranged(s, Array.from({ length: size }, (_, i) => s.names[i] ?? null), s.names.slice(size)) }; }
+const isTyped = s => { const { court, bench } = asTyped(s); return !!sportOf(s).front && JSON.stringify([court, bench]) === JSON.stringify([s.court, s.bench]); };
+const remade = (before, next) => (isTyped(before) ? asTyped(next) : seated(next));
 // Why a line-up is not possible, in words, or nothing.
 export function refusal(s, court, bench) {
-  const front = court.slice(0, frontOf(s)), wrong = front.find(name => name !== null && !isTrained(s, name)), needed = [...court.slice(front.length), ...bench].find(name => name !== null && isTrained(s, name));
-  if (wrong) return `Not possible: ${wrong} has no tick for the front row.`;
-  return front.includes(null) && needed ? `Not possible: ${needed} is needed in the front row.` : '';
+  const wrong = court.findIndex((name, i) => i < frontOf(s) && name !== null && !mayStand(s, name, i));
+  if (wrong >= 0) return `Not possible: ${court[wrong]} has no tick as ${sportOf(s).front[wrong]}.`;
+  if (!emptyIn(s, court)) return '';
+  const better = arranged(s, court, bench).court.slice(0, frontOf(s));
+  return emptyIn(s, better) < emptyIn(s, court) ? `Not possible: ${better.find(name => name !== null && !court.slice(0, frontOf(s)).includes(name))} is needed in the front row.` : '';
 }
-function withTrained({ trained, ...s }, now) { return now.length ? { ...s, trained: now } : s; }
-export const setTrained = (s, name, yes) => seated(withTrained(s, s.names.filter(n => (n === name ? yes : isTrained(s, n)))));
-export function setUncontested({ uncontested, ...s }, yes) { return seated(yes ? { ...s, uncontested: true } : s); }
+function withRoles({ trained, onlyProp, onlyHooker, ...s }, roles) {
+  const is = s.names.map(name => [name, roles(name).join()]).filter(([, r]) => r), list = (key, all) => (all.length ? { [key]: all.map(([name]) => name) } : {});
+  return { ...s, ...list('trained', is), ...Object.assign({}, ...ROLES.map(r => list(ONLY[r], is.filter(x => x[1] === r)))) };
+}
+export const setTick = (s, name, role, yes) => remade(s, withRoles(s, n => ROLES.filter(r => (n === name && r === role ? yes : rolesOf(s, n).includes(r)))));
+export function setUncontested(s, yes) { const { uncontested, ...rest } = s; return remade(s, yes ? { ...rest, uncontested: true } : rest); }
 // After a change of the list a tick stays only with the same name. Not with a name
 // that was corrected, and not where the number of players with that name is another
 // one: then it could be somebody else.
-function stillTrained(s, names) {
+function rolesStill(s, names) {
   const plain = n => n.replace(/ \(\d+\)$/, ''), many = (all, n) => all.filter(x => plain(x) === plain(n)).length;
-  return trainedOf(s).filter(n => names.includes(n) && many(names, n) === many(s.names, n));
+  return n => (many(names, n) === many(s.names, n) ? rolesOf(s, n) : []);
 }
 
 // Who was there keeps his place. With as many players as before, a new name in
 // the place of an old one is the same player: somebody is typing.
 export function setText(s, text) {
-  const names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
+  const was = s, names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
   if (names.length === s.names.length) s.names.forEach((old, i) => { if (!now.has(old) && !before.has(names[i])) renamed.set(old, names[i]); });
   const keep = name => (now.has(name) ? name : renamed.get(name) ?? null);
   const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second), liberos = liberosOf(s).map(keep).filter(Boolean);
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
   if (s.units) s = { ...s, units: { ...s.units, own: s.units.own.map(x => ({ ...x, order: x.order.map(keep) })) } };
-  return seated({ ...withTrained(withLiberos(s, liberos), stillTrained(s, names)), text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+  return remade(was, { ...withRoles({ ...withLiberos(s, liberos), names }, rolesStill(s, names)), text, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
 
 // In volleyball one or two may be the libero: neither on the court nor on the bench,
@@ -291,13 +312,15 @@ export function setGame(s, game) {
   // A time in sets says nothing about one in minutes, nor when somebody comes.
   if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
   if (!GAMES[game].libero) s = setLiberos(s, []);
-  if (!SPORTS[GAMES[game].sport].front) { const { uncontested, ...rest } = withTrained(s, []); s = rest; }
+  const typed = isTyped(s);
+  if (!SPORTS[GAMES[game].sport].front) { const { uncontested, ...rest } = withRoles(s, () => []); s = rest; }
   s = setByLines(s, SPORTS[GAMES[game].sport].units === 'always');
   const formation = Object.keys(GAMES[game].formations)[0], size = GAMES[game].formations[formation].length;
   const usual = timeOf(s.game), untouched = Object.keys(usual).every(k => usual[k] === s[k]);      // a time the coach has set stays
   const next = { ...s, ...(untouched ? timeOf(game) : {}), game, formation };
+  if (SPORTS[GAMES[game].sport].front && (typed || !sportOf(s).front)) return asTyped(next);
   if (GAMES[game].sport === GAMES[s.game].sport) return moveTo(s, next);
-  const everybody = [...s.court.filter(Boolean), ...s.bench];
+  const everybody = typed ? s.names : [...s.court.filter(Boolean), ...s.bench];
   return seated({ ...next, court: Array.from({ length: size }, (_, i) => everybody[i] ?? null), bench: everybody.slice(size) });
 }
 
@@ -338,7 +361,8 @@ export function isState(s) {
   if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
-  if ((s.trained !== undefined && (!sportOf(s).front || !Array.isArray(s.trained) || !s.trained.length || new Set(s.trained).size !== s.trained.length || !s.trained.every(n => s.names.includes(n)))) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
+  const some = (list, of) => list === undefined || (!!sportOf(s).front && Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => of.includes(n)));
+  if (!some(s.trained, s.names) || !some(s.onlyProp, trainedOf(s)) || !some(s.onlyHooker, trainedOf(s)) || s.onlyProp?.some(n => s.onlyHooker?.includes(n)) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];
   return s.court.length === spotsOf(s).length && placed.every(text) && [...placed].sort().join('\n') === [...s.names].sort().join('\n')
     && new Set(placed).size === placed.length && !(s.court.slice(frontOf(s)).includes(null) && s.bench.length);
