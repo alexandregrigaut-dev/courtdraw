@@ -73,7 +73,7 @@ async function open(address, size, storage = {}) {
   await go(address);
   return { ctx, page, go };
 }
-const seen = page => page.evaluate(() => ({ court: state.courtId, free: state.freeCourt || '', drawn: state.objects.length, said: said.join(' | '), row: document.getElementById('board-strip').hidden ? '' : document.getElementById('board-strip').innerText.replace(/\s+/g, ' '),
+const seen = page => page.evaluate(() => ({ court: state.courtId, free: state.freeCourt || '', drawn: state.objects.length, said: said.join(' | '), row: document.getElementById('board-strip').hidden ? '' : [...document.getElementById('board-strip').children].map(c => c.textContent).join(' '),
   over: [...document.querySelectorAll('.modal-backdrop.open, #community-library-modal.open')].map(e => e.id).join() }));
 
 for (const size of ['phone', 'computer']) test(`${size}: ?court= opens that court at once, with the cookie question still open, and the first drawing makes it theirs`, async () => {
