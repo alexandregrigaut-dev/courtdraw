@@ -134,6 +134,12 @@ const SCREENS = {
   library:    () => { state.savedTactics = [{ id: 's1', name: 'My play', courtId: 'tennis_singles', tags: 'press', notes: 'note', rating: 3, objects: [], tokens: [], createdAt: Date.now() }]; openLibrary(); },
   community:  async () => { await openCommunityLibrary(); await new Promise(r => setTimeout(r, 400)); },
   sessions:   () => { state.isPro = true; openSessionBuilder(); },
+  builder:    async () => {
+    state.savedSessions = [{ id: 1, name: 'Monday', target: 30, ts: 1, plays: [{ kind: 'warmup', name: '', duration: 40, note: 'Slowly' }, { libraryId: 'basketball_flex', duration: 10 }] }];
+    openSessionBuilder(); for (let i = 0; i < 100 && !window.sessionBuilder; i++) await new Promise(r => setTimeout(r, 50));
+    sessionBuilder.edit(state.savedSessions[0]); if (!document.querySelector('.sb-total.over')) throw new Error('no session');
+  },
+  adding:     () => document.getElementById('session-build-view').classList.add('adding'),
   formations: () => { switchCourt('football_full', false, true); toggleFormationsPanel(); },
   toast:      () => showToast('Saved to your plays', 9000),
   playing:    () => document.getElementById('btn-play-anim').classList.add('playing'),

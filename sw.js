@@ -15,6 +15,7 @@ const BOARD_FILES = [
   '/src/firebase.js',
   '/src/auth.js',
   '/src/signup-analytics.js',
+  '/src/sessions.js',
   '/tactics-library.js'
 ];
 
