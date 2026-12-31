@@ -21,7 +21,10 @@ export function sheetOf(s) {
 export function readSheet(x) {
   if (x.lines) {
     const all = linePlayers(x, x.lines), title = `${titleOf(x)}, ${x.periods} × ${x.minutes} minutes${sportOf(x).units === 'choice' ? ', by lines' : ''}`;
-    return { title, blocks: lineBlocks(x, x.lines), players: [...all.filter(p => !p.keeper), ...all.filter(p => p.keeper)] };
+    // When no period differs, the lines are there once. (On the plan each period stays, to be changed.)
+    const { orders } = x.lines, once = orders.length > 1 && orders.every(o => o.join('\n') === orders[0].join('\n'));
+    const blocks = once ? lineBlocks(x, { ...x.lines, orders: [orders[0]] }).map(b => ({ ...b, head: b.first ? 'All periods' : '' })) : lineBlocks(x, x.lines);
+    return { title, blocks, players: [...all.filter(p => !p.keeper), ...all.filter(p => p.keeper)] };
   }
   const length = lengthOf(x), all = blocksOf(x), goal = sportOf(x).keeper, { sets } = sportOf(x), sure = x.courts.slice(0, sureOf(x));
   const players = x.names.map(name => {

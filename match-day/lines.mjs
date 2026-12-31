@@ -100,14 +100,14 @@ const ownOrder = (s, period, skaters) => { const x = s.units.own.find(e => e.per
 // The lines of a sheet, to read: for each period
 //   { units: [{ back, line, players: [{ name, pos, moved }], open: [{ pos, by }], court }], over }
 export function readLines(x, sheet) {
-  const { count, forwards, keeper, orders } = sheet, plan = seatsFor(orders[0].length, count, forwards, x), spots = spotsOf(x), unitAt = i => (plan.seats[i] ? `${plan.seats[i].back}${plan.seats[i].line}` : '');
+  const { count, forwards, keeper, orders } = sheet, plan = seatsFor(orders[0].length, count, forwards, x), spots = spotsOf(x);
   return orders.map((order, p) => {
     const inUnit = (isBack, k) => plan.seats.map((seat, i) => ({ ...seat, i })).filter(q => q.back === isBack && q.line === k), before = orders[p - 1];
     // A line is shown with the pair it begins with, and a pair with its line.
     const court = (l, d) => { const row = spots.map(() => null); row[0] = keeper; for (const q of [...inUnit(false, l), ...inUnit(true, d)]) row[q.spot] = order[q.i]; return row; };
     const unit = (isBack, k) => ({
       back: isBack, line: k, court: isBack ? court(k % count[0], k) : court(k, k % count[1]),
-      players: inUnit(isBack, k).map(q => ({ name: order[q.i], pos: spots[q.spot][0], moved: !!before && unitAt(before.indexOf(order[q.i])) !== unitAt(q.i) })),
+      players: inUnit(isBack, k).map(q => ({ name: order[q.i], pos: spots[q.spot][0], moved: !!before && before.indexOf(order[q.i]) !== q.i })),
       open: plan.open.filter(o => o.back === isBack && o.line === k).map(o => ({ pos: spots[o.spot][0], by: turnsOf(plan, o).map(i => order[i]) })),
     });
     return { units: [...upTo(count[0]).map(k => unit(false, k)), ...upTo(count[1]).map(k => unit(true, k))].filter((u, i, all) => u.players.length || (!i && all.every(x => !x.players.length))), over: order.slice(plan.seats.length) };

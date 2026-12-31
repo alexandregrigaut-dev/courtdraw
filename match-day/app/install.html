@@ -949,13 +949,13 @@ function settled(before, now, unitOf) {
 }
 const ownOrder = (s, period, skaters) => { const x = s.units.own.find(e => e.period === period); return x && !x.order.includes(null) && nameKey(x.order) === nameKey(skaters) ? x.order : null; };
 function readLines(x, sheet) {
-  const { count, forwards, keeper, orders } = sheet, plan = seatsFor(orders[0].length, count, forwards, x), spots = spotsOf(x), unitAt = i => (plan.seats[i] ? `${plan.seats[i].back}${plan.seats[i].line}` : '');
+  const { count, forwards, keeper, orders } = sheet, plan = seatsFor(orders[0].length, count, forwards, x), spots = spotsOf(x);
   return orders.map((order, p) => {
     const inUnit = (isBack, k) => plan.seats.map((seat, i) => ({ ...seat, i })).filter(q => q.back === isBack && q.line === k), before = orders[p - 1];
     const court = (l, d) => { const row = spots.map(() => null); row[0] = keeper; for (const q of [...inUnit(false, l), ...inUnit(true, d)]) row[q.spot] = order[q.i]; return row; };
     const unit = (isBack, k) => ({
       back: isBack, line: k, court: isBack ? court(k % count[0], k) : court(k, k % count[1]),
-      players: inUnit(isBack, k).map(q => ({ name: order[q.i], pos: spots[q.spot][0], moved: !!before && unitAt(before.indexOf(order[q.i])) !== unitAt(q.i) })),
+      players: inUnit(isBack, k).map(q => ({ name: order[q.i], pos: spots[q.spot][0], moved: !!before && before.indexOf(order[q.i]) !== q.i })),
       open: plan.open.filter(o => o.back === isBack && o.line === k).map(o => ({ pos: spots[o.spot][0], by: turnsOf(plan, o).map(i => order[i]) })),
     });
     return { units: [...upTo(count[0]).map(k => unit(false, k)), ...upTo(count[1]).map(k => unit(true, k))].filter((u, i, all) => u.players.length || (!i && all.every(x => !x.players.length))), over: order.slice(plan.seats.length) };
@@ -1152,7 +1152,9 @@ function sheetOf(s) {
 function readSheet(x) {
   if (x.lines) {
     const all = linePlayers(x, x.lines), title = `${titleOf(x)}, ${x.periods} × ${x.minutes} minutes${sportOf(x).units === 'choice' ? ', by lines' : ''}`;
-    return { title, blocks: lineBlocks(x, x.lines), players: [...all.filter(p => !p.keeper), ...all.filter(p => p.keeper)] };
+    const { orders } = x.lines, once = orders.length > 1 && orders.every(o => o.join('\n') === orders[0].join('\n'));
+    const blocks = once ? lineBlocks(x, { ...x.lines, orders: [orders[0]] }).map(b => ({ ...b, head: b.first ? 'All periods' : '' })) : lineBlocks(x, x.lines);
+    return { title, blocks, players: [...all.filter(p => !p.keeper), ...all.filter(p => p.keeper)] };
   }
   const length = lengthOf(x), all = blocksOf(x), goal = sportOf(x).keeper, { sets } = sportOf(x), sure = x.courts.slice(0, sureOf(x));
   const players = x.names.map(name => {

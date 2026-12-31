@@ -98,6 +98,13 @@ test('the link and the way to the app carry lines, goalkeepers and changes of th
   const f = team(14, { share: true }), own = swapInBlock(f, 6, { court: 3 }, { bench: 0 }); same([own.units.own.length, unpackTeam(packTeam(own)).units, readSheet(unpack(pack(sheetOf(own))))], [1, own.units, readSheet(sheetOf(own))], 'an edit');
 });
 
+test('no period differs: the lines are on the sheet once, for all periods, and on the plan three times', () => {
+  const words = s => drawSheet(sheetOf(s), court(), measure).join('').replace(/<\/text>/g, '\n').replace(/<[^>]*>/g, ''), times = (s, w) => words(s).split(w).length - 1, s = team(16, { share: true });
+  same([times(s, 'All periods'), times(s, 'Period'), times(s, 'Line 2'), readSheet(sheetOf(s)).blocks.length, schedule(s).blocks.length, readSheet(unpack(pack(sheetOf(s)))).blocks.length], [1, 0, 1, 6, 18, 6], '15 skaters'); same([times(team(16), 'All periods'), times(team(14, { share: true }), 'All periods')], [0, 0], 'the same lines all match, and lines that differ');
+  // Two who change places within one line, in one period: that is a difference too.
+  const x = schedule(s).blocks[6], own = swapInBlock(s, 6, { court: x.court.indexOf('Sam') }, { court: x.court.indexOf('Noah') }); same([times(own, 'All periods'), times(own, 'Period 2, new places in bold'), schedule(own).blocks[6].unit.players.map(p => [p.name, p.moved])], [0, 1, [['Noah', true], ['Sam', true], ['Mia', false]]], 'within a line');
+});
+
 test('a link from today opens the same sheet for ever: the lines are in it, and are not made again', () => {
   const x = unpack('Q8GelKD6giGQpjoSESEnMUZEJCIxyjImsLwFJjK3hSC7MIUpsLaFJzewtAUmtLCFIrY0hS03soUjNLc3BSk6sTyff'); same([x.game, x.periods, x.minutes, x.lines.count, x.lines.forwards, x.lines.keeper, x.lines.orders.length, x.lines.orders[0].join(' ')], ['ice_hockey', 3, 15, [2, 2], 5, 'Max', 3, 'Leo Ava Sam Noah Mia Eli Zoe Finn Ruby'], 'the sheet');
 });

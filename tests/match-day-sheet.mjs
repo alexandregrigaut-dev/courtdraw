@@ -58,7 +58,7 @@ test('a link gives back the same sheet: every game, late players, edits, empty s
     { const all = Object.keys(GAMES[game].formations); s = setFormation(s, all[pick(all.length)]); }
     if (pick(2)) s = setNote(s, s.names[pick(s.names.length)], { from: s.minutes / (s.changes + 1) }); if (pick(2)) s = setNote(s, s.names[pick(s.names.length)], { to: s.minutes });
     const blocks = schedule(s).blocks; if (blocks.length > 1 && blocks[1].bench.length) s = swapInBlock(s, 1, { court: 1 }, { bench: 0 });
-    const x = sheetOf(s); same(unpack(pack(x)), x, `${game}, ${count} players`); if (!x.lines) same(x.courts, schedule(s).blocks.map(b => b.court), 'what the coach saw'); else same(readSheet(x).blocks.map(b => b.court), schedule(s).blocks.map(b => b.court), 'the lines the coach saw');
+    const x = sheetOf(s); same(unpack(pack(x)), x, `${game}, ${count} players`); if (!x.lines) same(x.courts, schedule(s).blocks.map(b => b.court), 'what the coach saw'); else same(readSheet(x).blocks.map(b => b.court), schedule(s).blocks.slice(0, readSheet(x).blocks.length).map(b => b.court), 'the lines the coach saw');
     const short = relabel(x, withoutNames(x.names)); same(unpack(pack(short)), short, 'without names'); same(readSheet(short).players.map(p => p.total), readSheet(x).players.map(p => p.total), 'the same minutes');
   }
 });
