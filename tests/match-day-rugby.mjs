@@ -113,14 +113,9 @@ test('the sheet: one page, the names have room, and less than half of the match 
   same(schedule(team(16, 4, { game: 'rugby_7' })).words, ['8 players play less than half of the match.'].slice(0, schedule(team(16, 4, { game: 'rugby_7' })).words.length), 'many'); same(schedule(T.setNote(team(18, 4), 'Max', { from: 37.5 })).words, [], 'late is not too little'); same(schedule(T.setText(T.setGame(T.fresh(), 'handball'), ALL.slice(0, 20).join('\n'))).words, [], 'other sports do not say it');
 });
 
-test('the numbers of World Rugby, Law 3.8: only for 15s, from 16 to 23 players, and 6 under 19 with 22', () => {
-  same(Array.from({ length: 24 }, (_, i) => T.squadAsks(team(i + 1))).map(x => (x ? [x.all, x.under19 ?? 0].join('/') : '')), [...Array(15).fill(''), '4/0', '4/0', '4/0', '5/0', '5/0', '5/0', '5/6', '6/0', ''], '15s');
-  for (const game of ['rugby_10', 'rugby_7']) for (let n = 1; n <= 24; n++) same(T.squadAsks(team(n, 0, { game })), null, `${game}, ${n}`); same([T.squadAsks(team(18, 0, { free: true })), T.squadAsks(T.setGame(team(18), '9v9'))], [null, null], 'uncontested, football');
-});
-
-test('no number in the fixed words, no country, nothing about safe or allowed by law, anywhere on the page', () => {
+test('no number as a rule, no country, nothing about safe or allowed by law, anywhere on the page', () => {
   const page = read('match-day/index.html'), box = page.match(/id="front-box"[\s\S]*?<\/fieldset>/)[0].replace(/<[^>]*>/g, ' '); for (const w of ['Only when the referee or your competition says so.', 'Check how many front-row players your competition asks for.', 'Your competition’s rules come first.']) assert(box.includes(w), w);
-  assert(!/\d/.test(box) && !/RFU|England|Half Game|\bsafe|\blaws?\b/i.test(page.replace(/<style[\s\S]*?<\/style>/g, '').replace(/env\(safe[^)]*\)/g, '')), 'a word that must not be there');
+  assert(!/\d/.test(box) && !/World Rugby|RFU|England|Half Game|\bsafe|\blaws?\b/i.test(page.replace(/<style[\s\S]*?<\/style>/g, '').replace(/env\(safe[^)]*\)/g, '')), 'a word that must not be there');
 });
 
 // ── The page ─────────────────────────────────────────────────────────────────
@@ -151,11 +146,6 @@ test('step 1: ticks, what is missing, uncontested scrums, undo and reload', asyn
   const { ctx, p } = await open(b, [390, 664], V); assert(await p.isVisible('#front-box') && !await p.$('#trained input'), 'before the players'); await p.fill('#names', list(18)); same([await p.$$eval('#trained input', all => all.filter(e => e.checked).length), await p.isChecked('#uncontested'), /^Front row: 3 trained players are missing\./.test(await p.textContent('#about-front'))], [0, false, true], 'nothing is ticked');
   await tick(p, 'Leo', 'Sam'); same(await p.textContent('#say'), 'Sam: ticked. Front row: 1 trained player is missing.', 'two'); await tick(p, 'Mia'); same(await p.textContent('#say'), 'Mia: ticked. 3 players are ticked.', 'three'); await p.click('#undo'); assert(!await p.isChecked('#trained input[value="Mia"]'), 'undo'); await p.reload(); same(await p.$$eval('#trained input', all => all.filter(e => e.checked).map(e => e.value)), ['Leo', 'Sam'], 'after a reload');
   await p.check('#uncontested'); assert(!await p.isVisible('#trained') && await p.isVisible('#about-uncontested'), 'uncontested'); await step(p, 'line-up'); assert(!(await front(p)).includes(''), 'everybody may stand there'); await step(p, 'match'); await p.uncheck('#uncontested'); await step(p, 'line-up'); same([await front(p), await p.textContent('#say')], [['Leo', 'Sam', ''], 'Front row: 1 trained player is missing.'], 'contested again'); assert(!p.errors.length, p.errors.join()); await ctx.close();
-}, 'browser');
-
-test('fewer ticks than World Rugby asks for: it says so, and nothing when there are enough', async b => {
-  const { ctx, p } = await open(b, [390, 664], V), asks = () => p.textContent('#squad-asks'); await p.fill('#names', list(18)); same(await asks(), 'World Rugby asks for at least 4 front-row players in a squad of 18. You ticked 0. ', '18'); await tick(p, 'Leo', 'Sam', 'Mia'); assert(/You ticked 3\./.test(await asks()), 'three'); await tick(p, 'Eli'); same(await asks(), '', 'four');
-  await p.fill('#names', list(22)); same(await asks(), 'World Rugby asks for at least 5 front-row players in a squad of 22, and 6 under 19. You ticked 4. ', '22'); await p.check('[name="size"][value="rugby_7"]'); same(await asks(), '', 'sevens'); assert(await p.isVisible('#ask-front'), 'the other words stay'); assert(!p.errors.length, p.errors.join()); await ctx.close();
 }, 'browser');
 
 test('a swap by hand is refused with the reason, by tap, by drag, and in the plan', async b => {

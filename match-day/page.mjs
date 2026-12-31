@@ -1,7 +1,7 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, frontOf, isState, isTrained, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTime, setTrained, setUncontested, squadAsks, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, frontOf, isState, isTrained, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTime, setTrained, setUncontested, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
 import { changePlaces, chooseCount, countOf, countWords, halfOf, lineUp, otherKeeper, possibleCounts, shareWords, skatersOf, suggested } from './lines.mjs';
 import { amount, backToFair, blocksOf, isReady, lengthOf, longTime, minutes, missingWords, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
 import { SERVE, UNCONTESTED, asSvg, drawSheet, lineWords, pack, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
@@ -169,13 +169,7 @@ function showFront() {
   while (box.children.length > state.names.length) box.lastChild.remove();
   while (box.children.length < state.names.length) { const tick = el('input'); tick.type = 'checkbox'; box.append(el('label', '', tick, el('span'))); }
   state.names.forEach((name, i) => { const [tick, words] = box.children[i].children; tick.value = name; tick.checked = isTrained(state, name); words.textContent = name; });
-  $('squad-asks').textContent = asksWords(state);
   $('about-front').textContent = state.names.length ? `${frontWord(state)} Only you set a tick, and only players with one stand at 1, 2 and 3.` : 'Add your players first, then tick who is trained.';
-}
-// Only when there are fewer: a number that is reached needs no words.
-function asksWords(s) {
-  const asks = squadAsks(s), k = s.names.filter(x => isTrained(s, x)).length; if (!asks || k >= (asks.under19 ?? asks.all)) return '';
-  return `World Rugby asks for at least ${asks.all} front-row players in a squad of ${s.names.length}${asks.under19 ? `, and ${asks.under19} under 19` : ''}. You ticked ${k}. `;
 }
 const frontWord = s => { const n = s.court.slice(0, frontOf(s)).filter(x => x === null).length, k = s.names.filter(x => isTrained(s, x)).length; return n ? `${missingWords(n)}.` : `${k} players are ticked.`; };
 // By lines: how many, the same ones or equal time, and what that would change.

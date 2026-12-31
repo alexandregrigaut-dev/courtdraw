@@ -126,7 +126,7 @@ export const GAMES = {
   ice_hockey: { sport: 'ice_hockey', title: 'Ice hockey', lines: ['GK', 'D', 'D', 'A', 'A', 'A'], time: [3, 15, 0], formations: {
     '': [['GK', 150, 300], ['LD', 220, 180], ['RD', 220, 420], ['LW', 380, 150], ['C', 320, 300], ['RW', 380, 450]] } },
   // The numbers are the places. Those of 15 are near the ones of the board.
-  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', law3: true, lines: [...Array(3).fill('F'), ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
+  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', lines: [...Array(3).fill('F'), ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 240], ['5', 369, 360], ['6', 310, 180], ['7', 310, 420], ['8', 310, 300], ['9', 251, 243], ['10', 212, 340], ['11', 132, 125], ['12', 191, 428], ['13', 191, 195], ['14', 132, 475], ['15', 98, 300]] } },
   rugby_10: { sport: 'rugby_union', title: 'Rugby tens', size: '10s', lines: [...Array(3).fill('F'), ...Array(2).fill('P'), ...Array(5).fill('B')], time: [2, 10, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 235], ['5', 369, 365], ['6', 300, 240], ['7', 240, 335], ['8', 180, 430], ['9', 175, 170], ['10', 98, 300]] } },
@@ -217,13 +217,6 @@ export function frontFirst(s, court, bench = []) {
     if (from >= 0) [row[i]] = bench.splice(from, 1); else if (at >= 0) { row[i] = row[at]; row[at] = null; }
   }
   return row;
-}
-// So many front-row players World Rugby asks for in a squad of this size: Law 3.8, and
-// its under-19 variation for 22. Only for 15s: there is no number for tens and sevens,
-// none above 23, and up to 15 it is the front row itself. The organiser may change it.
-export function squadAsks(s) {
-  const n = s.names.length; if (!frontOf(s) || !GAMES[s.game].law3 || n < 16 || n > 23) return null;
-  return { all: n < 19 ? 4 : n < 23 ? 5 : 6, ...(n === 22 ? { under19: 6 } : {}) };
 }
 // Why a line-up is not possible, in words, or nothing.
 export function refusal(s, court, bench) {
