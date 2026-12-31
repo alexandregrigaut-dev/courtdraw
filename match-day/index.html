@@ -9,8 +9,8 @@
   <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Soccer &amp; Basketball Substitution Planner | CourtDraw</title>
-  <meta name="description" content="Free line-up and substitution plan with fair playing time, for youth football, soccer, basketball, hockey, netball and more. Print it or share a link." />
+  <title>Free Substitution Planner for 12 Team Sports | CourtDraw</title>
+  <meta name="description" content="Free line-up and substitution plan with fair playing time for football (soccer), basketball, hockey, volleyball, netball and more. One sheet to print." />
   <link rel="canonical" href="https://courtdraw.app/match-day/" />
   <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
   <meta property="og:type" content="website" />
@@ -43,7 +43,7 @@ h1:focus, h2:focus { outline: none; }
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; padding: 4px 14px; }
 .top a { display: flex; align-items: center; min-width: 44px; min-height: 48px; }
 .top svg { display: block; width: 34px; height: 34px; }
-.top h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.top h1, .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
 #undo { margin-left: auto; min-height: 48px; padding: 0 12px; font-weight: 700; border-radius: 12px; }
 #undo:disabled { color: #8a9bb3; cursor: default; }
 .steps { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
@@ -51,7 +51,7 @@ h1:focus, h2:focus { outline: none; }
 .steps [aria-current] { color: #fff; box-shadow: inset 0 -4px #3b82f6; }
 
 main { max-width: 1000px; margin: 0 auto; padding: 14px 14px 20px; }
-@media not all and (min-width: 900px) { [data-step="match"] main > :not(#match, #carried), [data-step="line-up"] main > :not(#line-up, #carried), [data-step="plan"] main > :not(#plan, #carried) { display: none; } }
+@media not all and (min-width: 900px) { [data-step="match"] main > :not(#match, .asks), [data-step="line-up"] main > :not(#line-up, .asks), [data-step="plan"] main > :not(#plan, .asks) { display: none; } }
 h2 { font-size: 1.15rem; line-height: 1.3; font-weight: 800; }
 fieldset { border: 0; min-width: 0; margin-bottom: 16px; }
 legend, .label { font-weight: 800; margin-bottom: 6px; }
@@ -196,7 +196,7 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #to-board { margin: 24px auto 0; max-width: 480px; text-decoration: none; }
 
 /* A sheet that was shared: to read, in the colors of the plan. */
-[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] #carried { display: none !important; }
+[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] .asks, [data-shared] h1.own, [data-shared] #also-for { display: none !important; }
 #shared { --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
 #shared ol, #shared ul { list-style: none; }
 #shared h3 { margin: 18px 0 6px; font-size: 1.15rem; line-height: 1.3; }
@@ -245,12 +245,12 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #offer-no { position: absolute; inset: 0 2px 0 auto; width: 44px; min-height: 44px; font-weight: 700; color: #fff; }
 #install-entry { text-align: center; font-size: 0.9375rem; }
 #install-entry a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
-#carried { grid-column: 1 / -1; width: 100%; max-width: 640px; margin: 0 auto 14px; color: #0b1220; }
-#carried div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-#carried .btn { flex: 1 1 auto; max-width: 240px; }
-#carried-yes { background: var(--blue); color: #fff; }
-#carried .ghost { color: #1d4ed8; border-color: #1d4ed8; }
-#carried p { overflow-wrap: anywhere; }
+.asks { grid-column: 1 / -1; width: 100%; max-width: 640px; margin: 0 auto 14px; color: #0b1220; }
+.asks div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.asks .btn { flex: 1 1 auto; max-width: 240px; }
+.asks .btn:first-child { background: var(--blue); color: #fff; }
+.asks .ghost { color: #1d4ed8; border-color: #1d4ed8; }
+.asks p { overflow-wrap: anywhere; }
 
 /* /install, a page of the app. */
 .install main { display: block; max-width: 480px; border: 0; margin: 0 auto; padding-top: calc(24px + env(safe-area-inset-top)); text-align: center; }
@@ -269,12 +269,24 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 
 #about { max-width: 700px; margin: 0 auto; padding: 24px 14px 0; }
 #about p { margin-top: 6px; color: var(--soft); }
+/* The page for one sport: its heading above the tool, its words and a sheet below. */
+h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 8px; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--soft); }
+#about.own { max-width: 1000px; }
+#about.own > div { max-width: 700px; }
+#about ul { margin-top: 10px; padding-left: 1.2em; color: var(--soft); }
+#about li { margin-top: 4px; }
+#about li::marker { color: var(--light); }
+#about figure { max-width: 520px; margin-top: 20px; }
+#about img { display: block; width: 100%; height: auto; background: #fff; border-radius: 12px; }
+#about figcaption { margin-top: 6px; color: var(--soft); font-size: 0.9375rem; text-align: center; text-wrap: balance; }
+#also-for { padding: 16px 14px 0; text-align: center; color: var(--soft); font-size: 0.9375rem; }
+#also-for + #also { padding-top: 0; }
 #also { padding: 16px 14px 0; text-align: center; color: var(--soft); font-size: 0.9375rem; }
-#also a { display: inline-flex; align-items: center; min-height: 44px; }
+#also a, #also-for a { display: inline-flex; align-items: center; min-height: 44px; }
 footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; padding: 10px 14px 20px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
 
-@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out { display: none; } }
+@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out, [data-step="line-up"] h1.own, [data-step="plan"] h1.own { display: none; } }
 /* Many rows on a small phone, also with very large text. */
 @media (max-width: 379px) { .full .men i { width: 36px; height: 36px; line-height: 32px; } }
 /* A long message in very large text must not cover the page above it. */
@@ -286,6 +298,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; align-items: start; border-top: 1px solid var(--line); padding-top: 24px; }
   #plan { grid-column: 1 / -1; margin: 0; padding: 20px 24px 24px; border-radius: 16px; }
   #plan h2 { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; }
+  #about.own { display: grid; grid-template-columns: 1fr minmax(0, 400px); gap: 24px 40px; align-items: start; }
+  #about.own figure { margin: 0; }
   .court { max-width: 380px; }
   .court.whole { max-width: 276px; }
   [data-shared] main { display: block; }
@@ -306,7 +320,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 }
 /* Three columns: the plan follows every change of the line-up. */
 @media (min-width: 1180px) {
-  .top, main { max-width: 1320px; }
+  .top, main, h1.own, #about.own { max-width: 1320px; }
   body[data-step] #say { max-width: 1292px; }
   main { grid-template-columns: 300px 340px 1fr; gap: 32px; }
   #plan { grid-column: auto; }
@@ -478,6 +492,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   </div>
 </div>
 <section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey, floorball and rugby union. Type your players, set the line-up and get a plan with fair playing time. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
+<p id="also-for">Also for: <a href="/match-day/volleyball/">volleyball</a>, <a href="/match-day/ice-hockey/">ice hockey</a>, <a href="/match-day/field-hockey/">field hockey</a>, <a href="/match-day/rugby/">rugby union</a>, <a href="/match-day/netball/">netball</a></p>
 <p id="also">Also free: <a href="/match-chart">Match Chart, for tennis matches</a></p>
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="/">CourtDraw</a><a href="/privacy">Privacy</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --></footer>
@@ -1509,8 +1524,9 @@ function keep() {
   catch { canKeep = false; }
   $('not-kept').hidden = canKeep;
 }
+const pageSport = isShared ? undefined : document.body.dataset.for;
 {
-  const here = new URL(location.href), word = (here.searchParams.get('sport') ?? '').toLowerCase().replace(/[\s-]+/g, '_'), game = Object.hasOwn(SPORTS, word) && SPORTS[word].first;
+  const here = new URL(location.href), word = (pageSport ?? here.searchParams.get('sport') ?? '').toLowerCase().replace(/[\s-]+/g, '_'), game = Object.hasOwn(SPORTS, word) && SPORTS[word].first;
   if (game && !isShared && !state.names.length && GAMES[state.game].sport !== GAMES[game].sport) { state = setGame(state, game); undo = []; keep(); }
   if (here.searchParams.has('sport')) { here.searchParams.delete('sport'); history.replaceState(history.state, '', here); }
 }
@@ -1521,6 +1537,7 @@ function keep() {
 function change(next, what, { sameStep = false, say = '' } = {}) {
   next = settle(state, next); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
+  if (GAMES[next.game].sport !== GAMES[state.game].sport) askSport(false);
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
   if (!sameStep) undo = [...undo, { state, what }].slice(-KEPT);
   state = next; chosen = null;
@@ -1972,6 +1989,13 @@ if (isApp && !isShared) {
     $('carried-yes').addEventListener('click', () => answer(true)); $('carried-no').addEventListener('click', () => answer(false));
   } else if (text) forgetCarried(text);
 }
+function askSport(open) { if (pageSport) $('other-sport').hidden = !open; }
+if (pageSport && state.names.length && GAMES[state.game].sport !== pageSport) {
+  $('other-words').textContent = `Your team here is set up for ${sportOf(state).name}. Change it to ${SPORTS[pageSport].name.toLowerCase()}? The players stay. Undo brings the old line-up back.`;
+  $('other-yes').addEventListener('click', () => { change(setGame(state, SPORTS[pageSport].first), 'the sport'); go('match', true); });
+  $('other-no').addEventListener('click', () => { askSport(false); $(`h-${step}`).focus({ preventScroll: true }); });
+  askSport(true);
+}
 function showShared() {
   document.body.dataset.shared = shared ? 'sheet' : 'broken'; delete document.body.dataset.step;
   $('shared').hidden = false; $('broken').hidden = !!shared; $('shared-sheet').hidden = !shared;
@@ -2037,7 +2061,7 @@ $('again').addEventListener('click', () => ask(true));
 $('no').addEventListener('click', () => ask(false));
 $('yes').addEventListener('click', () => {
   state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
-  hideOffer(); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+  hideOffer(); askSport(false); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
   ask(false); tell('Everything is deleted.'); $('names').focus();
 });
 for (const c of document.querySelectorAll('#line-up .court svg')) { $('plan-court').prepend(c.cloneNode(true)); $('shared-court').prepend(c.cloneNode(true)); }

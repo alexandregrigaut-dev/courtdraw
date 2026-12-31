@@ -47,8 +47,10 @@ function keep() {
 }
 
 // ?sport= chooses the sport while there are no players yet, and leaves the address.
+// The page for one sport, /match-day/volleyball/, does the same by itself.
+const pageSport = isShared ? undefined : document.body.dataset.for;
 {
-  const here = new URL(location.href), word = (here.searchParams.get('sport') ?? '').toLowerCase().replace(/[\s-]+/g, '_'), game = Object.hasOwn(SPORTS, word) && SPORTS[word].first;
+  const here = new URL(location.href), word = (pageSport ?? here.searchParams.get('sport') ?? '').toLowerCase().replace(/[\s-]+/g, '_'), game = Object.hasOwn(SPORTS, word) && SPORTS[word].first;
   if (game && !isShared && !state.names.length && GAMES[state.game].sport !== GAMES[game].sport) { state = setGame(state, game); undo = []; keep(); }
   if (here.searchParams.has('sport')) { here.searchParams.delete('sport'); history.replaceState(history.state, '', here); }
 }
@@ -64,6 +66,7 @@ function keep() {
 function change(next, what, { sameStep = false, say = '' } = {}) {
   next = settle(state, next); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
+  if (GAMES[next.game].sport !== GAMES[state.game].sport) askSport(false);
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
   if (!sameStep) undo = [...undo, { state, what }].slice(-KEPT);
   state = next; chosen = null;
@@ -578,6 +581,15 @@ if (isApp && !isShared) {
   } else if (text) forgetCarried(text);
 }
 
+// On the page for one sport, a team of another sport stays as it is until the coach says so.
+function askSport(open) { if (pageSport) $('other-sport').hidden = !open; }
+if (pageSport && state.names.length && GAMES[state.game].sport !== pageSport) {
+  $('other-words').textContent = `Your team here is set up for ${sportOf(state).name}. Change it to ${SPORTS[pageSport].name.toLowerCase()}? The players stay. Undo brings the old line-up back.`;
+  $('other-yes').addEventListener('click', () => { change(setGame(state, SPORTS[pageSport].first), 'the sport'); go('match', true); });
+  $('other-no').addEventListener('click', () => { askSport(false); $(`h-${step}`).focus({ preventScroll: true }); });
+  askSport(true);
+}
+
 // Who opens the link reads the sheet, and can go on to a page of their own.
 function showShared() {
   document.body.dataset.shared = shared ? 'sheet' : 'broken'; delete document.body.dataset.step;
@@ -649,7 +661,7 @@ $('again').addEventListener('click', () => ask(true));
 $('no').addEventListener('click', () => ask(false));
 $('yes').addEventListener('click', () => {
   state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
-  hideOffer(); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+  hideOffer(); askSport(false); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
   ask(false); tell('Everything is deleted.'); $('names').focus();
 });
 

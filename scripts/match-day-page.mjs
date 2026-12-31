@@ -2,7 +2,8 @@
 // match-day/app/, which has an address of its own, https://matchday.courtdraw.app
 // (rules in netlify.toml), and there the page /install. Each is one file with its styles, its
 // script and its courts in it, so that sw.js keeps all of it and it opens on
-// a pitch without a connection. The code is in match-day/, the courts come from
+// a pitch without a connection. The pages for one sport, /match-day/volleyball/ and so
+// on, are the first page with other words: match-day-sports.mjs. The code is in match-day/, the courts come from
 // src/court-svgs.js, the logo from the homepage.
 //
 //   node scripts/match-day-page.mjs      (tests/match-day.mjs fails while it is old)
@@ -11,6 +12,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FOLLOW_ROW } from './follow-links.mjs';
+import { SPORT_PAGES } from './match-day-sports.mjs';
 import { GAMES, SPORTS } from '../match-day/teams.mjs';
 
 // The part of the court that is shown, turned: our goal at the bottom, and in
@@ -20,6 +22,8 @@ const COURTS = Object.entries(SPORTS).map(([sport, { court, view }]) => (view
 const BY_NAME = Object.entries(SPORTS).sort(([, a], [, b]) => (a.name < b.name ? -1 : 1));
 // The smallest team first, in the order of the page and not of the links.
 const SIZES = Object.entries(GAMES).filter(([, g]) => g.size).sort(([, a], [, b]) => parseInt(a.size, 10) - parseInt(b.size, 10)).map(([game, g]) => [game, g.size]);
+
+export const PICTURE = { width: 900, height: 1052 };
 
 export function files(root) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8'), drawings = createRequire(path.join(root, 'x.js'))('./src/court-svgs.js');
@@ -39,14 +43,15 @@ export function files(root) {
   const font = `<link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">`;
-  // The same page twice. app: on the home screen, where every other page is at home.
-  const home = 'https://courtdraw.app', page = app => `${head(app)}<body data-step="match"${app ? ' data-app' : ''}>
-${body(app)}<script type="module">
+  // The same page again and again. app: on the home screen, where every other page is
+  // at home. sport: the page for one sport, on courtdraw.app only.
+  const home = 'https://courtdraw.app', text = words => words.replace(/&/g, '&amp;'), page = (app, sport) => `${head(app, SPORT_PAGES[sport])}<body data-step="match"${app ? ' data-app' : ''}${sport ? ` data-for="${sport}"` : ''}>
+${body(app, sport)}<script type="module">
 ${script}</script>
 </body>
 </html>
 `;
-  const head = app => `<!DOCTYPE html>
+  const head = (app, own) => `<!DOCTYPE html>
 <html lang="en">
 <head>
   <!-- Written by scripts/match-day-page.mjs: change the files in match-day/, then run it. -->
@@ -59,14 +64,14 @@ ${app ? `  <!-- A line-up that comes along from the browser leaves the address f
   <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0${app ? ', viewport-fit=cover' : ''}" />
-  <title>${app ? 'Match Day' : 'Free Soccer &amp; Basketball Substitution Planner | CourtDraw'}</title>
-  <meta name="description" content="Free line-up and substitution plan with fair playing time, for youth football, soccer, basketball, hockey, netball and more. Print it or share a link." />
-  <link rel="canonical" href="https://courtdraw.app/match-day/" />
+  <title>${app ? 'Match Day' : own ? text(own.title) : `Free Substitution Planner for ${Object.keys(SPORTS).length} Team Sports | CourtDraw`}</title>
+  <meta name="description" content="${own ? text(own.description) : 'Free line-up and substitution plan with fair playing time for football (soccer), basketball, hockey, volleyball, netball and more. One sheet to print.'}" />
+  <link rel="canonical" href="https://courtdraw.app/match-day/${own ? `${own.slug}/` : ''}" />
   <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CourtDraw" />
-  <meta property="og:title" content="Match Day: line-up, changes and fair minutes" />
-  <meta property="og:description" content="The whole match on one sheet. Free for coaches of youth teams: football, soccer, basketball and more sports." />
+  <meta property="og:title" content="${own ? text(own.heading) : 'Match Day: line-up, changes and fair minutes'}" />
+  <meta property="og:description" content="${own ? text(own.description) : 'The whole match on one sheet. Free for coaches of youth teams: football, soccer, basketball and more sports.'}" />
   <meta property="og:image" content="https://courtdraw.app/match-day/share.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -81,16 +86,26 @@ ${app ? `  <!-- A line-up that comes along from the browser leaves the address f
 ${read('match-day/page.css')}  </style>
 </head>
 `;
-  const body = app => `<header class="top">
+  // The picture has the shape of the paper: see match-day-examples.mjs.
+  const aboutOf = own => `<section id="about" class="own" aria-labelledby="h-about"><div>
+${own.about}
+</div>
+<figure><img src="/match-day/${own.slug}/sheet.webp" width="${PICTURE.width}" height="${PICTURE.height}" alt="${text(own.alt)}" loading="lazy"><figcaption>${text(own.caption)}</figcaption></figure></section>`;
+  const body = (app, sport, own = SPORT_PAGES[sport]) => `<header class="top">
   <a href="${app ? home : ''}/" aria-label="CourtDraw, home">${logo}</a>
-  <h1>Match Day</h1>
+  ${own ? '<p class="brand">Match Day</p>' : '<h1>Match Day</h1>'}
   <button type="button" id="undo" disabled>Undo</button>
 </header>
-<nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
+${own ? `<h1 class="own">${text(own.heading)}</h1>
+` : ''}<nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
 <main>
-${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hidden>
+${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-words" hidden>
     <p id="carried-words"></p>
     <div><button type="button" class="btn" id="carried-yes">Keep it</button><button type="button" class="btn ghost" id="carried-no">No, thanks</button></div>
+  </section>
+` : ''}${own ? `  <section id="other-sport" class="told asks" aria-labelledby="other-words" hidden>
+    <p id="other-words"></p>
+    <div><button type="button" class="btn" id="other-yes">Change to ${SPORTS[sport].name.toLowerCase()}</button><button type="button" class="btn ghost" id="other-no">Keep it</button></div>
   </section>
 ` : ''}  <section id="match" aria-labelledby="h-match">
     <h2 id="h-match" tabindex="-1" class="unseen">Match</h2>
@@ -221,8 +236,9 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
   </div>
 </div>
-<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey, floorball and rugby union. Type your players, set the line-up and get a plan with fair playing time. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
-<p id="also">Also free: <a href="${app ? home : ''}/match-chart">Match Chart, for tennis matches</a></p>
+${own ? aboutOf(own) : `<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey, floorball and rugby union. Type your players, set the line-up and get a plan with fair playing time. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>`}
+${app ? '' : `<p id="also-for">${own ? '<a href="/match-day/">Match Day for all sports</a>' : `Also for: ${Object.entries(SPORT_PAGES).map(([sport, { slug }]) => `<a href="/match-day/${slug}/">${SPORTS[sport].name.toLowerCase()}</a>`).join(', ')}`}</p>
+`}<p id="also">Also free: <a href="${app ? home : ''}/match-chart">Match Chart, for tennis matches</a></p>
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="${app ? home : ''}/">CourtDraw</a><a href="${app ? home : ''}/privacy">Privacy</a><a href="${app ? home : ''}/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>
 <div id="paper"></div>
@@ -277,10 +293,10 @@ ${scriptOf('install', 'app/install-page')}}</script>
 </body>
 </html>
 `;
-  return [['match-day/index.html', page(false)], ['match-day/app/index.html', page(true)], ['match-day/app/install.html', install]];
+  return [['match-day/index.html', page(false)], ['match-day/app/index.html', page(true)], ['match-day/app/install.html', install], ...Object.entries(SPORT_PAGES).map(([sport, { slug }]) => [`match-day/${slug}/index.html`, page(false, sport)])];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  for (const [file, text] of files(root)) fs.writeFileSync(path.join(root, file), text);
+  for (const [file, text] of files(root)) { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); }
 }
