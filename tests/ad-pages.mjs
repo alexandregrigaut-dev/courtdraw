@@ -108,6 +108,10 @@ test('on a phone the play starts by itself, without scrolling, on every page our
     await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
   }
 }, 'browser');
+test('volleyball: the line to Match Day stands once, below the other sports', () => {
+  const all = [...read('volleyball-tactics-board/index.html').matchAll(/class="match-day-link"/g)], related = read('volleyball-tactics-board/index.html').match(/<section class="sp-section sp-related"[\s\S]*?<\/section>/)[0];
+  assert(all.length === 1 && /<\/div>\n    <p class="match-day-link"[^>]*>Free with it: <a href="\/match-day\/volleyball\/"[^>]*>line-up sheet for volleyball<\/a><\/p>\n  <\/div>/.test(related), related.slice(-400));
+});
 test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball'[\])]/.test(read(f)), f); });
 test('volleyball: the coaching part says the same as our page about the rotations', () => {
   const s = text(read('volleyball-tactics-board/index.html').match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), { ROTATIONS } = require(path.join(ROOT, 'scripts/volleyball-rotation.js'));

@@ -110,7 +110,7 @@ export const AD = {
     last: 'Start Drawing Futsal Plays Free', words: [],
   },
   Volleyball: {
-    file: 'volleyball-tactics-board/index.html', board: '/app?court=volleyball',
+    file: 'volleyball-tactics-board/index.html', matchDay: ['volleyball', 'line-up sheet for volleyball'], board: '/app?court=volleyball',
     title: 'Volleyball Tactics Board — Draw & Share Plays | CourtDraw',
     about: 'Free online volleyball tactics board for coaches. Draw 5-1 rotation, libero systems, serve receive patterns, and block-dig coverages. Works on iPad.',
     small: 'Free online volleyball tactics board', h1: 'Volleyball Tactics Board and Play Designer',
@@ -248,7 +248,10 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
     coaching = `${intro[1]}\n${both ? `${both[0].replace(/<strong>[\s\S]*?<\/strong>/, () => links)}\n` : ''}${coaching}`;
   }
   for (const [re, to] of ad.words) coaching = coaching.replace(re, to);
-  const related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].trim();
+  // Below the other sports: the page of Match Day for this one, when there is one.
+  const line = ad.matchDay && `\n    <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/${ad.matchDay[0]}/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">${ad.matchDay[1]}</a></p>`;
+  let related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].trim().replace(/\n *<p class="match-day-link"[\s\S]*?<\/p>/, '');
+  if (line) related = put(related, /(?=\n {2}<\/div>\n<\/section>)/, line);
 
   const steps = `<section class="sp-section sp-benefits">
   <div class="container three">
