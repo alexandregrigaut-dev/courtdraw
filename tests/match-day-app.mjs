@@ -76,7 +76,7 @@ test('the manifest is one of its own, and its icons are the icon of CourtDraw wi
 test('the pages are up to date; the one for visitors and Google is still the same address', () => {
   for (const [f, text] of files(ROOT)) assert(read(f) === text, `${f} is old: run node scripts/match-day-page.mjs`);
   const site = read('match-day/index.html'), app = read('match-day/app/index.html'), install = read('match-day/app/install.html');
-  assert(!/rel="manifest"|noindex|apple-mobile/.test(site) && /<title>Free Soccer/.test(site), 'the page of the site has changed');
+  assert(!/rel="manifest"|noindex|apple-mobile/.test(site) && /<title>Free Substitution Planner/.test(site), 'the page of the site has changed');
   for (const x of [site, app]) assert(x.includes('<link rel="canonical" href="https://courtdraw.app/match-day/" />'), 'canonical'); assert(/noindex/.test(install), 'the help is for Google');
   assert(/rel="manifest" href="\/manifest\.json\?match-day"/.test(app) && !/<link rel="manifest"/.test(install), 'manifest'); assert(!/data-meta/.test(app + install), 'the pixel');
   assert(!/(href|src)="\/(?!manifest|icons\/|src\/privacy-choice|")[^"]/.test(app + install), 'a link that is not at home in the app');

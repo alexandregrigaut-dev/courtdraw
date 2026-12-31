@@ -65,7 +65,7 @@ ${app ? `  <!-- A line-up that comes along from the browser leaves the address f
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0${app ? ', viewport-fit=cover' : ''}" />
   <title>${app ? 'Match Day' : own ? text(own.title) : `Free Substitution Planner for ${Object.keys(SPORTS).length} Team Sports | CourtDraw`}</title>
-  <meta name="description" content="${own ? text(own.description) : 'Free line-up and substitution plan with fair playing time for football (soccer), basketball, hockey, volleyball, netball and more. One sheet to print or share.'}" />
+  <meta name="description" content="${own ? text(own.description) : 'Free line-up and substitution plan with fair playing time for football (soccer), basketball, hockey, volleyball, netball and more. One sheet to print.'}" />
   <link rel="canonical" href="https://courtdraw.app/match-day/${own ? `${own.slug}/` : ''}" />
   <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
   <meta property="og:type" content="website" />
