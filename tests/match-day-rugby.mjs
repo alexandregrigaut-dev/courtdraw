@@ -99,6 +99,12 @@ test('uncontested scrums: off at the start, then anybody may stand in front, and
   const words = s => drawSheet(sheetOf(s), court(), measure).join('').replace(/<\/text>/g, '\n').replace(/<[^>]*>/g, ''); assert(words(s).includes('Uncontested scrums.') && !words(team(18)).includes('Uncontested'), 'on the sheet'); same([T.setGame(s, '9v9').uncontested, T.isState(T.setGame(s, '9v9'))], [undefined, true], 'football');
 });
 
+test('an empty place in the front row is said in words on the sheet and to who opens the link', () => {
+  const text = s => drawSheet(unpack(pack(sheetOf(s))), court(), measure).join('').replace(/<\/text>/g, ' ').replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
+  for (const game of Object.keys(SIZES)) for (const [k, words] of [[0, '3 trained players are'], [1, '2 trained players are'], [2, '1 trained player is']]) assert(text(team(16, k, { game })).includes(`Front row: ${words} missing. Bench`), `${game}, ${k}: ${text(team(16, k, { game })).slice(-500)}`);
+  assert(text(T.setNote(team(18, ['Leo', 'Sam', 'Mia']), 'Mia', { to: 25 })).includes("Front row: 1 trained player is missing from 25'. Bench"), 'from half-time'); for (const s of [team(16, 3), team(16, 0, { free: true }), T.setGame(team(3), '9v9')]) assert(!text(s).includes('Front row'), 'nobody is missing');
+});
+
 test('the ticks are on the own sheet and go to the app, but never into a shared link', () => {
   for (const game of Object.keys(SIZES)) for (const k of [0, 2, 4]) for (const free of [false, true]) {
     const s = team(16, k, { game, free }), x = sheetOf(s), link = pack(x), there = unpack(link), what = `${game} ${k} ${free}`; same([pack(there), there.trained, there.courts], [link, undefined, x.courts], what); same(relabel(x, withoutNames(x.names)).trained, undefined, `${what}: initials`); assert(!readSheet(there).players.some(p => p.notes.length), `${what}: a note`); same(readSheet(x).players.filter(p => p.notes.includes('front row')).length, k, `${what}: own sheet`);
@@ -161,8 +167,12 @@ test('from the players to the paper on a small phone, all three sizes: one page,
     const fits = async what => same(await p.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('button, select, .check, .ticks label')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5 && !e.closest('header')).map(e => e.id || e.className)]), [true, []], `${game}, ${what}`);
     await fits('match'); await step(p, 'line-up'); await fits('line-up'); await step(p, 'plan'); await fits('plan'); if (engine === 'chromium') same(((await p.pdf({ format: 'Letter' })).toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1, `${game}: pages`);
     await p.evaluate(() => { navigator.share = async x => { window.sent = x.url; }; }); await p.click('#share'); await p.click('#with-names'); await p.waitForFunction(() => window.sent); const link = await p.evaluate(() => window.sent), other = await open(b, [320, 568], link.slice(link.indexOf('/match-day/')));
-    same([await other.p.textContent('#shared-title'), await other.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), /front row|✓/.test(await other.p.textContent('#shared'))], [{ rugby_15: 'Rugby union, 2 × 25 minutes', rugby_10: 'Rugby tens, 2 × 10 minutes', rugby_7: 'Rugby sevens, 2 × 7 minutes' }[game], true, false], `${game}: the link`); assert(!p.errors.length && !other.p.errors.length, [...p.errors, ...other.p.errors].join()); await other.ctx.close(); await ctx.close();
+    same([await other.p.textContent('#shared-title'), await other.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), /front row|✓|Front row/.test(await other.p.textContent('#shared'))], [{ rugby_15: 'Rugby union, 2 × 25 minutes', rugby_10: 'Rugby tens, 2 × 10 minutes', rugby_7: 'Rugby sevens, 2 × 7 minutes' }[game], true, false], `${game}: the link`); assert(!p.errors.length && !other.p.errors.length, [...p.errors, ...other.p.errors].join()); await other.ctx.close(); await ctx.close();
   }
+}, 'browser');
+
+test('who opens a link reads that somebody is missing in the front row', async b => {
+  for (const [s, words] of [[team(16, 2), 'Front row: 1 trained player is missing. Bench: '], [team(16, 0, { free: true }), 'Uncontested scrums. Bench: '], [team(16, 3), 'Bench: ']]) { const { ctx, p } = await open(b, [320, 568], `/match-day/#m=${pack(sheetOf(s))}`), text = await p.textContent('#shared-bench'); assert(text.startsWith(words), text); assert(!p.errors.length, p.errors.join()); await ctx.close(); }
 }, 'browser');
 
 test('football knows nothing of a front row', async b => {

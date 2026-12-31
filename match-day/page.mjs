@@ -4,7 +4,7 @@ import { possibleChanges } from './plan.mjs';
 import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, frontOf, isState, isTrained, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTime, setTrained, setUncontested, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
 import { changePlaces, chooseCount, countOf, countWords, halfOf, lineUp, otherKeeper, possibleCounts, shareWords, skatersOf, suggested } from './lines.mjs';
 import { amount, backToFair, blocksOf, isReady, lengthOf, longTime, minutes, missingWords, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
-import { SERVE, UNCONTESTED, asSvg, drawSheet, lineWords, pack, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
+import { SERVE, asSvg, drawSheet, frontLine, lineWords, pack, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
@@ -584,7 +584,7 @@ function showShared() {
     man.style.left = `${left}%`; man.style.top = `${top}%`; man.style.width = `max(var(--man), ${roomFor(shared, i)}%)`;
     return man;
   }));
-  $('shared-bench').textContent = lines ? lineWords(shared).join(' ') : sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `${shared.uncontested ? `${UNCONTESTED}. ` : ''}Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
+  $('shared-bench').textContent = lines ? lineWords(shared).join(' ') : sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `${frontLine(shared) ? `${frontLine(shared)} ` : ''}Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
   if (sets) { $('h-shared-start').textContent = 'Set 1'; $('h-shared-changes').textContent = 'Sets'; $('h-shared-minutes').textContent = setsWords(shared); $('shared-changes').className = 'in-sets'; }
   if (lines) { $('h-shared-start').textContent = 'Line 1 and pair 1'; $('h-shared-changes').textContent = 'Lines'; $('h-shared-minutes').textContent = 'Minutes, about'; $('shared-changes').className = 'in-sets'; }
   const still = !sets && !lines && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);

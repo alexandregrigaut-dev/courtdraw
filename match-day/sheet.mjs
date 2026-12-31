@@ -9,7 +9,7 @@
 //           are no courts and no notes, but lines: see lineSheet() in lines.mjs
 import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf, trainedOf } from './teams.mjs';
 import { countWords, goalWords, lineBlocks, linePlayers, lineSheet, unitWords } from './lines.mjs';
-import { blocksFrom, blocksOf, lengthOf, minutes, schedule, shortTime, sureOf, timeThere } from './schedule.mjs';
+import { blocksFrom, blocksOf, frontMissing, lengthOf, minutes, schedule, shortTime, sureOf, timeThere } from './schedule.mjs';
 
 export function sheetOf(s) {
   if (s.units) return { game: s.game, formation: s.formation, periods: s.periods, minutes: s.minutes, changes: 0, names: s.names, notes: [], lines: lineSheet(s) };
@@ -122,7 +122,8 @@ function unpackLines(what, take, rest) {
   return { ...x, names, notes: [], lines: { count, forwards, keeper: names[keeper], other: other === NOBODY ? null : names[other], share, orders: orders.map(o => o.map(i => names[i])) } };
 }
 
-export const UNCONTESTED = 'Uncontested scrums';
+// Of the front row, below the drawing: nothing for sports without one.
+export const frontLine = x => (x.uncontested ? 'Uncontested scrums.' : sportOf(x).front ? frontMissing(x, x.courts)?.words ?? '' : '');
 // Who serves first is decided at the net, and changes with every set.
 export const SERVE = ['We serve first: P1 serves.', 'They serve first: P2 serves.'];
 export const lineWords = x => [...goalWords(x, x.lines), `${countWords(x.lines.count)} take turns.`, ...(readSheet(x).blocks[0]?.over.length ? [`In no line: ${readSheet(x).blocks[0].over.join(', ')}`] : [])];
@@ -226,7 +227,7 @@ export function drawSheet(x, court, measure) {
   const wrapped = line => line.split(' ').reduce((all, w) => { const longer = `${all.at(-1)} ${w}`.trim(); return measure(longer, 11, false) <= SIDE ? [...all.slice(0, -1), longer] : [...all, w]; }, ['']);
   if (sets || lines) for (const line of lines ? lineWords(x).flatMap(wrapped) : SERVE) { page.push(write(x0, down, cut(line, 11, false, SIDE), 11)); down += 14; }
   else {
-    if (x.uncontested) { page.push(write(x0, down, `${UNCONTESTED}.`, 11)); down += 16; }
+    if (frontLine(x)) { for (const line of wrapped(frontLine(x))) { page.push(write(x0, down, line, 11, { bold: !x.uncontested })); down += 14; } down += 2; }
     page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
     (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
   }

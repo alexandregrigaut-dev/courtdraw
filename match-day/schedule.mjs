@@ -155,10 +155,11 @@ function words(s, courts, base, players) {
   return all;
 }
 // How many are missing in the front row, and from when.
-function frontWords(s, courts) {
+export function frontMissing(s, courts) {
   const missing = courts.map(c => c.slice(0, frontOf(s)).filter(n => n === null).length), most = Math.max(...missing), b = missing.indexOf(most), when = missing.every(k => k === most) ? '' : b ? ` from ${longTime(s, b)}` : ' at the start';
-  return most ? [`${missingWords(most)}${when}. ${most === 1 ? 'That place stays' : 'Those places stay'} empty.`] : [];
+  return most ? { most, words: `${missingWords(most)}${when}.` } : null;
 }
+function frontWords(s, courts) { const m = frontMissing(s, courts); return m ? [`${m.words} ${m.most === 1 ? 'That place stays' : 'Those places stay'} empty.`] : []; }
 export const missingWords = n => `Front row: ${n} trained ${n === 1 ? 'player is' : 'players are'} missing`;
 
 // The coach swaps two in a block. The first block is the line-up itself; in the

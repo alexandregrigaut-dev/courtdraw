@@ -1186,10 +1186,11 @@ function words(s, courts, base, players) {
   if (little.length) all.push(`${little.length > 3 ? `${little.length} players play` : `${[little.slice(0, -1).join(', '), little.at(-1)].filter(Boolean).join(' and ')} ${little.length > 1 ? 'play' : 'plays'}`} less than half of the match.`);
   return all;
 }
-function frontWords(s, courts) {
+function frontMissing(s, courts) {
   const missing = courts.map(c => c.slice(0, frontOf(s)).filter(n => n === null).length), most = Math.max(...missing), b = missing.indexOf(most), when = missing.every(k => k === most) ? '' : b ? ` from ${longTime(s, b)}` : ' at the start';
-  return most ? [`${missingWords(most)}${when}. ${most === 1 ? 'That place stays' : 'Those places stay'} empty.`] : [];
+  return most ? { most, words: `${missingWords(most)}${when}.` } : null;
 }
+function frontWords(s, courts) { const m = frontMissing(s, courts); return m ? [`${m.words} ${m.most === 1 ? 'That place stays' : 'Those places stay'} empty.`] : []; }
 const missingWords = n => `Front row: ${n} trained ${n === 1 ? 'player is' : 'players are'} missing`;
 function swapInBlock(s, b, one, two) {
   if (s.units) {
@@ -1304,7 +1305,7 @@ function unpackLines(what, take, rest) {
   if (!orders.every(o => new Set([...o, keeper, ...(other === NOBODY ? [] : [other])]).size === n && o.every(i => i < n))) return null;
   return { ...x, names, notes: [], lines: { count, forwards, keeper: names[keeper], other: other === NOBODY ? null : names[other], share, orders: orders.map(o => o.map(i => names[i])) } };
 }
-const UNCONTESTED = 'Uncontested scrums';
+const frontLine = x => (x.uncontested ? 'Uncontested scrums.' : sportOf(x).front ? frontMissing(x, x.courts)?.words ?? '' : '');
 const SERVE = ['We serve first: P1 serves.', 'They serve first: P2 serves.'];
 const lineWords = x => [...goalWords(x, x.lines), `${countWords(x.lines.count)} take turns.`, ...(readSheet(x).blocks[0]?.over.length ? [`In no line: ${readSheet(x).blocks[0].over.join(', ')}`] : [])];
 const setsWords = x => (x.allSets ? 'Sets' : `Sets (${(x.periods + 1) / 2} of ${x.periods} are certain)`);
@@ -1386,7 +1387,7 @@ function drawSheet(x, court, measure) {
   const wrapped = line => line.split(' ').reduce((all, w) => { const longer = `${all.at(-1)} ${w}`.trim(); return measure(longer, 11, false) <= SIDE ? [...all.slice(0, -1), longer] : [...all, w]; }, ['']);
   if (sets || lines) for (const line of lines ? lineWords(x).flatMap(wrapped) : SERVE) { page.push(write(x0, down, cut(line, 11, false, SIDE), 11)); down += 14; }
   else {
-    if (x.uncontested) { page.push(write(x0, down, `${UNCONTESTED}.`, 11)); down += 16; }
+    if (frontLine(x)) { for (const line of wrapped(frontLine(x))) { page.push(write(x0, down, line, 11, { bold: !x.uncontested })); down += 14; } down += 2; }
     page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
     (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
   }
@@ -1962,7 +1963,7 @@ function showShared() {
     man.style.left = `${left}%`; man.style.top = `${top}%`; man.style.width = `max(var(--man), ${roomFor(shared, i)}%)`;
     return man;
   }));
-  $('shared-bench').textContent = lines ? lineWords(shared).join(' ') : sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `${shared.uncontested ? `${UNCONTESTED}. ` : ''}Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
+  $('shared-bench').textContent = lines ? lineWords(shared).join(' ') : sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `${frontLine(shared) ? `${frontLine(shared)} ` : ''}Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
   if (sets) { $('h-shared-start').textContent = 'Set 1'; $('h-shared-changes').textContent = 'Sets'; $('h-shared-minutes').textContent = setsWords(shared); $('shared-changes').className = 'in-sets'; }
   if (lines) { $('h-shared-start').textContent = 'Line 1 and pair 1'; $('h-shared-changes').textContent = 'Lines'; $('h-shared-minutes').textContent = 'Minutes, about'; $('shared-changes').className = 'in-sets'; }
   const still = !sets && !lines && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
