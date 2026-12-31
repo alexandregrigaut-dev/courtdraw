@@ -578,6 +578,9 @@ body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hi
   background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.6);
 }
 .myplays-count.has-plays { display: block; }
+#btn-sessions.is-new::after { content: 'New'; position: absolute; top: 0; right: 0; padding: 0 5px; border-radius: 8px; background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.6); font-size: 10px; font-weight: 700; line-height: 14px; }
+#library-to-session.is-new::after { content: 'New'; margin-left: auto; padding: 0 8px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 11px; line-height: 20px; }
+[data-theme="dark"] #library-to-session.is-new::after { background: #fff; color: #1e3a8a; }
 
 /* Point 2: upgrade toast with CTA */
 #toast.upgrade-toast {
@@ -625,10 +628,19 @@ body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hi
 .fp-play.on { display: block; }
 .fp-play.on + .fp-icon { display: none; }
 .fp-play > svg { display: block; width: 100%; height: 100%; }
+.fp-play.runs { height: clamp(156px, calc(100vh - 425px), 280px); padding: 8px; background: #0a1628; color: #fff; }
+.fp-play.runs.on { display: flex; flex-direction: column; gap: 6px; }
+.fp-play.runs > svg { flex: 1; height: auto; min-height: 0; border-radius: 6px; }
+.fp-run { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; text-align: left; line-height: 1.3; }
+.fp-name, .fp-next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-name { font-size: 15px; } .fp-no, .fp-next { font-size: 12px; color: #cbd5e1; } .fp-no { text-align: right; }
+.fp-clock { font-size: 20px; font-weight: 800; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-height: 500px) and (orientation: landscape) {
   #modal-feature-preview:has(.fp-play.on) .modal-sheet { max-width: 640px; }
   .fp-body:has(.fp-play.on) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 20px; padding: 8px 20px 16px; text-align: left; }
   .fp-body:has(.fp-play.on) .fp-play { grid-row: 1 / 5; height: min(200px, 50vh); margin: 0; }
+  #modal-feature-preview:has(.fp-play.runs.on) .modal-sheet { max-height: 98vh; max-height: 98dvh; } #modal-feature-preview:has(.fp-play.runs.on) .modal-header { padding-top: 2px; padding-bottom: 2px; }
+  .fp-body .fp-play.runs.on { height: min(210px, 56vh); } .fp-play.runs.on ~ .fp-desc { line-height: 1.45; }
   .fp-body:has(.fp-play.on) .fp-title { grid-area: 1 / 2; align-self: end; } .fp-body:has(.fp-play.on) .fp-desc { grid-area: 2 / 2; margin-bottom: 14px; } .fp-body:has(.fp-play.on) .fp-cta { grid-area: 3 / 2; }
 }
 .fp-desc { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
@@ -3027,7 +3039,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="session">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Training Sessions</div><div class="pw-feat-sub">chain plays into a plan</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Training Sessions</div><div class="pw-feat-sub">plan the whole training, start it on court</div></div>
         </div>
         <div class="pw-cell" data-feature="saves">
           <span class="pw-check">✓</span>
@@ -6950,10 +6962,18 @@ function loadSessionsFromStorage() {
 // Open the sessions modal (Pro/Club gated)
 function openSessionBuilder() {
   if (!state.isPro && !state.isClub) {
-    showFeaturePreview('session', 'Training Sessions are a Pro feature. Chain 3–8 plays into a session plan, set drill durations, and export the whole session as a PDF.');
+    showFeaturePreview('session');
     return;
   }
+  try { localStorage.setItem('cd_sessions_opened', '1'); } catch {}
+  markSessions();
   withSessionScript(() => sessionBuilder.open());
+}
+// "New" for who has Pro or Club, until they have opened it once or have a session.
+function markSessions() {
+  const isNew = (state.isPro || state.isClub) && !state.savedSessions.length && !document.body.classList.contains('share-view') && !localStorage.getItem('cd_sessions_opened');
+  for (const id of ['btn-sessions', 'library-to-session']) document.getElementById(id).classList.toggle('is-new', isNew);
+  document.getElementById('btn-sessions').setAttribute('aria-label', isNew ? 'Sessions, new' : 'Sessions');
 }
 
 function closeSessionModal() { closeModal('modal-session'); }
@@ -7215,6 +7235,7 @@ function exportSessionPDF(session = _presentSession) {
 // POINT 1 — Save counter
 // ══════════════════════════════════════════════
 function updateSaveCounter() {
+  markSessions();   // the plan or the account's sessions may have come
   // Tutorial saves are free — exclude them from counts
   const used = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
 
@@ -7326,7 +7347,8 @@ const FEATURE_PREVIEWS = {
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
   tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
   rating:    { icon: '⭐', title: 'Play Ratings',               desc: 'Rate your plays 1–5 stars to flag your best work. Filter your library by rating to find your go-to plays in seconds.' },
-  session:   { icon: '📅', title: 'Training Sessions',          desc: 'Chain 3–8 saved plays into a full training plan. Set drill durations, step through plays on the pitch, and export the whole session as a PDF to share with your coaching staff.' },
+  session:   { icon: '📅', title: 'Your Training in One Place', desc: 'Add plays, a warm-up and breaks, and set the minutes. Press Start on court: ready-made plays move and the clock runs. One link sends it to your assistant.', moves: true, runs: true,
+    why: 'Plan the whole training and start it on court: ready-made plays move and the clock runs. Pro also opens all 38 courts.' },
 };
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
@@ -7342,7 +7364,9 @@ function showFeaturePreview(featureKey, paywallReason, source) {
   document.getElementById('fp-icon').textContent = preview.icon;
   document.getElementById('fp-title').textContent = preview.title;
   document.getElementById('fp-desc').textContent = preview.desc;
-  (preview.moves ? moveIn : stopIn)(document.getElementById('fp-play'));
+  const box = document.getElementById('fp-play');
+  box.classList.toggle('runs', !!preview.runs);   // a session on court, small: the play with its minutes
+  (preview.moves ? moveIn : stopIn)(box);
   openModal('modal-feature-preview');
 }
 
@@ -7361,10 +7385,11 @@ async function moveIn(box, courtId = state.courtId, sport) {
     if (_moving.get(box) !== mine) return;
     const svg = document.importNode(page.querySelector('.pl-board .lying'), true);
     box.replaceChildren(svg);
-    box.style.background = svg.style.background;
+    box.style.background = box.classList.contains('runs') ? '' : svg.style.background;
+    if (box.classList.contains('runs')) runIn(box, mine, play.name);
     mine.motion = window.playMotion({ moves: JSON.parse(page.getElementById('pl-moves').textContent), svgs: [svg], show: s => {
       box.setAttribute('aria-label', s.playing ? 'Pause' : 'Play');
-      clearTimeout(mine.again);
+      clearTimeout(mine.again); mine.again = 0;
       if (s.over && mine.motion && !s.playing) mine.again = setTimeout(() => mine.motion.play(), 1600);
     } });
     if (!mine.motion.still) mine.motion.play();
@@ -7372,11 +7397,18 @@ async function moveIn(box, courtId = state.courtId, sport) {
     if (_moving.get(box) === mine) stopIn(box);
   }
 }
+// Under it what stands under a play on court (src/session-run.js): the time that is
+// left, and what comes next. It runs while the play runs.
+function runIn(box, mine, name) {
+  box.insertAdjacentHTML('beforeend', `<span class="fp-run"><b class="fp-name">${escHtml(name)}</b><span class="fp-no">2 of 5</span><span class="fp-next">Next: Water break</span><span class="fp-clock">10:00</span></span>`);
+  const clock = box.querySelector('.fp-clock'); let left = 600;
+  mine.ticks = setInterval(() => { if (left && (mine.motion?.playing() || mine.again)) { left--; clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; } }, 1000);
+}
 function stopIn(box) {
-  const { motion, again } = _moving.get(box) || {};
+  const { motion, again, ticks } = _moving.get(box) || {};
   _moving.delete(box);
   motion?.stop();
-  clearTimeout(again);
+  clearTimeout(again); clearInterval(ticks);
   box.textContent = '';
   box.classList.remove('on');
 }
