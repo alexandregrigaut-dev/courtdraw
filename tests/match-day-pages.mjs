@@ -1,0 +1,131 @@
+// Match Day: the pages for one sport, like /match-day/volleyball/. Each opens the same
+// tool with its sport and has words of its own. The texts are in
+// scripts/match-day-sports.mjs. First the files, then the real pages in Chromium and WebKit.
+//
+// Run: node tests/match-day-pages.mjs [part of a test name]
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { SPORT_PAGES } from '../scripts/match-day-sports.mjs';
+import { GAMES, SPORTS } from '../match-day/teams.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const tests = [];
+const test = (name, fn, only) => tests.push({ name, fn, only });
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
+
+const ALL = Object.entries(SPORT_PAGES), HOME = 'https://courtdraw.app', at = slug => `/match-day/${slug}/`, file = slug => `match-day/${slug}/index.html`;
+const one = (text, re) => { const all = [...text.matchAll(new RegExp(re, 'g'))]; assert(all.length === 1, `${re}: ${all.length} times`); return all[0][1]; };
+const words = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const about = slug => one(read(file(slug)), '<section id="about"[^>]*>([\\s\\S]*?)</section>');
+
+// ── The files ────────────────────────────────────────────────────────────────
+test('each page is itself for Google: own title, description, heading and address, and in the sitemap', () => {
+  assert(ALL.length, 'no page'); const seen = new Set(), map = read('sitemap.xml');
+  for (const [sport, { slug }] of ALL) {
+    const page = read(file(slug)), head = page.slice(0, page.indexOf('</head>')); assert(SPORTS[sport] && /^[a-z-]+$/.test(slug), slug);
+    const title = words(one(head, '<title>([^<]*)</title>')), description = words(one(head, '<meta name="description" content="([^"]*)"')), h1 = words(one(page, '<h1[^>]*>([\\s\\S]*?)</h1>'));
+    assert(title.length <= 62, `${slug}, title: ${title.length} letters`); assert(description.length >= 90 && description.length <= 160, `${slug}, description: ${description.length} letters`);
+    for (const x of [title, description, h1]) { assert(x.toLowerCase().includes(SPORTS[sport].name.toLowerCase()), `${slug}, without the sport: ${x}`); assert(!seen.has(x), `twice: ${x}`); seen.add(x); }
+    same(one(head, '<link rel="canonical" href="([^"]*)"'), HOME + at(slug), `${slug}: canonical`); assert(!/noindex|property="og:url/.test(head), `${slug}: hidden, or og:url`);
+    assert(map.includes(`<loc>${HOME}${at(slug)}</loc>`), `${slug}: not in the sitemap`);
+  }
+  for (const other of ['football', 'soccer', 'basketball']) assert(!fs.existsSync(path.join(ROOT, 'match-day', other)), `${other} would compete with the main page`);
+});
+
+test('the words: 100 to 200 of them, free and no account, and no sentence twice', () => {
+  const said = new Map();
+  for (const [, { slug }] of ALL) {
+    const text = words(about(slug)), n = text.split(' ').length; assert(n >= 100 && n <= 200, `${slug}: ${n} words`); assert(/free/i.test(text) && /no account/i.test(text), `${slug}: free, no account`);
+    assert(!/kids|guarantee|best |#1|officially|&nbsp;/i.test(text.replace(/best of/gi, '')), `${slug}: ${text}`);
+    for (const s of text.split(/(?<=[.?!])\s+/).filter(s => s.split(' ').length > 7)) { assert(!said.has(s), `${slug} and ${said.get(s)}: ${s}`); said.set(s, slug); }
+  }
+});
+
+test('the main page keeps its address and title, and names the others; the app has none of this', () => {
+  const main = read('match-day/index.html'), app = read('match-day/app/index.html') + read('match-day/app/install.html');
+  same([one(main, '<title>([^<]*)</title>'), one(main, '<link rel="canonical" href="([^"]*)"')], ['Free Soccer &amp; Basketball Substitution Planner | CourtDraw', `${HOME}/match-day/`], 'the main page');
+  const row = one(main, '<p id="also-for">([\\s\\S]*?)</p>'); same([...row.matchAll(/href="([^"]*)"/g)].map(m => m[1]), ALL.map(([, { slug }]) => at(slug)), 'the row'); assert(words(row).startsWith('Also for: '), row);
+  for (const [, { slug }] of ALL) assert(one(read(file(slug)), '<p id="also-for">([\\s\\S]*?)</p>').includes('href="/match-day/"'), `${slug}: no way back`);
+  assert(!/id="also-for"|<body[^>]*data-for|id="other-sport"/.test(app), 'in the app'); assert(!/id="other-sport"|<body[^>]*data-for/.test(main), 'in the main page');
+});
+
+test('the same tool on every page, and a picture of a sheet that is there and small', () => {
+  const script = f => read(f).match(/<script type="module">[\s\S]*?<\/script>/)[0], style = f => read(f).match(/<style>[\s\S]*?<\/style>/)[0];
+  for (const [sport, { slug }] of ALL) {
+    assert(script(file(slug)) === script('match-day/index.html') && style(file(slug)) === style('match-day/index.html'), `${slug}: another tool`);
+    const img = about(slug).match(/<img [^>]*>/)[0], src = img.match(/src="([^"]*)"/)[1], alt = img.match(/alt="([^"]*)"/)[1], data = fs.readFileSync(path.join(ROOT, src)); assert(src.startsWith(at(slug)) && alt.length > 40 && alt.toLowerCase().includes(SPORTS[sport].name.toLowerCase()), img); assert(data.length < 90000, `${src}: ${data.length} bytes`);
+    same([data.toString('latin1', 0, 4), data.toString('latin1', 8, 12)], ['RIFF', 'WEBP'], src); assert(/loading="lazy"/.test(img) && /width="\d+" height="\d+"/.test(img), 'the page jumps');
+  }
+});
+
+// ── The pages ────────────────────────────────────────────────────────────────
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
+const srv = http.createServer((q, r) => {
+  let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${srv.address().port}`, KEY = 'courtdraw_match_day', NAMES = ['Max', 'Leo', 'Ava', 'Sam', 'Noah', 'Mia', 'Eli', 'Zoe', 'Finn', 'Ruby', 'Jack', 'Isla'];
+async function open(b, to, { size: [width, height] = [390, 664], ctx } = {}) {
+  const phone = width < 900, c = ctx ?? await b.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: 'block' });
+  if (!ctx) { await c.addInitScript(no => { try { if (!localStorage.getItem('courtdraw_privacy_choice')) localStorage.setItem('courtdraw_privacy_choice', no); } catch { /* blocked */ } }, JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() })); await c.route(u => u.origin !== BASE, r => r.abort()); }
+  const p = await c.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); p.setDefaultTimeout(8000); await p.goto(BASE + to); return { ctx: c, p };
+}
+const sportOn = p => p.evaluate(() => document.querySelector('[name="sport"]:checked')?.value), kept = p => p.evaluate(k => localStorage.getItem(k), KEY), names = p => p.inputValue('#names');
+const sorted = text => Object.entries(JSON.parse(text).state).sort(([a], [b]) => (a < b ? -1 : 1));
+const pw = createRequire(import.meta.url)('playwright');
+
+test('a new visitor: the sport is chosen, and names, line-up, plan and link work', async b => {
+  for (const [sport, { slug }] of ALL) {
+    const { ctx, p } = await open(b, at(slug)); same([await sportOn(p), await p.isVisible('h1'), await p.isVisible('#other-sport'), await names(p)], [sport, true, false, ''], slug); assert(new URL(p.url()).pathname === at(slug) && !new URL(p.url()).search, p.url());
+    await p.fill('#names', NAMES.join('\n')); await p.click('#bar [data-go="line-up"]'); assert(await p.isVisible(`#line-up .court svg[data-sport="${sport}"]`), 'the court'); await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden && document.querySelectorAll('#changes li').length);
+    await p.evaluate(() => { navigator.share = async x => { window.sent = x.url; }; }); await p.click('#share'); await p.click('#no-names'); await p.waitForFunction(() => window.sent); assert((await p.evaluate(() => window.sent)).startsWith(`${BASE}/match-day/#m=`), 'the link has another address');
+    await p.reload(); same([await sportOn(p), (await names(p)).split('\n').length, await p.isVisible('#other-sport')], [sport, NAMES.length, false], 'after a reload'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+  }
+}, 'browser');
+
+test('a saved team of another sport stays as it is until the coach says yes, and undo brings it back', async b => {
+  const [sport, { slug }] = ALL[0], first = await open(b, '/match-day/'), { ctx } = first; await first.p.fill('#names', NAMES.join('\n')); await first.p.check('[name="size"][value="7v7"]'); const before = await kept(first.p); await first.p.close();
+  const { p } = await open(b, at(slug), { ctx }); assert(await p.isVisible('#other-sport'), 'no question'); same([await sportOn(p), await names(p), await kept(p)], ['football', NAMES.join('\n'), before], 'the team'); assert(/Football \/ Soccer/.test(await p.textContent('#other-words')) && (await p.textContent('#other-yes')).toLowerCase().includes(SPORTS[sport].name.toLowerCase()), await p.textContent('#other-sport'));
+  await p.click('#other-no'); same([await p.isVisible('#other-sport'), await sportOn(p), await kept(p)], [false, 'football', before], 'no');
+  await p.reload(); await p.click('#other-yes'); same([await p.isVisible('#other-sport'), await sportOn(p), await names(p), await p.isVisible('#names')], [false, sport, NAMES.join('\n'), true], 'yes'); same(await p.evaluate(() => document.activeElement.id), 'h-match', 'the keyboard has lost its place');
+  await p.click('#undo'); same([await sportOn(p), await p.isChecked('[name="size"][value="7v7"]'), sorted(await kept(p))], ['football', true, sorted(before)], 'undo'); assert(!await p.isVisible('#other-sport'), 'asked again');
+  await p.reload(); await p.click('#more-sports'); await p.click('#all-sports [data-sport="handball"]'); assert(!await p.isVisible('#other-sport'), 'still asks about a team that has changed'); await p.reload(); await p.click('#again'); await p.click('#yes'); assert(!await p.isVisible('#other-sport'), 'asks about nobody');
+  await p.goto(`${BASE}/match-day/`); assert(!await p.locator('#other-sport').count(), 'on the main page'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
+
+test('the question comes on every step, and never over a shared sheet', async b => {
+  const [, { slug }] = ALL[0], { ctx, p } = await open(b, '/match-day/'); await p.fill('#names', NAMES.join('\n')); await p.click('#bar [data-go="line-up"]'); await p.click('#bar [data-go="plan"]'); await p.click('#share'); await p.evaluate(() => { navigator.share = async x => { window.sent = x.url; }; }); await p.click('#no-names'); await p.waitForFunction(() => window.sent); const link = await p.evaluate(() => window.sent);
+  await p.goto(BASE + at(slug)); assert(await p.isVisible('#plan') && await p.isVisible('#other-sport'), 'on the plan'); const x = await open(b, `${at(slug)}${link.slice(link.indexOf('#'))}`, { ctx }); assert(await x.p.isVisible('#shared-title') && !await x.p.isVisible('#other-sport') && !await x.p.isVisible('h1') && !await x.p.isVisible('#also-for'), 'over a shared sheet'); assert(!x.p.errors.length, x.p.errors.join()); await ctx.close();
+}, 'browser');
+
+test('it fits: phones, a folded Duo, iPad and computer, also with large text; every link is large enough', async b => {
+  for (const [, { slug }] of ALL) for (const [width, height, text] of [[320, 568], [320, 568, 2], [390, 664], [540, 720], [820, 1180], [1280, 800]]) {
+    const { ctx, p } = await open(b, at(slug), { size: [width, height] }), what = `${slug}, ${width}${text ? ', large text' : ''}`; if (text) await p.addStyleTag({ content: 'html { font-size: 200%; }' });
+    await p.locator('#about img').scrollIntoViewIfNeeded(); await p.waitForFunction(() => document.querySelector('#about img').naturalWidth > 0);
+    const got = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('#also-for a, #also a')].filter(a => a.getBoundingClientRect().height < 43.5).map(a => a.textContent), out: [...document.querySelectorAll('h1, #about *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -0.5 || r.right > innerWidth + 0.5); }).map(e => e.tagName), left: ['.top a', 'h1', '#match', '#about h2'].map(q => { const e = document.querySelector(q); return Math.round(e.getBoundingClientRect().left + parseFloat(getComputedStyle(e).paddingLeft)); }), top: document.querySelector('.sports').getBoundingClientRect().top + scrollY, below: document.querySelector('#about').getBoundingClientRect().top >= document.querySelector('#match').getBoundingClientRect().bottom - 1 }));
+    same([got.wide <= 0, got.small, got.out, got.below], [true, [], [], true], what); assert(new Set(got.left).size === 1, `${what}: not in one line on the left: ${got.left}`); if (!text) assert(got.top < 300, `${what}: the tool begins at ${got.top}`); await ctx.close();
+  }
+}, 'browser');
+
+const only = process.argv[2];
+let bad = 0, ran = 0;
+const run = tests.filter(t => !only || t.name.includes(only));
+const report = (ok, name, e) => { ran++; if (!ok) bad++; console.log(`${ok ? '  ✓' : '  ✗'} ${name}${ok ? '' : '\n      ' + e.message.split('\n').slice(0, 3).join(' ').slice(0, 600)}`); };
+for (const t of run.filter(t => !t.only)) try { await t.fn(); report(1, t.name); } catch (e) { report(0, t.name, e); }
+for (const engine of run.some(t => t.only) ? (process.env.ENGINES || 'chromium,webkit').split(',') : []) {
+  let b;
+  try { b = await pw[engine].launch(); } catch (e) { if (process.env.CI) { report(0, engine, e); } else console.log(`  – ${engine} is not here`); continue; }
+  for (const t of run.filter(t => t.only)) try { await t.fn(b, engine); report(1, `${engine}: ${t.name}`); } catch (e) { report(0, `${engine}: ${t.name}`, e); }
+  await b.close();
+}
+srv.close();
+console.log(`\n${ran - bad}/${ran} passed`);
+process.exit(bad ? 1 : 0);
