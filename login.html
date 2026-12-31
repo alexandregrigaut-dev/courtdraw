@@ -187,6 +187,19 @@
       text-decoration: none; display: block; text-align: center;
     }
     .btn-guest:hover { border-color: var(--text); color: var(--text); }
+    .just-draw {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; margin-bottom: 20px;
+      background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2);
+      border-radius: 10px; text-decoration: none;
+      font-size: 0.82rem; color: var(--muted); transition: background .15s, border-color .15s;
+    }
+    .just-draw:hover { background: rgba(59,130,246,0.14); border-color: rgba(59,130,246,0.4); }
+    .club-code {
+      font-size: 0.82rem; color: var(--muted); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px; transition: color .15s;
+    }
+    .club-code:hover { color: #3b82f6; }
 
     .forgot-link {
       text-align: right; margin-top: -10px; margin-bottom: 18px;
@@ -256,15 +269,7 @@
   <div class="card">
     <p id="going-on" role="status">You are signed in. One moment…</p>
     <!-- Quick escape for users who just want to draw — shown before the sign-in form -->
-    <a href="/courtdraw-app.html"
-       onclick="localStorage.removeItem('courtdraw_pending_checkout')"
-       style="display:flex;align-items:center;justify-content:space-between;
-              padding:10px 14px;margin-bottom:20px;
-              background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);
-              border-radius:10px;text-decoration:none;
-              font-size:0.82rem;color:var(--muted);transition:background .15s,border-color .15s;"
-       onmouseover="this.style.background='rgba(59,130,246,0.14)';this.style.borderColor='rgba(59,130,246,0.4)'"
-       onmouseout="this.style.background='rgba(59,130,246,0.08)';this.style.borderColor='rgba(59,130,246,0.2)'">
+    <a href="/courtdraw-app.html" class="just-draw" data-no-account>
       <span>✏️ &nbsp;Just want to draw? <strong style="color:var(--text)">Continue without account&nbsp;→</strong></span>
     </a>
 
@@ -282,6 +287,14 @@
     <div id="success-msg" class="success-msg"></div>
 
     <script>
+    // Who goes on without an account buys nothing now: the plan that was kept for
+    // after the sign-in is forgotten. Here and not in the links: the server that
+    // sends this page writes their attributes anew and breaks a script in them.
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-no-account]')) return;
+      ['', '_at', '_source'].forEach(function (end) { localStorage.removeItem('courtdraw_pending_checkout' + end); });
+    });
+
     // Runs with the page. The real handlers come with Firebase, from another
     // server, so on a slow connection the forms are there first. A form sent in
     // that time waits here, and goes on by itself when they arrive.
@@ -421,11 +434,10 @@
     })();
     </script>
     <div class="divider">or</div>
-    <a href="/courtdraw-app.html" class="btn-guest" onclick="localStorage.removeItem('courtdraw_pending_checkout')">Continue without account</a>
+    <a href="/courtdraw-app.html" class="btn-guest" data-no-account>Continue without account</a>
 
     <div style="text-align:center;margin-top:20px;">
-      <a href="/join-club.html" style="font-size:0.82rem;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:color .15s;"
-         onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='var(--muted)'">
+      <a href="/join-club.html" class="club-code">
         🔑 Have a club code? <span style="color:#60a5fa;font-weight:700;">Join a club →</span>
       </a>
     </div>

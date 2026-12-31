@@ -126,6 +126,22 @@ test('no form of the site sends its fields along with the address', async () => 
   }
 });
 
+// The live page is not the file: every link there has its attributes in single
+// quotes, with a backslash before the ones inside, which is no JavaScript any more.
+const asServed = html => html.replace(/<a\s[^>]*>/g, tag => tag.replace(/=\s*"([^"]*)"/g, (m, v) => `='${v.replace(/'/g, "\\'")}'`));
+for (const [name, link] of [['at the top', 'main .card > a:first-of-type'], ['below the form', '.btn-guest']]) for (const firebase of [0, 'never']) test(`"Continue without account" ${name} forgets the plan that was kept, ${firebase ? 'also without Firebase' : 'with Firebase'}`, async () => {
+  const { ctx, page } = await open(firebase); const wrong = []; page.on('pageerror', e => wrong.push(e.message));
+  await ctx.route('**/login.html*', async r => { const got = await r.fetch(); await r.fulfill({ response: got, body: asServed(await got.text()) }); }); await page.goto(BASE + '/login.html', { waitUntil: 'commit' }); await page.waitForSelector('.btn-guest'); assert((await page.content()).includes('btn-guest'), 'the page');
+  await ctx.route('**/courtdraw-app.html*', r => r.fulfill({ contentType: 'text/html', body: 'the app' }));
+  await page.evaluate(() => { localStorage.setItem('courtdraw_pending_checkout', 'proMonthly'); localStorage.setItem('courtdraw_pending_checkout_at', String(Date.now())); localStorage.setItem('courtdraw_pending_checkout_source', 'x'); });
+  const a = page.locator(link); assert(/Continue without account/.test(await a.textContent()), 'the link'); await a.hover(); await a.click(); await page.waitForURL('**/courtdraw-app*');
+  const kept = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('courtdraw_pending_checkout'))); assert(!kept.length, `still kept: ${kept}`); assert(!wrong.length, wrong.join()); await ctx.close();
+});
+test('no link of this page has a handler that the live page would break', async () => {
+  const html = fs.readFileSync(path.join(ROOT, 'login.html'), 'utf8'), bad = (html.match(/<a\s[^>]*>/g) || []).filter(t => /\son\w+="[^"]*'/.test(t)); assert(!bad.length, bad.map(t => t.slice(0, 60)).join());
+  const { ctx, page } = await open('never'); for (const sel of ['main .card > a:first-of-type', '.club-code']) { const look = () => page.locator(sel).evaluate(e => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderColor, c.color].join(); }), before = await look(); await page.hover(sel); await page.waitForTimeout(300); assert(await look() !== before, `${sel} does not answer to the pointer`); } await ctx.close();
+});
+
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of ['chromium', 'webkit']) {
