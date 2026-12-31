@@ -68,8 +68,15 @@
   }
 
   // ── The session that came by link ──
+  // The last one is kept in this browser, for the window of the sessions: see coachSession().
+  function keepIt(link, session) {
+    if (link.length > 2 * LONGEST) return;
+    try { localStorage.setItem(COACH_SESSION, JSON.stringify({ link, id: session.id, name: session.name, blocks: session.plays.length, min: minutesOf(session) })); } catch {}
+  }
+  const minutesOf = session => session.plays.reduce((n, p) => n + (p.duration || 0), 0);
   function cover(session) {
-    document.head.insertAdjacentHTML('beforeend', `<style>
+    document.getElementById('session-cover')?.remove();   // opened again from the list
+    if (!document.getElementById('sc-style')) document.head.insertAdjacentHTML('beforeend', `<style id="sc-style">
 #session-cover { display: none; position: fixed; inset: 0; z-index: 9100; background: #0a1628; color: #fff; justify-content: center; overflow: hidden; outline: none; }
 #session-cover.open { display: flex; }
 .sc-in { width: 100%; max-width: 720px; min-height: 0; display: grid; grid-template: "head" auto "list" minmax(0, 1fr) "foot" auto / minmax(0, 1fr); gap: 12px;
@@ -86,27 +93,29 @@
 @media (max-height: 480px) and (min-aspect-ratio: 5/4) { .sc-in { max-width: none; grid-template: "head list" minmax(0, 1fr) "foot list" auto / minmax(0, 2fr) minmax(0, 3fr); } }
 @media (min-width: 700px) and (min-height: 700px) { .sc-in { padding-top: 40px; padding-bottom: 32px; gap: 20px; } .sc-head h2 { font-size: 32px; } .sc-list li { font-size: 18px; padding: 14px 18px; } .sc-note { font-size: 16px; } .sc-start { min-height: 76px; font-size: 22px; } }
 </style>`);
-    const min = session.plays.reduce((n, p) => n + (p.duration || 0), 0), n = session.plays.length;
+    const min = minutesOf(session), n = session.plays.length;
     document.body.insertAdjacentHTML('beforeend', `<div id="session-cover" role="dialog" aria-modal="true" aria-labelledby="sc-name" tabindex="-1"><div class="sc-in">
   <div class="sc-head"><div><p class="sc-from">Your coach sent you this training</p><h2 id="sc-name">${e(session.name)}</h2><p class="sc-sum">${n} block${n > 1 ? 's' : ''}${min ? ` · ${min} min` : ''}</p></div><button type="button" class="sc-close" aria-label="Close and go to the board">✕</button></div>
   <ol class="sc-list" tabindex="0" aria-label="Blocks">${session.plays.map((p, i) => `<li><span class="sc-no">${i + 1}</span><span class="sc-name">${e(blockName(p))}</span><span class="sc-min">${p.duration ? `${p.duration} min` : ''}</span>${p.note ? `<span class="sc-note">${e(p.note)}</span>` : ''}</li>`).join('')}</ol>
   <button type="button" class="sc-start">▶ Start session</button></div></div>`);
     const box = document.getElementById('session-cover');
     box.querySelector('.sc-close').onclick = () => {
+      const byLink = window.sharedSession;
       box.classList.remove('open'); window.sharedSession = null; setPageColor('#1d4ed8');
+      if (byLink && coachSession()?.id === session.id) showToast('You find this session again under Sessions, on this device.', 5000);
       try { sessionStorage.removeItem('courtdraw_shared'); } catch {}   // a reload shows the board
     };
     box.querySelector('.sc-start').onclick = () => (window.sessionRun ? sessionRun.start(session, true) : showToast('One moment, still loading.'));
     box.classList.add('open'); setPageColor('#0a1628'); box.focus({ preventScroll: true });
   }
   async function open(hash) {
-    try { window.sharedSessionData = await read(hash); cover(window.sharedSessionData); }
+    try { const s = window.sharedSessionData = await read(hash); if (window.sharedSession) keepIt(hash, s); cover(s); }
     catch (err) {
       window.sharedSession = null; try { sessionStorage.removeItem('courtdraw_shared'); } catch {}
       showToast(err?.message === 'old' ? 'This browser is too old for the link of a session. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
     }
   }
 
-  window.sessionShare = { prepare };
+  window.sessionShare = { prepare, open };
   if (window.sharedSession) open(window.sharedSession);
 })();

@@ -177,7 +177,57 @@ test('the PDF starts with the whole session on one page, and has no page for a b
 });
 
 test('the privacy page says what a link contains', () => {
-  const page = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8'); assert(page.includes('<li><strong>Shared boards and training sessions</strong>: a board or a session you share by link is contained in the link itself. Anyone who has the link can see it.</li>'), 'the sentence'); assert(page.includes('Last updated: December 2026'), 'the date');
+  const page = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8'); assert(page.includes('<li><strong>Shared boards and training sessions</strong>: a board or a session you share by link is contained in the link itself. Anyone who has the link can see it.</li>'), 'the sentence'); assert(page.includes('Last updated: January 2027'), 'the date');
+  assert(page.includes('CourtDraw also stores what it needs to work in your browser: your sign-in, your plays and unfinished drawing, the last training session a coach sent you by link, your settings, and which notices you have closed.'), 'what the browser keeps');
+});
+
+// ── "From your coach": the last session that came by link is found again under Sessions ──
+const received = page => page.evaluate(() => { const r = document.querySelector('#session-list-body .from-coach'), t = q => r?.querySelector(q)?.textContent.trim() || ''; return r ? [t('.fc-from'), t('.session-row-name'), t('.session-row-meta'), [...r.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent.trim()).join()] : null; });
+const sessions = async page => { await page.evaluate(() => openSessionBuilder()); await page.waitForFunction(() => document.querySelector('.modal-backdrop.open')); await page.waitForTimeout(150); return page.evaluate(() => document.querySelector('.modal-backdrop.open').id); };
+const closed = async page => { await press(page, '.sc-close'); await page.waitForFunction(() => !document.querySelector('#session-cover.open')); };
+const KEPT = 'courtdraw_coach_session';
+test('without Pro: the session is found again under Sessions, opens as from the link, and goes on where it was', async () => {
+  const { link } = await linkOf();
+  for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer', 'iPhone on its side', 'smallest phone on its side']) {
+    const { ctx, page } = await visit(size, link); await go(page); await next(page); await press(page, '.sr-exit'); await page.waitForFunction(() => !document.querySelector('#session-run.open')); await closed(page);
+    assert(/under Sessions/.test(await page.locator('#toast').textContent()), 'nobody says where it is'); await again(page); same(await sessions(page), 'modal-session', size);
+    same(await received(page), ['From your coach', 'Tuesday U14', '5 blocks · 30 min', 'Open the session,Remove from this device'], size);
+    const fits = await page.evaluate(() => [...document.querySelectorAll('.from-coach button, #session-list-view .btn-accent')].map(b => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })); assert(fits.length === 3 && fits.every(Boolean), `${size}: ${fits}`); assert(await page.evaluate(() => document.querySelector('.from-coach').getBoundingClientRect().bottom < document.querySelector('#session-list-view .btn-accent').getBoundingClientRect().top) && await page.locator('#session-list-view .pro-mark').isVisible(), `${size}: the session of the coach is not first`);
+    await press(page, '.fc-open'); await page.locator('#session-cover.open').waitFor(); same((await cover(page)).blocks.length, 5, 'blocks'); await go(page); same((await says(page)).at, '2 of 5', 'where it was'); same(page.wrong, [], 'errors'); await ctx.close();
+  }
+});
+test('it is kept on this device only: one entry in the browser, and no server hears of it', async () => {
+  const { link } = await linkOf(), { ctx, page } = await visit('iPhone', link, { before: c => c.addInitScript(() => { window.sent = []; addEventListener('load', () => { const s = window.sendToAccount; window.sendToAccount = (...x) => { sent.push(x); return s?.(...x); }; }); }) });
+  const asked = page.asked.length; await closed(page); await page.evaluate(() => { window.__currentUser = { uid: 'assistant' }; }); await sessions(page); await press(page, '.fc-open'); await page.locator('#session-cover.open').waitFor();
+  same(page.asked.slice(asked).filter(a => /api|functions/.test(a)), [], 'asked'); same(await page.evaluate(() => sent), [], 'sent'); same(await page.evaluate(() => Object.keys(localStorage).filter(k => /Tuesday U14|#session=/.test(localStorage[k]))), [KEPT], 'where'); same(await page.evaluate(() => state.savedSessions.length), 0, 'among their own'); await ctx.close();
+});
+test('a new link takes its place, a broken one does not', async () => {
+  const { link } = await linkOf(), two = (await linkOf([{ ...FULL, id: 10, name: 'Thursday' }])).link, { ctx, page } = await visit('iPhone', link); await closed(page);
+  await page.goto('about:blank'); await again(page, two); await page.locator('#session-cover.open').waitFor(); await closed(page); await page.goto('about:blank'); await again(page, link.slice(0, 80)); await page.waitForFunction(() => /did not open/.test(document.getElementById('toast').textContent));
+  await sessions(page); same((await received(page))[1], 'Thursday', 'the last'); same(await page.locator('.from-coach').count(), 1, 'one only'); await ctx.close();
+});
+test('it can be removed there; without Pro the window about Sessions comes back then', async () => {
+  const { link } = await linkOf(), { ctx, page } = await visit('iPhone', link); await closed(page); await sessions(page);
+  page.once('dialog', d => d.dismiss()); await press(page, '.fc-remove'); assert(await received(page), 'removed all the same'); page.once('dialog', d => d.accept()); await press(page, '.fc-remove'); await page.waitForFunction(() => !document.querySelector('.modal-backdrop.open'));
+  same(await page.evaluate(k => localStorage.getItem(k), KEPT), null, 'in the browser'); same(await sessions(page), 'modal-feature-preview', 'then'); await ctx.close();
+});
+test('without Pro nothing else opens: no own sessions of before, no building, and planning asks for Pro as today', async () => {
+  const { link } = await linkOf(), { ctx, page } = await visit('iPhone', link, { sessions: [OLD], storage: { courtdraw_tactics_guest: JSON.stringify(PLAYS), courtdraw_session_draft_guest: JSON.stringify({ id: null, name: 'Half done', target: 60, plays: [{ kind: 'game', name: 'Game', duration: 5 }] }) } }); await closed(page);
+  same(await sessions(page), 'modal-session', 'the window'); same(await page.locator('#session-list-body .session-row').count(), 1, 'rows'); assert(!await page.locator('#session-build-view').isVisible(), 'the builder is open'); assert(!/Monday|Half done/.test(await page.locator('#modal-session').textContent()), 'an own session');
+  await press(page, '#session-list-view .btn-accent'); await page.locator('#modal-feature-preview.open').waitFor(); assert(!await page.locator('#modal-session.open').count(), 'both windows'); await page.evaluate(() => closeModal('modal-feature-preview'));
+  await page.evaluate(() => document.getElementById('library-to-session').onclick()); await page.locator('#modal-feature-preview.open').waitFor(); await ctx.close();
+  const none = await open('iPhone', { ...NOBODY }); same(await sessions(none.page), 'modal-feature-preview', 'without a session of a coach'); await none.ctx.close();
+});
+test('with Pro and Club it stands above the own ones, and their own link is not "from your coach"', async () => {
+  const { link } = await linkOf();
+  for (const plan of ['isPro', 'isClub']) { const { ctx, page } = await visit('iPhone', link, { plan, sessions: [OLD], storage: { courtdraw_tactics_guest: JSON.stringify(PLAYS) } }); await closed(page); await list(page); same(await page.locator('#session-list-body .session-row-name').allTextContents(), ['Tuesday U14', 'Monday'], plan); assert(!await page.locator('#session-list-view .pro-mark').isVisible(), 'the Pro mark'); assert(await page.evaluate(() => document.querySelector('#session-list-view .btn-accent').getBoundingClientRect().top < document.querySelector('.from-coach').getBoundingClientRect().top), 'New Session is not on top');
+    page.once('dialog', d => d.accept()); await press(page, '.fc-remove'); same(await page.locator('#session-list-body .session-row-name').allTextContents(), ['Monday'], 'removed'); await ctx.close(); }
+  const { ctx, page } = await visit('iPhone', link, { plan: 'isPro', sessions: [FULL], storage: { courtdraw_tactics_guest: JSON.stringify([...PLAYS, steps]) } }); await closed(page); await list(page); same(await page.locator('#session-list-body .session-row-name').allTextContents(), ['Tuesday U14'], 'their own'); assert(!await received(page), 'their own is from a coach'); await ctx.close();
+});
+test('something strange in its place, a name with code in it, and a browser that keeps nothing', async () => {
+  for (const v of ['{', '[]', '{"link":"javascript:alert(1)","name":"x"}', '{"link":5}']) { const { ctx, page } = await open('iPhone', { ...NOBODY, storage: { ...NOBODY.storage, [KEPT]: v } }); same(await sessions(page), 'modal-feature-preview', v); same(page.wrong, [], v); await ctx.close(); }
+  const { link } = await linkOf([{ ...FULL, name: '<img src=x onerror=boom()>' }]); const { ctx, page } = await visit('iPhone', link); await closed(page); await sessions(page); same((await received(page))[1], '<img src=x onerror=boom()>', 'the name'); same(await page.locator('#session-list-body img').count(), 0, 'an image'); same(page.wrong, [], 'errors'); await ctx.close();
+  const full = await visit('iPhone', link, { before: c => c.addInitScript(k => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (n, v) { if (n === k) throw new Error('full'); return set.call(this, n, v); }; }, KEPT) }); await closed(full.page); assert(!/under Sessions/.test(await full.page.locator('#toast').textContent()), 'it promises what it did not keep'); same(full.page.wrong, [], 'errors'); await full.ctx.close();
 });
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
