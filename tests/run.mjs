@@ -31,9 +31,17 @@ if (args.includes('--list')) { console.log(files.join('\n')); process.exit(0); }
 // How long the slow files take on GitHub, in seconds. It only decides which part
 // a file goes to: one that is not here, or takes longer by now, still runs.
 const SECONDS = {
-  'smoke.mjs': 430, 'paywall-recovery.mjs': 280, 'cookie-choice.mjs': 115, 'click-ids.mjs': 40, 'fast-start.mjs': 45, 'phone-board.mjs': 110, 'phone-bars.mjs': 120, 'free-share.mjs': 70, 'windows.mjs': 60, 'one-position.mjs': 60,
-  'double-purchase.mjs': 60, 'match-day-app.mjs': 120, 'match-day-board.mjs': 60, 'withdrawal.mjs': 60, 'google-first-tap.mjs': 45, 'paywall-signin.mjs': 45,
-  'pending-checkout.mjs': 45, 'who-is-on.mjs': 110, 'player-menu.mjs': 75, 'first-use.mjs': 90, 'board-draft.mjs': 25, 'saved-plays.mjs': 25, 'account-plays.mjs': 60, 'first-visit.mjs': 60, 'shared-play.mjs': 20, 'undo.mjs': 25, 'moving-plays.mjs': 60, 'phase-bar.mjs': 45, 'large-courts.mjs': 70, 'follow-links.mjs': 60, 'plays.mjs': 95, 'rotation.mjs': 40, 'small-phones.mjs': 25, 'watch-steps.mjs': 60, 'watch-window.mjs': 100, 'easier-editing.mjs': 50, 'player-size.mjs': 20, 'club-look.mjs': 35, 'signed-in.mjs': 40, 'free-tools.mjs': 45, 'sign-in-form.mjs': 25, 'auth-domain.mjs': 20, 'install-banner.mjs': 60,
+  'smoke.mjs': 435, 'watch-window.mjs': 310, 'paywall-recovery.mjs': 285, 'match-day-app.mjs': 220, 'phone-bars.mjs': 190, 'plays.mjs': 185,
+  'who-is-on.mjs': 175, 'toolbar-tidy.mjs': 150, 'cookie-choice.mjs': 130, 'phone-board.mjs': 120, 'play-shared.mjs': 120, 'first-use.mjs': 110,
+  'follow-links.mjs': 100, 'website-order.mjs': 90, 'install-banner.mjs': 80, 'keep-drawings.mjs': 70, 'player-menu.mjs': 70, 'windows.mjs': 70,
+  'double-purchase.mjs': 60, 'session-builder.mjs': 60, 'plays-button.mjs': 55, 'tell-moving-plays.mjs': 55, 'account-plays.mjs': 50,
+  'one-position.mjs': 50, 'pending-checkout.mjs': 50, 'free-share.mjs': 45, 'google-first-tap.mjs': 45, 'large-courts.mjs': 45, 'open-court.mjs': 45,
+  'paywall-signin.mjs': 45, 'session-run.mjs': 45, 'two-free-plays.mjs': 45, 'club-look.mjs': 40, 'first-visit.mjs': 40, 'free-tools.mjs': 40,
+  'match-day-board.mjs': 40, 'phase-bar.mjs': 35, 'session-share.mjs': 35, 'undo.mjs': 35, 'fast-start.mjs': 30, 'match-day.mjs': 30,
+  'moving-plays.mjs': 30, 'password-eye.mjs': 30, 'board-draft.mjs': 25, 'clear-and-reachable.mjs': 25, 'login-focus.mjs': 25,
+  'match-day-sheet.mjs': 25, 'pe-page.mjs': 25, 'signed-in.mjs': 25, 'click-ids.mjs': 20, 'library.mjs': 20, 'small-phones.mjs': 20,
+  'watch-steps.mjs': 20, 'auth-domain.mjs': 15, 'contrast.mjs': 15, 'easier-editing.mjs': 15, 'homepage.mjs': 15, 'player-size.mjs': 15,
+  'rotation.mjs': 15, 'works-offline.mjs': 15,
 };
 const SMOKE_PIECES = 3;   // smoke.mjs reads which piece to run from PART
 
@@ -54,20 +62,23 @@ function split(count) {
 // ── The check at the end ─────────────────────────────────────────────────────
 if (option('check')) {
   const count = Number(option('parts'));
-  const problems = [], ran = [];
+  const problems = [], ran = [], took = {};
   for (let i = 1; i <= count; i++) {
     let r;
     try { r = JSON.parse(fs.readFileSync(path.join(option('check'), `${i}.json`), 'utf8')); }
     catch { problems.push(`part ${i} left no report`); continue; }
     if (r.part !== i || r.of !== count) problems.push(`the report of part ${i} is from part ${r.part} of ${r.of}`);
     if (!r.ran.length) problems.push(`part ${i} ran nothing`);
-    for (const x of r.ran) { ran.push(x.name); if (!x.passed) problems.push(`${x.name} failed`); }
+    for (const x of r.ran) { const f = x.name.split(' ')[0]; took[f] = (took[f] || 0) + x.seconds; ran.push(x.name); if (!x.passed) problems.push(`${x.name} failed`); }
   }
   for (const name of new Set([...everything.map(x => x.name), ...ran])) {
     const times = ran.filter(x => x === name).length;
     if (times !== 1 || !everything.some(x => x.name === name)) problems.push(`${name} ran ${times} times`);
   }
   if (!count || !files.length) problems.push('nothing to check');
+  // Enough slow files that count as quick ones, and a part runs out of time.
+  const slow = Object.entries(took).filter(([f, s]) => s > 40 && s > 2 * (SECONDS[f] || 2)).map(([f, s]) => `${f} ${s} s`);
+  if (slow.length) console.log(`Slower than planned, SECONDS in tests/run.mjs needs the new times: ${slow.join(', ')}`);
   console.log(problems.length ? `Not everything passed:\n${problems.map(p => `  ✗ ${p}`).join('\n')}` : `All ${files.length} files passed, in ${count} parts`);
   process.exit(problems.length ? 1 : 0);
 }
