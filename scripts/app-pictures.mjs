@@ -15,7 +15,7 @@ const WIDTH = 360, HEIGHT = 240, SHARP = 1.5, MOST = 25000;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => {
-  const at = new URL(q.url, 'http://x').pathname, f = path.join(ROOT, at === '/app' ? 'courtdraw-app.html' : at);
+  const at = new URL(q.url, 'http://x').pathname, f = path.join(ROOT, at === '/app' ? 'courtdraw-app.html' : at.replace(/\/$/, '/index.html'));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r);
 });
@@ -64,10 +64,12 @@ const jobs = {
     await scene.setContent(SCENE); const file = await scene.screenshot();
     await page.setInputFiles('#video-file-input', { name: 'match.png', mimeType: 'image/png', buffer: file }); await page.evaluate(d => { state.tokenPositions = []; document.querySelectorAll('.player-token').forEach(e => e.remove()); state.objects = d; redrawAll(); const o = document.getElementById('video-opacity'); o.value = 100; o.oninput(); }, DRAWN); await page.waitForTimeout(700); await picture(page, 'media', 200);
   },
-  async session() {
-    const page = await open('/app?court=basketball_half', { high: 700 });
-    await page.evaluate(() => { const ids = ['basketball_give_and_go', 'basketball_pick_and_roll', 'basketball_23_zone', 'basketball_baseline_box'], mins = [10, 15, 15, 10]; state.savedTactics = ids.map(id => ({ ..._libraryPlays().find(p => p.id === id), ts: 1 })); state.savedSessions = [{ id: 1, name: 'Tuesday practice', plays: ids.map((tacticId, i) => ({ tacticId, duration: mins[i] })), ts: 1 }]; openSessionBuilder(); editSession(0); });
-    await page.waitForTimeout(500); await picture(page, 'session', await page.locator('#session-name-input').evaluate(e => e.getBoundingClientRect().top - 14));
+  async session() {   // on court: the play, the time that is left and what comes next
+    const page = await open('/app?court=basketball_half'); await page.setViewportSize({ width: 480, height: 320 });
+    await page.evaluate(() => withSessionScript(() => {})); await page.waitForFunction(() => window.sessionRun);
+    await page.evaluate(() => { HTMLElement.prototype.requestFullscreen = async () => {}; sessionRun.start({ id: 1, ts: 1, name: 'Tuesday practice', plays: [{ kind: 'warmup', name: 'Warm-up', duration: 10 }, { libraryId: 'basketball_give_and_go', duration: 10, note: 'Cut right after the pass.' }, { kind: 'water', name: 'Water break', duration: 2 }, { libraryId: 'basketball_23_zone', duration: 15 }, { kind: 'game', name: 'Game', duration: 10 }] }); });
+    await page.click('.sr-next'); await page.waitForSelector('.sr-stage svg'); await page.waitForTimeout(2600);
+    await picture(page, 'session', 0, 480);
   },
   async print() {
     const page = await open('/app?court=basketball_half'); await load(page, 'basketball_baseline_box');
