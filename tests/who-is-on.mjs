@@ -6,6 +6,7 @@
 //
 // Run: node tests/who-is-on.mjs [part of a test name]      ENGINES=chromium,webkit
 
+import { why } from './lib/why.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -300,7 +301,7 @@ for (engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
   await Promise.all([1, 2, 3].map(async () => {
     for (let t; (t = queue.shift());) {
       try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
-      catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+      catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${await why(e, browser)}`); failed++; }
     }
   }));
   await browser.close();
