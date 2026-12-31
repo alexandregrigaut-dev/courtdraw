@@ -42,7 +42,7 @@ const srv = http.createServer((q, r) => {
   if (/^\/match-chart\/?$/.test(u.pathname)) { r.writeHead(302, { location: `http://localhost:${srv.address().port}/elsewhere${u.search}` }); return r.end(); }
   if (u.pathname === '/elsewhere') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<body>Match Chart</body>'); }
   if (u.pathname === '/moved') { r.writeHead(301, { location: '/privacy.html' }); return r.end(); }
-  const f = path.join(ROOT, ({ '/': 'index.html', '/app': 'courtdraw-app.html', '/courtdraw-app': 'courtdraw-app.html' })[u.pathname] || decodeURIComponent(u.pathname));
+  const f = path.join(ROOT, ({ '/': 'index.html', '/app': 'courtdraw-app.html', '/courtdraw-app': 'courtdraw-app.html' })[u.pathname] || decodeURIComponent(u.pathname).replace(/^(\/plays\/.*)\/$/, '$1/index.html'));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('Not found'); }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain', 'cache-control': 'public,max-age=0,must-revalidate' });
   // A route does not reach what a service worker fetches in WebKit, so the
@@ -113,6 +113,13 @@ test('everything the board loads from this site is kept', async () => {
   const missing = [...new Set(asked())].filter(p => !/^\/(enter|sw\.js|favicon|\.netlify|api)/.test(p) && !has.includes(p));
   assert(!missing.length, `not kept: ${missing}`);
   await ctx.close();
+});
+
+test('a play that moved once moves without a connection too, and with one its page is the newest', async () => {
+  const { ctx, page, set, asked } = await visitor(); await page.goto(BASE + '/app'); await works(page); await boardKept(page);
+  const steps = () => page.evaluate(async () => { try { const { moves, says } = stepsFrom(await _stepsPage(stepsOf('basketball_flex').href)); return [moves.beats.length > 1 && says.length > 1, typeof playMotion]; } catch (e) { return String(e); } });
+  let got = String(await steps()); assert(got === 'true,function', got); await steps(); assert(asked().filter(p => p === '/plays/basketball/flex-offense/').length === 2, `asked: ${asked().filter(p => /plays/.test(p))}`); await page.waitForTimeout(300);
+  set('down'); await page.goto(BASE + '/app'); await works(page); got = String(await steps()); assert(got === 'true,function', `offline: ${got}`); await ctx.close();
 });
 
 test('an error page is never kept, and does not take the place of the board', async () => {

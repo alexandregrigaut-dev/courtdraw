@@ -5,6 +5,7 @@
 //
 // Run: node tests/play-shared.mjs [part of a test name]
 
+import { attempt } from './lib/why.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -84,19 +85,31 @@ const link = (n, court = 'basketball_half') => '/app#s=' + Buffer.from(encodeURI
 const runs = page => page.evaluate(() => !!animInterval);
 const play = async page => { await page.evaluate(() => { stopAnimation(); if (state.phases) loadPhase(0); }); await page.click('#btn-play-anim'); await page.waitForTimeout(120); return runs(page); };
 const asked = page => isOpen(page, 'modal-feature-preview');
+const opens = (page, id = 'modal-feature-preview') => page.locator(`#${id}.open`).waitFor();   // the answer to a tap may come a moment later
 const NEW = { courtdraw_free_court: 'tennis_singles' };
+// Open for as long as the test needs them: a slow engine takes longer for its taps than a coach.
+const keepBars = page => page.evaluate(() => document.body.classList.add('toolbar-pinned')).then(() => bars(page));
 
 test('a shared play in steps plays for everybody, on any court, with and without an account', async () => {
-  for (const size of ['iPhone', 'iPad', 'computer', 'phone on its side']) for (const plan of ['', 'isPro', 'isClub']) { const { ctx, page } = await open(size, link(3, 'football_full'), { plan, storage: NEW }); await bars(page);
+  for (const size of ['iPhone', 'iPad', 'computer', 'phone on its side']) for (const plan of ['', 'isPro', 'isClub']) { const { ctx, page } = await open(size, link(3, 'football_full'), { plan, storage: NEW }); await keepBars(page);
     same([await play(page), await asked(page)], [true, false], `${size} ${plan}`); await page.waitForFunction(() => state.currentPhase === 2, null, { timeout: 7000 }); await page.waitForFunction(() => !animInterval); same(await page.evaluate(() => document.getElementById('btn-play-anim').textContent), '▶', 'after it'); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
 });
 test('looking at every step first changes nothing, and it plays on the full screen too', async () => {
-  const { ctx, page } = await open('iPhone', link(3), { storage: NEW }); await bars(page); for (const s of ['next', 'next', 'prev', 'prev']) await page.click('#btn-phase-' + s); same(await play(page), true, 'after the steps'); await page.evaluate(() => stopAnimation());
+  const { ctx, page } = await open('iPhone', link(3), { storage: NEW }); await keepBars(page); for (const s of ['next', 'next', 'prev', 'prev']) await page.click('#btn-phase-' + s); same(await play(page), true, 'after the steps'); await page.evaluate(() => stopAnimation());
   await page.evaluate(() => { document.documentElement.requestFullscreen = document.documentElement.webkitRequestFullscreen = undefined; enterPresentation(); }); await page.click('#pres-play-btn'); await page.waitForTimeout(150); same([await runs(page), await full(page)], [true, true], 'on the full screen'); await ctx.close();
 });
 test('the play is still the sender\'s after a reload', async () => {
   const { ctx, page } = await open('computer', link(2), { storage: NEW }); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token') && state.phases?.length === 2); same(await play(page), true, 'reloaded'); await ctx.close();
 });
+
+// The bars of a shared play hide themselves a moment after the start. Not under a finger.
+for (const [how, use] of [['a tap on the step', p => p.locator('#btn-phase-next').tap()], ['the three dots', p => p.evaluate(() => { document.body.classList.remove('pt-chrome-visible'); openBars(); })]])
+  test(`the bars of a shared play stay for three seconds after ${how}`, async () => {
+    for (const size of ['iPhone', 'iPad']) { const { ctx, page } = await open(size, link(3), { storage: NEW, before: c => c.clock.install() }); const there = () => page.evaluate(() => document.body.classList.contains('pt-chrome-visible'));
+      await page.clock.pauseAt(Date.now() + 60000); await page.evaluate(() => { state.portraitRotated = false; syncCanvas(); });   // as at the start: 2.5 s from now
+      await page.clock.runFor(2000); same(await there(), true, `${size}: open at the start`); await use(page); await page.clock.runFor(2500); same(await there(), true, `${size}: 2.5 s after it`);
+      await page.clock.runFor(1000); same(await there(), false, `${size}: 3.5 s after it`); await ctx.close(); }
+  });
 
 // Every way to an own play. Each starts from the shared play, on their own court.
 const WAYS = {
@@ -124,17 +137,17 @@ test('adding a step, saving a video and sending an own play in steps stay Pro', 
   for (const [f, id] of [['addPhase', 'modal-feature-preview'], ['exportClip', 'modal-feature-preview'], ['shareLink', 'modal-paywall']]) { const { ctx, page } = await open('computer', link(3)); await page.evaluate(f => window[f](), f); await page.waitForTimeout(150); same([await isOpen(page, id), await page.evaluate(() => state.phases.length)], [true, 3], f); await ctx.close(); }
 });
 test('an own board in steps plays for nobody without Pro, also when a link was open before', async () => {
-  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await steps(page, 3); await page.click('#btn-play-anim'); same([await runs(page), await asked(page)], [false, true], 'no link'); await ctx.close();
+  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await steps(page, 3); await page.click('#btn-play-anim'); await opens(page); same(await runs(page), false, 'no link'); await ctx.close();
 });
 test('with one step the button asks as before', async () => {
-  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); same([await runs(page), await asked(page)], [false, true], 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
+  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); await opens(page); same(await runs(page), false, 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
 });
 
 // ── The quiet line ──
 test('under the play one line says that own moving plays are part of Pro', async () => {
   for (const size of ['smallest phone', '375', 'iPhone', '430', 'phone on its side', 'Duo', 'iPad', 'computer']) { const { ctx, page } = await open(size, link(3), { storage: NEW, choice: 'yes' }); const l = page.locator('#share-footer-pro');
     same(await l.innerText(), 'Animate your own plays with Pro', size); const b = await l.boundingBox(), c = await page.locator('#share-footer-cta').boundingBox(); assert(b.height >= 44 && b.x >= 0 && b.x + b.width <= c.x + .5 && c.x + c.width <= SCREENS[size][0] && b.y >= SCREENS[size][1] - 60, `${size}: ${JSON.stringify([b, c])}`);
-    same(await l.evaluate(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight), true, `${size}: cut`); await l.click(); assert(await asked(page), 'the preview'); await page.click('#modal-feature-preview .fp-cta'); same((await events(page, 'paywall_shown')).map(e => e.source), ['shared_play'], 'the source'); same(await page.textContent('#paywall-hero-title'), 'Animate Your Own Plays', 'the headline'); await ctx.close(); }
+    same(await l.evaluate(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight), true, `${size}: cut`); await l.click(); await opens(page); await page.click('#modal-feature-preview .fp-cta'); await opens(page, 'modal-paywall'); same((await events(page, 'paywall_shown')).map(e => e.source), ['shared_play'], 'the source'); same(await page.textContent('#paywall-hero-title'), 'Animate Your Own Plays', 'the headline'); await ctx.close(); }
 });
 test('the line is not there for Pro and Club', async () => {
   for (const plan of ['isPro', 'isClub']) { const { ctx, page } = await open('computer', link(3), { plan }); await page.evaluate(() => markLocks()); assert(!await page.locator('#share-footer-pro').isVisible(), plan); await ctx.close(); }
@@ -154,8 +167,9 @@ for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
   const queue = [...wanted];
   await Promise.all([1, 2, 3].map(async () => {
     for (let t; (t = queue.shift());) {
-      try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
-      catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+      const error = await attempt(t, engine, browser);
+      if (error) { console.log(`  ✗ [${engine}] ${t.name}\n      ${error}`); failed++; }
+      else { console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
     }
   }));
   await browser.close();

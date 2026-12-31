@@ -57,10 +57,17 @@ const menu = page => page.evaluate(() => { const m = document.getElementById('na
   return [...m.querySelectorAll('.mob-cta a, .mob-cta button')].filter(e => e.checkVisibility({ visibilityProperty: true })).map(e => e.textContent.trim()); });
 const top = page => page.evaluate(() => [document.querySelector('#nav-cta-guest a'), document.getElementById('nav-avatar')].map(e => e.checkVisibility({ visibilityProperty: true })));
 
+// The first use of its storage can take a browser longer than the page itself, so
+// that is done before: what counts here is that the page waits for nothing else.
+const wakeStorage = page => page.evaluate(() => new Promise(done => { const from = performance.now(), ask = indexedDB.open('awake'); ask.onsuccess = ask.onerror = () => { ask.result?.close(); done(Math.round(performance.now() - from)); }; }));
+
 // ── The homepage ─────────────────────────────────────────────────────────────
 test('homepage, signed out: "Sign in" is there at once, without waiting for Firebase', async () => {
-  for (const size of [PHONE, COMPUTER]) { const v = await visitor(size, { session: null }); v.firebase = false; await v.go('/'); await v.page.waitForSelector('#start-drawing-section', { state: 'attached' }); await wait(300);
-    if (size === PHONE) same(await menu(v.page), ['Sign in']); else same(await top(v.page), [true, false]); await v.ctx.close(); }
+  for (const size of [PHONE, COMPUTER]) { const v = await visitor(size, { session: null }); v.firebase = false; const woke = await wakeStorage(v.page); await v.go('/'); await v.page.waitForSelector('#start-drawing-section', { state: 'attached' });
+    const kept = await v.page.evaluate(async () => ({ uid: await keptSession, at: Math.round(performance.now()) })), note = `storage woke in ${woke} ms, the page: ${JSON.stringify(kept)}:`; same(kept.uid, null, note);
+    // The button fades, so it shows with the next frame the browser draws. Nothing else may hold it: the way out after 5 seconds is not good enough.
+    if (size === COMPUTER) await v.page.waitForFunction(() => document.querySelector('#nav-cta-guest a').checkVisibility({ visibilityProperty: true }), null, { polling: 50, timeout: 4000 }).catch(() => {});
+    if (size === PHONE) same(await menu(v.page), ['Sign in'], note); else same(await top(v.page), [true, false], note); await v.ctx.close(); }
 });
 test('homepage, signed in: neither while it is not known, then the board and "Sign out"', async () => {
   for (const session of ['form', 'kept']) { const v = await visitor(PHONE, { session }); v.slow = 1500; v.recordSlow = 800; await v.go('/'); await v.page.waitForFunction(() => window.toggleNavDropdown);
