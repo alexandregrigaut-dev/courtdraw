@@ -9,14 +9,14 @@
   <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Rugby Union Team Sheet &amp; Changes Planner | CourtDraw</title>
-  <meta name="description" content="Plan the changes of a rugby union match for 15s, 10s and 7s, with only trained players in the front row and fair playing time. Free, no account." />
-  <link rel="canonical" href="https://courtdraw.app/match-day/rugby-union/" />
+  <title>Rugby Team Sheet &amp; Substitution Planner, Free | CourtDraw</title>
+  <meta name="description" content="Free rugby team sheet for 15s, 10s and 7s. Type your squad, set your front row and get a fair plan by minutes. Print it or send a link. No account." />
+  <link rel="canonical" href="https://courtdraw.app/match-day/rugby/" />
   <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CourtDraw" />
-  <meta property="og:title" content="Rugby union changes and front row" />
-  <meta property="og:description" content="Plan the changes of a rugby union match for 15s, 10s and 7s, with only trained players in the front row and fair playing time. Free, no account." />
+  <meta property="og:title" content="Rugby Team Sheet and Substitution Planner" />
+  <meta property="og:description" content="Free rugby team sheet for 15s, 10s and 7s. Type your squad, set your front row and get a fair plan by minutes. Print it or send a link. No account." />
   <meta property="og:image" content="https://courtdraw.app/match-day/share.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -122,13 +122,15 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .bench button { min-height: 48px; min-width: 48px; max-width: 100%; padding: 6px 14px; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border: 2px solid #60a5fa; border-radius: 24px; font-weight: 700; }
 .bench i { display: none; }
 .ticked b::after { content: ' ✓'; }
-#who-front { margin: 0 0 8px; }
-.ticks { display: flex; flex-wrap: wrap; gap: 8px; }
-.ticks label { position: relative; max-width: 100%; }
+.ticks > div { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.ticks > div > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; font-weight: 600; }
+.ticks label { position: relative; flex: none; }
 .ticks input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-.ticks span { display: block; min-width: 48px; padding: 10px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.6; text-align: center; font-weight: 700; border: 1.5px solid var(--line); border-radius: 12px; }
+.ticks label span { display: grid; place-content: center; min-width: 74px; min-height: 44px; padding: 0 8px; font-weight: 700; border: 1.5px solid var(--line); border-radius: 12px; }
+.ticks label + label span { min-width: 98px; }
 .ticks :checked + span { background: var(--blue); border-color: var(--light); color: #fff; }
-.ticks :checked + span::before { content: '✓ '; }
+.ticks :checked + span { grid-auto-flow: column; gap: 5px; }
+.ticks :checked + span::before { content: '✓'; }
 .ticks :focus-visible + span { outline: 3px solid var(--light); outline-offset: 2px; }
 /* The other lines: each one begins a row. */
 .bench.in-lines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -358,7 +360,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   <p class="brand">Match Day</p>
   <button type="button" id="undo" disabled>Undo</button>
 </header>
-<h1 class="own">Rugby union changes and front row</h1>
+<h1 class="own">Rugby Team Sheet and Substitution Planner</h1>
 <nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
 <main>
   <section id="other-sport" class="told asks" aria-labelledby="other-words" hidden>
@@ -408,7 +410,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
       <legend>Front row</legend>
       <div id="front-ticks">
         <p class="sub" id="trained-words">Trained for the front row</p>
-        <p class="note" id="who-front">Check who can play 1, 2 and 3.</p>
+        <p class="note" id="who-front">Check who can play prop (1 and 3) and who can play hooker (2).</p>
         <div class="ticks" id="trained" role="group" aria-labelledby="trained-words" aria-describedby="who-front about-front"></div>
         <p class="note" id="about-front"></p>
       </div>
@@ -496,18 +498,19 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 </div>
 <section id="about" class="own" aria-labelledby="h-about"><div>
 <h2 id="h-about">Who can go into the front row?</h2>
-<p>In a big squad everybody wants to play, but not everybody is trained for the front row. One wrong change at half-time, and nobody trained is left for the scrum.</p>
-<p>You tick who is trained for the front row. Only these players stand at 1, 2 and 3, from the first minute to the last. A swap that would break this is refused, and the page says why. If too few are trained, a place stays empty and the sheet says so.</p>
+<p>In a big squad everybody wants game time, but not everybody can play prop or hooker. One wrong change at half-time, and nobody trained is left for the scrum.</p>
+<p>Type your squad in shirt order and you have your team sheet: the fourth name wears 4. For 1, 2 and 3 you tick who can play prop and who can play hooker. Nobody stands there without that tick, in the plan or after a swap.</p>
 <ul>
-<li>You choose how often you change in each half. These are rolling changes, so a player can come on again. Check that your competition allows them.</li>
-<li>Forwards stay forwards and backs stay backs, as far as fair playing time allows.</li>
-<li>Does somebody play less than half of the match? Match Day tells you before kick-off.</li>
-<li>Uncontested scrums are one tick, and the sheet says it too.</li>
+<li>A prop or a hooker is missing? The sheet says which one.</li>
+<li>You choose how often you change in each half. A player can come on again: check that your competition allows it.</li>
+<li>See how many minutes each player gets.</li>
+<li>Forwards stay forwards and backs stay backs, as far as fair game time allows.</li>
+<li>Uncontested scrums are one tick.</li>
 </ul>
-<p>Your competition’s rules come first.</p>
+<p>This is your own sheet for the bench, not the official form of your union. Your competition’s rules come first.</p>
 <p class="last">Print the sheet for the bench, save it as a picture or send a link. Free, no account. Names stay on your device unless you share them.</p>
 </div>
-<figure><img src="/match-day/rugby-union/sheet.webp" width="900" height="1052" alt="A printed Match Day sheet for rugby union: fifteen players on the pitch by number, who comes on and goes off in each half, and how many minutes every player gets" loading="lazy"><figcaption>22 players, six of them trained for the front row.</figcaption></figure></section>
+<figure><img src="/match-day/rugby/sheet.webp" width="900" height="1052" alt="A printed Match Day sheet for rugby: fifteen players on the pitch by number, who comes on and goes off in each half, and how many minutes every player gets" loading="lazy"><figcaption>22 players: four can play prop, two can play hooker.</figcaption></figure></section>
 <p id="also-for"><a href="/match-day/">Match Day for all sports</a></p>
 <p id="also">Also free: <a href="/match-chart">Match Chart, for tennis matches</a></p>
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
@@ -528,7 +531,7 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const stays = blocks > 0 && keeper[0] !== null && keeper.every(k => k === keeper[0]) ? keeper[0] : null;
   const names = [...new Set(spots.map(s => s.line))], L = range(names.length);
   const lineOf = spots.map(s => names.indexOf(s.line)), room = L.map(l => lineOf.filter(x => x === l).length);
-  const mayBe = P.map(p => L.map(l => players[p].not === undefined || players[p].not !== names[l]));
+  const mayBe = P.map(p => L.map(l => !players[p].not?.includes(names[l])));
   const mayPlay = P.map(p => B.map(b => there[p][b] && keeper[b] !== p && p !== stays));
   const sharing = B.map(b => P.filter(p => there[p][b] && p !== stays).length);
   const unit = sharing.reduce((a, k) => (k ? a / gcd(a, k) * k : a), 1);
@@ -748,7 +751,7 @@ const SPORTS = {
   floorball: { name: 'Floorball', court: 'floorball', view: { width: 446, height: 520, left: 77, top: 582, spread: [240, 360], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, units: 'choice', first: 'floorball' },
   volleyball: { name: 'Volleyball', court: 'volleyball', view: { width: 446, height: 458, left: 77, top: 520 }, keeper: false, down: false, step: 1, sets: true, first: 'volleyball' },
   ice_hockey: { name: 'Ice hockey', court: 'ice_hockey', view: { width: 446, height: 520, left: 77, top: 582, spread: [220, 380], rows: [88.5, 71, 11] }, keeper: true, down: true, step: 1, units: 'always', time: 'ice', first: 'ice_hockey' },
-  rugby_union: { name: 'Rugby union', court: 'rugby_union', view: { width: 446, height: 600, left: 77, top: 640, spread: [98, 428], rows: [0, 90, 9], close: 14.3 }, keeper: false, down: false, step: 5, front: 3, first: 'rugby_15' },
+  rugby_union: { name: 'Rugby union', court: 'rugby_union', view: { width: 446, height: 600, left: 77, top: 640, spread: [98, 428], rows: [0, 90, 9], close: 14.3 }, keeper: false, down: false, step: 5, front: ['prop', 'hooker', 'prop'], first: 'rugby_15' },
 };
 const sportOf = s => SPORTS[GAMES[s.game].sport];
 const BACK3 = [['GK', 150, 300], ['LB', 205, 150], ['CB', 190, 300], ['RB', 205, 450]], BACK2 = [['GK', 150, 300], ['LB', 200, 190], ['RB', 200, 410]];
@@ -809,11 +812,11 @@ const GAMES = {
     Square: [['P1', 190, 420], ['P2', 410, 420], ['P3', 410, 180], ['P4', 190, 180]] } },
   ice_hockey: { sport: 'ice_hockey', title: 'Ice hockey', lines: ['GK', 'D', 'D', 'A', 'A', 'A'], time: [3, 15, 0], formations: {
     '': [['GK', 150, 300], ['LD', 220, 180], ['RD', 220, 420], ['LW', 380, 150], ['C', 320, 300], ['RW', 380, 450]] } },
-  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', lines: [...Array(3).fill('F'), ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
+  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', lines: [...'RHR', ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 240], ['5', 369, 360], ['6', 310, 180], ['7', 310, 420], ['8', 310, 300], ['9', 251, 243], ['10', 212, 340], ['11', 132, 125], ['12', 191, 428], ['13', 191, 195], ['14', 132, 475], ['15', 98, 300]] } },
-  rugby_10: { sport: 'rugby_union', title: 'Rugby tens', size: '10s', lines: [...Array(3).fill('F'), ...Array(2).fill('P'), ...Array(5).fill('B')], time: [2, 10, 1], formations: {
+  rugby_10: { sport: 'rugby_union', title: 'Rugby tens', size: '10s', lines: [...'RHR', ...Array(2).fill('P'), ...Array(5).fill('B')], time: [2, 10, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 235], ['5', 369, 365], ['6', 300, 240], ['7', 240, 335], ['8', 180, 430], ['9', 175, 170], ['10', 98, 300]] } },
-  rugby_7: { sport: 'rugby_union', title: 'Rugby sevens', size: '7s', lines: [...Array(3).fill('F'), ...Array(4).fill('B')], time: [2, 7, 1], formations: {
+  rugby_7: { sport: 'rugby_union', title: 'Rugby sevens', size: '7s', lines: [...'RHR', ...Array(4).fill('B')], time: [2, 7, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 340, 240], ['5', 270, 340], ['6', 200, 440], ['7', 180, 170]] } },
 };
 function linesOf({ game, formation }) {
@@ -857,42 +860,55 @@ function isTime(s) {
   return (sportOf(s).sets ? [3, 5].includes(s.periods) && s.minutes === 1 : whole(s.periods, MOST_PERIODS) && whole(s.minutes, MOST_MINUTES)) && changesFor(s).includes(s.changes);
 }
 function timeOf(game) { const [periods, minutes, changes] = GAMES[game].time; return { periods, minutes, changes }; }
-const seated = s => {
-  const front = frontOf(s), out = s.court.filter((name, i) => i < front && name !== null && !isTrained(s, name)), bench = [...out, ...s.bench];
-  const court = frontFirst(s, s.court.map(name => (out.includes(name) ? null : name)), bench).map((name, i) => name ?? (i < front ? null : bench.shift() ?? null));
-  return { ...s, court, bench };
-};
-const trainedOf = s => s.trained ?? [], isTrained = (s, name) => trainedOf(s).includes(name);
-const frontOf = s => (s.uncontested ? 0 : sportOf(s).front ?? 0);
-function frontFirst(s, court, bench = []) {
-  const row = [...court];
-  for (let i = 0; i < frontOf(s); i++) if (row[i] === null) {
-    const from = bench.findIndex(name => isTrained(s, name)), at = row.findIndex((name, j) => j >= frontOf(s) && name !== null && isTrained(s, name));
-    if (from >= 0) [row[i]] = bench.splice(from, 1); else if (at >= 0) { row[i] = row[at]; row[at] = null; }
-  }
-  return row;
+const seated = s => ({ ...s, ...arranged(s, s.court, s.bench) });
+const ROLES = ['prop', 'hooker'], ONLY = { prop: 'onlyProp', hooker: 'onlyHooker' };
+const trainedOf = s => s.trained ?? [];
+const rolesOf = (s, name) => (trainedOf(s).includes(name) ? ROLES.filter(r => !ROLES.some(o => o !== r && s[ONLY[o]]?.includes(name))) : []);
+const frontOf = s => (s.uncontested ? 0 : sportOf(s).front?.length ?? 0);
+const mayStand = (s, name, i) => rolesOf(s, name).includes(sportOf(s).front[i]);
+const emptyIn = (s, court) => court.slice(0, frontOf(s)).filter(name => name === null).length;
+function arranged(s, court, bench) {
+  const front = frontOf(s), all = [...court, ...bench], cost = (at, i) => (at === i ? 0 : at < front ? 1 : at < court.length ? 100 : 10) + at / 1000;
+  const could = court.slice(0, front).map((_, i) => all.map((name, at) => ({ name, at, cost: cost(at, i) })).filter(x => x.name !== null && mayStand(s, x.name, i)).sort((x, y) => x.cost - y.cost).slice(0, front));
+  let best = { sum: Infinity };
+  (function choose(row, sum) {
+    if (sum >= best.sum) return;
+    if (row.length === front) { best = { row, sum }; return; }
+    for (const x of could[row.length]) if (!row.includes(x.name)) choose([...row, x.name], sum + x.cost);
+    choose([...row, null], sum + 1e4);
+  })([], 0);
+  const { row } = best, out = court.slice(0, front).filter(name => name !== null && !row.includes(name)), wait = [...out, ...bench].filter(name => !row.includes(name));
+  return { court: [...row, ...court.slice(front).map(name => (name === null || row.includes(name) ? wait.shift() ?? null : name))], bench: wait };
 }
+function asTyped(s) { const size = spotsOf(s).length; return { ...s, ...arranged(s, Array.from({ length: size }, (_, i) => s.names[i] ?? null), s.names.slice(size)) }; }
+const isTyped = s => { const { court, bench } = asTyped(s); return !!sportOf(s).front && JSON.stringify([court, bench]) === JSON.stringify([s.court, s.bench]); };
+const remade = (before, next) => (isTyped(before) ? asTyped(next) : seated(next));
 function refusal(s, court, bench) {
-  const front = court.slice(0, frontOf(s)), wrong = front.find(name => name !== null && !isTrained(s, name)), needed = [...court.slice(front.length), ...bench].find(name => name !== null && isTrained(s, name));
-  if (wrong) return `Not possible: ${wrong} has no tick for the front row.`;
-  return front.includes(null) && needed ? `Not possible: ${needed} is needed in the front row.` : '';
+  const wrong = court.findIndex((name, i) => i < frontOf(s) && name !== null && !mayStand(s, name, i));
+  if (wrong >= 0) return `Not possible: ${court[wrong]} has no tick as ${sportOf(s).front[wrong]}.`;
+  if (!emptyIn(s, court)) return '';
+  const better = arranged(s, court, bench).court.slice(0, frontOf(s));
+  return emptyIn(s, better) < emptyIn(s, court) ? `Not possible: ${better.find(name => name !== null && !court.slice(0, frontOf(s)).includes(name))} is needed in the front row.` : '';
 }
-function withTrained({ trained, ...s }, now) { return now.length ? { ...s, trained: now } : s; }
-const setTrained = (s, name, yes) => seated(withTrained(s, s.names.filter(n => (n === name ? yes : isTrained(s, n)))));
-function setUncontested({ uncontested, ...s }, yes) { return seated(yes ? { ...s, uncontested: true } : s); }
-function stillTrained(s, names) {
+function withRoles({ trained, onlyProp, onlyHooker, ...s }, roles) {
+  const is = s.names.map(name => [name, roles(name).join()]).filter(([, r]) => r), list = (key, all) => (all.length ? { [key]: all.map(([name]) => name) } : {});
+  return { ...s, ...list('trained', is), ...Object.assign({}, ...ROLES.map(r => list(ONLY[r], is.filter(x => x[1] === r)))) };
+}
+const setTick = (s, name, role, yes) => remade(s, withRoles(s, n => ROLES.filter(r => (n === name && r === role ? yes : rolesOf(s, n).includes(r)))));
+function setUncontested(s, yes) { const { uncontested, ...rest } = s; return remade(s, yes ? { ...rest, uncontested: true } : rest); }
+function rolesStill(s, names) {
   const plain = n => n.replace(/ \(\d+\)$/, ''), many = (all, n) => all.filter(x => plain(x) === plain(n)).length;
-  return trainedOf(s).filter(n => names.includes(n) && many(names, n) === many(s.names, n));
+  return n => (many(names, n) === many(s.names, n) ? rolesOf(s, n) : []);
 }
 function setText(s, text) {
-  const names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
+  const was = s, names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
   if (names.length === s.names.length) s.names.forEach((old, i) => { if (!now.has(old) && !before.has(names[i])) renamed.set(old, names[i]); });
   const keep = name => (now.has(name) ? name : renamed.get(name) ?? null);
   const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second), liberos = liberosOf(s).map(keep).filter(Boolean);
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
   if (s.units) s = { ...s, units: { ...s.units, own: s.units.own.map(x => ({ ...x, order: x.order.map(keep) })) } };
-  return seated({ ...withTrained(withLiberos(s, liberos), stillTrained(s, names)), text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+  return remade(was, { ...withRoles({ ...withLiberos(s, liberos), names }, rolesStill(s, names)), text, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
 const liberosOf = s => s.liberos ?? [];
 function withLiberos({ liberos, ...s }, now) { return now.length ? { ...s, liberos: now } : s; }
@@ -925,13 +941,15 @@ function setGame(s, game) {
   if (game === s.game) return s;
   if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
   if (!GAMES[game].libero) s = setLiberos(s, []);
-  if (!SPORTS[GAMES[game].sport].front) { const { uncontested, ...rest } = withTrained(s, []); s = rest; }
+  const typed = isTyped(s);
+  if (!SPORTS[GAMES[game].sport].front) { const { uncontested, ...rest } = withRoles(s, () => []); s = rest; }
   s = setByLines(s, SPORTS[GAMES[game].sport].units === 'always');
   const formation = Object.keys(GAMES[game].formations)[0], size = GAMES[game].formations[formation].length;
   const usual = timeOf(s.game), untouched = Object.keys(usual).every(k => usual[k] === s[k]);      // a time the coach has set stays
   const next = { ...s, ...(untouched ? timeOf(game) : {}), game, formation };
+  if (SPORTS[GAMES[game].sport].front && (typed || !sportOf(s).front)) return asTyped(next);
   if (GAMES[game].sport === GAMES[s.game].sport) return moveTo(s, next);
-  const everybody = [...s.court.filter(Boolean), ...s.bench];
+  const everybody = typed ? s.names : [...s.court.filter(Boolean), ...s.bench];
   return seated({ ...next, court: Array.from({ length: size }, (_, i) => everybody[i] ?? null), bench: everybody.slice(size) });
 }
 function setTime(s, part) {
@@ -963,7 +981,8 @@ function isState(s) {
   if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
-  if ((s.trained !== undefined && (!sportOf(s).front || !Array.isArray(s.trained) || !s.trained.length || new Set(s.trained).size !== s.trained.length || !s.trained.every(n => s.names.includes(n)))) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
+  const some = (list, of) => list === undefined || (!!sportOf(s).front && Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => of.includes(n)));
+  if (!some(s.trained, s.names) || !some(s.onlyProp, trainedOf(s)) || !some(s.onlyHooker, trainedOf(s)) || s.onlyProp?.some(n => s.onlyHooker?.includes(n)) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];
   return s.court.length === spotsOf(s).length && placed.every(text) && [...placed].sort().join('\n') === [...s.names].sort().join('\n')
     && new Set(placed).size === placed.length && !(s.court.slice(frontOf(s)).includes(null) && s.bench.length);
@@ -1102,7 +1121,8 @@ function timeThere(s, name) {
 const secondKeeper = s => (s.second && s.second !== s.court[0] ? s.second : s.bench[0] ?? s.court.slice(1).find(Boolean) ?? null);
 function inputOf(s) {
   const blocks = sureOf(s), goal = sportOf(s).keeper, skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
-  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...(frontOf(s) && !isTrained(s, name) ? { not: lines[0] } : {}) }));
+  const notIn = name => { const not = lines.slice(0, frontOf(s)).filter((_, i) => !rolesOf(s, name).includes(sportOf(s).front[i])); return not.length ? { not } : {}; };
+  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...notIn(name) }));
   const there = (name, b) => name !== null && players[index(name)].from <= b && b < players[index(name)].to;
   const change = goal && s.keeperChanges && canChangeKeeper(s), second = secondKeeper(s);
   return {
@@ -1148,7 +1168,7 @@ function settle(before, after) {
 function schedule(s) {
   if (s.units) return byLines(s);
   const plan = fair(s), length = lengthOf(s), goal = sportOf(s).keeper, name = p => (p === null ? null : s.names[p]);
-  const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name)).map(court => frontFirst(s, court));
+  const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name)).map((court, b) => (frontOf(s) ? arranged(s, court, s.names.filter(n => !court.includes(n) && isThere(s, n, b))).court : court));
   const courts = inPlace(s, base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court)), sure = courts.slice(0, sureOf(s));
   const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: s.edits.some(e => e.block === b) }));
   const players = s.names.map((who, p) => {
@@ -1210,11 +1230,16 @@ function words(s, courts, base, players) {
   return all;
 }
 function frontMissing(s, courts) {
-  const missing = courts.map(c => c.slice(0, frontOf(s)).filter(n => n === null).length), most = Math.max(...missing), b = missing.indexOf(most), when = missing.every(k => k === most) ? '' : b ? ` from ${longTime(s, b)}` : ' at the start';
-  return most ? { most, words: `${missingWords(most)}${when}.` } : null;
+  const row = (sportOf(s).front ?? []).slice(0, frontOf(s)), groups = new Map(); let most = 0;
+  for (const role of new Set(row)) {
+    const missing = courts.map(c => row.filter((r, i) => r === role && c[i] === null).length), n = Math.max(...missing), b = missing.indexOf(n); if (!n) continue;
+    const when = missing.every(k => k === n) ? '' : b ? ` from ${longTime(s, b)}` : ' at the start'; groups.set(when, [...(groups.get(when) ?? []), [n, role]]);
+  }
+  for (const c of courts) most = Math.max(most, row.filter((_, i) => c[i] === null).length);
+  const words = [...groups].map(([when, all]) => `${all.map(([n, role]) => `${n} ${role}${n > 1 ? 's' : ''}`).join(' and ')} ${all.length > 1 || all[0][0] > 1 ? 'are' : 'is'} missing${when}`);
+  return most ? { most, words: `Front row: ${words.join(', ')}.` } : null;
 }
 function frontWords(s, courts) { const m = frontMissing(s, courts); return m ? [`${m.words} ${m.most === 1 ? 'That place stays' : 'Those places stay'} empty.`] : []; }
-const missingWords = n => `Front row: ${n} trained ${n === 1 ? 'player is' : 'players are'} missing`;
 function swapInBlock(s, b, one, two) {
   if (s.units) {
     const x = schedule(s).blocks[b], name = at => ('court' in at ? x.court[at.court] : x.bench[at.bench]);
@@ -1237,7 +1262,7 @@ function sheetOf(s) {
   const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
   const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
     .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
-  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.onlyProp ? { onlyProp: s.onlyProp } : {}), ...(s.onlyHooker ? { onlyHooker: s.onlyHooker } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
 }
 function readSheet(x) {
   if (x.lines) {
@@ -1249,7 +1274,7 @@ function readSheet(x) {
   const length = lengthOf(x), all = blocksOf(x), goal = sportOf(x).keeper, { sets } = sportOf(x), sure = x.courts.slice(0, sureOf(x));
   const players = x.names.map(name => {
     const total = sure.filter(c => c.includes(name)).length, inGoal = goal ? x.courts.filter(c => c[0] === name).length : 0, { from, to } = timeThere(x, name);
-    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : '', trainedOf(x).includes(name) ? 'front row' : ''].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
+    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : '', rolesOf(x, name).join(' and ')].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
   }), last = p => p.keeper || !!p.libero;
   return {
     title: `${titleOf(x)}, ${!sets ? `${x.periods} × ${x.minutes} minutes` : `${x.allSets ? '' : 'best of '}${x.periods} sets`}`,
@@ -1265,7 +1290,7 @@ function withoutNames(names) {
     return one;
   });
 }
-function relabel({ trained, ...x }, labels) {
+function relabel({ trained, onlyProp, onlyHooker, ...x }, labels) {
   const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
   if (x.lines) return { ...x, names: labels, lines: { ...x.lines, keeper: to(x.lines.keeper), other: to(x.lines.other), orders: x.lines.orders.map(o => o.map(to)) } };
   return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}) };
@@ -1433,16 +1458,16 @@ const VERSION = 1;
 function packTeam(s) {
   const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
   const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
-    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets] : []), ...(sportOf(s).front ? [trainedOf(s).map(at), +!!s.uncontested] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
+    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets] : []), ...(sportOf(s).front ? [trainedOf(s).map(at), +!!s.uncontested, ...(s.onlyProp || s.onlyHooker ? [(s.onlyProp ?? []).map(at), (s.onlyHooker ?? []).map(at)] : [])] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function unpackTeam(text) {
   try {
     const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
-    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), { sets: bySets, front } = sportOf({ game });
+    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets, onlyProp, onlyHooker] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), { sets: bySets, front } = sportOf({ game });
     const name = i => (i === -1 ? null : names[i]);
     const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
-      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}) });
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}) });
     return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
   } catch { return null; }
 }
@@ -1549,8 +1574,8 @@ function hint() {
   if (chosen) return `${nameAt(chosen) ?? 'Empty spot'}: now tap the other player.`;
   if (step === 'plan' && !wide.matches) return openBlock === null || !players ? '' : 'Tap two to swap, or drag.';
   if (!players) return 'Add your players first.';
-  const front = state.court.slice(0, frontOf(state)).filter(n => n === null).length;
-  if (front) return `${missingWords(front)}.`;
+  const front = frontMissing(state, [state.court]);
+  if (front) return front.words;
   if (empty) return `${empty === 1 ? '1 spot is' : `${empty} spots are`} empty.`;
   return 'Tap two to swap, or drag.';
 }
@@ -1622,11 +1647,18 @@ function showFront() {
   const { front } = sportOf(state), box = $('trained'); $('front-box').hidden = !front; if (!front) return;
   $('front-ticks').hidden = !!state.uncontested; $('uncontested').checked = !!state.uncontested;
   while (box.children.length > state.names.length) box.lastChild.remove();
-  while (box.children.length < state.names.length) { const tick = el('input'); tick.type = 'checkbox'; box.append(el('label', '', tick, el('span'))); }
-  state.names.forEach((name, i) => { const [tick, words] = box.children[i].children; tick.value = name; tick.checked = isTrained(state, name); words.textContent = name; });
-  $('about-front').textContent = state.names.length ? `${frontWord(state)} Only you set a tick, and only players with one stand at 1, 2 and 3.` : 'Add your players first, then tick who is trained.';
+  while (box.children.length < state.names.length) {
+    const row = el('div', '', el('span')); row.setAttribute('role', 'group');
+    for (const role of new Set(front)) { const tick = el('input'); tick.type = 'checkbox'; tick.dataset.role = role; row.append(el('label', '', tick, el('span', '', role[0].toUpperCase() + role.slice(1)))); }
+    box.append(row);
+  }
+  state.names.forEach((name, i) => {
+    const row = box.children[i], roles = rolesOf(state, name); row.setAttribute('aria-label', name); row.firstChild.textContent = name;
+    for (const tick of row.querySelectorAll('input')) { tick.value = name; tick.checked = roles.includes(tick.dataset.role); }
+  });
+  $('about-front').textContent = state.names.length ? `${frontWord(state)} Only you set a tick.` : 'Add your players first, then tick who is trained.';
 }
-const frontWord = s => { const n = s.court.slice(0, frontOf(s)).filter(x => x === null).length, k = s.names.filter(x => isTrained(s, x)).length; return n ? `${missingWords(n)}.` : `${k} players are ticked.`; };
+const frontWord = s => frontMissing(s, [s.court])?.words ?? `${[...new Set(sportOf(s).front)].map(role => `${s.names.filter(n => rolesOf(s, n).includes(role)).length} can play ${role}`).join(', ')}.`;
 function showLines(units) {
   $('kind-box').hidden = units !== 'choice'; $('lines-box').hidden = !state.units;
   for (const r of document.querySelectorAll('[name="kind"]')) r.checked = (r.value === 'lines') === !!state.units;
@@ -1729,7 +1761,7 @@ function drawPlan() {
   $('late').hidden = !!units || !state.notes.some(x => x.from || x.to !== null);
   rows($('minutes-of'), order.length, (b, i) => {
     const p = order[i];
-    const notes = units ? '' : [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : '', isTrained(state, p.name) ? 'front row' : ''].filter(Boolean).join(', ');
+    const notes = units ? '' : [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : '', rolesOf(state, p.name).join(' and ')].filter(Boolean).join(', ');
     b.replaceChildren(...minutesRow(p, all, notes));
     b.classList.toggle('keeper', p.keeper); b.disabled = !!p.libero || !!units;
     b.dataset.player = p.name; b.setAttribute('aria-expanded', p.name === openPlayer);
@@ -1747,7 +1779,7 @@ function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
   b.dataset.at = JSON.stringify(at);
   b.lastChild.textContent = name ?? '';
-  const ticked = name !== null && !!frontOf(state) && isTrained(state, name); b.classList.toggle('ticked', ticked); if (ticked) label += ', trained for the front row';
+  const roles = name !== null && frontOf(state) ? rolesOf(state, name) : []; b.classList.toggle('ticked', roles.length > 0); if (roles.length) label += `, ${roles.join(' and ')}`;
   b.setAttribute('aria-label', label);
   b.setAttribute('aria-pressed', isChosen(at));
 }
@@ -2011,7 +2043,7 @@ document.addEventListener('change', e => {
   if (e.target.name === 'kind') { const next = setByLines(state, e.target.value === 'lines'); change(next, 'the kind of plan', { say: rhythm(next) }); }
   if (e.target.name === 'lines' || e.target.name === 'defenders') { const next = chooseCount(state, +(e.target.name !== 'lines'), +e.target.value); change(next, 'the number of lines', { say: `${countWords(countOf(next))}.` }); }
   if (e.target.name === 'equal') { const next = { ...state, units: { ...state.units, share: e.target.value === 'equal' } }; change(next, 'equal time', { say: shareWords(next) }); }
-  if (e.target.closest('#trained')) { const next = setTrained(state, e.target.value, e.target.checked); change(next, 'the tick for the front row', { say: `${e.target.value}: ${e.target.checked ? 'ticked' : 'no tick'}. ${frontWord(next)}` }); }
+  if (e.target.closest('#trained')) { const { value, checked, dataset: { role } } = e.target, next = setTick(state, value, role, checked); change(next, 'the tick for the front row', { say: `${value}: ${checked ? role : `no ${role}`}. ${frontWord(next)}` }); }
   if (e.target.id === 'uncontested') change(setUncontested(state, e.target.checked), 'uncontested scrums', { say: e.target.checked ? 'Uncontested scrums: anybody may stand in the front row.' : 'Only ticked players stand in the front row.' });
   if (e.target.name === 'sets') sets(setTime(state, { periods: +e.target.value }));
   if (e.target.id === 'every-set') sets(setAllSets(state, e.target.checked));

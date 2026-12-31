@@ -91,13 +91,15 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .bench button { min-height: 48px; min-width: 48px; max-width: 100%; padding: 6px 14px; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border: 2px solid #60a5fa; border-radius: 24px; font-weight: 700; }
 .bench i { display: none; }
 .ticked b::after { content: ' ✓'; }
-#who-front { margin: 0 0 8px; }
-.ticks { display: flex; flex-wrap: wrap; gap: 8px; }
-.ticks label { position: relative; max-width: 100%; }
+.ticks > div { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.ticks > div > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; font-weight: 600; }
+.ticks label { position: relative; flex: none; }
 .ticks input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-.ticks span { display: block; min-width: 48px; padding: 10px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.6; text-align: center; font-weight: 700; border: 1.5px solid var(--line); border-radius: 12px; }
+.ticks label span { display: grid; place-content: center; min-width: 74px; min-height: 44px; padding: 0 8px; font-weight: 700; border: 1.5px solid var(--line); border-radius: 12px; }
+.ticks label + label span { min-width: 98px; }
 .ticks :checked + span { background: var(--blue); border-color: var(--light); color: #fff; }
-.ticks :checked + span::before { content: '✓ '; }
+.ticks :checked + span { grid-auto-flow: column; gap: 5px; }
+.ticks :checked + span::before { content: '✓'; }
 .ticks :focus-visible + span { outline: 3px solid var(--light); outline-offset: 2px; }
 /* The other lines: each one begins a row. */
 .bench.in-lines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

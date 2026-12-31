@@ -28,7 +28,7 @@ for (const [sport, { slug, example }] of Object.entries(SPORT_PAGES)) {
   for (const id of ['periods', 'minutes']) if (example.time) { await page.fill(`#${id}`, String(example.time[id])); await page.press(`#${id}`, 'Tab'); }
   if (example.time) await page.check(`[name="changes"][value="${example.time.changes}"]`, { force: true });
   if (example.libero) await page.selectOption('#libero-1', example.libero);
-  for (const name of example.trained ?? []) await page.check(`#trained input[value="${name}"]`);
+  for (const role of ['prop', 'hooker']) for (const name of example[role] ?? []) await page.check(`#trained input[value="${name}"][data-role="${role}"]`);
   await page.click('.steps [data-go="plan"]'); await page.waitForFunction(() => document.querySelector('#making').hidden && document.querySelectorAll('#changes li').length);
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('#picture')]), png = fs.readFileSync(await file.path());
   const [data, width, height] = await page.evaluate(async ([src, wide]) => {

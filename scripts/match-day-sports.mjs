@@ -69,25 +69,27 @@ ${LAST}`,
     caption: '15 players, four quarters: one stays in goal, 14 share the other ten places.',
     example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico', 'Olga'], time: { periods: 4, minutes: 15, changes: 1 } },
   },
+  // Coaches say rugby.
   rugby_union: {
-    slug: 'rugby-union',
-    title: 'Free Rugby Union Team Sheet & Changes Planner | CourtDraw',
-    description: 'Plan the changes of a rugby union match for 15s, 10s and 7s, with only trained players in the front row and fair playing time. Free, no account.',
-    heading: 'Rugby union changes and front row',
+    slug: 'rugby',
+    title: 'Rugby Team Sheet & Substitution Planner, Free | CourtDraw',
+    description: 'Free rugby team sheet for 15s, 10s and 7s. Type your squad, set your front row and get a fair plan by minutes. Print it or send a link. No account.',
+    heading: 'Rugby Team Sheet and Substitution Planner',
     about: `<h2 id="h-about">Who can go into the front row?</h2>
-<p>In a big squad everybody wants to play, but not everybody is trained for the front row. One wrong change at half-time, and nobody trained is left for the scrum.</p>
-<p>You tick who is trained for the front row. Only these players stand at 1, 2 and 3, from the first minute to the last. A swap that would break this is refused, and the page says why. If too few are trained, a place stays empty and the sheet says so.</p>
+<p>In a big squad everybody wants game time, but not everybody can play prop or hooker. One wrong change at half-time, and nobody trained is left for the scrum.</p>
+<p>Type your squad in shirt order and you have your team sheet: the fourth name wears 4. For 1, 2 and 3 you tick who can play prop and who can play hooker. Nobody stands there without that tick, in the plan or after a swap.</p>
 <ul>
-<li>You choose how often you change in each half. These are rolling changes, so a player can come on again. Check that your competition allows them.</li>
-<li>Forwards stay forwards and backs stay backs, as far as fair playing time allows.</li>
-<li>Does somebody play less than half of the match? Match Day tells you before kick-off.</li>
-<li>Uncontested scrums are one tick, and the sheet says it too.</li>
+<li>A prop or a hooker is missing? The sheet says which one.</li>
+<li>You choose how often you change in each half. A player can come on again: check that your competition allows it.</li>
+<li>See how many minutes each player gets.</li>
+<li>Forwards stay forwards and backs stay backs, as far as fair game time allows.</li>
+<li>Uncontested scrums are one tick.</li>
 </ul>
-<p>Your competition’s rules come first.</p>
+<p>This is your own sheet for the bench, not the official form of your union. Your competition’s rules come first.</p>
 ${LAST}`,
-    alt: 'A printed Match Day sheet for rugby union: fifteen players on the pitch by number, who comes on and goes off in each half, and how many minutes every player gets',
-    caption: '22 players, six of them trained for the front row.',
-    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico', 'Olga', 'Pia', 'Quinn', 'Rosa', 'Sam', 'Theo', 'Uma', 'Vera'], trained: ['Ana', 'Bea', 'Cleo', 'Theo', 'Uma', 'Vera'] },
+    alt: 'A printed Match Day sheet for rugby: fifteen players on the pitch by number, who comes on and goes off in each half, and how many minutes every player gets',
+    caption: '22 players: four can play prop, two can play hooker.',
+    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico', 'Olga', 'Pia', 'Quinn', 'Rosa', 'Sam', 'Theo', 'Uma', 'Vera'], prop: ['Ana', 'Cleo', 'Theo', 'Vera'], hooker: ['Bea', 'Uma'] },
   },
   netball: {
     slug: 'netball',

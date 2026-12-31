@@ -1,9 +1,9 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, frontOf, isState, isTrained, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTime, setTrained, setUncontested, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, frontOf, isState, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, rolesOf, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTick, setTime, setUncontested, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
 import { changePlaces, chooseCount, countOf, countWords, halfOf, lineUp, otherKeeper, possibleCounts, shareWords, skatersOf, suggested } from './lines.mjs';
-import { amount, backToFair, blocksOf, isReady, lengthOf, longTime, minutes, missingWords, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
+import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
 import { SERVE, asSvg, drawSheet, frontLine, lineWords, pack, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
@@ -86,8 +86,8 @@ function hint() {
   if (chosen) return `${nameAt(chosen) ?? 'Empty spot'}: now tap the other player.`;
   if (step === 'plan' && !wide.matches) return openBlock === null || !players ? '' : 'Tap two to swap, or drag.';
   if (!players) return 'Add your players first.';
-  const front = state.court.slice(0, frontOf(state)).filter(n => n === null).length;
-  if (front) return `${missingWords(front)}.`;
+  const front = frontMissing(state, [state.court]);
+  if (front) return front.words;
   if (empty) return `${empty === 1 ? '1 spot is' : `${empty} spots are`} empty.`;
   return 'Tap two to swap, or drag.';
 }
@@ -165,16 +165,23 @@ function show() {
   if (!state.names.length) askNames(false);
   showPlan();
 }
-// The front row: a tick for each player, and only the coach sets it.
+// The front row: two ticks for each player, prop and hooker, and only the coach sets them.
 function showFront() {
   const { front } = sportOf(state), box = $('trained'); $('front-box').hidden = !front; if (!front) return;
   $('front-ticks').hidden = !!state.uncontested; $('uncontested').checked = !!state.uncontested;
   while (box.children.length > state.names.length) box.lastChild.remove();
-  while (box.children.length < state.names.length) { const tick = el('input'); tick.type = 'checkbox'; box.append(el('label', '', tick, el('span'))); }
-  state.names.forEach((name, i) => { const [tick, words] = box.children[i].children; tick.value = name; tick.checked = isTrained(state, name); words.textContent = name; });
-  $('about-front').textContent = state.names.length ? `${frontWord(state)} Only you set a tick, and only players with one stand at 1, 2 and 3.` : 'Add your players first, then tick who is trained.';
+  while (box.children.length < state.names.length) {
+    const row = el('div', '', el('span')); row.setAttribute('role', 'group');
+    for (const role of new Set(front)) { const tick = el('input'); tick.type = 'checkbox'; tick.dataset.role = role; row.append(el('label', '', tick, el('span', '', role[0].toUpperCase() + role.slice(1)))); }
+    box.append(row);
+  }
+  state.names.forEach((name, i) => {
+    const row = box.children[i], roles = rolesOf(state, name); row.setAttribute('aria-label', name); row.firstChild.textContent = name;
+    for (const tick of row.querySelectorAll('input')) { tick.value = name; tick.checked = roles.includes(tick.dataset.role); }
+  });
+  $('about-front').textContent = state.names.length ? `${frontWord(state)} Only you set a tick.` : 'Add your players first, then tick who is trained.';
 }
-const frontWord = s => { const n = s.court.slice(0, frontOf(s)).filter(x => x === null).length, k = s.names.filter(x => isTrained(s, x)).length; return n ? `${missingWords(n)}.` : `${k} players are ticked.`; };
+const frontWord = s => frontMissing(s, [s.court])?.words ?? `${[...new Set(sportOf(s).front)].map(role => `${s.names.filter(n => rolesOf(s, n).includes(role)).length} can play ${role}`).join(', ')}.`;
 // By lines: how many, the same ones or equal time, and what that would change.
 function showLines(units) {
   $('kind-box').hidden = units !== 'choice'; $('lines-box').hidden = !state.units;
@@ -289,7 +296,7 @@ function drawPlan() {
   $('late').hidden = !!units || !state.notes.some(x => x.from || x.to !== null);
   rows($('minutes-of'), order.length, (b, i) => {
     const p = order[i];
-    const notes = units ? '' : [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : '', isTrained(state, p.name) ? 'front row' : ''].filter(Boolean).join(', ');
+    const notes = units ? '' : [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : '', rolesOf(state, p.name).join(' and ')].filter(Boolean).join(', ');
     b.replaceChildren(...minutesRow(p, all, notes));
     b.classList.toggle('keeper', p.keeper); b.disabled = !!p.libero || !!units;
     b.dataset.player = p.name; b.setAttribute('aria-expanded', p.name === openPlayer);
@@ -307,7 +314,7 @@ function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
   b.dataset.at = JSON.stringify(at);
   b.lastChild.textContent = name ?? '';
-  const ticked = name !== null && !!frontOf(state) && isTrained(state, name); b.classList.toggle('ticked', ticked); if (ticked) label += ', trained for the front row';
+  const roles = name !== null && frontOf(state) ? rolesOf(state, name) : []; b.classList.toggle('ticked', roles.length > 0); if (roles.length) label += `, ${roles.join(' and ')}`;
   b.setAttribute('aria-label', label);
   b.setAttribute('aria-pressed', isChosen(at));
 }
@@ -614,7 +621,7 @@ document.addEventListener('change', e => {
   if (e.target.name === 'kind') { const next = setByLines(state, e.target.value === 'lines'); change(next, 'the kind of plan', { say: rhythm(next) }); }
   if (e.target.name === 'lines' || e.target.name === 'defenders') { const next = chooseCount(state, +(e.target.name !== 'lines'), +e.target.value); change(next, 'the number of lines', { say: `${countWords(countOf(next))}.` }); }
   if (e.target.name === 'equal') { const next = { ...state, units: { ...state.units, share: e.target.value === 'equal' } }; change(next, 'equal time', { say: shareWords(next) }); }
-  if (e.target.closest('#trained')) { const next = setTrained(state, e.target.value, e.target.checked); change(next, 'the tick for the front row', { say: `${e.target.value}: ${e.target.checked ? 'ticked' : 'no tick'}. ${frontWord(next)}` }); }
+  if (e.target.closest('#trained')) { const { value, checked, dataset: { role } } = e.target, next = setTick(state, value, role, checked); change(next, 'the tick for the front row', { say: `${value}: ${checked ? role : `no ${role}`}. ${frontWord(next)}` }); }
   if (e.target.id === 'uncontested') change(setUncontested(state, e.target.checked), 'uncontested scrums', { say: e.target.checked ? 'Uncontested scrums: anybody may stand in the front row.' : 'Only ticked players stand in the front row.' });
   if (e.target.name === 'sets') sets(setTime(state, { periods: +e.target.value }));
   if (e.target.id === 'every-set') sets(setAllSets(state, e.target.checked));

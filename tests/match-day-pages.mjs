@@ -26,8 +26,8 @@ const one = (text, re) => { const all = [...text.matchAll(new RegExp(re, 'g'))];
 const words = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 // Each sentence, heading and point; without the last lines, which are the same everywhere.
 const sentences = html => html.replace(/<p class="last">[\s\S]*?<\/p>|<figure>[\s\S]*/g, '').split(/<\/(?:h2|p|li)>/).flatMap(x => words(x).split(/(?<=[.?!:])\s+/)).filter(Boolean);
-// What coaches call it: in the US ice hockey is just hockey.
-const CALLED = { ice_hockey: 'hockey' }, called = sport => CALLED[sport] ?? SPORTS[sport].name.toLowerCase();
+// What coaches call it: in the US ice hockey is just hockey, and rugby union is rugby.
+const CALLED = { ice_hockey: 'hockey', rugby_union: 'rugby' }, called = sport => CALLED[sport] ?? SPORTS[sport].name.toLowerCase();
 const about = slug => one(read(file(slug)), '<section id="about"[^>]*>([\\s\\S]*?)</section>');
 
 // ── The files ────────────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ test('each page is itself for Google: own title, description, heading and addres
     const page = read(file(slug)), head = page.slice(0, page.indexOf('</head>')); assert(SPORTS[sport] && /^[a-z-]+$/.test(slug), slug);
     const title = words(one(head, '<title>([^<]*)</title>')), description = words(one(head, '<meta name="description" content="([^"]*)"')), h1 = words(one(page, '<h1[^>]*>([\\s\\S]*?)</h1>'));
     assert(title.length <= 62, `${slug}, title: ${title.length} letters`); assert(description.length >= 90 && description.length <= 160, `${slug}, description: ${description.length} letters`);
-    assert(description.toLowerCase().includes(SPORTS[sport].name.toLowerCase()), `${slug}: which sport? ${description}`);
+    assert(slug === 'rugby' || description.toLowerCase().includes(SPORTS[sport].name.toLowerCase()), `${slug}: which sport? ${description}`);
     for (const x of [title, description, h1]) { assert(x.toLowerCase().includes(called(sport)), `${slug}, without the sport: ${x}`); assert(!seen.has(x), `twice: ${x}`); seen.add(x); }
     same(one(head, '<link rel="canonical" href="([^"]*)"'), HOME + at(slug), `${slug}: canonical`); assert(!/noindex|property="og:url/.test(head), `${slug}: hidden, or og:url`);
     assert(map.includes(`<loc>${HOME}${at(slug)}</loc>`), `${slug}: not in the sitemap`);
@@ -57,8 +57,8 @@ test('the words: 100 to 200 of them, free and no account, and no sentence twice'
 test('what the words promise is what the tool does', () => {
   const team = (sport, names = SPORT_PAGES[sport].example.names) => T.setText(T.setGame(T.fresh(), SPORTS[sport].first), names.join('\n')), partsOf = (s, part) => { const all = {}; for (const b of schedule(s).blocks) b.court.forEach((name, i) => { (all[name] ??= new Set()).add(part(i)); }); return Object.values(all).filter(x => x.size > 1).length; };
   const net = team('netball'); same([net.periods, net.changes, partsOf(net, i => GAMES.netball.lines[i])], [4, 0, 0], 'netball: quarters, no change inside, and nobody leaves the own part');
-  const { trained } = SPORT_PAGES.rugby_union.example; let rugby = team('rugby_union'); for (const name of trained) rugby = T.setTrained(rugby, name, true); same(partsOf(rugby, i => i < 8), 0, 'rugby: a forward among the backs'); assert(schedule(rugby).blocks.every(b => b.court.slice(0, 3).every(n => trained.includes(n))), 'rugby: the front row'); const on = name => schedule(rugby).blocks.map(b => +b.court.includes(name)).join(''); assert(rugby.names.some(n => /10+1/.test(on(n))), 'rugby: nobody comes on again');
-  const text = words(read(file('rugby-union')).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')); assert(text.includes('Your competition’s rules come first.') && !/World Rugby|RFU|England|Half Game|\bsafe|\blaws?\b/i.test(text), 'rugby: a word that must not be there');
+  const ticks = SPORT_PAGES.rugby_union.example; let rugby = team('rugby_union'); for (const role of ['prop', 'hooker']) for (const name of ticks[role]) rugby = T.setTick(rugby, name, role, true); same(partsOf(rugby, i => i < 8), 0, 'rugby: a forward among the backs'); same(rugby.court, ticks.names.slice(0, 15), 'rugby: in shirt order'); assert(schedule(rugby).blocks.every(b => b.court.slice(0, 3).every((n, i) => ticks[SPORTS.rugby_union.front[i]].includes(n))), 'rugby: the front row'); const on = name => schedule(rugby).blocks.map(b => +b.court.includes(name)).join(''); assert(rugby.names.some(n => /10+1/.test(on(n))), 'rugby: nobody comes on again');
+  const text = words(read(file('rugby')).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')); for (const w of ['Your competition’s rules come first.', 'This is your own sheet for the bench, not the official form of your union.', 'See how many minutes each player gets.']) assert(text.split(w).length > 1, `rugby: without ${w}`); assert(!/World Rugby|RFU|England|New Zealand|Half Game|less than half|\bleague|\bsafe|\blaws?\b/i.test(text), 'rugby: a word that must not be there');
   // Netball: the numbers on the page, for a team as it is typed.
   const quarters = n => { const all = {}; for (const p of schedule(team('netball', [...'ABCDEFGHIJKL'].slice(0, n))).players) all[p.total / 10] = (all[p.total / 10] ?? 0) + 1; return all; };
   same([8, 9, 10, 11, 12].map(quarters), [{ 3: 4, 4: 4 }, { 3: 8, 4: 1 }, { 2: 2, 3: 8 }, { 2: 5, 3: 6 }, { 2: 8, 3: 4 }], 'netball: quarters for each player');
