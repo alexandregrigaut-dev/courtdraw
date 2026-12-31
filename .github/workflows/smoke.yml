@@ -15,7 +15,7 @@ jobs:
   tests:
     name: tests (${{ matrix.part }} of 5)
     runs-on: ubuntu-latest
-    # A part takes about 6 minutes. The rest is room for a slow download.
+    # A part takes about 15 minutes. The rest is room for a slow download.
     timeout-minutes: 25
     strategy:
       fail-fast: false   # one red part must not hide the others
