@@ -153,7 +153,7 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #plan ol, #plan ul { list-style: none; }
 #words p { margin-bottom: 8px; padding: 10px 12px; font-weight: 700; background: #fef3c7; border-left: 5px solid #b45309; border-radius: 6px; }
 #back-to-fair { width: 100%; margin-bottom: 8px; color: var(--light); border-color: var(--light); }
-#changes li { border-bottom: 2px solid #0b1220; }
+#changes > li { border-bottom: 2px solid #0b1220; }
 .row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; min-height: 48px; padding: 9px 28px 9px 0; text-align: left; }
 .row::after { content: ''; position: absolute; right: 5px; top: calc(50% - 7px); width: 9px; height: 9px; border: solid var(--light); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .row[aria-expanded="true"]::after { transform: rotate(-135deg); }
@@ -179,6 +179,30 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .edited { display: inline-block; margin-top: 4px; padding: 1px 8px; font-size: 0.8125rem; font-weight: 700; background: #fde047; border-radius: 6px; }
 #block-panel { padding: 4px 0 16px; }
 #block-panel .court { margin-top: 8px; }
+/* The rotations of a set: small courts, two or more beside each other, the net on top. */
+.to-turns { display: block; min-height: 44px; padding: 0 0 8px; color: var(--light); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.to-turns::after { content: ' ▾'; display: inline-block; margin-left: 4px; }
+.to-turns[aria-expanded="true"]::after { content: ' ▴'; }
+#turns-panel { padding: 4px 0 12px; }
+#turns-panel select { width: 100%; }
+#turns-panel > select, #begin, #relieved-box { max-width: 460px; }
+#turns-panel .choice input:checked + span { color: #fff; }
+#begin, #relieved-box, #served-box { margin-top: 12px; }
+#relieved label { flex: 1 1 28%; }
+#relieved span { min-height: 44px; padding: 4px 8px; overflow-wrap: anywhere; }
+#turn-words p { margin-top: 8px; font-weight: 700; }
+.turns { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(138px, 30%), 1fr)); gap: 14px 12px; margin: 12px 0; }
+.turns figcaption { line-height: 1.3; }
+.turns figcaption small { display: block; min-height: 1.3em; font-size: 0.8125rem; font-weight: 600; color: var(--soft); }
+.turns ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(3.5rem, auto); border: 1px solid #0b1220; border-top-width: 5px; background: linear-gradient(#64748b, #64748b) center / 100% 1px no-repeat; }
+.turns li { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 3px 2px; text-align: center; font-size: 0.875rem; line-height: 1.15; }
+.turns li small { font-size: 0.75rem; font-weight: 600; color: var(--soft); }
+.turns li b { overflow-wrap: anywhere; hyphens: auto; }
+.turns li .long { font-size: 0.75rem; letter-spacing: -0.02em; }
+.turns li i { display: inline-block; padding: 0 4px; font-style: normal; font-weight: 800; color: #0b1220; background: #fde047; border-radius: 4px; }
+.turns .serves { background: #0b1220; color: #fff; }
+.turns .serves small { color: #e2e8f0; }
+.turns figure > p { min-height: 1.3em; margin-top: 3px; font-size: 0.8125rem; line-height: 1.3; }
 #minutes-of { margin-top: 8px; }
 #minutes-of li { border-bottom: 1px solid #cbd5e1; }
 #minutes-of .row { font-size: 1.0625rem; }
@@ -473,6 +497,17 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
         <div id="plan-bench" class="bench" role="group" aria-label="On the bench in this block"></div>
         <p class="note" id="plan-nobody">Nobody.</p>
       </div>
+      <div id="turns-panel" role="group" aria-label="Rotations of this set">
+        <label class="sub" for="setter">Setter in this set</label><select id="setter"></select>
+        <div id="begin" role="radiogroup" aria-label="Which rotation comes first"><div class="choice"><label><input type="radio" name="begin" value="start"><span>Rotation 1 first</span></label><label><input type="radio" name="begin" value="setter"><span>Setter in P1 first</span></label></div></div>
+        <div id="relieved-box"><p class="sub" id="relieved-words"></p><div class="choice" id="relieved" role="group" aria-labelledby="relieved-words"></div>
+          <div id="served-box"><label class="sub" for="served" id="served-words">The libero serves</label><select id="served" aria-describedby="about-served"></select><p class="note" id="about-served">Some rules let the libero serve for one player. Your competition’s rules come first.</p></div></div>
+        <p class="note" id="no-libero">With a libero? Choose the libero in step 1, then say here for whom.</p>
+        <p class="note" id="turn-marks"></p>
+        <div id="turns" class="turns"></div>
+        <div id="turn-words"></div>
+        <label class="check"><input type="checkbox" id="rotations"> Add the rotations to the print, picture and link</label>
+      </div>
       <div id="player-panel">
         <label for="comes">Comes</label><select id="comes"></select>
         <label for="leaves">Leaves</label><select id="leaves"></select>
@@ -488,6 +523,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
         <div><h3 id="h-shared-changes">Changes</h3><ol id="shared-changes"></ol><p class="note" id="shared-still">Nobody changes.</p></div>
         <div><h3 id="h-shared-minutes">Minutes</h3><ul id="shared-minutes"></ul></div>
       </div>
+      <div id="shared-turns"></div>
     </div>
     <p id="broken" class="told">This link is not complete. Ask the coach to send it again.</p>
     <a class="btn main" id="own" href="/match-day/">Make your own</a>
@@ -915,14 +951,29 @@ function setText(s, text) {
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
   if (s.units) s = { ...s, units: { ...s.units, own: s.units.own.map(x => ({ ...x, order: x.order.map(keep) })) } };
-  return remade(was, { ...withRoles({ ...withLiberos(s, liberos), names }, rolesStill(s, names)), text, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+  const turns = Object.fromEntries(Object.entries(rotatedBy(s)).map(([key, list]) => [key, list.map(keep).filter(Boolean)]));
+  return remade(was, { ...withRoles(withTurns({ ...withLiberos(s, liberos), names }, turns), rolesStill(s, names)), text, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
 const liberosOf = s => s.liberos ?? [];
 function withLiberos({ liberos, ...s }, now) { return now.length ? { ...s, liberos: now } : s; }
+const TURNS = ['setters', 'relieved', 'servedFor'], TURN_WISHES = ['bySetter', 'rotations'];
+const rotatedBy = s => Object.fromEntries(TURNS.map(key => [key, s[key] ?? []]));
+function withTurns(s, part) {
+  const now = { ...rotatedBy(s), ...part }, next = { ...s }, free = name => s.names.includes(name) && !liberosOf(s).includes(name), wish = key => part[key] ?? s[key];
+  now.setters = now.setters.filter(free); now.relieved = liberosOf(s).length ? now.relieved.filter(free) : []; now.servedFor = now.servedFor.filter(name => now.relieved.includes(name));
+  for (const key of [...TURNS, ...TURN_WISHES]) delete next[key];
+  return { ...next, ...Object.fromEntries(TURNS.filter(key => now[key].length).map(key => [key, now[key]])), ...Object.fromEntries(TURN_WISHES.filter(wish).map(key => [key, true])) };
+}
+function chooseFor(s, key, six, name) { return withTurns(s, { [key]: name === null ? rotatedBy(s)[key].filter(n => !six.includes(n)) : [name, ...rotatedBy(s)[key].filter(n => n !== name)] }); }
+function areTurns(s) {
+  const names = (list, from) => list === undefined || (Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => from.includes(n))), others = s.names.filter(n => !liberosOf(s).includes(n));
+  if (!sportOf(s).sets) return [...TURNS, ...TURN_WISHES].every(key => s[key] === undefined);
+  return names(s.setters, others) && names(s.relieved, liberosOf(s).length ? others : []) && names(s.servedFor, s.relieved ?? []) && TURN_WISHES.every(key => s[key] === undefined || s[key] === true);
+}
 function setAllSets({ allSets, ...s }, all) { return all ? { ...s, allSets: true } : s; }
 function setLiberos(s, now) {
   const court = s.court.map(n => (now.includes(n) ? null : n)), back = liberosOf(s).filter(n => !now.includes(n));
-  return seated({ ...withLiberos(s, now), court, bench: [...s.bench.filter(n => !now.includes(n)), ...back] });
+  return seated(withTurns({ ...withLiberos(s, now), court, bench: [...s.bench.filter(n => !now.includes(n)), ...back] }, {}));
 }
 function setByLines({ units, ...s }, yes) { return yes ? { ...s, units: units ?? { count: null, share: false, own: [] } } : s; }
 function areUnits(s) {
@@ -948,6 +999,7 @@ function setGame(s, game) {
   if (game === s.game) return s;
   if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
   if (!GAMES[game].libero) s = setLiberos(s, []);
+  if (!sportOf({ game }).sets) s = withTurns(s, { setters: [], bySetter: false, rotations: false });
   const typed = isTyped(s);
   if (!SPORTS[GAMES[game].sport].front) { const { uncontested, ...rest } = withRoles(s, () => []); s = rest; }
   s = setByLines(s, SPORTS[GAMES[game].sport].units === 'always');
@@ -988,6 +1040,7 @@ function isState(s) {
   if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
+  if (!areTurns(s)) return false;
   const some = (list, of) => list === undefined || (!!sportOf(s).front && Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => of.includes(n)));
   if (!some(s.trained, s.names) || !some(s.onlyProp, trainedOf(s)) || !some(s.onlyHooker, trainedOf(s)) || s.onlyProp?.some(n => s.onlyHooker?.includes(n)) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];
@@ -1270,13 +1323,50 @@ function swapInBlock(s, b, one, two) {
   return { ...s, remade: false, edits: JSON.stringify(court) === JSON.stringify(was) ? others : [...others, { block: b, court }] };
 }
 const backToFair = s => ({ ...s, edits: [], remade: false, ...(s.units ? { units: { ...s.units, own: [] } } : {}) });
+const turned = (six, k) => six.map((_, i) => six[(i + k) % six.length]);
+const BACK = [4, 5, 0];
+const both = names => `${names.slice(0, -1).join(', ')}${names.length > 1 ? ' and ' : ''}${names.at(-1)}`;
+function rotationsOf(x) {
+  if (!sportOf(x).sets || !x.names.length) return [];
+  const step = x.changes + 1, all = new Map();
+  for (let set = 1; set <= x.periods; set++) {
+    const six = x.courts[(set - 1) * step], half = x.changes ? x.courts[(set - 1) * step + 1] : null, pairs = half ? half.flatMap((name, i) => (name !== six[i] ? [[name, six[i]]] : [])) : [];
+    const points = pairs.length ? (set === x.periods ? 8 : 13) : 0, key = JSON.stringify([six, pairs, points]);
+    if (all.has(key)) all.get(key).sets.push(set); else all.set(key, { sets: [set], six, pairs, points });
+  }
+  return [...all.values()].map(one => ({ ...one, ...inSetOf(x, one) }));
+}
+function inSetOf(x, { six, pairs, points }) {
+  const { setters, relieved, servedFor } = rotatedBy(x), spots = spotsOf(x), first = list => list.find(name => six.includes(name)) ?? null, setter = first(setters), serves = first(servedFor), [libero = null, second] = liberosOf(x), away = libero === null ? [] : relieved.filter(name => six.includes(name));
+  const crowd = new Set(), courts = six.map((_, k) => {
+    const on = turned(six, k), back = BACK.filter(i => away.includes(on[i])), at = back.find(i => i || on[0] === serves), out = on[at] ?? null;
+    if (back.length > 1) for (const i of back) crowd.add(on[i]);
+    return {
+      head: `Rotation ${k + 1}`, note: setter === null ? '' : `Setter in ${spots[on.indexOf(setter)][0]}`,
+      said: out !== null ? `${libero} ${at ? 'is in' : 'serves'} for ${out}.` : back.length ? `${on[0]} serves, then ${libero} comes in.` : '',
+      spots: on.map((name, i) => ({ pos: spots[i][0], name: i === at ? libero : name, serves: !i, setter: name !== null && name === setter && i !== at, libero: i === at, ...(i === at ? { for: out } : {}) })),
+    };
+  });
+  const words = [], start = x.bySetter && setter !== null ? courts.findIndex(c => c.note === `Setter in ${spots[0][0]}`) : -1;
+  if (crowd.size) words.push(`${both(away.filter(name => crowd.has(name)))} are in the back row together in some rotations. The libero can only be in for one of them.`);
+  if (second && away.length) words.push(`Two liberos: ${libero} is drawn, ${second} can take the same places.`);
+  if (pairs.length) words.push(`At ${points} points: ${pairs.map(([name, out]) => `${name ?? 'nobody'} for ${out ?? 'nobody'}`).join(', ')}, each in the same place.`);
+  const row = net => spots.filter(([, far]) => (far > 300) === net).sort((a, b) => a[2] - b[2]).map(([pos]) => pos);
+  return {
+    setter, libero, away, words, rows: [row(true), row(false)],
+    courts: start < 0 ? courts : turned(courts, start).map((c, i) => ({ ...c, head: c.note, note: (i + start) % courts.length ? '' : 'The set starts here' })),
+  };
+}
+const marksOf = one => [one.setter === null ? '' : `S is the setter, ${one.setter}.`, one.libero === null || !one.away.length ? '' : `L is the libero, ${one.libero}.`].filter(Boolean).join(' ');
+const setsOf = one => `set${one.sets.length > 1 ? 's' : ''} ${both(one.sets)}`;
 function sheetOf(s) {
   if (s.units) return { game: s.game, formation: s.formation, periods: s.periods, minutes: s.minutes, changes: 0, names: s.names, notes: [], lines: lineSheet(s) };
   const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
   const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
     .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
-  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.onlyProp ? { onlyProp: s.onlyProp } : {}), ...(s.onlyHooker ? { onlyHooker: s.onlyHooker } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}), ...(s.rotations ? { ...given(rotatedBy(s)), ...(s.bySetter ? { bySetter: true } : {}), rotations: true } : {}), ...(s.trained ? { trained: s.trained } : {}), ...(s.onlyProp ? { onlyProp: s.onlyProp } : {}), ...(s.onlyHooker ? { onlyHooker: s.onlyHooker } : {}), ...(s.uncontested ? { uncontested: true } : {}) };
 }
+const given = lists => Object.fromEntries(Object.entries(lists).filter(([, list]) => list.length));
 function readSheet(x) {
   if (x.lines) {
     const all = linePlayers(x, x.lines), title = `${titleOf(x)}, ${x.periods} × ${x.minutes} minutes${sportOf(x).units === 'choice' ? ', by lines' : ''}`;
@@ -1308,11 +1398,11 @@ function withoutNames(names) {
 function relabel({ trained, onlyProp, onlyHooker, ...x }, labels) {
   const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
   if (x.lines) return { ...x, names: labels, lines: { ...x.lines, keeper: to(x.lines.keeper), other: to(x.lines.other), orders: x.lines.orders.map(o => o.map(to)) } };
-  return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}) };
+  return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}), ...given(Object.fromEntries(Object.entries(rotatedBy(x)).map(([key, list]) => [key, list.map(to)]))) };
 }
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', NOBODY = 31, OLDEST = 4;
 const sum = text => { let h = 7; for (const c of text) h = (h * 31 + c.charCodeAt(0)) % 1296; return h.toString(36).padStart(2, '0'); };
-const kindOf = (game, lines) => (lines ? 4 : SPORTS[GAMES[game].sport].sets ? 3 : Object.keys(GAMES).indexOf(game) < OLDEST ? 1 : 2);
+const kindOf = (game, lines, rotations) => (lines ? 4 : SPORTS[GAMES[game].sport].sets ? (rotations ? 5 : 3) : Object.keys(GAMES).indexOf(game) < OLDEST ? 1 : 2);
 function pack(x) {
   let bits = '';
   const put = (n, size) => { bits += n.toString(2).padStart(size, '0'); }, who = name => (name === null ? NOBODY : x.names.indexOf(name)), ending = () => {
@@ -1320,7 +1410,7 @@ function pack(x) {
     const text = bits.match(/.{1,6}/g).map(b => LETTERS[parseInt(b.padEnd(6, '0'), 2)]).join('');
     return text + sum(text);
   }, length = lengthOf(x), game = Object.keys(GAMES).indexOf(x.game);
-  const kind = kindOf(x.game, x.lines);
+  const kind = kindOf(x.game, x.lines, x.rotations), inSets = kind === 3 || kind === 5;
   put(kind, 4); put(game, kind === 1 ? 3 : 6);
   put(Object.keys(GAMES[x.game].formations).indexOf(x.formation), 4);
   if (kind === 4) {
@@ -1328,7 +1418,8 @@ function pack(x) {
     put(x.periods, 3); put(x.minutes, 6); put(count[0], 3); put(count[1], 3); put(+share, 1); put(forwards, 5); put(who(keeper), 5); put(who(other), 5); put(x.names.length, 5); for (const name of orders.flat()) put(who(name), 5);
     return ending();
   }
-  put(x.periods, 3); if (kind === 3) { put(x.changes, 1); put(+!!x.allSets, 1); put(liberosOf(x).length, 2); for (const name of liberosOf(x)) put(who(name), 5); } else { put(x.minutes, 6); put(x.changes, 3); }
+  put(x.periods, 3); if (inSets) { put(x.changes, 1); put(+!!x.allSets, 1); put(liberosOf(x).length, 2); for (const name of liberosOf(x)) put(who(name), 5); } else { put(x.minutes, 6); put(x.changes, 3); }
+  if (kind === 5) { put(+!!x.bySetter, 1); for (const list of Object.values(rotatedBy(x))) { put(list.length, 5); for (const name of list) put(who(name), 5); } }
   if (sportOf(x).front) put(+!!x.uncontested, 1);
   put(x.names.length, 5); put(x.notes.length, 5);
   for (const n of x.notes) { put(who(n.name), 5); put(n.from / length, 5); put(n.to === null ? blocksOf(x) : n.to / length, 5); }
@@ -1341,12 +1432,13 @@ function unpack(packed) {
   const bits = [...text].map(c => LETTERS.indexOf(c).toString(2).padStart(6, '0')).join('');
   let at = 0; const take = size => { const n = parseInt(bits.slice(at, at + size) || '0', 2); at += size; return n; };
   const link = take(4), game = Object.keys(GAMES)[take(link === 1 ? 3 : 6)];
-  if (!game || (link === 4 ? !sportOf({ game }).units : kindOf(game) !== link || sportOf({ game }).units === 'always')) return null;
+  if (!game || (link === 4 ? !sportOf({ game }).units : kindOf(game, null, link === 5) !== link || sportOf({ game }).units === 'always')) return null;
   const formation = Object.keys(GAMES[game].formations)[take(4)];
   if (formation === undefined) return null;
   if (link === 4) return unpackLines({ game, formation }, take, () => { const bytes = []; while (at + 8 <= bits.length) bytes.push(take(8)); return new TextDecoder().decode(new Uint8Array(bytes)).split('\n'); });
   let x = { game, formation, periods: take(3) }, liberos = [];
-  if (link === 3) { x = setAllSets({ ...x, minutes: 1, changes: take(1) }, take(1)); liberos = Array.from({ length: take(2) }, () => take(5)); } else x = { ...x, minutes: take(6), changes: take(3) };
+  if (link === 3 || link === 5) { x = setAllSets({ ...x, minutes: 1, changes: take(1) }, take(1)); liberos = Array.from({ length: take(2) }, () => take(5)); } else x = { ...x, minutes: take(6), changes: take(3) };
+  const bySetter = link === 5 && take(1), turns = link === 5 ? Object.keys(rotatedBy(x)).map(key => [key, Array.from({ length: take(5) }, () => take(5))]) : [];
   if (sportOf(x).front && take(1)) x = { ...x, uncontested: true };
   const count = take(5), late = take(5);
   if (!isTime(x) || !count || count > MOST || late > count) return null;
@@ -1358,7 +1450,9 @@ function unpack(packed) {
   if (!notes.every(([p, from, to]) => known(p) && from < to && to <= blocks) || new Set(notes.map(n => n[0])).size !== late) return null;
   if (!courts.every(c => c.every(i => i === NOBODY || known(i)) && new Set(c.filter(known)).size === c.filter(known).length)) return null;
   if (liberos.length > 2 || (liberos.length && !GAMES[game].libero) || !liberos.every(i => known(i) && !courts.flat().includes(i)) || new Set(liberos).size !== liberos.length) return null;
-  return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })), ...(liberos.length ? { liberos: liberos.map(i => names[i]) } : {}) };
+  const [setters, relieved, servedFor] = turns.map(([, list]) => list);
+  if (turns.some(([, list]) => !list.every(i => known(i) && !liberos.includes(i)) || new Set(list).size !== list.length) || (relieved?.length && !liberos.length) || servedFor?.some(i => !relieved.includes(i)) || setters?.length > count) return null;
+  return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })), ...(liberos.length ? { liberos: liberos.map(i => names[i]) } : {}), ...given(Object.fromEntries(turns.map(([key, list]) => [key, list.map(i => names[i])]))), ...(bySetter ? { bySetter: true } : {}), ...(link === 5 ? { rotations: true } : {}) };
 }
 function unpackLines(what, take, rest) {
   const x = { ...what, periods: take(3), minutes: take(6), changes: 0 }, count = [take(3), take(3)], share = !!take(1), forwards = take(5), keeper = take(5), other = take(5), n = take(5), skaters = n - (other === NOBODY ? 1 : 2);
@@ -1384,17 +1478,42 @@ const LEAST = 9, FILL = 26;
 function drawSheet(x, court, measure, { toFill = false } = {}) {
   const best = down => [[1, true], [2, true], [2], [3], [4]].map(([columns, beside]) => drawWith(x, court, measure, columns, !!beside, down)).filter(Boolean).reduce((a, b) => ((b.pages.length - a.pages.length || b.cramped - a.cramped || a.size - b.size) < 0 ? b : a));
   const plain = best(0), filled = toFill && plain.pages.length === 1 ? best(FILL) : null;
-  return (filled?.pages.length === 1 ? filled : plain).pages;
+  return [...(filled?.pages.length === 1 ? filled : plain).pages, ...(x.rotations ? rotationsOf(x).map(one => drawRotations(x, one, measure)) : [])];
 }
-function drawWith(x, court, measure, columns, beside, lower) {
-  const { title, blocks, players } = readSheet(x), { width: W, height: H } = PAPER, n = v => Math.round(v * 100) / 100;
-  const write = (px, y, text, size, { bold = false, end = '' } = {}) => (text === '' ? '' : `<text x="${n(px)}" y="${n(y)}" font-size="${size}"${bold ? ' font-weight="700"' : ''}${end ? ` text-anchor="${end}"` : ''}>${clean(text)}</text>`);
-  const rule = (x1, y, x2, wide) => `<path d="M${n(x1)} ${n(y)}H${n(x2)}" stroke="#000" stroke-width="${wide}"/>`;
+const round = v => Math.round(v * 100) / 100;
+function penOf(measure) {
+  const write = (px, y, text, size, { bold = false, end = '', white = false } = {}) => (text === '' ? '' : `<text x="${round(px)}" y="${round(y)}" font-size="${size}"${bold ? ' font-weight="700"' : ''}${end ? ` text-anchor="${end}"` : ''}${white ? ' fill="#fff"' : ''}>${clean(text)}</text>`);
+  const rule = (x1, y, x2, wide) => `<path d="M${round(x1)} ${round(y)}H${round(x2)}" stroke="#000" stroke-width="${wide}"/>`;
   const cut = (text, size, bold, room) => {
     if (measure(text, size, bold) <= room) return text;
     let all = [...text]; while (all.length > 1 && measure(`${all.join('').trim()}…`, size, bold) > room) all.pop();
     return `${all.join('').trim()}…`;
   };
+  return { write, rule, cut };
+}
+function drawRotations(x, one, measure) {
+  const { write, rule, cut } = penOf(measure), { width: W, height: H } = PAPER, page = [], { rows, courts, words } = one, apart = 26, wide = (W - apart) / 2, lines = [];
+  for (const w of words) for (const word of w.split(' ')) { const line = `${lines.at(-1) ?? ''} ${word}`.trim(); if (!lines.length || word === w.split(' ')[0] || measure(line, 11, false) > W) lines.push(word); else lines[lines.length - 1] = line; }
+  const top = 60, foot = H - FOOT - 14 * lines.length, step = (foot - top) / Math.ceil(courts.length / 2), high = Math.min(120, step - 42);
+  const who = marksOf(one), title = `Rotations, ${setsOf(one)}`;
+  page.push(write(0, 20, 'Match Day', 22, { bold: true }), write(W, 20, readSheet(x).title, 12, { bold: true, end: 'end' }), rule(0, 29, W, 1.5), write(0, 47, title, 14, { bold: true }), write(W, 47, cut(who, 12, false, W - measure(title, 14, true) - 20), 12, { end: 'end' }));
+  courts.forEach((c, k) => {
+    const x0 = (k % 2) * (wide + apart), y0 = top + Math.floor(k / 2) * step, y1 = y0 + 21, cell = wide / Math.max(...rows.map(r => r.length)), half = high / 2;
+    page.push(write(x0, y0 + 14, c.head, 14, { bold: true }), write(x0 + wide, y0 + 14, c.note, 11, { end: 'end' }), `<rect x="${round(x0)}" y="${round(y1)}" width="${round(wide)}" height="${round(high)}" fill="none" stroke="#000"/>`, rule(x0 - 5, y1, x0 + wide + 5, 4), `<path d="M${round(x0)} ${round(y1 + half)}H${round(x0 + wide)}" stroke="#000" stroke-width="0.75" stroke-dasharray="4 3"/>`);
+    rows.forEach((row, r) => row.forEach((pos, i) => {
+      const p = c.spots.find(s => s.pos === pos), mid = x0 + wide / 2 + (i - (row.length - 1) / 2) * cell, y = y1 + r * half + half / 2, tag = [pos, p.serves ? 'serves' : '', p.setter ? 'S' : '', p.libero ? 'L' : ''].filter(Boolean).join(' '), long = measure(tag, 10, true) + 8; let size = 18;
+      while (size > 10 && measure(p.name ?? '', size, true) > cell - 6) size -= 0.5;
+      if (p.serves) page.push(`<rect x="${round(mid - long / 2)}" y="${round(y - 19)}" width="${round(long)}" height="14" rx="3" fill="#000"/>`);
+      page.push(write(mid, y - 8.4, tag, 10, { bold: p.serves, end: 'middle', white: p.serves }), write(mid, y + 12, p.name === null ? '–' : cut(p.name, size, true, cell - 6), size, { bold: true, end: 'middle' }));
+    }));
+    page.push(write(x0, y1 + high + 13, cut(c.said, 11, false, wide), 11));
+  });
+  lines.forEach((line, i) => page.push(write(0, foot + 10 + i * 14, line, 11)));
+  page.push(write(W, H - 3, 'courtdraw.app/match-day', 9, { end: 'end' }));
+  return page.join('');
+}
+function drawWith(x, court, measure, columns, beside, lower) {
+  const { title, blocks, players } = readSheet(x), { width: W, height: H } = PAPER, n = round, { write, rule, cut } = penOf(measure);
   const { sets } = sportOf(x), { lines } = x, listed = sets ? blocks : blocks.slice(1);
   const lineRows = short => blocks.flatMap((b, i) => {
     const before = blocks.find(o => o.period === b.period - 1 && o.time[0] === b.time[0]), as = o => JSON.stringify(o.unit.players.map(p => p.name).concat(...o.unit.open.map(h => h.by))), stays = q => { const o = blocks.find(r => r.period === q.period - 1 && r.time[0] === q.time[0]); return !!o && as(o) === as(q); };
@@ -1489,13 +1608,22 @@ function asSvg(pages, title, { margin = 0, scale = 0 } = {}) {
   const w = PAPER.width + 2 * margin, h = (PAPER.height + margin) * pages.length + margin;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${scale ? ` width="${w * scale}" height="${h * scale}"` : ''} role="img" aria-label="${clean(title)}" font-family="${FONT}" fill="#000"><rect width="${w}" height="${h}" fill="#fff"/>${pages.map((p, i) => `<g transform="translate(${margin} ${margin + i * (PAPER.height + margin)})">${p}</g>`).join('')}</svg>`;
 }
+const pictureScale = (pages, margin) => { let scale = 3; while (pictureSize(pages, margin, scale).reduce((a, b) => a * b) > 16e6) scale -= 0.25; return scale; };
 const pictureSize = (pages, margin, scale) => [(PAPER.width + 2 * margin) * scale, ((PAPER.height + margin) * pages + margin) * scale];
 const VERSION = 1;
 function packTeam(s) {
   const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
   const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
-    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets] : []), ...(sportOf(s).front ? [trainedOf(s).map(at), +!!s.uncontested, ...(s.onlyProp || s.onlyHooker ? [(s.onlyProp ?? []).map(at), (s.onlyHooker ?? []).map(at)] : [])] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
+    s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets, ...turnsIn(s, at)] : []), ...(sportOf(s).front ? [trainedOf(s).map(at), +!!s.uncontested, ...(s.onlyProp || s.onlyHooker ? [(s.onlyProp ?? []).map(at), (s.onlyHooker ?? []).map(at)] : [])] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function turnsIn(s, at) {
+  const all = [...Object.values(rotatedBy(s)).map(list => list.map(at)), +!!s.bySetter, +!!s.rotations];
+  return all.some(x => (Array.isArray(x) ? x.length : x)) ? [all] : [];
+}
+function turnsFrom([setters, relieved, servedFor, bySetter, rotations], name) {
+  const lists = Object.entries({ setters, relieved, servedFor }).filter(([, list]) => list.length).map(([key, list]) => [key, list.map(name)]);
+  return { ...Object.fromEntries(lists), ...(bySetter ? { bySetter: true } : {}), ...(rotations ? { rotations: true } : {}) };
 }
 function unpackTeam(text) {
   try {
@@ -1503,7 +1631,7 @@ function unpackTeam(text) {
     const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets, onlyProp, onlyHooker] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), { sets: bySets, front } = sportOf({ game });
     const name = i => (i === -1 ? null : names[i]);
     const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
-      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}) });
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}), ...(bySets && onlyProp ? turnsFrom(onlyProp, name) : {}) });
     return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
   } catch { return null; }
 }
@@ -1552,7 +1680,7 @@ const KEY = 'courtdraw_match_day', KEPT = 40;
 const $ = id => document.getElementById(id);
 const STEPS = ['match', 'line-up', 'plan'];
 let state = fresh(), undo = [], step = 'match', chosen = null, canKeep = true;
-let openBlock = null, openPlayer = null;      // what is open on the plan screen
+let openBlock = null, openPlayer = null, openTurns = null;      // what is open on the plan screen
 const isApp = document.body.hasAttribute('data-app'), HOME = isApp ? 'https://courtdraw.app' : location.origin;
 const isShared = typeof window.sharedSheet === 'string', shared = isShared ? unpack(window.sharedSheet) : null;
 let recent = ['football', 'basketball'];
@@ -1752,7 +1880,7 @@ function showPlan() {
   if (step !== 'plan' && !wide.matches) return;
   const none = !state.names.length;
   $('no-players').hidden = !none; $('all-plan').hidden = none;
-  if (none) { $('home-of-panels').append($('block-panel'), $('player-panel')); return; }
+  if (none) { $('home-of-panels').append($('block-panel'), $('player-panel'), $('turns-panel')); return; }
   $('making').hidden = isReady(state);
   if (isReady(state)) return drawPlan();
   soon = setTimeout(() => { drawPlan(); tell($('say').textContent); }, typing ? 300 : 0);
@@ -1780,8 +1908,9 @@ function drawPlan() {
   const { blocks, players, words } = schedule(state), length = lengthOf(state), { sets } = sportOf(state), { units } = state, still = !sets && !units && blocks.length > 1 && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
   $('making').hidden = true;
   if (openBlock >= blocks.length) openBlock = null;
+  if (openTurns !== null && !blocks[openTurns]?.six) openTurns = null;
   if (openPlayer !== null && (units || !state.names.includes(openPlayer) || liberosOf(state).includes(openPlayer))) openPlayer = null;
-  $('home-of-panels').append(...[[$('block-panel'), openBlock], [$('player-panel'), openPlayer]].filter(([, x]) => x === null).map(([box]) => box));
+  $('home-of-panels').append(...[[$('block-panel'), openBlock], [$('player-panel'), openPlayer], [$('turns-panel'), openTurns]].filter(([, x]) => x === null).map(([box]) => box));
   $('remade').hidden = !state.remade; $('remade').textContent = REMADE;
   $('words').replaceChildren(...words.map(w => el('p', '', w)));
   $('back-to-fair').hidden = !state.edits.length && !units?.own.length;
@@ -1792,6 +1921,12 @@ function drawPlan() {
     b.replaceChildren(...changeRow(blocks[i], i)); b.parentNode.dataset.head = blocks[i].head ?? '';
     b.dataset.block = i; b.setAttribute('aria-expanded', i === openBlock);
   });
+  [...$('changes').children].forEach((li, i) => {
+    let b = li.querySelector('.to-turns'); if (!sets || !blocks[i].six) return b?.remove();
+    if (!b) { b = el('button', 'to-turns', 'Rotations'); b.type = 'button'; li.firstChild.after(b); }
+    b.dataset.turns = i; b.setAttribute('aria-label', `Rotations, ${blocks[i].time[0].toLowerCase()}`); b.setAttribute('aria-expanded', i === openTurns);
+  });
+  panel($('turns-panel'), $('changes'), openTurns); if (openTurns !== null) showTurns(blocks);
   if (still && openBlock) openBlock = null;
   panel($('block-panel'), $('changes'), openBlock);
   if (openBlock !== null) {
@@ -1817,6 +1952,30 @@ function drawPlan() {
     $('no-double').checked = p.note.noDouble;
   }
 }
+const sixOpen = () => schedule(state).blocks[openTurns].court.filter(name => name !== null);
+function showTurns(blocks) {
+  const six = sixOpen(), set = openTurns / (state.changes + 1) + 1, one = rotationsOf({ ...state, courts: blocks.map(b => b.court) }).find(x => x.sets.includes(set)), { relieved, servedFor } = rotatedBy(state), [libero] = liberosOf(state), nobody = ['', 'Nobody'];
+  options($('setter'), [nobody, ...six.map(n => [n, n])], one.setter ?? '');
+  $('begin').hidden = one.setter === null; for (const r of document.querySelectorAll('[name="begin"]')) r.checked = (r.value === 'setter') === !!state.bySetter;
+  $('relieved-box').hidden = !libero; $('no-libero').hidden = !!libero || !GAMES[state.game].libero || state.names.length <= six.length;
+  if (libero) {
+    const box = $('relieved'); $('relieved-words').textContent = `In the back row ${libero} comes in for`;
+    while (box.children.length > six.length) box.lastChild.remove();
+    while (box.children.length < six.length) { const tick = el('input'); tick.type = 'checkbox'; box.append(el('label', '', tick, el('span'))); }
+    six.forEach((name, i) => { const [tick, words] = box.children[i].children; tick.value = name; tick.checked = relieved.includes(name); words.textContent = name; });
+    $('served-box').hidden = !one.away.length; $('served-words').textContent = `${libero} serves`;
+    options($('served'), [['', 'Never'], ...one.away.map(n => [n, `For ${n}`])], servedFor.find(n => six.includes(n)) ?? '');
+  }
+  fillTurns($('turns'), one); $('turn-words').replaceChildren(...one.words.map(w => el('p', '', w))); $('turn-marks').textContent = `${marksOf(one)} The dark place serves.`.trim();
+  $('rotations').checked = !!state.rotations;
+}
+function fillTurns(box, { rows: places, courts }) {
+  const most = Math.max(...places.map(r => r.length)), wide = 6 / most, noted = courts.some(c => c.note), said = courts.some(c => c.said);
+  box.replaceChildren(...courts.map(c => el('figure', '', el('figcaption', '', el('b', '', c.head), ...(noted ? [' ', el('small', '', c.note)] : [])), el('ol', '', ...c.spots.map(p => {
+    const r = places.findIndex(row => row.includes(p.pos)), i = places[r].indexOf(p.pos), li = el('li', p.serves ? 'serves' : '', el('small', '', p.pos, ...(p.serves ? [el('span', 'unseen', ' serves')] : []), ...(p.setter ? [' ', el('i', '', 'S')] : []), ...(p.libero ? [' ', el('i', '', 'L')] : [])), ' ', el('b', [...p.name ?? ''].length > 7 ? 'long' : '', p.name ?? '–'));
+    li.style.gridArea = `${r + 1} / ${1 + (6 - places[r].length * wide) / 2 + i * wide} / auto / span ${wide}`; return li;
+  })), ...(said ? [el('p', '', c.said)] : []))));
+}
 function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
   b.dataset.at = JSON.stringify(at);
@@ -1826,7 +1985,7 @@ function paint(b, at, name, label) {
   b.setAttribute('aria-pressed', isChosen(at));
 }
 function go(to, focus) {
-  hideOffer(); step = to; chosen = null; typing = null; openBlock = openPlayer = null; keep(); show(); tell('');
+  hideOffer(); step = to; chosen = null; typing = null; openBlock = openPlayer = openTurns = null; keep(); show(); tell('');
   if (!wide.matches) scrollTo(0, 0);
   if (focus) $(`h-${to}`).focus({ preventScroll: true });
 }
@@ -1918,11 +2077,16 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-at]'
 document.addEventListener('click', e => {
   const row = e.target.closest('.row'); if (!row) return;
   chosen = null;
-  if (row.dataset.block) openBlock = openBlock === +row.dataset.block ? null : +row.dataset.block;
+  if (row.dataset.block) { openBlock = openBlock === +row.dataset.block ? null : +row.dataset.block; openTurns = null; }
   else openPlayer = openPlayer === row.dataset.player ? null : row.dataset.player;
   show(); tell('');
   const box = row.dataset.block ? $('block-panel') : $('player-panel');
   if (!box.hidden) row.parentNode.scrollIntoView({ block: row.parentNode.offsetHeight > innerHeight / 2 ? 'start' : 'nearest' });
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('.to-turns'); if (!b) return;
+  chosen = null; openTurns = openTurns === +b.dataset.turns ? null : +b.dataset.turns; openBlock = null; show(); tell('');
+  if (openTurns !== null) b.scrollIntoView({ block: 'start' });
 });
 $('back-to-fair').addEventListener('click', () => { change(backToFair(state), 'back to the fair plan', { say: 'This is the fair plan again.' }); $('h-plan').focus({ preventScroll: true }); });
 const note = (part, what) => { change(setNote(state, openPlayer, part), what); };
@@ -1952,7 +2116,7 @@ addEventListener('beforeprint', () => {
 addEventListener('afterprint', () => { document.body.classList.remove('on-paper'); document.title = usualTitle; $('paper').replaceChildren(); if (theSheet()) sheetIsOut(); });
 $('print').addEventListener('click', () => { count('match_day_print'); print(); });
 async function picture() {
-  const sheet = theSheet(), pages = draw(sheet), scale = 3, margin = 26, image = new Image(), canvas = document.createElement('canvas');
+  const sheet = theSheet(), pages = draw(sheet), margin = 26, scale = pictureScale(pages.length, margin), image = new Image(), canvas = document.createElement('canvas');
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(asSvg(pages, called(sheet), { margin, scale }))}`;
   await image.decode();
   [canvas.width, canvas.height] = pictureSize(pages.length, margin, scale);
@@ -2076,6 +2240,7 @@ function showShared() {
   const still = !sets && !lines && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
   $('shared-changes').replaceChildren(...(still ? [] : blocks.slice(sets || lines ? 0 : 1).map((b, i) => { const li = item('row', changeRow(b, i + 1, shared)); if (lines) li.dataset.head = b.head; return li; })));
   $('shared-still').hidden = !still;
+  if (shared.rotations) $('shared-turns').replaceChildren(...rotationsOf(shared).flatMap(one => { const box = el('div', 'turns'); fillTurns(box, one); return [el('h3', '', `Rotations, ${setsOf(one)}`), el('p', 'note', `${marksOf(one)} The dark place serves.`.trim()), box, ...one.words.map(w => el('p', 'note', w))]; }));
   $('shared-minutes').replaceChildren(...players.map(p => item(p.keeper ? 'row keeper' : 'row', minutesRow(p, all, p.notes.join(', ')))));
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, true); });
@@ -2092,6 +2257,11 @@ document.addEventListener('change', e => {
   if (e.target.id === 'every-set') sets(setAllSets(state, e.target.checked));
   if (e.target.id === 'pairs') sets(setTime(state, { changes: +e.target.checked }));
   if (/^libero-/.test(e.target.id)) { const now = [$('libero-1').value, $('libero-2').value].filter(Boolean); change(setLiberos(state, now), 'the libero', { say: now.length ? `Libero: ${now.join(', ')}.` : 'No libero.' }); }
+  if (e.target.id === 'setter') { const name = e.target.value || null; change(chooseFor(state, 'setters', sixOpen(), name), 'the setter', { say: name ? `${name} is the setter.` : 'No setter in this set.' }); }
+  if (e.target.name === 'begin') change(withTurns(state, { bySetter: e.target.value === 'setter' }), 'the first rotation');
+  if (e.target.closest('#relieved')) { const { value, checked } = e.target, [libero] = liberosOf(state); change(withTurns(state, { relieved: [...rotatedBy(state).relieved.filter(n => n !== value), ...(checked ? [value] : [])] }), 'the libero in the back row', { say: `${libero} ${checked ? 'comes' : 'does not come'} in for ${value}.` }); }
+  if (e.target.id === 'served') { const name = e.target.value || null, [libero] = liberosOf(state); change(chooseFor(state, 'servedFor', sixOpen(), name), 'the serve of the libero', { say: name ? `${libero} serves for ${name}.` : `${libero} does not serve.` }); }
+  if (e.target.id === 'rotations') change(withTurns(state, { rotations: e.target.checked }), 'the rotations on the sheet', { say: e.target.checked ? 'The sheet has a page with the rotations of each set.' : 'The sheet is without the rotations.' });
   if (e.target.name === 'keeper') change({ ...state, keeperChanges: e.target.value === 'changes' }, 'the goalkeeper');
   if (e.target.id === 'periods' || e.target.id === 'minutes') { const n = parseInt(e.target.value, 10); e.target.value = ''; if (n > 0) time(e.target.id, n); show(); }
   if (e.target.id === 'second') change({ ...state, second: e.target.value }, 'the goalkeeper');
@@ -2122,7 +2292,7 @@ function ask(open) { $('sure').hidden = !open; $('again').hidden = open; (open ?
 $('again').addEventListener('click', () => ask(true));
 $('no').addEventListener('click', () => ask(false));
 $('yes').addEventListener('click', () => {
-  state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
+  state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = openTurns = null;
   hideOffer(); askSport(false); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
   ask(false); tell('Everything is deleted.'); $('names').focus();
 });

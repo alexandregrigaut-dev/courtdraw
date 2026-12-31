@@ -47,4 +47,6 @@ function inSetOf(x, { six, pairs, points }) {
     courts: start < 0 ? courts : turned(courts, start).map((c, i) => ({ ...c, head: c.note, note: (i + start) % courts.length ? '' : 'The set starts here' })),
   };
 }
+// What the two letters mean, for the page and the paper.
+export const marksOf = one => [one.setter === null ? '' : `S is the setter, ${one.setter}.`, one.libero === null || !one.away.length ? '' : `L is the libero, ${one.libero}.`].filter(Boolean).join(' ');
 export const setsOf = one => `set${one.sets.length > 1 ? 's' : ''} ${both(one.sets)}`;

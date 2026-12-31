@@ -1,10 +1,11 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, frontOf, isState, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, rolesOf, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTick, setTime, setUncontested, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, chooseFor, complete, fresh, frontOf, isState, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, rolesOf, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTick, setTime, setUncontested, sportOf, spotsOf, swap, titleOf, rotatedBy, withTurns } from './teams.mjs';
 import { changePlaces, chooseCount, countOf, countWords, halfOf, lineUp, otherKeeper, possibleCounts, shareWords, skatersOf, suggested } from './lines.mjs';
 import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
-import { SERVE, asSvg, drawSheet, frontLine, liberoLine, lineWords, pack, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
+import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
+import { SERVE, asSvg, drawSheet, frontLine, liberoLine, lineWords, pack, pictureScale, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
@@ -12,7 +13,7 @@ const KEY = 'courtdraw_match_day', KEPT = 40;
 const $ = id => document.getElementById(id);
 const STEPS = ['match', 'line-up', 'plan'];
 let state = fresh(), undo = [], step = 'match', chosen = null, canKeep = true;
-let openBlock = null, openPlayer = null;      // what is open on the plan screen
+let openBlock = null, openPlayer = null, openTurns = null;      // what is open on the plan screen
 // Somebody opened a link: the first script of the page has taken the sheet out of
 // the address. Then nothing here reads or changes the team kept on this device.
 const isApp = document.body.hasAttribute('data-app'), HOME = isApp ? 'https://courtdraw.app' : location.origin;
@@ -248,7 +249,7 @@ function showPlan() {
   if (step !== 'plan' && !wide.matches) return;
   const none = !state.names.length;
   $('no-players').hidden = !none; $('all-plan').hidden = none;
-  if (none) { $('home-of-panels').append($('block-panel'), $('player-panel')); return; }
+  if (none) { $('home-of-panels').append($('block-panel'), $('player-panel'), $('turns-panel')); return; }
   // A large team takes a moment on an old phone: the page is shown first.
   $('making').hidden = isReady(state);
   if (isReady(state)) return drawPlan();
@@ -279,9 +280,10 @@ function drawPlan() {
   const { blocks, players, words } = schedule(state), length = lengthOf(state), { sets } = sportOf(state), { units } = state, still = !sets && !units && blocks.length > 1 && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
   $('making').hidden = true;
   if (openBlock >= blocks.length) openBlock = null;
+  if (openTurns !== null && !blocks[openTurns]?.six) openTurns = null;
   if (openPlayer !== null && (units || !state.names.includes(openPlayer) || liberosOf(state).includes(openPlayer))) openPlayer = null;
   // The panels leave the lists before rows are taken away.
-  $('home-of-panels').append(...[[$('block-panel'), openBlock], [$('player-panel'), openPlayer]].filter(([, x]) => x === null).map(([box]) => box));
+  $('home-of-panels').append(...[[$('block-panel'), openBlock], [$('player-panel'), openPlayer], [$('turns-panel'), openTurns]].filter(([, x]) => x === null).map(([box]) => box));
   $('remade').hidden = !state.remade; $('remade').textContent = REMADE;
   $('words').replaceChildren(...words.map(w => el('p', '', w)));
   $('back-to-fair').hidden = !state.edits.length && !units?.own.length;
@@ -293,6 +295,13 @@ function drawPlan() {
     b.replaceChildren(...changeRow(blocks[i], i)); b.parentNode.dataset.head = blocks[i].head ?? '';
     b.dataset.block = i; b.setAttribute('aria-expanded', i === openBlock);
   });
+  // A second button for each set: where the six stand in every rotation.
+  [...$('changes').children].forEach((li, i) => {
+    let b = li.querySelector('.to-turns'); if (!sets || !blocks[i].six) return b?.remove();
+    if (!b) { b = el('button', 'to-turns', 'Rotations'); b.type = 'button'; li.firstChild.after(b); }
+    b.dataset.turns = i; b.setAttribute('aria-label', `Rotations, ${blocks[i].time[0].toLowerCase()}`); b.setAttribute('aria-expanded', i === openTurns);
+  });
+  panel($('turns-panel'), $('changes'), openTurns); if (openTurns !== null) showTurns(blocks);
   if (still && openBlock) openBlock = null;
   panel($('block-panel'), $('changes'), openBlock);
   if (openBlock !== null) {
@@ -319,6 +328,32 @@ function drawPlan() {
     $('no-double').checked = p.note.noDouble;
   }
 }
+// The rotations of the set that is open: who sets, for whom the libero comes in, and
+// the courts. All of it is about these six; the same names count in the other sets.
+const sixOpen = () => schedule(state).blocks[openTurns].court.filter(name => name !== null);
+function showTurns(blocks) {
+  const six = sixOpen(), set = openTurns / (state.changes + 1) + 1, one = rotationsOf({ ...state, courts: blocks.map(b => b.court) }).find(x => x.sets.includes(set)), { relieved, servedFor } = rotatedBy(state), [libero] = liberosOf(state), nobody = ['', 'Nobody'];
+  options($('setter'), [nobody, ...six.map(n => [n, n])], one.setter ?? '');
+  $('begin').hidden = one.setter === null; for (const r of document.querySelectorAll('[name="begin"]')) r.checked = (r.value === 'setter') === !!state.bySetter;
+  $('relieved-box').hidden = !libero; $('no-libero').hidden = !!libero || !GAMES[state.game].libero || state.names.length <= six.length;
+  if (libero) {
+    const box = $('relieved'); $('relieved-words').textContent = `In the back row ${libero} comes in for`;
+    while (box.children.length > six.length) box.lastChild.remove();
+    while (box.children.length < six.length) { const tick = el('input'); tick.type = 'checkbox'; box.append(el('label', '', tick, el('span'))); }
+    six.forEach((name, i) => { const [tick, words] = box.children[i].children; tick.value = name; tick.checked = relieved.includes(name); words.textContent = name; });
+    $('served-box').hidden = !one.away.length; $('served-words').textContent = `${libero} serves`;
+    options($('served'), [['', 'Never'], ...one.away.map(n => [n, `For ${n}`])], servedFor.find(n => six.includes(n)) ?? '');
+  }
+  fillTurns($('turns'), one); $('turn-words').replaceChildren(...one.words.map(w => el('p', '', w))); $('turn-marks').textContent = `${marksOf(one)} The dark place serves.`.trim();
+  $('rotations').checked = !!state.rotations;
+}
+function fillTurns(box, { rows: places, courts }) {
+  const most = Math.max(...places.map(r => r.length)), wide = 6 / most, noted = courts.some(c => c.note), said = courts.some(c => c.said);
+  box.replaceChildren(...courts.map(c => el('figure', '', el('figcaption', '', el('b', '', c.head), ...(noted ? [' ', el('small', '', c.note)] : [])), el('ol', '', ...c.spots.map(p => {
+    const r = places.findIndex(row => row.includes(p.pos)), i = places[r].indexOf(p.pos), li = el('li', p.serves ? 'serves' : '', el('small', '', p.pos, ...(p.serves ? [el('span', 'unseen', ' serves')] : []), ...(p.setter ? [' ', el('i', '', 'S')] : []), ...(p.libero ? [' ', el('i', '', 'L')] : [])), ' ', el('b', [...p.name ?? ''].length > 7 ? 'long' : '', p.name ?? '–'));
+    li.style.gridArea = `${r + 1} / ${1 + (6 - places[r].length * wide) / 2 + i * wide} / auto / span ${wide}`; return li;
+  })), ...(said ? [el('p', '', c.said)] : []))));
+}
 function paint(b, at, name, label) {
   if (!b.firstChild) b.append(document.createElement('i'), document.createElement('b'));
   b.dataset.at = JSON.stringify(at);
@@ -329,7 +364,7 @@ function paint(b, at, name, label) {
 }
 
 function go(to, focus) {
-  hideOffer(); step = to; chosen = null; typing = null; openBlock = openPlayer = null; keep(); show(); tell('');
+  hideOffer(); step = to; chosen = null; typing = null; openBlock = openPlayer = openTurns = null; keep(); show(); tell('');
   if (!wide.matches) scrollTo(0, 0);
   if (focus) $(`h-${to}`).focus({ preventScroll: true });
 }
@@ -434,11 +469,16 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-at]'
 document.addEventListener('click', e => {
   const row = e.target.closest('.row'); if (!row) return;
   chosen = null;
-  if (row.dataset.block) openBlock = openBlock === +row.dataset.block ? null : +row.dataset.block;
+  if (row.dataset.block) { openBlock = openBlock === +row.dataset.block ? null : +row.dataset.block; openTurns = null; }
   else openPlayer = openPlayer === row.dataset.player ? null : row.dataset.player;
   show(); tell('');
   const box = row.dataset.block ? $('block-panel') : $('player-panel');
   if (!box.hidden) row.parentNode.scrollIntoView({ block: row.parentNode.offsetHeight > innerHeight / 2 ? 'start' : 'nearest' });
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('.to-turns'); if (!b) return;
+  chosen = null; openTurns = openTurns === +b.dataset.turns ? null : +b.dataset.turns; openBlock = null; show(); tell('');
+  if (openTurns !== null) b.scrollIntoView({ block: 'start' });
 });
 $('back-to-fair').addEventListener('click', () => { change(backToFair(state), 'back to the fair plan', { say: 'This is the fair plan again.' }); $('h-plan').focus({ preventScroll: true }); });
 const note = (part, what) => { change(setNote(state, openPlayer, part), what); };
@@ -474,7 +514,7 @@ addEventListener('afterprint', () => { document.body.classList.remove('on-paper'
 $('print').addEventListener('click', () => { count('match_day_print'); print(); });
 
 async function picture() {
-  const sheet = theSheet(), pages = draw(sheet), scale = 3, margin = 26, image = new Image(), canvas = document.createElement('canvas');
+  const sheet = theSheet(), pages = draw(sheet), margin = 26, scale = pictureScale(pages.length, margin), image = new Image(), canvas = document.createElement('canvas');
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(asSvg(pages, called(sheet), { margin, scale }))}`;
   await image.decode();
   [canvas.width, canvas.height] = pictureSize(pages.length, margin, scale);
@@ -619,6 +659,7 @@ function showShared() {
   const still = !sets && !lines && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
   $('shared-changes').replaceChildren(...(still ? [] : blocks.slice(sets || lines ? 0 : 1).map((b, i) => { const li = item('row', changeRow(b, i + 1, shared)); if (lines) li.dataset.head = b.head; return li; })));
   $('shared-still').hidden = !still;
+  if (shared.rotations) $('shared-turns').replaceChildren(...rotationsOf(shared).flatMap(one => { const box = el('div', 'turns'); fillTurns(box, one); return [el('h3', '', `Rotations, ${setsOf(one)}`), el('p', 'note', `${marksOf(one)} The dark place serves.`.trim()), box, ...one.words.map(w => el('p', 'note', w))]; }));
   $('shared-minutes').replaceChildren(...players.map(p => item(p.keeper ? 'row keeper' : 'row', minutesRow(p, all, p.notes.join(', ')))));
 }
 
@@ -637,6 +678,11 @@ document.addEventListener('change', e => {
   if (e.target.id === 'every-set') sets(setAllSets(state, e.target.checked));
   if (e.target.id === 'pairs') sets(setTime(state, { changes: +e.target.checked }));
   if (/^libero-/.test(e.target.id)) { const now = [$('libero-1').value, $('libero-2').value].filter(Boolean); change(setLiberos(state, now), 'the libero', { say: now.length ? `Libero: ${now.join(', ')}.` : 'No libero.' }); }
+  if (e.target.id === 'setter') { const name = e.target.value || null; change(chooseFor(state, 'setters', sixOpen(), name), 'the setter', { say: name ? `${name} is the setter.` : 'No setter in this set.' }); }
+  if (e.target.name === 'begin') change(withTurns(state, { bySetter: e.target.value === 'setter' }), 'the first rotation');
+  if (e.target.closest('#relieved')) { const { value, checked } = e.target, [libero] = liberosOf(state); change(withTurns(state, { relieved: [...rotatedBy(state).relieved.filter(n => n !== value), ...(checked ? [value] : [])] }), 'the libero in the back row', { say: `${libero} ${checked ? 'comes' : 'does not come'} in for ${value}.` }); }
+  if (e.target.id === 'served') { const name = e.target.value || null, [libero] = liberosOf(state); change(chooseFor(state, 'servedFor', sixOpen(), name), 'the serve of the libero', { say: name ? `${libero} serves for ${name}.` : `${libero} does not serve.` }); }
+  if (e.target.id === 'rotations') change(withTurns(state, { rotations: e.target.checked }), 'the rotations on the sheet', { say: e.target.checked ? 'The sheet has a page with the rotations of each set.' : 'The sheet is without the rotations.' });
   if (e.target.name === 'keeper') change({ ...state, keeperChanges: e.target.value === 'changes' }, 'the goalkeeper');
   if (e.target.id === 'periods' || e.target.id === 'minutes') { const n = parseInt(e.target.value, 10); e.target.value = ''; if (n > 0) time(e.target.id, n); show(); }
   if (e.target.id === 'second') change({ ...state, second: e.target.value }, 'the goalkeeper');
@@ -670,7 +716,7 @@ function ask(open) { $('sure').hidden = !open; $('again').hidden = open; (open ?
 $('again').addEventListener('click', () => ask(true));
 $('no').addEventListener('click', () => ask(false));
 $('yes').addEventListener('click', () => {
-  state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
+  state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = openTurns = null;
   hideOffer(); askSport(false); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
   ask(false); tell('Everything is deleted.'); $('names').focus();
 });

@@ -210,6 +210,17 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
         <div id="plan-bench" class="bench" role="group" aria-label="On the bench in this block"></div>
         <p class="note" id="plan-nobody">Nobody.</p>
       </div>
+      <div id="turns-panel" role="group" aria-label="Rotations of this set">
+        <label class="sub" for="setter">Setter in this set</label><select id="setter"></select>
+        <div id="begin" role="radiogroup" aria-label="Which rotation comes first">${choice('begin', [['start', 'Rotation 1 first'], ['setter', 'Setter in P1 first']])}</div>
+        <div id="relieved-box"><p class="sub" id="relieved-words"></p><div class="choice" id="relieved" role="group" aria-labelledby="relieved-words"></div>
+          <div id="served-box"><label class="sub" for="served" id="served-words">The libero serves</label><select id="served" aria-describedby="about-served"></select><p class="note" id="about-served">Some rules let the libero serve for one player. Your competition’s rules come first.</p></div></div>
+        <p class="note" id="no-libero">With a libero? Choose the libero in step 1, then say here for whom.</p>
+        <p class="note" id="turn-marks"></p>
+        <div id="turns" class="turns"></div>
+        <div id="turn-words"></div>
+        <label class="check"><input type="checkbox" id="rotations"> Add the rotations to the print, picture and link</label>
+      </div>
       <div id="player-panel">
         <label for="comes">Comes</label><select id="comes"></select>
         <label for="leaves">Leaves</label><select id="leaves"></select>
@@ -225,6 +236,7 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
         <div><h3 id="h-shared-changes">Changes</h3><ol id="shared-changes"></ol><p class="note" id="shared-still">Nobody changes.</p></div>
         <div><h3 id="h-shared-minutes">Minutes</h3><ul id="shared-minutes"></ul></div>
       </div>
+      <div id="shared-turns"></div>
     </div>
     <p id="broken" class="told">This link is not complete. Ask the coach to send it again.</p>
     <a class="btn main" id="own" href="${app ? '/' : '/match-day/'}">Make your own</a>

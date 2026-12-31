@@ -10,7 +10,7 @@
 //           are no courts and no notes, but lines: see lineSheet() in lines.mjs
 import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf, rotatedBy, rolesOf } from './teams.mjs';
 import { countWords, goalWords, lineBlocks, linePlayers, lineSheet, unitWords } from './lines.mjs';
-import { rotationsOf, setsOf } from './rotations.mjs';
+import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
 import { blocksFrom, blocksOf, frontMissing, lengthOf, minutes, schedule, shortTime, sureOf, timeThere } from './schedule.mjs';
 
 export function sheetOf(s) {
@@ -184,20 +184,20 @@ function penOf(measure) {
 }
 // A sheet with the rotations of one set: two courts beside each other, the net on top.
 // Who serves has a black mark, the setter an S and the libero an L.
-function drawRotations(x, { rows, courts, words, setter, libero, away, ...one }, measure) {
-  const { write, rule, cut } = penOf(measure), { width: W, height: H } = PAPER, page = [], apart = 26, wide = (W - apart) / 2, lines = [];
+function drawRotations(x, one, measure) {
+  const { write, rule, cut } = penOf(measure), { width: W, height: H } = PAPER, page = [], { rows, courts, words } = one, apart = 26, wide = (W - apart) / 2, lines = [];
   for (const w of words) for (const word of w.split(' ')) { const line = `${lines.at(-1) ?? ''} ${word}`.trim(); if (!lines.length || word === w.split(' ')[0] || measure(line, 11, false) > W) lines.push(word); else lines[lines.length - 1] = line; }
   const top = 60, foot = H - FOOT - 14 * lines.length, step = (foot - top) / Math.ceil(courts.length / 2), high = Math.min(120, step - 42);
-  const who = [setter === null ? '' : `S is the setter, ${setter}.`, libero === null || !away.length ? '' : `L is the libero, ${libero}.`].filter(Boolean).join(' '), title = `Rotations, ${setsOf(one)}`;
+  const who = marksOf(one), title = `Rotations, ${setsOf(one)}`;
   page.push(write(0, 20, 'Match Day', 22, { bold: true }), write(W, 20, readSheet(x).title, 12, { bold: true, end: 'end' }), rule(0, 29, W, 1.5), write(0, 47, title, 14, { bold: true }), write(W, 47, cut(who, 12, false, W - measure(title, 14, true) - 20), 12, { end: 'end' }));
   courts.forEach((c, k) => {
     const x0 = (k % 2) * (wide + apart), y0 = top + Math.floor(k / 2) * step, y1 = y0 + 21, cell = wide / Math.max(...rows.map(r => r.length)), half = high / 2;
     page.push(write(x0, y0 + 14, c.head, 14, { bold: true }), write(x0 + wide, y0 + 14, c.note, 11, { end: 'end' }), `<rect x="${round(x0)}" y="${round(y1)}" width="${round(wide)}" height="${round(high)}" fill="none" stroke="#000"/>`, rule(x0 - 5, y1, x0 + wide + 5, 4), `<path d="M${round(x0)} ${round(y1 + half)}H${round(x0 + wide)}" stroke="#000" stroke-width="0.75" stroke-dasharray="4 3"/>`);
     rows.forEach((row, r) => row.forEach((pos, i) => {
-      const p = c.spots.find(s => s.pos === pos), mid = x0 + wide / 2 + (i - (row.length - 1) / 2) * cell, y = y1 + r * half + half / 2, tag = [pos, p.serves ? 'serves' : '', p.setter ? 'S' : '', p.libero ? 'L' : ''].filter(Boolean).join(' '), long = measure(tag, 9.5, true) + 8; let size = 15;
+      const p = c.spots.find(s => s.pos === pos), mid = x0 + wide / 2 + (i - (row.length - 1) / 2) * cell, y = y1 + r * half + half / 2, tag = [pos, p.serves ? 'serves' : '', p.setter ? 'S' : '', p.libero ? 'L' : ''].filter(Boolean).join(' '), long = measure(tag, 10, true) + 8; let size = 18;
       while (size > 10 && measure(p.name ?? '', size, true) > cell - 6) size -= 0.5;
       if (p.serves) page.push(`<rect x="${round(mid - long / 2)}" y="${round(y - 19)}" width="${round(long)}" height="14" rx="3" fill="#000"/>`);
-      page.push(write(mid, y - 8.6, tag, 9.5, { bold: p.serves, end: 'middle', white: p.serves }), write(mid, y + 11, p.name === null ? '–' : cut(p.name, size, true, cell - 6), size, { bold: true, end: 'middle' }));
+      page.push(write(mid, y - 8.4, tag, 10, { bold: p.serves, end: 'middle', white: p.serves }), write(mid, y + 12, p.name === null ? '–' : cut(p.name, size, true, cell - 6), size, { bold: true, end: 'middle' }));
     }));
     page.push(write(x0, y1 + high + 13, cut(c.said, 11, false, wide), 11));
   });
@@ -317,4 +317,6 @@ export function asSvg(pages, title, { margin = 0, scale = 0 } = {}) {
   const w = PAPER.width + 2 * margin, h = (PAPER.height + margin) * pages.length + margin;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${scale ? ` width="${w * scale}" height="${h * scale}"` : ''} role="img" aria-label="${clean(title)}" font-family="${FONT}" fill="#000"><rect width="${w}" height="${h}" fill="#fff"/>${pages.map((p, i) => `<g transform="translate(${margin} ${margin + i * (PAPER.height + margin)})">${p}</g>`).join('')}</svg>`;
 }
+// Several pages in one picture are drawn a little smaller: an iPhone has a limit.
+export const pictureScale = (pages, margin) => { let scale = 3; while (pictureSize(pages, margin, scale).reduce((a, b) => a * b) > 16e6) scale -= 0.25; return scale; };
 export const pictureSize = (pages, margin, scale) => [(PAPER.width + 2 * margin) * scale, ((PAPER.height + margin) * pages + margin) * scale];

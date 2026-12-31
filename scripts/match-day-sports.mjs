@@ -24,7 +24,7 @@ export const SPORT_PAGES = {
 <li>If your rules allow it, players change in pairs in the middle of a set.</li>
 <li>You know who sets and who hits: swap any two, and the page tells you when it is no longer fair.</li>
 </ul>
-<p>Where your six stand after each rotation is not on the sheet.</p>
+<p>Each set also has its six rotations, with your setter and libero.</p>
 ${LAST}`,
     alt: 'A printed Match Day sheet for volleyball: the six starters on the court, who plays in each of three sets, and how many sets every player gets',
     caption: 'One sheet for the whole match: 10 players, best of 3.',
