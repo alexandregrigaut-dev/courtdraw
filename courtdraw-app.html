@@ -11604,7 +11604,8 @@ function fitDrawing(on, stage) {
   s.style.cssText = `width:${across * k}px;height:${down * k}px`;
   if (on.drawing !== s) { stage.replaceChildren(s); on.drawing = s; on.motion?.use([s]); }
 }
-atStart(() => new ResizeObserver(_fitWatch).observe(document.querySelector('.ww-stage')));
+// In the next frame, as in _stripWatcher.
+atStart(() => new ResizeObserver(() => requestAnimationFrame(_fitWatch)).observe(document.querySelector('.ww-stage')));
 
 function closeWatch() {
   if (!_watch) return;

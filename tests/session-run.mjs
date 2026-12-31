@@ -131,6 +131,14 @@ test('the large minutes stop with a tap, go below zero, and do not change their 
 test('the large minutes follow a phone that is turned', async () => {
   const { ctx, page } = await opened('iPhone', { storage: at(4), before: c => c.addInitScript(() => { Element.prototype.requestFullscreen = Element.prototype.webkitRequestFullscreen = undefined; }) }); await start(page); const font = () => page.locator('.sr-clock').evaluate(c => parseFloat(getComputedStyle(c).fontSize)), a = await font(); await page.setViewportSize({ width: 750, height: 343 }); await page.waitForFunction(a => parseFloat(getComputedStyle(document.querySelector('.sr-clock')).fontSize) !== a, a); const fits = await page.evaluate(() => { const c = document.querySelector('.sr-clock').getBoundingClientRect(), s = document.querySelector('.sr-stage').getBoundingClientRect(); return c.left >= s.left && c.right <= s.right && c.top >= s.top && c.bottom <= s.bottom; }); assert(fits, 'it leaves its place'); await ctx.close();
 });
+// Moving something from inside a size observer makes the browser report "ResizeObserver
+// loop" as a page error, now and then. Written down here: what an observer changed at once.
+const watchObservers = c => c.addInitScript(() => { window.atOnce = []; const Real = window.ResizeObserver; window.ResizeObserver = class extends Real { constructor(f) { super((es, o) => { const look = () => es.map(e => e.target.outerHTML), was = look(); f(es, o); look().forEach((h, i) => { if (h !== was[i]) window.atOnce.push(es[i].target.className || es[i].target.id); }); }); } }; });
+test('a phone that is turned: the play and the large minutes are drawn again in the next frame, not from inside the observer', async () => {
+  for (const n of [0, 2, 4]) { const { ctx, page } = await opened('iPhone', { storage: at(n), before: async c => { await watchObservers(c); await c.addInitScript(() => { Element.prototype.requestFullscreen = Element.prototype.webkitRequestFullscreen = undefined; }); } }); await start(page); if (n < 4) await drawn(page);
+    const wide = () => page.evaluate(() => { const e = document.querySelector('.sr-stage :is(svg, canvas, .sr-clock)').getBoundingClientRect(); return Math.round(e.width) + 'x' + Math.round(e.height); }), was = await wide(); await page.setViewportSize({ width: 750, height: 343 });
+    await page.waitForFunction(w => { const e = document.querySelector('.sr-stage :is(svg, canvas, .sr-clock)').getBoundingClientRect(); return Math.round(e.width) + 'x' + Math.round(e.height) !== w; }, was); same(await page.evaluate(() => atOnce), [], `block ${n + 1}: changed at once`); same(page.wrong, [], `block ${n + 1}`); await ctx.close(); }
+});
 test('back to a block: its minutes go on where they were', async () => {
   const { ctx, page } = await opened('iPhone', { storage: at(1, [300000]) }); await start(page); await back(page); assert(/^(5:00|4:5\d)$/.test((await says(page)).clock), (await says(page)).clock); await ctx.close();
 });
