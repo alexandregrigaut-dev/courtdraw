@@ -334,7 +334,7 @@ test('small phones and large text: nothing too wide, nothing on top of each othe
       if (size[0] < 900) await p.click('.steps [data-go="line-up"]');
       for (const f of Object.keys(formations)) { if (Object.keys(formations).length > 1) await p.selectOption('#formation', f); good(await look(`${game} ${f}`)); }
     }
-    if (size[0] < 900) await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
+    if (size[0] < 900) await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); const bar = await p.$eval('#bar', e => Math.round(e.offsetHeight / innerHeight * 100)); assert(bar <= 60, `${size} text ${text}: the bar with its message covers ${bar}% of the screen`); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
     assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
 }, 'browser');

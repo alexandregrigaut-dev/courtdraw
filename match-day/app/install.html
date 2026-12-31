@@ -240,6 +240,8 @@ footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; p
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
 
 @media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out { display: none; } }
+/* A long message in very large text must not cover the page above it. */
+@media (max-width: 379px) { #say { font-size: min(1rem, 22px); } }
 @media (min-width: 380px) { .men { --man: 64px; } .men b { font-size: min(0.875rem, 17px); } }
 @media (min-width: 900px) {
   .top { max-width: 1000px; margin: 0 auto; padding: 10px 14px; }
