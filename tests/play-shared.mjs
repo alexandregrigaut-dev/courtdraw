@@ -84,6 +84,7 @@ const link = (n, court = 'basketball_half') => '/app#s=' + Buffer.from(encodeURI
 const runs = page => page.evaluate(() => !!animInterval);
 const play = async page => { await page.evaluate(() => { stopAnimation(); if (state.phases) loadPhase(0); }); await page.click('#btn-play-anim'); await page.waitForTimeout(120); return runs(page); };
 const asked = page => isOpen(page, 'modal-feature-preview');
+const opens = (page, id = 'modal-feature-preview') => page.locator(`#${id}.open`).waitFor();   // the answer to a tap may come a moment later
 const NEW = { courtdraw_free_court: 'tennis_singles' };
 
 test('a shared play in steps plays for everybody, on any court, with and without an account', async () => {
@@ -124,17 +125,17 @@ test('adding a step, saving a video and sending an own play in steps stay Pro', 
   for (const [f, id] of [['addPhase', 'modal-feature-preview'], ['exportClip', 'modal-feature-preview'], ['shareLink', 'modal-paywall']]) { const { ctx, page } = await open('computer', link(3)); await page.evaluate(f => window[f](), f); await page.waitForTimeout(150); same([await isOpen(page, id), await page.evaluate(() => state.phases.length)], [true, 3], f); await ctx.close(); }
 });
 test('an own board in steps plays for nobody without Pro, also when a link was open before', async () => {
-  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await steps(page, 3); await page.click('#btn-play-anim'); same([await runs(page), await asked(page)], [false, true], 'no link'); await ctx.close();
+  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await steps(page, 3); await page.click('#btn-play-anim'); await opens(page); same(await runs(page), false, 'no link'); await ctx.close();
 });
 test('with one step the button asks as before', async () => {
-  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); same([await runs(page), await asked(page)], [false, true], 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
+  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); await opens(page); same(await runs(page), false, 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
 });
 
 // ── The quiet line ──
 test('under the play one line says that own moving plays are part of Pro', async () => {
   for (const size of ['smallest phone', '375', 'iPhone', '430', 'phone on its side', 'Duo', 'iPad', 'computer']) { const { ctx, page } = await open(size, link(3), { storage: NEW, choice: 'yes' }); const l = page.locator('#share-footer-pro');
     same(await l.innerText(), 'Animate your own plays with Pro', size); const b = await l.boundingBox(), c = await page.locator('#share-footer-cta').boundingBox(); assert(b.height >= 44 && b.x >= 0 && b.x + b.width <= c.x + .5 && c.x + c.width <= SCREENS[size][0] && b.y >= SCREENS[size][1] - 60, `${size}: ${JSON.stringify([b, c])}`);
-    same(await l.evaluate(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight), true, `${size}: cut`); await l.click(); assert(await asked(page), 'the preview'); await page.click('#modal-feature-preview .fp-cta'); same((await events(page, 'paywall_shown')).map(e => e.source), ['shared_play'], 'the source'); same(await page.textContent('#paywall-hero-title'), 'Animate Your Own Plays', 'the headline'); await ctx.close(); }
+    same(await l.evaluate(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight), true, `${size}: cut`); await l.click(); await opens(page); await page.click('#modal-feature-preview .fp-cta'); await opens(page, 'modal-paywall'); same((await events(page, 'paywall_shown')).map(e => e.source), ['shared_play'], 'the source'); same(await page.textContent('#paywall-hero-title'), 'Animate Your Own Plays', 'the headline'); await ctx.close(); }
 });
 test('the line is not there for Pro and Club', async () => {
   for (const plan of ['isPro', 'isClub']) { const { ctx, page } = await open('computer', link(3), { plan }); await page.evaluate(() => markLocks()); assert(!await page.locator('#share-footer-pro').isVisible(), plan); await ctx.close(); }
