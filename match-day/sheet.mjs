@@ -142,7 +142,18 @@ const SIDE = 190, COURT = 236, GAP = 16, FOOT = 18, FONT = 'Helvetica, Arial, sa
 const clean = text => String(text).replace(/[\p{Cc}\p{Cs}\ufffe\uffff]/gu, '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 // court: the drawing of the page, { box, inside }; measure(text, size, bold): its width.
-export function drawSheet(x, court, measure) {
+// The minutes stand beside the changes, below the court. With many players they would
+// be too small there: then they go below everything, in two to four columns. The best
+// sheet has the fewest pages, and then the largest changes.
+// toFill: empty lines for the team, the opponent and the date, if there is room.
+const LEAST = 9, FILL = 26;
+export function drawSheet(x, court, measure, { toFill = false } = {}) {
+  const best = down => [1, 2, 3, 4].map(columns => draw(x, court, measure, columns, down)).filter(Boolean).reduce((a, b) => (b.pages.length < a.pages.length || (b.pages.length === a.pages.length && b.size > a.size) ? b : a));
+  const plain = best(0), filled = toFill && plain.pages.length === 1 ? best(FILL) : null;
+  return (filled?.pages.length === 1 ? filled : plain).pages;
+}
+// { pages, size } with the size of the changes, or null when it does not work like that.
+function draw(x, court, measure, columns, lower) {
   const { title, blocks, players } = readSheet(x), { width: W, height: H } = PAPER, n = v => Math.round(v * 100) / 100;
   const write = (px, y, text, size, { bold = false, end = '' } = {}) => (text === '' ? '' : `<text x="${n(px)}" y="${n(y)}" font-size="${size}"${bold ? ' font-weight="700"' : ''}${end ? ` text-anchor="${end}"` : ''}>${clean(text)}</text>`);
   const rule = (x1, y, x2, wide) => `<path d="M${n(x1)} ${n(y)}H${n(x2)}" stroke="#000" stroke-width="${wide}"/>`;
@@ -190,22 +201,25 @@ export function drawSheet(x, court, measure) {
     });
   };
 
-  const top = 58, left = W - SIDE - GAP, end = H - FOOT, still = !sets && !lines && (blocks.length < 2 || blocks.slice(1).every(b => !b.in.length && !b.out.length && !b.moves.length));
+  const top = 58 + lower, left = W - SIDE - GAP, end = H - FOOT, still = !sets && !lines && (blocks.length < 2 || blocks.slice(1).every(b => !b.in.length && !b.out.length && !b.moves.length));
   const high = rows => rows.reduce((sum_, r) => sum_ + r.height, 0);
-  let rows = [], list = listed;
-  if (!still) for (const all of lines ? [lineRows(false), lineRows(true)] : [listed]) { list = all; for (const [size, apart] of SIZES) { rows = changesIn(size, apart, left, list); if (high(rows) <= end - top) break; } if (high(rows) <= end - top) break; }
+  // Below everything: as many rows of minutes as the columns ask for.
+  const perColumn = Math.ceil(players.length / columns), LOW = LEAST / 0.74, floor = columns === 1 ? end : end - 22 - perColumn * LOW;
+  let rows = [], list = listed, type = SIZES[0][0];
+  if (!still) for (const all of lines ? [lineRows(false), lineRows(true)] : [listed]) { list = all; for (const [size, apart] of SIZES) { type = size; rows = changesIn(size, apart, left, list); if (high(rows) <= floor - top) break; } if (high(rows) <= floor - top) break; }
   const page = [], pages = [page];
-  const head = (to, more) => to.push(write(0, 20, 'Match Day', 22, { bold: true }), write(W, 20, title, 12, { bold: true, end: 'end' }), rule(0, 29, W, 1.5), write(0, 46, more, 12, { bold: true }));
+  const head = (to, more) => to.push(write(0, 20, 'Match Day', 22, { bold: true }), write(W, 20, title, 12, { bold: true, end: 'end' }), rule(0, 29, W, 1.5), write(0, 46 + lower, more, 12, { bold: true }));
+  if (lower) for (const [word, from, to] of [['Team', 0, 190], ['Opponent', 200, 390], ['Date', 400, W]]) page.push(write(from, 49, word, 10), rule(from + measure(word, 10, false) + 5, 50, to, 0.5));
   head(page, lines ? 'Lines' : sets ? 'Sets' : 'Changes');
   let y = top, to = page;
   if (still) page.push(write(0, y + 14, 'Nobody changes.', 14));
-  const fits = high(rows) <= end - top;
+  const fits = high(rows) <= floor - top;
   if (fits) for (const r of rows) { page.push(r.draw(0, y)); y += r.height; }
   else {
     const wide = changesIn(14, 10, W, list);
     rows.forEach((r, i) => {
       let use = to === page ? r : wide[i];
-      if (y + use.height > end) { to = []; pages.push(to); head(to, `${lines ? 'Lines' : sets ? 'Sets' : 'Changes'}, page ${pages.length}`); y = top; use = wide[i]; }
+      if (y + use.height > (to === page ? floor : end)) { to = []; pages.push(to); head(to, `${lines ? 'Lines' : sets ? 'Sets' : 'Changes'}, page ${pages.length}`); y = 58; use = wide[i]; }
       to.push(use.draw(0, y)); y += use.height;
     });
     page.push(write(0, H - 3, lines ? 'The other periods are on page 2.' : sets ? 'The other sets are on page 2.' : 'The changes go on on page 2.', 10, { bold: true }));
@@ -213,13 +227,13 @@ export function drawSheet(x, court, measure) {
 
   // On the right: the start on the court, the bench, and the minutes.
   const x0 = W - SIDE, spots = spotsOf(x), start = blocks[0], courtWide = Math.min(SIDE, COURT * court.box[2] / court.box[3]), courtHigh = courtWide * court.box[3] / court.box[2], x1 = x0 + (SIDE - courtWide) / 2;
-  page.push(write(x0, 46, lines ? 'Line 1 and pair 1' : sets ? 'Set 1' : 'Start', 12, { bold: true }), `<svg x="${n(x1)}" y="54" width="${n(courtWide)}" height="${n(courtHigh)}" viewBox="${court.box.join(' ')}">${court.inside.replace(/<rect width="1000"[^>]*>(<\/rect>)?/, '').replace(/fill="(?!none|white)[^"]*"/g, 'fill="none"').replace(/"white"/g, '"#000"')}</svg>`);
+  page.push(write(x0, 46 + lower, lines ? 'Line 1 and pair 1' : sets ? 'Set 1' : 'Start', 12, { bold: true }), `<svg x="${n(x1)}" y="${54 + lower}" width="${n(courtWide)}" height="${n(courtHigh)}" viewBox="${court.box.join(' ')}">${court.inside.replace(/<rect width="1000"[^>]*>(<\/rect>)?/, '').replace(/fill="(?!none|white)[^"]*"/g, 'fill="none"').replace(/"white"/g, '"#000"')}</svg>`);
   spots.forEach((spot, i) => {
-    const at = onPage(x.game, spot), cx = x1 + courtWide * at.left / 100, cy = 54 + courtHigh * at.top / 100 - 3, name = start.court[i], shown = name === null ? '' : cut(name, 9.5, true, roomFor(x, i) / 100 * courtWide), wide = measure(shown, 9.5, true) + 4;
-    page.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="10" fill="#fff" stroke="#000" stroke-width="1.5"${name === null ? ' stroke-dasharray="3 2"' : ''}/>`, write(cx, cy + 2.8, spot[0], 8, { bold: true, end: 'middle' }));
+    const at = onPage(x.game, spot), cx = x1 + courtWide * at.left / 100, cy = 54 + lower + courtHigh * at.top / 100 - 3, name = start.court[i], shown = name === null ? '' : cut(name, 9.5, true, roomFor(x, i) / 100 * courtWide), wide = measure(shown, 9.5, true) + 4;
+    page.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="10" fill="#fff" stroke="#000" stroke-width="1.5"${name === null ? ' stroke-dasharray="3 2"' : ''}/>`, write(cx, cy + (spot[0].length > 2 ? 2.8 : 3.2), spot[0], spot[0].length > 2 ? 8 : 9, { bold: true, end: 'middle' }));
     if (shown) page.push(`<rect x="${n(cx - wide / 2)}" y="${n(cy + 10.5)}" width="${n(wide)}" height="11" fill="#fff"/>`, write(cx, cy + 19.5, shown, 9.5, { bold: true, end: 'middle' }));
   });
-  let down = 54 + courtHigh + 16;
+  let down = 54 + lower + courtHigh + 16;
   // Never more than five lines, so that the minutes below keep their room.
   const each = SIDE / Math.ceil(start.bench.length / 5) - 8, bench = [[]];
   for (const name of start.bench) { const text = start.bench.length < 6 || measure(start.bench.join(', '), 11, false) < 4 * SIDE ? cut(name, 11, false, SIDE - 8) : cut(name, 11, false, each); if (measure([...bench.at(-1), text].join(', '), 11, false) > SIDE - 6) bench.push([]); bench.at(-1).push(text); }
@@ -231,15 +245,20 @@ export function drawSheet(x, court, measure) {
     page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
     (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
   }
-  down += 9; page.push(write(x0, down, lines ? 'Minutes, about' : sets ? setsWords(x) : 'Minutes', 12, { bold: true })); down += 5;
-  const step = Math.min(16, (end - down) / players.length), size = Math.min(11.5, n(step * 0.74));
-  for (const p of players) {
-    const note = [p.goal ? (p.keeper ? 'in goal' : `${minutes(p.goal)} in goal`) : '', ...p.notes].filter(Boolean).join(', '), small = size * 0.8, wide = note ? measure(note, small, false) + 8 : 0;
-    page.push(rule(x0, down, W, 0.4), write(x0, down + step * 0.74, cut(p.name, size, false, SIDE - (p.libero ? 48 : 28) - wide), size), note ? write(W - 26, down + step * 0.74, note, small, { end: 'end' }) : '', write(W, down + step * 0.74, p.libero ? 'Libero' : minutes(p.total), size, { bold: true, end: 'end' }));
-    down += step;
-  }
+  // The minutes, with what there is to know about a player before the number.
+  if (columns > 1 && down - 8 > floor) return null;
+  const word = lines ? 'Minutes, about' : sets ? setsWords(x) : 'Minutes', from = columns === 1 ? down + 9 : Math.min(floor, end) + 12, across = 18, column = columns === 1 ? SIDE : (W - (columns - 1) * across) / columns;
+  // What is left of the page below the changes and the bench makes the rows higher.
+  const free = columns === 1 || pages.length > 1 ? from : Math.min(from, Math.max(down - 8, y, end - 22 - perColumn * 16) + 12), step = Math.min(16, (end - free - 5) / perColumn), size = Math.min(11.5, n(step * 0.74));
+  if (columns === 1 && size < LEAST) return null;
+  page.push(write(columns === 1 ? x0 : 0, free, word, 12, { bold: true }));
+  players.forEach((p, i) => {
+    const at = columns === 1 ? x0 : Math.floor(i / perColumn) * (column + across), to_ = at + column, line = free + 5 + (i % perColumn) * step, base = line + step * 0.74;
+    const note = [p.goal ? (p.keeper ? 'in goal' : `${minutes(p.goal)} in goal`) : '', ...p.notes].filter(Boolean).join(', '), small = Math.max(LEAST, size * 0.8), room = column - (p.libero ? 48 : 28), told = note ? cut(note, small, false, room * 0.72) : '', wide = told ? measure(told, small, false) + 8 : 0;
+    page.push(rule(at, line, to_, 0.4), write(at, base, cut(p.name, size, false, room - wide), size), told ? write(to_ - 26, base, told, small, { end: 'end' }) : '', write(to_, base, p.libero ? 'Libero' : minutes(p.total), size, { bold: true, end: 'end' }));
+  });
   for (const p of pages) p.push(write(W, H - 3, 'courtdraw.app/match-day', 9, { end: 'end' }));
-  return pages.map(p => p.join(''));
+  return { pages: pages.map(p => p.join('')), size: still ? 0 : fits ? type : 13 };
 }
 // One page, or all of them below each other with a margin, for a picture.
 export function asSvg(pages, title, { margin = 0, scale = 0 } = {}) {
