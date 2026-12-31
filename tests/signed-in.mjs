@@ -65,6 +65,8 @@ const wakeStorage = page => page.evaluate(() => new Promise(done => { const from
 test('homepage, signed out: "Sign in" is there at once, without waiting for Firebase', async () => {
   for (const size of [PHONE, COMPUTER]) { const v = await visitor(size, { session: null }); v.firebase = false; const woke = await wakeStorage(v.page); await v.go('/'); await v.page.waitForSelector('#start-drawing-section', { state: 'attached' });
     const kept = await v.page.evaluate(async () => ({ uid: await keptSession, at: Math.round(performance.now()) })), note = `storage woke in ${woke} ms, the page: ${JSON.stringify(kept)}:`; same(kept.uid, null, note);
+    // The button fades, so it shows with the next frame the browser draws. Nothing else may hold it: the way out after 5 seconds is not good enough.
+    if (size === COMPUTER) await v.page.waitForFunction(() => document.querySelector('#nav-cta-guest a').checkVisibility({ visibilityProperty: true }), null, { polling: 50, timeout: 4000 }).catch(() => {});
     if (size === PHONE) same(await menu(v.page), ['Sign in'], note); else same(await top(v.page), [true, false], note); await v.ctx.close(); }
 });
 test('homepage, signed in: neither while it is not known, then the board and "Sign out"', async () => {
