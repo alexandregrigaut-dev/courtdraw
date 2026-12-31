@@ -13023,6 +13023,7 @@ onAuthStateChanged(auth, async user => {
 
     function showPtChrome() {
       document.body.classList.add('pt-chrome-visible');
+      clearTimeout(_ptWelcomeTimer);   // the one of the start would close them sooner
       clearTimeout(ptHideTimer);
       if (!isPinned()) {
         ptHideTimer = setTimeout(hidePtChrome, HIDE_DELAY);
@@ -13042,6 +13043,7 @@ onAuthStateChanged(auth, async user => {
     document.addEventListener('touchstart', function(e) {
       if (!state.portraitRotated) return;
       if (e.target.closest('#app-header, #phase-bar, #toolbar, #toolbar-pin-btn, #select-action-bar')) {
+        clearTimeout(_ptWelcomeTimer);
         clearTimeout(ptHideTimer);
         if (!isPinned()) ptHideTimer = setTimeout(hidePtChrome, HIDE_DELAY);
       }
