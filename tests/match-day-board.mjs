@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { GAMES, onBoard, onPage, spotsOf } from '../match-day/teams.mjs';
+import { GAMES, SPORTS, onBoard, onPage, spotsOf } from '../match-day/teams.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -50,7 +50,7 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 
 const ALL = Object.entries(GAMES).flatMap(([game, { formations }]) => Object.keys(formations).map(formation => ({ game, formation })));
-const football = game => GAMES[game].sport === 'football';
+const viewOf = game => SPORTS[GAMES[game].sport].view, keeperIn = game => SPORTS[GAMES[game].sport].keeper;
 async function open(b, [width, height]) {
   const phone = Math.min(width, height) < 1000, ctx = await b.newContext({ viewport: { width, height }, screen: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), pwa_banner_dismissed: '1', cd_welcomed: '1', courtdraw_matchday_dismissed: '1' });
@@ -73,15 +73,15 @@ async function board(p, count) {
 // How far from our own goal, and how far from the left of the team, in parts of the pitch.
 const place = ({ x, y }, { left, right, top, bottom }, up, sport) => {
   const h = (x - left) / (right - left), v = (y - top) / (bottom - top);
-  return up ? [1 - v, h] : sport === 'football' ? [h, v] : [1 - h, 1 - v];
+  return up ? [1 - v, h] : SPORTS[sport].view ? [h, v] : [1 - h, 1 - v];
 };
 
 test('the board gets the places of step 2, turned half round when it stands upright', () => {
   for (const s of ALL) spotsOf(s).forEach(spot => {
     const [x, y] = onBoard(s.game, spot, false), up = onBoard(s.game, spot, true), page = onPage(s.game, spot), what = `${s.game} ${s.formation} ${spot[0]}`;
-    if (!football(s.game)) return assert(x === spot[1] / 1000 && y === spot[2] / 600 && `${up}` === `${[x, y]}`, `${what}: basketball stands right as it is`);
+    const view = viewOf(s.game); if (!view) return assert(x === spot[1] / 1000 && y === spot[2] / 600 && `${up}` === `${[x, y]}`, `${what}: basketball stands right as it is`);
     assert(Math.abs(up[0] + x - 1) < 1e-9 && Math.abs(up[1] + y - 1) < 1e-9, `${what}: not turned`);
-    assert(Math.abs((700 - x * 1000) / 578 * 100 - page.top) < 0.01 && Math.abs((y * 600 - 52) / 496 * 100 - page.left) < 0.01, `${what}: another place than in step 2`);
+    assert(Math.abs((view.top - x * 1000) / view.height * 100 - page.top) < 0.01 && Math.abs((y * 600 - view.left) / view.width * 100 - page.left) < 0.01, `${what}: another place than in step 2`);
   });
 });
 
@@ -95,7 +95,7 @@ for (const [name, sizes] of [['upright', [[375, 667], [390, 664], [820, 1180]]],
         const what = `${size.join(' x ')}, ${s.game} ${s.formation}`, { up, men, pitch } = await board(p, spotsOf(s).length); assert(up === (name === 'upright'), `${what}: the board stands ${up ? 'upright' : 'on its side'}`);
         men.forEach((a, i) => men.slice(0, i).forEach(c => { const gap = Math.hypot(a.x - c.x, a.y - c.y) - (a.d + c.d) / 2; assert(gap >= 8, `${what}: ${gap.toFixed(1)} px between ${c.pos} and ${a.pos}`); }));
         for (const m of men) assert(m.left >= pitch.left - 1 && m.right <= pitch.right + 1 && m.top >= pitch.top - 1 && m.bottom <= pitch.bottom + 1, `${what}: ${m.pos} is not on the pitch`);
-        if (!football(s.game)) continue;
+        if (!viewOf(s.game)) continue;
         const [keeper, ...others] = men; assert(keeper.pos === 'GK' && others.every(m => (up ? m.y < keeper.y : m.x > keeper.x)), `${what}: our goal is at the wrong end`);
         assert((up ? pitch.bottom - keeper.bottom : keeper.left - pitch.left) >= 2, `${what}: the goalkeeper is on the line`);
       }
@@ -104,9 +104,9 @@ for (const [name, sizes] of [['upright', [[375, 667], [390, 664], [820, 1180]]],
   }, 'browser');
 
 test('from step 2 to the board: every player is on the same place of the pitch, left is left and right is right', async b => {
-  for (const [size, up] of [[[390, 844], true], [[820, 1180], true], [[844, 390], false]]) for (const [game, formation] of [['9v9', '3-2-3'], ['11v11', '5-3-2'], ['5v5', '']]) {
+  for (const [size, up] of [[[390, 844], true], [[820, 1180], true], [[844, 390], false]]) for (const [game, formation] of [['9v9', '3-2-3'], ['11v11', '5-3-2'], ['5v5', ''], ...(size[0] === 390 ? [['football_5v5', '2-2'], ['futsal', '1-2-1'], ['handball', ''], ['netball', ''], ['hockey_7v7', '3-2-1'], ['lacrosse', ''], ['water_polo', ''], ['floorball', '']] : [])]) {
     const { ctx, p } = await open(b, size), what = `${size.join(' x ')}, ${game} ${formation}`, sport = GAMES[game].sport; await p.goto(`${BASE}/match-day/?sport=${sport}`);
-    await p.fill('#names', Array.from({ length: 14 }, (_, i) => `P${i + 1}`).join('\n')); if (game !== '5v5') await p.locator(`[name="size"][value="${game}"]`).evaluate(e => e.click());
+    await p.fill('#names', Array.from({ length: 14 }, (_, i) => `P${i + 1}`).join('\n')); if (GAMES[game].size) await p.locator(`[name="size"][value="${game}"]`).evaluate(e => e.click());
     await p.click('#bar [data-go="line-up"]'); if (formation) await p.selectOption('#formation', formation);
     const page = await p.evaluate(sport => { const box = r => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }); return { pitch: box(document.querySelectorAll(`.court svg[data-sport="${sport}"] rect`)[1].getBoundingClientRect()), men: [...document.querySelectorAll('#men button')].map(e => ({ pos: e.firstChild.textContent, ...box(e.firstChild.getBoundingClientRect()) })) }; }, sport);
     await p.click('#bar [data-go="plan"]'); await p.click('#to-board'); const there = await board(p, page.men.length); assert(there.up === up, `${what}: the board stands the other way`);

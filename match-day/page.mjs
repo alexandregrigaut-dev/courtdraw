@@ -1,7 +1,7 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, canChangeKeeper, complete, fresh, isState, noteOf, onBoard, onPage, parseNames, roomFor, setFormation, setGame, setNote, setText, setTime, spotsOf, swap } from './teams.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, isState, noteOf, onBoard, onPage, parseNames, roomFor, setFormation, setGame, setNote, setText, setTime, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
 import { backToFair, blocksOf, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from './schedule.mjs';
 import { asSvg, drawSheet, pack, pictureSize, readSheet, relabel, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
@@ -18,6 +18,14 @@ const isApp = document.body.hasAttribute('data-app'), HOME = isApp ? 'https://co
 const isShared = typeof window.sharedSheet === 'string', shared = isShared ? unpack(window.sharedSheet) : null;
 
 // ── On this device ───────────────────────────────────────────────────────────
+// The two sports used last have a button, the last one first; the others are one
+// tap away. Kept apart from the team: "Start again" deletes that, and this stays.
+let recent = ['football', 'basketball'];
+const lastFirst = sport => [sport, ...recent.filter(x => x !== sport)].slice(0, 2);
+try {
+  for (const sport of isShared ? [] : JSON.parse(localStorage.getItem(`${KEY}_sports`) ?? '[]').reverse()) if (Object.hasOwn(SPORTS, sport)) recent = lastFirst(sport);
+  state = setGame(state, SPORTS[recent[0]].first);
+} catch { /* nothing there, or not ours */ }
 try {
   const kept = isShared ? null : JSON.parse(localStorage.getItem(KEY));
   const mine = s => !!s && isState(complete(s));
@@ -26,8 +34,12 @@ try {
     undo = Array.isArray(kept.undo) ? kept.undo.filter(u => mine(u?.state) && typeof u.what === 'string').map(u => ({ ...u, state: complete(u.state) })) : [];
   }
 } catch { /* nothing there, or not ours */ }
+recent = lastFirst(GAMES[state.game].sport);
 function keep() {
   if (isShared) return;
+  const { sport } = GAMES[state.game], last = JSON.stringify(lastFirst(sport));
+  if (!recent.includes(sport)) recent = lastFirst(sport);
+  try { if (last !== (localStorage.getItem(`${KEY}_sports`) ?? '["football","basketball"]')) localStorage.setItem(`${KEY}_sports`, last); } catch { /* said below */ }
   try { localStorage.setItem(KEY, JSON.stringify({ v: 1, state, undo, step })); canKeep = true; }
   catch { canKeep = false; }
   $('not-kept').hidden = canKeep;
@@ -35,7 +47,7 @@ function keep() {
 
 // ?sport= chooses the sport while there are no players yet, and leaves the address.
 {
-  const here = new URL(location.href), game = { football: '9v9', basketball: '5v5' }[here.searchParams.get('sport')];
+  const here = new URL(location.href), word = (here.searchParams.get('sport') ?? '').toLowerCase().replace(/[\s-]+/g, '_'), game = Object.hasOwn(SPORTS, word) && SPORTS[word].first;
   if (game && !isShared && !state.names.length && GAMES[state.game].sport !== GAMES[game].sport) { state = setGame(state, game); undo = []; keep(); }
   if (here.searchParams.has('sport')) { here.searchParams.delete('sport'); history.replaceState(history.state, '', here); }
 }
@@ -96,13 +108,14 @@ function buttons(box, count, make) {
 }
 function show() {
   if (isShared) return;
-  const { sport, formations } = GAMES[state.game], football = sport === 'football';
+  const { sport, formations, size } = GAMES[state.game], { keeper } = SPORTS[sport];
   document.body.dataset.step = step;
   for (const b of document.querySelectorAll('[data-go]')) if (b.dataset.go === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-  for (const r of document.querySelectorAll('[name="sport"]')) r.checked = r.value === sport;
-  for (const r of document.querySelectorAll('[name="size"]')) r.checked = r.value === state.game;
-  $('sizes').hidden = !football;
-  $('goal-first').hidden = !football;
+  document.querySelectorAll('[name="sport"]').forEach((r, i) => { r.value = recent[i]; r.nextSibling.textContent = SPORTS[recent[i]].name; r.checked = recent[i] === sport; });
+  for (const b of document.querySelectorAll('[data-sport]:not(svg)')) b.hidden = recent.includes(b.dataset.sport);
+  for (const r of document.querySelectorAll('[name="size"]')) { r.parentNode.hidden = GAMES[r.value].sport !== sport; r.checked = r.value === state.game; }
+  $('sizes').hidden = !size;
+  $('goal-first').hidden = !keeper;
   if ($('names').value !== state.text) $('names').value = state.text;
   const typed = parseNames(state.text).length;
   $('count').textContent = typed;
@@ -119,15 +132,20 @@ function show() {
   $('second-box').hidden = !state.keeperChanges || state.names.length < 2;
   options($('second'), state.names.filter(n => n !== state.court[0]).map(n => [n, n]), secondKeeper(state));
 
-  $('formation-box').hidden = !football;
+  $('formation-box').hidden = Object.keys(formations).length < 2;
   options($('formation'), Object.keys(formations).map(f => [f, f]), state.formation);
-  for (const c of document.querySelectorAll('.court svg')) c.toggleAttribute('hidden', c.dataset.sport !== sport);
+  for (const c of document.querySelectorAll('.court')) showCourt(c, sport);
 
   team('line-up', $('men'), $('bench'));
   $('nobody').hidden = !!state.bench.length;
   $('out').hidden = $('to-board').hidden = !state.names.length;
   if (!state.names.length) askNames(false);
   showPlan();
+}
+// A court that is shown from end to end is narrower, or it would not fit on a phone.
+function showCourt(court, sport) {
+  for (const c of court.querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== sport);
+  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread);
 }
 function options(select, all, value) {
   const of = JSON.stringify(all);
@@ -412,10 +430,10 @@ $('with-names').addEventListener('click', () => share(true));
 
 // To the board, with positions and no names. It takes a waiting play from here.
 function queuePlay(s) {
-  const football = GAMES[s.game].sport === 'football', upright = innerHeight > innerWidth * 1.1;      // the rule of the board
+  const upright = innerHeight > innerWidth * 1.1;      // the rule of the board
   try {
     sessionStorage.setItem('courtdraw_queued_play', JSON.stringify({
-      name: football ? `${s.game}, ${s.formation}` : 'Basketball 5v5', courtId: football ? 'football_full' : 'basketball_half',
+      name: GAMES[s.game].play ?? titleOf(s), courtId: sportOf(s).court,
       tokens: spotsOf(s).map(spot => ({ team: 'blue', label: spot[0], pct: onBoard(s.game, spot, upright) })), objects: [], phases: [], currentPhase: 0,
     }));
   } catch { /* storage blocked: the board opens as usual */ }
@@ -475,7 +493,7 @@ if (isApp && !isShared) {
   const team = text && markOf(text) !== known ? unpackTeam(text) : null;
   if (team?.names.length && packTeam(team) !== packTeam(state)) {
     const { names, game } = team, first = names.slice(0, 3).join(', '), own = state.names.length;
-    $('carried-words').textContent = `Keep the line-up from your browser? ${GAMES[game].sport === 'football' ? game : 'Basketball'}, ${names.length} ${names.length === 1 ? 'player' : 'players'}: ${first}${names.length > 3 ? '…' : ''}${own ? ' It takes the place of the one here.' : ''}`;
+    $('carried-words').textContent = `Keep the line-up from your browser? ${GAMES[game].title}, ${names.length} ${names.length === 1 ? 'player' : 'players'}: ${first}${names.length > 3 ? '…' : ''}${own ? ' It takes the place of the one here.' : ''}`;
     $('carried').hidden = false;
     const answer = yes => {
       forgetCarried(text); $('carried').hidden = true;
@@ -493,7 +511,7 @@ function showShared() {
   if (!shared) return;
   const { title, blocks, players } = readSheet(shared), all = blocksOf(shared) * lengthOf(shared), spots = spotsOf(shared), item = (className, inside) => el('li', '', el('div', className, ...inside));
   $('shared-title').textContent = title;
-  for (const c of $('shared-court').querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== GAMES[shared.game].sport);
+  showCourt($('shared-court'), GAMES[shared.game].sport);
   $('shared-men').replaceChildren(...spots.map((spot, i) => {
     const name = blocks[0].court[i], man = el('div', name === null ? 'empty' : '', el('i', '', spot[0]), ' ', el('b', '', name ?? '')), { left, top } = onPage(shared.game, spot);
     man.style.left = `${left}%`; man.style.top = `${top}%`; man.style.width = `max(var(--man), ${roomFor(shared, i)}%)`;
@@ -509,7 +527,7 @@ function showShared() {
 // ── The rest ─────────────────────────────────────────────────────────────────
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, true); });
 document.addEventListener('change', e => {
-  if (e.target.name === 'sport') change(setGame(state, e.target.value === 'basketball' ? '5v5' : '9v9'), 'the sport');
+  if (e.target.name === 'sport') { moreSports(false); change(setGame(state, SPORTS[e.target.value].first), 'the sport'); }
   if (e.target.name === 'size') change(setGame(state, e.target.value), 'the number of players');
   if (e.target.name === 'changes') change({ ...state, changes: +e.target.value }, 'the number of changes');
   if (e.target.name === 'keeper') change({ ...state, keeperChanges: e.target.value === 'changes' }, 'the goalkeeper');
@@ -517,18 +535,26 @@ document.addEventListener('change', e => {
   if (e.target.id === 'second') change({ ...state, second: e.target.value }, 'the goalkeeper');
   if (e.target.id === 'formation') change(setFormation(state, e.target.value), 'the formation');
 });
+// The other sports open below the two, and close again with the choice.
+function moreSports(open) { $('all-sports').hidden = !open; $('more-sports').setAttribute('aria-expanded', open); }
+$('more-sports').addEventListener('click', () => moreSports($('all-sports').hidden));
+$('all-sports').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  recent = [b.dataset.sport, GAMES[state.game].sport]; moreSports(false);
+  change(setGame(state, SPORTS[b.dataset.sport].first), 'the sport'); document.querySelector('[name="sport"]').focus({ preventScroll: true });
+});
 const time = (part, n) => { const next = setTime(state, { [part]: n }); change(next, 'the time', { say: `${next[part]} ${part}. ${rhythm(next)}` }); };
-// Minutes go up and down by five in football, by one in basketball.
+// Minutes go up and down by five or by one: see SPORTS.
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-more]'); if (!b) return;
-  const part = b.dataset.more, by = +b.dataset.by, step = part === 'minutes' && GAMES[state.game].sport === 'football' ? 5 : 1;
+  const part = b.dataset.more, by = +b.dataset.by, step = part === 'minutes' ? sportOf(state).step : 1;
   time(part, Math.max(1, by > 0 ? (Math.floor(state[part] / step) + 1) * step : (Math.ceil(state[part] / step) - 1) * step));
 });
 $('undo').addEventListener('click', takeBack);
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); takeBack(); }
   if (e.key !== 'Escape') return;
-  if (!$('ask-names').hidden) askNames(false, true); else if (drag) endDrag(false); else if (chosen) { chosen = null; show(); tell(''); }
+  if (!$('all-sports').hidden) { moreSports(false); $('more-sports').focus(); } else if (!$('ask-names').hidden) askNames(false, true); else if (drag) endDrag(false); else if (chosen) { chosen = null; show(); tell(''); }
 });
 $('names').addEventListener('beforeinput', e => { if (e.inputType === 'historyUndo') { e.preventDefault(); takeBack(); } });
 
@@ -536,7 +562,7 @@ function ask(open) { $('sure').hidden = !open; $('again').hidden = open; (open ?
 $('again').addEventListener('click', () => ask(true));
 $('no').addEventListener('click', () => ask(false));
 $('yes').addEventListener('click', () => {
-  state = fresh(); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
+  state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = null;
   hideOffer(); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
   ask(false); tell('Everything is deleted.'); $('names').focus();
 });
