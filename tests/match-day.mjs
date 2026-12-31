@@ -90,7 +90,7 @@ test('time: only changes that divide well, and what the coach has set stays', ()
 
 test('every formation has the right number of players, and 11v11 is the one of the board', () => {
   for (const [game, { sport, formations }] of Object.entries(GAMES)) for (const [name, spots] of Object.entries(formations)) {
-    const size = { futsal: 5, handball: 7, netball: 7, lacrosse: 10, water_polo: 7, floorball: 6, volleyball: 6 }[game] ?? parseInt(game.replace(/^\D*/, ''), 10);
+    const size = { futsal: 5, handball: 7, netball: 7, lacrosse: 10, water_polo: 7, floorball: 6, volleyball: 6, ice_hockey: 6 }[game] ?? parseInt(game.replace(/^\D*/, ''), 10);
     same([spots.length, linesOf({ game, formation: name }).length], [size, size], `${game} ${name}`);
     if (SPORTS[sport].keeper) assert(spots[0][0] === 'GK' && spots.slice(1).every(p => p[0] !== 'GK'), `${game} ${name}: the goalkeeper`);
     if (/\d/.test(name)) same(name.split('-').reduce((a, x) => a + +x, 1), spots.length, name);
@@ -100,7 +100,7 @@ test('every formation has the right number of players, and 11v11 is the one of t
   // The other sports: the players of the board, who stand where they stand there or near.
   const near = (spots, tokens, what) => { same(spots.map(x => x[0]), tokens.map(t => t.label), `${what}: the players`); spots.forEach(([pos, x, y], i) => assert(Math.hypot(x - tokens[i].pct[0] * 1000, y - tokens[i].pct[1] * 600) < 20, `${what}: ${pos}`)); }, ours = t => t.team === 'blue';
   for (const [game, id] of [['futsal', 'futsal'], ['hockey_11v11', 'field_hockey']]) for (const [name, spots] of Object.entries(GAMES[game].formations)) near(spots, FORMATIONS[id].find(f => f.id === name).tokens.filter(ours), `${game} ${name}`);
-  for (const game of ['netball', 'lacrosse', 'water_polo', 'floorball', 'handball']) same(GAMES[game].formations[''].map(x => x[0]).sort(), getDefaultTokens(game).filter(ours).map(t => t.label).sort(), game);
+  for (const game of ['netball', 'lacrosse', 'water_polo', 'floorball', 'handball', 'ice_hockey']) same(GAMES[game].formations[''].map(x => x[0]).sort(), getDefaultTokens(game).filter(ours).map(t => t.label).sort(), game);
   same(GAMES['5v5'].formations[''], FORMATIONS.basketball_half.find(f => f.id === 'man').tokens.filter(t => t.team === 'blue').map(t => [t.label, Math.round(t.pct[0] * 1000), Math.round(t.pct[1] * 600)]), 'basketball');
 });
 
@@ -334,7 +334,10 @@ test('small phones and large text: nothing too wide, nothing on top of each othe
       if (size[0] < 900) await p.click('.steps [data-go="line-up"]');
       for (const f of Object.keys(formations)) { if (Object.keys(formations).length > 1) await p.selectOption('#formation', f); good(await look(`${game} ${f}`)); }
     }
-    if (size[0] < 900) await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); const bar = await p.$eval('#bar', e => Math.round(e.offsetHeight / innerHeight * 100)); assert(bar <= 60, `${size} text ${text}: the bar with its message covers ${bar}% of the screen`); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
+    // By lines, which is the last sport; then the plan of one that has a bench.
+    if (size[0] < 900) await p.click('.steps [data-go="match"]'); await p.check('[name="equal"][value="equal"]'); good(await look('by lines')); if (size[0] < 900) await p.click('.steps [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); good(await look('plan by lines')); await row(p, 1).click();
+    if (size[0] < 900) await p.click('.steps [data-go="match"]'); await p.check('[name="sport"][value="volleyball"]'); await p.check('[value="volleyball_4v4"]');
+    if (size[0] < 900) await p.click('.steps [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); const bar = await p.$eval('#bar', e => Math.round(e.offsetHeight / innerHeight * 100)); assert(bar <= 60, `${size} text ${text}: the bar with its message covers ${bar}% of the screen`); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
     assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
 }, 'browser');

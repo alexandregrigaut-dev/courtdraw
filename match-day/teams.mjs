@@ -32,6 +32,8 @@ export const MOST = 24, LONGEST = 30, MOST_PERIODS = 4, MOST_MINUTES = 60;
 //           sets there can be, 3 or 5, a set counts as 1 in `minutes`, and
 //           `changes` is 1 when pairs change in the middle of each set. allSets is
 //           there and true when all are played, liberos when there is one or two
+//   units   whole lines change on the go: see lines.mjs. 'always', or as a 'choice'
+//   time    what is shared there, when it is not called time
 export const SPORTS = {
   basketball: { name: 'Basketball', court: 'basketball_half', view: null, keeper: false, down: true, step: 1, first: '5v5' },
   football: { name: 'Football / Soccer', court: 'football_full', view: { width: 496, height: 578, left: 52, top: 700, spread: [190, 440], rows: [91, 73, 11] }, keeper: true, down: false, step: 5, first: '9v9' },
@@ -41,8 +43,9 @@ export const SPORTS = {
   field_hockey: { name: 'Field hockey', court: 'field_hockey', view: { width: 496, height: 578, left: 52, top: 671, spread: [160, 430], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'hockey_11v11' },
   lacrosse: { name: 'Men’s lacrosse', court: 'lacrosse', view: { width: 480, height: 876, left: 60, top: 938 }, keeper: true, down: true, step: 1, first: 'lacrosse' },
   water_polo: { name: 'Water polo', court: 'water_polo', view: { width: 446, height: 520, left: 77, top: 652, spread: [200, 380], rows: [88.5, 71, 11] }, keeper: true, down: true, step: 1, first: 'water_polo' },
-  floorball: { name: 'Floorball', court: 'floorball', view: { width: 446, height: 520, left: 77, top: 582, spread: [240, 360], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'floorball' },
+  floorball: { name: 'Floorball', court: 'floorball', view: { width: 446, height: 520, left: 77, top: 582, spread: [240, 360], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, units: 'choice', first: 'floorball' },
   volleyball: { name: 'Volleyball', court: 'volleyball', view: { width: 446, height: 458, left: 77, top: 520 }, keeper: false, down: false, step: 1, sets: true, first: 'volleyball' },
+  ice_hockey: { name: 'Ice hockey', court: 'ice_hockey', view: { width: 446, height: 520, left: 77, top: 582, spread: [220, 380], rows: [88.5, 71, 11] }, keeper: true, down: true, step: 1, units: 'always', time: 'ice', first: 'ice_hockey' },
 };
 export const sportOf = s => SPORTS[GAMES[s.game].sport];
 
@@ -113,6 +116,8 @@ export const GAMES = {
   volleyball_4v4: { sport: 'volleyball', title: 'Volleyball 4v4', size: '4v4', lines: Array(4).fill('P'), time: [3, 1, 0], formations: {
     Diamond: [['P1', 170, 300], ['P2', 390, 450], ['P3', 420, 300], ['P4', 390, 150]],
     Square: [['P1', 190, 420], ['P2', 410, 420], ['P3', 410, 180], ['P4', 190, 180]] } },
+  ice_hockey: { sport: 'ice_hockey', title: 'Ice hockey', lines: ['GK', 'D', 'D', 'A', 'A', 'A'], time: [3, 15, 0], formations: {
+    '': [['GK', 150, 300], ['LD', 220, 180], ['RD', 220, 420], ['LW', 380, 150], ['C', 320, 300], ['RW', 380, 450]] } },
 };
 // Defence, midfield and attack are in the name of the formation: a wing-back
 // belongs to the five of 3-5-2 and to the five of 5-3-2.
@@ -193,6 +198,7 @@ export function setText(s, text) {
   const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second), liberos = liberosOf(s).map(keep).filter(Boolean);
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
+  if (s.units) s = { ...s, units: { ...s.units, own: s.units.own.map(x => ({ ...x, order: x.order.map(keep) })) } };
   return seated({ ...withLiberos(s, liberos), text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
 
@@ -204,6 +210,16 @@ export function setAllSets({ allSets, ...s }, all) { return all ? { ...s, allSet
 export function setLiberos(s, now) {
   const court = s.court.map(n => (now.includes(n) ? null : n)), back = liberosOf(s).filter(n => !now.includes(n));
   return seated({ ...withLiberos(s, now), court, bench: [...s.bench.filter(n => !now.includes(n)), ...back] });
+}
+
+// By lines, or by minutes as before.
+export function setByLines({ units, ...s }, yes) { return yes ? { ...s, units: units ?? { count: null, share: false, own: [] } } : s; }
+function areUnits(s) {
+  const { units } = s, kind = sportOf(s).units;
+  if (units === undefined) return kind !== 'always';
+  const number = n => Number.isInteger(n) && n >= 1 && n <= 4;
+  return !!kind && !!units && typeof units === 'object' && typeof units.share === 'boolean' && (units.count === null || (Array.isArray(units.count) && units.count.length === 2 && units.count.every(number)))
+    && Array.isArray(units.own) && units.own.every(x => x && number(x.period) && Array.isArray(x.order) && x.order.every(n => s.names.includes(n)));
 }
 
 // Everybody on the court finds a place in the new formation: his position, or one
@@ -229,6 +245,7 @@ export function setGame(s, game) {
   // A time in sets says nothing about one in minutes, nor when somebody comes.
   if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
   if (!GAMES[game].libero) s = setLiberos(s, []);
+  s = setByLines(s, SPORTS[GAMES[game].sport].units === 'always');
   const formation = Object.keys(GAMES[game].formations)[0], size = GAMES[game].formations[formation].length;
   const usual = timeOf(s.game), untouched = Object.keys(usual).every(k => usual[k] === s[k]);      // a time the coach has set stays
   const next = { ...s, ...(untouched ? timeOf(game) : {}), game, formation };
@@ -246,7 +263,7 @@ export function setTime(s, part) {
   return next;
 }
 // A goalkeeper, and a half-time to change at.
-export const canChangeKeeper = s => sportOf(s).keeper && s.periods % 2 === 0;
+export const canChangeKeeper = s => sportOf(s).keeper && (s.units ? s.names.length > 1 : s.periods % 2 === 0);
 
 // Two places change what they hold: { court: 3 } and { bench: 0 }.
 export function swap(s, a, b) {
@@ -268,7 +285,7 @@ export const complete = s => ({ second: null, notes: [], edits: [], remade: fals
 export function isState(s) {
   const text = x => typeof x === 'string';
   if (!s || !GAMES[s.game]?.formations[s.formation] || !text(s.text) || ![s.names, s.court, s.bench].every(Array.isArray)) return false;
-  if (!isTime(s) || typeof s.keeperChanges !== 'boolean') return false;
+  if (!isTime(s) || !areUnits(s) || typeof s.keeperChanges !== 'boolean') return false;
   const ours = n => n === null || s.names.includes(n), minute = m => Number.isInteger(m * 2) && m >= 0, blocks = s.periods * (s.changes + 1);
   if (!Array.isArray(s.notes) || !Array.isArray(s.edits) || typeof s.remade !== 'boolean' || !ours(s.second)) return false;
   if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;

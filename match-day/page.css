@@ -82,11 +82,19 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .men b { display: block; width: fit-content; max-width: 100%; margin: -3px auto 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; background: #0b1220; color: #fff; border-radius: 5px; font-weight: 700; font-size: min(0.8125rem, 16px); line-height: 1.4; }
 .men .empty i { background: rgba(11, 18, 32, 0.55); color: #fff; border-style: dashed; }
 .men .empty b { visibility: hidden; }
+.men .turns b { visibility: visible; font-weight: 600; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bench-title { margin: 12px 0 6px; }
 .bench { display: flex; flex-wrap: wrap; gap: 8px; }
 .bench button { min-height: 48px; min-width: 48px; max-width: 100%; padding: 6px 14px; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border: 2px solid #60a5fa; border-radius: 24px; font-weight: 700; }
 .bench i { display: none; }
+/* The other lines: each one begins a row. */
+.bench.in-lines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bench.in-lines .first { grid-column-start: 1; }
+.bench.in-lines button { padding: 4px 6px; border-radius: 14px; }
+.bench.in-lines i { display: block; font-style: normal; font-weight: 600; font-size: 0.8125rem; line-height: 1.3; color: var(--soft); }
+.bench.in-lines [aria-pressed="true"] i, .bench.in-lines .over i { color: #0b1220; }
+.bench.in-lines b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [aria-pressed="true"] { z-index: 2; }
 .men [aria-pressed="true"] i, .bench [aria-pressed="true"], .men .over i, .bench .over { background: #fde047; color: #0b1220; border-color: #fff; }
 .men [aria-pressed="true"] i, .men .over i { box-shadow: 0 0 0 4px #0b1220; }
@@ -109,6 +117,10 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .time-of { flex: none; min-width: 4.1rem; font-size: 1.75rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
 #changes li:first-child .time-of, .in-sets .time-of { font-size: 1.25rem; }
 .in-sets .line > i { width: 3.6rem; }
+[data-head]:not([data-head=""])::before { content: attr(data-head); display: block; padding: 14px 0 4px; font-weight: 800; }
+.line .same b { font-weight: 500; }
+#lines-box [role="radiogroup"] + [role="radiogroup"], #share-box { margin-top: 12px; }
+.by-turns { font-size: 0.9375rem; color: var(--soft); }
 .time-of small { display: block; font-size: 0.8125rem; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
 /* With large text the names go below the time. */
 .who { flex: 1 1 10rem; min-width: 0; font-size: 1.0625rem; line-height: 1.35; }
