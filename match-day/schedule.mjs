@@ -1,6 +1,7 @@
 // Match Day: from the line-up to the plan, with names and minutes, and the
 // changes the coach makes in it. Who plays when comes from plan.mjs.
 import { changesBetween, fairPlan } from './plan.mjs';
+import { changePlaces, lineBlocks, linePlayers, lineSheet, linesKey } from './lines.mjs';
 import { canChangeKeeper, liberosOf, linesOf, noteOf, sportOf, spotsOf } from './teams.mjs';
 
 export const blocksOf = s => s.periods * (s.changes + 1), lengthOf = s => s.minutes / (s.changes + 1);
@@ -36,7 +37,7 @@ export function inputOf(s) {
 }
 
 let lastKey = null, lastPlan = null;
-export const isReady = s => JSON.stringify(inputOf(s)) === lastKey;
+export const isReady = s => !!s.units || JSON.stringify(inputOf(s)) === lastKey;
 function fair(s) {
   const input = inputOf(s), key = JSON.stringify(input);
   if (key !== lastKey) { lastPlan = fairPlan(input); if (sportOf(s).sets) lastPlan = { ...lastPlan, court: ifPlayed(s, input, lastPlan.court) }; lastKey = key; }
@@ -68,6 +69,7 @@ function inPlace(s, courts) {
 }
 // An edit is for one plan. When another one is made, it is gone.
 export function settle(before, after) {
+  if (after.units) return after.units.own.length && (!before.units || linesKey(before) !== linesKey(after)) ? { ...after, edits: [], remade: true, units: { ...after.units, own: [] } } : after.edits.length ? { ...after, edits: [] } : after;
   return after.edits.length && JSON.stringify(inputOf(before)) !== JSON.stringify(inputOf(after)) ? { ...after, edits: [], remade: true } : after;
 }
 
@@ -75,6 +77,7 @@ export function settle(before, after) {
 //   court    a name or null for each spot, the goalkeeper first
 //   players  [{ name, goal, field, total, fair, keeper, note }]  in minutes
 export function schedule(s) {
+  if (s.units) return byLines(s);
   const plan = fair(s), length = lengthOf(s), goal = sportOf(s).keeper, name = p => (p === null ? null : s.names[p]);
   const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name));
   const courts = inPlace(s, base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court)), sure = courts.slice(0, sureOf(s));
@@ -84,6 +87,13 @@ export function schedule(s) {
     return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null || libero ? null : x.target * length, keeper: x.target === null && all === inGoal, ...(libero ? { libero } : {}), ...timeThere(s, who), note: noteOf(s, who) };
   });
   return { blocks, players, words: s.names.length ? words(s, courts, base, players) : [] };
+}
+// The same for a team that plays by lines: a block is a line or a pair of a period.
+function byLines(s) {
+  const sheet = lineSheet(s), blocks = lineBlocks(s, sheet), empty = Math.max(0, 6 - s.names.length), over = blocks[0]?.over ?? [], words = [];
+  if (s.names.length && empty) words.push(empty === 1 ? 'You are one player short: a spot stays empty.' : `You are ${empty} players short: some spots stay empty.`);
+  if (over.length) words.push(`${over.join(', ')} ${over.length === 1 ? 'is' : 'are'} in no line. Choose more lines or pairs in step 1.`);
+  return { sheet, words, players: linePlayers(s, sheet), blocks: blocks.map(b => ({ ...b, edited: b.first && s.units.own.some(e => e.period === b.period) })) };
 }
 // From who is where in each block: who comes, who goes, who moves. Also for a
 // sheet that was shared.
@@ -144,6 +154,10 @@ function words(s, courts, base, players) {
 // The coach swaps two in a block. The first block is the line-up itself; in the
 // others it is an edit, and gone when the block is as it was.
 export function swapInBlock(s, b, one, two) {
+  if (s.units) {
+    const x = schedule(s).blocks[b], name = at => ('court' in at ? x.court[at.court] : x.bench[at.bench]);
+    return name(one) === null || name(two) === null ? s : settle(s, changePlaces(s, name(one), name(two), x.period));
+  }
   const block = schedule(s).blocks[b], court = [...block.court], bench = [...block.bench];
   const list = at => ('court' in at ? [court, at.court] : [bench, at.bench]), [la, i] = list(one), [lb, j] = list(two);
   [la[i], lb[j]] = [lb[j], la[i]];
@@ -155,4 +169,4 @@ export function swapInBlock(s, b, one, two) {
   const others = s.edits.filter(e => e.block !== b), was = schedule({ ...s, edits: others }).blocks[b].court;
   return { ...s, remade: false, edits: JSON.stringify(court) === JSON.stringify(was) ? others : [...others, { block: b, court }] };
 }
-export const backToFair = s => ({ ...s, edits: [], remade: false });
+export const backToFair = s => ({ ...s, edits: [], remade: false, ...(s.units ? { units: { ...s.units, own: [] } } : {}) });

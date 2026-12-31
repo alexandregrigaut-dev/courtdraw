@@ -29,7 +29,7 @@ export function files(root) {
   const scriptOf = (...names) => names.map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
   const stepper = (id, words) => `<div class="part"><label for="${id}">${words}</label><div class="stepper"><button type="button" data-more="${id}" data-by="-1" aria-label="Fewer ${id}">−</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="${id}" data-by="1" aria-label="More ${id}">+</button></div></div>`;
   const choice = (name, all) => `<div class="choice"${name === 'size' ? ' id="sizes"' : ''}>${all.map(([value, words]) => `<label><input type="radio" name="${name}" value="${value}"><span>${words}</span></label>`).join('')}</div>`;
-  const script = scriptOf('plan', 'teams', 'schedule', 'sheet', 'carry', 'install', 'page');
+  const script = scriptOf('plan', 'teams', 'lines', 'schedule', 'sheet', 'carry', 'install', 'page');
   const icons = `<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -104,11 +104,25 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <textarea id="names" rows="8" placeholder="Leo&#10;Mia&#10;7 Sam" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="about-names"></textarea>
     <p class="note" id="about-names">First names or numbers are enough, one per line. Names stay on this device. <span id="goal-first">The first one starts in goal.</span></p>
     <p class="note warn" id="too-many" hidden>24 players is the most. Any after that are left out.</p>
+    <fieldset id="kind-box" hidden>
+      <legend>Plan</legend>
+      ${choice('kind', [['minutes', 'By minutes'], ['lines', 'By lines']])}
+    </fieldset>
     <fieldset class="time" id="time-box">
       <legend>Time</legend>
       <div class="parts">${stepper('periods', 'Periods')}${stepper('minutes', 'Minutes each')}</div>
-      <div role="radiogroup" aria-labelledby="changes-words" aria-describedby="every"><p class="sub" id="changes-words">Changes in each period</p>${choice('changes', [0, 1, 2, 3, 4, 5].map(n => [n, n]))}</div>
+      <div role="radiogroup" id="changes-box" aria-labelledby="changes-words" aria-describedby="every"><p class="sub" id="changes-words">Changes in each period</p>${choice('changes', [0, 1, 2, 3, 4, 5].map(n => [n, n]))}</div>
       <p class="note" id="every"></p>
+    </fieldset>
+    <fieldset class="time" id="lines-box" hidden>
+      <legend>Lines</legend>
+      <div id="count-box">
+        <div role="radiogroup" aria-labelledby="lines-words" aria-describedby="fit"><p class="sub" id="lines-words">Lines of three</p>${choice('lines', [1, 2, 3, 4].map(n => [n, n]))}</div>
+        <div role="radiogroup" aria-labelledby="defenders-words" aria-describedby="fit"><p class="sub" id="defenders-words">Pairs of defenders</p>${choice('defenders', [1, 2, 3, 4].map(n => [n, n]))}</div>
+      </div>
+      <p class="note" id="fit"></p>
+      <div role="radiogroup" id="share-box" aria-label="The same lines, or equal time" aria-describedby="about-share">${choice('equal', [['same', 'Same lines all match'], ['equal', 'Share the ice equally']])}</div>
+      <p class="note" id="about-share"></p>
     </fieldset>
     <fieldset class="time" id="sets-box" hidden>
       <legend>Sets</legend>
@@ -125,7 +139,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <fieldset id="keeper-box">
       <legend>Goalkeeper</legend>
       ${choice('keeper', [['stays', 'Stays'], ['changes', 'Changes at half-time']])}
-      <div id="second-box"><label for="second">In goal after half-time</label><select id="second"></select></div>
+      <div id="second-box"><label for="second" id="second-words">In goal after half-time</label><select id="second"></select></div>
     </fieldset>
     <button type="button" id="again">Start again</button>
     <div id="sure" role="group" aria-labelledby="sure-words" hidden>
@@ -138,7 +152,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
     <div class="court">${COURTS.map(court).join('')}<div id="men" class="men" role="group" aria-label="On the court"></div></div>
     <p class="note" id="serve" hidden>You serve in the order of the numbers. If they serve first, P2 is your first server.</p>
-    <h2 class="bench-title">On the bench</h2>
+    <h2 class="bench-title" id="h-bench">On the bench</h2>
     <div id="bench" class="bench" role="group" aria-label="On the bench"></div>
     <p class="note" id="nobody">Nobody.</p>
   </section>
@@ -153,7 +167,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
       <ol id="changes"></ol>
       <p id="nothing-changes" class="note">Nobody changes.</p>
       <h3 id="h-minutes">Minutes</h3>
-      <p class="note">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
+      <p class="note" id="about-minutes">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
       <p class="note" id="late">Late players get a fair share of the time they are there.</p>
       <ul id="minutes-of"></ul>
       <a class="btn main" id="to-board" href="${app ? `${home}/match-day/` : '/app?loadplay=1'}">Draw a play for this team</a>
@@ -162,7 +176,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
       <div id="block-panel" data-board>
         <p class="note" id="is-line-up">This is your line-up. When you change it, the plan is made again.</p>
         <div class="court" id="plan-court"><div id="plan-men" class="men" role="group" aria-label="On the court in this block"></div></div>
-        <h3 class="bench-title">On the bench</h3>
+        <h3 class="bench-title" id="h-plan-bench">On the bench</h3>
         <div id="plan-bench" class="bench" role="group" aria-label="On the bench in this block"></div>
         <p class="note" id="plan-nobody">Nobody.</p>
       </div>
@@ -195,7 +209,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
   </div>
 </div>
-<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo and floorball. Type your players, set the line-up and get a plan with fair playing time for everyone. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
+<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo, ice hockey and floorball. Type your players, set the line-up and get a plan with fair playing time for everyone. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
 <p id="also">Also free: <a href="${app ? home : ''}/match-chart">Match Chart, for tennis matches</a></p>
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="${app ? home : ''}/">CourtDraw</a><a href="${app ? home : ''}/privacy">Privacy</a><a href="${app ? home : ''}/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>

@@ -105,7 +105,7 @@ for (const [name, sizes] of [['upright', [[375, 667], [390, 664], [820, 1180]]],
   }, 'browser');
 
 test('from step 2 to the board: every player is on the same place of the pitch, left is left and right is right', async b => {
-  for (const [size, up] of [[[390, 844], true], [[820, 1180], true], [[844, 390], false]]) for (const [game, formation] of [['9v9', '3-2-3'], ['11v11', '5-3-2'], ['5v5', ''], ...(size[0] === 390 ? [['football_5v5', '2-2'], ['futsal', '1-2-1'], ['handball', ''], ['netball', ''], ['hockey_7v7', '3-2-1'], ['lacrosse', ''], ['water_polo', ''], ['floorball', '']] : [])]) {
+  for (const [size, up] of [[[390, 844], true], [[820, 1180], true], [[844, 390], false]]) for (const [game, formation] of [['9v9', '3-2-3'], ['11v11', '5-3-2'], ['5v5', ''], ...(size[0] === 390 ? [['football_5v5', '2-2'], ['futsal', '1-2-1'], ['handball', ''], ['netball', ''], ['hockey_7v7', '3-2-1'], ['lacrosse', ''], ['water_polo', ''], ['floorball', ''], ['ice_hockey', '']] : [])]) {
     const { ctx, p } = await open(b, size), what = `${size.join(' x ')}, ${game} ${formation}`, sport = GAMES[game].sport; await p.goto(`${BASE}/match-day/?sport=${sport}`);
     await p.fill('#names', Array.from({ length: 14 }, (_, i) => `P${i + 1}`).join('\n')); if (GAMES[game].size) await p.locator(`[name="size"][value="${game}"]`).evaluate(e => e.click());
     await p.click('#bar [data-go="line-up"]'); if (formation) await p.selectOption('#formation', formation);
