@@ -1,10 +1,12 @@
 // Match Day: from the line-up to the plan, with names and minutes, and the
 // changes the coach makes in it. Who plays when comes from plan.mjs.
 import { changesBetween, fairPlan } from './plan.mjs';
-import { GAMES, canChangeKeeper, linesOf, noteOf, spotsOf } from './teams.mjs';
+import { canChangeKeeper, liberosOf, linesOf, noteOf, sportOf, spotsOf } from './teams.mjs';
 
-const hasGoal = s => GAMES[s.game].sport === 'football';
 export const blocksOf = s => s.periods * (s.changes + 1), lengthOf = s => s.minutes / (s.changes + 1);
+// In sets, only those that are certain are shared: 2 in best of 3, or all of them.
+export const sureOf = s => (sportOf(s).sets && !s.allSets ? (s.periods + 1) / 2 * (s.changes + 1) : blocksOf(s));
+const inSet = (s, b) => !!sportOf(s).sets && b % (s.changes + 1) > 0;
 
 // The blocks a player is there for. Who comes in the middle of a block starts
 // with the next one.
@@ -17,8 +19,8 @@ export const secondKeeper = s => (s.second && s.second !== s.court[0] ? s.second
 
 // What fairPlan needs. As long as this is the same, so is the plan.
 export function inputOf(s) {
-  const blocks = blocksOf(s), goal = hasGoal(s), skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
-  const players = s.names.map(name => ({ ...timeThere(s, name), noDouble: noteOf(s, name).noDouble }));
+  const blocks = sureOf(s), goal = sportOf(s).keeper, skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
+  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble }));
   const there = (name, b) => name !== null && players[index(name)].from <= b && b < players[index(name)].to;
   const change = goal && s.keeperChanges && canChangeKeeper(s), second = secondKeeper(s);
   return {
@@ -29,6 +31,7 @@ export function inputOf(s) {
       const two = [s.court[0], second], order = change && b >= blocks / 2 ? two.reverse() : two;
       return index([...order, ...s.names].find(name => there(name, b)) ?? null);
     }) : [],
+    ...(sportOf(s).sets ? { all: blocksOf(s) } : {}),
   };
 }
 
@@ -36,8 +39,32 @@ let lastKey = null, lastPlan = null;
 export const isReady = s => JSON.stringify(inputOf(s)) === lastKey;
 function fair(s) {
   const input = inputOf(s), key = JSON.stringify(input);
-  if (key !== lastKey) { lastPlan = fairPlan(input); lastKey = key; }
+  if (key !== lastKey) { lastPlan = fairPlan(input); if (sportOf(s).sets) lastPlan = { ...lastPlan, court: ifPlayed(s, input, lastPlan.court) }; lastKey = key; }
   return lastPlan;
+}
+// The sets that may not be played: those with the least so far, and first who has
+// just sat. Who stays on the court keeps the place.
+function ifPlayed(s, { players, spots }, sure) {
+  const court = [...sure], n = players.length, done = Array.from({ length: n }, (_, p) => sure.filter(row => row.includes(p)).length);
+  for (let b = sure.length; b < blocksOf(s); b++) {
+    const last = court[b - 1], sat = p => !last.includes(p), there = done.map((_, p) => p).filter(p => players[p].from <= b && b < players[p].to);
+    const less = p => done[p] / Math.max(1, b - players[p].from), order = there.sort((p, q) => less(p) - less(q) || sat(q) - sat(p) || p - q);
+    order.sort((p, q) => (players[q].noDouble && sat(q)) - (players[p].noDouble && sat(p)));
+    const on = order.slice(0, spots.length), row = last.map(p => (on.includes(p) ? p : null)), rest = on.filter(p => !row.includes(p));
+    court.push(row.map(p => p ?? rest.shift() ?? null)); for (const p of on) done[p]++;
+  }
+  return court;
+}
+// Within a set nobody changes the place: who comes in takes that of the one who
+// goes out, also when the coach has changed one half of the set.
+function inPlace(s, courts) {
+  return courts.reduce((all, court, b) => {
+    if (!inSet(s, b)) return [...all, court];
+    const row = all[b - 1].map(p => (court.includes(p) ? p : null)), rest = court.filter(p => p !== null && !row.includes(p));
+    // First those whose own place is free.
+    for (const p of [...rest]) { const i = court.indexOf(p); if (row[i] === null) { row[i] = p; rest.splice(rest.indexOf(p), 1); } }
+    return [...all, row.map(p => p ?? rest.shift() ?? null)];
+  }, []);
 }
 // An edit is for one plan. When another one is made, it is gone.
 export function settle(before, after) {
@@ -48,13 +75,13 @@ export function settle(before, after) {
 //   court    a name or null for each spot, the goalkeeper first
 //   players  [{ name, goal, field, total, fair, keeper, note }]  in minutes
 export function schedule(s) {
-  const plan = fair(s), length = lengthOf(s), goal = hasGoal(s), name = p => (p === null ? null : s.names[p]);
+  const plan = fair(s), length = lengthOf(s), goal = sportOf(s).keeper, name = p => (p === null ? null : s.names[p]);
   const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name));
-  const courts = base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court);
-  const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: courts[b] !== base[b] }));
+  const courts = inPlace(s, base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court)), sure = courts.slice(0, sureOf(s));
+  const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: s.edits.some(e => e.block === b) }));
   const players = s.names.map((who, p) => {
-    const inGoal = goal ? courts.filter(c => c[0] === who).length : 0, all = courts.filter(c => c.includes(who)).length, x = plan.players[p];
-    return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null ? null : x.target * length, keeper: x.target === null && all === inGoal, ...timeThere(s, who), note: noteOf(s, who) };
+    const inGoal = goal ? sure.filter(c => c[0] === who).length : 0, all = sure.filter(c => c.includes(who)).length, x = plan.players[p], libero = liberosOf(s).includes(who);
+    return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null || libero ? null : x.target * length, keeper: x.target === null && all === inGoal, ...(libero ? { libero } : {}), ...timeThere(s, who), note: noteOf(s, who) };
   });
   return { blocks, players, words: s.names.length ? words(s, courts, base, players) : [] };
 }
@@ -65,27 +92,33 @@ export function blocksFrom(s, courts) {
   return courts.map((court, b) => {
     const before = courts[b - 1], { in: on, out } = b ? changesBetween(before, court) : { in: [], out: [] };
     return {
-      court, bench: s.names.filter(n => !court.includes(n) && isThere(s, n, b)), time: timeOfBlock(s, b),
+      court, bench: s.names.filter(n => !court.includes(n) && !liberosOf(s).includes(n) && isThere(s, n, b)), time: timeOfBlock(s, b),
       in: on.map(who => ({ name: who, pos: spot(court, who) })), out,
       moves: b ? court.filter(who => who !== null && before.includes(who) && spot(before, who) !== spot(court, who)).map(who => ({ name: who, pos: spot(court, who) })) : [],
+      // Of a set: all who start it, and in the middle who comes for whom.
+      ...(sportOf(s).sets ? { six: inSet(s, b) ? null : court.map((name, i) => ({ name, pos: spotsOf(s)[i][0] })), pairs: inSet(s, b) ? court.flatMap((name, i) => (name !== before[i] ? [{ name, out: before[i], pos: spotsOf(s)[i][0] }] : [])) : [] } : {}),
     };
   });
 }
-// In football the minutes count up: ["30'", 'half-time']. In basketball the clock
-// counts down in each period: ['Q1', '4:00 left'], ['Q2', 'start'].
+// In football the minutes count up: ["30'", 'half-time']. In basketball and others
+// the clock counts down in each period: ['Q1', '4:00 left'], ['Q2', 'start'].
 export function timeOfBlock(s, b) {
   const perPeriod = s.changes + 1, period = Math.floor(b / perPeriod) + 1, inside = b % perPeriod, left = s.minutes - inside * lengthOf(s);
+  if (sportOf(s).sets) return inside ? [`at ${period === s.periods ? 8 : 13}`, 'points'] : [`Set ${period}`, b >= sureOf(s) ? 'if played' : ''];
   if (!b) return ['Start', ''];
-  if (!hasGoal(s)) return [`${{ 4: 'Q', 2: 'H' }[s.periods] ?? 'P'}${period}`, inside ? `${Math.floor(left)}:${left % 1 ? '30' : '00'} left` : 'start'];
+  if (sportOf(s).down) return [`${{ 4: 'Q', 2: 'H' }[s.periods] ?? 'P'}${period}`, inside ? `${Math.floor(left)}:${left % 1 ? '30' : '00'} left` : 'start'];
   return [`${minutes(b * lengthOf(s))}'`, inside ? '' : b * 2 === blocksOf(s) ? 'half-time' : s.periods === 4 ? `quarter ${period}` : `period ${period}`];
 }
 // In a list, and beside a name: "Q1, 4:00 left" and "Q1 4:00".
-export const longTime = (s, b) => (hasGoal(s) ? timeOfBlock(s, b)[0] : timeOfBlock(s, b).join(', ').replace(', start', ' start'));
-export const shortTime = (s, b) => (hasGoal(s) ? timeOfBlock(s, b)[0] : timeOfBlock(s, b).join(' ').replace(/ (left|start)$/, ''));
+export const longTime = (s, b) => (sportOf(s).sets ? `Set ${Math.floor(b / (s.changes + 1)) + 1}${inSet(s, b) ? `, ${timeOfBlock(s, b).join(' ')}` : ''}` : sportOf(s).down ? timeOfBlock(s, b).join(', ').replace(', start', ' start') : timeOfBlock(s, b)[0]);
+export const shortTime = (s, b) => (sportOf(s).sets ? longTime(s, b).replace('S', 's').replace(',', '') : sportOf(s).down ? timeOfBlock(s, b).join(' ').replace(/ (left|start)$/, '') : timeOfBlock(s, b)[0]);
 const isThere = (s, name, b) => { const { from, to } = timeThere(s, name); return b >= from && b < to; };
 
 // 7.5 is "7½".
 export const minutes = m => `${Math.floor(m) || (m % 1 ? '' : 0)}${m % 1 ? '½' : ''}`;
+
+// "10 minutes", "1 set", "1½ sets".
+export const amount = (s, n) => `${minutes(n)} ${sportOf(s).sets ? (n > 1 ? 'sets' : 'set') : n === 1 ? 'minute' : 'minutes'}`;
 
 // What the coach should know, in plain words. Nothing is forbidden.
 function words(s, courts, base, players) {
@@ -96,10 +129,10 @@ function words(s, courts, base, players) {
     const spread = by => Math.max(...counted.map(by)) - Math.min(...counted.map(by));
     if (spread(p => p.total - p.target) > spread(p => p.was - p.target) + 1e-6) {
       const more = most(counted, p => p.total - p.target), less = most(counted, p => p.target - p.total);
-      if (more.from === less.from && more.to === less.to) all.push(`${more.name} now plays ${minutes(more.total - less.total)} minutes more than ${less.name}.`);
+      if (more.from === less.from && more.to === less.to) all.push(`${more.name} now plays ${sportOf(s).sets ? amount(s, more.total - less.total) : `${minutes(more.total - less.total)} minutes`} more than ${less.name}.`);
       else {
-        const p = most([more, less], x => Math.abs(x.total - x.target)), by = Math.max(1, Math.round(Math.abs(p.total - p.target)));
-        all.push(`${p.name} now plays about ${by} ${by === 1 ? 'minute' : 'minutes'} ${p.total > p.target ? 'more' : 'less'} than a fair share.`);
+        const p = most([more, less], x => Math.abs(x.total - x.target)), half = sportOf(s).sets ? 0.5 : 1, by = Math.max(half, Math.round(Math.abs(p.total - p.target) / half) * half);
+        all.push(`${p.name} now plays about ${amount(s, by)} ${p.total > p.target ? 'more' : 'less'} than a fair share.`);
       }
     }
   }
@@ -118,6 +151,7 @@ export function swapInBlock(s, b, one, two) {
     const rest = [...s.bench, ...s.court].filter(n => n !== null && !court.includes(n));
     return settle(s, { ...s, court: court.map(n => n ?? rest.shift() ?? null), bench: rest });
   }
+  if (inSet(s, b) && 'court' in one && 'court' in two) return s;
   const others = s.edits.filter(e => e.block !== b), was = schedule({ ...s, edits: others }).blocks[b].court;
   return { ...s, remade: false, edits: JSON.stringify(court) === JSON.stringify(was) ? others : [...others, { block: b, court }] };
 }

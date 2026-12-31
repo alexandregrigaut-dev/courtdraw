@@ -16,59 +16,134 @@ import { possibleChanges, tellApart } from './plan.mjs';
 
 export const MOST = 24, LONGEST = 30, MOST_PERIODS = 4, MOST_MINUTES = 60;
 
+// What a sport has of its own, so that nothing else asks for its name:
+//   court   the drawing in src/court-svgs.js; a play for the board opens on it
+//   view    the part of it that is shown: how wide and high it is, and what is at
+//           the left (y) and at the top (x). spread: from the last line to the
+//           first (x), and rows: how far down the goalkeeper, the last line and
+//           the first stand here, in percent; further apart than on the board.
+//           Without them the whole court is shown, and the places are what they are
+//   keeper  the first spot is in goal: he stays there, and his minutes count
+//           apart. The letters GK alone do not say it: in netball they are a player
+//   down    the clock runs down in each period; else the minutes of the match go up
+//   step    of the buttons beside the minutes
+//   first   the game to begin with
+//   sets    the match is played in sets and not by the clock: `periods` are the
+//           sets there can be, 3 or 5, a set counts as 1 in `minutes`, and
+//           `changes` is 1 when pairs change in the middle of each set. allSets is
+//           there and true when all are played, liberos when there is one or two
+export const SPORTS = {
+  basketball: { name: 'Basketball', court: 'basketball_half', view: null, keeper: false, down: true, step: 1, first: '5v5' },
+  football: { name: 'Football / Soccer', court: 'football_full', view: { width: 496, height: 578, left: 52, top: 700, spread: [190, 440], rows: [91, 73, 11] }, keeper: true, down: false, step: 5, first: '9v9' },
+  futsal: { name: 'Futsal', court: 'futsal', view: { width: 446, height: 520, left: 77, top: 582, spread: [180, 415], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'futsal' },
+  handball: { name: 'Handball', court: 'handball', view: { width: 446, height: 520, left: 77, top: 582, spread: [200, 400], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'handball' },
+  netball: { name: 'Netball', court: 'netball', view: { width: 446, height: 876, left: 77, top: 938 }, keeper: false, down: true, step: 1, first: 'netball' },
+  field_hockey: { name: 'Field hockey', court: 'field_hockey', view: { width: 496, height: 578, left: 52, top: 671, spread: [160, 430], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'hockey_11v11' },
+  lacrosse: { name: 'Men’s lacrosse', court: 'lacrosse', view: { width: 480, height: 876, left: 60, top: 938 }, keeper: true, down: true, step: 1, first: 'lacrosse' },
+  water_polo: { name: 'Water polo', court: 'water_polo', view: { width: 446, height: 520, left: 77, top: 652, spread: [200, 380], rows: [88.5, 71, 11] }, keeper: true, down: true, step: 1, first: 'water_polo' },
+  floorball: { name: 'Floorball', court: 'floorball', view: { width: 446, height: 520, left: 77, top: 582, spread: [240, 360], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'floorball' },
+  volleyball: { name: 'Volleyball', court: 'volleyball', view: { width: 446, height: 458, left: 77, top: 520 }, keeper: false, down: false, step: 1, sets: true, first: 'volleyball' },
+};
+export const sportOf = s => SPORTS[GAMES[s.game].sport];
+
 // The places are in the units of the board (src/sports-config.js, the pitch is
 // x 130-870, y 60-540), in the own half, attacking to the right, from the back
-// to the front and from left to right. The board has 11v11: tests/match-day.mjs
-// compares them.
+// to the front and from left to right. Where the board has the same formation,
+// tests/match-day.mjs compares them.
+//   title  how the sheet calls it, play  the board when it has another name; size  the words on its button, when the sport
+//   has more than one; lines  for the plan, when no formation says them
+// Links are out there: new games and formations go to the end.
 const BACK3 = [['GK', 150, 300], ['LB', 205, 150], ['CB', 190, 300], ['RB', 205, 450]], BACK2 = [['GK', 150, 300], ['LB', 200, 190], ['RB', 200, 410]];
 const BACK4 = [['GK', 150, 300], ['LB', 205, 130], ['CB', 190, 245], ['CB', 190, 355], ['RB', 205, 470]];
+const HOCKEY4 = [['GK', 115, 300], ['LB', 195, 120], ['CB', 180, 240], ['CB', 180, 360], ['RB', 195, 480]];
 export const GAMES = {
-  '5v5': { sport: 'basketball', time: [4, 8, 1], formations: {
+  '5v5': { sport: 'basketball', title: 'Basketball', play: 'Basketball 5v5', lines: ['G', 'G', 'F', 'F', 'F'], time: [4, 8, 1], formations: {
     // On the half court (x 276-724, y 70-530), attacking to the left.
     '': [['PG', 610, 300], ['SG', 530, 130], ['SF', 530, 470], ['PF', 415, 195], ['C', 365, 415]] } },
-  '7v7': { sport: 'football', time: [2, 25, 1], formations: {
+  '7v7': { sport: 'football', title: '7v7', size: '7v7', time: [2, 25, 1], formations: {
     '2-3-1': [...BACK2, ['LM', 310, 130], ['CM', 300, 300], ['RM', 310, 470], ['ST', 430, 300]],
     '3-2-1': [...BACK3, ['CM', 310, 210], ['CM', 310, 390], ['ST', 430, 300]],
     '2-2-2': [...BACK2, ['CM', 310, 190], ['CM', 310, 410], ['ST', 425, 220], ['ST', 425, 380]],
     '2-1-2-1': [...BACK2, ['DM', 270, 300], ['LM', 350, 150], ['RM', 350, 450], ['ST', 440, 300]] } },
-  '9v9': { sport: 'football', time: [2, 30, 2], formations: {
+  '9v9': { sport: 'football', title: '9v9', size: '9v9', time: [2, 30, 2], formations: {
     '3-2-3': [...BACK3, ['CM', 310, 210], ['CM', 310, 390], ['LW', 420, 130], ['ST', 430, 300], ['RW', 420, 470]],
     '3-3-2': [...BACK3, ['LM', 315, 140], ['CM', 300, 300], ['RM', 315, 460], ['ST', 425, 220], ['ST', 425, 380]],
     '3-4-1': [...BACK3, ['LM', 320, 110], ['CM', 305, 235], ['CM', 305, 365], ['RM', 320, 490], ['ST', 430, 300]],
     '2-4-2': [...BACK2, ['LM', 320, 110], ['CM', 305, 235], ['CM', 305, 365], ['RM', 320, 490], ['ST', 425, 220], ['ST', 425, 380]] } },
-  '11v11': { sport: 'football', time: [2, 40, 1], formations: {
+  '11v11': { sport: 'football', title: '11v11', size: '11v11', time: [2, 40, 1], formations: {
     '4-3-3': [...BACK4, ['LM', 320, 190], ['CM', 300, 300], ['RM', 320, 410], ['LW', 420, 125], ['ST', 420, 300], ['RW', 420, 475]],
     '4-4-2': [...BACK4, ['LM', 310, 120], ['CM', 300, 235], ['CM', 300, 365], ['RM', 310, 480], ['ST', 420, 235], ['ST', 420, 365]],
     '4-2-3-1': [...BACK4, ['DM', 270, 240], ['DM', 270, 360], ['LM', 355, 120], ['AM', 350, 300], ['RM', 355, 480], ['ST', 440, 300]],
     '3-5-2': [['GK', 150, 300], ['CB', 200, 170], ['CB', 195, 300], ['CB', 200, 430], ['LWB', 290, 90], ['CM', 300, 200], ['CM', 300, 300], ['CM', 300, 400], ['RWB', 290, 510], ['ST', 420, 235], ['ST', 420, 365]],
     '4-1-4-1': [...BACK4, ['DM', 270, 300], ['LM', 360, 110], ['CM', 360, 230], ['CM', 360, 370], ['RM', 360, 490], ['ST', 440, 300]],
     '5-3-2': [['GK', 150, 300], ['LWB', 220, 80], ['CB', 200, 190], ['CB', 195, 300], ['CB', 200, 410], ['RWB', 220, 520], ['LM', 300, 170], ['CM', 300, 300], ['RM', 300, 430], ['ST', 420, 235], ['ST', 420, 365]] } },
+  football_5v5: { sport: 'football', title: 'Football 5v5', size: '5v5', time: [2, 20, 1], formations: {
+    '1-2-1': [['GK', 150, 300], ['CB', 200, 300], ['LM', 315, 150], ['RM', 315, 450], ['ST', 430, 300]],
+    '2-2': [...BACK2, ['ST', 420, 190], ['ST', 420, 410]],
+    '2-1-1': [...BACK2, ['CM', 310, 300], ['ST', 430, 300]] } },
+  futsal: { sport: 'futsal', title: 'Futsal', time: [2, 20, 3], formations: {
+    '1-2-1': [['GK', 90, 300], ['FX', 200, 300], ['AL', 310, 165], ['AR', 310, 435], ['PI', 415, 300]],
+    '2-2': [['GK', 90, 300], ['FL', 200, 210], ['FR', 200, 390], ['AL', 360, 210], ['AR', 360, 390]],
+    '1-3': [['GK', 90, 300], ['FX', 180, 300], ['AL', 280, 150], ['PI', 320, 300], ['AR', 280, 450]],
+    '3-1': [['GK', 90, 300], ['FL', 200, 180], ['FC', 200, 300], ['FR', 200, 420], ['PI', 380, 300]] } },
+  // The backs behind, the wings and the pivot in front.
+  handball: { sport: 'handball', title: 'Handball', lines: ['GK', 'B', 'B', 'B', 'W', 'P', 'W'], time: [2, 25, 1], formations: {
+    '': [['GK', 90, 300], ['LB', 270, 165], ['CB', 250, 300], ['RB', 270, 435], ['LW', 370, 118], ['PV', 390, 300], ['RW', 370, 482]] } },
+  // Each in the part of the court where she may be.
+  netball: { sport: 'netball', title: 'Netball', lines: ['D', 'D', 'M', 'M', 'M', 'A', 'A'], time: [4, 10, 0], formations: {
+    '': [['GK', 128, 300], ['GD', 228, 420], ['WD', 325, 190], ['C', 500, 300], ['WA', 675, 410], ['GA', 775, 180], ['GS', 868, 300]] } },
+  hockey_11v11: { sport: 'field_hockey', title: 'Field hockey 11v11', size: '11v11', time: [2, 30, 2], formations: {
+    '4-3-3': [...HOCKEY4, ['LM', 300, 170], ['CM', 300, 300], ['RM', 300, 430], ['LF', 410, 130], ['CF', 410, 300], ['RF', 410, 470]],
+    '4-4-2': [...HOCKEY4, ['LM', 300, 120], ['CM', 300, 230], ['CM', 300, 370], ['RM', 300, 480], ['ST', 400, 230], ['ST', 400, 370]],
+    '3-4-3': [['GK', 115, 300], ['CB', 180, 170], ['CB', 180, 300], ['CB', 180, 430], ['LWB', 265, 90], ['LM', 300, 210], ['RM', 300, 390], ['RWB', 265, 510], ['LF', 400, 120], ['CF', 400, 300], ['RF', 400, 480]],
+    '3-3-3-1': [['GK', 115, 300], ['CB', 160, 168], ['CB', 160, 300], ['CB', 160, 432], ['LM', 260, 132], ['CM', 260, 300], ['RM', 260, 468], ['LF', 350, 168], ['CF', 350, 300], ['RF', 350, 432], ['ST', 430, 300]] } },
+  hockey_7v7: { sport: 'field_hockey', title: 'Field hockey 7v7', size: '7v7', time: [2, 15, 2], formations: {
+    '2-3-1': [['GK', 115, 300], ['LB', 185, 190], ['RB', 185, 410], ['LM', 300, 130], ['CM', 290, 300], ['RM', 300, 470], ['CF', 420, 300]],
+    '3-2-1': [['GK', 115, 300], ['LB', 190, 140], ['CB', 180, 300], ['RB', 190, 460], ['CM', 300, 210], ['CM', 300, 390], ['CF', 420, 300]],
+    '2-2-2': [['GK', 115, 300], ['LB', 185, 190], ['RB', 185, 410], ['CM', 300, 190], ['CM', 300, 410], ['ST', 415, 220], ['ST', 415, 380]] } },
+  lacrosse: { sport: 'lacrosse', title: 'Lacrosse', lines: ['GK', 'D', 'D', 'D', 'M', 'M', 'M', 'A', 'A', 'A'], time: [4, 10, 1], formations: {
+    '': [['GK', 172, 300], ['D', 310, 150], ['D', 325, 300], ['D', 310, 450], ['M', 470, 130], ['M', 485, 300], ['M', 470, 470], ['A', 770, 160], ['A', 680, 300], ['A', 770, 440]] } },
+  water_polo: { sport: 'water_polo', title: 'Water polo', lines: ['GK', 'D', 'D', 'D', 'A', 'A', 'A'], time: [4, 6, 1], formations: {
+    '': [['GK', 170, 300], ['L1', 200, 132], ['C', 220, 300], ['R1', 200, 468], ['L2', 320, 168], ['CF', 380, 300], ['R2', 320, 432]] } },
+  floorball: { sport: 'floorball', title: 'Floorball', lines: ['GK', 'D', 'D', 'A', 'A', 'A'], time: [3, 15, 2], formations: {
+    '': [['GK', 156, 300], ['LD', 240, 170], ['RD', 240, 430], ['LW', 360, 170], ['C', 300, 300], ['RW', 360, 430]] } },
+  // In the order in which they serve.
+  volleyball: { sport: 'volleyball', title: 'Volleyball', size: '6v6', libero: true, lines: Array(6).fill('P'), time: [3, 1, 0], formations: {
+    '': [['P1', 180, 450], ['P2', 420, 450], ['P3', 420, 300], ['P4', 420, 150], ['P5', 180, 150], ['P6', 160, 300]] } },
+  volleyball_4v4: { sport: 'volleyball', title: 'Volleyball 4v4', size: '4v4', lines: Array(4).fill('P'), time: [3, 1, 0], formations: {
+    Diamond: [['P1', 170, 300], ['P2', 390, 450], ['P3', 420, 300], ['P4', 390, 150]],
+    Square: [['P1', 190, 420], ['P2', 410, 420], ['P3', 410, 180], ['P4', 190, 180]] } },
 };
 // Defence, midfield and attack are in the name of the formation: a wing-back
 // belongs to the five of 3-5-2 and to the five of 5-3-2.
 export function linesOf({ game, formation }) {
-  if (GAMES[game].sport === 'basketball') return ['G', 'G', 'F', 'F', 'F'];
+  if (GAMES[game].lines) return GAMES[game].lines;
   const rows = formation.split('-').map(Number);
   return ['GK', ...rows.flatMap((k, i) => Array(k).fill(i === 0 ? 'D' : i === rows.length - 1 ? 'A' : 'M'))];
 }
+// "9v9, 3-2-3", "Netball".
+export const titleOf = ({ game, formation }) => [GAMES[game].title, formation].filter(Boolean).join(', ');
 export const spotsOf = ({ game, formation }) => GAMES[game].formations[formation];
 
 // Where a spot is on the page, in percent of the drawing: the goal we defend is
 // at the bottom, in basketball the basket we attack is at the top. The lines
 // stand further apart than on the board, so that every name has room.
-export function onPage(game, [pos, x, y]) {
-  if (GAMES[game].sport === 'basketball') return { left: (538 - y) / 476 * 100, top: (x - 268) / 464 * 100 };
-  return { left: Math.min(91, Math.max(9, (y - 52) / 496 * 100)), top: pos === 'GK' ? 91 : 73 - (x - 190) / 250 * 62 };
+export function onPage(game, spot) {
+  const { view, keeper } = SPORTS[GAMES[game].sport], [, x, y] = spot;
+  if (!view) return { left: (538 - y) / 476 * 100, top: (x - 268) / 464 * 100 };
+  const { width, height, left, top, spread, rows } = view, inGoal = keeper && spot[0] === 'GK';
+  return { left: Math.min(91, Math.max(9, (y - left) / width * 100)), top: !spread ? (top - x) / height * 100 : inGoal ? rows[0] : rows[1] - (x - spread[0]) / (spread[1] - spread[0]) * (rows[1] - rows[2]) };
 }
 
-// Where he stands on the board, in parts of it: on the same grass as on the page,
-// which shows the pitch from our goal line to x 700. The board turns the pitch by
+// Where he stands on the board, in parts of it: on the same grass as on the page.
+// The board turns the pitch by
 // a quarter when it stands upright, and our goal would be at the top: then the
 // team is turned half round. In basketball the basket we attack is at the top
 // already, and the places are those of the board.
 export function onBoard(game, spot, upright) {
-  if (GAMES[game].sport === 'basketball') return [spot[1] / 1000, spot[2] / 600];
-  const { left, top } = onPage(game, spot), at = [(700 - top * 5.78) / 1000, (52 + left * 4.96) / 600];
+  const { view } = SPORTS[GAMES[game].sport];
+  if (!view) return [spot[1] / 1000, spot[2] / 600];
+  const { left, top } = onPage(game, spot), at = [(view.top - top * (view.height / 100)) / 1000, (view.left + left * (view.width / 100)) / 600];
   return upright ? at.map(n => 1 - n) : at;
 }
 
@@ -96,6 +171,12 @@ const withNumber = part => part.trim().replace(/^#?\s*(\d{1,3})\s*[.):,;\t–-]?
 
 // ── The state, and what can be done to it ────────────────────────────────────
 export const fresh = () => ({ game: '9v9', formation: '3-2-3', text: '', names: [], court: Array(9).fill(null), bench: [], ...timeOf('9v9'), keeperChanges: false, second: null, notes: [], edits: [], remade: false });
+// How many changes a period or a set can have, and if a match can be played like this.
+export const changesFor = s => (sportOf(s).sets ? [0, 1] : possibleChanges(s.periods, s.minutes));
+export function isTime(s) {
+  const whole = (n, most) => Number.isInteger(n) && n >= 1 && n <= most;
+  return (sportOf(s).sets ? [3, 5].includes(s.periods) && s.minutes === 1 : whole(s.periods, MOST_PERIODS) && whole(s.minutes, MOST_MINUTES)) && changesFor(s).includes(s.changes);
+}
 function timeOf(game) { const [periods, minutes, changes] = GAMES[game].time; return { periods, minutes, changes }; }
 
 const seated = s => {
@@ -109,10 +190,20 @@ export function setText(s, text) {
   const names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
   if (names.length === s.names.length) s.names.forEach((old, i) => { if (!now.has(old) && !before.has(names[i])) renamed.set(old, names[i]); });
   const keep = name => (now.has(name) ? name : renamed.get(name) ?? null);
-  const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second);
+  const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second), liberos = liberosOf(s).map(keep).filter(Boolean);
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
-  const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench]);
-  return seated({ ...s, text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+  const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
+  return seated({ ...withLiberos(s, liberos), text, names, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
+}
+
+// In volleyball one or two may be the libero: neither on the court nor on the bench,
+// and outside the fair share. A team without one does not know the word.
+export const liberosOf = s => s.liberos ?? [];
+function withLiberos({ liberos, ...s }, now) { return now.length ? { ...s, liberos: now } : s; }
+export function setAllSets({ allSets, ...s }, all) { return all ? { ...s, allSets: true } : s; }
+export function setLiberos(s, now) {
+  const court = s.court.map(n => (now.includes(n) ? null : n)), back = liberosOf(s).filter(n => !now.includes(n));
+  return seated({ ...withLiberos(s, now), court, bench: [...s.bench.filter(n => !now.includes(n)), ...back] });
 }
 
 // Everybody on the court finds a place in the new formation: his position, or one
@@ -122,7 +213,7 @@ export function setText(s, text) {
 function moveTo(s, next) {
   const was = spotsOf(s), spots = spotsOf(next), wasLine = linesOf(s), line = linesOf(next), court = spots.map(() => null);
   let left = s.court.map((name, from) => ({ name, from })).filter(x => x.name !== null);
-  const rules = [(i, j) => was[i][0] === spots[j][0], (i, j) => wasLine[i] === line[j], (i, j) => spots[j][0] !== 'GK' || !left.some(x => x.from !== i)];
+  const rules = [(i, j) => was[i][0] === spots[j][0], (i, j) => wasLine[i] === line[j], (i, j) => j > 0 || !sportOf(next).keeper || !left.some(x => x.from !== i)];
   for (const fits of rules) {
     const pairs = left.flatMap(({ name, from }) => spots.flatMap((to, j) => (court[j] === null && fits(from, j) ? [{ name, j, far: Math.hypot(to[1] - was[from][1], to[2] - was[from][2]) }] : [])));
     for (const { name, j } of pairs.sort((a, b) => a.far - b.far)) if (court[j] === null && !court.includes(name)) court[j] = name;
@@ -135,6 +226,9 @@ export function setFormation(s, formation) { return formation === s.formation ? 
 
 export function setGame(s, game) {
   if (game === s.game) return s;
+  // A time in sets says nothing about one in minutes, nor when somebody comes.
+  if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
+  if (!GAMES[game].libero) s = setLiberos(s, []);
   const formation = Object.keys(GAMES[game].formations)[0], size = GAMES[game].formations[formation].length;
   const usual = timeOf(s.game), untouched = Object.keys(usual).every(k => usual[k] === s[k]);      // a time the coach has set stays
   const next = { ...s, ...(untouched ? timeOf(game) : {}), game, formation };
@@ -145,13 +239,14 @@ export function setGame(s, game) {
 
 // Without a time that divides well, the nearest smaller number of changes.
 export function setTime(s, part) {
+  if (sportOf(s).sets) { const next = { ...s, ...part }; return { ...next, periods: next.periods > 3 ? 5 : 3, minutes: 1, changes: next.changes ? 1 : 0 }; }
   const next = { ...s, ...part }, whole = (n, most) => Math.min(most, Math.max(1, Math.round(n) || 1));
   next.periods = whole(next.periods, MOST_PERIODS); next.minutes = whole(next.minutes, MOST_MINUTES);
   next.changes = possibleChanges(next.periods, next.minutes).filter(c => c <= next.changes).at(-1);
   return next;
 }
 // A goalkeeper, and a half-time to change at.
-export const canChangeKeeper = s => GAMES[s.game].sport === 'football' && s.periods % 2 === 0;
+export const canChangeKeeper = s => sportOf(s).keeper && s.periods % 2 === 0;
 
 // Two places change what they hold: { court: 3 } and { bench: 0 }.
 export function swap(s, a, b) {
@@ -173,13 +268,13 @@ export const complete = s => ({ second: null, notes: [], edits: [], remade: fals
 export function isState(s) {
   const text = x => typeof x === 'string';
   if (!s || !GAMES[s.game]?.formations[s.formation] || !text(s.text) || ![s.names, s.court, s.bench].every(Array.isArray)) return false;
-  const whole = (n, most) => Number.isInteger(n) && n >= 1 && n <= most;
-  if (!whole(s.periods, MOST_PERIODS) || !whole(s.minutes, MOST_MINUTES) || !possibleChanges(s.periods, s.minutes).includes(s.changes) || typeof s.keeperChanges !== 'boolean') return false;
+  if (!isTime(s) || typeof s.keeperChanges !== 'boolean') return false;
   const ours = n => n === null || s.names.includes(n), minute = m => Number.isInteger(m * 2) && m >= 0, blocks = s.periods * (s.changes + 1);
   if (!Array.isArray(s.notes) || !Array.isArray(s.edits) || typeof s.remade !== 'boolean' || !ours(s.second)) return false;
   if (!s.notes.every(x => x && s.names.includes(x.name) && minute(x.from) && (x.to === null || minute(x.to)) && typeof x.noDouble === 'boolean')) return false;
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
-  const placed = [...s.court.filter(n => n !== null), ...s.bench];
+  if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
+  const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];
   return s.court.length === spotsOf(s).length && placed.every(text) && [...placed].sort().join('\n') === [...s.names].sort().join('\n')
     && new Set(placed).size === placed.length && !(s.court.includes(null) && s.bench.length);
 }

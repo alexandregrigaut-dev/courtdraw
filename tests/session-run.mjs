@@ -156,6 +156,11 @@ test('the end of the full screen is Exit, but not when a call or another app end
 test('the screen stays awake, also after another app was in front', async () => {
   const { ctx, page } = await opened('iPhone'); await start(page); await page.waitForFunction(() => locks.length === 1 && locks[0].kind === 'screen'); await page.evaluate(() => { locks[0].released = true; locks[0].dispatchEvent(new Event('release')); document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForFunction(() => locks.length === 2); await ctx.close();
 });
+test('the screen stays awake for the whole session, block after block, and sleeps again after it', async () => {
+  const { ctx, page } = await opened('iPhone', { before: c => c.clock.install() }); await start(page); await page.waitForFunction(() => locks.length === 1); const awake = async what => same(await page.evaluate(() => locks.map(l => l.released)), [false], what);
+  for (let minute = 1; minute <= 8; minute++) { await page.clock.fastForward(60000); await page.clock.runFor(1000); await awake(`after ${minute} minutes without a touch`); } assert(/^1:[45]\d$/.test((await says(page)).clock), `the time did not go by: ${(await says(page)).clock}`);
+  for (let i = 2; i <= 5; i++) { await next(page); await page.clock.fastForward(240000); await page.clock.runFor(1000); await awake(`in block ${i}`); } await next(page); await page.waitForFunction(() => locks.every(l => l.released)); same(page.wrong, [], 'errors'); await ctx.close();
+});
 test('a phone that cannot stay awake runs the session all the same', async () => {
   const { ctx, page } = await opened('iPhone', { before: c => c.addInitScript(() => Object.defineProperty(navigator, 'wakeLock', { value: undefined })) }); await start(page); await next(page); same((await says(page)).name, 'Water break', 'block'); same(page.wrong, [], 'errors'); await ctx.close();
 });

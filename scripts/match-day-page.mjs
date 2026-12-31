@@ -1,7 +1,7 @@
 // Writes the pages of Match Day: /match-day/, and the app for the home screen in
 // match-day/app/, which has an address of its own, https://matchday.courtdraw.app
 // (rules in netlify.toml), and there the page /install. Each is one file with its styles, its
-// script and its two courts in it, so that sw.js keeps all of it and it opens on
+// script and its courts in it, so that sw.js keeps all of it and it opens on
 // a pitch without a connection. The code is in match-day/, the courts come from
 // src/court-svgs.js, the logo from the homepage.
 //
@@ -11,10 +11,15 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FOLLOW_ROW } from './follow-links.mjs';
+import { GAMES, SPORTS } from '../match-day/teams.mjs';
 
 // The part of the court that is shown, turned: our goal at the bottom, and in
 // basketball the basket we attack at the top. onPage() in teams.mjs knows this.
-const COURTS = [['football', 'football_full', '-8 0 496 578', 'matrix(0 -1 1 0 -60 700)'], ['basketball', 'basketball_half', '-8 -8 476 464', 'matrix(0 1 -1 0 530 -276)']];
+const COURTS = Object.entries(SPORTS).map(([sport, { court, view }]) => (view
+  ? [sport, court, `-8 0 ${view.width} ${view.height}`, `matrix(0 -1 1 0 ${-8 - view.left} ${view.top})`] : [sport, court, '-8 -8 476 464', 'matrix(0 1 -1 0 530 -276)']));
+const BY_NAME = Object.entries(SPORTS).sort(([, a], [, b]) => (a.name < b.name ? -1 : 1));
+// The smallest team first, in the order of the page and not of the links.
+const SIZES = Object.entries(GAMES).filter(([, g]) => g.size).sort(([, a], [, b]) => parseInt(a.size, 10) - parseInt(b.size, 10)).map(([game, g]) => [game, g.size]);
 
 export function files(root) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8'), drawings = createRequire(path.join(root, 'x.js'))('./src/court-svgs.js');
@@ -55,13 +60,13 @@ ${app ? `  <!-- A line-up that comes along from the browser leaves the address f
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0${app ? ', viewport-fit=cover' : ''}" />
   <title>${app ? 'Match Day' : 'Free Soccer &amp; Basketball Substitution Planner | CourtDraw'}</title>
-  <meta name="description" content="Set your line-up and get a substitution plan with fair playing time. Print one sheet or share a link. Free for youth football, soccer and basketball." />
+  <meta name="description" content="Free line-up and substitution plan with fair playing time, for youth football, soccer, basketball, hockey, netball and more. Print it or share a link." />
   <link rel="canonical" href="https://courtdraw.app/match-day/" />
   <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta property="og:title" content="Match Day: line-up, changes and fair minutes" />
-  <meta property="og:description" content="The whole match on one sheet. Free for youth football, soccer and basketball coaches." />
+  <meta property="og:description" content="The whole match on one sheet. Free for coaches of youth teams: football, soccer, basketball and more sports." />
   <meta property="og:image" content="https://courtdraw.app/match-day/share.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -91,18 +96,31 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <h2 id="h-match" tabindex="-1" class="unseen">Match</h2>
     <fieldset>
       <legend>Sport</legend>
-      ${choice('sport', [['basketball', 'Basketball'], ['football', 'Football / Soccer']])}
-      ${choice('size', [['7v7', '7v7'], ['9v9', '9v9'], ['11v11', '11v11']])}
+      <div class="sports">${choice('sport', ['football', 'basketball'].map(sport => [sport, SPORTS[sport].name]))}<button type="button" id="more-sports" aria-expanded="false" aria-controls="all-sports">More sports</button></div>
+      <div id="all-sports" role="group" aria-label="More sports" hidden>${BY_NAME.map(([sport, { name }]) => `<button type="button" data-sport="${sport}">${name}</button>`).join('')}</div>
+      ${choice('size', SIZES)}
     </fieldset>
     <label class="label" for="names">Players <span id="count">0</span></label>
     <textarea id="names" rows="8" placeholder="Leo&#10;Mia&#10;7 Sam" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="about-names"></textarea>
     <p class="note" id="about-names">First names or numbers are enough, one per line. Names stay on this device. <span id="goal-first">The first one starts in goal.</span></p>
     <p class="note warn" id="too-many" hidden>24 players is the most. Any after that are left out.</p>
-    <fieldset class="time">
+    <fieldset class="time" id="time-box">
       <legend>Time</legend>
       <div class="parts">${stepper('periods', 'Periods')}${stepper('minutes', 'Minutes each')}</div>
       <div role="radiogroup" aria-labelledby="changes-words" aria-describedby="every"><p class="sub" id="changes-words">Changes in each period</p>${choice('changes', [0, 1, 2, 3, 4, 5].map(n => [n, n]))}</div>
       <p class="note" id="every"></p>
+    </fieldset>
+    <fieldset class="time" id="sets-box" hidden>
+      <legend>Sets</legend>
+      ${choice('sets', [[3, 'Best of 3'], [5, 'Best of 5']])}
+      <label class="check"><input type="checkbox" id="every-set"> All sets are played</label>
+      <label class="check"><input type="checkbox" id="pairs"> Change pairs in the middle of a set</label>
+      <p class="note" id="about-sets"></p>
+    </fieldset>
+    <fieldset id="libero-box" hidden>
+      <legend>Libero</legend>
+      <select id="libero-1" aria-label="Libero"></select>
+      <div id="libero-more"><label for="libero-2">Second libero</label><select id="libero-2"></select></div>
     </fieldset>
     <fieldset id="keeper-box">
       <legend>Goalkeeper</legend>
@@ -119,6 +137,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
     <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
     <div class="court">${COURTS.map(court).join('')}<div id="men" class="men" role="group" aria-label="On the court"></div></div>
+    <p class="note" id="serve" hidden>You serve in the order of the numbers. If they serve first, P2 is your first server.</p>
     <h2 class="bench-title">On the bench</h2>
     <div id="bench" class="bench" role="group" aria-label="On the bench"></div>
     <p class="note" id="nobody">Nobody.</p>
@@ -133,7 +152,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
       <button type="button" id="back-to-fair" class="btn ghost" hidden>Back to the fair plan</button>
       <ol id="changes"></ol>
       <p id="nothing-changes" class="note">Nobody changes.</p>
-      <h3>Minutes</h3>
+      <h3 id="h-minutes">Minutes</h3>
       <p class="note">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
       <p class="note" id="late">Late players get a fair share of the time they are there.</p>
       <ul id="minutes-of"></ul>
@@ -158,9 +177,9 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <div id="shared-sheet">
       <h2 id="shared-title"></h2>
       <div class="sheet">
-        <div><h3>Start</h3><div class="court" id="shared-court"><div id="shared-men" class="men"></div></div><p id="shared-bench"></p></div>
-        <div><h3>Changes</h3><ol id="shared-changes"></ol><p class="note" id="shared-still">Nobody changes.</p></div>
-        <div><h3>Minutes</h3><ul id="shared-minutes"></ul></div>
+        <div><h3 id="h-shared-start">Start</h3><div class="court" id="shared-court"><div id="shared-men" class="men"></div></div><p id="shared-bench"></p></div>
+        <div><h3 id="h-shared-changes">Changes</h3><ol id="shared-changes"></ol><p class="note" id="shared-still">Nobody changes.</p></div>
+        <div><h3 id="h-shared-minutes">Minutes</h3><ul id="shared-minutes"></ul></div>
       </div>
     </div>
     <p id="broken" class="told">This link is not complete. Ask the coach to send it again.</p>
@@ -176,7 +195,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
     <div id="link-box" hidden><input id="link" readonly aria-label="Link to the sheet"></div>
   </div>
 </div>
-<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>Match Day is a free substitution planner for youth football, soccer and basketball coaches. Type your players, set the line-up on the court and get a plan with fair playing time for everyone. Print one sheet, save a picture or share a link. No account needed. Names stay on your device unless you share them.</p></section>
+<section id="about" aria-labelledby="h-about"><h2 id="h-about">Fair minutes, one sheet</h2><p>A free substitution planner for youth teams in football (soccer), basketball, futsal, handball, volleyball, netball, field hockey, lacrosse, water polo and floorball. Type your players, set the line-up and get a plan with fair playing time for everyone. Print it, save a picture or share a link. No account. Names stay on your device unless you share them.</p></section>
 <p id="also">Also free: <a href="${app ? home : ''}/match-chart">Match Chart, for tennis matches</a></p>
 <p id="install-entry" hidden><a href="https://matchday.courtdraw.app/install">Install Match Day</a></p>
 <footer><a href="${app ? home : ''}/">CourtDraw</a><a href="${app ? home : ''}/privacy">Privacy</a><a href="${app ? home : ''}/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>

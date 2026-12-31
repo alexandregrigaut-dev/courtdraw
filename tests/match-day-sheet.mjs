@@ -53,9 +53,9 @@ const texts = svg => [...svg.matchAll(/<text(?: xml:space="preserve")? x="([-\d.
 test('a link gives back the same sheet: every game, late players, edits, empty spots, odd names', () => {
   let seed = 7; const pick = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
   for (let i = 0; i < 150; i++) {
-    const game = Object.keys(GAMES)[i % 4], count = 1 + pick(MOST), periods = 1 + pick(4), minutes = 4 + pick(40), can = possibleChanges(periods, minutes);
+    const game = Object.keys(GAMES)[i % Object.keys(GAMES).length], count = 1 + pick(MOST), periods = 1 + pick(4), minutes = 4 + pick(40), can = possibleChanges(periods, minutes);
     let s = team(game, count, [periods, minutes, can[pick(can.length)]], pick(3) ? ALL : ['7 Zoé', 'Árpád', '李雷', '👟 Bo', 'O\'Neil', 'Leo', 'Leo', '<b>', ...ALL]);
-    if (GAMES[game].sport === 'football') s = setFormation(s, Object.keys(GAMES[game].formations)[pick(4)]);
+    { const all = Object.keys(GAMES[game].formations); s = setFormation(s, all[pick(all.length)]); }
     if (pick(2)) s = setNote(s, s.names[pick(s.names.length)], { from: s.minutes / (s.changes + 1) }); if (pick(2)) s = setNote(s, s.names[pick(s.names.length)], { to: s.minutes });
     const blocks = schedule(s).blocks; if (blocks.length > 1 && blocks[1].bench.length) s = swapInBlock(s, 1, { court: 1 }, { bench: 0 });
     const x = sheetOf(s); same(unpack(pack(x)), x, `${game}, ${count} players`); same(x.courts, schedule(s).blocks.map(b => b.court), 'what the coach saw');
@@ -70,7 +70,7 @@ test('18 players and 8 blocks: short enough for every messenger, in letters they
 test('a link from today opens the same sheet for ever', () => {
   const x = unpack('FAnkwAAiGQpjoAkQyKWdAEhGVSzIAkQykWdAEhGoizIAkIlFWY5uFJgUghSmFJwUmhSKFLQUjBSkFJQUkgpw');
   same([x.game, x.formation, x.periods, x.minutes, x.changes, x.names.join(' '), x.courts[0].join(' ')], ['9v9', '3-2-3', 2, 30, 2, '7 L A S N M E Z F R J I', '7 L A S N M E Z F'], 'the sheet');
-  same(Object.entries(GAMES).map(([g, { formations }]) => `${g}: ${Object.keys(formations).join(' ')}`), ['5v5: ', '7v7: 2-3-1 3-2-1 2-2-2 2-1-2-1', '9v9: 3-2-3 3-3-2 3-4-1 2-4-2', '11v11: 4-3-3 4-4-2 4-2-3-1 3-5-2 4-1-4-1 5-3-2'], 'new ones go to the end');
+  same(Object.entries(GAMES).map(([g, { formations }]) => `${g}: ${Object.keys(formations).join(' ')}`), ['5v5: ', '7v7: 2-3-1 3-2-1 2-2-2 2-1-2-1', '9v9: 3-2-3 3-3-2 3-4-1 2-4-2', '11v11: 4-3-3 4-4-2 4-2-3-1 3-5-2 4-1-4-1 5-3-2', 'football_5v5: 1-2-1 2-2 2-1-1', 'futsal: 1-2-1 2-2 1-3 3-1', 'handball: ', 'netball: ', 'hockey_11v11: 4-3-3 4-4-2 3-4-3 3-3-3-1', 'hockey_7v7: 2-3-1 3-2-1 2-2-2', 'lacrosse: ', 'water_polo: ', 'floorball: ', 'volleyball: ', 'volleyball_4v4: Diamond Square'], 'new ones go to the end');
 });
 test('a link that is cut short, changed or made up opens nothing', () => {
   const good = pack(sheetOf(team('9v9', 12, [2, 30, 2])));
@@ -87,7 +87,8 @@ test('without names: a shirt number or initials, all different, and nothing else
 
 // ── The drawing ──────────────────────────────────────────────────────────────
 test('usual teams: one page, 14 points or more for times and names, nothing outside', () => {
-  for (const [game, count, time] of [['9v9', 12, [2, 30, 2]], ['9v9', 14, [2, 30, 2]], ['7v7', 10, [2, 25, 1]], ['7v7', 11, [4, 12, 1]], ['11v11', 16, [2, 40, 1]], ['11v11', 18, [2, 40, 3]], ['11v11', 18, [4, 20, 1]], ['5v5', 9, [4, 8, 1]], ['5v5', 12, [4, 10, 1]], ['5v5', 10, [2, 20, 3]], ['5v5', 8, [4, 6, 1]]]) {
+  for (const [game, count, time] of [['9v9', 12, [2, 30, 2]], ['9v9', 14, [2, 30, 2]], ['7v7', 10, [2, 25, 1]], ['7v7', 11, [4, 12, 1]], ['11v11', 16, [2, 40, 1]], ['11v11', 18, [2, 40, 3]], ['11v11', 18, [4, 20, 1]], ['5v5', 9, [4, 8, 1]], ['5v5', 12, [4, 10, 1]], ['5v5', 10, [2, 20, 3]], ['5v5', 8, [4, 6, 1]],
+    ...Object.entries(GAMES).slice(4).flatMap(([game, { time, formations }]) => [2, 5].map(more => [game, Object.values(formations)[0].length + more, time])), ['lacrosse', 20, [4, 10, 1]], ['netball', 12, [4, 15, 0]]]) {
     const x = sheetOf(team(game, count, time)), pages = drawn(x), what = `${game}, ${count} players, ${time}`; same(pages.length, 1, what); check(pages, x, what);
   }
 });
@@ -103,7 +104,7 @@ function check(pages, x, what) {
   // A time or name of the changes: left of the start, below the headings.
   const changes = all.flatMap((list, i) => list.filter(t => t.y > 50 && t.y < PAPER.height - 16 && (i || t.x < side)));
   for (const b of blocks.slice(1)) for (const part of b.time.filter(Boolean)) if (pages[0].includes('IN<')) assert(changes.some(t => t.size >= 14 && t.text === part.replace("'", '&#39;')), `${what}: ${part}`);
-  const small = changes.filter(t => t.size < 14 && !/^(IN|OUT|MOVE|,| [A-Z]{1,3},?)$/.test(t.text)); assert(!small.length, `${what}: small: ${small.map(t => t.text)}`);
+  const small = changes.filter(t => t.size < 14 && !/^(IN|OUT|MOVE|ON|BENCH|,| [A-Z]{1,3}\d?,?)$/.test(t.text)); assert(!small.length, `${what}: small: ${small.map(t => t.text)}`);
   if (pages.length === 1) for (const t of changes) assert(t.x + measure(t.text, t.size, t.bold) <= side - 5, `${what}: "${t.text}" runs into the court`);
 }
 test('black and white, and a name is never code', () => {

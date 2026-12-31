@@ -90,9 +90,9 @@ const sorted = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !
 test('a line-up comes along complete: unfinished ones, wishes, changes by hand, odd names; a broken one is nothing', () => {
   let seed = 5; const pick = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
   for (let i = 0; i < 200; i++) {
-    const game = Object.keys(GAMES)[i % 4], periods = 1 + pick(4), minutes = 4 + pick(40), can = possibleChanges(periods, minutes);
+    const game = Object.keys(GAMES)[i % Object.keys(GAMES).length], periods = 1 + pick(4), minutes = 4 + pick(40), can = possibleChanges(periods, minutes);
     let s = setTime(team(game, 1 + pick(MOST), pick(3) ? ALL : ['7 Zoé', 'Árpád', '李雷', '👟 Bo', 'O\'Neil', 'Leo', 'Leo', '', '  Kim ', '<b>', ...ALL]), { periods, minutes, changes: can[pick(can.length)] });
-    if (GAMES[game].sport === 'football') s = setFormation(s, Object.keys(GAMES[game].formations)[pick(4)]);
+    { const all = Object.keys(GAMES[game].formations); s = setFormation(s, all[pick(all.length)]); }
     if (pick(2)) s = setNote(s, s.names[pick(s.names.length)], { from: s.minutes / (s.changes + 1), noDouble: !!pick(2) }); if (pick(2)) s = { ...s, keeperChanges: true, second: s.names[pick(s.names.length)] };
     const blocks = schedule(s).blocks; if (blocks.length > 1 && blocks[1].bench.length) s = swapInBlock(s, 1, { court: 1 }, { bench: 0 });
     const text = packTeam(s); assert(/^[\w-]+$/.test(text), 'not for an address'); assert(sorted(unpackTeam(text)) === sorted(s), `${sorted(unpackTeam(text))}\n${sorted(s)}`);

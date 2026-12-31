@@ -177,7 +177,7 @@ test('the PDF starts with the whole session on one page, and has no page for a b
 });
 
 test('the privacy page says what a link contains', () => {
-  const page = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8'); assert(page.includes('<li><strong>Shared boards and training sessions</strong>: a board or a session you share by link is contained in the link itself. Anyone who has the link can see it.</li>'), 'the sentence'); assert(page.includes('Last updated: January 2027'), 'the date');
+  const page = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8'); assert(page.includes('<li><strong>Shared boards and training sessions</strong>: a board or a session you share by link is contained in the link itself. Anyone who has the link can see it.</li>'), 'the sentence'); assert(page.includes('Last updated: December 2026'), 'the date');
 });
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
