@@ -96,6 +96,7 @@ for (const [name, sizes] of [['upright', [[375, 667], [390, 664], [820, 1180]]],
         men.forEach((a, i) => men.slice(0, i).forEach(c => { const gap = Math.hypot(a.x - c.x, a.y - c.y) - (a.d + c.d) / 2; assert(gap >= 8, `${what}: ${gap.toFixed(1)} px between ${c.pos} and ${a.pos}`); }));
         for (const m of men) assert(m.left >= pitch.left - 1 && m.right <= pitch.right + 1 && m.top >= pitch.top - 1 && m.bottom <= pitch.bottom + 1, `${what}: ${m.pos} is not on the pitch`);
         if (!viewOf(s.game)) continue;
+        if (SPORTS[GAMES[s.game].sport].sets) { const [server, , front] = men; assert(server.pos === 'P1' && front.pos === 'P3' && (up ? server.y - front.y : front.x - server.x) > 50, `${what}: the net is at the wrong end`); continue; }
         const [keeper, ...others] = men; assert(keeper.pos === 'GK' && others.every(m => (up ? m.y < keeper.y : m.x > keeper.x)), `${what}: our goal is at the wrong end`);
         assert((up ? pitch.bottom - keeper.bottom : keeper.left - pitch.left) >= 2, `${what}: the goalkeeper is on the line`);
       }

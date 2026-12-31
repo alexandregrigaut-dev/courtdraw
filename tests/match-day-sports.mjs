@@ -91,6 +91,7 @@ test('teams and links from before open as before', () => {
 });
 
 // ── Every sport ──────────────────────────────────────────────────────────────
+const FIVE = 'IQEoUAAEQyAKIxwBEMgCmGdNYXgKTGVvCkF2YQpTYW0KTm9haApNaWEKRWxpClpvZQ7l';
 const NEW = Object.keys(GAMES).slice(4);
 test('each game says itself what it is: nothing asks for the name of a sport, or for the letters GK', () => {
   for (const [sport, x] of Object.entries(T.SPORTS)) { assert(typeof x.keeper === 'boolean' && typeof x.down === 'boolean' && [1, 5].includes(x.step) && x.name && GAMES[x.first].sport === sport, sport); assert(createRequire(import.meta.url)('../src/court-svgs.js')[x.court], `${sport}: no court`); }
@@ -114,8 +115,13 @@ test('the clock: down in quarters where it does so in the sport, else the minute
   same(clock('water_polo'), ['Start', 'Q1 3:00 left', 'Q2 start', 'Q2 3:00 left', 'Q3 start'], 'water polo'); same(clock('lacrosse')[1], 'Q1 5:00 left', 'lacrosse');
   same(clock('floorball'), ['Start', "5'", "10'", "15' period 2", "20'"], 'floorball'); same(clock('handball').slice(0, 4), ['Start', "12½'", "25' half-time", "37½'"], 'handball'); same(clock('hockey_11v11')[3], "30' half-time", 'hockey');
 });
-test('the new links: a second kind, the old kind only for the first four games', () => {
-  for (const game of Object.keys(GAMES)) { const x = sheetOf(team(game, 13)), link = pack(x); same([pack(unpack(link)), readSheet(unpack(link))], [link, readSheet(x)], game); assert('EFGH'.includes(link[0]) === Object.keys(GAMES).indexOf(game) < 4 && 'EFGHI'.includes(link[0]), `${game}: ${link[0]}`); }
+test('the new links: a second kind, the old kind only for the first four games, a third one for sets', () => {
+  for (const game of Object.keys(GAMES)) { const x = sheetOf(team(game, 13)), link = pack(x); same([pack(unpack(link)), readSheet(unpack(link))], [link, readSheet(x)], game); const kind = T.SPORTS[GAMES[game].sport].sets ? 3 : Object.keys(GAMES).indexOf(game) < 4 ? 1 : 2; same(Math.floor('ABCDEFGHIJKLMNOP'.indexOf(link[0]) / 4), kind, `${game}: ${link[0]}`); }
+});
+test('each sheet says which sport it is where the number of players does not', () => {
+  same(Object.values(GAMES).map(g => g.title).slice(0, 7), ['Basketball', '7v7', '9v9', '11v11', 'Football 5v5', 'Futsal', 'Handball'], 'the titles'); same(new Set(Object.values(GAMES).map(g => g.title)).size, Object.keys(GAMES).length, 'no title twice');
+  // A sheet of the first day with these sports: only its title is new.
+  same(readSheet(unpack(FIVE)).title, 'Football 5v5, 1-2-1, 2 × 20 minutes', 'the title'); same(pack(sheetOf(team('football_5v5', 8))), FIVE, 'the link');
 });
 test('every line-up fits: names have room, and nobody stands on another', () => {
   for (const [game, { formations }] of Object.entries(GAMES)) for (const formation of Object.keys(formations)) {
@@ -151,7 +157,7 @@ const pick = async (p, sport) => { await p.click('#more-sports'); await p.click(
 test('choosing a sport: two taps, one row that never grows, the one used last comes first', async b => {
   const { ctx, p } = await open(b, [320, 568]), top = () => p.$eval('#names', e => Math.round(e.getBoundingClientRect().top)), was = await top();
   same([await shownSports(p), await p.isVisible('#all-sports'), await p.evaluate(() => localStorage.getItem('courtdraw_match_day_sports'))], [['football', 'basketball'], false, null], 'the first visit');
-  await p.click('#more-sports'); same(await p.$$eval('#all-sports button:not([hidden])', all => all.map(e => e.textContent)), ['Field hockey', 'Floorball', 'Futsal', 'Handball', 'Men’s lacrosse', 'Netball', 'Water polo'], 'the others');
+  await p.click('#more-sports'); same(await p.$$eval('#all-sports button:not([hidden])', all => all.map(e => e.textContent)), ['Field hockey', 'Floorball', 'Futsal', 'Handball', 'Men’s lacrosse', 'Netball', 'Volleyball', 'Water polo'], 'the others');
   assert(await p.$$eval('#all-sports button:not([hidden])', all => all.every(e => { const r = e.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 && r.bottom <= document.querySelector('#bar').getBoundingClientRect().top; })), 'not all in sight');
   await p.click('#all-sports [data-sport="field_hockey"]'); same([await chosen(p), await shownSports(p), await p.isVisible('#all-sports'), await top()], ['field_hockey', ['field_hockey', 'football'], false, was], 'hockey, and the players are where they were');
   assert(await p.isVisible('label:has([value="hockey_7v7"])') && !await p.isVisible('label:has([value="9v9"])'), 'the sizes of hockey');

@@ -90,10 +90,10 @@ test('time: only changes that divide well, and what the coach has set stays', ()
 
 test('every formation has the right number of players, and 11v11 is the one of the board', () => {
   for (const [game, { sport, formations }] of Object.entries(GAMES)) for (const [name, spots] of Object.entries(formations)) {
-    const size = { futsal: 5, handball: 7, netball: 7, lacrosse: 10, water_polo: 7, floorball: 6 }[game] ?? parseInt(game.replace(/^\D*/, ''), 10);
+    const size = { futsal: 5, handball: 7, netball: 7, lacrosse: 10, water_polo: 7, floorball: 6, volleyball: 6 }[game] ?? parseInt(game.replace(/^\D*/, ''), 10);
     same([spots.length, linesOf({ game, formation: name }).length], [size, size], `${game} ${name}`);
     if (SPORTS[sport].keeper) assert(spots[0][0] === 'GK' && spots.slice(1).every(p => p[0] !== 'GK'), `${game} ${name}: the goalkeeper`);
-    if (name) same(name.split('-').reduce((a, x) => a + +x, 1), spots.length, name);
+    if (/\d/.test(name)) same(name.split('-').reduce((a, x) => a + +x, 1), spots.length, name);
   }
   const board = Object.fromEntries(FORMATIONS.football_full.map(f => [f.id, f.tokens.filter(t => t.team === 'blue').map(t => [t.label, Math.round(t.pct[0] * 1000), Math.round(t.pct[1] * 600)])]));
   same(GAMES['11v11'].formations, board, '11v11');
@@ -334,7 +334,7 @@ test('small phones and large text: nothing too wide, nothing on top of each othe
       if (size[0] < 900) await p.click('.steps [data-go="line-up"]');
       for (const f of Object.keys(formations)) { if (Object.keys(formations).length > 1) await p.selectOption('#formation', f); good(await look(`${game} ${f}`)); }
     }
-    if (size[0] < 900) await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
+    if (size[0] < 900) await p.click('#bar [data-go="plan"]'); await p.waitForFunction(() => document.querySelector('#making').hidden); await row(p, 1).click(); await p.locator('#plan-men button').nth(2).click(); await p.locator('#plan-bench button').first().click(); const bar = await p.$eval('#bar', e => Math.round(e.offsetHeight / innerHeight * 100)); assert(bar <= 60, `${size} text ${text}: the bar with its message covers ${bar}% of the screen`); await p.locator('#minutes-of .row').nth(1).click(); await p.selectOption('#comes', { index: 1 }); await p.waitForFunction(() => document.querySelector('#making').hidden); good(await look('plan'));
     assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
 }, 'browser');
