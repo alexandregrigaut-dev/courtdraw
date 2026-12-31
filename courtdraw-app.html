@@ -578,6 +578,9 @@ body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hi
   background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.6);
 }
 .myplays-count.has-plays { display: block; }
+#btn-sessions.is-new::after { content: 'New'; position: absolute; top: 0; right: 0; padding: 0 5px; border-radius: 8px; background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.6); font-size: 10px; font-weight: 700; line-height: 14px; }
+#library-to-session.is-new::after { content: 'New'; margin-left: auto; padding: 0 8px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 11px; line-height: 20px; }
+[data-theme="dark"] #library-to-session.is-new::after { background: #fff; color: #1e3a8a; }
 
 /* Point 2: upgrade toast with CTA */
 #toast.upgrade-toast {
@@ -6962,7 +6965,15 @@ function openSessionBuilder() {
     showFeaturePreview('session');
     return;
   }
+  try { localStorage.setItem('cd_sessions_opened', '1'); } catch {}
+  markSessions();
   withSessionScript(() => sessionBuilder.open());
+}
+// "New" for who has Pro or Club, until they have opened it once or have a session.
+function markSessions() {
+  const isNew = (state.isPro || state.isClub) && !state.savedSessions.length && !document.body.classList.contains('share-view') && !localStorage.getItem('cd_sessions_opened');
+  for (const id of ['btn-sessions', 'library-to-session']) document.getElementById(id).classList.toggle('is-new', isNew);
+  document.getElementById('btn-sessions').setAttribute('aria-label', isNew ? 'Sessions, new' : 'Sessions');
 }
 
 function closeSessionModal() { closeModal('modal-session'); }
@@ -7224,6 +7235,7 @@ function exportSessionPDF(session = _presentSession) {
 // POINT 1 — Save counter
 // ══════════════════════════════════════════════
 function updateSaveCounter() {
+  markSessions();   // the plan or the account's sessions may have come
   // Tutorial saves are free — exclude them from counts
   const used = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
 

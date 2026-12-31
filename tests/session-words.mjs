@@ -1,5 +1,5 @@
 // What we say about the training sessions is what the app does: the window for coaches
-// without Pro, the homepage and the guide.
+// without Pro, the homepage and the guide. And the quiet "New" for who has Pro.
 //
 // Chromium and WebKit, the pages from this folder, Firebase replaced by a stub.
 //
@@ -125,6 +125,30 @@ test('a press stops play and clock, reduced motion starts still, and without a c
 });
 test('the other previews have no clock', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await ask(page); await page.evaluate(() => { closeModal('modal-feature-preview'); showFeaturePreview('animation'); }); await page.waitForFunction(() => document.querySelector('.fp-play svg')); same(await page.locator('.fp-run').count(), 0, 'the clock'); await ctx.close();
+});
+
+const SESSION = JSON.stringify([{ id: 1, ts: 1, name: 'Tuesday', plays: [{ kind: 'warmup', name: 'Warm-up', duration: 10 }] }]);
+const marks = page => page.evaluate(() => { const c = (e, p) => { const s = getComputedStyle(e, p); return s.content === 'none' || s.display === 'none' ? '' : s.content.replace(/"/g, ''); }; const b = document.getElementById('btn-sessions'); return [c(b, '::after'), c(document.getElementById('library-to-session'), '::after'), b.getAttribute('aria-label')]; });
+const start = (page, plan) => page.evaluate(p => window.__updatePro(p !== '', p === 'club'), plan);
+test('"New" stands on Sessions for Pro and Club until it has been opened once', async () => {
+  for (const plan of ['pro', 'club']) for (const way of ['#btn-sessions', '#library-to-session']) {
+    const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await start(page, plan); same(await marks(page), ['New', 'New', 'Sessions, new'], `${plan} before`);
+    assert(!await page.evaluate(() => document.querySelector('.modal-backdrop.open')), 'something opened by itself');
+    await page.evaluate(q => document.querySelector(q).click(), way); await page.locator('#modal-session.open').waitFor(); same(await marks(page), ['', '', 'Sessions'], `${plan} after ${way}`);
+    await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await start(page, plan); same(await marks(page), ['', '', 'Sessions'], 'the next visit'); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
+});
+test('nobody else sees it: without Pro, with a session already, on a shared play', async () => {
+  let { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await start(page, ''); same(await marks(page), ['', '', 'Sessions'], 'without Pro'); await page.evaluate(() => { openSessionBuilder(); closeModal('modal-feature-preview'); }); await start(page, 'pro'); same((await marks(page))[0], 'New', 'they looked at the preview, then took Pro');
+  await page.evaluate(() => { document.body.classList.add('share-view'); markSessions(); }); same((await marks(page))[0], '', 'on a shared play'); await ctx.close();
+  ({ ctx, page } = await open('iPhone', '/app?court=basketball_half', { storage: { courtdraw_sessions_guest: SESSION } })); await start(page, 'pro'); same(await marks(page), ['', '', 'Sessions'], 'has a session'); await ctx.close();
+});
+test('the mark is readable, lies on no word and moves no button, on every screen', async () => {
+  for (const theme of ['dark', 'light']) for (const size of ['smallest phone', 'iPhone', 'Duo', 'iPad', 'computer', 'phone on its side']) {
+    const { ctx, page } = await open(size, '/app?court=basketball_half', { theme }); await bars(page); await start(page, 'pro');
+    const at = () => page.evaluate(() => [...document.querySelectorAll('#toolbar .tb-btn')].filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+    const on = await at(), r = await page.evaluate(() => { const b = document.getElementById('btn-sessions'), s = getComputedStyle(b, '::after'), B = b.getBoundingClientRect(), word = b.querySelector('span:not(.icon)').getBoundingClientRect(); return { pos: s.position, low: B.top + parseFloat(s.top) + parseFloat(s.height), word: word.top, right: parseFloat(s.right), size: parseFloat(s.fontSize), ink: s.color, ground: s.backgroundColor }; });
+    assert(r.pos === 'absolute' && r.right >= 0 && r.low <= r.word + 1.5 && r.size >= 9 && r.ink !== r.ground, `${size}: ${JSON.stringify(r)}`);
+    await page.evaluate(() => { localStorage.setItem('cd_sessions_opened', '1'); markSessions(); }); same(await at(), on, `${size}: the buttons`); await ctx.close(); }
 });
 
 let passed = 0, failed = 0;
