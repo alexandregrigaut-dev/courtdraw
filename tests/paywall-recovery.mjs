@@ -1083,7 +1083,7 @@ test('the trial terms name the plan and its price separately', async () => {
   await openSignIn(page);
   const sub = await page.locator('#paywall-signin-sub').innerText();
   assert(/7-day free Pro trial/.test(sub), `expected "7-day free Pro trial", got: ${sub}`);
-  assert(/then \u20ac6 every month/.test(sub), `expected the monthly price, got: ${sub}`);
+  assert(/\u20ac6 on \d+ \w+ \d{4}, then every month/.test(sub), `expected the monthly price, got: ${sub}`);
   assert(!/Pro, monthly trial/.test(sub), 'the old wording must be gone');
   await ctx.close();
 });
@@ -1100,7 +1100,8 @@ for (const [plan, want] of [['proYearly', '\u20ac49 every year'], ['club', '\u20
     const sub = await page.locator('#paywall-signin-sub').innerText();
     const name = plan === 'club' ? 'Club' : 'Pro';
     assert(new RegExp(`7-day free ${name} trial`).test(sub), `expected the ${name} trial, got: ${sub}`);
-    assert(sub.includes(`then ${want}`), `expected "then ${want}", got: ${sub}`);
+    const [price, every] = want.split(' every ');
+    assert(new RegExp(`${price} on \\d+ \\w+ \\d{4}, then every ${every}`).test(sub), `expected ${want}, got: ${sub}`);
     await ctx.close();
   });
 }

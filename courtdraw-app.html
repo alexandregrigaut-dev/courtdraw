@@ -332,6 +332,30 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   padding: 7px 14px; border-radius: 100px; background: rgba(15,23,42,0.88); color: #fff; font-size: 13px; font-weight: 600;
 }
 body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hint, #zoom-hint, #players-hint) { display: none; }
+/* One line in the row under the court, over "Phase 1 / 1" and beside "Hide": it
+   covers no court, and nothing moves for it. See sayInRow(). */
+#board-strip {
+  position: absolute; z-index: 2; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 8px 0 calc(12px + env(safe-area-inset-left)); background: #0f172a; color: #fff; font-size: 14px; line-height: 18px;
+}
+#board-strip[hidden] { display: none; }
+body.portrait-mode .bs-words { flex: 1; }
+.bs-words { min-width: 0; }
+#board-strip button { height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid #fff; color: #fff; font: inherit; font-weight: 700; white-space: nowrap; flex-shrink: 0; position: relative; }
+#board-strip button::after { content: ''; position: absolute; inset: -5px -4px; }   /* 44px for a finger */
+#board-strip button:first-of-type { background: #fff; color: #0f172a; }
+#board-strip .bs-words button { all: unset; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+#board-strip .bs-words button::after { inset: 0; }   /* the whole line can be tapped */
+#board-strip .bs-words button:focus-visible { outline: 2px solid #fff; }
+@media (max-width: 350px) { #board-strip { font-size: 13px; line-height: 17px; gap: 6px; padding-right: 6px; } #board-strip > button { padding: 0 10px; } }
+/* On a play of ours, in the emptiest place of the court: see placeWatchCue(). */
+#watch-cue {
+  position: fixed; z-index: 24; transform: translate(-50%, -50%); height: 44px; padding: 0 18px; border-radius: 22px; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px; background: #fff; color: #0f172a; font-size: 15px; font-weight: 700; box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+}
+#watch-cue[hidden], body:has(.modal-backdrop.open) #watch-cue, body:is(.presentation-mode, .media-active) #watch-cue { display: none; }
+@media (max-width: 350px) { #watch-cue { padding: 0 12px; gap: 6px; font-size: 14px; } }
+#watch-cue .pro-mark { margin: 0; background: #1d4ed8; color: #fff; }
 #zoom-hint {   /* once per device, beside the court: see showZoomHint() */
   position: fixed; z-index: 24; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
   padding: 3px 11px; border-radius: 100px; background: rgba(15,23,42,0.88); color: #fff; font-size: 12px; line-height: 18px; font-weight: 600;
@@ -2511,7 +2535,8 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
 <!-- Board -->
 <main id="board-area">
-  <div id="board-hint" hidden>Drag a player or draw an arrow</div>
+  <div id="board-hint" hidden>Pull a player to move it. Start beside one to draw.</div>
+  <button id="watch-cue" hidden onclick="watchFromCourt()"><span aria-hidden="true">▶</span> Watch it move<span class="pro-mark">Pro</span></button>
   <div id="zoom-hint" role="status" hidden>Zoom with two fingers</div>
   <!-- Outside court-container, so that portrait-mode rotation never affects it, and before it, so that the drawing lies on the photo -->
   <img id="image-overlay" alt="">
@@ -2561,6 +2586,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button id="btn-loop" title="Loop animation" aria-label="Loop animation" onclick="toggleLoop()">↺ Loop</button>
   </div>
   <button id="btn-add-phase" title="Add new phase" aria-label="Add new phase" onclick="addPhase()">+ Phase</button>
+  <div id="board-strip" role="status" hidden></div>
 </div>
 
 <!-- Toolbar -->
@@ -3005,7 +3031,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <div class="pw-sec-terms" data-trial-terms="club">7 days free, then €99 every year</div>
           <div class="pw-sec-badge club-badge">€10/coach/yr</div>
         </button>
-        <p class="pw-price-note">You see the final price before you confirm.</p>
+        <p class="pw-price-note">€0 today. The trial starts with a card. Cancel before it ends and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.</p>
       </div>
 
       <!-- In the order in which these features bring people here. listFeatures()
@@ -4052,65 +4078,45 @@ function trackSharedPlayDraw() {
   _fromSharedPlay = null;
 }
 
-// ── Save nudge ────────────────────────────────────────────────────────
-// Measured 18–21 Sep 2026: 149 users touched the board, 10 opened the save
-// dialog (6.7%), and of those 10, five completed the save. The dialog isn't
-// the problem — almost nobody gets to it. People make something and leave
-// without ever considering keeping it.
-//
-// So prompt once, after they've stopped drawing, and report whether that
-// ratio moves. A toast rather than a modal on purpose: 25 of 188 first-time
-// visitors already left at the welcome overlay without dismissing it, and a
-// second blocking layer would cost more than it earns.
-//
-// Set NUDGE_ENABLED to false to switch it off; nothing else needs touching.
-const NUDGE_ENABLED     = true;
-const NUDGE_IDLE_MS     = 8000; // quiet time after the last stroke
-const NUDGE_MIN_OBJECTS = 3;    // a play worth keeping, not one stray arrow
+// ── The reminder to save ──────────────────────────────────────────────
+// Of the coaches who drew something, very few ever opened the save window.
+// Asked in the middle of drawing they had no reason to: so they are asked once a
+// visit, when the drawing is about to be lost from sight. That is when they come
+// back to the page (here), or when another play takes its place (offerBack()).
+const NUDGE_MIN_OBJECTS = 2;    // a play worth keeping, not one stray arrow
 const NUDGE_VISIBLE_MS  = 9000;
 
-let _nudgeTimer = null;
 let _nudgeShown = false;
+let _keptOrSent = false;   // saved, sent or taken as a picture on this visit
 
-/** Called on every completed stroke; only fires once drawing actually stops. */
-function scheduleSaveNudge() {
-  if (!NUDGE_ENABLED || _nudgeShown) return;
-  clearTimeout(_nudgeTimer);
-  _nudgeTimer = setTimeout(maybeShowSaveNudge, NUDGE_IDLE_MS);
+function mayRemindToSave(drawn) {
+  return !_nudgeShown && !_keptOrSent && drawn >= NUDGE_MIN_OBJECTS
+    // A shared-board viewer is looking at someone else's play — nothing to keep.
+    && !document.body.classList.contains('share-view')
+    // Anyone who already saved has found the button without help.
+    && !state.savedTactics.some(t => !t._tutorial);
 }
-
-function maybeShowSaveNudge() {
-  if (!NUDGE_ENABLED || _nudgeShown) return;
-  // A shared-board viewer is looking at someone else's play — nothing to keep.
-  if (document.body.classList.contains('share-view')) return;
-  if (!_gaFirstActionFired) return;
-  if (state.objects.length < NUDGE_MIN_OBJECTS) return;
-  // Anyone who already saved has found the button without help.
-  if (state.savedTactics.filter(t => !t._tutorial).length > 0) return;
-  // Don't stack on top of whatever dialog is already open.
-  if (document.querySelector('.modal-backdrop.open')) return;
-
+function remindedToSave(drawn, courtId) {
   _nudgeShown = true;
-  gtag('event', 'save_nudge_shown', {
-    event_category: 'engagement',
-    objects_count: state.objects.length,
-    court_id: state.courtId,
-  });
-
-  showUpgradeToast(
-    'Keep this play? It&rsquo;ll be here next time you open the board.',
-    'Save it',
-    () => {
-      gtag('event', 'save_nudge_accepted', { event_category: 'engagement' });
-      openSaveDialog('nudge');
-    },
-    NUDGE_VISIBLE_MS,
-    (viaButton) => gtag('event', 'save_nudge_dismissed', {
-      event_category: 'engagement',
-      method: viaButton ? 'button' : 'timeout',
-    })
-  );
+  gtag('event', 'save_nudge_shown', { event_category: 'engagement', objects_count: drawn, court_id: courtId });
 }
+function saveAfterReminder() {
+  gtag('event', 'save_nudge_accepted', { event_category: 'engagement' });
+  openSaveDialog('nudge');
+}
+const reminderClosed = viaButton => gtag('event', 'save_nudge_dismissed', { event_category: 'engagement', method: viaButton ? 'button' : 'timeout' });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const drawn = state.objects.length;
+  if (!mayRemindToSave(drawn) || !boardIsUnsaved()) return;
+  // One thing at a time.
+  if (document.querySelector('.modal-backdrop.open, #toast.show')) return;
+  if (!sayInRow('keep', ['Keep this play? It will be here next time.', 'Keep this play?'], [['Save it', saveAfterReminder]], NUDGE_VISIBLE_MS, reminderClosed))
+    showUpgradeToast('Keep this play? It will be here next time you open the board.', 'Save it', saveAfterReminder, NUDGE_VISIBLE_MS, reminderClosed);
+  remindedToSave(drawn, state.courtId);
+});
+window.addEventListener('cd-play-kept', () => { _keptOrSent = true; });
 
 const state = {
   courtId: 'tennis_singles',
@@ -4298,6 +4304,7 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   }
   // Point 1: update save counter now that plan is known
   updateSaveCounter();
+  sayWhichIsFree(); watchCueSoon();
   // Community publish section: show for Pro/Club, hide for Free
   updatePublishSectionVisibility();
   // Reset community library club-plays cache on every auth/plan change.
@@ -4935,7 +4942,7 @@ function onUp(e) {
   const obj = buildObject(state.startNX, state.startNY, nx, ny, state.points);
   if (obj) {
     const before = boardNow();
-    state.objects.push(obj); remember(before); scheduleSaveNudge(); claimFreeCourt();
+    state.objects.push(obj); remember(before); claimFreeCourt();
   }
   previewObj = null;
   redrawAll();
@@ -5571,12 +5578,18 @@ function offerBack(step, msg) {
   step.no = ++_stepNo;
   steps().undo.push(step);
   updateUndoButtons();
-  const phase = state.currentPhase;
+  const phase = state.currentPhase, drawn = step.all?.phases?.[step.all.currentPhase]?.objects.length || 0, remind = mayRemindToSave(drawn);
   showUpgradeToast(escHtml(msg) + ' What was on the board before is not saved.', 'Bring it back', () => {
     if (!state.steps[phase]?.undo.includes(step)) return;
     if (state.currentPhase !== phase) loadPhase(phase);
     while (steps().undo.includes(step)) takeStep('undo', 'redo');   // also what was drawn since
-  }, 12000);
+  }, 12000, remind ? reminderClosed : null);
+  if (!remind) return;
+  remindedToSave(drawn, step.all.courtId);
+  const cta = document.getElementById('toast-cta-btn'), save = document.createElement('button');
+  save.className = 'toast-cta toast-save'; save.textContent = 'Save it';
+  save.onclick = () => { cta.click(); saveAfterReminder(); };
+  cta.after(save);
 }
 function takeStep(from, to) {
   stopAnimation();
@@ -5844,7 +5857,8 @@ function sizeTokens() {
   document.getElementById('token-layer').dataset.players =
     Math.min(window.innerWidth, window.innerHeight) >= 600 || most < 5 ? '' : most < 8 ? 'some' : 'many';
   cancelAnimationFrame(_hintFrame);
-  if (_hint !== false) _hintFrame = requestAnimationFrame(placeHint);
+  _hintFrame = requestAnimationFrame(() => { if (_hint !== false) placeHint(); sayWhichIsFree(); });
+  watchCueSoon();
 }
 
 function tokenEl(t) {
@@ -5907,8 +5921,11 @@ function placeHint() {
     try { _hint = !localStorage.getItem('cd_board_hint') && !state.freeCourt && !state.savedTactics.length; } catch { _hint = false; }
   }
   const alone = _hint && !playersSheetOpen() && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay && !window.sharedSession;
-  el.hidden = !alone;
-  if (!alone) return;
+  el.hidden = true;
+  if (!alone) { closeRow('hint'); return; }
+  // On phones and upright tablets under the court; on the court where there is room.
+  if (document.body.classList.contains('portrait-mode') || window.innerHeight < 500) { if (sayInRow('hint', [FIRST_WORDS])) hintWasSeen(); return; }
+  el.hidden = false;
   const board = canvas.parentElement.parentElement.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
   const bars = ['app-header', 'phase-bar', 'toolbar'].map(id => document.getElementById(id)).filter(e => getComputedStyle(e).opacity !== '0').map(e => e.getBoundingClientRect());
   const taken = [...bars, ...[...document.querySelectorAll('#token-layer .player-token')].map(e => e.getBoundingClientRect())].filter(r => r.width);
@@ -5920,11 +5937,136 @@ function placeHint() {
       if ((!best || far < best.far) && !taken.some(r => r.left < x + w && r.right > x - w && r.top < y + h && r.bottom > y - h)) best = { x, y, far };
     }
   el.hidden = !best;
-  if (!best) return;
+  if (!best) { if (sayInRow('hint', [FIRST_WORDS])) hintWasSeen(); return; }
+  closeRow('hint');
   el.style.left = best.x + 'px'; el.style.top = best.y + 'px';
-  try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ }
+  hintWasSeen();
 }
-document.getElementById('board-area').addEventListener('pointerdown', () => { _hint = false; placeHint(); }, true);
+const FIRST_WORDS = '<b>Pull a player</b> to move it. <span style="display:inline-block"><b>Start beside one</b> to draw.</span>';
+function hintWasSeen() { try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ } }
+
+// ── The row under the court ──
+// Says one thing over "Phase 1 / 1", the first of `words` that fits, with a button
+// for each of `buttons` ([word, what it does]). Only on a board with one step, where
+// Play has nothing to play. `ms` 0: until the first touch of the board. False: no
+// room for it there now.
+let _row = null;   // { kind, timer, gone }
+function sayInRow(kind, words, buttons = [], ms = 0, gone) {
+  const strip = document.getElementById('board-strip');
+  if (state.phases?.length > 1 || document.body.matches('.share-view, .presentation-mode')) return false;
+  if (ms && !rowInSight()) return false;
+  if (_row?.kind === kind && !ms) { fitRow(); return true; }
+  closeRow();
+  const mine = _row = { kind, words, gone };
+  strip.classList.toggle('says', ms > 0);
+  strip.innerHTML = '<span class="bs-words"></span>';
+  for (const [word, act] of buttons) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = word;
+    b.onclick = () => { mine.gone = null; closeRow(kind); act(); };
+    strip.append(b);
+  }
+  strip.hidden = false;
+  fitRow();
+  if (ms) mine.timer = setTimeout(() => closeRow(kind), ms);
+  return true;
+}
+function rowInSight() {
+  const bar = document.getElementById('phase-bar'), r = bar.getBoundingClientRect();
+  return r.height > 0 && r.bottom <= window.innerHeight + 1 && getComputedStyle(bar).visibility !== 'hidden';
+}
+function fitRow() {
+  if (!_row) return;
+  const strip = document.getElementById('board-strip'), pin = document.getElementById('toolbar-pin-btn'), said = strip.firstChild;
+  strip.style.right = (getComputedStyle(pin).display === 'none' ? 0 : pin.offsetWidth) + 'px';   // "Hide" stays free
+  for (const w of _row.words) { if (said.innerHTML !== w) said.innerHTML = w; if (said.offsetHeight <= 38) break; }
+}
+function closeRow(kind, viaButton) {
+  if (!_row || (kind && _row.kind !== kind)) return;
+  const { timer, gone } = _row;
+  _row = null;
+  clearTimeout(timer);
+  document.getElementById('board-strip').hidden = true;
+  gone?.(viaButton === true);
+}
+// A tap on the words closes them.
+document.getElementById('board-strip').addEventListener('click', e => {
+  if (e.target.closest('button') || !_row) return;
+  if (_row.kind === 'hint') _hint = false; else if (_row.kind === 'other') _lookedAt = state.courtId;
+  closeRow(null, true);
+});
+window.addEventListener('resize', () => requestAnimationFrame(fitRow));
+
+// On a court that is not theirs: which one is, before they find out by a window.
+let _askAgain = null, _lookedAt = null;   // the court they have touched or read about
+function sayWhichIsFree() {
+  clearTimeout(_askAgain);
+  // Only on an empty court. With a play on it the row keeps its Play button: they came to see it move.
+  if (!courtIsLocked() || _lookedAt === state.courtId || window.sharedPlay || window.sharedSession || state.objects.length) { closeRow('other'); return; }
+  // Not to somebody who may be Pro: when it is known who is here.
+  if (!window.__signInKnown || planUnknown()) { closeRow('other'); _askAgain = setTimeout(sayWhichIsFree, 400); return; }
+  if (_row?.kind === 'other' && _row.court !== state.courtId) closeRow('other');
+  const here = escHtml(COURTS.find(c => c.id === state.courtId).name.replace(/ \(.*\)/, '')), own = escHtml(freeCourtName()), unlock = `<button type="button" onclick="unlockThisCourt()">unlock ${here}</button>`;
+  if (_row?.kind !== 'other' && !sayInRow('other', [`Your free court is ${own}. Look around, or ${unlock}.`, `Free: ${own}. Look around, or ${unlock}.`])) return;
+  _row.court = state.courtId;
+}
+function unlockThisCourt() { _lookedAt = state.courtId; closeRow('other'); notTheirs(); }
+document.getElementById('board-area').addEventListener('pointerdown', () => {
+  _hint = false; placeHint();
+  if (courtIsLocked()) _lookedAt = state.courtId;
+  if (_row?.kind === 'other') { closeRow(); watchCueSoon(); }
+}, true);
+
+// ── "Watch it move" ──
+// On a play of ours that stands still, for fingers: the button that lets it move,
+// where it hides no player and no line. The Play button under it does the same.
+let _cueTimer = null, _cuePlay = null;
+function watchCueSoon() {
+  document.getElementById('watch-cue').hidden = true;
+  closeRow('watch');
+  clearTimeout(_cueTimer);
+  _cueTimer = setTimeout(placeWatchCue, 250);
+}
+function watchFromCourt() { if (_cuePlay) watchPlay(_cuePlay, 'board'); }
+function placeWatchCue() {
+  if (_handDown) return watchCueSoon();
+  const el = document.getElementById('watch-cue'), play = window.matchMedia('(pointer: coarse)').matches && !playersSheetOpen() && isStartView() && _stepsOnBoard();
+  _cuePlay = play ? play.id : null;
+  el.hidden = !play;
+  if (!play) return;
+  el.classList.toggle('has-pro', mayWatch(play.id) || !window.__signInKnown || planUnknown());
+  const box = e => e.getBoundingClientRect(), area = box(container.parentElement), c = box(canvas), up = state.portraitRotated, w = el.offsetWidth / 2, h = el.offsetHeight / 2;
+  if (!w) { el.hidden = true; return; }   // under a window: with the next look at the board
+  const inTheWay = [...document.querySelectorAll('.player-token, #app-header, #phase-bar, #toolbar, #btn-reset-zoom, #toolbar-toggle-btn, #mc-card.show')].filter(e => getComputedStyle(e).visibility !== 'hidden').map(box).filter(b => b.width);
+  // What is drawn, in squares of the court.
+  const COLS = 100, ROWS = 60, FINE = 5, copy = Object.assign(document.createElement('canvas'), { width: COLS * FINE, height: ROWS * FINE }), g = copy.getContext('2d', { willReadFrequently: true });
+  g.drawImage(canvas, 0, 0, copy.width, copy.height);
+  const ink = g.getImageData(0, 0, copy.width, copy.height).data, squares = new Set();
+  for (let i = 0; i < copy.width * copy.height; i++) if (ink[i * 4 + 3] > 8) squares.add(Math.floor(i / copy.width / FINE) * COLS + Math.floor(i % copy.width / FINE));
+  for (const n of squares) {
+    const u = n % COLS, v = Math.floor(n / COLS);
+    const [left, top, wide, high] = up ? [c.right - (v + 1) / ROWS * c.width, c.top + u / COLS * c.height, c.width / ROWS, c.height / COLS] : [c.left + u / COLS * c.width, c.top + v / ROWS * c.height, c.width / COLS, c.height / ROWS];
+    inTheWay.push({ left, top, right: left + wide, bottom: top + high });
+  }
+  const cx = (area.left + area.right) / 2;
+  let best = null;
+  for (let y = area.top + h + 6; y <= area.bottom - h - 6; y += 6)
+    for (let x = area.left + w + 6; x <= area.right - w - 6; x += 8) {
+      let free = 24;   // further away is not better
+      for (const b of inTheWay) {
+        const dx = Math.max(b.left - x - w, x - w - b.right), dy = Math.max(b.top - y - h, y - h - b.bottom);
+        if (Math.max(dx, dy) < free) free = Math.max(dx, dy);
+        if (free < 3) break;
+      }
+      if (free < 3) continue;
+      const good = free * 12 - Math.abs(x - cx) + y * 0.3;   // clear of all, in the middle, rather low
+      if (!best || good > best.good) best = { x, y, good };
+    }
+  el.hidden = !best;
+  if (best) { el.style.left = best.x + 'px'; el.style.top = best.y + 'px'; }
+  // No place on the court (tennis on a small phone): in the row under it.
+  else if (!_row) sayInRow('watch', ['This play moves, step by step.', 'Step by step:'], [['▶ Watch it move' + (el.classList.contains('has-pro') ? '' : ' · Pro'), () => { watchFromCourt(); watchCueSoon(); }]]);
+}
 
 // "Zoom with two fingers": once per device, on a screen for fingers, for a few
 // seconds or until the first touch. It waits until nothing else is said and no
@@ -5933,7 +6075,7 @@ let _zoomHintTimer = null;
 const ZOOM_HINT = 'cd_zoom_hint';
 function otherMessageOpen() {
   return _hint !== false || document.body.matches('.presentation-mode, .media-active')
-    || !!document.querySelector(OTHER_MESSAGES + ', #toast.show, #mc-card.show, #players-sheet.open, #players-hint:not([hidden]), #export-share-banner.show, #text-input-wrap.show, .token-text-input, .player-menu')
+    || !!document.querySelector(OTHER_MESSAGES + ', #board-strip:not([hidden]), #toast.show, #mc-card.show, #players-sheet.open, #players-hint:not([hidden]), #export-share-banner.show, #text-input-wrap.show, .token-text-input, .player-menu')
     || [...document.querySelectorAll(WINDOWS)].some(isOpen);
 }
 function hideZoomHint() { for (const id of ['zoom-hint', 'players-hint']) document.getElementById(id).hidden = true; }
@@ -6403,6 +6545,7 @@ function claimFreeCourt(bySmall, id = state.courtId) {
     return;
   }
   state.freeCourt = court.id;
+  _hint = false; closeRow('hint');   // they know how to begin
   saveToStorage();
   sayCourtIsTheirs(Date.now() + 20000);
 }
@@ -6411,7 +6554,12 @@ function sayCourtIsTheirs(until) {
   setTimeout(() => {
     if (state.isPro || state.isClub) return;
     const here = isTheirFreeCourt(state.courtId), busy = document.getElementById('toast').classList.contains('show');
-    if (here && !busy) showToast(`${freeCourtPair() ? 'Half and full court are' : 'This court is'} yours, free. Tap Share to send your play.`, 5000);
+    const yours = `${freeCourtPair() ? 'Half and full court are' : 'This court is'} yours, free.`;
+    if (here && !busy) {
+      if (_keptOrSent ? !sayInRow('yours', [yours], [], 5000)
+        : !sayInRow('yours', [`${yours} Send your play or keep it:`, 'Yours, free. <span style="display:inline-block">Send or keep it:</span>', 'Yours, free.'], [['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000))
+        showToast(`${yours} Tap Share to send your play.`, 5000);
+    }
     else if (Date.now() < until) sayCourtIsTheirs(until);
   }, 800);
 }
@@ -6638,7 +6786,7 @@ function openSaveDialog(source) {
   gtag('event', 'save_dialog_opened', {
     event_category: 'engagement',
     variant: 'quick',
-    source: source === 'nudge' ? 'nudge' : 'toolbar',
+    source: ['nudge', 'message'].includes(source) ? source : 'toolbar',
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   openModal('modal-save-quick');
@@ -7605,8 +7753,8 @@ function showPaywallSignIn(planKey, source) {
   const sub = document.getElementById('paywall-signin-sub');
   if (sub) {
     const terms = PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro;
-    sub.innerHTML = `Creating your account starts a <strong>7-day free ${terms.name} trial</strong>.`
-      + ` No charge until the trial ends (${firstPaymentDate()}), then ${terms.then}. Cancel before then and you pay nothing. You see the final price before you confirm.`
+    const [price, every] = terms.then.split(' every ');
+    sub.innerHTML = `Your 7-day free ${terms.name} trial: create your account, then add a card on the next page. <strong>€0 today.</strong> First payment: ${price} on ${firstPaymentDate()}, then every ${every}, unless you cancel before.`
       + ' Your board is still here; you won\u2019t lose it.';
   }
   // The panel replaces a list that may have been scrolled, and it is taller
@@ -7692,6 +7840,7 @@ function paywallShowPlans() {
   document.querySelectorAll('#modal-paywall [data-trial-terms]').forEach(el => {
     el.textContent = `free until ${firstPaymentDate()}, then ${PLAN_TRIAL_TERMS[el.dataset.trialTerms].then}`;
   });
+  document.querySelector('.pw-price-note').textContent = `€0 today. The trial starts with a card. Cancel before ${firstPaymentDate()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`;
   const panel = document.getElementById('paywall-signin');
   if (!panel) return;
   const body = panel.closest('.modal-body');
@@ -8277,7 +8426,7 @@ function openFreeTools() {
 }
 let _mcTool = 'match_chart';
 // Any other message on the board: the card is never there together with one.
-const OTHER_MESSAGES = '#pc-bar, #trial-banner.show, #return-visitor-banner.visible, #pwa-banner.visible, #export-share-banner.show';
+const OTHER_MESSAGES = '#pc-bar, #board-strip.says:not([hidden]), #trial-banner.show, #return-visitor-banner.visible, #pwa-banner.visible, #export-share-banner.show';
 let _mcGaveWay = false;
 const _mcShownThisSession = new Set();
 // `var`: the first layout pass can run before this line does.
@@ -8722,6 +8871,7 @@ async function exportPNG() {
       const a = document.createElement('a');
       a.download = filename; a.href = url; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      _keptOrSent = true;
       claimFreeCourt(false, courtId);
       followLineSoon('after_export');
       // On mobile with Web Share API: show share button instead of plain toast
@@ -9480,6 +9630,7 @@ function updatePhaseUI() {
     dotsEl.appendChild(d);
   }
   markStepsStay();
+  if (total > 1) closeRow();
   // Show speed selector + cumulative/loop toggles only when multi-phase (Pro/Club)
   const hasMulti = total > 1 && (state.isPro || state.isClub);
   document.getElementById('phase-bar').classList.toggle('has-phases', hasMulti);
@@ -10607,6 +10758,7 @@ function boardDraftPayload() {
 
 let _keepTimer = null;
 function keepBoardSoon() {
+  watchCueSoon();
   clearTimeout(_keepTimer);
   _keepTimer = setTimeout(saveBoardDraft, 300);
 }
@@ -12066,6 +12218,7 @@ document.addEventListener('keydown', e => {
 // ZOOM / PAN
 // ══════════════════════════════════════════════
 function applyZoom() {
+  watchCueSoon();
   const z = state.zoom;
   if (_onPlayer?.view && _onPlayer.view !== viewNow()) closePlayerMenu();
   courtSvg.classList.toggle('zoomed-out', z < 0.99);

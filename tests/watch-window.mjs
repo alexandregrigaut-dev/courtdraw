@@ -274,7 +274,7 @@ test('an undone change, a reload and a saved copy are unchanged plays', async ()
   await page.waitForTimeout(900); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); if (!await page.evaluate(() => !!_stepsOnBoard())) await onBoard(page, id); await page.click('#btn-play-anim'); await ready(page); await ctx.close();
 });
 test('an empty board, and a play without steps, ask as before', async () => {
-  const { ctx, page } = await open('computer'); await page.click('#btn-play-anim'); assert((await asked(page)).pro, 'an empty board');
+  const { ctx, page } = await open('computer'); await page.locator('#board-area').click({ position: { x: 200, y: 200 } }); await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); await page.click('#btn-play-anim'); assert((await asked(page)).pro, 'an empty board');
   await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); await onBoard(page, 'volleyball_51_rotation'); await page.click('#btn-play-anim'); const a = await asked(page); assert(a.pro && !a.window, JSON.stringify(a)); await ctx.close();
 });
 
