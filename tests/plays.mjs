@@ -24,7 +24,7 @@ const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRA
 // ALL: every page. PAGES: those with a play that moves; the page of the rotations has its own test, rotation.mjs.
 const { AD } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/ad-pages.mjs')));
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
-const { ALL, movesOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
+const { ALL, movesOf, looksOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
 const PAGES = ALL.filter(p => !p.rotation);
 // Two in every sport move on their page, the others in the app (two-free-plays.mjs, watch-window.mjs).
 const { FREE_MOVES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), MOVING = PAGES.filter(p => FREE_MOVES.includes(p.id));
@@ -255,6 +255,37 @@ test('the key says what a reader could miss: who stands still, and where the sla
     assert(!still.length || /stands? still here\./.test(p.key), `${p.id}: ${still.map(t => t.label)} stand still, the key says "${p.key}"`);
   }
   assert(/one slant on each side/.test(PAGES.find(p => p.id === 'amfootball_double_slants').key), 'slants');
+});
+// On a phone the drawing stands upright: left on the computer is the bottom there.
+test('no key says where on the picture something is; the places of the players keep their names', () => {
+  const PICTURE = /\b(?:from|to|on|at|towards?|in) (?:the )?(?:left|right)\b(?! (?:side|wing|back|corner|half|post|slot|point|hand))|\b(?:left to right|right to left|upper|lower|above|below|bottom)\b|\b(?:top|left|right) (?:side |end |edge )?of the (?:picture|drawing|board|page|court|pitch|field|screen)\b/i;
+  for (const bad of ['Blue attacks from left to right.', 'Blue attacks the goal on the left.', 'Red stands at the bottom.', 'A is at the top of the picture.', 'B waits on the right side of the court.']) assert(PICTURE.test(bad), bad);
+  for (const good of ['OH hits on the left side.', 'LW stays on the left wing.', 'PG starts at the top.', 'One slant on each side.']) assert(!PICTURE.test(good), good);
+  const wrong = ALL.filter(p => PICTURE.test(p.key)).map(p => `${p.id}: ${p.key}`); assert(!wrong.length, wrong.join(' | '));
+});
+test('flex: the second screen comes while the cutter runs, and the pass as soon as the cutter is there', () => {
+  const p = PAGES.find(x => x.id === 'basketball_flex'), play = byId(p.id), at = l => play.tokens.findIndex(t => t.label === l), { beats } = movesOf(p, play), runs = l => beats.findIndex(b => b.run.some(([t]) => t === at(l)));
+  assert(runs('SF') === runs('PG'), `the cut in beat ${runs('SF') + 1}, the second screen in beat ${runs('PG') + 1}`);
+  const pass = runs('SF') + 1; assert(runs('C') === pass && beats[pass].ball && beats[pass].held[1], 'the pass does not follow at once'); assert(beats.length === pass + 2, `${beats.length} beats`);
+});
+// The plays from flex on: a ball that rolls over an opponent looks like an interception.
+test('on its way the ball touches no opponent who stands still', () => {
+  const from = PAGES.findIndex(p => p.id === 'basketball_flex'), wrong = [], off = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0; return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]); };
+  for (const p of PAGES.slice(from)) {
+    const play = byId(p.id), m = movesOf(p, play), size = looksOf(play, m).upright, at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), side = q => [q[0] + m.beside[0] * size, q[1] + m.beside[1] * size];
+    m.beats.forEach((b, i) => {
+      const runs = new Set(b.run.map(([t]) => t));
+      if (b.ball && b.held[0] && b.lines.some(n => play.objects[n].type === 'arrow')) {
+        const near = q => at.map((a, t) => [Math.hypot(a[0] - q[0], a[1] - q[1]), t]).sort((x, y) => x[0] - y[0])[0][1], team = play.tokens[near(b.ball[0])].team, way = b.ball.map(side), keeper = !b.held[1];
+        at.forEach((a, t) => {
+          if (play.tokens[t].team === team || runs.has(t) || (keeper && /^GK?$/.test(play.tokens[t].label))) return;
+          const d = Math.min(...way.slice(1).map((q, k) => off(a, way[k], q))) / size - 24; if (d < 9) wrong.push(`${p.id}, beat ${i + 1}: ${play.tokens[t].label} (${d.toFixed(0)})`);
+        });
+      }
+      for (const [t, points] of b.run) at[t] = points.at(-1);
+    });
+  }
+  assert(!wrong.length, wrong.join(', '));
 });
 test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card', () => {
   let n = 0;

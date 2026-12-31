@@ -108,6 +108,15 @@ test('no hint for a coach who has drawn before, on a shared play or under a wind
   ({ page } = await open('phone')); await page.goto('about:blank'); await page.evaluate(() => 0); await page.goto(`${BASE}/app#s=${encodeURIComponent(link)}`); await page.waitForFunction(() => document.body.classList.contains('share-view')); await page.waitForTimeout(500); assert(!await hint(page), 'on a shared play');
 });
 
+test('the full screen of a fresh board shows the court without the hint, and it is there again after Exit', async () => {
+  for (const size of ['phone', 'phone sideways', 'tablet', 'computer']) {
+    const { ctx, page } = await open(size, { court: 'basketball_half' }); assert(await shown(page), `${size}: no hint on the board`);
+    await page.evaluate(() => enterPresentation()); await page.waitForFunction(() => document.body.classList.contains('presentation-mode')); await page.waitForTimeout(400);
+    const over = await page.evaluate(() => ['board-hint', 'zoom-hint', 'players-hint'].filter(id => document.getElementById(id).checkVisibility({ visibilityProperty: true }))); assert(!over.length, `${size}: ${over} on the full screen`);
+    await page.evaluate(() => exitPresentation()); assert(await shown(page), `${size}: gone after Exit`); await ctx.close();
+  }
+});
+
 test('Arrow starts yellow and Dash light blue, until the coach takes a colour for everything', async () => {
   const { page } = await open('computer'); assert((await draw(page)).color === '#fbbf24', 'Arrow'); await page.evaluate(() => setTool('dashed-arrow')); assert((await draw(page, [300, 400], [500, 420])).color === '#60a5fa', 'Dash');
   assert(await page.evaluate(() => { saveToStorage(); return localStorage.getItem('courtdraw_color'); }) === null, 'a colour nobody took is remembered');

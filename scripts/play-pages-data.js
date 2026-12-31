@@ -1585,9 +1585,8 @@ const PLAY_PAGES = [
     key: 'Blue attacks: PG and SG share the top, SF and PF fill the corners, and C is on the block next to SF. There is no defense in this drawing. PF keeps the far corner.',
     beats: [
       { steps: [{ do: [0], say: 'PG passes across the top to SG.' }] },
-      { steps: [{ do: [1], say: 'SF cuts along the baseline, close past the screen of C: this is the flex cut.' }] },
-      { soon: true, steps: [{ do: [2], say: 'PG goes down and screens for C, the player who has just screened.' }] },
-      { steps: [{ do: [3], say: 'C comes up around PG to the elbow.' }, { do: [4], say: 'SG passes to SF at the other block.' }] },
+      { steps: [{ do: [1], say: 'SF cuts along the baseline, close past the screen of C: this is the flex cut.' }, { do: [2], say: 'PG goes down at the same time to screen for C, the player who screens now.' }] },
+      { soon: true, steps: [{ do: [4], say: 'SG passes to SF at the other block at once.' }, { do: [3], say: 'C comes up around PG to the elbow.' }] },
       { steps: [{ do: [5], say: 'SF lays the ball in.' }] }],
     points: [
       'SF waits until the ball is in the hands of SG, then cuts off the hip of C.',
@@ -1651,7 +1650,7 @@ const PLAY_PAGES = [
     related: ['basketball_give_and_go', 'basketball_flex', 'basketball_beat_zone'],
   },
   {
-    id: 'basketball_beat_zone', sport: 'basketball', slug: 'how-to-beat-a-2-3-zone', name: 'High Post Against a 2-3 Zone',
+    id: 'basketball_beat_zone', sport: 'basketball', slug: 'how-to-beat-a-2-3-zone', name: 'High Post Against a 2-3 Zone', beside: [-22, -22],
     title: 'How to Beat a 2-3 Zone: High Post Play | CourtDraw',
     description: 'How to beat a 2-3 zone: a diagram of the flash to the free-throw line, the center who steps up and the pass to the big behind him.',
     h1: 'How to Beat a 2-3 Zone: Flash to the High Post',
@@ -1677,7 +1676,7 @@ const PLAY_PAGES = [
     related: ['basketball_23_zone', 'basketball_horns', 'basketball_press_break'],
   },
   {
-    id: 'basketball_press_break', sport: 'basketball', slug: 'press-break', name: 'Press Break', show: [10, 780], upright: [10, 780, 70, 530], tight: true, beside: [22, 24],
+    id: 'basketball_press_break', sport: 'basketball', slug: 'press-break', name: 'Press Break', show: [0, 770], upright: [0, 770, 70, 530], tight: true, beside: [-12, 28],
     title: 'Press Break Against a 1-2-1-1: Diagram | CourtDraw',
     description: 'A press break in basketball against the 1-2-1-1: a diagram of the inbounds pass, the ball to the middle and the two-on-one at the other end.',
     h1: 'Press Break: Beat the 1-2-1-1 Full-Court Press',
@@ -1702,12 +1701,12 @@ const PLAY_PAGES = [
     related: ['basketball_beat_zone', 'basketball_baseline_box', 'basketball_backdoor'],
   },
   {
-    id: 'football_third_man', sport: 'football', slug: 'third-man-run', name: 'Third-Man Run', show: [430, 900], upright: [430, 900, 46, 554], tight: true, beside: [-20, 24],
+    id: 'football_third_man', sport: 'football', slug: 'third-man-run', name: 'Third-Man Run', show: [430, 900], upright: [430, 900, 46, 554], tight: true, beside: [-20, -24],
     title: 'Third-Man Run in Football: Diagram and Steps | CourtDraw',
     description: 'The third-man run in football: a diagram of the pass into the striker, the run from midfield and the lay-off behind the defence, with mistakes.',
     h1: 'Third-Man Run: Find the Player Nobody Follows',
     when: 'Use it when your striker is marked tightly and a direct ball behind the defence is not on.',
-    key: 'Blue attacks from left to right. CM passes, ST receives and AM is the third man. LW and RW keep the red full-backs busy on the outside. The red players stand still here.',
+    key: 'Blue attacks: CM passes, ST receives and AM is the third man. LW and RW keep the red full-backs busy on the outside. The red players stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'CM plays a firm ball into the feet of ST.' }] },
       { soon: true, steps: [{ do: ['1a'], say: 'AM starts to run while that ball is still rolling.' }] },
@@ -1731,7 +1730,7 @@ const PLAY_PAGES = [
     description: 'The cut-back from the byline: a football diagram of the winger, the near-post run that pulls a defender away and the shot from the spot.',
     h1: 'Cut-Back from the Byline: Create a Shot at the Penalty Spot',
     when: 'Use it when your winger gets behind the full-back and everybody runs towards the goal line.',
-    key: 'Blue attacks the goal on the left. RW has the ball and LW stays wide on the far side. One red CB goes with ST. The other red players stand still here.',
+    key: 'Blue attacks: RW has the ball, and LW stays wide on the far side. One red CB goes with ST. The other red players stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'RW goes past LB on the outside and reaches the byline.' }] },
       { soon: true, steps: [{ do: [1], say: 'ST sprints to the near post.' }, { do: [2], say: 'A red CB has to go along.' }] },
