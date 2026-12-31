@@ -140,7 +140,7 @@ ${app ? `  <section id="carried" class="told" aria-labelledby="carried-words" hi
       </div>
       <label class="check"><input type="checkbox" id="uncontested" aria-describedby="about-uncontested"> Uncontested scrums</label>
       <p class="note" id="about-uncontested">Only when the referee or your competition says so.</p>
-      <p class="note" id="ask-front">Check how many front-row players your competition asks for. Your competition’s rules come first.</p>
+      <p class="note" id="ask-front"><span id="squad-asks"></span>Check how many front-row players your competition asks for. Your competition’s rules come first.</p>
     </fieldset>
     <fieldset id="libero-box" hidden>
       <legend>Libero</legend>

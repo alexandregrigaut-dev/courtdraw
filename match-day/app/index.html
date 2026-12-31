@@ -402,7 +402,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
       </div>
       <label class="check"><input type="checkbox" id="uncontested" aria-describedby="about-uncontested"> Uncontested scrums</label>
       <p class="note" id="about-uncontested">Only when the referee or your competition says so.</p>
-      <p class="note" id="ask-front">Check how many front-row players your competition asks for. Your competition’s rules come first.</p>
+      <p class="note" id="ask-front"><span id="squad-asks"></span>Check how many front-row players your competition asks for. Your competition’s rules come first.</p>
     </fieldset>
     <fieldset id="libero-box" hidden>
       <legend>Libero</legend>
@@ -783,7 +783,7 @@ const GAMES = {
     Square: [['P1', 190, 420], ['P2', 410, 420], ['P3', 410, 180], ['P4', 190, 180]] } },
   ice_hockey: { sport: 'ice_hockey', title: 'Ice hockey', lines: ['GK', 'D', 'D', 'A', 'A', 'A'], time: [3, 15, 0], formations: {
     '': [['GK', 150, 300], ['LD', 220, 180], ['RD', 220, 420], ['LW', 380, 150], ['C', 320, 300], ['RW', 380, 450]] } },
-  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', lines: [...Array(3).fill('F'), ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
+  rugby_15: { sport: 'rugby_union', title: 'Rugby union', size: '15s', law3: true, lines: [...Array(3).fill('F'), ...Array(5).fill('P'), ...Array(7).fill('B')], time: [2, 25, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 240], ['5', 369, 360], ['6', 310, 180], ['7', 310, 420], ['8', 310, 300], ['9', 251, 243], ['10', 212, 340], ['11', 132, 125], ['12', 191, 428], ['13', 191, 195], ['14', 132, 475], ['15', 98, 300]] } },
   rugby_10: { sport: 'rugby_union', title: 'Rugby tens', size: '10s', lines: [...Array(3).fill('F'), ...Array(2).fill('P'), ...Array(5).fill('B')], time: [2, 10, 1], formations: {
     '': [['1', 428, 170], ['2', 428, 300], ['3', 428, 430], ['4', 369, 235], ['5', 369, 365], ['6', 300, 240], ['7', 240, 335], ['8', 180, 430], ['9', 175, 170], ['10', 98, 300]] } },
@@ -845,6 +845,10 @@ function frontFirst(s, court, bench = []) {
     if (from >= 0) [row[i]] = bench.splice(from, 1); else if (at >= 0) { row[i] = row[at]; row[at] = null; }
   }
   return row;
+}
+function squadAsks(s) {
+  const n = s.names.length; if (!frontOf(s) || !GAMES[s.game].law3 || n < 16 || n > 23) return null;
+  return { all: n < 19 ? 4 : n < 23 ? 5 : 6, ...(n === 22 ? { under19: 6 } : {}) };
 }
 function refusal(s, court, bench) {
   const front = court.slice(0, frontOf(s)), wrong = front.find(name => name !== null && !isTrained(s, name)), needed = [...court.slice(front.length), ...bench].find(name => name !== null && isTrained(s, name));
@@ -1595,7 +1599,12 @@ function showFront() {
   while (box.children.length > state.names.length) box.lastChild.remove();
   while (box.children.length < state.names.length) { const tick = el('input'); tick.type = 'checkbox'; box.append(el('label', '', tick, el('span'))); }
   state.names.forEach((name, i) => { const [tick, words] = box.children[i].children; tick.value = name; tick.checked = isTrained(state, name); words.textContent = name; });
+  $('squad-asks').textContent = asksWords(state);
   $('about-front').textContent = state.names.length ? `${frontWord(state)} Only you set a tick, and only players with one stand at 1, 2 and 3.` : 'Add your players first, then tick who is trained.';
+}
+function asksWords(s) {
+  const asks = squadAsks(s), k = s.names.filter(x => isTrained(s, x)).length; if (!asks || k >= (asks.under19 ?? asks.all)) return '';
+  return `World Rugby asks for at least ${asks.all} front-row players in a squad of ${s.names.length}${asks.under19 ? `, and ${asks.under19} under 19` : ''}. You ticked ${k}. `;
 }
 const frontWord = s => { const n = s.court.slice(0, frontOf(s)).filter(x => x === null).length, k = s.names.filter(x => isTrained(s, x)).length; return n ? `${missingWords(n)}.` : `${k} players are ticked.`; };
 function showLines(units) {
