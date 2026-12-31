@@ -53,7 +53,7 @@ export const counted = (text, plays, free = FREE_MOVES) => text.replace(/\b\d+( 
   const each = new Map(plays.map(p => [p.sport, 0])); for (const p of plays) if (free.includes(p.id)) each.set(p.sport, each.get(p.sport) + 1);
   const [n, ...others] = new Set(each.values()); if (others.length || !n) throw new Error(`Not the same number of free moving plays in every sport: ${JSON.stringify([...each])}`);
   return n + mid + each.size;
-}).replace(/\b\d+(?= of them move free\b)/g, () => plays.filter(p => free.includes(p.id)).length).replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports|plays move\b))/gi, plays.length).replace(/(\b(?:plays|Free) in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
+}).replace(/\b\d+(?= of them move free\b)/g, () => plays.filter(p => free.includes(p.id)).length).replace(/\b\d+(?= (?:ready-made plays\b|plays in \d+ sports|plays move\b))/gi, plays.length).replace(/(?<=>All )\d+(?= plays<)/g, plays.length).replace(/(\b(?:plays|Free) in )\d+(?= sports)/g, (_, a) => a + new Set(plays.map(p => p.sport)).size);
 const textsOf = (root, dir = '.') => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|netlify|match-day|\.)/.test(f.name) ? [] : f.isDirectory() ? textsOf(root, path.join(dir, f.name)) : /\.(html|txt|py)$|^generate.*\.js$/.test(f.name) ? [path.join(dir, f.name)] : []));
 
 export async function files(root) {

@@ -5,7 +5,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -22,6 +22,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), there = f => fs.e
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRARY = require(path.join(ROOT, 'tactics-library.js')), byId = id => LIBRARY.find(p => p.id === id);
 // ALL: every page. PAGES: those with a play that moves; the page of the rotations has its own test, rotation.mjs.
+const { AD } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/ad-pages.mjs')));
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
 const { ALL, movesOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
 const PAGES = ALL.filter(p => !p.rotation);
@@ -40,7 +41,8 @@ const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23
   'tennis_serve_wide', 'tennis_cross_then_line', 'tennis_approach_volley', 'padel_lob_take_net', 'padel_serve_net', 'padel_back_glass', 'pickleball_dink_rally', 'pickleball_return_and_run', 'pickleball_middle_poach',
   'volleyball_pass_set_hit', 'volleyball_quick_middle', 'amfootball_inside_run',
   'amfootball_flood_right', 'badminton_clear_drop', 'badminton_smash_net', 'badminton_doubles_attack', 'badminton_doubles_defence', 'netball_centre_pass', 'netball_circle_feed', 'netball_goal_line_throw_in', 'netball_defend_centre_pass',
-  'rugby_draw_and_pass', 'rugby_hands_wide', 'rugby_lineout_off_top', 'fieldhockey_give_and_go', 'fieldhockey_switch_back', 'fieldhockey_sideline_press', 'handball_fast_break', 'handball_parallel_attack', 'handball_pivot_screen', 'icehockey_breakout', 'icehockey_2_on_1'];
+  'rugby_draw_and_pass', 'rugby_hands_wide', 'rugby_lineout_off_top', 'fieldhockey_give_and_go', 'fieldhockey_switch_back', 'fieldhockey_sideline_press', 'handball_fast_break', 'handball_parallel_attack', 'handball_pivot_screen', 'icehockey_breakout', 'icehockey_2_on_1',
+  'basketball_flex', 'basketball_spain', 'basketball_backdoor', 'basketball_beat_zone', 'basketball_press_break', 'football_third_man', 'football_cut_back'];
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
@@ -183,8 +185,8 @@ test('the pages are linked: from the list, the page of the sport and the guides 
   const list = read('plays/index.html');
   for (const p of ALL) {
     assert(list.includes(`href="${address(p)}"`), `${p.id}: not in the list`);
-    // The basketball page names its six plays: our ads lead to it, and it stays as it is.
-    if (p.id === 'basketball_triangle') continue;
+    // The pages of basketball and football name their six plays: our ads lead to them, and they lead on to the list.
+    if (/^(basketball|football)$/.test(p.sport) && !AD[p.sport[0].toUpperCase() + p.sport.slice(1)].plays[1].includes(p.id)) { assert(read(`${p.sport}-tactics-board/index.html`).includes(`href="/plays/#${p.sport}"`), `${p.sport}: no way to the list`); continue; }
     const sport = mainOf(read(`${p.sport}-tactics-board/index.html`)); assert(sport.includes(`href="${address(p)}"`) && !sport.includes(`href="/play/${p.id}"`), `${p.id}: page of the sport`);
   }
   assert(read('guides/tennis-drill-diagrams-for-coaches/index.html').includes('href="/plays/tennis/poaching-in-doubles/"'), 'tennis guide');
@@ -257,7 +259,7 @@ test('the key says what a reader could miss: who stands still, and where the sla
 test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card', () => {
   let n = 0;
   for (const f of [...every().map(([f]) => f), ...[...new Set(ALL.map(p => p.sport))].map(s => `${s}-tactics-board/index.html`)])
-    for (const h of all(read(f), /(<(?:h1|h2|h3|h4)\b[^>]*>[\s\S]*?<\/h\d>|<div class="play-card-name">[\s\S]*?<\/div>)/g)) for (const [part, open] of h.replace(/href="[^"]*"/g, '').matchAll(/(<span style="white-space:nowrap">)?\d-(?:on-)?\d/g)) { n++; assert(open, `${f}: ${part} in ${h.slice(0, 160)}`); }
+    for (const h of all(read(f), /(<(?:h1|h2|h3|h4)\b[^>]*>[\s\S]*?<\/h\d>|<div class="play-card-name">[\s\S]*?<\/div>)/g)) for (const [part, open] of h.replace(/href="[^"]*"/g, '').matchAll(/(<span style="white-space:nowrap">)?\d-(?:on-)?\d(?:-\d)*/g)) { n++; assert(open, `${f}: ${part} in ${h.slice(0, 160)}`); }
   assert(n >= 6, `only ${n} found`);
 });
 test('a serve is not called a pass: every drawing names its lines in the words of its sport', () => {
@@ -290,6 +292,17 @@ test('the basketball page keeps every word until our ads there are over: only th
 test('every play of the library has its page, so that no link in the Community is ever missing', () => {
   const without = LIBRARY.filter(p => !ALL.some(q => q.id === p.id)).map(p => p.id); assert(!without.length && ALL.length === LIBRARY.length, `${without.length} without a page: ${without}`);
   for (const p of LIBRARY) assert(there(`plays${pageOf(p.id).slice(6)}index.html`), pageOf(p.id));
+});
+test('third-man run: the runner is onside when the striker plays the ball, and gets it behind the last line', () => {
+  const p = PAGES.find(x => x.id === 'football_third_man'), play = byId(p.id), xs = play.tokens.filter(t => t.team === 'red' && t.label !== 'GK').map(t => t.pct[0] * 1000), last = Math.max(...xs), run = play.objects[1].points;
+  assert(p.beats[2].steps[0].do[0] === 2 && p.beats[1].steps[0].do[0] === '1a', 'the order'); assert(run[1][0] < last - 20 && run.at(-1)[0] > last, `at ${run[1][0]} when ST plays it, the last line at ${last}`);
+});
+test('cut-back: the ball goes back, and nobody waits in front of it', () => {
+  const o = byId('football_cut_back').objects, [from, to] = [o[4].points[0], o[4].points.at(-1)]; assert(to[0] > from[0] + 40 && o[1].points.at(-1)[0] >= from[0] && Math.hypot(to[0] - 208, to[1] - 300) < 25, `${from} to ${to}`);
+});
+test('press break: the ball comes in from behind the line, not from behind the board, and the trap comes too late', () => {
+  const p = byId('basketball_press_break'), pf = p.tokens[0].pct; assert(pf[0] * 1000 < 70 && Math.abs(pf[1] * 600 - 300) > 60, `${pf}`);
+  const [a, b] = p.objects[6].points; for (const i of [3, 4]) { const [x, y] = p.objects[i].points.at(-1), t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2))); assert(Math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) > 34, `X${i - 2} stands in the pass`); }
 });
 test('2-on-1: the puck is over the blue line before the winger without it', () => {
   const p = byId('icehockey_2_on_1'), over = o => { const [a, b] = [o.points[0][0], o.points.at(-1)[0]]; return (623 - a) / (b - a); };

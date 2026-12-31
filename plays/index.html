@@ -276,8 +276,8 @@
 <section class="pl-top">
   <div class="container">
     <h1>Coaching Plays, Step by Step</h1>
-    <p class="pl-when">Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 14 sports move for free, with Pro all 66 plays move.</p>
-    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (66)</option><option value="basketball">Basketball (7)</option><option value="american-football">American Football (5)</option><option value="ice-hockey">Ice Hockey (6)</option><option value="field-hockey">Field Hockey (4)</option><option value="football">Football (6)</option><option value="rugby-union">Rugby (4)</option><option value="tennis">Tennis (4)</option><option value="futsal">Futsal (4)</option><option value="volleyball">Volleyball (5)</option><option value="handball">Handball (4)</option><option value="padel">Padel (4)</option><option value="pickleball">Pickleball (5)</option><option value="badminton">Badminton (4)</option><option value="netball">Netball (4)</option></select></p>
+    <p class="pl-when">Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 14 sports move for free, with Pro all 73 plays move.</p>
+    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (73)</option><option value="basketball">Basketball (12)</option><option value="american-football">American Football (5)</option><option value="ice-hockey">Ice Hockey (6)</option><option value="field-hockey">Field Hockey (4)</option><option value="football">Football (8)</option><option value="rugby-union">Rugby (4)</option><option value="tennis">Tennis (4)</option><option value="futsal">Futsal (4)</option><option value="volleyball">Volleyball (5)</option><option value="handball">Handball (4)</option><option value="padel">Padel (4)</option><option value="pickleball">Pickleball (5)</option><option value="badminton">Badminton (4)</option><option value="netball">Netball (4)</option></select></p>
     <script>(function () {
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
       function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; }); }
@@ -321,6 +321,31 @@
           <a href="/plays/basketball/5-out-pass-and-cut/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_pass_and_cut.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/basketball/5-out-pass-and-cut/">5-Out Pass and Cut</a><span class="pl-sport">Basketball</span></div>
           <p class="play-card-desc">Use it as a first team offense for any age group: there are no set positions to learn.</p>
+        </div>
+        <div class="play-card" data-sport="basketball">
+          <a href="/plays/basketball/flex-offense/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_flex.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/basketball/flex-offense/">Flex Offense</a><span class="pl-sport">Basketball</span></div>
+          <p class="play-card-desc">Use it with five players who can all pass and screen, and with no star who needs the ball.</p>
+        </div>
+        <div class="play-card" data-sport="basketball">
+          <a href="/plays/basketball/spain-pick-and-roll/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_spain.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/basketball/spain-pick-and-roll/">Spain Pick and Roll</a><span class="pl-sport">Basketball</span></div>
+          <p class="play-card-desc">Use it when the defender of your center stays back in the lane and takes away the normal roll.</p>
+        </div>
+        <div class="play-card" data-sport="basketball">
+          <a href="/plays/basketball/backdoor-cut/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_backdoor.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/basketball/backdoor-cut/">Backdoor Cut</a><span class="pl-sport">Basketball</span></div>
+          <p class="play-card-desc">Use it when a defender stands in the passing lane and your wing cannot get the ball.</p>
+        </div>
+        <div class="play-card" data-sport="basketball">
+          <a href="/plays/basketball/how-to-beat-a-2-3-zone/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_beat_zone.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/basketball/how-to-beat-a-2-3-zone/">High Post Against a <span style="white-space:nowrap">2-3</span> Zone</a><span class="pl-sport">Basketball</span></div>
+          <p class="play-card-desc">Use it when a zone packs the lane and your team only passes around the outside.</p>
+        </div>
+        <div class="play-card" data-sport="basketball">
+          <a href="/plays/basketball/press-break/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_press_break.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/basketball/press-break/">Press Break</a><span class="pl-sport">Basketball</span></div>
+          <p class="play-card-desc">Use it after a basket of the other team, when they press all over the court and want to trap the first pass.</p>
         </div>
         <div class="play-card" data-sport="american-football">
           <a href="/plays/american-football/double-slants/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/amfootball_double_slants.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
@@ -426,6 +451,16 @@
           <a href="/plays/football/high-press/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/football_high_press.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/football/high-press/">High Press</a><span class="pl-sport">Football</span></div>
           <p class="play-card-desc">Use it when their goalkeeper plays short and you want to win the ball close to the goal.</p>
+        </div>
+        <div class="play-card" data-sport="football">
+          <a href="/plays/football/third-man-run/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/football_third_man.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/football/third-man-run/">Third-Man Run</a><span class="pl-sport">Football</span></div>
+          <p class="play-card-desc">Use it when your striker is marked tightly and a direct ball behind the defence is not on.</p>
+        </div>
+        <div class="play-card" data-sport="football">
+          <a href="/plays/football/cut-back/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/football_cut_back.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/football/cut-back/">Cut-Back from the Byline</a><span class="pl-sport">Football</span></div>
+          <p class="play-card-desc">Use it when your winger gets behind the full-back and everybody runs towards the goal line.</p>
         </div>
         <div class="play-card" data-sport="rugby-union">
           <a href="/plays/rugby-union/blitz-defence/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/rugby_line_speed.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
