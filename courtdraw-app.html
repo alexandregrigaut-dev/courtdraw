@@ -413,7 +413,7 @@ body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hi
 }
 .tb-btn .icon { font-size: 18px; line-height: 1; }
 /* The Duo, a small tablet on its side: all of the short bar has to fit. */
-@media (min-width: 901px) and (max-width: 1100px) { #toolbar { gap: 1px; } #toolbar .tb-btn { padding: 0 4px; } #toolbar .tool-sep { margin: 0 2px; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
+@media (min-width: 901px) and (max-width: 1100px) { #toolbar { gap: 1px; } #toolbar .tb-btn { padding: 0 4px; } #toolbar .tool-sep { margin: 0 2px; } #toolbar :is(#color-dots, #team-colors) { gap: 3px !important; padding: 0 !important; } #toolbar #save-counter { padding: 4px 5px; margin: 0; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
 .tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tb-btn.pro-lock .icon { opacity: 0.6; }
@@ -639,6 +639,9 @@ body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hi
 #library-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 #library-scroll::-webkit-scrollbar { display: none; }
 #library-body { padding: 16px 20px; }
+#library-to-session { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 20px; flex-shrink: 0; border-bottom: 1px solid var(--border); background: none; color: var(--accent-text); font-size: 14px; font-weight: 600; text-align: left; }
+/* A phone on its side is too low for a line more: there it stands in the line of the title. */
+@media (max-height: 500px) { #library-to-session { position: absolute; top: 16px; right: 64px; width: auto; padding: 0 12px; border: 0; } }
 #library-search-row { padding: 8px 16px 6px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 #library-search {
   width: 100%; box-sizing: border-box; padding: 8px 12px;
@@ -2544,7 +2547,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <div id="color-dots" style="display:flex;align-items:center;gap:6px;padding:0 4px;flex-shrink:0;"></div>
   <div class="tool-sep"></div>
   <!-- Team colors -->
-  <div style="display:flex;align-items:center;gap:6px;padding:0 4px;flex-shrink:0;">
+  <div id="team-colors" style="display:flex;align-items:center;gap:6px;padding:0 4px;flex-shrink:0;">
     <input type="color" id="color-team-a" title="Team A color"
       style="width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.3);cursor:pointer;padding:1px;"
       onchange="setTeamColor('blue', this.value)">
@@ -2558,6 +2561,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </button>
   <button class="tb-btn" id="btn-my-plays" title="My saved tactics" onclick="openLibrary()">
     <span class="icon">💼</span><span>My Plays</span><span id="myplays-badge" class="myplays-count"></span>
+  </button>
+  <button class="tb-btn" id="btn-sessions" title="Training Sessions" onclick="openSessionBuilder()">
+    <span class="icon">📅</span><span>Sessions</span>
   </button>
   <!-- Point 1: save counter pill — shown for free users only -->
   <span id="save-counter" role="status" aria-live="polite" title="Upgrade to Pro for unlimited saves"></span>
@@ -2578,9 +2584,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <span class="icon">🗑</span><span>Clear</span>
   </button>
   <div class="tool-sep tb-advanced-sep"></div>
-  <button class="tb-btn tb-advanced" id="btn-sessions" title="Training Sessions — chain plays into a plan" onclick="openSessionBuilder()">
-    <span class="icon">📅</span><span>Sessions</span>
-  </button>
   <button class="tb-btn tb-advanced" id="btn-video" title="Video / Photo overlay — draw on match footage or screenshots (Pro/Club)" onclick="openMediaUpload()">
     <span class="icon">📹</span><span>Media</span>
   </button>
@@ -2670,6 +2673,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <span class="modal-title">My Saved Plays</span>
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-library')">✕</button>
     </div>
+    <button id="library-to-session" onclick="closeModal('modal-library'); openSessionBuilder()"><span aria-hidden="true">📅</span>Plan a training session<b class="pro-mark">Pro</b></button>
     <div id="library-search-row">
       <input type="search" id="library-search" placeholder="🔍 Search plays, tags, notes…" oninput="renderLibrary()" autocomplete="off">
     </div>
@@ -6416,6 +6420,7 @@ function renderLibrary() {
   const saves  = state.savedTactics;
   const hasPlaybook = state.isPro || state.isClub;
 
+  document.getElementById('modal-library').classList.toggle('has-pro', hasPlaybook);
   // Search + filter are Pro/Club only — hidden for free users
   const searchRow = document.getElementById('library-search-row');
   const filterRow = document.getElementById('lib-filter-row');
