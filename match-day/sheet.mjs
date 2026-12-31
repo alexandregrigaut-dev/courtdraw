@@ -3,27 +3,27 @@
 // old link shows the same plan when plan.mjs has changed.
 //
 //   { game, formation, periods, minutes, changes, names, notes, courts }
-//   courts  for each block a name or null for each spot; notes as in teams.mjs
-import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, onPage, roomFor, sportOf, spotsOf, titleOf } from './teams.mjs';
-import { blocksFrom, blocksOf, lengthOf, minutes, schedule, shortTime, timeThere } from './schedule.mjs';
+//   courts  for each block a name or null for each spot; notes as in teams.mjs.
+//           In sets also liberos and allSets, when they are there
+import { GAMES, MOST, SPORTS, isTime, liberosOf, onPage, setAllSets, roomFor, sportOf, spotsOf, titleOf } from './teams.mjs';
+import { blocksFrom, blocksOf, lengthOf, minutes, schedule, shortTime, sureOf, timeThere } from './schedule.mjs';
 
 export function sheetOf(s) {
   const { game, formation, periods, changes, names } = s, length = lengthOf(s), blocks = blocksOf(s);
   const notes = names.map(name => ({ name, ...timeThere(s, name) })).filter(x => x.from || x.to < blocks)
     .map(x => ({ name: x.name, from: x.from * length, to: x.to < blocks ? x.to * length : null, noDouble: false }));
-  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court) };
+  return { game, formation, periods, minutes: s.minutes, changes, names, notes, courts: schedule(s).blocks.map(b => b.court), ...(s.allSets ? { allSets: true } : {}), ...(s.liberos ? { liberos: s.liberos } : {}) };
 }
 // What there is to read on it: { title, blocks, players }, who is only in goal last.
 export function readSheet(x) {
-  const length = lengthOf(x), all = blocksOf(x), goal = sportOf(x).keeper;
+  const length = lengthOf(x), all = blocksOf(x), goal = sportOf(x).keeper, { sets } = sportOf(x), sure = x.courts.slice(0, sureOf(x));
   const players = x.names.map(name => {
-    const total = x.courts.filter(c => c.includes(name)).length, inGoal = goal ? x.courts.filter(c => c[0] === name).length : 0, { from, to } = timeThere(x, name);
-    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : ''].filter(Boolean) };
-  });
+    const total = sure.filter(c => c.includes(name)).length, inGoal = goal ? x.courts.filter(c => c[0] === name).length : 0, { from, to } = timeThere(x, name);
+    return { name, total: total * length, goal: inGoal * length, keeper: !!inGoal && inGoal === total, notes: [from ? `from ${shortTime(x, from)}` : '', to < all ? `until ${shortTime(x, to)}` : ''].filter(Boolean), ...(liberosOf(x).includes(name) ? { libero: true } : {}) };
+  }), last = p => p.keeper || !!p.libero;
   return {
-    title: `${titleOf(x)}, ${x.periods} × ${x.minutes} minutes`,
-    blocks: blocksFrom(x, x.courts), players: [...players.filter(p => !p.keeper), ...players.filter(p => p.keeper)],
+    title: `${titleOf(x)}, ${!sets ? `${x.periods} × ${x.minutes} minutes` : `${x.allSets ? '' : 'best of '}${x.periods} sets`}`,
+    blocks: blocksFrom(x, x.courts), players: [...players.filter(p => !last(p)), ...players.filter(last)],
   };
 }
 
@@ -40,22 +40,25 @@ export function withoutNames(names) {
 }
 export function relabel(x, labels) {
   const to = name => (name === null ? null : labels[x.names.indexOf(name)]);
-  return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)) };
+  return { ...x, names: labels, notes: x.notes.map(n => ({ ...n, name: to(n.name) })), courts: x.courts.map(c => c.map(to)), ...(x.liberos ? { liberos: x.liberos.map(to) } : {}) };
 }
 
 // Numbers of a few bits each, then the names, as letters that every messenger
 // leaves in a link, and two at the end that show when a part is missing.
 // Links are out there: the order of the games and formations stays. The first four
 // games keep the link of the beginning, which has room for eight; the others have
-// one with room for 64.
+// one with room for 64, and those in sets a third kind, with sets for minutes.
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', NOBODY = 31, OLDEST = 4;
 const sum = text => { let h = 7; for (const c of text) h = (h * 31 + c.charCodeAt(0)) % 1296; return h.toString(36).padStart(2, '0'); };
+const kindOf = game => (SPORTS[GAMES[game].sport].sets ? 3 : Object.keys(GAMES).indexOf(game) < OLDEST ? 1 : 2);
 export function pack(x) {
   let bits = '';
   const put = (n, size) => { bits += n.toString(2).padStart(size, '0'); }, who = name => (name === null ? NOBODY : x.names.indexOf(name)), length = lengthOf(x), game = Object.keys(GAMES).indexOf(x.game);
-  if (game < OLDEST) { put(1, 4); put(game, 3); } else { put(2, 4); put(game, 6); }
+  const kind = kindOf(x.game);
+  put(kind, 4); put(game, kind === 1 ? 3 : 6);
   put(Object.keys(GAMES[x.game].formations).indexOf(x.formation), 4);
-  put(x.periods, 3); put(x.minutes, 6); put(x.changes, 3); put(x.names.length, 5); put(x.notes.length, 5);
+  put(x.periods, 3); if (kind === 3) { put(x.changes, 1); put(+!!x.allSets, 1); put(liberosOf(x).length, 2); for (const name of liberosOf(x)) put(who(name), 5); } else { put(x.minutes, 6); put(x.changes, 3); }
+  put(x.names.length, 5); put(x.notes.length, 5);
   for (const n of x.notes) { put(who(n.name), 5); put(n.from / length, 5); put(n.to === null ? blocksOf(x) : n.to / length, 5); }
   for (const name of x.courts.flat()) put(who(name), 5);
   for (const byte of new TextEncoder().encode(x.names.join('\n'))) put(byte, 8);
@@ -68,12 +71,14 @@ export function unpack(packed) {
   if (packed.length > 4000 || !/^[\w-]{8,}$/.test(packed) || sum(text) !== packed.slice(-2)) return null;
   const bits = [...text].map(c => LETTERS.indexOf(c).toString(2).padStart(6, '0')).join('');
   let at = 0; const take = size => { const n = parseInt(bits.slice(at, at + size) || '0', 2); at += size; return n; };
-  const link = take(4), nth = link === 1 ? take(3) : link === 2 ? take(6) : -1;
-  if (nth < OLDEST !== (link === 1)) return null;
-  const game = Object.keys(GAMES)[nth], formation = game && Object.keys(GAMES[game].formations)[take(4)];
+  const link = take(4), game = Object.keys(GAMES)[take(link === 1 ? 3 : 6)];
+  if (!game || kindOf(game) !== link) return null;
+  const formation = Object.keys(GAMES[game].formations)[take(4)];
   if (formation === undefined) return null;
-  const x = { game, formation, periods: take(3), minutes: take(6), changes: take(3) }, count = take(5), late = take(5);
-  if (!x.periods || x.periods > MOST_PERIODS || !x.minutes || x.minutes > MOST_MINUTES || !possibleChanges(x.periods, x.minutes).includes(x.changes) || !count || count > MOST || late > count) return null;
+  let x = { game, formation, periods: take(3) }, liberos = [];
+  if (link === 3) { x = setAllSets({ ...x, minutes: 1, changes: take(1) }, take(1)); liberos = Array.from({ length: take(2) }, () => take(5)); } else x = { ...x, minutes: take(6), changes: take(3) };
+  const count = take(5), late = take(5);
+  if (!isTime(x) || !count || count > MOST || late > count) return null;
   const blocks = blocksOf(x), length = lengthOf(x), notes = Array.from({ length: late }, () => [take(5), take(5), take(5)]);
   const courts = Array.from({ length: blocks }, () => spotsOf(x).map(() => take(5)));
   const bytes = []; while (at + 8 <= bits.length) bytes.push(take(8));
@@ -81,8 +86,13 @@ export function unpack(packed) {
   if (names.length !== count || new Set(names).size !== count || names.some(n => !n.trim() || n.length > 40)) return null;
   if (!notes.every(([p, from, to]) => known(p) && from < to && to <= blocks) || new Set(notes.map(n => n[0])).size !== late) return null;
   if (!courts.every(c => c.every(i => i === NOBODY || known(i)) && new Set(c.filter(known)).size === c.filter(known).length)) return null;
-  return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })) };
+  if (liberos.length > 2 || (liberos.length && !GAMES[game].libero) || !liberos.every(i => known(i) && !courts.flat().includes(i)) || new Set(liberos).size !== liberos.length) return null;
+  return { ...x, names, courts: courts.map(c => c.map(i => (i === NOBODY ? null : names[i]))), notes: notes.map(([p, from, to]) => ({ name: names[p], from: from * length, to: to === blocks ? null : to * length, noDouble: false })), ...(liberos.length ? { liberos: liberos.map(i => names[i]) } : {}) };
 }
+
+// Who serves first is decided at the net, and changes with every set.
+export const SERVE = ['We serve first: P1 serves.', 'They serve first: P2 serves.'];
+export const setsWords = x => (x.allSets ? 'Sets' : `Sets (${(x.periods + 1) / 2} of ${x.periods} are certain)`);
 
 // ── The drawing ──────────────────────────────────────────────────────────────
 // In points. It fits on A4 and on US Letter, so nobody has to choose, also with the
@@ -107,37 +117,41 @@ export function drawSheet(x, court, measure) {
     return `${all.join('').trim()}…`;
   };
 
-  // The changes, in one size: rows with their height.
+  // The changes, in one size: rows with their height. In sets the first one is a row
+  // too: who starts each set and who is on the bench, and in the middle who comes for whom.
+  const { sets } = sportOf(x), listed = sets ? blocks : blocks.slice(1);
+  const kindsOf = (b, size, room) => (!sets ? [['IN', b.in], ['OUT', b.out.map(name => ({ name }))], ['MOVE', b.moves]]
+    : b.six ? [['ON', b.six.filter(p => p.name !== null)], ['BENCH', b.bench.map(name => ({ name }))]] : [['IN', b.pairs.map(p => ({ name: p.name, pos: `for ${p.out === null ? 'nobody' : cut(p.out, size, false, room * 0.4)}` }))]]);
   const changesIn = (size, apart, width) => {
-    const second = Math.max(14, size * 0.8), high = size * 1.24, big = size * 1.3, times = Math.max(...blocks.slice(1).map(b => Math.max(measure(b.time[0], big, true), measure(b.time[1], second, true)))) + 12;
-    const word = measure('MOVE', size * 0.7, true) + 8, room = width - times - word, small = size * 0.72;
-    return blocks.slice(1).map(b => {
+    const second = Math.max(14, size * 0.8), high = size * 1.24, big = size * 1.3, times = Math.max(...listed.map(b => Math.max(measure(b.time[0], big, true), measure(b.time[1], second, true)))) + 12;
+    const word = measure(sets ? 'BENCH' : 'MOVE', size * 0.7, true) + 8, room = width - times - word, small = size * 0.72;
+    return listed.map(b => {
       const lines = [];
-      for (const [kind, all] of [['IN', b.in], ['OUT', b.out.map(name => ({ name }))], ['MOVE', b.moves]]) {
-        let left = room, first = true, line = null;
+      for (const [kind, all] of kindsOf(b, size, room)) {
+        const after = b.pairs?.length ? size : small; let left = room, first = true, line = null;
         all.forEach((p, i) => {
-          const bold = kind === 'IN', pos = p.pos ? ` ${p.pos}` : '', tail = `${pos}${i < all.length - 1 ? ',' : ''}`, wide = measure(tail, small, false), name = cut(p.name, size, bold, room - wide - 4), all_ = measure(name, size, bold) + wide;
+          const bold = kind === 'IN' || kind === 'ON', pos = p.pos ? ` ${p.pos}` : '', tail = `${pos}${i < all.length - 1 ? ',' : ''}`, wide = measure(tail, after, false), name = cut(p.name, size, bold, room - wide - 4), all_ = measure(name, size, bold) + wide;
           if (!line || all_ > left) { line = { kind: first ? kind : '', parts: [] }; lines.push(line); left = room; first = false; }
-          line.parts.push({ at: room - left, name, bold, tail, after: measure(name, size, bold) });
+          line.parts.push({ at: room - left, name, bold, tail, tailSize: after, after: measure(name, size, bold) });
           left -= all_ + size * 0.35;
         });
       }
       const timeHigh = big + (b.time[1] ? second * 1.3 : 0), height = Math.max(timeHigh, (lines.length || 1) * high) + apart;
       const draw = (x0, y) => [
         write(x0, y + big * 0.98, b.time[0], big, { bold: true }), b.time[1] ? write(x0, y + big + second * 1.13, b.time[1], second, { bold: true }) : '',
-        ...(lines.length ? lines.map((l, i) => { const base = y + size + i * high; return [l.kind ? write(x0 + times, base, l.kind, size * 0.7, { bold: true }) : '', ...l.parts.map(p => write(x0 + times + word + p.at, base, p.name, size, { bold: p.bold }) + write(x0 + times + word + p.at + p.after, base, p.tail, small).replace('<text ', '<text xml:space="preserve" '))].join(''); }) : [write(x0 + times, y + size, 'No change', size)]),
+        ...(lines.length ? lines.map((l, i) => { const base = y + size + i * high; return [l.kind ? write(x0 + times, base, l.kind, size * 0.7, { bold: true }) : '', ...l.parts.map(p => write(x0 + times + word + p.at, base, p.name, size, { bold: p.bold }) + write(x0 + times + word + p.at + p.after, base, p.tail, p.tailSize).replace('<text ', '<text xml:space="preserve" '))].join(''); }) : [write(x0 + times, y + size, 'No change', size)]),
         rule(x0, y + height - apart * 0.42, x0 + width, 0.75),
       ].join('');
       return { height, draw };
     });
   };
 
-  const top = 58, left = W - SIDE - GAP, end = H - FOOT, still = blocks.length < 2 || blocks.slice(1).every(b => !b.in.length && !b.out.length && !b.moves.length);
+  const top = 58, left = W - SIDE - GAP, end = H - FOOT, still = !sets && blocks.length < 2 || !sets && blocks.slice(1).every(b => !b.in.length && !b.out.length && !b.moves.length);
   const high = rows => rows.reduce((sum_, r) => sum_ + r.height, 0);
   let rows = []; if (!still) for (const [size, apart] of SIZES) { rows = changesIn(size, apart, left); if (high(rows) <= end - top) break; }
   const page = [], pages = [page];
   const head = (to, more) => to.push(write(0, 20, 'Match Day', 22, { bold: true }), write(W, 20, title, 12, { bold: true, end: 'end' }), rule(0, 29, W, 1.5), write(0, 46, more, 12, { bold: true }));
-  head(page, 'Changes');
+  head(page, sets ? 'Sets' : 'Changes');
   let y = top, to = page;
   if (still) page.push(write(0, y + 14, 'Nobody changes.', 14));
   const fits = high(rows) <= end - top;
@@ -146,15 +160,15 @@ export function drawSheet(x, court, measure) {
     const wide = changesIn(14, 10, W);
     rows.forEach((r, i) => {
       let use = to === page ? r : wide[i];
-      if (y + use.height > end) { to = []; pages.push(to); head(to, 'Changes, page ' + pages.length); y = top; use = wide[i]; }
+      if (y + use.height > end) { to = []; pages.push(to); head(to, `${sets ? 'Sets' : 'Changes'}, page ${pages.length}`); y = top; use = wide[i]; }
       to.push(use.draw(0, y)); y += use.height;
     });
-    page.push(write(0, H - 3, 'The changes go on on page 2.', 10, { bold: true }));
+    page.push(write(0, H - 3, sets ? 'The other sets are on page 2.' : 'The changes go on on page 2.', 10, { bold: true }));
   }
 
   // On the right: the start on the court, the bench, and the minutes.
   const x0 = W - SIDE, spots = spotsOf(x), start = blocks[0], courtWide = Math.min(SIDE, COURT * court.box[2] / court.box[3]), courtHigh = courtWide * court.box[3] / court.box[2], x1 = x0 + (SIDE - courtWide) / 2;
-  page.push(write(x0, 46, 'Start', 12, { bold: true }), `<svg x="${n(x1)}" y="54" width="${n(courtWide)}" height="${n(courtHigh)}" viewBox="${court.box.join(' ')}">${court.inside.replace(/<rect width="1000"[^>]*>(<\/rect>)?/, '').replace(/fill="(?!none|white)[^"]*"/g, 'fill="none"').replace(/"white"/g, '"#000"')}</svg>`);
+  page.push(write(x0, 46, sets ? 'Set 1' : 'Start', 12, { bold: true }), `<svg x="${n(x1)}" y="54" width="${n(courtWide)}" height="${n(courtHigh)}" viewBox="${court.box.join(' ')}">${court.inside.replace(/<rect width="1000"[^>]*>(<\/rect>)?/, '').replace(/fill="(?!none|white)[^"]*"/g, 'fill="none"').replace(/"white"/g, '"#000"')}</svg>`);
   spots.forEach((spot, i) => {
     const at = onPage(x.game, spot), cx = x1 + courtWide * at.left / 100, cy = 54 + courtHigh * at.top / 100 - 3, name = start.court[i], shown = name === null ? '' : cut(name, 9.5, true, roomFor(x, i) / 100 * courtWide), wide = measure(shown, 9.5, true) + 4;
     page.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="10" fill="#fff" stroke="#000" stroke-width="1.5"${name === null ? ' stroke-dasharray="3 2"' : ''}/>`, write(cx, cy + 2.8, spot[0], 8, { bold: true, end: 'middle' }));
@@ -164,13 +178,16 @@ export function drawSheet(x, court, measure) {
   // Never more than five lines, so that the minutes below keep their room.
   const each = SIDE / Math.ceil(start.bench.length / 5) - 8, bench = [[]];
   for (const name of start.bench) { const text = start.bench.length < 6 || measure(start.bench.join(', '), 11, false) < 4 * SIDE ? cut(name, 11, false, SIDE - 8) : cut(name, 11, false, each); if (measure([...bench.at(-1), text].join(', '), 11, false) > SIDE - 6) bench.push([]); bench.at(-1).push(text); }
-  page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
-  (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
-  down += 9; page.push(write(x0, down, 'Minutes', 12, { bold: true })); down += 5;
+  if (sets) for (const line of SERVE) { page.push(write(x0, down, line, 11)); down += 14; }
+  else {
+    page.push(write(x0, down, 'Bench', 12, { bold: true })); down += 14;
+    (start.bench.length ? bench : [['Nobody']]).forEach((l, i) => { page.push(write(x0, down, l.join(', ') + (i < bench.length - 1 ? ',' : ''), 11)); down += 13; });
+  }
+  down += 9; page.push(write(x0, down, sets ? setsWords(x) : 'Minutes', 12, { bold: true })); down += 5;
   const step = Math.min(16, (end - down) / players.length), size = Math.min(11.5, n(step * 0.74));
   for (const p of players) {
     const note = [p.goal ? (p.keeper ? 'in goal' : `${minutes(p.goal)} in goal`) : '', ...p.notes].filter(Boolean).join(', '), small = size * 0.8, wide = note ? measure(note, small, false) + 8 : 0;
-    page.push(rule(x0, down, W, 0.4), write(x0, down + step * 0.74, cut(p.name, size, false, SIDE - 28 - wide), size), note ? write(W - 26, down + step * 0.74, note, small, { end: 'end' }) : '', write(W, down + step * 0.74, minutes(p.total), size, { bold: true, end: 'end' }));
+    page.push(rule(x0, down, W, 0.4), write(x0, down + step * 0.74, cut(p.name, size, false, SIDE - (p.libero ? 48 : 28) - wide), size), note ? write(W - 26, down + step * 0.74, note, small, { end: 'end' }) : '', write(W, down + step * 0.74, p.libero ? 'Libero' : minutes(p.total), size, { bold: true, end: 'end' }));
     down += step;
   }
   for (const p of pages) p.push(write(W, H - 3, 'courtdraw.app/match-day', 9, { end: 'end' }));

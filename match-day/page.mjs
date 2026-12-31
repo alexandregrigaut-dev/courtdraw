@@ -1,9 +1,9 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, isState, noteOf, onBoard, onPage, parseNames, roomFor, setFormation, setGame, setNote, setText, setTime, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
-import { backToFair, blocksOf, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, swapInBlock } from './schedule.mjs';
-import { asSvg, drawSheet, pack, pictureSize, readSheet, relabel, sheetOf, unpack, withoutNames } from './sheet.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, complete, fresh, isState, liberosOf, noteOf, onBoard, onPage, parseNames, roomFor, setAllSets, setFormation, setGame, setLiberos, setNote, setText, setTime, sportOf, spotsOf, swap, titleOf } from './teams.mjs';
+import { amount, backToFair, blocksOf, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
+import { SERVE, asSvg, drawSheet, pack, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
@@ -86,6 +86,10 @@ function hint() {
   return 'Tap two to swap, or drag.';
 }
 function rhythm(s) {
+  if (sportOf(s).sets) {
+    const sure = (s.periods + 1) / 2, more = s.periods - sure > 1 ? `Sets ${sure + 1} and ${s.periods} go` : `Set ${s.periods} goes`;
+    return `${s.allSets ? `All ${s.periods} sets are shared fairly.` : `${sure} sets are certain and shared fairly. ${more} first to those who have played least.`}${s.changes ? ' Pairs change at 13 points, in the last set at 8.' : ''}`;
+  }
   if (s.changes) return `Players change every ${minutes(lengthOf(s))} minutes.`;
   return s.periods > 1 ? 'Players change only between periods.' : 'Nobody changes.';
 }
@@ -108,7 +112,7 @@ function buttons(box, count, make) {
 }
 function show() {
   if (isShared) return;
-  const { sport, formations, size } = GAMES[state.game], { keeper } = SPORTS[sport];
+  const { sport, formations, size } = GAMES[state.game], { keeper, sets } = SPORTS[sport];
   document.body.dataset.step = step;
   for (const b of document.querySelectorAll('[data-go]')) if (b.dataset.go === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
   document.querySelectorAll('[name="sport"]').forEach((r, i) => { r.value = recent[i]; r.nextSibling.textContent = SPORTS[recent[i]].name; r.checked = recent[i] === sport; });
@@ -126,7 +130,13 @@ function show() {
   for (const b of document.querySelectorAll('[data-more]')) b.setAttribute('aria-disabled', state[b.dataset.more] === (+b.dataset.by < 0 ? 1 : b.dataset.more === 'periods' ? MOST_PERIODS : MOST_MINUTES));
   const can = possibleChanges(state.periods, state.minutes);
   for (const r of document.querySelectorAll('[name="changes"]')) { r.parentNode.hidden = !can.includes(+r.value); r.checked = +r.value === state.changes; }
-  $('every').textContent = rhythm(state);
+  $('every').textContent = $('about-sets').textContent = rhythm(state);
+  $('time-box').hidden = !!sets; $('sets-box').hidden = $('serve').hidden = !sets;
+  for (const r of document.querySelectorAll('[name="sets"]')) { r.checked = +r.value === state.periods; r.nextSibling.textContent = `${state.allSets ? '' : 'Best of '}${r.value}${state.allSets ? ' sets' : ''}`; }
+  $('every-set').checked = !!state.allSets; $('pairs').checked = state.changes === 1;
+  const liberos = liberosOf(state), nobody = ['', 'Nobody'], but = no => state.names.filter(n => n !== no).map(n => [n, n]);
+  $('libero-box').hidden = !GAMES[state.game].libero || (state.names.length <= spotsOf(state).length && !liberos.length);
+  options($('libero-1'), [nobody, ...but(liberos[1])], liberos[0] ?? ''); options($('libero-2'), [nobody, ...but(liberos[0])], liberos[1] ?? ''); $('libero-more').hidden = !liberos.length;
   $('keeper-box').hidden = !canChangeKeeper(state);
   for (const r of document.querySelectorAll('[name="keeper"]')) r.checked = (r.value === 'changes') === state.keeperChanges;
   $('second-box').hidden = !state.keeperChanges || state.names.length < 2;
@@ -145,7 +155,7 @@ function show() {
 // A court that is shown from end to end is narrower, or it would not fit on a phone.
 function showCourt(court, sport) {
   for (const c of court.querySelectorAll('svg')) c.toggleAttribute('hidden', c.dataset.sport !== sport);
-  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread);
+  const { view } = SPORTS[sport]; court.classList.toggle('whole', !!view && !view.spread && view.height > 1.5 * view.width);
 }
 function options(select, all, value) {
   const of = JSON.stringify(all);
@@ -194,26 +204,27 @@ function showPlan() {
   soon = setTimeout(() => { drawPlan(); tell($('say').textContent); }, typing ? 300 : 0);
 }
 function changeRow(x, i) {
-  const line = (word, all, pos) => (all.length ? [el('span', `line ${word.toLowerCase()}`, el('i', '', word), el('span', '', ...all.flatMap((p, k) => [el('span', 'one', el('b', '', pos ? p.name : p), pos ? el('small', '', ` ${p.pos}`) : '', k < all.length - 1 ? ',' : ''), ' '])))] : []);
-  const [large, small] = x.time, who = i ? [...line('IN', x.in, true), ...line('OUT', x.out), ...line('MOVE', x.moves, true)] : [el('span', 'line', el('span', '', x.court.filter(Boolean).join(', ')))];
+  const line = (word, all, pos) => (all.length ? [el('span', `line ${word === 'BENCH' ? 'out' : word.toLowerCase()}`, el('i', '', word), el('span', '', ...all.flatMap((p, k) => [el('span', 'one', el('b', '', pos ? p.name : p), pos ? el('small', '', ` ${p.pos}`) : '', k < all.length - 1 ? ',' : ''), ' '])))] : []);
+  const [large, small] = x.time, who = x.six ? [...line('ON', x.six.filter(p => p.name !== null), true), ...line('BENCH', x.bench)] : x.pairs ? line('IN', x.pairs.map(p => ({ name: p.name, pos: `for ${p.out ?? 'nobody'}` })), true) : i ? [...line('IN', x.in, true), ...line('OUT', x.out), ...line('MOVE', x.moves, true)] : [el('span', 'line', el('span', '', x.court.filter(Boolean).join(', ')))];
   return [el('span', 'time-of', large, ...(small ? [' ', el('small', '', small)] : [])), el('span', 'who', ...(who.length ? who : [el('span', 'line', 'No change')]), ...(x.edited ? [el('span', 'edited', 'Changed by you')] : []))];
 }
 function minutesRow(p, all, notes) {
   const bar = el('span', 'bar', el('span', '')); bar.firstChild.style.width = `${p.total / all * 100}%`;
-  return [el('span', 'name', p.name, ...(notes ? [el('small', '', notes)] : [])), ...(p.keeper ? [] : [bar]), el('span', 'min', minutes(p.total), ...(p.keeper ? [' in goal'] : p.goal ? [el('small', '', `${minutes(p.goal)} in goal`)] : []))];
+  return [el('span', 'name', p.name, ...(notes ? [el('small', '', notes)] : [])), ...(p.keeper || p.libero ? [] : [bar]), el('span', 'min', p.libero ? 'Libero' : minutes(p.total), ...(p.keeper ? [' in goal'] : p.goal ? [el('small', '', `${minutes(p.goal)} in goal`)] : []))];
 }
 function drawPlan() {
   if (state.names.length && !state.court.includes(null)) countOnce();
-  const { blocks, players, words } = schedule(state), length = lengthOf(state), still = blocks.length > 1 && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
+  const { blocks, players, words } = schedule(state), length = lengthOf(state), { sets } = sportOf(state), still = !sets && blocks.length > 1 && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
   $('making').hidden = true;
   if (openBlock >= blocks.length) openBlock = null;
-  if (openPlayer !== null && !state.names.includes(openPlayer)) openPlayer = null;
+  if (openPlayer !== null && (!state.names.includes(openPlayer) || liberosOf(state).includes(openPlayer))) openPlayer = null;
   // The panels leave the lists before rows are taken away.
   $('home-of-panels').append(...[[$('block-panel'), openBlock], [$('player-panel'), openPlayer]].filter(([, x]) => x === null).map(([box]) => box));
   $('remade').hidden = !state.remade; $('remade').textContent = REMADE;
   $('words').replaceChildren(...words.map(w => el('p', '', w)));
   $('back-to-fair').hidden = !state.edits.length;
 
+  $('h-minutes').textContent = sets ? setsWords(state) : 'Minutes'; $('changes').classList.toggle('in-sets', !!sets);
   $('nothing-changes').hidden = blocks.length > 1 && !still;
   rows($('changes'), still ? 1 : blocks.length, (b, i) => {
     b.replaceChildren(...changeRow(blocks[i], i));
@@ -227,15 +238,15 @@ function drawPlan() {
     $('is-line-up').hidden = openBlock !== 0;
   }
 
-  const apart = players.filter(p => p.keeper), rest = players.filter(p => !p.keeper), all = blocks.length * length, order = [...rest, ...apart];
+  const last = p => p.keeper || p.libero, apart = players.filter(last), rest = players.filter(p => !last(p)), all = sureOf(state) * length, order = [...rest, ...apart];
   $('late').hidden = !state.notes.some(x => x.from || x.to !== null);
   rows($('minutes-of'), order.length, (b, i) => {
     const p = order[i];
     const notes = [p.from ? `from ${shortTime(state, p.from)}` : '', p.to < blocks.length ? `until ${shortTime(state, p.to)}` : '', p.note.noDouble ? 'not twice in a row' : ''].filter(Boolean).join(', ');
     b.replaceChildren(...minutesRow(p, all, notes));
-    b.classList.toggle('keeper', p.keeper);
+    b.classList.toggle('keeper', p.keeper); b.disabled = !!p.libero;
     b.dataset.player = p.name; b.setAttribute('aria-expanded', p.name === openPlayer);
-    b.setAttribute('aria-label', `${p.name}, ${minutes(p.total)} minutes${p.goal ? `, ${p.keeper ? 'all' : minutes(p.goal)} in goal` : ''}${notes ? `, ${notes}` : ''}`);
+    b.setAttribute('aria-label', `${p.name}, ${p.libero ? 'libero' : sets ? amount(state, p.total) : `${minutes(p.total)} minutes`}${p.goal ? `, ${p.keeper ? 'all' : minutes(p.goal)} in goal` : ''}${notes ? `, ${notes}` : ''}`);
   });
   panel($('player-panel'), $('minutes-of'), openPlayer === null ? null : order.findIndex(p => p.name === openPlayer));
   if (openPlayer !== null) {
@@ -280,6 +291,7 @@ function trade(a, b) {
   const say = one === null || two === null ? `${one ?? two} has a new spot.` : `${one} and ${two} swapped.`;
   if (a.on !== 'plan') return change(swap(state, a, b), 'the swap', { say });
   const next = swapInBlock(state, openBlock, a, b);
+  if (next === state) { chosen = null; show(); return tell('Within a set nobody changes the place. Swap with the bench.'); }
   change(next, 'the swap', { say: [say, ...(openBlock ? schedule(next).words : ['The plan was made again.'].filter(() => !state.edits.length))].join(' ') });
 }
 function tap(at) {
@@ -509,7 +521,7 @@ function showShared() {
   document.body.dataset.shared = shared ? 'sheet' : 'broken'; delete document.body.dataset.step;
   $('shared').hidden = false; $('broken').hidden = !!shared; $('shared-sheet').hidden = !shared;
   if (!shared) return;
-  const { title, blocks, players } = readSheet(shared), all = blocksOf(shared) * lengthOf(shared), spots = spotsOf(shared), item = (className, inside) => el('li', '', el('div', className, ...inside));
+  const { title, blocks, players } = readSheet(shared), all = sureOf(shared) * lengthOf(shared), { sets } = sportOf(shared), spots = spotsOf(shared), item = (className, inside) => el('li', '', el('div', className, ...inside));
   $('shared-title').textContent = title;
   showCourt($('shared-court'), GAMES[shared.game].sport);
   $('shared-men').replaceChildren(...spots.map((spot, i) => {
@@ -517,9 +529,10 @@ function showShared() {
     man.style.left = `${left}%`; man.style.top = `${top}%`; man.style.width = `max(var(--man), ${roomFor(shared, i)}%)`;
     return man;
   }));
-  $('shared-bench').textContent = `Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
-  const still = blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
-  $('shared-changes').replaceChildren(...(still ? [] : blocks.slice(1).map((b, i) => item('row', changeRow(b, i + 1)))));
+  $('shared-bench').textContent = sets ? [...SERVE, ...(shared.liberos ? [`Libero: ${shared.liberos.join(', ')}.`] : [])].join(' ') : `Bench: ${blocks[0].bench.join(', ') || 'nobody'}`;
+  if (sets) { $('h-shared-start').textContent = 'Set 1'; $('h-shared-changes').textContent = 'Sets'; $('h-shared-minutes').textContent = setsWords(shared); $('shared-changes').className = 'in-sets'; }
+  const still = !sets && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
+  $('shared-changes').replaceChildren(...(still ? [] : blocks.slice(sets ? 0 : 1).map((b, i) => item('row', changeRow(b, i + 1)))));
   $('shared-still').hidden = !still;
   $('shared-minutes').replaceChildren(...players.map(p => item(p.keeper ? 'row keeper' : 'row', minutesRow(p, all, p.notes.join(', ')))));
 }
@@ -530,6 +543,10 @@ document.addEventListener('change', e => {
   if (e.target.name === 'sport') { moreSports(false); change(setGame(state, SPORTS[e.target.value].first), 'the sport'); }
   if (e.target.name === 'size') change(setGame(state, e.target.value), 'the number of players');
   if (e.target.name === 'changes') change({ ...state, changes: +e.target.value }, 'the number of changes');
+  if (e.target.name === 'sets') sets(setTime(state, { periods: +e.target.value }));
+  if (e.target.id === 'every-set') sets(setAllSets(state, e.target.checked));
+  if (e.target.id === 'pairs') sets(setTime(state, { changes: +e.target.checked }));
+  if (/^libero-/.test(e.target.id)) { const now = [$('libero-1').value, $('libero-2').value].filter(Boolean); change(setLiberos(state, now), 'the libero', { say: now.length ? `Libero: ${now.join(', ')}.` : 'No libero.' }); }
   if (e.target.name === 'keeper') change({ ...state, keeperChanges: e.target.value === 'changes' }, 'the goalkeeper');
   if (e.target.id === 'periods' || e.target.id === 'minutes') { const n = parseInt(e.target.value, 10); e.target.value = ''; if (n > 0) time(e.target.id, n); show(); }
   if (e.target.id === 'second') change({ ...state, second: e.target.value }, 'the goalkeeper');
@@ -543,6 +560,7 @@ $('all-sports').addEventListener('click', e => {
   recent = [b.dataset.sport, GAMES[state.game].sport]; moreSports(false);
   change(setGame(state, SPORTS[b.dataset.sport].first), 'the sport'); document.querySelector('[name="sport"]').focus({ preventScroll: true });
 });
+const sets = next => change(next, 'the sets', { say: rhythm(next) });
 const time = (part, n) => { const next = setTime(state, { [part]: n }); change(next, 'the time', { say: `${next[part]} ${part}. ${rhythm(next)}` }); };
 // Minutes go up and down by five or by one: see SPORTS.
 document.addEventListener('click', e => {

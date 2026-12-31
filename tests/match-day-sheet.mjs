@@ -70,7 +70,7 @@ test('18 players and 8 blocks: short enough for every messenger, in letters they
 test('a link from today opens the same sheet for ever', () => {
   const x = unpack('FAnkwAAiGQpjoAkQyKWdAEhGVSzIAkQykWdAEhGoizIAkIlFWY5uFJgUghSmFJwUmhSKFLQUjBSkFJQUkgpw');
   same([x.game, x.formation, x.periods, x.minutes, x.changes, x.names.join(' '), x.courts[0].join(' ')], ['9v9', '3-2-3', 2, 30, 2, '7 L A S N M E Z F R J I', '7 L A S N M E Z F'], 'the sheet');
-  same(Object.entries(GAMES).map(([g, { formations }]) => `${g}: ${Object.keys(formations).join(' ')}`), ['5v5: ', '7v7: 2-3-1 3-2-1 2-2-2 2-1-2-1', '9v9: 3-2-3 3-3-2 3-4-1 2-4-2', '11v11: 4-3-3 4-4-2 4-2-3-1 3-5-2 4-1-4-1 5-3-2', 'football_5v5: 1-2-1 2-2 2-1-1', 'futsal: 1-2-1 2-2 1-3 3-1', 'handball: ', 'netball: ', 'hockey_11v11: 4-3-3 4-4-2 3-4-3 3-3-3-1', 'hockey_7v7: 2-3-1 3-2-1 2-2-2', 'lacrosse: ', 'water_polo: ', 'floorball: '], 'new ones go to the end');
+  same(Object.entries(GAMES).map(([g, { formations }]) => `${g}: ${Object.keys(formations).join(' ')}`), ['5v5: ', '7v7: 2-3-1 3-2-1 2-2-2 2-1-2-1', '9v9: 3-2-3 3-3-2 3-4-1 2-4-2', '11v11: 4-3-3 4-4-2 4-2-3-1 3-5-2 4-1-4-1 5-3-2', 'football_5v5: 1-2-1 2-2 2-1-1', 'futsal: 1-2-1 2-2 1-3 3-1', 'handball: ', 'netball: ', 'hockey_11v11: 4-3-3 4-4-2 3-4-3 3-3-3-1', 'hockey_7v7: 2-3-1 3-2-1 2-2-2', 'lacrosse: ', 'water_polo: ', 'floorball: ', 'volleyball: ', 'volleyball_4v4: Diamond Square'], 'new ones go to the end');
 });
 test('a link that is cut short, changed or made up opens nothing', () => {
   const good = pack(sheetOf(team('9v9', 12, [2, 30, 2])));
@@ -104,7 +104,7 @@ function check(pages, x, what) {
   // A time or name of the changes: left of the start, below the headings.
   const changes = all.flatMap((list, i) => list.filter(t => t.y > 50 && t.y < PAPER.height - 16 && (i || t.x < side)));
   for (const b of blocks.slice(1)) for (const part of b.time.filter(Boolean)) if (pages[0].includes('IN<')) assert(changes.some(t => t.size >= 14 && t.text === part.replace("'", '&#39;')), `${what}: ${part}`);
-  const small = changes.filter(t => t.size < 14 && !/^(IN|OUT|MOVE|,| [A-Z]{1,3}\d?,?)$/.test(t.text)); assert(!small.length, `${what}: small: ${small.map(t => t.text)}`);
+  const small = changes.filter(t => t.size < 14 && !/^(IN|OUT|MOVE|ON|BENCH|,| [A-Z]{1,3}\d?,?)$/.test(t.text)); assert(!small.length, `${what}: small: ${small.map(t => t.text)}`);
   if (pages.length === 1) for (const t of changes) assert(t.x + measure(t.text, t.size, t.bold) <= side - 5, `${what}: "${t.text}" runs into the court`);
 }
 test('black and white, and a name is never code', () => {
