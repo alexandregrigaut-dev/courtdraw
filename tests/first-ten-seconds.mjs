@@ -83,6 +83,7 @@ async function open(size, { plan = 'free', court = 'football_full', phases = 0, 
 // Draws from one place of the court to another with the tool in use.
 const draw = (page, [x1, y1] = [300, 250], [x2, y2] = [560, 330]) => page.evaluate(([a, b]) => {
   const at = ([nx, ny]) => { const p = n2c(nx, ny), r = canvas.getBoundingClientRect(); return state.portraitRotated ? { clientX: r.right - ny / 600 * r.width, clientY: r.top + nx / 1000 * r.height } : { clientX: r.left + p.x, clientY: r.top + p.y }; };
+  canvas.setPointerCapture = () => {};   // there is no finger with this number
   const fire = (type, p) => canvas.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1, ...at(p) }));
   fire('pointerdown', a); for (let i = 1; i <= 6; i++) fire('pointermove', [a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6]); fire('pointerup', b); return state.objects.at(-1);
 }, [[x1, y1], [x2, y2]]);
@@ -99,9 +100,9 @@ const row = page => page.evaluate(() => {
   if (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push('outside');
   const words = e.querySelector('.bs-words'), w = b(words); if (words.scrollHeight > r.height + 1 || w.right > r.right + 1 || words.scrollWidth > words.clientWidth + 1) bad.push(`the words do not fit: ${words.scrollHeight} of ${r.height}`);
   const buttons = [...e.querySelectorAll('button')]; for (const x of buttons) { const q = b(x), at = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); if (!x.contains(at)) bad.push(`${x.textContent} is covered`); if (q.right > r.right + 1) bad.push(`${x.textContent} sticks out`); }
-  return { words: words.innerText.replace(/\s+/g, ' ').trim(), buttons: buttons.map(x => x.textContent.trim()), bad: bad.join(), size: [Math.round(r.width), Math.round(r.height)] };
+  return { words: words.textContent.replace(/\s+/g, ' ').trim(), buttons: buttons.map(x => x.textContent.trim()), bad: bad.join(), size: [Math.round(r.width), Math.round(r.height)] };
 });
-const rowSays = async (page, re, why) => { await page.waitForFunction(s => { const e = document.getElementById('board-strip'); return e && !e.hidden && new RegExp(s).test(e.innerText.replace(/\s+/g, ' ')); }, re.source, { timeout: 4000 }).catch(() => {}); const r = await row(page); assert(r && re.test(r.words), `${why}: ${JSON.stringify(r)}`); assert(!r.bad, `${why}: ${r.bad}`); return r; };
+const rowSays = async (page, re, why) => { await page.waitForFunction(s => { const e = document.getElementById('board-strip'); return e && !e.hidden && new RegExp(s).test([...e.children].map(c => c.textContent).join(' ')); }, re.source, { timeout: 4000 }).catch(() => {}); const r = await row(page); assert(r && re.test(r.words), `${why}: ${JSON.stringify(r)}`); assert(!r.bad, `${why}: ${r.bad}`); return r; };
 const pull = page => page.evaluate(() => { const before = boardNow(), t = state.tokenPositions.find(t => t.team !== 'ball'); t.pct = [t.pct[0] + .03, t.pct[1]]; renderTokensFromState(); remember(before); });
 const court = page => page.evaluate(() => { const r = document.getElementById('court-svg').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); });
 const library = (page, id) => page.evaluate(id => loadCommunityPlay(_libraryPlays().find(t => t.id === id)), id);
@@ -110,7 +111,7 @@ const cueComes = async page => { await page.waitForFunction(() => { const e = do
 const sent = page => page.evaluate(() => { window.events = []; const g = gtag; window.gtag = gtag = (...a) => { events.push(a); g(...a); }; });
 const events = (page, name) => page.evaluate(n => events.filter(e => e[1] === n).map(e => e[2]), name);
 const leaveAndComeBack = page => page.evaluate(() => { for (const s of ['hidden', 'visible']) { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => s === 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); } });
-const fine = page => { const w = page.wrong.filter(m => !/setPointerCapture|no active pointer|InvalidPointerId|NotFoundError/i.test(m)); assert(!w.length, w.join(' | ')); };   // the pointer of draw() is made up
+const fine = page => { const w = page.wrong; assert(!w.length, w.join(' | ')); };
 
 test('the first board says what to do in the row under the court, on every phone and tablet, also on a crowded court', async () => {
   for (const size of HAND) for (const c of ['basketball_full', 'futsal', 'rugby_union', 'football_full']) {

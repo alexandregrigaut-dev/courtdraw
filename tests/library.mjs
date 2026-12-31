@@ -151,8 +151,8 @@ test('the first line they draw on a play chooses their free court; with a court 
     const box = await page.locator('#drawing-canvas').boundingBox(), xy = (x, y) => [box.x + box.width * x, box.y + box.height * y];
     await page.mouse.move(...xy(.3, .85)); await page.mouse.down(); await page.mouse.move(...xy(.5, .9), { steps: 5 }); await page.mouse.up();
     await page.waitForTimeout(1000);
-    if (drawn) await page.waitForFunction(() => said.some(m => /yours/.test(m)));   // after the message about the play
-    const b = await board(page), said = await page.evaluate(() => said.join(' | '));
+    if (drawn) await page.waitForFunction(() => /yours/.test(document.getElementById('board-strip').textContent));   // in the row under the court
+    const b = await board(page), said = await page.evaluate(() => [...said, document.getElementById('board-strip').textContent].join(' | '));
     assert(b.arrows.length === play.objects.length + drawn && b.free === after, `${own || 'none'}: ${b.arrows.length} arrows, free court ${b.free}`);
     assert(drawn ? /courts? (is|are) yours/.test(said) : /paywall/.test(b.over), `${own || 'none'}: said "${said}", over it ${b.over}`);
     await ctx.close();
