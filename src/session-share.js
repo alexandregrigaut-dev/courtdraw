@@ -76,7 +76,7 @@
   padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
 .sc-head { grid-area: head; display: flex; align-items: flex-start; gap: 12px; } .sc-head div { flex: 1; min-width: 0; }
 .sc-head h2 { margin: 0; font: 800 24px/1.2 'Cabinet Grotesk', system-ui, sans-serif; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.sc-sum { margin: 4px 0 0; font-size: 15px; color: #cbd5e1; }
+.sc-from { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #93c5fd; } .sc-sum { margin: 4px 0 0; font-size: 15px; color: #cbd5e1; }
 .sc-close { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 16px; }
 .sc-list { grid-area: list; margin: 0; padding: 0; list-style: none; overflow-y: auto; border: 1px solid #334155; border-radius: 14px; align-self: start; max-height: 100%; -webkit-overflow-scrolling: touch; }
 .sc-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 8px; padding: 11px 14px; font-size: 16px; } .sc-list li + li { border-top: 1px solid #1e293b; }
@@ -88,7 +88,7 @@
 </style>`);
     const min = session.plays.reduce((n, p) => n + (p.duration || 0), 0), n = session.plays.length;
     document.body.insertAdjacentHTML('beforeend', `<div id="session-cover" role="dialog" aria-modal="true" aria-labelledby="sc-name" tabindex="-1"><div class="sc-in">
-  <div class="sc-head"><div><h2 id="sc-name">${e(session.name)}</h2><p class="sc-sum">${n} block${n > 1 ? 's' : ''}${min ? ` · ${min} min` : ''}</p></div><button type="button" class="sc-close" aria-label="Close and go to the board">✕</button></div>
+  <div class="sc-head"><div><p class="sc-from">Your coach sent you this training</p><h2 id="sc-name">${e(session.name)}</h2><p class="sc-sum">${n} block${n > 1 ? 's' : ''}${min ? ` · ${min} min` : ''}</p></div><button type="button" class="sc-close" aria-label="Close and go to the board">✕</button></div>
   <ol class="sc-list" tabindex="0" aria-label="Blocks">${session.plays.map((p, i) => `<li><span class="sc-no">${i + 1}</span><span class="sc-name">${e(blockName(p))}</span><span class="sc-min">${p.duration ? `${p.duration} min` : ''}</span>${p.note ? `<span class="sc-note">${e(p.note)}</span>` : ''}</li>`).join('')}</ol>
   <button type="button" class="sc-start">▶ Start session</button></div></div>`);
     const box = document.getElementById('session-cover');

@@ -342,5 +342,5 @@ span.sb-name { padding: 0 4px; }
   $('.sb-back').onclick = () => { if (changed() && !confirm('Leave without saving? Your changes are lost.')) return; dropDraft(); showList(); };
 
   box.classList.add('sb');
-  window.sessionBuilder = { open, edit, row, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
+  window.sessionBuilder = { open, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
 })();
