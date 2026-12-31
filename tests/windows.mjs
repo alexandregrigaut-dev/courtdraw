@@ -129,6 +129,29 @@ for (const size of [[844, 390], [667, 375], [390, 760], [1280, 760]]) test(`ever
   assert(!wrong.length, wrong.join(' | '));
 });
 
+// A phone on its side is low: the saved plays stand beside the fields to save one, not above them.
+const SAVED = n => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `Play ${i + 1}`, courtId: 'futsal', objects: [], tokens: [], tags: 'U14, corner', notes: 'Second ball on the edge', rating: 4, date: '2026-12-01' }));
+const SIDEWAYS = [[951, 586], [938, 660], [932, 430], [844, 390], [750, 343], [667, 375], [568, 320]], PLANS = ['', 'isPro', 'isClub'];
+const plays = async (size, plan, n) => { const o = await open(size); await o.page.addStyleTag({ content: '*{animation-duration:0s!important;transition-duration:0s!important}' });
+  await o.page.evaluate(([plan, saved]) => { if (plan) state[plan] = true; state.savedTactics = saved; openLibrary(); }, [plan, SAVED(n)]); await o.page.waitForTimeout(250); return o; };
+const where = page => page.evaluate(() => { const q = s => { const e = document.querySelector('#modal-library ' + s), b = e.getBoundingClientRect(); return { x: b.x, y: b.y, r: b.right, b: b.bottom, h: b.height, w: b.width }; };
+  const list = q('#library-scroll'), hit = e => { const b = e.getBoundingClientRect(); return [b.y + 2, b.bottom - 2].every(y => { const h = document.elementFromPoint(b.x + b.width / 2, y); return e === h || e.contains(h); }); };
+  return { list, save: q('.save-bar'), foot: q('.modal-footer'), sheet: q('.modal-sheet'), head: q('.modal-header'), wide: document.querySelector('#modal-library .modal-sheet').scrollWidth - document.querySelector('#modal-library .modal-sheet').clientWidth,
+    whole: [...document.querySelectorAll('#library-body .tactic-row')].filter(r => { const b = r.getBoundingClientRect(); return b.y >= list.y - 1 && b.bottom <= list.b + 1; }).length, load: hit(document.querySelector('#library-body .tac-btn.load')), button: hit(document.querySelector('#modal-library .save-new-label')) }; });
+for (const plan of PLANS) test(`a phone on its side: the saved plays and Save Play are both there, ${plan || 'free'}`, async () => {
+  for (const size of SIDEWAYS) { const { ctx, page } = await plays(size, plan, 8), w = await where(page), at = `${size.join('x')} ${JSON.stringify(w)}`;
+    assert(w.whole >= 1 && w.load, `no saved play to see at ${at}`); assert(w.list.h >= size[1] * .4, `a low list at ${at}`); assert(w.button && w.save.b <= w.sheet.b, `Save Play is not there at ${at}`);
+    assert(w.list.r <= w.foot.x + 1 && w.list.w >= 200 && w.foot.w >= 200 && w.wide <= 0, `not side by side at ${at}`);
+    const r = await outOfReach(page, 'modal-library'); assert(r.count > 15 && !r.missed.length, `${at}: ${r.missed}`); await ctx.close(); }
+});
+test('a phone on its side without a saved play: it says so beside the fields', async () => {
+  for (const plan of ['', 'isPro']) for (const size of SIDEWAYS) { const { ctx, page } = await plays(size, plan, 0); const seen = await page.evaluate(() => { const b = document.querySelector('#library-body h3').getBoundingClientRect(), h = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return h?.matches('#library-body h3'); });
+    assert(seen, `${size} ${plan}`); await ctx.close(); }
+});
+test('upright and on a computer the window stays one under the other', async () => {
+  for (const size of [[320, 568], PHONE, [820, 1180], COMPUTER, [586, 951]]) { const { ctx, page } = await plays(size, 'isPro', 8), w = await where(page); assert(w.foot.y >= w.list.b - 1 && Math.abs(w.foot.w - w.list.w) < 2 && w.load, `${size}: ${JSON.stringify(w)}`); await ctx.close(); }
+});
+
 test('no window of the app is missing from this list', async () => {
   const { ctx, page } = await open(PHONE);
   const all = await page.evaluate(() => [...document.querySelectorAll('.modal-backdrop')].map(e => e.id));

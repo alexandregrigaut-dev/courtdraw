@@ -642,6 +642,14 @@ body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hi
 #library-to-session { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 20px; flex-shrink: 0; border-bottom: 1px solid var(--border); background: none; color: var(--accent-text); font-size: 14px; font-weight: 600; text-align: left; }
 /* A phone on its side is too low for a line more: there it stands in the line of the title. */
 @media (max-height: 500px) { #library-to-session { position: absolute; top: 16px; right: 64px; width: auto; padding: 0 12px; border: 0; } }
+/* On a phone on its side, and on a small foldable, the plays stand beside the fields to save one: one above the other left no room for a play. */
+@media (max-height: 680px) and (min-width: 540px) {
+  #modal-library .modal-sheet { display: grid; grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); max-width: 860px; height: 94vh; height: 94dvh; max-height: 94vh; max-height: 94dvh; }
+  #modal-library .modal-header { grid-column: 1 / -1; padding: 6px 20px; } #library-to-session { position: absolute; top: 6px; right: 64px; width: auto; padding: 0 12px; border: 0; }
+  #library-search-row { grid-area: 2 / 1; } #lib-filter-row { grid-area: 3 / 1; } #library-scroll { grid-area: 4 / 1; }
+  #modal-library .modal-footer { grid-area: 2 / 2 / 5 / 3; overflow-y: auto; border-top: 0; border-left: 1px solid var(--border); padding: 10px 16px; }
+  #library-body { padding: 10px 16px; } #library-body .empty-state { padding: 8px 0; } #library-body .es-icon { display: none; }
+}
 #library-search-row { padding: 8px 16px 6px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 #library-search {
   width: 100%; box-sizing: border-box; padding: 8px 12px;
