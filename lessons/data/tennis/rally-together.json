@@ -1,0 +1,191 @@
+{
+  "name": "Rally Together",
+  "sport": "tennis",
+  "no": 3,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I play the ball so that my partner can hit it back.",
+  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
+  "equipment": ["One racket for each child, 58 to 66 cm long", "15 soft balls, foam or red (12 are enough)", "Rope of 28 m with ribbons, 80 cm high, or six small nets", "24 cones for the corners"],
+  "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Up and Bounce",
+      "minutes": 6,
+      "text": "Two children share one ball, anywhere in the hall. Tap it up, let it bounce between you, and your partner taps it up.",
+      "drawing": {
+        "size": [9, 6.6],
+        "players": {"A": [1.3, 5.3], "B": [2.9, 3.4], "C": [7.7, 1.3], "D": [6.1, 3.2]},
+        "ball": ["A", "C"]
+      },
+      "steps": [
+        {
+          "text": "A taps the ball up. It bounces between A and B.",
+          "say": "A taps it up. One bounce.",
+          "moves": [{"pass": {"A": "B", "C": "D"}}]
+        },
+        {
+          "text": "B taps it up again.",
+          "say": "B taps it up again.",
+          "moves": [{"pass": {"B": "A", "D": "C"}, "shift": {"A": [2.6, 5.7], "C": [6.4, 0.9]}}]
+        },
+        {
+          "text": "Now both walk while they play.",
+          "say": "Now walk while you play.",
+          "moves": [
+            {"run": {"A": [1.2, 3.6], "B": [2.9, 1.4], "C": [7.8, 3], "D": [6.1, 5.2]}},
+            {"pass": {"A": "B", "C": "D"}}
+          ]
+        }
+      ],
+      "easier": "Catch the ball in between.",
+      "harder": "Count: how many in one minute?",
+      "fewerBalls": "Groups of four share one.",
+      "safety": "Only small taps, never higher than your head. 2 metres from the next pair.",
+      "class": "Tap it up. One bounce. Your partner’s turn."
+    },
+    {
+      "kind": "drill",
+      "name": "Step by Step",
+      "minutes": 8,
+      "text": "Two pairs on each small court, A with B and D with C. Everybody starts 2 metres from the rope. Count the hits of your pair.",
+      "drawing": {
+        "size": [6, 10],
+        "court": [1, -0.5, 4, 11],
+        "net": [0.6, 5, 5.4, 5],
+        "players": {"A": [2.1, 7], "B": [2.1, 3], "C": [4.3, 7], "D": [4.3, 3]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D drop the ball and hit it softly over the rope.",
+          "say": "A and D hit softly.",
+          "moves": [{"pass": {"A": "B", "D": "C"}}]
+        },
+        {
+          "text": "B and C let it bounce once and hit it back.",
+          "say": "One bounce, hit it back.",
+          "moves": [{"pass": {"B": "A", "C": "D"}, "shift": {"A": [1.5, 7], "D": [3.7, 3]}}]
+        },
+        {
+          "text": "Six hits in a row? Both go one step back.",
+          "say": "Six in a row? One step back.",
+          "moves": [{"run": {"A": [1.5, 8.3], "B": [2.1, 1.7], "C": [4.3, 8.3], "D": [3.7, 1.7]}}]
+        }
+      ],
+      "words": "Soft and high. Ready again.",
+      "easier": "Catch, then hit.",
+      "harder": "A mistake: one step to the rope.",
+      "five": "Two children on one side hit in turns.",
+      "safety": "Small swings next to your neighbour. Look before you pick up a ball.",
+      "sheet": "Two pairs on each court, 2 metres from the rope. Hit softly to each other, one bounce. After six hits in a row both go one step back."
+    },
+    {
+      "kind": "drill",
+      "name": "Hit and Change",
+      "minutes": 9,
+      "text": "One ball on each small court. A and C stand on one side, one behind the other, B and D on the other side. The one who waits stands 2 to 3 metres behind.",
+      "drawing": {
+        "size": [6, 14.4],
+        "court": [1, 1.7, 4, 11],
+        "net": [0.6, 7.2, 5.4, 7.2],
+        "players": {"A": [2.5, 10.3], "B": [3.6, 4.1], "C": [3, 13.2], "D": [3, 1.2]},
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A hits the ball to B and runs out to the side and behind C.",
+          "say": "A hits, runs out, and C comes in.",
+          "moves": [{"pass": "B"}, {"shift": {"C": [3.5, 10.2]}, "run": {"A": [[1.6, 11.6], [1.9, 13.2]]}}]
+        },
+        {
+          "text": "B hits it to C and runs out and behind D.",
+          "say": "B hits, runs out, and D comes in.",
+          "moves": [{"pass": "C"}, {"shift": {"D": [2.4, 4.2]}, "run": {"B": [[4.6, 2.9], [4.4, 1.2]]}}]
+        },
+        {
+          "text": "C hits to D, and so on. The whole group counts.",
+          "say": "C hits to D. Count together.",
+          "moves": [{"pass": "D"}]
+        }
+      ],
+      "rules": ["Hit to the middle, so that the next one has time."],
+      "words": "Hit, out, behind your partner.",
+      "easier": "Catch the ball, then hit it.",
+      "harder": "Who can play 20 in a row?",
+      "five": "Three children on one side.",
+      "safety": "Run out on the free side, never in front of the next racket.",
+      "sheet": "Two children on each side, one behind the other, one ball. Hit to the other side, run out to the side and behind your partner. Count together."
+    },
+    {
+      "kind": "drill",
+      "name": "The Eight",
+      "minutes": 8,
+      "text": "One ball on each small court. Everybody stays on one place: A and C on this side, B and D on the other. Two balls go straight, two go across.",
+      "drawing": {
+        "size": [6, 10],
+        "court": [1, -0.5, 4, 11],
+        "net": [0.6, 5, 5.4, 5],
+        "players": {"A": [1.9, 8.2], "B": [1.9, 1.8], "C": [4.1, 8.2], "D": [4.1, 1.8]},
+        "ball": "A"
+      },
+      "steps": [
+        {"text": "A plays straight to B.", "moves": [{"pass": "B"}]},
+        {"text": "B plays across to C.", "moves": [{"pass": "C"}]},
+        {"text": "C plays straight to D.", "moves": [{"pass": "D"}]},
+        {"text": "D plays across to A. Start again.", "say": "D plays across to A.", "moves": [{"pass": "A"}]}
+      ],
+      "rules": ["Turn your side to the place where the ball has to go."],
+      "words": "Look, turn, play to the next one.",
+      "easier": "Catch the ball, then hit it.",
+      "harder": "After two rounds, the other way.",
+      "five": "After every round the fifth child comes in, first for A, then for B, and so on.",
+      "safety": "Stay on your place. Only the child at the ball swings."
+    },
+    {
+      "kind": "game",
+      "name": "Four Hits, Then Play",
+      "minutes": 11,
+      "text": "Two against two on 4 by 11 metres. The first four hits are together. From the fifth hit on, play for the point.",
+      "drawing": {
+        "size": [6, 14.4],
+        "court": [1, 1.7, 4, 11],
+        "net": [0.6, 7.2, 5.4, 7.2],
+        "players": {"A": [2, 11.4], "B": [4.2, 11.2], "X1": [2, 3], "X2": [4.2, 3.2]},
+        "ball": "A"
+      },
+      "steps": [
+        {"text": "A drops the ball and hits it. One.", "say": "A starts. One.", "moves": [{"pass": "X1"}]},
+        {"text": "X hits it back. Two.", "say": "X hits it back. Two.", "moves": [{"pass": "B"}]},
+        {
+          "text": "B hits three, X hits four.",
+          "say": "Three and four.",
+          "moves": [{"pass": "X2"}, {"pass": "A", "shift": {"A": [1.5, 11.2], "B": [3.8, 11.2]}}]
+        },
+        {
+          "text": "Now play: A turns and hits to a free place. Nobody gets it: one point.",
+          "say": "Now play! Hit to a free place.",
+          "moves": [{"pass": "X1", "shift": {"X1": [1.5, 1.6]}}]
+        }
+      ],
+      "rules": ["Count the four hits out loud. A mistake before the fifth hit: start again, no point.", "One bounce at most.", "The team that lost the point starts.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
+      "easier": "Catching is allowed in the first four hits.",
+      "harder": "The fifth hit must be a backhand.",
+      "five": "The fifth child counts and comes in after every third point.",
+      "safety": "Call “Mine!”. Stay 2 metres from your partner.",
+      "class": "Four hits together. Then play for the point.",
+      "sheet": "Two against two on 4 x 11 metres. The first four hits are together, counted out loud. From the fifth hit on, play for the point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle, rackets on the floor. Two questions: “Which ball is easy to hit back?” and “Where do you go after your hit?” Then balls and rackets away together.",
+      "class": "“Which ball is easy to hit back?” “Where do you go after your hit?”",
+      "sheet": "In a circle: “Which ball is easy to hit back?” “Where do you go after your hit?” Then balls and rackets away together."
+    }
+  ]
+}

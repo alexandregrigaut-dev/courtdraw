@@ -31,7 +31,7 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r);
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
-const BASE = `http://127.0.0.1:${srv.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files();
+const BASE = `http://127.0.0.1:${srv.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files(), LIST = 'lessons/index.html', LESSONS = made.filter(([f]) => f !== LIST && !f.startsWith('lessons/test/'));
 const SAMPLE = JSON.parse(read('lessons/data/basketball/pass-and-move.json')), copy = change => { const l = structuredClone(SAMPLE); change(l); return l; };
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
 
@@ -67,6 +67,7 @@ once('a mistake in the data is named, and no page is made', () => {
     ['a pass without the ball', l => { l.parts[0].steps[0].moves[0].pass = { B: 'A' }; }, /B has no ball/],
     ['two balls for one child', l => { l.parts[0].steps[0].moves[0].pass = { A: 'B', C: 'B' }; }, /one child has two balls/],
     ['too much to read in the class view', l => { l.parts[4].class = "Catch a pass inside the other team's end zone: one point. No dribbling."; }, /End Zone Ball: too long for the class view/],
+    ['more cones than the list has', l => { l.parts[1].drawing.cones.push([1, 1], [6, 1]); }, /Pass and Follow: 6 × 5 = 30 cones, the list has 24/],
     ['a sport we do not have', l => { l.sport = 'chess'; }, /no such sport/],
     ['tested', l => { l.parts[0].text += ' Tested on court.'; }, /tested on court/]]) {
     let error = ''; try { build(copy(change)); } catch (e) { error = e.message; }
@@ -94,6 +95,17 @@ once('numbers on the arrows do not cover each other', () => {
   for (const f of fs.readdirSync(path.join(ROOT, 'lessons/data'), { recursive: true }).filter(f => f.endsWith('.json'))) for (const p of build(JSON.parse(read(path.join('lessons/data', f)))).parts) {
     const at = [...(p.svgs?.[0] || '').matchAll(/translate\(([\d.]+) ([\d.]+)\)"><circle class="no"/g)].map(m => [+m[1], +m[2]]);
     at.forEach((a, i) => { for (const b of at.slice(i + 1)) assert(Math.hypot(a[0] - b[0], a[1] - b[1]) > 20, `${f}, ${p.name}`); });
+  }
+});
+
+once('a rally has a ball and no pass, and everybody reads how long a metre is', () => {
+  for (const [f, text] of LESSONS) { const rally = /lessons\/(tennis|pickleball|volleyball)/.test(f), words = [...text.matchAll(/class="l-pass">(\w+)</g)].map(m => m[1]); same([...new Set(words)], [rally ? 'ball' : 'pass'], f); same(text.match(/1 metre = one big step/g)?.length, 2, `${f}: page and sheet`); }
+});
+once('numbers stand on no player and no ball', () => {
+  for (const [f, text] of LESSONS) for (const svg of text.split('class="sheet"')[0].match(/<div class="board"[\s\S]*?<svg class="lying"/g)) {
+    const points = (re, far) => [...svg.matchAll(re)].map(m => [+m[1], +m[2], far]), w = Number(svg.match(/viewBox="0 0 ([\d.]+)/)[1]);
+    const taken = [...points(/data-t="\d"><g transform="translate\(([\d.]+) ([\d.]+)\)"><(?!g)/g, 30), ...points(/data-ball="" data-size="1" transform="translate\(([\d.]+) ([\d.]+)\)/g, 15)]; assert(taken.length > 2 && w, `${f}: no players found`);
+    for (const [x, y] of points(/translate\(([\d.]+) ([\d.]+)\)"><circle class="no"/g)) for (const [a, b, far] of taken) assert(Math.hypot(a - x, b - y) > far, `${f}: a number at ${x}, ${y}`);
   }
 });
 
@@ -160,7 +172,7 @@ test('easier, harder and group of five are folded away and open with a tap', asy
 });
 
 // ── The film ──
-once('the film takes about one minute', () => { for (const [f, text] of made.filter(([f]) => !f.startsWith('lessons/test/'))) { const ms = JSON.parse(text.match(/id="lesson">(.*?)<\/script>/)[1]).filmMs; assert(ms > 45e3 && ms <= 65e3, `${f}: ${ms / 1000} s`); } });
+once('the film takes about one minute', () => { for (const [f, text] of LESSONS) { const ms = JSON.parse(text.match(/id="lesson">(.*?)<\/script>/)[1]).filmMs; assert(ms > 45e3 && ms <= 65e3, `${f}: ${ms / 1000} s`); } });
 for (const size of Object.keys(SCREENS)) test(`${size}: the film shows one drill after another, and stops, goes on and goes back`, async () => {
   const o = await open(size), { page } = o, title = () => page.locator('.f-title').textContent(), places = () => page.evaluate(() => [...document.querySelectorAll('.f-stage [data-t], .f-stage [data-ball]')].map(g => g.getAttribute('transform')).join());
   await page.click('#watch'); same(await title(), 'Warm-up: Find a Space', 'first');
@@ -203,6 +215,34 @@ for (const size of Object.keys(SCREENS)) test(`${size}: the class sees every par
 test('the class view moves the drawing, and the page behind it rests', async () => {
   const o = await open('iPad'), { page } = o; await page.click('#show'); await page.click('.sr-next'); await page.waitForSelector('.sr-stage > svg'); const at = () => page.evaluate(() => document.querySelector('.sr-stage [data-t]').getAttribute('transform')), was = await at();
   await page.waitForFunction(w => document.querySelector('.sr-stage [data-t]').getAttribute('transform') !== w, was); assert(await page.evaluate(() => [...document.querySelectorAll('[data-play]')].every(b => !b.textContent.includes('Pause'))), 'another one moves too'); await close(o);
+});
+
+// ── All of them ──
+test('every lesson: nothing is too wide, the class can read its words, and it prints on one page', async () => {
+  const o = await open('iPhone', { still: true }), { page } = o;
+  const go = async f => { const at = f.replace('index.html', ''); await page.goto(`${BASE}/${at}`); return at; };
+  await page.emulateMedia({ media: 'print' }); await page.setViewportSize({ width: Math.floor((215.9 - 22) * 96 / 25.4), height: 900 });
+  for (const [f] of LESSONS) { const at = await go(f), high = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height * 25.4 / 96); assert(high > 100 && high < 279.4 - 20 - 5, `${at}: ${Math.round(high)} mm on Letter`); }
+  await page.emulateMedia({ media: 'screen' }); await page.setViewportSize({ width: 390, height: 664 });
+  for (const [f] of LESSONS) {
+    const at = await go(f); same(await wide(page), 0, `${at} is too wide`); await page.click('#show'); await page.waitForSelector('#session-run.open');
+    for (let i = 0; i < 6; i++) { assert(await page.evaluate(() => { const n = document.querySelector('.sr-note'); return n.scrollHeight <= n.clientHeight + 1; }), `${at}, part ${i + 1}: the words are cut`); await page.click('.sr-next'); }
+  }
+  await close(o);
+});
+
+// ── The list ──
+for (const size of Object.keys(SCREENS)) test(`${size}: the list shows every lesson in its order, and one sport when asked`, async () => {
+  const o = await open(size, { at: '/lessons/' }), { page } = o, seen = () => page.locator('.card:visible h3').allTextContents(); same(await wide(page), 0, 'too wide');
+  same((await seen()).length, LESSONS.length, 'lessons'); same((await seen()).slice(0, 4), ['Pass and Move', 'Dribble with Your Head Up', 'Stop and Shoot', 'Three Against Three'], 'the order');
+  same(await page.locator('.what').allTextContents(), LESSONS.map((_, i) => `Lesson ${i % 4 + 1}`), 'numbers'); same(await page.locator('.c-pic > svg:visible').count(), LESSONS.length, 'drawings');
+  assert((await page.locator('.sports a').evaluateAll(l => l.map(a => a.getBoundingClientRect().height))).every(h => h >= 44), 'small buttons');
+  await page.click('.sports a[href="#tennis"]'); same(await seen(), ['Racket and Ball', 'Turn and Hit', 'Rally Together', 'Serve and Play'], 'tennis'); assert(page.url().endsWith('#tennis'), 'the address'); same(await page.locator('.sports [aria-current]').textContent(), 'Tennis', 'marked');
+  await page.locator('.card:visible').nth(1).click(); await page.waitForURL('**/lessons/tennis/turn-and-hit/'); await page.click('.top a[href^="/lessons/"]'); await page.waitForURL('**/lessons/#tennis'); same((await seen()).length, 4, 'back to tennis');
+  await page.click('.sports a[href="#all"]'); same((await seen()).length, LESSONS.length, 'all again'); await close(o);
+});
+once('every card leads to a lesson, and the test page is not in the list', () => {
+  const text = made.find(([f]) => f === LIST)[1], to = [...text.matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`).sort(); same(to, LESSONS.map(([f]) => f).sort(), 'links'); assert(!text.includes('lessons/test'), 'the test page'); assert(/<title>PE Lesson Plans with Moving Drills/.test(text), 'title');
 });
 
 // ── Use and print ──

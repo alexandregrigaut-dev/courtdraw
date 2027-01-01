@@ -1,0 +1,205 @@
+{
+  "name": "Stop, Look, Pass",
+  "sport": "football",
+  "no": 2,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I stop the ball, look up, and pass with the inside of my foot.",
+  "space": "Half a football pitch, or a sports hall of about 15 x 28 m. Outside, make every field 2 metres longer.",
+  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs for three groups"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Through the Gates",
+      "minutes": 6,
+      "text": "Ten gates stand anywhere on the field, each made of two cones 1.5 metres apart. Two children share one ball. Pass through a gate to your partner, then look for another gate.",
+      "drawing": {
+        "size": [9, 6.6],
+        "cones": [[2.95, 3.3], [4.45, 3.3], [6.2, 2.9], [7.4, 3.8], [0.7, 3.8], [2.1, 3.8]],
+        "players": { "A": [3.7, 5.5], "B": [3.7, 1.1], "C": [8, 1.7], "D": [5.6, 5] },
+        "ball": ["A", "C"]
+      },
+      "steps": [
+        {
+          "text": "A passes through the gate to B, C passes to D.",
+          "say": "Pass through the gate.",
+          "moves": [{ "pass": { "A": "B", "C": "D" } }]
+        },
+        {
+          "text": "B and D stop the ball, look up and dribble to a new gate.",
+          "say": "Stop, look, find a new gate.",
+          "moves": [{ "run": { "B": [[2.5, 1.1], [1.4, 1.8]], "D": [[6.5, 5.7], [7.6, 5.6]] } }]
+        },
+        {
+          "text": "The partner runs behind the new gate and gets the next pass.",
+          "say": "The partner runs there.",
+          "moves": [{ "run": { "A": [[2.6, 5.8], [1.4, 5.5]], "C": [[8.4, 2.8], [8.3, 4]] } }, { "pass": { "B": "A" } }]
+        }
+      ],
+      "rules": ["How many gates in one minute? Count together, then try again."],
+      "easier": "Gates 2.5 metres wide.",
+      "harder": "Stop and pass with the other foot.",
+      "fewerBalls": "Groups of four share one.",
+      "safety": "Look up before you run. The ball stays on the floor.",
+      "class": "Pass through a gate. Look for the next one."
+    },
+    {
+      "kind": "drill",
+      "name": "Partner Gate",
+      "minutes": 8,
+      "text": "Two pairs, one ball for each pair. The partners stand 5 metres apart with a gate in the middle, 1.5 metres wide.",
+      "drawing": {
+        "size": [7, 6.8],
+        "cones": [[0.95, 3.4], [2.45, 3.4], [4.55, 3.4], [6.05, 3.4]],
+        "players": { "A": [1.7, 5.7], "B": [1.7, 1.1], "C": [5.3, 5.7], "D": [5.3, 1.1] },
+        "ball": ["A", "C"]
+      },
+      "steps": [
+        {
+          "text": "A and C pass through the gate with the inside of the foot.",
+          "say": "Pass with the inside of the foot.",
+          "moves": [{ "pass": { "A": "B", "C": "D" } }]
+        },
+        {
+          "text": "B and D stop the ball, look up and pass back.",
+          "say": "Stop, look up, pass back.",
+          "moves": [{ "pass": { "B": "A", "D": "C" }, "arrow": false }]
+        },
+        {
+          "text": "Five good passes in a row: both take one step back.",
+          "say": "Five good ones: one step back.",
+          "moves": [{ "shift": { "A": [1.7, 6.25], "B": [1.7, 0.55], "C": [5.3, 6.25], "D": [5.3, 0.55] } }]
+        }
+      ],
+      "rules": ["The other foot stands beside the ball and points to your partner."],
+      "words": "Stop it. Look up. Inside of the foot.",
+      "easier": "4 metres, a wider gate.",
+      "harder": "One touch to stop, one touch to pass.",
+      "five": "Three at one gate, two of them on the same side: pass and run to the other side.",
+      "safety": "2 metres between the pairs. Nobody runs through another gate to get a ball.",
+      "sheet": "Partners 5 metres apart with a gate in the middle. Stop the ball, look up, pass back with the inside of the foot. Five good passes: one step back."
+    },
+    {
+      "kind": "drill",
+      "name": "Turn in the Middle",
+      "minutes": 9,
+      "text": "A lane 8 metres long. A has the ball at one end, and D waits behind A. B stands in the middle, C at the other end.",
+      "drawing": { "size": [4.4, 11.4], "players": { "A": [2.2, 9.3], "B": [2.2, 5.3], "C": [2.2, 1.3], "D": [2.2, 10.6] }, "ball": "A" },
+      "steps": [
+        {
+          "text": "A passes to B and runs after the ball.",
+          "say": "A passes to B and runs after it.",
+          "moves": [{ "pass": "B" }, { "run": { "A": [[3.4, 8], [3.5, 6.3]] } }]
+        },
+        {
+          "text": "B stops the ball, turns, passes to C and runs to the end.",
+          "say": "B turns, passes to C and runs on.",
+          "moves": [{ "pass": "C" }, { "run": { "B": [[1, 4], [0.9, 2.3]] }, "shift": { "A": [2.2, 5.3] } }]
+        },
+        {
+          "text": "C passes to A in the middle and runs there.",
+          "say": "C passes to A in the middle.",
+          "moves": [{ "pass": "A", "arrow": false }, { "shift": { "C": [[3.4, 2.6], [3.4, 4.2]], "B": [2.2, 1.3], "D": [2.2, 9.3] } }]
+        },
+        {
+          "text": "A turns and passes to D. So it goes on and on.",
+          "say": "A turns and passes to D.",
+          "moves": [{ "pass": "D", "arrow": false }, { "shift": { "A": [[1, 6.5], [0.8, 9], [2.2, 10.6]], "C": [2.2, 5.3] } }]
+        }
+      ],
+      "words": "Half turn. Look over your shoulder. Pass.",
+      "easier": "The middle child stops the ball with the foot on top and takes time.",
+      "harder": "C calls “Turn!” or “Back!”",
+      "five": "One more child waits behind C.",
+      "safety": "Six lanes side by side across the hall, 4 metres from ball to ball. Run beside the lane, not in it.",
+      "sheet": "A lane of 8 metres, one child in the middle. Pass to the middle and run after the ball. The middle child turns, passes to the other end and runs on."
+    },
+    {
+      "kind": "drill",
+      "name": "Three Around One",
+      "minutes": 8,
+      "text": "A square of 6 by 6 metres. A, B and C keep the ball, X wants to touch it. Two touches: one to stop, one to pass.",
+      "drawing": {
+        "size": [7.4, 7.4],
+        "court": [0.7, 0.7, 6, 6],
+        "cones": [[0.7, 0.7], [6.7, 0.7], [0.7, 6.7], [6.7, 6.7]],
+        "players": { "A": [1.5, 5.9], "B": [1.5, 1.5], "C": [5.9, 1.5], "X": [3.3, 3.8] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A passes to B; X goes to B.",
+          "moves": [{ "pass": "B", "run": { "X": [2.2, 2.9] } }]
+        },
+        {
+          "text": "B stops the ball, looks up and passes to C.",
+          "say": "B stops, looks, passes to C.",
+          "moves": [{ "pass": "C" }]
+        },
+        {
+          "text": "A runs to a place that C can see.",
+          "moves": [{ "run": { "A": [[3.6, 6.2], [5.8, 5.9]] }, "shift": { "X": [4.2, 2.9] } }]
+        },
+        { "text": "C passes to A.", "moves": [{ "pass": "A" }] }
+      ],
+      "rules": ["Count the passes out loud. X changes after 45 seconds, not after a mistake."],
+      "words": "Stop it. Look. Pass to who is free.",
+      "easier": "8 by 8 metres, as many touches as you like.",
+      "harder": "Nobody passes back to the child the ball came from.",
+      "five": "Four against one.",
+      "safety": "At least 1 metre between the squares and to the walls. X plays the ball, never the leg.",
+      "sheet": "A square of 6 by 6 metres. A, B and C keep the ball, X wants to touch it. One touch to stop, one to pass. Change X after 45 seconds."
+    },
+    {
+      "kind": "game",
+      "name": "Gate Game",
+      "minutes": 11,
+      "text": "Three courts side by side, each about 8 by 12 metres, with four gates of 1.5 metres in each court. Group plays against group.",
+      "drawing": {
+        "size": [9, 13],
+        "court": [0.5, 0.5, 8, 12],
+        "cones": [[2.06, 8.7], [3.56, 8.7], [5.57, 4.6], [7.07, 4.6], [1.66, 3], [3.16, 3], [5.66, 10], [7.16, 10]],
+        "players": { "A": [2.81, 10.8], "B": [2.81, 6.7], "C": [6.37, 6.7], "D": [6.28, 2.4], "X1": [4.41, 9.8], "X2": [4.23, 5.4], "X3": [4.77, 8], "X4": [4.68, 3.2] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A passes through a gate to B: one point.",
+          "say": "Through a gate to B: one point.",
+          "moves": [{ "pass": "B" }]
+        },
+        {
+          "text": "B stops, looks up and passes to C.",
+          "moves": [{ "pass": "C", "shift": { "X2": [3.52, 5.5] } }]
+        },
+        {
+          "text": "C sees the next gate and passes through it to D: one more point.",
+          "say": "Through the next gate to D!",
+          "moves": [{ "pass": "D" }]
+        }
+      ],
+      "rules": [
+        "One point for a pass through a gate that a team-mate stops.",
+        "Never twice in a row through the same gate.",
+        "Ball over the line: the other team passes it in. No heading.",
+        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+      ],
+      "easier": "Gates 2.5 metres wide.",
+      "harder": "Two touches only.",
+      "safety": "No sliding tackles. The ball stays on the floor.",
+      "class": "Pass through a gate to your team: one point.",
+      "sheet": "Three courts of about 8 by 12 metres with four gates each, group against group. A pass through a gate that a team-mate stops is one point. Never twice in a row through the same gate."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “Where did you look before you passed?” and “Which part of the foot did you use?” Then balls and cones away together.",
+      "class": "“Where did you look before you passed?” “Which part of the foot did you use?”",
+      "sheet": "In a circle: “Where did you look before you passed?” “Which part of the foot did you use?” Then balls and cones away together."
+    }
+  ]
+}

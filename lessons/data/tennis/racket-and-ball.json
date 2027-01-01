@@ -1,0 +1,213 @@
+{
+  "name": "Racket and Ball",
+  "sport": "tennis",
+  "no": 1,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I look at the ball, let it bounce once and push it softly over the rope.",
+  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
+  "equipment": ["One racket for each child, 58 to 66 cm long", "30 soft balls, foam or red (15 are enough)", "Rope of 28 m with ribbons, 80 cm high, or six small nets", "24 cones for the corners"],
+  "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Ball on the Racket",
+      "minutes": 6,
+      "text": "Everybody has a racket and a ball. Hold the racket at the end, as if you shake its hand. Walk on both sides of the rope, always 2 metres from the next child.",
+      "drawing": {
+        "size": [9, 6.6],
+        "players": {"A": [1.3, 5.3], "B": [3.6, 3.6], "C": [7.6, 1.3], "D": [5.6, 4.9]},
+        "ball": ["A", "B", "C", "D"]
+      },
+      "steps": [
+        {
+          "text": "Walk with the ball on the strings.",
+          "moves": [
+            {
+              "run": {
+                "A": [[0.9, 3.8], [1.4, 2.3]],
+                "B": [[4.3, 2.5], [4.1, 1.2]],
+                "C": [[7.9, 2.6], [7.5, 4]],
+                "D": [[4.6, 5.7], [3.4, 5.5]]
+              }
+            }
+          ]
+        },
+        {
+          "text": "Walk and bounce the ball on the floor with the racket.",
+          "say": "Bounce it on the floor as you walk.",
+          "moves": [{"run": {"A": [2.6, 1.3], "B": [5.6, 1.4], "C": [6.9, 5.3], "D": [2, 4.9]}}]
+        },
+        {
+          "text": "Walk and tap the ball up, not higher than your head.",
+          "say": "Tap it up, not higher than your head.",
+          "moves": [{"run": {"A": [2.9, 3], "B": [5.5, 3.1], "C": [4.9, 5.6], "D": [1, 3.6]}}]
+        }
+      ],
+      "rules": ["On “Freeze!” everybody stands still with the ball on the racket."],
+      "easier": "Stand still.",
+      "harder": "Turn the racket after every tap: one side, then the other.",
+      "fewerBalls": "Two children share a racket and a ball and change every 30 seconds.",
+      "safety": "Nobody swings the racket. Walk after a ball that rolls away, never under the rope.",
+      "class": "Keep the ball close to your racket."
+    },
+    {
+      "kind": "drill",
+      "name": "Throw and Push",
+      "minutes": 8,
+      "text": "Two pairs on each small court, A with B and D with C, on both sides of the rope. A and D throw from 2 metres. B and C have the racket and stand 3 metres from the rope.",
+      "drawing": {
+        "size": [6, 10],
+        "court": [1, -0.5, 4, 11],
+        "net": [0.6, 5, 5.4, 5],
+        "players": {"A": [2.1, 7], "B": [2.1, 1.9], "C": [4.3, 8.1], "D": [4.3, 3]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D throw softly from below over the rope.",
+          "say": "A and D throw softly from below.",
+          "moves": [{"pass": {"A": "B", "D": "C"}}]
+        },
+        {
+          "text": "The ball bounces once. B and C push it back with the racket.",
+          "say": "One bounce. B and C push it back.",
+          "moves": [{"pass": {"B": "A", "C": "D"}, "shift": {"A": [1.5, 7], "D": [3.7, 3]}}]
+        },
+        {
+          "text": "A and D catch it and throw again. B and C take one step to the ball.",
+          "say": "Again. Take one step to the ball.",
+          "moves": [{"pass": {"A": "B", "D": "C"}, "shift": {"B": [1.5, 2], "C": [3.7, 8]}}]
+        }
+      ],
+      "rules": ["After six balls change the jobs: throw or push."],
+      "words": "Racket in front. Let it bounce. Push.",
+      "easier": "B and C first catch the ball with both hands.",
+      "harder": "After five good balls in a row, one step back.",
+      "five": "Two children take turns with the racket, one ball each.",
+      "safety": "Throw only when your partner looks at you. Whoever waits stands 2 metres behind the racket.",
+      "sheet": "Pairs across the rope, one throws from below, one has the racket. The ball bounces once, then push it back softly. Change after six balls."
+    },
+    {
+      "kind": "drill",
+      "name": "Drop and Hit",
+      "minutes": 8,
+      "text": "The same pairs, now everybody has a racket and stands 3 metres from the rope. A and D start with the ball in the free hand.",
+      "drawing": {
+        "size": [6, 10],
+        "court": [1, -0.5, 4, 11],
+        "net": [0.6, 5, 5.4, 5],
+        "players": {"A": [2.1, 8.1], "B": [2.1, 1.9], "C": [4.3, 8.1], "D": [4.3, 1.9]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D hold the ball out to the side and drop it. It bounces, and they hit it over the rope.",
+          "say": "Drop it, one bounce, hit.",
+          "moves": [{"pass": {"A": "B", "D": "C"}}]
+        },
+        {
+          "text": "B and C catch the ball after one bounce.",
+          "say": "B and C catch it after one bounce.",
+          "moves": [{"shift": {"B": [1.6, 2.4], "C": [3.8, 7.6], "A": [1.5, 8.1], "D": [3.7, 1.9]}}]
+        },
+        {
+          "text": "Now B and C drop the ball and hit it back.",
+          "say": "Now B and C drop and hit.",
+          "moves": [{"pass": {"B": "A", "C": "D"}}]
+        }
+      ],
+      "rules": ["Drop the ball, do not throw it down. Hit it when it comes up."],
+      "words": "Drop. Bounce. Hit.",
+      "easier": "2 metres from the rope.",
+      "harder": "Put a hoop on the other side: who hits into it?",
+      "five": "Two children on one side take turns.",
+      "safety": "A and D hit together, then B and C. Neighbours never hit at the same time.",
+      "sheet": "Pairs across the rope, 3 metres from it. Drop the ball, let it bounce, hit it over the rope. The partner catches it after one bounce and does the same."
+    },
+    {
+      "kind": "drill",
+      "name": "Two Hits, Then Catch",
+      "minutes": 9,
+      "text": "The same places. Now the partner hits the ball back at once.",
+      "drawing": {
+        "size": [6, 10],
+        "court": [1, -0.5, 4, 11],
+        "net": [0.6, 5, 5.4, 5],
+        "players": {"A": [2.1, 8.1], "B": [2.1, 1.9], "C": [4.3, 8.1], "D": [4.3, 1.9]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D drop the ball and hit it over the rope.",
+          "say": "A and D drop and hit.",
+          "moves": [{"pass": {"A": "B", "D": "C"}}]
+        },
+        {
+          "text": "B and C let it bounce once and hit it back.",
+          "say": "One bounce, and B and C hit it back.",
+          "moves": [{"pass": {"B": "A", "C": "D"}, "shift": {"A": [1.5, 7.6], "D": [3.7, 2.4]}}]
+        },
+        {
+          "text": "A and D catch the ball: two hits. Then B and C start.",
+          "say": "Catch: two hits. Then B and C start.",
+          "moves": [{"shift": {"A": [2.1, 8.1], "D": [4.3, 1.9]}}, {"pass": {"A": "B", "D": "C"}, "arrow": false}]
+        }
+      ],
+      "words": "Soft and high, so that your partner can reach it.",
+      "easier": "Let the ball bounce twice.",
+      "harder": "Three hits, then four, then catch.",
+      "five": "Two children on one side take turns.",
+      "safety": "Only soft hits. If a ball comes from another court: stop, give it back, go on.",
+      "class": "Soft and high. Two hits, then catch.",
+      "sheet": "Same pairs. One drops the ball and hits, the partner hits it back after one bounce, the first one catches. Then the other one starts."
+    },
+    {
+      "kind": "game",
+      "name": "Catch Tennis",
+      "minutes": 11,
+      "text": "Two against two on each small court, 4 by 11 metres. One ball. Catch the ball after one bounce, then hit it back from that place.",
+      "drawing": {
+        "size": [6, 14.4],
+        "court": [1, 1.7, 4, 11],
+        "net": [0.6, 7.2, 5.4, 7.2],
+        "players": {"A": [2, 11.2], "B": [4.2, 10.6], "X1": [2, 3.4], "X2": [4.2, 3]},
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A drops the ball and hits it over the rope.",
+          "say": "A drops the ball and hits.",
+          "moves": [{"pass": "X1"}]
+        },
+        {
+          "text": "X catches it after one bounce and hits it from there to a free place.",
+          "say": "X catches it and hits it back.",
+          "moves": [{"pass": "B", "run": {"B": [4.2, 8.7]}}]
+        },
+        {
+          "text": "B has caught it and hits at once. Two bounces over there: one point.",
+          "say": "B hits. Two bounces: one point.",
+          "moves": [{"pass": "X2", "shift": {"X2": [4.1, 1.6]}}]
+        }
+      ],
+      "rules": ["One point when the ball bounces twice on the other side.", "Into the rope or outside the court: one point for the others.", "The team that lost the point starts.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
+      "easier": "Two bounces before the catch.",
+      "harder": "Only one hand may catch.",
+      "five": "The fifth child counts and comes in after every third point.",
+      "safety": "Only the child with the ball swings, and the partner stays 2 metres away.",
+      "class": "Catch after one bounce. Then hit.",
+      "sheet": "Two against two on 4 x 11 metres. Catch the ball after one bounce and hit it back from that place. Two bounces on the other side: one point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle, rackets on the floor. Two questions: “When do you hit the ball: before or after the bounce?” and “What helps your partner to reach it?” Then balls and rackets away together.",
+      "class": "“When do you hit the ball?” “What helps your partner to reach it?”",
+      "sheet": "In a circle: “When do you hit the ball: before or after the bounce?” “What helps your partner to reach it?” Then balls and rackets away together."
+    }
+  ]
+}

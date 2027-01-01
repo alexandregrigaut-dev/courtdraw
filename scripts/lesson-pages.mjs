@@ -1,10 +1,12 @@
-// The pages of the lessons, /lessons/<sport>/<lesson>/. A lesson is one file,
+// The pages of the lessons, /lessons/<sport>/<lesson>/, and the list of them, /lessons/.
+// A lesson is one file,
 // lessons/data/<sport>/<lesson>.json; everything on its page is made from it: the
 // drawings, the movement, the film, the class view, the blocks of a Training Session
 // and the sheet to print. Styles and buttons: lessons/lesson.css and lessons/lesson.js.
 //
 //   node scripts/lesson-pages.mjs     checks every lesson and writes its page
 //
+// no: its place among the lessons of its sport, 1 is the first one.
 // A part of a lesson with a drawing:
 //   drawing.size      width and height of the picture, in metres; [0, 0] is the top left
 //   drawing.court     [x, y, width, height] of the lines; zones: the same, filled
@@ -63,6 +65,8 @@ const TEST = 'test';   // lessons/data/test: pages to look at while we build; th
 const SPORTS = { [TEST]: ['Test', 'whiteboard'], basketball: ['Basketball', 'basketball_full'], football: ['Football', 'football_full'], pickleball: ['Pickleball', 'pickleball'], tennis: ['Tennis', 'tennis_singles'], volleyball: ['Volleyball', 'volleyball'] };
 // Units in a metre, and half a player with the white edge, in metres. In a picture of a
 // large place the players are drawn larger, so that a phone shows their letters.
+// What the yellow arrow is: nobody passes in a rally.
+const ballWord = sport => (['pickleball', 'tennis', 'volleyball'].includes(sport) ? 'ball' : 'pass');
 const sizeOf = d => { const grow = Math.max(1, Math.max(...d.size) / 11); return { M: 50 / grow, DISC: 0.48 * grow, grow }; };
 const BESIDE = [28, 17];   // the ball, from the middle of who has it
 const RUN = 2.7, PASS = 5.5, GAP = 350;   // metres in a second; GAP as in src/play-motion.js
@@ -131,12 +135,18 @@ function drawing(part, { lines, moves }, court, turned, title) {
   const d = part.drawing, real = courtOf(d), { M, DISC, grow } = sizeOf(d), [W, H] = d.size.map(v => r1(v * M)), stand = (x, y, svg, own = '') => `<g${own} transform="translate(${r1(x * M)} ${r1(y * M)})${turned ? ' rotate(-90)' : ''}">${svg}</g>`;
   const box = (b, name) => `<rect class="${name}" x="${r1(b[0] * M)}" y="${r1(b[1] * M)}" width="${r1(b[2] * M)}" height="${r1(b[3] * M)}"/>`;
   const numbers = [];   // where the numbers stand: none on top of another one, as in a rally
+  // How much room there is around a number: none on another one, a player, a ball or the edge.
+  const held = balls(d).map(name => d.players[name].map((v, n) => v + BESIDE[n] / M)), half = 0.27 * grow;
+  const room = p => Math.min(p[0], p[1], d.size[0] - p[0], d.size[1] - p[1], ...Object.values(d.players).map(o => far(o, p) - DISC), ...numbers.map(o => far(o, p) - half), ...held.map(o => far(o, p) - half));
   const arrow = ({ kind, points, no }, i) => {
     // From the edge of whoever starts, a pass also to the edge of whoever catches.
     const cut = (pts, by) => { let left = by; for (let k = 1; k < pts.length; k++) { const l = far(pts[k - 1], pts[k]); if (l > left) { const q = left / l; return [[pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * q, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * q], ...pts.slice(k)]; } left -= l; } return pts.slice(-2); };
     let way = cut(points, DISC + 0.06); if (kind === 'pass') way = cut([...way].reverse(), DISC + 0.08).reverse();
     const [tip, before] = [way.at(-1), cut([...way].reverse(), 0.3 * grow)[0]], l = far(tip, before), [x, y] = [(tip[0] - before[0]) / l, (tip[1] - before[1]) / l], p = v => v.map(n => r1(n * M)).join(',');
-    const stem = [...cut([...way].reverse(), 0.24 * grow).reverse()], head = [tip, [before[0] - y * 0.15 * grow, before[1] + x * 0.15 * grow], [before[0] + y * 0.15 * grow, before[1] - x * 0.15 * grow]], spots = [0.48, 0.3, 0.66, 0.2, 0.8].map(q => cut(way, long(way) * q)[0]), middle = spots.find(p => numbers.every(o => far(o, p) > 0.5 * grow)) || spots[0];
+    const stem = [...cut([...way].reverse(), 0.24 * grow).reverse()], head = [tip, [before[0] - y * 0.15 * grow, before[1] + x * 0.15 * grow], [before[0] + y * 0.15 * grow, before[1] - x * 0.15 * grow]];
+    // On the arrow; a short one would be hidden, there the number stands beside it.
+    const on = [0.48, 0.3, 0.66, 0.2, 0.8].map(q => cut(way, long(way) * q)[0]), by = [0.45, -0.45, 0.8, -0.8].map(s => [on[0][0] - y * s * grow, on[0][1] + x * s * grow]), spots = long(way) > 1.1 * grow ? [...on, ...by] : by;
+    const middle = spots.find(p => room(p) > half) || spots.sort((a, b) => room(b) - room(a))[0];
     if (no) numbers.push(middle);
     return `<g data-a="${i}" class="${kind}"><path class="way" d="M${stem.map(p).join(' L')}"/><path class="head" d="M${head.map(p).join(' L')}z"/>${no ? stand(...middle, `<circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">${no}</text>`) : ''}</g>`;
   };
@@ -179,6 +189,15 @@ export function build(lesson) {
   for (const k of ['name', 'age', 'group', 'minutes', 'goal', 'space', 'equipment', 'parts']) if (!lesson[k]) wrong.push(`${k} is missing`);
   const sum = lesson.parts.reduce((n, p) => n + p.minutes, 0); if (sum !== lesson.minutes) wrong.push(`the parts take ${sum} minutes, not ${lesson.minutes}`);
   if (/tested on (the )?court/i.test(JSON.stringify(lesson))) wrong.push('says that it was tested on court');
+  // Six groups do a drill at the same time, a game is on three courts; the drawing of a
+  // warm-up is a piece of the hall. The corners of a court are only a note: a hall may have lines.
+  const [cones] = lesson.equipment?.map(e => Number(e.match(/^(\d+) cones/)?.[1])).filter(Boolean) || [], notes = [];
+  for (const { name, kind, drawing: d } of lesson.parts) {
+    if (!d?.cones?.length) continue;
+    const times = { drill: 6, game: 3 }[kind] || 1, [x, y, w, h] = d.court || [], corners = d.court ? [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].filter(c => !d.cones.some(o => far(o, c) < 0.5)).length : 0;
+    const say = n => `${name}: ${times} × ${n} = ${times * n} cones, the list has ${cones || 'none'}`;
+    if (!(times * d.cones.length <= cones) && lesson.sport !== TEST) wrong.push(say(d.cones.length)); else if (times * (d.cones.length + corners) > cones) notes.push(`with the corners of the court, ${say(d.cones.length + corners)}`);
+  }
   let drills = 0;
   const parts = lesson.parts.map(p => {
     if (!KINDS[p.kind]) wrong.push(`${p.name}: no such kind: ${p.kind}`);
@@ -189,20 +208,21 @@ export function build(lesson) {
     return out;
   });
   if (wrong.length) throw new Error(`${lesson.name}: ${wrong.join('\n')}`);
-  return { ...lesson, sportName: sport, parts };
+  return { ...lesson, sportName: sport, parts, notes };
 }
 // As it will stand in Training Sessions: the blocks of src/sessions.js.
 export const sessionOf = lesson => ({ name: lesson.name, target: lesson.minutes, plays: lesson.parts.map(p => ({ name: p.title, duration: p.minutes, note: p.class })) });
 
 // ── The page ──
+const METRE = '1 metre = one big step';
 const quoted = text => `“${esc(text)}”`;
-function partHtml(p, no) {
+function partHtml(p, no, ball) {
   const more = MORE.filter(([k]) => p[k]);
   return `<section class="part" id="${p.id}" data-part="${no}">
   <header>${p.what === p.name ? '' : `<p class="what">${p.what}</p>`}<h2>${esc(p.name)}</h2><span class="min">${p.minutes} min</span></header>
 ${p.svgs ? `  <div class="board" data-board="${no}">${p.svgs.join('')}</div>
   <div class="bar"><button type="button" class="btn play" data-play="${no}">▶ Play</button><button type="button" class="btn" data-step="${no}" aria-label="Next step of ${esc(p.name)}">Next step</button>
-    <p class="legend" aria-hidden="true"><span class="l-pass">pass</span><span class="l-run">run</span></p></div>` : ''}
+    <p class="legend" aria-hidden="true"><span class="l-pass">${ball}</span><span class="l-run">run</span></p></div>` : ''}
   <div class="say">
     <p>${esc(p.text)}</p>
 ${p.steps ? `    <ol class="steps">${p.steps.map((s, i) => `<li data-from="${p.says[i].beat}" data-to="${p.says[i].last}"><span>${esc(s.text)}</span></li>`).join('')}</ol>\n` : ''}${p.rules ? `    <ul class="rules">${p.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>\n` : ''}${p.words ? `    <p class="words"><b>Words for the children</b>${quoted(p.words)}</p>\n` : ''}${more.length ? `    <details><summary>${more.map(([, n], i) => (i ? n.toLowerCase() : n)).join(', ')}</summary><dl>${more.map(([k, n]) => `<div><dt>${n}</dt><dd>${esc(p[k])}</dd></div>`).join('')}</dl></details>\n` : ''}${p.safety ? `    <p class="safety"><b>Safety</b> ${esc(p.safety)}</p>\n` : ''}  </div>
@@ -214,21 +234,19 @@ function sheet(l) {
   return `<div class="sheet" aria-hidden="true">
   <header><div><h1>${esc(l.name)}</h1><p>${l.sportName} · age ${esc(l.age)} · ${esc(l.group)} · ${l.minutes} minutes</p></div><p class="s-brand">courtdraw.app</p></header>
   <p class="s-goal"><b>Goal:</b> ${quoted(l.goal)}</p>
-  <p><b>Space:</b> ${esc(l.space)} <b>Equipment:</b> ${esc(l.equipment.map((e, i) => (i ? e[0].toLowerCase() + e.slice(1) : e)).join(', '))}.</p>
+  <p><b>Space:</b> ${esc(l.space)} <b>Equipment:</b> ${esc(l.equipment.map((e, i) => (i ? e[0].toLowerCase() + e.slice(1) : e)).join(', '))}. <b>${METRE}.</b></p>
   ${l.parts.slice(0, at).map(plain).join('')}
   <div class="s-drills">${drawn.map(p => `<section>${p.svgs[p.drawing.size[1] > p.drawing.size[0] * 1.2 ? 1 : 0]}<div>${head(p)}${short(p)}${p.words ? `<p class="eh">${quoted(p.words)}</p>` : ''}</div></section>`).join('')}</div>
   ${l.parts.slice(at).filter(p => !p.svgs).map(plain).join('')}
   <p class="s-safety"><b>Safety.</b> ${l.parts.filter(p => p.safety).map(p => `<b>${p.what}:</b> ${esc(p.safety)}`).join(' ')}</p>
-  <p class="s-key"><span class="l-pass">pass</span> <span class="l-run">run</span> The numbers on the arrows are the order.</p>
+  <p class="s-key"><span class="l-pass">${ballWord(l.sport)}</span> <span class="l-run">run</span> The numbers on the arrows are the order.</p>
 </div>`;
 }
-export function page(l, slug) {
-  const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `A ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
-  const film = l.parts.filter(p => p.svgs).reduce((n, p) => n + p.read.reduce((a, b) => a + b, 0) + FILM_TITLE + FILM_END, 0), cover = l.parts.filter(p => p.svgs).at(-1);
-  const data = { name: l.name, minutes: l.minutes, titleMs: FILM_TITLE, endMs: FILM_END, filmMs: film, session: sessionOf(l), parts: l.parts.map(p => ({ kind: p.kind, title: p.title, minutes: p.minutes, class: p.class, ...(p.svgs && { moves: p.moves, read: p.read, says: p.says }) })) };
-  const total = l.minutes;
-  return `<!DOCTYPE html>
-<!-- Made by scripts/lesson-pages.mjs from lessons/data/${l.sport}/${slug}.json: change it there. -->
+// The same for every page here: the switch, the cookie choice, name and picture.
+const top = right => `<header class="top"><a href="/" class="brand"><img src="/assets/icons/icon.svg" width="28" height="28" alt="" />CourtDraw</a>${right}</header>`;
+const FOOT = `<footer class="foot">${FOLLOW_ROW}<a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/withdraw">Withdraw from contract</a><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a><a href="mailto:hello@courtdraw.app">Contact</a></footer>`;
+const head = ({ live, address, title, about, from }) => `<!DOCTYPE html>
+<!-- Made by scripts/lesson-pages.mjs from ${from}: change it there. -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -240,15 +258,25 @@ ${live ? '' : `  <meta name="robots" content="noindex, nofollow" />
   <script src="/src/privacy-choice.js"></script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(about)}" />
-${live ? `  <link rel="canonical" href="${address}" />\n` : ''}  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml" />
+${live ? `  <link rel="canonical" href="${address}" />\n` : ''}  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${esc(title)}" />
+  <meta property="og:description" content="${esc(about)}" />
+  <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
+  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#0a1628" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/lessons/lesson.css" />
 </head>
-<body>
+`;
+export function page(l, slug) {
+  const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `A ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
+  const film = l.parts.filter(p => p.svgs).reduce((n, p) => n + p.read.reduce((a, b) => a + b, 0) + FILM_TITLE + FILM_END, 0), cover = l.parts.filter(p => p.svgs).at(-1);
+  const data = { name: l.name, minutes: l.minutes, titleMs: FILM_TITLE, endMs: FILM_END, filmMs: film, session: sessionOf(l), parts: l.parts.map(p => ({ kind: p.kind, title: p.title, minutes: p.minutes, class: p.class, ...(p.svgs && { moves: p.moves, read: p.read, says: p.says }) })) };
+  const total = l.minutes;
+  return `${head({ live, address, title, about, from: `lessons/data/${l.sport}/${slug}.json` })}<body>
 <div class="screen">
-<header class="top"><a href="/" class="brand"><img src="/assets/icons/icon.svg" width="28" height="28" alt="" />CourtDraw</a><span>Lessons</span></header>
+${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
 <main>
   <div class="intro">
     <div class="intro-words">
@@ -272,12 +300,12 @@ ${live ? `  <link rel="canonical" href="${address}" />\n` : ''}  <link rel="icon
     </div>
     <div>
       <h2>You need</h2>
-      <dl class="need"><div><dt>Space</dt><dd>${esc(l.space)}</dd></div><div><dt>Equipment</dt><dd><ul>${l.equipment.map(e => `<li>${esc(e)}</li>`).join('')}</ul></dd></div>${l.groups ? `<div><dt>Groups</dt><dd>${esc(l.groups)}</dd></div>` : ''}</dl>
+      <dl class="need"><div><dt>Space</dt><dd>${esc(l.space)}</dd></div><div><dt>Equipment</dt><dd><ul>${l.equipment.map(e => `<li>${esc(e)}</li>`).join('')}</ul></dd></div>${l.groups ? `<div><dt>Groups</dt><dd>${esc(l.groups)}</dd></div>` : ''}<div><dt>Measuring</dt><dd>${METRE}</dd></div></dl>
     </div>
   </section>
-  ${l.parts.map(partHtml).join('\n  ')}
+  ${l.parts.map((p, i) => partHtml(p, i, ballWord(p.sport || l.sport))).join('\n  ')}
 </main>
-<footer class="foot">${FOLLOW_ROW}<a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/withdraw">Withdraw from contract</a><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a><a href="mailto:hello@courtdraw.app">Contact</a></footer>
+${FOOT}
 </div>
 <dialog id="film" aria-label="Watch the lesson">
   <div class="f-head"><div class="f-marks" aria-hidden="true">${l.parts.filter(p => p.svgs).map(() => '<i><b></b></i>').join('')}</div><p class="f-title" role="status"></p><button type="button" class="btn f-close" aria-label="Close">✕</button></div>
@@ -302,15 +330,63 @@ ${sheet(l)}
 }
 const FILM_TITLE = 900, FILM_END = 900;   // how long the first picture of a drill stands, and the last one
 
-export function files(root = ROOT) {
+// ── The list ── every lesson of every sport in its order. The links above it show one
+// sport; without the script they lead to it.
+const ORDER = ['basketball', 'football', 'volleyball', 'tennis', 'pickleball'];
+const first = text => text.split(/\. (?=[A-Z])/)[0].replace(/\.$/, ''), and = all => `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+function card({ l, slug }) {
+  const p = l.parts.find(p => p.svgs && p.kind === 'drill');
+  return `<li><a class="card" href="/lessons/${l.sport}/${slug}/"><span class="c-pic">${p.svgs.map(s => s.replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '')).join('')}</span>
+      <div><p class="what">Lesson ${l.no}</p><h3>${esc(l.name)}</h3><p class="c-goal">${quoted(l.goal)}</p><p class="c-facts"><span>Age ${esc(l.age)}</span><span>${l.minutes} minutes</span><span>${esc(first(l.space))}</span></p></div></a></li>`;
+}
+export function listPage(all) {
+  const sports = ORDER.map(s => [s, all.filter(x => x.l.sport === s).sort((a, b) => a.l.no - b.l.no)]).filter(([, x]) => x.length), n = sports.reduce((n, [, x]) => n + x.length, 0);
+  const words = and(sports.map(([s]) => SPORTS[s][0].toLowerCase())), title = 'PE Lesson Plans with Moving Drills | CourtDraw', about = `${n} ready-made PE lesson plans for ${words}. Every drill moves, with words for the children, a class view and a page to print.`;
+  return `${head({ live: LIVE, address: 'https://courtdraw.app/lessons/', title, about, from: 'the files in lessons/data' })}<body>
+<div class="screen">
+${top('')}
+<main class="all">
+  <h1>PE lesson plans with moving drills</h1>
+  <p class="goal">${n} ready-made lessons for ${words}. Watch one in a minute, then show it to your class.</p>
+  <nav class="sports" aria-label="Sport"><a href="#all" aria-current="true">All</a>${sports.map(([s]) => `<a href="#${s}">${SPORTS[s][0]}</a>`).join('')}</nav>
+${sports.map(([s, x]) => `  <section id="${s}"><h2>${SPORTS[s][0]}</h2>
+    <ol class="cards">${x.map(card).join('\n    ')}</ol></section>`).join('\n')}
+</main>
+${FOOT}
+</div>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.sports a')], parts = [...document.querySelectorAll('main > section')];
+  const show = () => {
+    const want = parts.find(p => '#' + p.id === location.hash)?.id || 'all';
+    for (const p of parts) p.hidden = want !== 'all' && p.id !== want;
+    for (const a of links) if (a.hash === '#' + want) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  };
+  for (const a of links) a.onclick = e => { e.preventDefault(); history.replaceState(null, '', a.hash); show(); };
+  addEventListener('hashchange', show);
+  show(); if (location.hash) scrollTo(0, 0);
+})();
+</script>
+</body>
+</html>
+`;
+}
+
+export function files(root = ROOT, note = () => {}) {
   const at = path.join(root, 'lessons/data');
-  return fs.readdirSync(at).sort().flatMap(sport => fs.readdirSync(path.join(at, sport)).filter(f => f.endsWith('.json')).sort().map(f => {
+  const all = fs.readdirSync(at).sort().flatMap(sport => fs.readdirSync(path.join(at, sport)).filter(f => f.endsWith('.json')).sort().map(f => {
     const slug = f.slice(0, -5), lesson = JSON.parse(fs.readFileSync(path.join(at, sport, f), 'utf8'));
     if (lesson.sport !== sport) throw new Error(`${sport}/${f} says it is ${lesson.sport}`);
-    return [`lessons/${sport}/${slug}/index.html`, page(build(lesson), slug)];
-  }));
+    const l = build(lesson); l.notes.forEach(n => note(`${sport}/${slug}: ${n}`));
+    return { l, slug };
+  })), listed = all.filter(({ l }) => l.sport !== TEST);
+  for (const sport of new Set(listed.map(({ l }) => l.sport))) {
+    const no = listed.filter(({ l }) => l.sport === sport).map(({ l }) => l.no).sort();
+    if (no.some((n, i) => n !== i + 1)) throw new Error(`the lessons of ${sport} are not numbered 1 to ${no.length}: ${no}`);
+  }
+  return [['lessons/index.html', listPage(listed)], ...all.map(({ l, slug }) => [`lessons/${l.sport}/${slug}/index.html`, page(l, slug)])];
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) for (const [f, text] of files()) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) for (const [f, text] of files(ROOT, n => console.log(`note: ${n}`))) {
   fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true });
   fs.writeFileSync(path.join(ROOT, f), text);
   console.log(f);

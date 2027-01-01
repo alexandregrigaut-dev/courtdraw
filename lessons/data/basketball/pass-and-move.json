@@ -1,6 +1,7 @@
 {
   "name": "Pass and Move",
   "sport": "basketball",
+  "no": 1,
   "age": "8 to 12",
   "group": "24 to 30 children",
   "minutes": 45,
@@ -159,7 +160,7 @@
       "easier": "8 by 8 metres.",
       "harder": "Nobody passes back to the child the ball came from.",
       "five": "Four against one.",
-      "safety": "X touches the ball, never the arms.",
+      "safety": "At least 1 metre between the squares and to the walls. X touches the ball, never the arms.",
       "class": "No dribbling. Pass, then move.",
       "sheet": "A square of 6 by 6 metres. A, B and C keep the ball, X wants to touch it. No dribbling. After each pass move to another place."
     },
@@ -167,13 +168,13 @@
       "kind": "game",
       "name": "End Zone Ball",
       "minutes": 11,
-      "text": "Three small courts side by side, each about 9 by 12 metres, with an end zone 2 metres deep on both sides and room to the walls. Group plays against group, four or five on each side.",
+      "text": "Three small courts side by side, each about 8 by 12 metres, with an end zone 2 metres deep on both sides and room to the walls. Group plays against group, four or five on each side.",
       "drawing": {
-        "size": [10, 13],
-        "court": [0.5, 0.5, 9, 12],
-        "zones": [[0.5, 0.5, 9, 2], [0.5, 10.5, 9, 2]],
-        "labels": [{ "at": [2.1, 1.5], "text": "end zone" }, { "at": [2.1, 11.5], "text": "end zone" }],
-        "players": { "A": [3, 9.4], "B": [7.4, 8.1], "C": [1.7, 5.7], "D": [7.3, 4.8], "X1": [3.4, 7.6], "X2": [7.9, 6.4], "X3": [3.3, 4.4], "X4": [8.5, 3.4] },
+        "size": [9, 13],
+        "court": [0.5, 0.5, 8, 12],
+        "zones": [[0.5, 0.5, 8, 2], [0.5, 10.5, 8, 2]],
+        "labels": [{ "at": [1.92, 1.5], "text": "end zone" }, { "at": [1.92, 11.5], "text": "end zone" }],
+        "players": { "A": [2.72, 9.4], "B": [6.63, 8.1], "C": [1.57, 5.7], "D": [6.54, 4.8], "X1": [3.08, 7.6], "X2": [7.08, 6.4], "X3": [2.99, 4.4], "X4": [7.61, 3.4] },
         "ball": "A"
       },
       "steps": [
@@ -183,11 +184,11 @@
         },
         {
           "text": "A runs to a free place and gets the ball back.",
-          "moves": [{ "run": { "A": [[4.9, 8], [5, 5.8]] }, "shift": { "X1": [3.7, 6.9] } }, { "pass": "A" }]
+          "moves": [{ "run": { "A": [[4.41, 8], [4.5, 5.8]] }, "shift": { "X1": [3.34, 6.9] } }, { "pass": "A" }]
         },
         {
           "text": "D runs into the end zone and catches the pass: one point.",
-          "moves": [{ "run": { "D": [[6.2, 3.3], [6.6, 1.5]] }, "shift": { "X4": [8.3, 2.5], "X3": [3.8, 4.1] } }, { "pass": "D" }]
+          "moves": [{ "run": { "D": [[5.57, 3.3], [5.92, 1.5]] }, "shift": { "X4": [7.43, 2.5], "X3": [3.43, 4.1] } }, { "pass": "D" }]
         }
       ],
       "rules": [
@@ -200,7 +201,7 @@
       "harder": "Three passes before a point counts.",
       "safety": "Stop before the wall: leave 1.5 metres behind each end zone. Nobody takes the ball out of someone's hands. Loose balls from another court: stop, give back, go on.",
       "class": "Catch a pass in the end zone: one point.",
-      "sheet": "Three courts of about 9 by 12 metres, end zones 2 metres deep, group against group. Score by catching a pass inside the other team's end zone. No dribbling, pass within three seconds."
+      "sheet": "Three courts of about 8 by 12 metres, end zones 2 metres deep, group against group. Score by catching a pass inside the other team's end zone. No dribbling, pass within three seconds."
     },
     {
       "kind": "finish",

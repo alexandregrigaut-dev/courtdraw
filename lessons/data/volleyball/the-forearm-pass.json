@@ -1,0 +1,196 @@
+{
+  "name": "The Forearm Pass",
+  "sport": "volleyball",
+  "no": 2,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "My arms make a flat table. My legs do the work.",
+  "space": "One sports hall, about 15 x 28 m. A net or a rope along the whole hall, 2 metres high.",
+  "equipment": ["15 light volleyballs or soft balls (12 are enough)", "24 cones", "Net or rope, with ribbons so that everybody sees it"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Low and Fast",
+      "minutes": 6,
+      "text": "Two children share one ball, 3 metres apart. One rolls it to the left or right. The partner runs there, gets low and stops it with both hands in front of the feet.",
+      "drawing": { "size": [9, 6.6], "players": { "A": [1.3, 5.3], "B": [2.6, 2.1], "C": [7.7, 1.3], "D": [6.4, 4.5] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C roll the ball to one side. B and D run and get low.",
+          "say": "Roll it. Run and get low.",
+          "moves": [{ "pass": { "A": "B", "C": "D" }, "run": { "B": [3.9, 3], "D": [5.1, 3.6] } }]
+        },
+        {
+          "text": "They roll it back. Now A and C run.",
+          "say": "Roll it back. Now A and C run.",
+          "moves": [{ "pass": { "B": "A", "D": "C" }, "run": { "A": [[2.1, 5.6], [3.1, 5.7]], "C": [[6.9, 1], [5.9, 0.9]] } }]
+        },
+        {
+          "text": "B and D go back to the middle, ready again.",
+          "say": "Back to the middle, ready.",
+          "moves": [{ "shift": { "B": [2.6, 2.1], "D": [6.4, 4.5] } }]
+        }
+      ],
+      "easier": "Closer together and slower.",
+      "harder": "Roll it before your partner is back in the middle.",
+      "fewerBalls": "Groups of four: two roll, two run.",
+      "safety": "Each pair has its own 3 metres. A lost ball: call “Stop!”",
+      "class": "Run there. Get low. Ball in front of your feet."
+    },
+    {
+      "kind": "drill",
+      "name": "The Table",
+      "minutes": 8,
+      "text": "Two pairs, one ball for each pair, 3 metres apart. One throws softly from below. The partner puts the hands together, makes both arms long and flat, and plays the ball with the forearms.",
+      "drawing": { "size": [7, 5.6], "players": { "A": [1.7, 4.5], "B": [1.7, 1.1], "C": [5.3, 4.5], "D": [5.3, 1.1] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C throw softly from below.",
+          "say": "Throw softly from below.",
+          "moves": [{ "pass": { "A": "B", "C": "D" } }]
+        },
+        {
+          "text": "B and D play it back with the forearms. A and C catch it.",
+          "say": "Play it with the forearms.",
+          "moves": [{ "pass": { "B": "A", "D": "C" }, "arrow": false }]
+        },
+        {
+          "text": "After five balls the partner throws.",
+          "say": "After five balls change.",
+          "moves": [{ "pass": { "A": "B", "C": "D" }, "arrow": false }]
+        }
+      ],
+      "rules": ["The arms stay still. The legs push up, from low to high."],
+      "words": "Hands together. Long arms. Push with your legs.",
+      "easier": "Let the ball bounce once before you play it.",
+      "harder": "Play it twice: first up for yourself, then back.",
+      "five": "Three in one group: two throw in turn.",
+      "safety": "2 metres between the pairs. Thumbs side by side, fingers never crossed.",
+      "sheet": "Partners 3 metres apart. One throws softly from below, the other plays the ball back with both forearms, arms long and flat, legs push. Change after five balls."
+    },
+    {
+      "kind": "drill",
+      "name": "Run, Stop, Play",
+      "minutes": 9,
+      "text": "A throws. B stands 4 metres away, D waits behind B. C catches and stands 2 metres beside A.",
+      "drawing": { "size": [6.4, 6.8], "cones": [[0.8, 3.6]], "players": { "A": [3, 1.1], "B": [3, 4.9], "C": [5.4, 1.7], "D": [3, 6.1] }, "ball": "A" },
+      "steps": [
+        {
+          "text": "A throws to the side. B runs there and stops.",
+          "say": "A throws to the side. B runs.",
+          "moves": [{ "pass": "B", "run": { "B": [1.6, 4.1] } }]
+        },
+        {
+          "text": "B plays the ball with the forearms to C.",
+          "say": "B plays it to C.",
+          "moves": [{ "pass": "C" }]
+        },
+        {
+          "text": "C gives the ball to A. B is the new catcher, D is next, C goes to the end of the line.",
+          "say": "B catches next. D is next to play.",
+          "moves": [
+            { "pass": "A" },
+            { "shift": { "C": [[5.9, 3.4], [5.6, 5.2], [4.4, 6.1]], "D": [3, 4.9] } },
+            { "shift": { "B": [[2.6, 3.1], [4, 2.6], [5.4, 1.7]] } }
+          ]
+        }
+      ],
+      "rules": ["After two minutes another child throws."],
+      "words": "Run. Stop. Turn your table to C.",
+      "easier": "A throws straight to B.",
+      "harder": "A throws short or long, left or right.",
+      "five": "One more child waits behind D.",
+      "safety": "Stop before you play. Six fields, three along each side of the hall, 1.5 metres apart.",
+      "sheet": "A throws to the side. B runs there, stops and plays the ball with the forearms to C. Then B catches, C goes to the end of the line, and the next child plays."
+    },
+    {
+      "kind": "drill",
+      "name": "Mine!",
+      "minutes": 8,
+      "text": "A lane 4 metres wide and 10 metres long across the net. A throws over the net. B and C wait at the back, D stands at the net and catches.",
+      "drawing": {
+        "size": [5, 11],
+        "court": [0.5, 0.5, 4, 10],
+        "net": [0.2, 5.5, 4.8, 5.5],
+        "players": { "A": [2.5, 2.2], "B": [1.3, 9.2], "C": [3.7, 9.2], "D": [3.9, 6.7] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A throws over the net between B and C.",
+          "moves": [{ "pass": "C", "run": { "C": [2.9, 8.2] } }]
+        },
+        {
+          "text": "C calls “Mine!” and plays the ball with the forearms to D.",
+          "say": "“Mine!” C plays it to D.",
+          "moves": [{ "pass": "D" }]
+        },
+        { "text": "D throws the ball back to A.", "moves": [{ "pass": "A", "arrow": false }] },
+        {
+          "text": "B, C and D move one place on.",
+          "say": "B, C and D move one place on.",
+          "moves": [{ "shift": { "D": [[1.5, 6.6], [0.9, 7.9], [1.3, 9.2]], "B": [[1.9, 9.9], [3.7, 9.4]] } }, { "shift": { "C": [3.9, 6.7] } }]
+        }
+      ],
+      "rules": ["After six balls another child throws."],
+      "words": "Call early. Play it high to the net.",
+      "easier": "A stands at the net and throws softly.",
+      "harder": "A throws to the corners.",
+      "five": "Two children throw in turn.",
+      "safety": "Who does not play steps back. Six lanes side by side along the net, 4 metres wide.",
+      "sheet": "A lane of 4 x 10 metres. A throws over the net between two children. One calls “Mine!” and plays the ball with the forearms to the child at the net. Then move one place on."
+    },
+    {
+      "kind": "game",
+      "name": "Table First",
+      "minutes": 11,
+      "text": "Three courts side by side, each 7 metres wide and 12 metres long, with the net in the middle. Group plays against group. The first touch is always with the forearms. After that you may catch and throw.",
+      "drawing": {
+        "size": [8.4, 13],
+        "court": [0.7, 0.5, 7, 12],
+        "net": [0.3, 6.5, 8.1, 6.5],
+        "players": { "A": [2.3, 10.8], "B": [6, 10.8], "C": [2.4, 8.1], "D": [6, 7.9], "X1": [2.4, 2.2], "X2": [6, 2.2], "X3": [2.5, 4.9], "X4": [5.9, 5] },
+        "ball": "X1"
+      },
+      "steps": [
+        {
+          "text": "X throws over the net. B calls “Mine!”",
+          "say": "X throws over. “Mine!”",
+          "moves": [{ "pass": "B", "run": { "B": [4.6, 10.5] } }]
+        },
+        {
+          "text": "B plays the ball with the forearms, high to the net.",
+          "say": "B plays it high to the net.",
+          "moves": [{ "pass": "D" }]
+        },
+        {
+          "text": "D catches it and throws into a free place.",
+          "say": "D catches and throws over.",
+          "moves": [{ "pass": "X3", "run": { "X3": [4.1, 4.4] } }]
+        }
+      ],
+      "rules": [
+        "First touch with the forearms. Then catch, no steps, throw over the net or to a partner.",
+        "Ball on the floor of the other side: one point. Ball outside or in the net: one point for the others.",
+        "Who wins the point throws first. Then the team moves one place on, like a clock.",
+        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+      ],
+      "easier": "The ball may bounce once before the first touch.",
+      "harder": "The forearm pass must fly higher than the net.",
+      "safety": "Call “Mine!” Nobody touches the net or runs under it.",
+      "class": "First touch: forearms. Then catch and throw over.",
+      "sheet": "Three courts of 7 x 12 metres, group against group. The first touch is with the forearms, then catch and throw over the net. Ball on the other floor: one point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “What did your arms do, and what did your legs do?” and “How did you know who takes the ball?” Then balls and cones away together.",
+      "class": "“What did your arms do, and what did your legs do?” “How did you know who takes the ball?”",
+      "sheet": "In a circle: “What did your arms do, and what did your legs do?” “How did you know who takes the ball?” Then balls and cones away together."
+    }
+  ]
+}

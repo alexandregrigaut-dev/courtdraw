@@ -1,0 +1,214 @@
+{
+  "name": "Turn and Hit",
+  "sport": "tennis",
+  "no": 2,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "Before I hit, I turn my side to the rope.",
+  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
+  "equipment": ["One racket for each child, 58 to 66 cm long", "15 soft balls, foam or red (12 are enough)", "Rope of 28 m with ribbons, 80 cm high, or six small nets", "24 cones for the corners"],
+  "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Follow Me",
+      "minutes": 6,
+      "text": "Two children go together, without rackets. A leads with the ball in the hand, B stays 2 metres behind and does the same. C leads D.",
+      "drawing": {
+        "size": [9, 6.6],
+        "players": {"A": [1.2, 3.6], "B": [1.2, 5.6], "C": [7.8, 3], "D": [7.8, 1]},
+        "ball": ["A", "C"]
+      },
+      "steps": [
+        {
+          "text": "A and C jog, B and D follow.",
+          "moves": [
+            {
+              "run": {
+                "A": [[1.6, 2.2], [3, 1.4]],
+                "B": [[1.1, 4], [1.5, 2.7]],
+                "C": [[7.4, 4.4], [6, 5.2]],
+                "D": [[7.9, 2.6], [7.5, 3.9]]
+              }
+            }
+          ]
+        },
+        {
+          "text": "Now side steps: the side goes first.",
+          "say": "Now side steps.",
+          "moves": [{"run": {"A": [5, 1.3], "B": [3.3, 1.4], "C": [4, 5.3], "D": [5.7, 5.2]}}]
+        },
+        {
+          "text": "On “Turn!” everybody stops and turns the side to the rope. Then B gets the ball and leads, and so does D.",
+          "say": "“Turn!” Show your side. Then change.",
+          "moves": [
+            {"pass": {"A": "B", "C": "D"}, "arrow": false},
+            {"run": {"B": [[4.4, 2.6], [6.3, 2]], "D": [[4.6, 4], [2.7, 4.6]]}}
+          ]
+        }
+      ],
+      "rules": ["“Turn!”: one shoulder points to the rope, like a surfer on a board."],
+      "easier": "Walk.",
+      "harder": "The leader turns without a word, and the partner must see it.",
+      "fewerBalls": "Lead without a ball.",
+      "safety": "Look where you go. Nobody runs through under the rope.",
+      "class": "Do what the leader does. “Turn!”: show your side."
+    },
+    {
+      "kind": "drill",
+      "name": "Turn and Catch",
+      "minutes": 7,
+      "text": "Two pairs on each small court, still without rackets. A and D throw from 2 metres. B and C stand 3 metres from the rope. The strong hand is the one you write with.",
+      "drawing": {
+        "size": [6, 10],
+        "court": [1, -0.5, 4, 11],
+        "net": [0.6, 5, 5.4, 5],
+        "players": {"A": [1.8, 7], "B": [2.3, 1.6], "C": [3.7, 8.4], "D": [4, 3]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D throw from below to the strong hand of the partner.",
+          "say": "Throw to the strong hand.",
+          "moves": [{"pass": {"A": "B", "D": "C"}, "shift": {"B": [1.5, 1.6], "C": [4.5, 8.4]}}]
+        },
+        {
+          "text": "B and C turn their side to the rope and catch the ball beside the hip, after one bounce.",
+          "say": "Turn, catch beside the hip, throw back.",
+          "moves": [{"pass": {"B": "A", "C": "D"}, "shift": {"A": [2.4, 7], "D": [3.5, 3]}}]
+        },
+        {
+          "text": "They go back to the middle.",
+          "say": "Back to the middle.",
+          "moves": [{"shift": {"B": [2.3, 1.6], "C": [3.7, 8.4], "A": [1.8, 7], "D": [4, 3]}}]
+        }
+      ],
+      "rules": ["After six balls change the jobs."],
+      "words": "Turn first. Catch beside your hip.",
+      "easier": "Throw to the same place every time.",
+      "harder": "Throw to the other side too.",
+      "five": "Two children take turns to catch.",
+      "safety": "Throw only when your partner looks at you.",
+      "sheet": "Pairs across the rope, no rackets. Throw from below to the strong hand. Turn the side to the rope, catch beside the hip after one bounce, throw back."
+    },
+    {
+      "kind": "drill",
+      "name": "Turn and Hit",
+      "minutes": 9,
+      "text": "The same places. Now B and C have a racket.",
+      "drawing": {
+        "size": [6, 10],
+        "court": [1, -0.5, 4, 11],
+        "net": [0.6, 5, 5.4, 5],
+        "players": {"A": [1.8, 7], "B": [2.3, 1.4], "C": [3.7, 8.6], "D": [4, 3]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D throw to the strong hand. B and C turn at once, racket back.",
+          "say": "Throw. B and C turn, racket back.",
+          "moves": [{"pass": {"A": "B", "D": "C"}, "shift": {"B": [1.5, 1.4], "C": [4.5, 8.6]}}]
+        },
+        {
+          "text": "After one bounce they hit the ball in front of the body, from low to high.",
+          "say": "One bounce. Hit in front, low to high.",
+          "moves": [{"pass": {"B": "A", "C": "D"}, "shift": {"A": [2.4, 7], "D": [3.5, 3]}}]
+        },
+        {
+          "text": "A and D catch. B and C go back to the middle.",
+          "say": "Back to the middle, racket in front.",
+          "moves": [{"shift": {"B": [2.3, 1.4], "C": [3.7, 8.6], "A": [1.8, 7], "D": [4, 3]}}]
+        }
+      ],
+      "rules": ["After six balls change the jobs."],
+      "words": "Turn. Bounce. Hit in front.",
+      "easier": "Stand sideways before the throw.",
+      "harder": "Finish with the racket over the other shoulder.",
+      "five": "Two children take turns with the racket.",
+      "safety": "Nobody stands within 2 metres of a racket.",
+      "sheet": "Same pairs, one with a racket. Turn with the racket back, let the ball bounce once, hit it in front of the body. Change after six balls."
+    },
+    {
+      "kind": "drill",
+      "name": "Strong Hand, Two Hands",
+      "minutes": 9,
+      "text": "A with B, D with C, one ball after the other. B and C stand in the middle. On the strong side hit with one hand: forehand. On the other side take two hands: backhand.",
+      "drawing": {
+        "size": [6, 10],
+        "court": [1, -0.5, 4, 11],
+        "net": [0.6, 5, 5.4, 5],
+        "players": {"A": [1.3, 6.4], "B": [3, 1.2], "C": [3, 8.8], "D": [4.7, 3.6]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A throws to the other side of B. B turns and hits with two hands.",
+          "say": "Other side: turn, two hands.",
+          "moves": [{"pass": {"A": "B"}, "shift": {"B": [3.9, 1.2]}}, {"pass": {"B": "A"}, "arrow": false}]
+        },
+        {
+          "text": "Then D throws to C in the same way, and B goes back to the middle.",
+          "say": "Then D throws to C.",
+          "moves": [{"pass": {"D": "C"}, "shift": {"B": [3, 1.2], "C": [2.1, 8.8]}}, {"pass": {"C": "D"}, "arrow": false}]
+        },
+        {
+          "text": "Next ball: A throws to the strong side. B turns and hits with one hand.",
+          "say": "Strong side: turn, one hand.",
+          "moves": [{"pass": {"A": "B"}, "shift": {"B": [2.1, 1.2], "C": [3, 8.8]}}, {"pass": {"B": "A"}, "arrow": false}]
+        }
+      ],
+      "words": "One hand or two? Turn early.",
+      "easier": "First six balls to the same side.",
+      "harder": "Do not say where the ball goes.",
+      "five": "Two children take turns with the racket.",
+      "safety": "The thrower stands still and holds the free hand up before every throw."
+    },
+    {
+      "kind": "game",
+      "name": "Catch or Hit",
+      "minutes": 11,
+      "text": "Catch Tennis from lesson 1, two against two on 4 by 11 metres. New: whoever hits the ball at once, without a catch, plays for two points.",
+      "drawing": {
+        "size": [6, 14.4],
+        "court": [1, 1.7, 4, 11],
+        "net": [0.6, 7.2, 5.4, 7.2],
+        "players": {"A": [2, 11.2], "B": [4.2, 10.6], "X1": [2, 3.2], "X2": [4.2, 3.4]},
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A drops the ball and hits it over the rope.",
+          "say": "A drops the ball and hits.",
+          "moves": [{"pass": "X2"}]
+        },
+        {
+          "text": "X catches it after one bounce and hits it back.",
+          "say": "X catches it and hits it back.",
+          "moves": [{"pass": "B", "shift": {"B": [4.4, 11.3]}}]
+        },
+        {
+          "text": "B turns and hits at once. Nobody gets the ball: two points.",
+          "say": "B turns and hits at once: two points.",
+          "moves": [{"pass": "X1", "shift": {"X1": [1.8, 1.7]}}]
+        }
+      ],
+      "rules": ["Every ball: first one bounce, then catch or hit.", "One point after a catch, two points after a hit at once.", "The team that lost the point starts.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
+      "easier": "A ball that was hit at once may bounce twice.",
+      "harder": "No catching with the strong hand.",
+      "five": "The fifth child counts and comes in after every third point.",
+      "safety": "Call “Mine!”. Only one child goes to the ball.",
+      "class": "Catch: one point. Hit at once: two points.",
+      "sheet": "Two against two on 4 x 11 metres. After one bounce catch the ball and hit it, or hit it at once. Point after a catch: one. Point after a hit at once: two."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle, rackets on the floor. Two questions: “What do you do before the ball bounces?” and “When do you take two hands?” Then balls and rackets away together.",
+      "class": "“What do you do before the ball bounces?” “When do you take two hands?”",
+      "sheet": "In a circle: “What do you do before the ball bounces?” “When do you take two hands?” Then balls and rackets away together."
+    }
+  ]
+}
