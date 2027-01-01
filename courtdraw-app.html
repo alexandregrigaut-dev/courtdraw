@@ -6632,6 +6632,7 @@ function showCourt() {
   _updateFormationsButton();
 }
 
+let _courtComing = null;   // a court whose players do not stand on it yet
 function switchCourt(id, locked, skipReset) {
   if (locked) {
     closeModal('modal-court-picker');
@@ -6648,6 +6649,7 @@ function switchCourt(id, locked, skipReset) {
   state.courtId = id;
   const court = COURTS.find(c => c.id === id);
   if (!court) return;
+  if (!skipReset && id !== prevCourtId) _courtComing = id;
   if (skipReset || id !== prevCourtId) forgetSteps();
   setCourtChip(court);
   const svg = document.getElementById('court-svg');
@@ -6666,6 +6668,7 @@ function switchCourt(id, locked, skipReset) {
         syncCanvas();   // the view for these players, not for those before
         forgetSteps();
         boardIsKept();
+        if (_courtComing === id) _courtComing = null;
         offerBack(before, `${court.name} is on the board.`);
       } else if (!skipReset) {
         // Same court re-selected: just re-position existing tokens
@@ -10963,6 +10966,7 @@ function keepBoardSoon() {
 
 function saveBoardDraft() {
   clearTimeout(_keepTimer);
+  if (_courtComing) return false;   // the players of the court before: that is nobody's drawing
   try {
     // A shared board belongs to whoever sent the link. Keeping it as this
     // visitor's draft would hand them someone else's work on their next visit.
