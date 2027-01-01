@@ -96,11 +96,11 @@ const DRILL_STYLE = `    .picture .drill [data-ball] { visibility: visible; } .s
     .sport.drill svg { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #2f4b57; }
     @media (max-width: 680px) {
       .breadcrumb { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* room for the drill; it stays in the page */
-      .ad-hero { padding-top: 12px; } .ad-hero h1 { margin-bottom: 6px; } .ad-hero .line { font-size: 1rem; line-height: 1.4; margin-bottom: 0; }
+      .ad-hero { padding-top: 12px; } .ad-hero h1 { margin-bottom: 6px; font-size: min(1.75rem, 10.6vw); } .ad-hero .line { font-size: 1rem; line-height: 1.4; margin-bottom: 0; }
       .ad-hero .picture { order: 1; } .ad-hero .drill { margin-top: 10px; padding: 4px; border-radius: 18px; } .ad-hero .hero-say { margin-top: 6px; }
-      .ad-hero .pe-go { order: 2; margin-top: 10px; } .pe-go .btn.btn { min-height: 48px; padding: 8px 14px; font-size: 1rem; white-space: nowrap; } .ad-hero .under { order: 3; } .ad-hero .pe-send { order: 4; }
-      .ad-hero { --rest: 20.2rem; } #pc-bar ~ main .ad-hero { --rest: 24.2rem; } .drill.device svg { height: clamp(150px, 100vh - var(--rest), 320px); height: clamp(150px, 100svh - var(--rest), 320px); width: auto; max-width: 100%; }
-      @media (max-width: 380px) { .ad-hero .pe-go { gap: 8px; } .pe-go .btn.btn { padding: 8px 9px; font-size: 0.95rem; } }
+      .ad-hero .pe-go { order: 2; margin: 10px -12px 0; gap: 8px; } .pe-go .btn.btn { min-height: 48px; padding: 8px 14px; font-size: 1rem; white-space: nowrap; } .ad-hero .under { order: 3; } .ad-hero .pe-send { order: 4; }
+      .ad-hero { --rest: 20.2rem; } #pc-bar ~ main .ad-hero { --rest: 24.2rem; } .drill.device svg { height: clamp(130px, 100vh - var(--rest), 320px); height: clamp(130px, 100svh - var(--rest), 320px); width: auto; max-width: 100%; }
+      @media (max-width: 380px) { #pc-bar ~ main .ad-hero { --rest: 25.4rem; } .pe-go .btn.btn { padding: 8px 9px; font-size: 0.95rem; } }
     }
     @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 0; } }
 `;
