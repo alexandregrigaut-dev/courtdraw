@@ -1435,6 +1435,21 @@ const ARROWS = {
   'squash': ['shots', 'runs'],
   'beach-volleyball': ['passes and attacks', 'runs'],
   'roller-hockey': ['passes and shots', 'runs'],
+  'table-tennis': ['shots', 'footwork'],
+  'racquetball': ['shots', 'runs'],
+  'beach-tennis': ['shots', 'runs'],
+  'padbol': ['shots', 'runs'],
+  'fistball': ['passes and attacks', 'runs'],
+  'korfball': ['passes and shots', 'runs'],
+  'water-polo': ['passes and shots', 'swims'],
+  'rugby-league': ['passes and kicks', 'runs'],
+  'gaelic-football': ['passes and shots', 'runs'],
+  'hurling': ['passes and shots', 'runs'],
+  'australian-rules': ['kicks and handballs', 'runs'],
+  'beach-soccer': ['passes and shots', 'runs'],
+  'floorball': ['passes and shots', 'runs'],
+  'indoor-hockey': ['passes and shots', 'runs'],
+  'beach-handball': ['passes and shots', 'runs'],
 };
 
 function buildPage(sport) {
@@ -1469,17 +1484,17 @@ function buildPage(sport) {
           {
             '@type': 'Question',
             name: `Is there a free ${sport.faqSport} tactics board?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Yes — CourtDraw is completely free to start. Open the ${sport.name} tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.` },
           },
           {
             '@type': 'Question',
             name: `How do I draw ${sport.faqSport} plays online?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Open CourtDraw, select the ${sport.name} court, and use the drawing tools ${arrows ? `to drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'to drag player tokens, draw arrows (solid for passes/runs, dashed for off-ball movement), and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Open CourtDraw, select the ${sport.name} court, and use the drawing tools ${arrows ? `to drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'to drag player tokens, draw arrows (solid for passes/runs, dashed for off-ball movement), and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.` },
           },
           {
             '@type': 'Question',
             name: `Does the ${sport.faqSport} tactics board work on iPad and offline?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.` },
           },
         ],
       },
@@ -1732,7 +1747,7 @@ function buildPage(sport) {
       <a href="/courtdraw-app.html?court=${sport.primaryCourtId}" class="btn btn-primary btn-lg">Start Drawing ${sport.name} Free →</a>
       <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
     </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <p class="sp-hero-fine">Free on one court. No download, no account, no card.</p>
   </div>
 </section>
 
@@ -1752,13 +1767,13 @@ ${playsSection}
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>${arrows ? 'From the first drag to a shared play in 60 seconds' : 'From blank court to shared play in 60 seconds'}</h2>
+      <h2>${arrows ? 'Draw It, Save It, Send It' : 'Draw It, Save It, Send It'}</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
         <h3>Choose ${sport.name}</h3>
-        <p>Open CourtDraw and select the ${sport.name} court. The board loads instantly in your browser — no install, no account required.</p>
+        <p>Open CourtDraw and select the ${sport.name} court. It opens in your browser, with nothing to install and no account needed.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
@@ -1768,7 +1783,7 @@ ${playsSection}
       <div class="how-step">
         <div class="how-num">3</div>
         <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <p>Name your play and save it. Free keeps 3 plays, Pro has no limit.</p>
       </div>
       <div class="how-step">
         <div class="how-num">4</div>
@@ -1789,15 +1804,15 @@ ${playsSection}
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free ${sport.faqSport} tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the ${sport.name} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>
-        <p>Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add'} circles and zones for areas. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add'} circles and zones for areas. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -1821,9 +1836,9 @@ ${playsSection}
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Start Drawing <span class="gradient-text">${sport.name} Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
+    <p>Free on one court. No download, no account, no card.</p>
     <a href="/courtdraw-app.html?court=${sport.primaryCourtId}" class="btn btn-primary btn-lg">Open ${sport.name} Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 
@@ -2043,7 +2058,7 @@ function buildHubPage() {
 <div class="hub-cta">
   <div class="container">
     <h2>Start Drawing for Free</h2>
-    <p>No account required. Works on iPad offline.</p>
+    <p>Free on one court. No account needed.</p>
     <a href="/courtdraw-app.html" class="btn btn-primary">Open CourtDraw →</a>
   </div>
 </div>

@@ -176,7 +176,19 @@ test('the library links on the sport pages open the library', () => {
 });
 test('no page promises a price in your own currency: Stripe holds euro only', () => {
   none(found([...PAGES, ...MADE], /\bown currency|local currency|currency where available/gi, f => read(f).replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')));
-  assert(/Free forever · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('squash-tactics-board/index.html')), 'the line of prices');
+  assert(/Free on one court · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('squash-tactics-board/index.html')), 'the line of prices');
+});
+
+test('the sport pages without plays of their own say what the board does, and no more', () => {
+  const old = SPORT.filter(f => !/class="sp-hero ad-hero"/.test(read(f))), runs = { 'water-polo': 'swims', 'table-tennis': 'footwork', 'american-football': 'routes and runs' }; assert(old.length === 19, `${old.length} pages`);
+  none(found([...PAGES, ...MADE], /in 60 seconds|Works on iPad offline|offline courtside|one-tap access|No drawing experience|completely free to start|loads instantly|fully offline|no signal\.|Free forever ·/g, f => read(f)));
+  none(found(old, /dashed arrows for off-ball|arrows for passes and runs|player tokens into position/gi, f => read(f)));
+  for (const f of old) {
+    const s = read(f), slug = f.split('-tactics-board')[0], faq = [...s.matchAll(/<div class="faq-item">\s*<h3>([^<]*)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [m[1], m[2]].map(t => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/&#39;/g, "'").trim()));
+    if (slug !== '5-a-side') assert(s.includes(`dashed arrows for ${runs[slug] || 'runs'}`), `${f}: what a dashed arrow is`);
+    const told = JSON.parse(s.match(/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(g => g['@type'] === 'FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]);
+    assert(faq.length >= 3 && told.length === faq.length, `${f}: ${told.length} questions for a search engine, ${faq.length} on the page`); for (const [i, [q, a]] of faq.entries()) if (/free|offline|draw/i.test(q)) assert(told[i][1] === a, `${f}: two answers to "${q}"\n${told[i][1]}\n${a}`);
+  }
 });
 
 // ── (n) the right English for each sport ────────────────────────────────────
