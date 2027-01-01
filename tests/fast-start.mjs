@@ -152,11 +152,17 @@ const LATER = () => { const wait = window.setTimeout; window.setTimeout = (f, ms
 const opened = p => p.evaluate(() => [...document.querySelectorAll('.modal-backdrop.open, #community-library-modal.open')].map(e => e.id).join());
 const line = async p => { const b = await p.locator('#drawing-canvas').boundingBox(); await p.mouse.move(b.x + 40, b.y + b.height * .45); await p.mouse.down(); await p.mouse.move(b.x + 90, b.y + b.height * .5, { steps: 3 }); };
 
+const COACH = JSON.stringify({ id: 'link-1', name: 'Tuesday U14', link: '#session=x', blocks: 1, min: 10 });
 test('whoever has begun is not interrupted by the welcome; whoever has not, gets it', async b => {
   const NEW = { courtdraw_free_court: '' }, asked = { courtdraw_privacy_choice: '' };
   const ways = {
     'a player moved': [drag, ''], 'a line started': [line, ''], 'a tool chosen': [p => p.click('[data-tool="dashed-arrow"]'), ''],
     'a button pressed': [p => p.click('#btn-theme'), ''], 'a key pressed': [p => p.keyboard.press('l'), ''],
+    // A screen reader presses without a pointer, and an address can open a window by itself.
+    'a button pressed without a pointer': [p => p.evaluate(() => document.getElementById('btn-theme').click()), ''],
+    'Sessions opened, with the training of their coach': [p => p.evaluate(() => document.getElementById('btn-sessions').click()), 'modal-session', { courtdraw_coach_session: COACH }],
+    'a window that opened by itself': [p => p.evaluate(() => showFeaturePreview('session')), 'modal-feature-preview'],
+    'such a window, closed again at once': [async p => { await p.evaluate(() => showFeaturePreview('session')); await p.keyboard.press('Escape'); }, ''],
     'nothing': [() => {}, 'modal-welcome'], 'only the cookie question answered': [p => p.click('#pc-bar button >> nth=0'), 'modal-welcome', asked],
   };
   await Promise.all(Object.entries(ways).map(async ([name, [act, over, more]]) => {

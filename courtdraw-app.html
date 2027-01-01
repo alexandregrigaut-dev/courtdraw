@@ -774,6 +774,15 @@ body.portrait-mode .bs-words { flex: 1; }
 .session-row-info { flex: 1; min-width: 0; }
 .session-row-name { font-size: 14px; font-weight: 600; color: var(--text); }
 .session-row-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+#session-list-view .pro-mark { display: inline-block; margin-left: 8px; vertical-align: middle; }
+#modal-session.has-pro .pro-mark { display: none; }
+/* Without Pro the session of the coach is what the window is there for. */
+#modal-session:not(.has-pro) #session-list-view { flex-direction: column-reverse !important; }
+#modal-session:not(.has-pro) #session-list-view .btn-accent { background: none; border: 1px solid var(--border); color: var(--text); }
+#modal-session:not(.has-pro) #session-list-body { padding: 12px 20px 0 !important; }
+#modal-session:not(.has-pro) #session-list-view > :first-child { padding-bottom: 20px !important; }
+@media (max-height: 480px) { #modal-session .from-coach { flex-wrap: nowrap !important; } #modal-session .from-coach .session-row-info { flex: 1 1 0 !important; } #modal-session .from-coach .fc-open { flex: 0 0 170px !important; } }
+.fc-from { margin-bottom: 2px; font-size: 13px; font-weight: 700; color: var(--accent-text); }
 .session-play-item {
   display: flex; align-items: center; gap: 7px;
   padding: 8px 10px; border-radius: 8px;
@@ -2763,7 +2772,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <span class="modal-title">My Saved Plays</span>
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-library')">✕</button>
     </div>
-    <button id="library-to-session" onclick="closeModal('modal-library'); openSessionBuilder()"><span aria-hidden="true">📅</span>Plan a training session<b class="pro-mark">Pro</b></button>
+    <button id="library-to-session" onclick="closeModal('modal-library'); openSessionBuilder('plan')"><span aria-hidden="true">📅</span>Plan a training session<b class="pro-mark">Pro</b></button>
     <div id="library-search-row">
       <input type="search" id="library-search" placeholder="🔍 Search plays, tags, notes…" oninput="renderLibrary()" autocomplete="off">
     </div>
@@ -2934,7 +2943,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <!-- List view -->
     <div id="session-list-view" style="display:flex;flex-direction:column;flex:1;min-height:0;">
       <div style="padding:12px 20px 6px;flex-shrink:0;">
-        <button class="btn-accent" style="width:100%;padding:12px;" onclick="openNewSession()">＋ New Session</button>
+        <button class="btn-accent" style="width:100%;padding:12px;" onclick="openNewSession()">＋ New Session<b class="pro-mark">Pro</b></button>
       </div>
       <div id="session-list-body" style="flex:1;overflow-y:auto;padding:8px 20px 20px;"></div>
     </div>
@@ -3330,8 +3339,9 @@ document.addEventListener('DOMContentLoaded', startApp);
 
 // Whoever has begun is not interrupted: no window opens by itself over their
 // board in this visit. Begun is a player or the board touched, a button or a
-// key pressed. The answer to the cookie question is not.
-let hasBegun = false, _handDown = false;
+// key pressed (by a screen reader without a pointer), or a window that is or was
+// open. The answer to the cookie question is not.
+let hasBegun = false, _handDown = false, _hadWindow = false;
 const _begins = e => {
   const at = e.target.closest ? e.target : document.body;
   if (at.closest('#pc-bar')) return;
@@ -3339,6 +3349,7 @@ const _begins = e => {
     : at.closest('button, a, input, select, label') || (at.closest('#board-area') && document.querySelector('.player-token'))) hasBegun = true;
 };
 window.addEventListener('keydown', _begins, true);
+window.addEventListener('click', _begins, true);
 window.addEventListener('pointerdown', e => { _handDown = true; _begins(e); }, true);
 for (const up of ['pointerup', 'pointercancel']) window.addEventListener(up, () => { _handDown = false; }, true);
 // What has to be said all the same waits until the line is finished.
@@ -7111,10 +7122,22 @@ function loadSessionsFromStorage() {
   } catch { state.savedSessions = []; }
 }
 
-// Open the sessions modal (Pro/Club gated)
-function openSessionBuilder() {
+// The last session a coach sent by link: { link, id, name, blocks, min }, kept in this
+// browser and nowhere else. A coach who opened the link of an own session has it already.
+const COACH_SESSION = 'courtdraw_coach_session';
+function coachSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(COACH_SESSION));
+    return /^#session=/.test(s?.link) && s.name && !state.savedSessions.some(own => `link-${own.id}` === s.id) ? s : null;
+  } catch { return null; }
+}
+
+// Building a session is for Pro and Club. Without, the window has the session of their
+// coach, if there is one; whoever comes to plan one (`plan`) sees what Pro does.
+function openSessionBuilder(plan) {
   if (!state.isPro && !state.isClub) {
-    showFeaturePreview('session');
+    if (plan !== 'plan' && coachSession()) withSessionScript(() => sessionBuilder.openList());
+    else showFeaturePreview('session');
     return;
   }
   try { localStorage.setItem('cd_sessions_opened', '1'); } catch {}
@@ -7148,13 +7171,15 @@ function showSessionEditView(title) {
 // ── List view ────────────────────────────────
 function renderSessionList() {
   const body = document.getElementById('session-list-body');
-  const sessions = state.savedSessions;
+  const fromCoach = coachSession(), builds = state.isPro || state.isClub, sessions = builds ? state.savedSessions : [];
+  document.getElementById('modal-session').classList.toggle('has-pro', builds);
   const e = escHtml;
-  if (!sessions.length) {
+  if (!sessions.length && !fromCoach) {
     body.innerHTML = `<div class="empty-state"><div class="es-icon">📅</div><h3>No sessions yet</h3><p>Put plays, a warm-up and breaks together, with minutes and notes.</p></div>`;
     return;
   }
   body.innerHTML = '';
+  if (fromCoach) body.append(coachRow(fromCoach));
   for (let i = sessions.length - 1; i >= 0; i--) {
     const s = sessions[i];
     const count = (s.plays || []).length, what = (s.plays || []).some(p => !p.tacticId) ? 'block' : 'play';
@@ -7177,8 +7202,35 @@ function renderSessionList() {
   }
 }
 
+function coachRow(s) {
+  const row = document.createElement('div');
+  row.className = 'session-row from-coach';
+  row.innerHTML = `
+    <div class="session-row-info">
+      <div class="fc-from">From your coach</div>
+      <div class="session-row-name">${escHtml(s.name)}</div>
+      <div class="session-row-meta">${+s.blocks} block${+s.blocks === 1 ? '' : 's'}${+s.min ? ` · ${+s.min} min` : ''}</div>
+    </div>
+    <button class="spi-move sb-start fc-open">Open the session</button>
+    <button class="spi-remove fc-remove" title="Remove from this device" aria-label="Remove from this device">✕</button>`;
+  row.querySelector('.fc-open').onclick = () => {
+    if (!window.sessionShare) return showToast('One moment, still loading.');
+    closeSessionModal(); sessionShare.open(s.link);
+  };
+  row.querySelector('.fc-remove').onclick = () => {
+    if (!confirm('Remove this session from this device? With the link of your coach you can open it again.')) return;
+    try { localStorage.removeItem(COACH_SESSION); } catch {}
+    if (state.isPro || state.isClub) renderSessionList(); else closeSessionModal();
+    showToast('Session removed.');
+  };
+  return row;
+}
+
 // ── Edit view ────────────────────────────────
-function openNewSession() { withSessionScript(() => sessionBuilder.edit(null)); }
+function openNewSession() {
+  if (!state.isPro && !state.isClub) { closeSessionModal(); return openSessionBuilder('plan'); }
+  withSessionScript(() => sessionBuilder.edit(null));
+}
 function editSession(i) { const s = state.savedSessions[i]; withSessionScript(() => sessionBuilder.edit(s)); }
 
 function renderSessionPlaysList() {
@@ -7609,7 +7661,7 @@ function askToAnimate() {
 function showWelcomeOverlay() {
   // Never show for: returning visitors, shared board viewers, logged-in users
   if (localStorage.getItem('cd_welcomed')) return;
-  if (window.__currentUser || hasBegun) return;
+  if (window.__currentUser || hasBegun || _hadWindow) return;
   openModal('modal-welcome');
   gtag('event', 'welcome_overlay_shown', { event_category: 'engagement' });
 }
@@ -10171,6 +10223,7 @@ document.addEventListener('pointerdown', () => { _byTab = false; }, true);
 function windowChanged(w) {
   const at = document.activeElement;
   if (isOpen(w)) {
+    if (w.id !== 'account-menu') _hadWindow = true;
     if (w.contains(at)) return;
     if (!_focusBefore) _focusBefore = at;
     const menu = w.id === 'account-menu', box = menu ? w : w.firstElementChild;
@@ -11206,7 +11259,7 @@ function init() {
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the court their link names: the sport is chosen. Nor over a play
     // or the library they asked for. Nor over a board they have begun to use.
-    if (!hasBegun && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    if (!hasBegun && !_hadWindow && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -13158,7 +13211,7 @@ onAuthStateChanged(auth, async user => {
         history.replaceState(null, '', adKept(location.pathname));
         // Safe on any plan: openSessionBuilder shows the Pro feature preview to
         // free users rather than opening an empty planner.
-        if (typeof openSessionBuilder === 'function') whenHandIsFree(openSessionBuilder);
+        if (typeof openSessionBuilder === 'function') whenHandIsFree(() => openSessionBuilder('plan'));
       }
     } catch {
       // Firestore unavailable — keep localStorage state as fallback

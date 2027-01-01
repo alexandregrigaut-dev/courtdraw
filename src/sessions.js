@@ -309,7 +309,7 @@ span.sb-name { padding: 0 4px; }
     $('.sb-target').value = now.target;
     fillSports(); find(); render(); plan.scrollTop = 0;
   }
-  const showList = () => { view.style.display = 'none'; showSessionListView(); };
+  const showList = () => { view.style.display = 'none'; showSessionListView(); }, openList = () => { showList(); openModal('modal-session'); };
   const asDraft = s => (s ? { id: s.id, name: s.name || '', target: s.target || 0, plays: JSON.parse(JSON.stringify(s.plays || [])) } : { id: null, name: '', target: 60, plays: [] });
   const edit = s => { const d = asDraft(s); first = JSON.stringify(d); show(d); };
   function open() {
@@ -342,5 +342,5 @@ span.sb-name { padding: 0 4px; }
   $('.sb-back').onclick = () => { if (changed() && !confirm('Leave without saving? Your changes are lost.')) return; dropDraft(); showList(); };
 
   box.classList.add('sb');
-  window.sessionBuilder = { open, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
+  window.sessionBuilder = { open, openList, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
 })();
