@@ -105,7 +105,7 @@ async function open({ size = 'iPhone', who = null, plan = 'free', plays = [], st
 }
 async function ready(page, address = '/app?court=basketball_half') {
   await page.goto(BASE + address); await page.waitForFunction(() => document.querySelector('.player-token') && window.__signInKnown && !planUnknown()); await page.waitForTimeout(300);
-  await page.evaluate(() => { if (!window.events) { window.events = []; const g = gtag; gtag = (...a) => { if (a[0] === 'event') events.push([a[1], a[2]]); return g(...a); }; animSpeedMs = 300; } });
+  await page.evaluate(() => { if (!window.events) { window.events = []; const g = gtag; gtag = (...a) => { if (a[0] === 'event') events.push([a[1], a[2]]); return g(...a); }; animSpeedMs = 300; window.began = 0; const start = startAnimation; startAnimation = () => { began++; start(); }; } });
 }
 const finger = page => page.viewportSize().width !== 1366;
 const press = async (page, q) => { const e = typeof q === 'string' ? page.locator(q) : q; await e.waitFor(); await e[finger(page) ? 'tap' : 'click'](); };
@@ -123,8 +123,9 @@ async function pull(page, by = [60, -50]) {
 const save = async (page, name) => { await page.evaluate(n => { document.getElementById('tactic-name-input').value = n; saveTactic(); }, name); await page.waitForTimeout(60); };
 const load = async (page, name) => { await page.evaluate(n => loadTactic(state.savedTactics.findIndex(t => t.name === n)), name); await page.waitForTimeout(700); };
 const clear = page => page.evaluate(() => clearBoard());
-const moves = page => page.evaluate(() => !!animInterval);
-const ran = page => page.waitForFunction(() => !animInterval);
+// It moves, or it has moved since the last look: a run lasts 300 ms here, and a slow machine may look later.
+const moves = page => page.evaluate(() => { const has = window.began > 0; window.began = 0; return !!animInterval || has; });
+const ran = async page => { await page.waitForFunction(() => !animInterval); await page.evaluate(() => { window.began = 0; }); };
 const toast = page => page.evaluate(() => { const t = document.getElementById('toast'); return t.classList.contains('show') ? (t.querySelector('.upgrade-toast-msg') || t).textContent.trim() : ''; });
 const wall = page => page.evaluate(() => { const w = document.getElementById('modal-paywall'); return w.classList.contains('open') ? [document.getElementById('paywall-hero-title').textContent, document.getElementById('paywall-reason').textContent, w.querySelector('.pw-free-box').hidden ? '' : `${w.querySelector('.pw-free-box').firstElementChild.textContent} ${document.getElementById('pw-free').textContent}`, events.filter(e => e[0] === 'paywall_shown').at(-1)?.[1].source] : document.querySelector('.modal-backdrop.open')?.id || null; });
 const lock = page => page.evaluate(() => document.getElementById('btn-add-phase').textContent.includes('🔒'));
