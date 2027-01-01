@@ -36,7 +36,7 @@ const SECONDS = {
   'follow-links.mjs': 100, 'website-order.mjs': 90, 'install-banner.mjs': 80, 'keep-drawings.mjs': 70, 'player-menu.mjs': 70, 'windows.mjs': 70,
   'double-purchase.mjs': 60, 'session-builder.mjs': 60, 'plays-button.mjs': 55, 'session-words.mjs': 45, 'tell-moving-plays.mjs': 55, 'account-plays.mjs': 50,
   'one-position.mjs': 50, 'pending-checkout.mjs': 50, 'free-share.mjs': 45, 'google-first-tap.mjs': 45, 'large-courts.mjs': 45, 'open-court.mjs': 45,
-  'paywall-signin.mjs': 45, 'session-run.mjs': 45, 'two-free-plays.mjs': 45, 'club-look.mjs': 40, 'first-visit.mjs': 40, 'first-ten-seconds.mjs': 100, 'session-example.mjs': 45, 'free-session.mjs': 80, 'free-tools.mjs': 40,
+  'paywall-signin.mjs': 45, 'session-run.mjs': 45, 'two-free-plays.mjs': 45, 'club-look.mjs': 40, 'first-visit.mjs': 40, 'first-ten-seconds.mjs': 100, 'session-example.mjs': 45, 'free-session.mjs': 80, 'way-to-pro.mjs': 45, 'find-session.mjs': 150, 'free-tools.mjs': 40,
   'match-day-board.mjs': 90, 'phase-bar.mjs': 35, 'session-share.mjs': 60, 'undo.mjs': 35, 'fast-start.mjs': 30, 'match-day.mjs': 30,
   'moving-plays.mjs': 30, 'password-eye.mjs': 30, 'board-draft.mjs': 25, 'clear-and-reachable.mjs': 25, 'login-focus.mjs': 25,
   'match-day-sheet.mjs': 25, 'match-day-sports.mjs': 25, 'match-day-rugby.mjs': 25, 'match-day-lines.mjs': 25, 'match-day-volleyball.mjs': 20, 'match-day-pages.mjs': 60, 'pe-page.mjs': 25, 'signed-in.mjs': 25, 'click-ids.mjs': 20, 'library.mjs': 20, 'small-phones.mjs': 20,
