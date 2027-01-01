@@ -6994,6 +6994,9 @@ function saveTactic(update = false) {
   claimFreeCourt();
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
   const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
+  // What is said about the free moving play has to be read: nothing else writes over it.
+  const first = free && playOf(free), aboutFree = isPaid() ? '' : isFreeOne && !free ? `"${name}" is saved. It is your free moving play.`
+    : !isFreeOne && free && tactic.phases.length === FREE_STEPS ? `"${name}" is saved, with both steps. ${first ? `"${first.name}" is your free moving play` : 'You have used your free moving play'}, this one moves with Pro.` : '';
   if (!old) gtag('event', 'play_saved', {
     event_category: 'engagement',
     save_number: nonTutorialCount,
@@ -7002,9 +7005,9 @@ function saveTactic(update = false) {
   });
   if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
     window.location.href = signInPage();
-  }, 12000), 1200);
+  }, 12000), aboutFree ? 7000 : 1200);
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
-  if (!old && !guestNote && !state.isPro && !state.isClub && !planUnknown()) {
+  if (!old && !guestNote && !aboutFree && !state.isPro && !state.isClub && !planUnknown()) {
     const remaining = FREE_SAVES - nonTutorialCount;
     if (nonTutorialCount === 1) {
       setTimeout(() => showToast(`1 / ${FREE_SAVES} free saves used · ${remaining} remaining`, 3500), 1200);
@@ -7054,11 +7057,8 @@ function saveTactic(update = false) {
     Promise.race([inAccount, new Promise(done => setTimeout(done, 8000, false))]).then(ok => showToast(ok
       ? `"${name}" is saved in your account. This device has no room left, so it is not kept here.`
       : `"${name}" is not saved yet: this device has no room left and your account cannot be reached. Keep this page open.`, 9000));
-  } else if (!isPaid() && isFreeOne && !free) {
-    showToast(`"${name}" is saved. It is your free moving play.`, 7000);
-  } else if (!isPaid() && !isFreeOne && free && tactic.phases.length === FREE_STEPS) {
-    const first = playOf(free);
-    showToast(`"${name}" is saved, with both steps. ${first ? `"${first.name}" is your free moving play` : 'You have used your free moving play'}, this one moves with Pro.`, 8000);
+  } else if (aboutFree) {
+    showToast(aboutFree, 7000);
   } else if (old) {
     showToast(`"${name}" updated!`);
   } else if (state.isClub) {

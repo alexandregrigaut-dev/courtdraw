@@ -212,6 +212,10 @@ test('a play from a friend, kept as it came, is not his free one', async () => {
 });
 
 // ── 7: who had Pro before ──
+test('what is said after saving stays long enough to be read, and then comes the note for a guest', async () => {
+  for (const who of [null, somebody()]) { const { ctx, page } = await open({ who }); if (who) await save(page, 'Flat'); await page.waitForTimeout(who ? 1400 : 0); await step(page); await pull(page); await save(page, 'Mine'); const says = '"Mine" is saved. It is your free moving play.'; same(await toast(page), says, 'at once');
+    await page.waitForTimeout(3000); same(await toast(page), says, 'after three seconds'); if (!who) { await page.waitForTimeout(4500); assert(/^Saved on this device/.test(await toast(page)), await toast(page)); } await ctx.close(); }
+});
 test('after Pro: nothing is changed, the play saved last moves, longer ones are looked at step by step', async () => {
   const plays = [inSteps(20, 'First', 2), inSteps(21, 'Last', 2), inSteps(22, 'Long', 4)], who = somebody(...plays), before = JSON.stringify(accounts[who]), { ctx, page } = await open({ who, plays }); await load(page, 'Last'); await play(page); assert(await moves(page), 'the last one'); await ran(page);
   await load(page, 'First'); await play(page); await page.waitForTimeout(60); same([await moves(page), await wall(page)], [false, second('Last')], 'an older one'); await shut(page); await load(page, 'Long'); await play(page); await page.waitForTimeout(60); same([await moves(page), await wall(page)], [false, THIRD], 'a long one'); await shut(page); await page.evaluate(() => { nextPhase(); nextPhase(); nextPhase(); }); same([await page.evaluate(() => state.currentPhase), await steps(page)], [3, 4], 'step by step');
