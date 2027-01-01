@@ -31,6 +31,17 @@ const FREE_MOVES = [
   'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net',
   'lacrosse_give_and_go', 'lacrosse_4v3'];
 
+// Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
+// shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
+const SPORTS = {
+  basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis',
+  futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball', badminton: 'Badminton', netball: 'Netball', lacrosse: 'Lacrosse',
+  'water-polo': 'Water Polo', 'gaelic-football': 'Gaelic Football', hurling: 'Hurling', '5-a-side': '5-a-side', 'beach-volleyball': 'Beach Volleyball', 'table-tennis': 'Table Tennis', squash: 'Squash',
+  'rugby-league': 'Rugby League', floorball: 'Floorball', 'indoor-hockey': 'Indoor Hockey', 'roller-hockey': 'Roller Hockey', 'australian-rules': 'Australian Rules', korfball: 'Korfball',
+  'beach-tennis': 'Beach Tennis', 'beach-soccer': 'Beach Soccer', 'beach-handball': 'Beach Handball', padbol: 'Padbol', racquetball: 'Racquetball', fistball: 'Fistball' };
+// Where nobody may carry or hold the ball: it waits where the next player meets it, and a line is a ball, not a pass.
+const HANDS_OFF = ['tennis', 'padel', 'pickleball', 'badminton', 'volleyball', 'beach-tennis', 'beach-volleyball', 'table-tennis', 'squash', 'racquetball', 'padbol', 'fistball'];
+
 const PLAY_PAGES = [
   {
     id: 'basketball_pick_and_roll', sport: 'basketball', slug: 'pick-and-roll', name: 'Pick and Roll',
@@ -3178,4 +3189,4 @@ const addressOf = p => `/plays/${p.sport}/${p.slug}/`;
 // The address of the page of a play: its own, or the short one every play has.
 const pageOf = id => { const p = PLAY_PAGES.find(p => p.id === id); return p ? addressOf(p) : null; };
 
-module.exports = { UPDATED, PLAY_PAGES, FREE_MOVES, addressOf, pageOf };
+module.exports = { UPDATED, SPORTS, HANDS_OFF, PLAY_PAGES, FREE_MOVES, addressOf, pageOf };

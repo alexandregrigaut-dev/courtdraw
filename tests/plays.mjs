@@ -20,7 +20,7 @@ const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.
 const tests = [], test = (name, fn) => tests.push({ name, fn });
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), there = f => fs.existsSync(path.join(ROOT, f));
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
-const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRARY = require(path.join(ROOT, 'tactics-library.js')), byId = id => LIBRARY.find(p => p.id === id);
+const { pageOf, HANDS_OFF, SPORTS } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRARY = require(path.join(ROOT, 'tactics-library.js')), byId = id => LIBRARY.find(p => p.id === id);
 // ALL: every page. PAGES: those with a play that moves. What the three pages of the rotations have on top is in rotation.mjs.
 const { AD } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/ad-pages.mjs')));
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
@@ -54,7 +54,7 @@ const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
-  assert(ALL.map(p => p.id).sort().join() === [...WANT].sort().join(), ALL.map(p => p.id).join());
+  const gone = WANT.filter(id => !ALL.some(p => p.id === id)); assert(!gone.length && new Set(ALL.map(p => p.id)).size === ALL.length, gone.join());   // those of before stay, new ones come
   assert(ALL.every(p => byId(p.id)), 'a play that is not in the library');
   assert(new Set(ALL.map(address)).size === ALL.length && ALL.every(p => /^[a-z0-9-]+$/.test(p.slug)), 'addresses');
 });
@@ -94,7 +94,7 @@ test('every page is written for its own play: no sentence and no longer piece of
   assert(!twice.length, `${twice.length}: ${twice.slice(0, 6).join(' | ')}`);
 });
 test('where nobody may carry the ball it never travels with a player: it waits where he meets it', () => {
-  const HANDS_OFF = ['tennis', 'padel', 'pickleball', 'badminton', 'volleyball'], wrong = [];
+  const wrong = []; assert(['tennis', 'padel', 'pickleball', 'badminton', 'volleyball', 'beach-tennis', 'squash', 'table-tennis', 'racquetball'].every(s => HANDS_OFF.includes(s)), HANDS_OFF.join());
   for (const p of PAGES) movesOf(p, byId(p.id)).beats.forEach((b, i) => { if (HANDS_OFF.includes(p.sport) && b.ball && b.run.some(([, way]) => JSON.stringify(way) === JSON.stringify(b.ball))) wrong.push(`${p.id}, beat ${i + 1}`); });
   assert(!wrong.length, wrong.join(', '));
   const m = movesOf(PAGES.find(p => p.id === 'tennis_approach_volley'), byId('tennis_approach_volley')), [t, way] = m.beats[0].run[0];
@@ -106,7 +106,7 @@ test('playing out from the back shows the half where it happens, and a little mo
   const room = read('plays/football/playing-out-from-the-back/index.html').match(/class="upright" [^>]*data-room="([^"]*)"/)[1]; assert(room === [x, y, w, h].join(' '), `in the app: ${room}`);
 });
 test('two plays with the same name say in the title and in the heading which sport it is', () => {
-  const WORD = { basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i, badminton: /badminton/i, netball: /netball/i, lacrosse: /lacrosse/i };
+  const WORD = { ...Object.fromEntries(Object.entries(SPORTS).map(([page, sport]) => [page, new RegExp(sport, 'i')])), basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i, badminton: /badminton/i, netball: /netball/i, lacrosse: /lacrosse/i };
   let n = 0;
   for (const kind of [/give[- ]and[- ]go/i, /poach/i, /high press/i, /corner/i, /fast break|counter/i]) {
     const same = ALL.filter(p => kind.test(p.h1)); if (new Set(same.map(p => p.sport)).size < 2) continue;
@@ -289,7 +289,8 @@ test('on its way the ball touches no opponent who stands still', () => {
       if (b.ball && b.held[0] && b.lines.some(n => play.objects[n].type === 'arrow')) {
         const near = q => at.map((a, t) => [Math.hypot(a[0] - q[0], a[1] - q[1]), t]).sort((x, y) => x[0] - y[0])[0][1], team = play.tokens[near(b.ball[0])].team, way = b.ball.map(side), keeper = !b.held[1];
         at.forEach((a, t) => {
-          if (play.tokens[t].team === team || runs.has(t) || OVER[p.id]?.includes(play.tokens[t].label) || (keeper && /^GK?$/.test(play.tokens[t].label))) return;
+          if (play.tokens[t].team === team || runs.has(t) || (HANDS_OFF.includes(p.sport) && t === near(b.ball.at(-1)))   // over the net it is played to an opponent
+             || OVER[p.id]?.includes(play.tokens[t].label) || (keeper && /^GK?$/.test(play.tokens[t].label))) return;
           const d = Math.min(...way.slice(1).map((q, k) => off(a, way[k], q))) / size - 24; if (d < 9) wrong.push(`${p.id}, beat ${i + 1}: ${play.tokens[t].label} (${d.toFixed(0)})`);
         });
       }
@@ -307,7 +308,7 @@ test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card
 test('a serve is not called a pass: every drawing names its lines in the words of its sport', () => {
   for (const p of PAGES) {
     const said = words(read(file(p)).match(/<p class="pl-lines">[\s\S]*?<\/p>/)[0]).trim(), lines = byId(p.id).objects, has = f => lines.some(f);
-    const ball = /^(tennis|padel|pickleball|volleyball)$/.test(p.sport) ? 'Ball' : p.sport === 'badminton' ? 'Shuttle' : 'Pass', shot = { volleyball: 'Attack', badminton: 'Smash' }[p.sport] || 'Shot';
+    const ball = p.sport === 'badminton' ? 'Shuttle' : HANDS_OFF.includes(p.sport) ? 'Ball' : 'Pass', shot = { volleyball: 'Attack', badminton: 'Smash' }[p.sport] || 'Shot';
     const want = [has(o => o.type === 'dashed-arrow') && 'Run', has(o => o.type === 'arrow' && o.color !== '#22c55e') && ball, has(o => o.type === 'arrow' && o.color === '#22c55e') && shot].filter(Boolean).join('');
     assert(said.replace(/\s/g, '') === want, `${p.id}: "${said}" instead of ${want}`);
   }

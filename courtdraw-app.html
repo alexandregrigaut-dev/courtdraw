@@ -11556,8 +11556,9 @@ atStart(markPlays);
 
 // The list opens on the sport of the court, when there are plays for it.
 function sportOfCourt() {
-  const court = COURTS.find(c => c.id === state.courtId)?.name || '';
-  return _getCommCurrentPlays().find(p => p.sport && court.startsWith(p.sport))?.sport || 'All';
+  const court = COURTS.find(c => c.id === state.courtId)?.name || '', plays = _getCommCurrentPlays().filter(p => p.sport);
+  // By the court first: Rugby League is not Rugby, and 5-a-side is not Futsal. Then by the name, for the other court of a sport.
+  return (plays.find(p => p.courtId === state.courtId) || plays.find(p => court.startsWith(p.sport)))?.sport || 'All';
 }
 function openCommunityLibrary() {
   const modal = document.getElementById('community-library-modal');
