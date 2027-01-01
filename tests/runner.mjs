@@ -146,9 +146,20 @@ test('GitHub starts each part once, and the job "smoke" needs them all', () => {
   assert(parts.join() === Array.from({ length: PARTS }, (_, i) => i + 1).join(), parts.join());
   assert(yml.includes(`--part=\${{ matrix.part }}/${PARTS} `) && yml.includes(`--parts=${PARTS}`), 'the number of parts');
   const last = yml.slice(yml.indexOf('\n  smoke:'));
-  assert(/needs: tests\n/.test(last) && /if: always\(\)/.test(last) && /needs\.tests\.result/.test(last), 'the last job');
+  assert(/needs: tests\n/.test(last) && /if: \$\{\{ !cancelled\(\) \}\}/.test(last) && /needs\.tests\.result/.test(last), 'the last job');
   assert(/install --with-deps chromium webkit/.test(yml), 'both browsers');
   assert([...yml.matchAll(/runs-on: (.*)/g)].every(m => m[1] === 'ubuntu-latest'), 'only standard runners');
+});
+
+test('a new commit on a pull request stops the run of the old one, and a run on main is never stopped', () => {
+  const yml = fs.readFileSync(path.join(HERE, '..', '.github/workflows/smoke.yml'), 'utf8');
+  const [, group, cancel] = yml.match(/^concurrency:\n  group: (.*)\n  cancel-in-progress: (.*)$/m) || [];
+  assert(cancel === "${{ github.event_name == 'pull_request' }}", `cancel: ${cancel}`);
+  // the name of the group as GitHub works it out: an empty value is false, and the next one counts
+  const name = github => group.replace(/\$\{\{ (.*?) \}\}/g, (_, e) => e.split(' || ').map(p => p.split('.').slice(1).reduce((o, k) => o?.[k], github)).find(Boolean) ?? '');
+  const pr = (number, run_id) => name({ event: { pull_request: { number } }, run_id }), main = run_id => name({ event: {}, run_id });
+  assert(pr(7, 1) === pr(7, 2), 'two commits of one pull request are in different groups');
+  assert(new Set([pr(7, 1), pr(8, 2), main(3), main(4)]).size === 4, 'runs that have nothing to do with each other are in one group');
 });
 
 let passed = 0;
