@@ -851,6 +851,7 @@ body.portrait-mode .bs-words { flex: 1; }
 /* A play they cannot watch yet: its drawing, and its first step moves, again and again. */
 .pw-back { height: auto; margin: 0 -24px; width: auto; border-radius: 0; }
 .pw-back > svg { height: clamp(120px, 27.5vh, 230px); }
+.pw-hero.long .pw-back > svg { height: clamp(112px, 19vh, 230px); }   /* many sentences: the trial button stays on the first screen */
 .pw-step { margin: 8px 0 10px; min-height: 36px; text-wrap: balance; font-size: 13px; line-height: 18px; color: #cbd5e1; }
 .pw-hero:not(.play) .pw-step { display: none; }
 .pw-hero.play .pw-hero-icon { display: none; }
@@ -7836,7 +7837,7 @@ function showPaywall([icon, title], reason, first) {
   document.getElementById('paywall-hero-icon').textContent  = icon;
   document.getElementById('paywall-hero-title').textContent = title;
   document.getElementById('paywall-reason').textContent     = reason;
-  document.querySelector('.pw-hero').classList.remove('play');
+  document.querySelector('.pw-hero').classList.remove('play', 'long');
   document.querySelector('.pw-free-box').hidden = true;
   stopIn(document.querySelector('.pw-back'));
   listFeatures(first);
@@ -12047,6 +12048,7 @@ async function firstStepIn(box, line, play) {
     if (mine.motion.still || beats.length < 2) return;
     const now = beats[0].length;   // a pass and a run at the same time are two sentences
     line.textContent = `Step${now > 1 ? `s 1 ${now > 2 ? 'to' : 'and'} ${now}` : ' 1'} of ${says.length}: ${beats[0].map(s => s.text.trim()).join(' ')}`;
+    line.parentElement.classList.toggle('long', line.textContent.length > 200);
     mine.again = setTimeout(run, 700);
   } catch { /* the drawing stays */ }
 }
