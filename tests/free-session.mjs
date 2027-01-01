@@ -121,7 +121,7 @@ const names = page => page.evaluate(() => state.savedSessions.map(s => s.name));
 const count = (page, name) => page.evaluate(n => events.filter(e => e[0] === n).map(e => e[1]), name);
 const add = async (page, kind = 'warmup') => { if (await page.locator('.sb-more').isVisible()) await press(page, '.sb-more'); await press(page, `[data-kind="${kind}"]`); if (await page.locator('.sb-done').isVisible()) await press(page, '.sb-done'); };
 const make = async (page, name) => { await sessionsButton(page); await building(page); await add(page); await page.fill('.sb-title', name); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); };
-const LINE = 'You have your free training. With Pro you plan the whole season. €0 today.';
+const LINE = 'You have your free training. With Pro you plan the whole season. €0 today. Your free training stays, with or without Pro.';
 const clean = s => s.replace(/\s+/g, ' ').trim();
 const closed = page => page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id)));
 
@@ -163,10 +163,7 @@ test('after it was deleted there is room for another one', async () => {
 test('a second one: the preview window with the line, one button, and behind it the prices with the same line', async () => {
   for (const size of Object.keys(SCREENS)) for (const theme of ['dark', 'light']) {
     const { ctx, page } = await open({ size, theme, sessions: [session(1, 'Monday')] }); await sessionsButton(page); await page.locator('.session-row').waitFor(); assert(await page.locator('#session-list-view .pro-mark').isVisible(), 'the button does not say Pro');
-    await press(page, named(page, /New training/)); await page.locator('#modal-feature-preview.open').waitFor(); await page.waitForFunction(() => document.querySelector('#fp-play svg')); await page.waitForTimeout(300);
-    assert(clean(await page.textContent('#fp-desc')).startsWith('You have your free training. With Pro you plan the whole season'), 'the line'); same(await page.locator('#modal-feature-preview button:visible:not(.fp-play):not(.modal-close)').allInnerTexts(), ['See pricing →'], `${size}: buttons`);
-    same(await page.evaluate(() => { const b = document.querySelector('#fp-cta').getBoundingClientRect(), f = document.querySelector('.fp-body'); return [b.bottom <= innerHeight && b.height >= 43.5, f.scrollHeight <= f.clientHeight + 1]; }), [true, true], `${size}: it fits`);
-    await press(page, '#fp-cta'); await page.locator('#modal-paywall.open').waitFor(); same(clean(await page.innerText('#paywall-reason')), LINE, 'the prices'); same((await count(page, 'paywall_shown')).map(e => e.source), ['feature:session'], 'source'); same(await names(page), ['Monday'], 'the first one'); same(page.wrong, [], 'errors'); await ctx.close();
+    await press(page, named(page, /New training/)); await page.locator('#modal-paywall.open').waitFor(); same(await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').length), 1, `${size}: one window`); same(clean(await page.innerText('#modal-paywall .pw-cta-text')), 'Try Pro 7 Days Free →', 'the button'); same(clean(await page.innerText('#paywall-reason')), LINE, 'the prices'); same((await count(page, 'paywall_shown')).map(e => e.source), ['feature:session'], 'source'); same(await names(page), ['Monday'], 'the first one'); same(page.wrong, [], 'errors'); await ctx.close();
   }
 });
 test('a second one that was begun in time is not saved without Pro, and not lost either', async () => {

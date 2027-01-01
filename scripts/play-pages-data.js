@@ -801,7 +801,7 @@ const PLAY_PAGES = [
     mistakes: [
       { wrong: 'PG jogs to the hoop at one speed.', fix: 'Slow first, then fast: the change is what beats the defender.' },
       { wrong: 'The pass comes when PG is already under the hoop.', fix: 'Lead the cutter, so that the catch happens in the middle of the lane.' }],
-    easier: 'Take the defenders out and use a chair as the place for the fake.',
+    easier: 'Take the defenders out and use a cone as the place for the fake.',
     harder: 'Let the defender of PG jump toward the ball. PG then reads it and cuts in front or behind.',
     related: ['basketball_pass_and_cut', 'basketball_pick_and_roll', 'basketball_triangle'],
   },
@@ -1648,7 +1648,7 @@ const PLAY_PAGES = [
     mistakes: [
       { wrong: 'SF cuts in a curve and gives red SF time to recover.', fix: 'One hard step, then a straight line to the hoop.' },
       { wrong: 'PG waits for SF to be open and passes too late.', fix: 'The ball leaves the hands when SF passes the shoulder of the defender.' }],
-    easier: 'Put a chair where the defender stands and practice the footwork and the bounce pass on both sides.',
+    easier: 'Put a cone where the defender stands and practice the footwork and the bounce pass on both sides.',
     harder: 'The defender decides alone to deny or to stay back, and SF either cuts or catches on the wing.',
     related: ['basketball_give_and_go', 'basketball_flex', 'basketball_beat_zone'],
   },
@@ -1991,7 +1991,7 @@ const PLAY_PAGES = [
     mistakes: [
       { wrong: 'PG screens the air, because red SF is already gone.', fix: 'Look for the defender and not for a spot on the floor.' },
       { wrong: 'After the screen PG walks away from the play.', fix: 'Open up to the ball at once: the screener is often the one who is free.' }],
-    easier: 'Three players and one chair as red SF: pass, screen, cut, shot, then everybody moves one place on.',
+    easier: 'Three players and one cone as red SF: pass, screen, cut, shot, then everybody moves one place on.',
     harder: 'Go on after the cut without a shot: the ball goes back to the top, and the next pass and screen start on the other side.',
     related: ['basketball_pass_and_cut', 'basketball_flex', 'basketball_give_and_go'],
   },
