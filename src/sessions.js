@@ -61,6 +61,7 @@ span.sb-name { padding: 0 4px; }
 .sb-time span { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 11px; line-height: 1.1; pointer-events: none; }
 #session-build-view .sb-note { display: block; width: 100%; margin-top: 5px; padding: 8px 10px; font-weight: 400; line-height: 1.35; resize: none; }
 .sb-none { padding: 26px 12px; text-align: center; font-size: 15px; line-height: 1.5; }
+#session-build-view .sb-try { display: block; margin: 16px auto 0; padding: 0 18px; font-size: 16px; border: 1px solid var(--accent); background: none; }
 .sb-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 6px; margin-bottom: 14px; }
 .sb-kinds button { display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 14px; background: var(--surface2); border: 1px solid var(--border); text-align: left; }
 .sb-label { font-size: 13px; font-weight: 700; margin: 0 0 6px; }
@@ -146,8 +147,11 @@ span.sb-name { padding: 0 4px; }
   }
 
   // ── The blocks ──
+  // The first session of a coach without Pro: they can see one run before they make it.
+  const isFirst = () => !state.isPro && !state.isClub && !state.savedSessions.length;
   function render(focus) {
     list.innerHTML = now.plays.length ? '' : '<li class="sb-none">Nothing in this session yet.<br>Add a warm-up, plays and breaks.</li>';
+    if (!now.plays.length && isFirst()) { list.firstChild.insertAdjacentHTML('beforeend', '<button class="sb-try">▶ Try an example</button>'); list.querySelector('.sb-try').onclick = tryExample; }
     now.plays.forEach((p, i) => list.append(block(p, i)));
     total(); marks();
     if (!focus) return;
@@ -309,20 +313,22 @@ span.sb-name { padding: 0 4px; }
     $('.sb-target').value = now.target;
     fillSports(); find(); render(); plan.scrollTop = 0;
   }
-  const showList = () => { view.style.display = 'none'; showSessionListView(); }, openList = () => { showList(); openModal('modal-session'); };
+  const showList = () => { view.style.display = 'none'; showSessionListView(); };
   const asDraft = s => (s ? { id: s.id, name: s.name || '', target: s.target || 0, plays: JSON.parse(JSON.stringify(s.plays || [])) } : { id: null, name: '', target: 60, plays: [] });
   const edit = s => { const d = asDraft(s); first = JSON.stringify(d); show(d); };
-  function open() {
+  function open(own) {
     const draft = readDraft();
     if (draft) {
       const from = state.savedSessions.find(s => s.id === draft.id);
       first = JSON.stringify(asDraft(from)); show({ ...asDraft(from), ...draft, id: from ? from.id : null });
-    } else showList();
+    } else if (own && isFirst()) edit(null);
+    else showList();
     openModal('modal-session');
   }
   function save() {
     if (!now.plays.length) return showToast('Add a play or a block first.');
     const i = state.savedSessions.findIndex(s => s.id === now.id);
+    if (i < 0 && !mayAddSession()) return openPaywall(SECOND_SESSION, 'session_second');   // it stays here, not saved
     _sessionEditIdx = i < 0 ? null : i;
     _sessionDraft = { name: now.name, plays: now.plays.map(p => (p.kind ? { ...p, name: p.name.trim() || 'Block' } : p)) };
     dropDraft(); view.style.display = 'none';
@@ -342,5 +348,5 @@ span.sb-name { padding: 0 4px; }
   $('.sb-back').onclick = () => { if (changed() && !confirm('Leave without saving? Your changes are lost.')) return; dropDraft(); showList(); };
 
   box.classList.add('sb');
-  window.sessionBuilder = { open, openList, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
+  window.sessionBuilder = { open, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
 })();

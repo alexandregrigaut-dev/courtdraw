@@ -1004,7 +1004,7 @@ for (const width of [320, 390, 430]) {
 
 test('the sign-in panel opens at the top on a short, wide screen', async () => {
   // 765x470 is an iPhone on its side. The panel is taller than the sheet
-  // there, and it opened part-way down: "One step first" was cut off above
+  // there, and it opened part-way down: its title was cut off above
   // and the sign-in link cut off below, with nothing to say there was more.
   const { ctx, page } = await open('', { ua: UA.safari });
   await page.setViewportSize({ width: 765, height: 470 });
@@ -1021,7 +1021,7 @@ test('the sign-in panel opens at the top on a short, wide screen', async () => {
     };
   });
   assert(view.scrollTop === 0, `the panel must open at the top, not at ${view.scrollTop}`);
-  assert(view.titleFullyInside, '"One step first" must be fully visible');
+  assert(view.titleFullyInside, 'its title must be fully visible');
   // The point of the hint is that it appears exactly when something is hidden.
   assert(view.hint === view.overflows,
     `the scroll hint should be ${view.overflows ? 'shown' : 'hidden'} here`);

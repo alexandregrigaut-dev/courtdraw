@@ -1,5 +1,5 @@
-// A training session for somebody who does not build one: the example that a visitor without Pro
-// can run, what an assistant reads on the first screen of a session by link, why a play stands
+// A training session for somebody who has not built one: the example that a visitor without Pro
+// can run (the way to it is in free-session.mjs), what an assistant reads on the first screen of a session by link, why a play stands
 // still there, two buttons with two names, and one line at the end.
 //
 // The real app and the real pages of the plays in Chromium and WebKit, Firebase replaced by a stub.
@@ -55,7 +55,7 @@ const same = (a, b, what) => assert(JSON.stringify(a) === JSON.stringify(b), `${
 let browser;
 const SCREENS = {
   'smallest phone': [320, 568], iPhone: [390, 664], 'Android phone': [412, 780], iPad: [820, 1106], 'iPad on its side': [1180, 746], Duo: [951, 586], 'Duo, older': [938, 660],
-  'iPhone on its side': [750, 343], 'smallest phone on its side': [568, 320], computer: [1440, 900],
+  'iPhone on its side': [750, 343], 'smallest phone on its side': [568, 320], computer: [1440, 900], laptop: [1366, 768], 'low window': [1280, 620],
 };
 // Two plays of the coach's own, and a session from before with both of them.
 const own = (id, name, courtId) => ({ id, name, courtId, tags: '', notes: '', positions: 2, ts: id, objects: [{ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 300], [500, 200]] }],
@@ -63,7 +63,7 @@ const own = (id, name, courtId) => ({ id, name, courtId, tags: '', notes: '', po
 const PLAYS = [own(11, 'Thumbs up', 'basketball_half'), own(12, 'Serve and stay', 'tennis_singles')];
 const OLD = { id: 5, name: 'Monday', plays: [{ tacticId: 11, duration: 10 }, { tacticId: 12, duration: 0 }], ts: 1000 };
 async function open(size = 'computer', { address = '/app?court=basketball_half', plan = 'isPro', theme = 'dark', sessions = [], storage = {}, before = () => {} } = {}) {
-  const [width, height] = SCREENS[size], touch = size !== 'computer';
+  const [width, height] = SCREENS[size], touch = !/computer|laptop|window/.test(size);
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
     { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
@@ -81,7 +81,7 @@ async function started(page) {
   await page.evaluate(p => { if (p) state[p] = true; }, page.plan);
 }
 const again = async (page, address = '/app?court=basketball_half') => { await page.goto(BASE + address); await started(page); };
-const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width === 1440 ? 'click' : 'tap']();
+const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width > 1200 ? 'click' : 'tap']();
 const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start session"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
 const list = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open').waitFor(); };
 
@@ -109,19 +109,11 @@ const linkWith = data => '/app#session=j' + Buffer.from(typeof data === 'string'
 
 // ── The example ──
 const HERE = court => ({ ...NOBODY, address: `/app?court=${court}` });
-const preview = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-feature-preview.open').waitFor(); };
-const example = async page => { await preview(page); await press(page, page.getByRole('button', { name: 'Try an example' })); await page.locator('#session-run.open').waitFor(); };
+const empty = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open.building').waitFor(); };
+const example = async page => { await empty(page); await press(page, page.getByRole('button', { name: 'Try an example' })); await page.locator('#session-run.open').waitFor(); };
 const runsNow = page => page.waitForFunction(() => /Pause play/.test(document.querySelector('.sr-play').textContent) && document.querySelector('.sr-stage svg [data-t]'));
 const done = page => page.locator('.sr-done').innerText();
 
-test('without Pro, the window under Sessions has "Try an example", a quiet button under the prices', async () => {
-  for (const size of ['smallest phone', 'iPhone', 'iPad', 'smallest phone on its side', 'computer']) for (const theme of ['dark', 'light']) {
-    const { ctx, page } = await open(size, { ...HERE('basketball_half'), theme }); await preview(page); const b = page.getByRole('button', { name: 'Try an example' }), see = page.getByRole('button', { name: 'See pricing' });
-    await b.scrollIntoViewIfNeeded(); const [x, y] = [await b.boundingBox(), await see.boundingBox()]; assert(x && y && x.height >= 43.5 && x.y >= y.y + y.height + 1, `${size}: ${JSON.stringify([x, y])}`); assert(await b.evaluate(e => getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)'), `${size}: it is as loud as the first one`);
-    if (!/side/.test(size)) assert(await page.evaluate(() => { const f = document.querySelector('.fp-body'); return f.scrollHeight <= f.clientHeight + 1; }), `${size}: the window has to be scrolled`); same(page.wrong, [], 'errors'); await ctx.close();
-  }
-  const o = await open('iPhone', HERE('basketball_half')); await o.page.evaluate(() => showFeaturePreview('animation')); assert(!await o.page.getByRole('button', { name: 'Try an example' }).isVisible(), 'under another preview'); await o.ctx.close();
-});
 test('the example: a warm-up, two plays that move for free, a game, with minutes and notes, on the screen of a session', async () => {
   const { ctx, page } = await open('iPhone', HERE('basketball_half')); await example(page); let s = await says(page); same([s.at, s.name, s.clock.length > 3, s.note.length > 10], ['1 of 4', 'Warm-up', true, true], 'first'); assert(await page.locator('.sr-words .sr-clock').count(), 'the large minutes');
   for (const n of [2, 3]) { await next(page); await runsNow(page); s = await says(page); same(s.at, `${n} of 4`, 'block'); assert(!await page.locator('.sr-pro').isVisible(), 'it speaks of Pro'); }
@@ -129,25 +121,19 @@ test('the example: a warm-up, two plays that move for free, a game, with minutes
 });
 test('it shows the sport of the court, and only plays that move for free', async () => {
   const courts = [['basketball_full', 'Basketball'], ['football_full', 'Football'], ['tennis_singles', 'Tennis'], ['futsal', 'Futsal'], ['volleyball', 'Volleyball'], ['ice_hockey', 'Ice Hockey'], ['whiteboard', 'Basketball'], ['squash', 'Basketball']];
-  const { ctx, page } = await open('computer', HERE('basketball_half')); await preview(page); await page.waitForFunction(() => window.sessionRun);
+  const { ctx, page } = await open('computer', HERE('basketball_half')); await empty(page); await page.waitForFunction(() => window.sessionRun);
   for (const [court, sport] of courts) { const x = await page.evaluate(c => { state.courtId = c; const s = sessionExample(); return { name: s.name, plays: s.plays.filter(p => p.libraryId).map(p => [_libraryPlays().find(l => l.id === p.libraryId).sport, stepsOf(p.libraryId).free, !!stepsOf(p.libraryId).inApp, p.libraryId]), kinds: s.plays.filter(p => p.kind).map(p => p.kind) }; }, court);
     assert(x.plays.length === 2 || sport === 'Volleyball' && x.plays.length === 1, `${court}: ${JSON.stringify(x.plays)}`); assert(x.plays.every(p => p[0].startsWith(sport) && p[1] && p[2]), `${court}: ${JSON.stringify(x.plays)}`); same(x.kinds, ['warmup', 'game'], court); assert(x.name.includes(x.plays[0][0]), `${court}: ${x.name}`); }
   await ctx.close();
 });
-test('at its end: "Make your own training" leads back to the Pro window, and from there to the prices', async () => {
-  const { ctx, page } = await open('iPhone', HERE('basketball_half')); await page.evaluate(() => { window.asked = []; const o = openPaywall; openPaywall = (...a) => { asked.push(a[1]); return o(...a); }; }); await example(page); for (let i = 0; i < 4; i++) await next(page);
-  same(await done(page), 'Done: 4 blocks, 45 minutes', 'the line'); assert(!await page.locator('.sr-play').isVisible() && !await page.locator('.sr-clock').isVisible(), 'a button without a play'); same(await page.locator('.sr-next').innerText(), 'Make your own training', 'button');
-  await back(page); same((await says(page)).at, '4 of 4', 'back'); await next(page); await next(page); await page.locator('#modal-feature-preview.open').waitFor(); assert(!await page.locator('#session-run.open').count(), 'both are open'); assert(await page.locator('#fp-title').innerText() === 'Your Training in One Place', 'another window'); assert(!await page.evaluate(() => history.state?.sessionRun), 'a step too many for the back gesture');
-  await press(page, page.getByRole('button', { name: 'See pricing' })); await page.locator('#modal-paywall.open').waitFor(); same(await page.locator('#paywall-hero-title').innerText(), 'Plan Your Training Sessions', 'the paywall'); same(await page.evaluate(() => asked), ['session_example'], 'source'); same(page.wrong, [], 'errors'); await ctx.close();
-});
 test('nothing of the example is kept, no right is given, and the own board is as it was', async () => {
   const { ctx, page } = await open('iPhone', HERE('basketball_half')); await page.evaluate(() => { state.objects.push({ type: 'line', color: '#fff', lineWidth: 4, points: [[100, 100], [300, 300]] }); saveCurrentPhase(); syncCanvas(); });
-  const look = () => page.evaluate(() => JSON.stringify([wholeBoard(), state.courtId, state.freeCourt || '', state.isPro, state.isClub, state.savedSessions, Object.keys(localStorage).filter(k => /session|tactic/.test(k)).map(k => [k, localStorage[k]])])), before = await look();
+  const look = () => page.evaluate(() => JSON.stringify([wholeBoard(), state.courtId, state.freeCourt || '', state.isPro, state.isClub, state.savedSessions, Object.keys(localStorage).filter(k => /session|tactic/.test(k) && k !== 'cd_sessions_opened').map(k => [k, localStorage[k]])])), before = await look();
   await example(page); await next(page); await runsNow(page); same(await look(), before, 'while it runs'); await press(page, '.sr-exit'); await page.waitForFunction(() => !document.querySelector('#session-run.open')); same(await look(), before, 'after Exit'); assert(!await page.locator('.modal-backdrop.open').count(), 'Exit leads to the board');
   await example(page); same((await says(page)).at, '1 of 4', 'it goes on where it was'); for (let i = 0; i < 4; i++) await next(page); await press(page, '.sr-exit'); same(await look(), before, 'after the end'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('without internet the example still opens, or says that it did not', async () => {
-  const { ctx, page } = await open('iPhone', HERE('basketball_half')); await ctx.route(/\/src\/session/, r => r.abort()); await preview(page); await press(page, page.getByRole('button', { name: 'Try an example' })); await page.waitForFunction(() => /did not load/.test(document.getElementById('toast').textContent)); same(page.wrong, [], 'errors'); await ctx.close();
+  const { ctx, page } = await open('iPhone', HERE('basketball_half')); await ctx.route(/\/src\/session-run/, r => r.abort()); await empty(page); await press(page, page.getByRole('button', { name: 'Try an example' })); await page.waitForFunction(() => /did not load/.test(document.getElementById('toast').textContent)); same(page.wrong, [], 'errors'); await ctx.close();
   const s = await open('iPhone', HERE('basketball_half')); await s.ctx.route(/\/src\/session-run/, async r => { await new Promise(d => setTimeout(d, 1500)); r.continue(); }); await example(s.page); await s.ctx.close();   // a slow connection: it waits
 });
 test('the example is counted as a button, with consent only as everything', async () => {
