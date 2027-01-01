@@ -118,13 +118,13 @@ test('on a phone the play starts by itself, without scrolling, on every page our
     await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
   }
 }, 'browser');
-const MATCH_DAY = [['volleyball', 'line-up sheet for volleyball'], ['ice-hockey', 'line sheet for ice hockey'], ['netball', 'rotation planner for netball']];
+const MATCH_DAY = [['volleyball', 'line-up sheet for volleyball'], ['ice-hockey', 'line sheet for ice hockey'], ['netball', 'rotation planner for netball'], ['futsal', 'sub rotation planner for futsal'], ['handball', 'lineup sheet for handball']];
 test('the line to Match Day stands once, below the other sports', () => {
   for (const [sport, words] of MATCH_DAY) {
     const s = read(`${sport}-tactics-board/index.html`), related = s.match(/<section class="sp-section sp-related"[\s\S]*?<\/section>/)[0];
     assert((s.match(/class="match-day-link"/g) || []).length === 1 && related.match(/<\/div>\n    <p class="match-day-link"[^>]*>Free with it: <a href="([^"]*)"[^>]*>([^<]*)<\/a><\/p>\n  <\/div>/)?.slice(1).join() === `/match-day/${sport}/,${words}`, sport);
   }
-  for (const sport of ['basketball', 'football', 'futsal', 'handball']) assert(!read(`${sport}-tactics-board/index.html`).includes('match-day-link'), sport);
+  for (const sport of ['basketball', 'football']) assert(!read(`${sport}-tactics-board/index.html`).includes('match-day-link'), sport);
 });
 test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball'[\])]/.test(read(f)), f); });
 // What stood in the coaching parts and was not right. The places of the plays are the ones of our own library.
@@ -138,7 +138,7 @@ test('handball, ice hockey, netball: the coaching part holds to the rules and to
   right('netball', ['three thirds', 'goal circle', 'After every goal', 'The pass has to be received in the centre third', 'GK stays in the goal third']);
 });
 test('volleyball: the coaching part says the same as our page about the rotations', () => {
-  const s = text(read('volleyball-tactics-board/index.html').match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), { ROTATIONS } = require(path.join(ROOT, 'scripts/volleyball-rotation.js'));
+  const s = text(read('volleyball-tactics-board/index.html').match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), ROTATIONS = require(path.join(ROOT, 'scripts/volleyball-rotation.js')).SYSTEMS['5-1'].rotations;
   none(['three active hitters', 'right-back position when serving', 'three passers in a diagonal row', 'three are free at the net', 'outside hitter is in the front left', 'mid-rotation without a whistle', 'Reading blocking', 'focus entirely on attacking', 'most common undefended'].filter(w => s.includes(w)));
   assert(/Front row: OPP, MB1 and OH1\. The setter has three/.test(ROTATIONS[0].line) && s.includes('In rotation 1 (setter in right back), three attackers stand in the front row: the opposite on the left, a middle blocker in the center and an outside hitter on the right.'), 'rotation 1');
 });

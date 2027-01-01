@@ -21,11 +21,11 @@ const tests = [], test = (name, fn) => tests.push({ name, fn });
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), there = f => fs.existsSync(path.join(ROOT, f));
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRARY = require(path.join(ROOT, 'tactics-library.js')), byId = id => LIBRARY.find(p => p.id === id);
-// ALL: every page. PAGES: those with a play that moves; the page of the rotations has its own test, rotation.mjs.
+// ALL: every page. PAGES: those with a play that moves. What the three pages of the rotations have on top is in rotation.mjs.
 const { AD } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/ad-pages.mjs')));
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
 const { ALL, movesOf, looksOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
-const PAGES = ALL.filter(p => !p.rotation), PLAYS_OF = p => ALL.filter(x => x.sport === p.sport);
+const PAGES = ALL.filter(p => p.beats), PLAYS_OF = p => ALL.filter(x => x.sport === p.sport), ON_TOP = PAGES.filter(p => !p.rotation), byPage = id => ALL.find(p => p.id === id);
 // Two in every sport move on their page, the others in the app (two-free-plays.mjs, watch-window.mjs).
 const { FREE_MOVES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), MOVING = PAGES.filter(p => FREE_MOVES.includes(p.id));
 const SITE = 'https://courtdraw.app', address = p => `/plays/${p.sport}/${p.slug}/`, file = p => `plays/${p.sport}/${p.slug}/index.html`;
@@ -43,7 +43,11 @@ const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23
   'amfootball_flood_right', 'badminton_clear_drop', 'badminton_smash_net', 'badminton_doubles_attack', 'badminton_doubles_defence', 'netball_centre_pass', 'netball_circle_feed', 'netball_goal_line_throw_in', 'netball_defend_centre_pass',
   'rugby_draw_and_pass', 'rugby_hands_wide', 'rugby_lineout_off_top', 'fieldhockey_give_and_go', 'fieldhockey_switch_back', 'fieldhockey_sideline_press', 'handball_fast_break', 'handball_parallel_attack', 'handball_pivot_screen', 'icehockey_breakout', 'icehockey_2_on_1',
   'basketball_flex', 'basketball_spain', 'basketball_backdoor', 'basketball_beat_zone', 'basketball_press_break', 'football_third_man', 'football_cut_back',
-  'football_short_corner', 'football_442_shift', 'football_rondo_4v2', 'tennis_i_formation', 'volleyball_pipe', 'lacrosse_give_and_go', 'lacrosse_4v3'];
+  'football_short_corner', 'football_442_shift', 'football_rondo_4v2', 'tennis_i_formation', 'volleyball_62_rotation', 'volleyball_42_rotation', 'volleyball_free_ball', 'tennis_inside_out', 'tennis_serve_volley', 'padel_chiquita', 'padel_australian', 'pickleball_shake_bake', 'pickleball_erne',
+  'handball_cross', 'lacrosse_slide', 'lacrosse_clear', 'netball_zone', 'icehockey_box_kill', 'icehockey_left_wing_lock',
+  'volleyball_pipe', 'lacrosse_give_and_go', 'lacrosse_4v3',
+  'basketball_3_on_2', 'basketball_sideline_line', 'basketball_screen_away', 'football_throw_in', 'football_wide_free_kick', 'football_switch_play',
+  'futsal_31_rotation', 'futsal_22_formation', 'futsal_kick_in', 'futsal_diamond', 'amfootball_curl_flat'];
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
@@ -75,7 +79,7 @@ test('every page has its parts, and the lengths search engines show', () => {
   }
 });
 // Pages that say the same in the same words are of no use to anybody. The line that says who stands still is a legend.
-const textsOf = p => [p.when, p.key, ...(p.rule || []), ...p.points, p.easier, p.harder, ...p.mistakes.flatMap(m => [m.wrong, m.fix]), ...(p.beats || []).flatMap(b => b.steps.map(s => s.say))].flatMap(t => t.split(/(?<=[.!?:;])\s+/)).filter(t => !/still here\.$/.test(t));
+const textsOf = p => [p.when, p.key, p.letters || '', ...(p.rule || []), ...p.points, p.easier, p.harder, ...p.mistakes.flatMap(m => [m.wrong, m.fix]), ...(p.beats || []).flatMap(b => b.steps.map(s => s.say))].flatMap(t => t.split(/(?<=[.!?:;])\s+/)).filter(t => !/still here\.$/.test(t));
 test('every page is written for its own play: no sentence and no longer piece of one stands on two pages', () => {
   const seen = {}, twice = [];
   for (const p of ALL) for (const t of textsOf(p)) {
@@ -171,7 +175,7 @@ test('every link leads somewhere', () => {
 test('the page leads to its sport, to its other plays, and once into the board', () => {
   for (const p of ALL) {
     const m = mainOf(read(file(p)));
-    assert(all(m, /href="\/app([^"]*)"/g).join() === `${p.rotation || MOVING.includes(p) ? '' : `?play=${p.id}&watch=1,`}?play=${p.id}`, `${p.id}: ${all(m, /href="\/app([^"]*)"/g)}`);
+    assert(all(m, /href="\/app([^"]*)"/g).join() === `${p.rotation && p.beats ? `?play=${p.id},` : ''}${p.rotation === '5-1' || MOVING.includes(p) ? '' : `?play=${p.id}&watch=1,`}?play=${p.id}`, `${p.id}: ${all(m, /href="\/app([^"]*)"/g)}`);
     assert(m.includes(`href="/${p.sport}-tactics-board/"`), `${p.id}: sport`);
     for (const id of p.related) { const own = ALL.find(x => x.id === id); assert(m.includes(`href="${own ? address(own) : `/play/${id}`}"`), `${p.id}: ${id}`); }
     assert(words(m).includes('Free, no account needed'), `${p.id}: free`);
@@ -314,7 +318,7 @@ test('the pictures on the cards are small files of their own that wait until the
   }
   const files = fs.readdirSync(path.join(ROOT, dir)); assert(files.length === want.size, `${files.length} files, ${want.size} used`);
   for (const f of files) { const s = read(`${dir}/${f}`); assert(/^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(s) && /width="1000" height="600"/.test(s) && s.length < 16000 && !/<(script|image)|href=/.test(s), `${f}: ${s.length}`); }
-  const size = Buffer.byteLength(read('plays/index.html')); assert(size < 90000, `the list has ${size} bytes`);
+  const size = Buffer.byteLength(read('plays/index.html')); assert(size < 900 * ALL.length, `the list has ${size} bytes`);
 });
 test('the basketball page keeps every word until our ads there are over: only the address behind two names is new', () => {
   const m = mainOf(read('basketball-tactics-board/index.html')), cards = m.split('<div class="play-card">').slice(1);
@@ -448,7 +452,7 @@ test('nobody covers anybody: every player and every label can be seen, at the st
 });
 test('on a phone the picture is on the first screen, and often its buttons too', async () => {
   for (const [size, most] of [[SMALL, .2], [[375, 600], .3], [IPHONE, .6], [[390, 760], 1]]) { const { ctx, page } = await open(size, '/plays/', { still: true }), below = [], cut = [];
-    for (const p of PAGES) { await page.goto(BASE + address(p)); await page.addStyleTag({ content: 'body, h1, button { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });   // the widest letters, the same on every machine
+    for (const p of ON_TOP) { await page.goto(BASE + address(p)); await page.addStyleTag({ content: 'body, h1, button { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });   // the widest letters, the same on every machine
       const [picture, bar] = await page.evaluate(() => ['.pl-board', '.pl-bar'].map(q => document.querySelector(q).getBoundingClientRect().bottom)); if (picture > size[1]) cut.push(p.id); if (bar > size[1]) below.push(p.id); }
     assert(cut.length <= PAGES.length * (size === SMALL ? .3 : .05), `${size}: cut off on ${cut}`); assert(1 - below.length / PAGES.length >= most, `${size}: ${below.length} of ${PAGES.length} pages have their buttons below: ${below.slice(0, 5)}`); await ctx.close(); }
 });
@@ -541,7 +545,7 @@ test('it fits every screen: nothing to push sideways, buttons for a thumb, the p
       assert(s.over <= 0 && !s.wide, `${at} at ${size}: ${s.over} px too wide, ${s.wide}`); assert(s.text >= 13, `${at}: ${s.text} px text`);
       if (!id) continue;
       for (const b of [s.play, s.step, s.go]) assert(b[2] >= 44 && b[3] >= 44, `${at} at ${size}: a button of ${b.slice(2)}`);
-      assert(s.board[1] + s.board[3] * 0.5 < size[1], `${at} at ${size}: the play starts at ${s.board[1]}, ${s.board[3]} high`);
+      assert(byPage(id).rotation || s.board[1] + s.board[3] * 0.5 < size[1], `${at} at ${size}: the play starts at ${s.board[1]}, ${s.board[3]} high`);
     }
     await ctx.close();
   }));

@@ -178,7 +178,7 @@
     .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
     @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
     .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
-    .pl-free a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-free a { display: inline-flex; align-items: center; gap: 0.28em; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
     .pl-lines { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.85rem; }
     .pl-lines span::before { content: ''; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #22c55e; }
@@ -370,12 +370,22 @@
 
 <section class="pl-next">
   <div class="container">
-    <h2>Another Lacrosse Play</h2>
+    <h2>More Lacrosse Plays</h2>
     <div class="plays-grid">
         <div class="play-card">
           <a href="/plays/lacrosse/give-and-go/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/lacrosse_give_and_go.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/lacrosse/give-and-go/">Give and Go</a></div>
           <p class="play-card-desc">Use it when the defender of M turns the head to follow the ball.</p>
+        </div>
+        <div class="play-card">
+          <a href="/plays/lacrosse/goalie-clear/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/lacrosse_clear.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/lacrosse/goalie-clear/">Goalie Clear up the Side</a></div>
+          <p class="play-card-desc">Use it when your team wins the ball in front of the own goal and loses it again before midfield.</p>
+        </div>
+        <div class="play-card">
+          <a href="/plays/lacrosse/slide-and-recover/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/lacrosse_slide.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/lacrosse/slide-and-recover/">Slide and Recover</a></div>
+          <p class="play-card-desc">Use it when one dodge past your first defender ends in a shot every time.</p>
         </div>
     </div>
     <p class="pl-links"><a href="/lacrosse-tactics-board/">Lacrosse tactics board</a> · <a href="/plays/">All plays, step by step</a></p>

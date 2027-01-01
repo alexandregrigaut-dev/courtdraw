@@ -83,7 +83,7 @@ export const AD = {
       [/so you can diagram 11v11 formations and half-pitch set pieces side by side, then share/, 'so you can diagram 11v11 formations as well as half-pitch set pieces, then share']],
   },
   Futsal: {
-    file: 'futsal-tactics-board/index.html', board: '/app?court=futsal',
+    file: 'futsal-tactics-board/index.html', matchDay: ['futsal', 'sub rotation planner for futsal'], board: '/app?court=futsal',
     title: 'Futsal Tactics Board — Draw & Share Plays | CourtDraw',
     about: 'Free online futsal tactics board for coaches. Draw 1-2-1 rotations, pivot play, 4v4 mini-futsal sets, pressing systems, and power-play patterns. Works on iPad.',
     small: 'Free online futsal tactics board', h1: 'Futsal Tactics Board and Formation Maker',
@@ -149,7 +149,7 @@ export const AD = {
     ],
   },
   Handball: {
-    file: 'handball-tactics-board/index.html', board: '/app?court=handball',
+    file: 'handball-tactics-board/index.html', matchDay: ['handball', 'lineup sheet for handball'], board: '/app?court=handball',
     title: 'Handball Tactics Board Online, Free | CourtDraw',
     about: 'Draw handball plays in your browser: 6-0 defence, fast break, pivot screen. The players are already on the court. Free on one court, no account.',
     small: 'Free online handball tactics board', h1: 'Handball Tactics Board and Formation Maker',

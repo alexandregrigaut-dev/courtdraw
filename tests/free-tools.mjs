@@ -168,7 +168,7 @@ test('board: a line-up from Match Day is no ready-made play: no word about Pro, 
   assert(await now() === '6,1,football_full,1', `a ready-made play: ${await now()}`); await ctx.close();
 });
 test('sport pages: football and basketball lead to Match Day, the racket pages to /match-chart', async () => {
-  for (const [slug, name, href, rel] of [['football', 'Match Day', '/match-day/?sport=football', 'noopener'], ['basketball', 'Match Day', '/match-day/?sport=basketball', 'noopener'], ...['tennis', 'padel', 'pickleball', 'table-tennis', 'beach-tennis'].map(s => [s, 'Match Chart', '/match-chart', 'noopener noreferrer'])]) {
+  for (const [slug, name, href, rel] of [['football', 'Match Day', '/match-day/football/', 'noopener'], ['basketball', 'Match Day', '/match-day/basketball/', 'noopener'], ...['tennis', 'padel', 'pickleball', 'table-tennis', 'beach-tennis'].map(s => [s, 'Match Chart', '/match-chart', 'noopener noreferrer'])]) {
     const { ctx, page } = await open(PHONE, { at: `/${slug}-tactics-board/` }); assert(await page.getByRole('heading', { name: `Also from CourtDraw: ${name}` }).count() === 1, `${slug}: no block`);
     const link = page.getByRole('link', { name: `Open ${name} →` }); assert(await link.evaluate(a => [a.getAttribute('href'), a.target, a.rel].join()) === `${href},_blank,${rel}`, slug); assert(!read(`${slug}-tactics-board/index.html`).includes('match-chart.vercel.app'), `${slug}: the long address`);
     await stay(page); await link.click(); assert((await opened(page)).join() === `${name.toLowerCase().replace(' ', '_')} sport_page`, `${slug}: ${await opened(page)}`); await ctx.close();
@@ -189,7 +189,7 @@ test('after "Refuse" nothing is sent, wherever a tool is opened', async () => {
 });
 test('the privacy page says what happens to the names in Match Day', () => {
   const [, after] = read('privacy.html').split(/<li><strong>Shared boards and training sessions<\/strong>.*?<\/li>\s*/);
-  assert(after.startsWith('<li><strong>Match Day</strong>: the names or numbers you type, the line-up and the plan stay in your browser. We do not receive them. If you share a sheet by link, it is contained in the link itself, and anyone who has the link can see it. The link shows names only if you choose that.</li>'), after.slice(0, 200));
+  assert(after.startsWith('<li><strong>Match Day</strong>: the names or numbers you type, the line-up, the plan and the minutes of matches you keep stay in your browser. We do not receive them. If you share a sheet by link, it is contained in the link itself, and anyone who has the link can see it. The link shows names only if you choose that.</li>'), after.slice(0, 200));
 });
 test('/match-day goes to /match-day/, as the other pages do', () => {
   assert(/\[\[redirects\]\]\s*from = "\/match-day"\s*to\s*= "\/match-day\/"\s*status = 301/.test(read('netlify.toml')), 'no rule');

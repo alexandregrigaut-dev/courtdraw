@@ -1457,7 +1457,7 @@ def build_page(sport):
   <div class="container" style="text-align:center;">
     <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
     <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 80 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 106 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
     <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
   </div>
 </section>'''
@@ -1469,7 +1469,7 @@ def build_page(sport):
   <section class="sp-section sp-plays"></section>'''
 
   # The page of Match Day for this sport, when there is one: scripts/match-day-sports.mjs.
-  match_day = {'volleyball': ('volleyball', 'line-up sheet for volleyball'), 'ice-hockey': ('ice-hockey', 'line sheet for ice hockey'), 'field-hockey': ('field-hockey', 'team sheet for field hockey'), 'rugby-union': ('rugby', 'team sheet for rugby'), 'netball': ('netball', 'rotation planner for netball')}.get(sport['slug'])
+  match_day = {'volleyball': ('volleyball', 'line-up sheet for volleyball'), 'ice-hockey': ('ice-hockey', 'line sheet for ice hockey'), 'field-hockey': ('field-hockey', 'team sheet for field hockey'), 'rugby-union': ('rugby', 'team sheet for rugby'), 'netball': ('netball', 'rotation planner for netball'), 'futsal': ('futsal', 'sub rotation planner for futsal'), 'handball': ('handball', 'lineup sheet for handball'), 'lacrosse': ('lacrosse', 'lineup sheet for lacrosse')}.get(sport['slug'])
   match_day_link = f'''
     <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/{match_day[0]}/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">{match_day[1]}</a></p>''' if match_day else ''
 

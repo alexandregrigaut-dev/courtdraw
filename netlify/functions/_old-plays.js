@@ -29,6 +29,8 @@ const OLD_PLAYS = {
   icehockey_breakout: 'icehockey_breakout',
   icehockey_forecheck_212: 'icehockey_212_forecheck',
   icehockey_powerplay_umbrella: 'icehockey_umbrella',
+  icehockey_penalty_kill_box: 'icehockey_box_kill',
+  hockey_pk_box: 'icehockey_box_kill',
   badminton_doubles_rotating: 'badminton_doubles_attack',
   fieldhockey_penalty_corner: 'fieldhockey_penalty_corner',
   football_corner_near_post: 'football_corner_near_post',
@@ -61,21 +63,34 @@ const OLD_PLAYS = {
   basketball_spain_pr: 'basketball_spain',
   basketball_inbound: 'basketball_baseline_box',
   basketball_blob: 'basketball_baseline_box',
+  football_throw_in: 'football_throw_in',
+  basketball_fast_break: 'basketball_3_on_2',
+  amfootball_shotgun: 'amfootball_curl_flat',
+  volleyball_pipe_attack: 'volleyball_pipe',
+  volleyball_pipe_attack_backrow: 'volleyball_pipe',
+  volleyball_6_2_rotation: 'volleyball_62_rotation',
+  tennis_serve_volley: 'tennis_serve_volley',
+  tennis_inside_out_forehand: 'tennis_inside_out',
+  tennis_inside_out_forehand_open: 'tennis_inside_out',
+  padel_chiquita: 'padel_chiquita',
+  pickleball_erne: 'pickleball_erne',
+  pickleball_erne_wide: 'pickleball_erne',
+  tennis_doubles_i_formation: 'tennis_i_formation',
 };
 for (const id of `
-tennis_serve_volley tennis_baseline_rally tennis_return_of_serve tennis_lob_defense tennis_topspin_rally
+tennis_baseline_rally tennis_return_of_serve tennis_lob_defense tennis_topspin_rally
 padel_net_domination padel_smash_counter pickleball_kitchen_control pickleball_lob_defense
 pickleball_transition_zone football_tiki_taka football_free_kick football_433_attack football_low_block
-football_throw_in basketball_fast_break basketball_isolation basketball_box_out
-volleyball_libero_rotation volleyball_pipe_attack volleyball_serve_pattern handball_7m_throw handball_gk_positioning
+basketball_isolation basketball_box_out
+volleyball_libero_rotation volleyball_serve_pattern handball_7m_throw handball_gk_positioning
 handball_pivot_play rugby_scrum rugby_maul rugby_line_break rugby_blindside_attack rugby_kick_chase
-amfootball_shotgun amfootball_blitz amfootball_hail_mary amfootball_qb_sneak amfootball_redzone
-amfootball_kickoff_return tennis_drop_shot_lob tennis_inside_out_forehand padel_vibora padel_chiquita
-padel_cross_attack padel_rulo pickleball_erne pickleball_atp pickleball_speed_up_reset football_pressing_trap
-football_wing_overload basketball_zone_attack_131 volleyball_6_2_rotation volleyball_read_blocking
+amfootball_blitz amfootball_hail_mary amfootball_qb_sneak amfootball_redzone
+amfootball_kickoff_return tennis_drop_shot_lob padel_vibora
+padel_cross_attack padel_rulo pickleball_atp pickleball_speed_up_reset football_pressing_trap
+football_wing_overload basketball_zone_attack_131 volleyball_read_blocking
 volleyball_float_serve_target volleyball_slide_attack handball_3_2_1_defense handball_double_pivot
 handball_wing_counterpress handball_free_throw_wall rugby_box_kick rugby_garryowen rugby_drift_defense
-rugby_crash_ball_pod amfootball_read_option amfootball_cover3 icehockey_penalty_kill_box icehockey_dzone_faceoff
+rugby_crash_ball_pod amfootball_read_option amfootball_cover3 icehockey_dzone_faceoff
 icehockey_cycle_offense icehockey_3on2_rush icehockey_neutral_zone_regroup icehockey_overload_ozone
 badminton_net_kill badminton_smash_defense badminton_deceptive_drop badminton_attacking_clear badminton_crosscourt_net
 badminton_flick_serve badminton_drive_rally badminton_hairpin_lift badminton_serve_attack_return
@@ -85,17 +100,17 @@ fieldhockey_circle_entry football_formation_433 football_formation_442 football_
 football_formation_532 football_corner_far_post football_free_kick_wall football_through_ball football_press_wide_trap
 football_penalty_kick basketball_fast_break_trail basketball_post_entry basketball_zipper
 basketball_131_zone basketball_spread_iso basketball_transition_d basketball_double_screen
-hockey_pk_box hockey_zone_entry_stretch hockey_oz_cycle hockey_breakout_wheel
+hockey_zone_entry_stretch hockey_oz_cycle hockey_breakout_wheel
 hockey_faceoff_dz_win hockey_3on1_rush hockey_dzone_pinch rugby_lineout_drive rugby_scrum_8_pick rugby_wide_overlap
 rugby_crash_ball rugby_up_under rugby_quick_tap rugby_garryowen_kick_chase amfootball_trips_go
 amfootball_43_defense amfootball_fade_route amfootball_option amfootball_power_run
-amfootball_prevent tennis_lob_overhead tennis_topspin_moonball tennis_inside_out_forehand_open
-tennis_drop_shot_approach tennis_doubles_i_formation volleyball_pipe_attack_backrow volleyball_serve_ace_cross
+amfootball_prevent tennis_lob_overhead tennis_topspin_moonball
+tennis_drop_shot_approach volleyball_serve_ace_cross
 volleyball_quick_set_x_play volleyball_libero_coverage volleyball_overpass_attack handball_3_2_1_offense
 handball_fast_break_6on5 handball_7m_penalty handball_goalkeeper_outlet badminton_net_tumble
 badminton_rear_court_attack badminton_flat_attack fieldhockey_3d_skills_box
 fieldhockey_press_midfield fieldhockey_counterpress padel_bandeja_counter padel_4_2_split padel_vibora_side
-pickleball_erne_wide pickleball_atp_sideline pickleball_speedup
+pickleball_atp_sideline pickleball_speedup
 `.trim().split(/\s+/)) OLD_PLAYS[id] = '';
 
 const isOldPlay = id => Object.prototype.hasOwnProperty.call(OLD_PLAYS, id);

@@ -44,7 +44,9 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
     const places = spots.length + (keeper[b] !== null && stays === null ? 1 : 0);
     return sharing[b] ? Math.min(places, sharing[b]) * (unit / sharing[b]) : 0;
   });
-  const target = P.map(p => (p === stays ? 0 : B.reduce((a, b) => a + (there[p][b] ? share[b] : 0), 0)));
+  const fair = P.map(p => (p === stays ? 0 : B.reduce((a, b) => a + (there[p][b] ? share[b] : 0), 0)));
+  // Who had less in the last matches aims higher now: `owed`, in blocks.
+  const target = P.map(p => (p === stays ? 0 : fair[p] + Math.round((players[p].owed ?? 0) * unit)));
 
   // ── The first block, as the coach has set it ─────────────────────────────
   const first = spots.map((_, s) => (mayPlay[start[s]]?.[0] && start.indexOf(start[s]) === s ? start[s] : null));
@@ -247,10 +249,11 @@ export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
   const court = place(line);
   return {
     court, goal: keeper,
-    // In blocks. `target` is what a player would get if a block could be divided.
+    // In blocks. `target` is what a player would get if a block could be divided, and
+    // `share`, only when something is owed, the same without that.
     players: P.map(p => {
       const inGoal = keeper.filter(k => k === p).length, field = line[p].filter(l => l >= 0).length;
-      return { goal: inGoal, field, total: inGoal + field, target: p === stays ? null : target[p] / unit };
+      return { goal: inGoal, field, total: inGoal + field, target: p === stays ? null : target[p] / unit, ...(target[p] !== fair[p] ? { share: fair[p] / unit } : {}) };
     }),
     missing: court.map(row => row.filter(p => p === null).length),
     changes: court.slice(1).map((row, i) => changesBetween(court[i], row, keeper[i], keeper[i + 1])),
