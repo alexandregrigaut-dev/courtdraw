@@ -114,14 +114,14 @@ export const SPORT_TOKENS = {
   ],
 
   futsal_mini: [
-    // 5-a-side: 1-2-1.
+    // 5-a-side: 1-2-1. Many centres let only the keeper into the area, so nobody else starts there.
     { team: 'blue', label: 'GK',  pct: [0.15, 0.5] },
-    { team: 'blue', label: 'DF',  pct: [0.235, 0.5] },
+    { team: 'blue', label: 'DF',  pct: [0.285, 0.5] },
     { team: 'blue', label: 'MF',  pct: [0.325, 0.3333] },
     { team: 'blue', label: 'MF',  pct: [0.325, 0.6667] },
     { team: 'blue', label: 'FW',  pct: [0.43, 0.5] },
     { team: 'red',  label: 'GK',  pct: [0.85, 0.5] },
-    { team: 'red',  label: 'DF',  pct: [0.765, 0.5] },
+    { team: 'red',  label: 'DF',  pct: [0.715, 0.5] },
     { team: 'red',  label: 'MF',  pct: [0.675, 0.6667] },
     { team: 'red',  label: 'MF',  pct: [0.675, 0.3333] },
     { team: 'red',  label: 'FW',  pct: [0.57, 0.5] },
@@ -188,26 +188,24 @@ export const SPORT_TOKENS = {
   ],
 
   korfball: [
-    // IKF: 8v8. Court split into two halves (attack/defense zones).
-    // Each team has 4 attackers in opponent half, 4 defenders in own half.
-    // Team A: 4 defenders left, 4 attackers right-center
-    { team: 'blue', label: 'D1', pct: [0.18, 0.25] },
-    { team: 'blue', label: 'D2', pct: [0.18, 0.50] },
-    { team: 'blue', label: 'D3', pct: [0.18, 0.75] },
-    { team: 'blue', label: 'D4', pct: [0.26, 0.50] },
-    { team: 'blue', label: 'A1', pct: [0.62, 0.25] },
-    { team: 'blue', label: 'A2', pct: [0.62, 0.50] },
-    { team: 'blue', label: 'A3', pct: [0.62, 0.75] },
-    { team: 'blue', label: 'A4', pct: [0.70, 0.50] },
-    // Team B: 4 defenders right, 4 attackers left-center
-    { team: 'red',  label: 'D1', pct: [0.82, 0.25] },
-    { team: 'red',  label: 'D2', pct: [0.82, 0.50] },
-    { team: 'red',  label: 'D3', pct: [0.82, 0.75] },
-    { team: 'red',  label: 'D4', pct: [0.74, 0.50] },
-    { team: 'red',  label: 'A1', pct: [0.38, 0.25] },
-    { team: 'red',  label: 'A2', pct: [0.38, 0.50] },
-    { team: 'red',  label: 'A3', pct: [0.38, 0.75] },
-    { team: 'red',  label: 'A4', pct: [0.30, 0.50] },
+    // IKF: 8 v 8, and four of each team in each half. Posts at x=213 and x=787, penalty spots at 267 and 733:
+    // around each post four attackers, and the defenders between them and the post.
+    { team: 'blue', label: 'D1', pct: [0.235, 0.3] },
+    { team: 'blue', label: 'D2', pct: [0.31, 0.5] },
+    { team: 'blue', label: 'D3', pct: [0.235, 0.7] },
+    { team: 'blue', label: 'D4', pct: [0.165, 0.44] },
+    { team: 'blue', label: 'A1', pct: [0.74, 0.81] },
+    { team: 'blue', label: 'A2', pct: [0.63, 0.5] },
+    { team: 'blue', label: 'A3', pct: [0.74, 0.19] },
+    { team: 'blue', label: 'A4', pct: [0.835, 0.43] },
+    { team: 'red',  label: 'D1', pct: [0.765, 0.7] },
+    { team: 'red',  label: 'D2', pct: [0.69, 0.5] },
+    { team: 'red',  label: 'D3', pct: [0.765, 0.3] },
+    { team: 'red',  label: 'D4', pct: [0.835, 0.56] },
+    { team: 'red',  label: 'A1', pct: [0.26, 0.19] },
+    { team: 'red',  label: 'A2', pct: [0.37, 0.5] },
+    { team: 'red',  label: 'A3', pct: [0.26, 0.81] },
+    { team: 'red',  label: 'A4', pct: [0.165, 0.57] },
   ],
 
   netball: [
@@ -553,14 +551,14 @@ export const SPORT_TOKENS = {
   ],
 
   roller_hockey: [
-    // FIRS: 5v5 (4 skaters + GK) — no blue lines, more open game.
-    // Court x=70–930. Goal rect: left x=70 w=40 → centre x=90; right x=890 w=40 → centre x=910.
-    { team: 'blue', label: 'GK', pct: [0.09, 0.50] },
+    // World Skate rink hockey: 5v5 (4 skaters + GK), with a ball.
+    // Court x=70–930, goal lines at x=134.5 and x=865.5.
+    { team: 'blue', label: 'GK', pct: [0.158, 0.50] },
     { team: 'blue', label: 'LD', pct: [0.24, 0.30] },
     { team: 'blue', label: 'RD', pct: [0.24, 0.70] },
     { team: 'blue', label: 'LW', pct: [0.38, 0.28] },
     { team: 'blue', label: 'RW', pct: [0.38, 0.72] },
-    { team: 'red',  label: 'GK', pct: [0.91, 0.50] },
+    { team: 'red',  label: 'GK', pct: [0.842, 0.50] },
     { team: 'red',  label: 'LD', pct: [0.76, 0.70] },
     { team: 'red',  label: 'RD', pct: [0.76, 0.30] },
     { team: 'red',  label: 'LW', pct: [0.62, 0.72] },
@@ -579,20 +577,20 @@ export const SPORT_TOKENS = {
 
   beach_handball: [
     // IHF Beach: 4v4 (3 outfield + GK). Rotating GK/field.
-    // Court x=176–824. Goal rect: left x=176 w=20 → centre x=186; right x=804 w=20 → centre x=814.
-    { team: 'blue', label: 'GK', pct: [0.19, 0.50] },
-    { team: 'blue', label: 'LW', pct: [0.25, 0.25] },
-    { team: 'blue', label: 'PV', pct: [0.32, 0.50] },
-    { team: 'blue', label: 'RW', pct: [0.25, 0.75] },
-    { team: 'red',  label: 'GK', pct: [0.81, 0.50] },
-    { team: 'red',  label: 'LW', pct: [0.75, 0.75] },
-    { team: 'red',  label: 'PV', pct: [0.68, 0.50] },
-    { team: 'red',  label: 'RW', pct: [0.75, 0.25] },
+    // Court x=176–824. Goal area up to x=320 and from x=680: only the goalkeepers stand in it.
+    { team: 'blue', label: 'GK', pct: [0.2, 0.5] },
+    { team: 'blue', label: 'LW', pct: [0.37, 0.25] },
+    { team: 'blue', label: 'PV', pct: [0.42, 0.5] },
+    { team: 'blue', label: 'RW', pct: [0.37, 0.75] },
+    { team: 'red',  label: 'GK', pct: [0.8, 0.5] },
+    { team: 'red',  label: 'LW', pct: [0.63, 0.75] },
+    { team: 'red',  label: 'PV', pct: [0.58, 0.5] },
+    { team: 'red',  label: 'RW', pct: [0.63, 0.25] },
   ],
 
   beach_soccer: [
     // FIFA Beach Soccer: 5v5 (4 outfield + GK).
-    // Court x=130–870. Goal rect: left x=130 w=35 → centre x=147; right x=835 w=35 → centre x=852.
+    // Court x=130–870, goals outside it. The penalty areas end at x=315 and x=685.
     { team: 'blue', label: 'GK', pct: [0.15, 0.50] },
     { team: 'blue', label: 'DF', pct: [0.20, 0.50] },
     { team: 'blue', label: 'LW', pct: [0.30, 0.25] },

@@ -1,6 +1,6 @@
 # CourtDraw
 
-> CourtDraw is a browser-based sports coaching tactics board covering 33 sports (football, basketball, tennis, padel, volleyball, rugby, ice hockey, and more). Coaches draw plays, position players and share tactics — no install, no account required to start. On the free plan you draw on one court of your choice, watch 2 plays in each of 15 sports move, step by step, open all the others as a drawing, and plan one training session. With Pro all 38 courts are open, all 130 plays move, and you can animate your own. Pro is €6/month or €49/year; Club (up to 10 coaches, shared library) is €99/year, both with a 7-day free trial.
+> CourtDraw is a browser-based sports coaching tactics board covering 33 sports (football, basketball, tennis, padel, volleyball, rugby, ice hockey, and more). Coaches draw plays, position players and share tactics — no install, no account required to start. On the free plan you draw on one court of your choice, watch 2 plays in each of 21 sports move, step by step, open all the others as a drawing, and plan one training session. With Pro all 38 courts are open, all 160 plays move, and you can animate your own. Pro is €6/month or €49/year; Club (up to 10 coaches, shared library) is €99/year, both with a 7-day free trial.
 
 CourtDraw works entirely in the browser as a Progressive Web App: it works offline after the first visit, requires no download, and needs no account for the free tier. Drawing tools include arrows, dashed arrows, curves, zones, text, and an eraser, plus sport-specific player tokens that are pre-positioned automatically. A play can be shared by link or exported as PNG on every plan. Pro adds all 38 courts, unlimited saves and training sessions, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.
 
@@ -9,7 +9,7 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 - [Open the app](https://courtdraw.app/courtdraw-app.html): Start drawing immediately, no sign-up needed.
 - [Homepage](https://courtdraw.app/): Overview, pricing, and FAQ.
 - [All sports](https://courtdraw.app/sports/): Directory of all 33 sports, on 38 courts.
-- [Community library](https://courtdraw.app/community): 130 ready-made plays in 15 sports, free to open, and the plays coaches publish. 30 of them move free, step by step: 2 plays in each of 15 sports. With Pro all of them move.
+- [Community library](https://courtdraw.app/community): 160 ready-made plays in 21 sports, free to open, and the plays coaches publish. 42 of them move free, step by step: 2 plays in each of 21 sports. With Pro all of them move.
 - [Coach profile pages](https://courtdraw.app/c/): Each coach who publishes to the Community library gets a public page at `/c/<username>` listing their plays.
 - Embeddable widget: a play shared by link can be embedded read-only on an external site via `<iframe src="https://courtdraw.app/embed.html#s=...">`. The code is on the page of the shared play, when it is opened on a computer.
 
@@ -24,11 +24,12 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 - [Free vs. Pro Tactics Board: What Actually Matters](https://courtdraw.app/guides/free-vs-pro-tactics-board-comparison/): What's actually different on the free plan, feature by feature.
 - [CourtDraw for Clubs](https://courtdraw.app/clubs/): One tactics board for a whole coaching staff — 33 sports, shared play library, club branding. 99 euros a year for up to ten coaches.
 - [Tactics Board for PE Teachers](https://courtdraw.app/pe-teachers/): One board for a whole PE class, with beginner plays from six sports. Free on one court, no account needed.
+- [What Would You Play?](https://courtdraw.app/what-would-you-play/): A quiz for coaches with five moments from five sports. The play stops, the coach chooses, and the play goes on. Free, no account needed.
 - [Tactics Board Apps Compared](https://courtdraw.app/compare/): What to check before choosing a tactics board, what CourtDraw answers, and links to other tools.
 - [Coaching a Sport You've Never Played](https://courtdraw.app/guides/coaching-a-sport-you-have-never-played/): A four-block first practice plan for PE teachers and volunteer coaches assigned a sport outside their own background.
 - [Padel Positioning Drills for Beginners](https://courtdraw.app/guides/padel-positioning-drills-for-beginners/): The positioning habits that separate beginner padel players from intermediate ones.
 - [Build a Reusable Coaching Play Library](https://courtdraw.app/guides/how-to-build-a-reusable-coaching-play-library/): A naming and organizing system for saved plays that scales across a season.
-- [Best Tactics Board Apps: How to Actually Choose](https://courtdraw.app/guides/best-tactics-board-apps/): A framework comparing whiteboards, generic drawing apps, video analysis tools, and dedicated tactics boards.
+- [Best Tactics Board Apps for Coaches, Compared](https://courtdraw.app/guides/best-tactics-board-apps/): Six tactics boards and CourtDraw side by side: sports, free plan, price, and whether a play moves. Read on the makers' own pages on 1 January 2027.
 
 ## Sport tactics boards
 

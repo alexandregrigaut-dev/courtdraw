@@ -15,7 +15,7 @@ const SPORT_BALL_TYPE = {
   american_football:'american_football',
   field_hockey:'hockey_ball', indoor_hockey:'hockey_ball',
   floorball:'hockey_ball', lacrosse:'hockey_ball',
-  ice_hockey:'puck', roller_hockey:'puck',
+  ice_hockey:'puck', roller_hockey:'hockey_ball',
 };
 
 function ballSvg(courtId) {

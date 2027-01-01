@@ -79,6 +79,19 @@ test('the library in the app has every play once', async () => {
   await ctx.close();
 });
 
+test('the list opens on the sport of the court, also where two names begin the same way', async () => {
+  const { ctx, page } = await open('/app');
+  const opens = await page.evaluate(() => {
+    const own = _getCommCurrentPlays, before = state.courtId, at = id => { state.courtId = id; return sportOfCourt(); }, now = {};
+    for (const p of own()) if (!p.author && !/^coach/.test(p.id)) now[p.courtId] = [p.sport, at(p.courtId)];
+    _getCommCurrentPlays = () => [...own(), { id: 'x1', sport: 'Rugby League', courtId: 'rugby_league' }, { id: 'x2', sport: '5-a-side', courtId: 'futsal_mini' }];
+    const two = [at('rugby_league'), at('futsal_mini'), at('rugby_union'), at('futsal'), at('football_half'), at('badminton_doubles')]; _getCommCurrentPlays = own; state.courtId = before; return { now, two };
+  });
+  for (const [court, [want, got]] of Object.entries(opens.now)) assert(want === got, `${court} opens ${got}, not ${want}`);
+  assert(opens.two.join() === 'Rugby League,5-a-side,Rugby,Futsal,Football,Badminton', opens.two.join());
+  await ctx.close();
+});
+
 test('CourtDraw Team is a plain name, a coach is a link', async () => {
   const { ctx, page } = await open('/app');
   await page.evaluate(() => openCommunityLibrary());

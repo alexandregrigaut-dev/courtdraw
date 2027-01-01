@@ -18,7 +18,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed
 const all = wrong => assert(!wrong.length, `${wrong.length}: ${wrong.join('; ')}`);
 
 const PLAYS = require(path.join(ROOT, 'tactics-library.js'));
-const { PLAY_PAGES, addressOf, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
+const { PLAY_PAGES, SPORTS, addressOf, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const COURTS = require(path.join(ROOT, 'src/court-svgs.js'));
 const { playToSvg } = require(path.join(ROOT, 'netlify/functions/_play-render.js'));
 const px = t => ({ ...t, x: t.pct[0] * 1000, y: t.pct[1] * 600 });
@@ -26,9 +26,9 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
 const pt = ([x, y]) => ({ x, y });
 
-test('there are 130 plays in 15 sports, open to everybody, each with its own id and words', () => {
-  assert(PLAYS.length === 130, `${PLAYS.length} plays`);
-  assert(new Set(PLAYS.map(p => p.sport)).size === 15, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
+test('every sport has at least five plays and the 130 of before are still there, open to everybody, each with its own id and words', () => {
+  const each = {}; for (const p of PLAYS) each[p.sport] = (each[p.sport] || 0) + 1;
+  all(Object.entries(each).filter(([s, n]) => n < 5 || !Object.values(SPORTS).includes(s)).map(([s, n]) => `${s}: ${n}`)); assert(PLAYS.length >= 130, `${PLAYS.length} plays`);
   assert(PLAYS.every(p => !('tier' in p)), 'a play is marked free or pro');
   for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === PLAYS.length, `two plays with the same ${k}`);
   all(PLAYS.filter(p => !/^[a-z0-9_]{6,64}$/.test(p.id) || !p.name || p.description.length < 40 || !COURTS[p.courtId] || !/^(Offense|Defense|Set Piece|Drill)$/.test(p.category)).map(p => p.id));
@@ -64,7 +64,7 @@ const OUTSIDE = {
   football_corner_near_post: ['RW'], football_short_corner: ['RW'], basketball_baseline_box: ['SF'], basketball_press_break: ['PF'], basketball_221_press: ['PF'], basketball_sideline_line: ['SF'], football_throw_in: ['RB'], futsal_kick_in: ['AL'], netball_goal_line_throw_in: ['GK'], netball_zone: ['GK'],
   rugby_lineout_off_top: ['2'], fieldhockey_penalty_corner: ['INJ', 'GK', 'D1', 'D2', 'D3'], fieldhockey_pc_defence: ['GK', 'R1', 'R2', 'P1', 'P2'], volleyball_w_receive: ['P1'], volleyball_62_rotation: ['P1'], volleyball_42_rotation: ['P1'],
 };
-const BASELINE = /^(tennis|pickleball)/;
+const BASELINE = /^(tennis|pickleball|beach_tennis)/;
 test('every player stands inside the lines, or where the rules put them', () => {
   const wrong = [];
   for (const p of PLAYS) {
@@ -122,8 +122,7 @@ test('the plays of before are hidden by their id, and lead to a new play or to t
 });
 
 // ── The pages ────────────────────────────────────────────────────────────────
-const PAGE = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey', Lacrosse: 'lacrosse',
-  Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
+const PAGE = Object.fromEntries(Object.entries(SPORTS).map(([page, sport]) => [sport, page]));
 const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d));
 // Our ads lead to the pages of basketball and football: they name six plays each, and lead on to the list of all.
 const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs'))), NOT_ON_PAGE = PLAYS.filter(p => AD[p.sport]?.plays && !AD[p.sport].plays[1].includes(p.id)).map(p => p.id);
@@ -140,7 +139,7 @@ test('the page of a sport lists its own plays, each with a link that opens it; t
 test('every play on the page of its sport has its board, drawn in the page itself', () => {
   const wrong = [];
   for (const sport of new Set(PLAYS.map(p => p.sport))) {
-    const file = `${{ Rugby: 'rugby-union' }[sport] || sport.toLowerCase().replace(/ /g, '-')}-tactics-board/index.html`, page = read(file);
+    const file = `${PAGE[sport]}-tactics-board/index.html`, page = read(file);
     const part = page.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/)[0];
     const cards = part.split('<div class="play-card">').slice(1), ids = [...page.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
     if (cards.length !== PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id)).length || cards.some(c => !/<svg [^>]*viewBox="0 0 1000 600"[^>]*role="img"/.test(c.split('play-card-name')[0]))) wrong.push(`${file}: a card without a board`);
