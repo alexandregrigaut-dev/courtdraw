@@ -140,12 +140,12 @@ const changed = ({ from = 'price_month', to = 'price_year', over = {} } = {}) =>
   return webhook({ headers: { 'stripe-signature': 's' }, body: JSON.stringify({ id: 'evt_2', type: 'customer.subscription.updated', created: clock / 1000, data: { object: s, previous_attributes: { items: { data: [{ id: 'si_1', price: price(from) }] }, billing_cycle_anchor: START } } }) }); };
 const paidBill = (more = {}) => { const b = invoice({ subscription_details: { proration_date: secs(NOW) } }); return { ...b, status: 'paid', amount_paid: b.amount_due, ...more }; };
 test('paid: still Pro, no welcome again, and one email with the payment, the price and the 14 days, word for word', async () => {
-  world(); bill = paidBill(); await changed(); same([mails, users.u1.plan, users.u1.yearlySince], [['yearlyStarted'], 'pro', '2027-01-20T10:00:00.000Z'], 'after');
+  world(); bill = paidBill(); await changed(); same([mails, users.u1.plan, users.u1.yearlySince, users.u1.yearlyPaid], [['yearlyStarted'], 'pro', '2027-01-20T10:00:00.000Z', '€44.94'], 'after');
   const [m] = letters, flat = s => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]*>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
   same([m.to, m.subject], ['coach@x.com', 'Your CourtDraw Pro plan is now yearly'], 'to');
   const SAYS = ['You are on the yearly plan', 'Thank you. Your payment of €44.94 is in, and your year starts today. That is €49 for the year, less €4.06 for what was left of your month.', 'Everything you saved is still there, and nothing changes in the app.',
     'YOUR SUBSCRIPTION', 'Plan: CourtDraw Pro', 'Price: €49 every year', 'Next payment: 20 January 2028', 'To cancel: in the app, account menu, Manage billing. You keep Pro until the end of the time you paid for.',
-    'Until 3 February 2027 you can also withdraw from the contract, without giving a reason, and get your yearly payment back in full:', "You're receiving this because you changed your CourtDraw Pro plan to yearly."];
+    'Until 3 February 2027 you can also withdraw from the contract, without giving a reason, and get a full refund of the yearly payment:', "You're receiving this because you changed your CourtDraw Pro plan to yearly."];
   for (const [what, text] of [['html', flat(m.html)], ['text', m.text.replace(/\s+/g, ' ')]]) { let at = 0; for (const s of SAYS) { const i = text.indexOf(s, at); assert(i >= 0, `${what}: ${s}\n${text}`); at = i; } assert(!/undefined|null|NaN/.test(text), what); }
   assert(m.html.includes('href="https://courtdraw.app/withdraw"') && m.text.includes('https://courtdraw.app/withdraw'), 'the way to withdraw');
 });
@@ -156,9 +156,9 @@ test('told twice by Stripe it is one email, and a later change gets its own', as
 test('something else on the invoice: what was paid, without a sum that does not add up', async () => {
   world(); extra = -200; bill = paidBill(); await changed(); assert(letters[0].text.includes('Your payment of €42.94 is in, and your year starts today.') && !letters[0].text.includes('less €'), letters[0].text);
 });
-test('no answer from Stripe about the invoice: the email names no amount, and the 14 days count all the same', async () => {
-  world(); bill = { get status() { throw new Error('no connection'); } }; const old = console.error; console.error = () => {}; try { await changed(); } finally { console.error = old; }
-  same([mails, users.u1.yearlySince], [['yearlyStarted'], '2027-01-20T10:00:00.000Z'], 'after'); assert(letters[0].text.includes('Thank you. Your year starts today.') && !/payment of/.test(letters[0].text), letters[0].text);
+test('no answer from Stripe about the invoice: nothing is said, and Stripe tells us again until it is known', async () => {
+  world(); bill = { get status() { throw new Error('no connection'); } }; let threw = false; try { await changed(); } catch { threw = true; }
+  same([threw, mails, users.u1.yearlySince], [true, [], undefined], 'no answer'); bill = paidBill(); await changed(); same([mails, users.u1.yearlySince, users.u1.yearlyPaid], [['yearlyStarted'], '2027-01-20T10:00:00.000Z', '€44.94'], 'told again');
 });
 test('an invoice that is still open: no email that says it is paid', async () => { world(); await changed(); same([mails, users.u1.yearlySince], [[], '2027-01-20T10:00:00.000Z'], 'after'); });
 test('no such email for any other change', async () => {

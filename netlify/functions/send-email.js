@@ -624,7 +624,7 @@ const templates = {
         : 'Thank you. Your year starts today.',
       'Everything you saved is still there, and nothing changes in the app.',
     ],
-    button: 'Open the app', url: inApp(''), ...yourSubscription('pro', { ...facts, back: 'your yearly payment back in full' }), always: true,
+    button: 'Open the app', url: inApp(''), ...yourSubscription('pro', { ...facts, back: 'a full refund of the yearly payment' }), always: true,
     footerNote: "You're receiving this because you changed your CourtDraw Pro plan to yearly.",
   }),
 

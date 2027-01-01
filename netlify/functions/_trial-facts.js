@@ -53,13 +53,10 @@ function trialFacts(sub, { changed = false } = {}) {
 }
 
 // After the change from monthly to yearly: what was paid, and the 14 days from that
-// day. `invoice` is null when Stripe did not answer. `rest` is what was left of the
-// month, and only there when the sum adds up.
+// day. `rest` is what was left of the month, and only there when the sum adds up.
 function yearlyFacts(sub, since, invoice) {
-  const facts = { ...trialFacts(sub), withdrawDate: formatDate(Date.parse(since) / 1000 + WITHDRAWAL_DAYS * DAY), paid: '', rest: '' };
-  if (!invoice) return facts;
   const rest = ((invoice.lines && invoice.lines.data) || []).reduce((sum, l) => sum - Math.min(l.amount, 0), 0);
-  return { ...facts, paid: formatMoney(invoice.amount_paid, invoice.currency),
+  return { ...trialFacts(sub), withdrawDate: formatDate(Date.parse(since) / 1000 + WITHDRAWAL_DAYS * DAY), paid: formatMoney(invoice.amount_paid, invoice.currency),
     rest: rest && sub.items.data[0].price.unit_amount - rest === invoice.amount_paid ? formatMoney(rest, invoice.currency) : '' };
 }
 

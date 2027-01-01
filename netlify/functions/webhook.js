@@ -540,7 +540,7 @@ exports.handler = async (event) => {
 
     // 5. From monthly to yearly (change-to-yearly.js). Stripe puts the new price on
     //    only when the payment is in. The 14 days to withdraw count from here, so
-    //    the day is written down first, whatever happens to the email.
+    //    the day and what was paid are written down for withdraw.js.
     const now = sub.items && sub.items.data && sub.items.data[0], before = prev.items && prev.items.data && prev.items.data[0];
     if (sub.status === 'active' && before && before.price && before.price.id === process.env.STRIPE_PRICE_ID_PRO_MONTHLY
       && now && now.price && now.price.id === process.env.STRIPE_PRICE_ID_PRO_YEARLY) {
@@ -548,14 +548,14 @@ exports.handler = async (event) => {
       const since = new Date((now.current_period_start || stripeEvent.created) * 1000).toISOString();
       if (!snap.empty && snap.docs[0].data().yearlySince !== since) {   // told twice: one email
         const userData = snap.docs[0].data();
-        await snap.docs[0].ref.update({ yearlySince: since });
-        let invoice = null;
-        try {
-          invoice = await stripe.invoices.retrieve(sub.latest_invoice);
-          if (invoice.status !== 'paid') { console.error(`[yearly] ${sub.id}: the invoice is ${invoice.status}, no email`); invoice = false; }
-        } catch (e) { console.error(`[yearly] could not read the invoice of ${sub.id}: ${e.message}`); invoice = null; }
-        const userEmail = invoice === false ? null : await resolveUserEmail(userData, sub.customer);
-        if (userEmail) await sendEmail('yearlyStarted', userEmail, { facts: yearlyFacts(sub, since, invoice) });
+        // No answer from Stripe is an error here: it sends the event again, and then
+        // the amount is known. Nothing is written down or said before that.
+        const invoice = await stripe.invoices.retrieve(sub.latest_invoice);
+        const paid = invoice.status === 'paid', facts = yearlyFacts(sub, since, invoice);
+        await snap.docs[0].ref.update({ yearlySince: since, yearlyPaid: paid ? facts.paid : null });
+        if (!paid) console.error(`[yearly] ${sub.id}: the invoice is ${invoice.status}, no email`);
+        const userEmail = paid && await resolveUserEmail(userData, sub.customer);
+        if (userEmail) await sendEmail('yearlyStarted', userEmail, { facts });
       }
     }
 

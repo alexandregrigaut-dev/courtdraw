@@ -39,7 +39,7 @@ const requestId = (uid, user) => `${uid}_${String(yearlySince(user) || user.subs
 // over, with the three days more that withdraw.html gives.
 const yearOnly = r => !!r.yearlySince && !(Date.parse(r.at) - Date.parse(r.subscribedAt) < 18 * 864e5);
 const refund = r => (yearOnly(r)
-  ? 'If you withdraw within 14 days of the change to yearly, we cancel your subscription and refund your yearly payment in full. We write to you when that is done.'
+  ? `If you withdraw within 14 days of the change to yearly, we cancel your subscription and refund ${r.yearlyPaid ? `the ${r.yearlyPaid} you paid for the year` : 'your yearly payment in full'}. We write to you when that is done.`
   : 'If you withdraw within the 14-day period, we cancel your subscription and refund everything you paid for it. We write to you when that is done.');
 
 function buildRequest(uid, email, user, name) {
@@ -49,13 +49,14 @@ function buildRequest(uid, email, user, name) {
     stripeCustomerId: user.stripeCustomerId || null,
     subscribedAt: user.subscribedAt || null,
     yearlySince: yearlySince(user),
+    yearlyPaid: (yearlySince(user) && user.yearlyPaid) || null,
     trialEndsAt: user.trialEndsAt || null,
     at: new Date().toISOString(),
     pending: true, customerEmailSent: false, ownerEmailSent: false,
   };
 }
 
-const publicView = (id, r) => ({ id, at: r.at, when: when(r.at), emailSent: r.customerEmailSent === true, yearOnly: yearOnly(r) });
+const publicView = (id, r) => ({ id, at: r.at, when: when(r.at), emailSent: r.customerEmailSent === true, yearOnly: yearOnly(r), yearlyPaid: r.yearlyPaid || null });
 
 // ── The emails ────────────────────────────────────────────────────────────────
 
@@ -95,7 +96,7 @@ function ownerEmail(id, r) {
     ['A customer has withdrawn. Nothing has been cancelled or refunded: please do both in Stripe.'],
     [['Received', when(r.at)], ['Name', r.name], ['Account', r.email], ['Contract', contract(r)],
      ['Days since the subscription started', from === null ? 'unknown' : from],
-     ...(r.yearlySince ? [['Days since the change to yearly', days(r.yearlySince)], ['To refund', yearOnly(r) ? `The yearly payment of ${day(r.yearlySince)}` : 'Everything that was paid for the subscription']] : []),
+     ...(r.yearlySince ? [['Days since the change to yearly', days(r.yearlySince)], ['To refund', yearOnly(r) ? `${r.yearlyPaid ? `${r.yearlyPaid}, the` : 'The'} yearly payment of ${day(r.yearlySince)}` : 'Everything that was paid for the subscription']] : []),
      ['Trial ends', r.trialEndsAt ? day(r.trialEndsAt) : 'unknown'],
      ['Refund due by', day(Date.parse(r.at) + 14 * 864e5)],
      ['Stripe', r.stripeCustomerId ? `https://dashboard.stripe.com/customers/${r.stripeCustomerId}` : 'no Stripe customer on this account'],

@@ -29,7 +29,7 @@ exports.handler = async (event) => {
   if (event.httpMethod === 'GET') {
     const snap = status.customer ? await ref.get() : null;
     return answer(200, {
-      ...status, email: email || null, plan: user.plan || 'free', subscribedAt: user.subscribedAt || null, yearlySince: yearlySince(user),
+      ...status, email: email || null, plan: user.plan || 'free', subscribedAt: user.subscribedAt || null, yearlySince: yearlySince(user), yearlyPaid: (yearlySince(user) && user.yearlyPaid) || null,
       request: snap && snap.exists ? publicView(ref.id, snap.data()) : null,
     });
   }
