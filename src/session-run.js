@@ -16,6 +16,7 @@
 #session-run button { color: #fff; font: 700 16px system-ui, sans-serif; border-radius: 12px; border: 1px solid #475569; background: #1e293b; min-height: 44px; padding: 0 14px; }
 #session-run button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 #session-run .sr-exit { flex-shrink: 0; white-space: nowrap; }
+.sr-make { min-height: 52px; margin-top: 8px; padding: 0 22px; border-radius: 14px; border: 2px solid #93c5fd; background: transparent; color: #fff; font: 800 17px system-ui, sans-serif; }
 .sr-pro { flex: 0 0 98px; font-size: 13px; line-height: 1.25; text-align: right; color: #cbd5e1; } .sr-pro[hidden], .sr-pro:not([hidden]) + .sr-play { display: none; }
 #session-run .sr-anew { font-size: 13px; padding: 0 8px; white-space: nowrap; }
 .sr-stage { grid-area: stage; min-height: 0; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -255,6 +256,16 @@
     $('.sr-play').style.visibility = 'hidden';
     $('.sr-side').prepend($('.sr-clock')); $('.sr-clock').style.visibility = 'hidden'; $('.sr-clock').style.fontSize = '';
     stage.innerHTML = `<div class="sr-words" role="status"><div class="sr-icon" aria-hidden="true">✅</div><p class="sr-done">Done: ${n} block${n > 1 ? 's' : ''}${min ? `, ${min} minute${min > 1 ? 's' : ''}` : ''}</p></div>`;
+    // Who got this training from a coach can make one: an empty one, in the same sport.
+    if (!run.shared || run.after || !mayAddSession()) return;
+    const session = run.session;
+    stage.firstChild.insertAdjacentHTML('beforeend', `<button type="button" class="sr-make">Make your own training${state.isPro || state.isClub || planUnknown() ? '' : ', free'}</button>`);
+    stage.querySelector('.sr-make').onclick = () => {
+      try { gtag('event', 'button_use', { button: 'session_make_own', event_category: 'engagement' }); } catch {}
+      close(); window.sessionShare.leave(session);
+      const court = courtOfSession(session);
+      openSessionBuilder('plan', { fresh: true, sport: court ? window.sessionBuilder.sportOf(court) : undefined });
+    };
   }
 
   // ── The screen ──
