@@ -1,5 +1,5 @@
 // The pages of the sports that scripts/ad-pages.mjs writes as a whole: basketball
-// and football, where our ads lead to, futsal and volleyball. What they promise is
+// and football, where our ads lead to, futsal, volleyball, handball, ice hockey and netball. What they promise is
 // compared with the app's own lists, and the first screen is measured on a phone.
 //
 // Run: node tests/ad-pages.mjs [part of a test name]
@@ -54,7 +54,16 @@ const PAGE = {
     links: ['/app?court=futsal', '/app?court=futsal_mini', '/5-a-side-tactics-board/', '/football-tactics-board/', '/beach-soccer-tactics-board/', '/rugby-union-tactics-board/', '/rugby-league-tactics-board/', '/tennis-tactics-board/'] },
   volleyball: { name: 'Volleyball', court: 'volleyball', play: 'volleyball_pass_set_hit', h1: 'Volleyball Tactics Board and Play Designer', title: 'Volleyball Tactics Board — Draw & Share Plays | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Volleyball Plays Free', price: '(about $7 or $59)',
     kept: ['Rotation and System', 'Serve Receive Formations', 'Attack Patterns by Rotation', 'Blocking Systems', 'Libero Responsibilities'], intro: "Volleyball's six-player rotation system", never: /touchline|\bpitch\b|customise|defence|centre/i,
-    links: ['/app?court=volleyball', '/beach-volleyball-tactics-board/', '/fistball-tactics-board/', '/tennis-tactics-board/', '/padel-tactics-board/', '/pickleball-tactics-board/'] },
+    links: ['/app?court=volleyball', '/beach-volleyball-tactics-board/', '/fistball-tactics-board/', '/tennis-tactics-board/', '/padel-tactics-board/', '/pickleball-tactics-board/', '/match-day/volleyball/'] },
+  handball: { name: 'Handball', court: 'handball', play: 'handball_60_defence', h1: 'Handball Tactics Board and Formation Maker', title: 'Handball Tactics Board Online, Free | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Handball Plays Free', price: '(about £5 or £45)',
+    kept: ['Defensive Systems', 'Attacking Formations', 'Fast Break Organisation', '7-Metre Throw (Penalty)'], intro: 'Handball is a game of structured systems', never: /\bdefense|\bcenter\b|customize|practice|\bpitch\b/i,
+    links: ['/app?court=handball', '/beach-handball-tactics-board/', '/basketball-tactics-board/', '/netball-tactics-board/', '/korfball-tactics-board/', '/tennis-tactics-board/'] },
+  'ice-hockey': { name: 'Ice Hockey', court: 'ice_hockey', play: 'icehockey_umbrella', h1: 'Ice Hockey Tactics Board and Play Designer', title: 'Ice Hockey Whiteboard Online: Draw Plays Free | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Hockey Plays Free', price: '(about $7 or $59)',
+    kept: ['Breakout Systems', 'Forecheck Systems', 'Power Play Formation', 'Defensive Zone Coverage'], intro: "Ice hockey's speed", never: /defence|centre|customise|practise|touchline/i,
+    links: ['/app?court=ice_hockey', '/field-hockey-tactics-board/', '/roller-hockey-tactics-board/', '/indoor-hockey-tactics-board/', '/floorball-tactics-board/', '/tennis-tactics-board/', '/match-day/ice-hockey/'] },
+  netball: { name: 'Netball', court: 'netball', play: 'netball_circle_feed', h1: 'Netball Tactics Board and Play Designer', title: 'Netball Tactics Board & Whiteboard Online | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Netball Plays Free', price: '(about £5 or £45)',
+    kept: ['Centre Pass Patterns', 'Circle Edge Attack', 'Defensive Systems'], intro: "Netball's strict positional zones", never: /\bdefense|\bcenter\b|customize|practice|\bpitch\b|touchline/i,
+    links: ['/app?court=netball', '/handball-tactics-board/', '/beach-handball-tactics-board/', '/basketball-tactics-board/', '/korfball-tactics-board/', '/tennis-tactics-board/', '/match-day/netball/'] },
 };
 const GUIDES = ['how-to-build-a-training-session-plan/', 'how-to-build-a-reusable-coaching-play-library/', 'digital-vs-whiteboard-coaching/', ''].map(g => `/guides/${g}`);
 for (const [sport, want] of Object.entries(PAGE)) {
@@ -65,7 +74,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
     const about = [/name="description" content="([^"]*)"/, /og:description" content="([^"]*)"/, /twitter:description" content="([^"]*)"/].map(re => s.match(re)[1]); assert(new Set(about).size === 1 && about[0].length <= 160, about.join('\n'));
     const h1 = [...s.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)]; assert(h1.length === 1 && text(h1[0][1]) === want.h1, 'H1');
     const h2 = [...s.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => text(m[1])); none(want.kept.filter(h => !h2.includes(h)));
-    const h3 = [...s.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map(m => text(m[1])); none([`Is there a free ${sport} tactics board?`, `How do I draw ${sport} plays online?`, 'Does it work on iPad and offline?'].filter(h => !h3.includes(h)));
+    const h3 = [...s.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map(m => text(m[1])); none([`Is there a free ${sport.replace('-', ' ')} tactics board?`, `How do I draw ${sport.replace('-', ' ')} plays online?`, 'Does it work on iPad and offline?'].filter(h => !h3.includes(h)));
     const n = (s.match(/class="related-link"/g) || []).length; assert(n === (want.links ? 12 : 13), `a related link is lost: ${n}`);
     if (want.links) none([...want.links, ...GUIDES, '/community', '/sports/', '/', ...PLAYS.filter(p => p.sport === want.name).flatMap(p => [`/app?play=${p.id}`, addressOf(PLAY_PAGES.find(q => q.id === p.id))])].filter(a => !s.includes(`href="${a}"`)));
   });
@@ -82,7 +91,8 @@ for (const [sport, want] of Object.entries(PAGE)) {
     assert(s.includes(`All ${COURTS} courts${sport === 'football' ? ' and pitches' : ''}`), 'the number of courts'); assert(s.includes(want.price) && /€6 a month or €49 a year/.test(s), 'the price');
     const six = [...main().matchAll(/class="play-card-name"><a href="([^"]+)"/g)].map(m => (PLAY_PAGES.find(p => addressOf(p) === m[1]) || { id: m[1].replace(/^\/play\//, '') }).id); const all = want.order ? want.order.map(p => `${sport}_${p}`) : PLAYS.filter(p => p.sport === want.name).map(p => p.id); assert(six.join() === all.join() && six.length > 3, six.join());
     if (sport === 'basketball') assert(PLAYS.filter(p => p.sport === 'Basketball' && want.order.includes(p.id.replace('basketball_', ''))).every(p => p.courtId === 'basketball_half'), 'not all on the half court');
-    else { const names = getFormations(want.court).map(f => f.name); assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); assert(/<div class="box">(?:(?!<\/div>)[\s\S])*class="chips"/.test(s0) && !/class="chips"/.test(s0.match(/<section class="sp-hero[\s\S]*?<\/section>/)[0]), 'the formations push the play down'); }
+    else { const names = (getFormations(want.court) || []).map(f => f.name);   // netball has none
+       assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); if (names.length) assert(/<div class="box">(?:(?!<\/div>)[\s\S])*class="chips"/.test(s0) && !/class="chips"/.test(s0.match(/<section class="sp-hero[\s\S]*?<\/section>/)[0]), 'the formations push the play down'); }
     assert(list('Pro adds').indexOf(SESSIONS) === 2, `sessions: ${list('Pro adds')}`);
     const prices = read('index.html'), of = c => prices.match(new RegExp(`${c}: \\{[^}]*proMonthly: (\\d+)[^}]*proYearly: (\\d+)`)).slice(1).join(); assert(of('EUR') === '6,49' && of(/£/.test(want.price) ? 'GBP' : 'USD') === want.price.match(/\d+/g).join(), 'the price in the app is another');
   });
@@ -91,11 +101,11 @@ for (const [sport, want] of Object.entries(PAGE)) {
     assert(new RegExp(`<section class="sp-hero[\\s\\S]*href="/app\\?play=${want.play}"[\\s\\S]*?</section>`).test(s), 'the ready-made play'); assert(!page().includes('courtdraw-app.html?court='), 'an old address'); assert(text(s.match(/<section class="[^"]*sp-cta[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/)[1]) === want.last, 'the last heading');
   });
   test(`${sport}: the first screen, from a small phone to a computer`, async b => {
-    for (const [w, h, upright] of [[360, 740, 1], [390, 844, 1], [768, 1024, 0], [1280, 760, 0]]) {
+    for (const [w, h, upright] of [[320, 690, 1], [360, 740, 1], [390, 844, 1], [768, 1024, 0], [1280, 760, 0]]) {
       const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.origin !== BASE, r => r.abort()); const wrong = []; p.on('pageerror', e => wrong.push(e.message)); await p.goto(`${BASE}/${sport}-tactics-board/`);
       const got = await p.evaluate(() => { const c = document.getElementById('pc-bar'); if (c) c.remove(); const l = [...document.querySelectorAll('.device > svg')].filter(s => s.getBoundingClientRect().width), r = l[0].getBoundingClientRect(), btn = document.querySelector('.sp-hero .btn-primary').getBoundingClientRect();
-        return { n: l.length, alt: l[0].closest('[aria-label]').getAttribute('aria-label'), top: r.top, high: r.height, wide: r.width, over: document.documentElement.scrollWidth - innerWidth, btn: [btn.bottom, btn.height], letters: [...l[0].querySelectorAll('text')].map(t => { const b = t.getBoundingClientRect(); return b.width > 0 && b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= r.bottom; }) }; });
-      assert(got.n === 1 && /CourtDraw/.test(got.alt), `${w}: ${got.n} pictures`); assert(got.over <= 0, `${w}: ${got.over} px too wide`); assert(got.top + got.high / 2 <= h, `${w}: half of the picture is at ${got.top + got.high / 2} of ${h}`);
+        return { n: l.length, alt: l[0].closest('[aria-label]').getAttribute('aria-label'), frame: [document.querySelector('.device').getBoundingClientRect().left, document.querySelector('.device').getBoundingClientRect().right], top: r.top, high: r.height, wide: r.width, over: document.documentElement.scrollWidth - innerWidth, btn: [btn.bottom, btn.height], letters: [...l[0].querySelectorAll('text')].map(t => { const b = t.getBoundingClientRect(); return b.width > 0 && b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= r.bottom; }) }; });
+      assert(got.n === 1 && /CourtDraw/.test(got.alt), `${w}: ${got.n} pictures`); assert(got.over <= 0, `${w}: ${got.over} px too wide`); assert(got.frame[0] >= 0 && got.frame[1] <= w, `${w}: the picture goes from ${got.frame}`); assert(got.top + got.high / 2 <= h, `${w}: half of the picture is at ${got.top + got.high / 2} of ${h}`);
       assert(got.btn[0] < h && got.btn[1] >= 44, `${w}: the button`); assert(got.letters.length > 4 && got.letters.every(Boolean), `${w}: a player is cut off`); if (sport === 'football') assert(upright || got.wide > got.high, `${w}: the wrong way up`); assert(!wrong.length, wrong.join()); await p.close();
     }
   }, 'browser');
@@ -103,16 +113,30 @@ for (const [sport, want] of Object.entries(PAGE)) {
 // 390 x 664 is what Safari leaves of the page on an iPhone. The question about cookies takes 64 px
 // of it on the first visit; the font of the test computers is wider and breaks the heading once more.
 test('on a phone the play starts by itself, without scrolling, on every page our ads lead to as well', async b => {
-  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1]]) for (const at of ['futsal-tactics-board', 'volleyball-tactics-board', 'basketball-tactics-board', 'football-tactics-board', 'pe-teachers']) {
+  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1]]) for (const at of ['futsal-tactics-board', 'volleyball-tactics-board', 'handball-tactics-board', 'ice-hockey-tactics-board', 'netball-tactics-board', 'basketball-tactics-board', 'football-tactics-board', 'pe-teachers']) {
     const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.origin !== BASE, r => r.abort()); if (!asks) await p.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }))); await p.goto(`${BASE}/${at}/`);
     await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
   }
 }, 'browser');
-test('volleyball: the line to Match Day stands once, below the other sports', () => {
-  const all = [...read('volleyball-tactics-board/index.html').matchAll(/class="match-day-link"/g)], related = read('volleyball-tactics-board/index.html').match(/<section class="sp-section sp-related"[\s\S]*?<\/section>/)[0];
-  assert(all.length === 1 && /<\/div>\n    <p class="match-day-link"[^>]*>Free with it: <a href="\/match-day\/volleyball\/"[^>]*>line-up sheet for volleyball<\/a><\/p>\n  <\/div>/.test(related), related.slice(-400));
+const MATCH_DAY = [['volleyball', 'line-up sheet for volleyball'], ['ice-hockey', 'line sheet for ice hockey'], ['netball', 'rotation planner for netball']];
+test('the line to Match Day stands once, below the other sports', () => {
+  for (const [sport, words] of MATCH_DAY) {
+    const s = read(`${sport}-tactics-board/index.html`), related = s.match(/<section class="sp-section sp-related"[\s\S]*?<\/section>/)[0];
+    assert((s.match(/class="match-day-link"/g) || []).length === 1 && related.match(/<\/div>\n    <p class="match-day-link"[^>]*>Free with it: <a href="([^"]*)"[^>]*>([^<]*)<\/a><\/p>\n  <\/div>/)?.slice(1).join() === `/match-day/${sport}/,${words}`, sport);
+  }
+  for (const sport of ['basketball', 'football', 'futsal', 'handball']) assert(!read(`${sport}-tactics-board/index.html`).includes('match-day-link'), sport);
 });
-test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball'[\])]/.test(read(f)), f); });
+test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball'[\])]/.test(read(f)), f); });
+// What stood in the coaching parts and was not right. The places of the plays are the ones of our own library.
+test('handball, ice hockey, netball: the coaching part holds to the rules and to our own plays', () => {
+  const part = sport => text(read(`${sport}-tactics-board/index.html`).match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), wrong = (sport, list) => none(list.filter(w => part(sport).includes(w)).map(w => `${sport}: ${w}`)), right = (sport, list) => none(list.filter(w => !part(sport).includes(w)).map(w => `${sport} does not say: ${w}`));
+  wrong('handball', ['inside the 6-metre line', 'inside or near the 6-metre line', 'half-second', 'highest-percentage', 'guaranteed', '70%', '2–3 metres', 'approach angle', 'behind the defence']);
+  right('handball', ['just outside the 6-metre line', 'at the 6-metre line', 'outside the 9-metre line']);
+  wrong('ice-hockey', ['Umbrella (1-3-1)', 'Overload (2-1-2)', '150 km/h', 'below the red line', 'impossible', 'most structured', 'after a line change', 'neutral or offensive zone', 'directly to the far-side winger']);
+  right('ice-hockey', ['Umbrella — one defenseman in the middle at the top, a player on each side and two near the net', '1-3-1 — one defenseman at the point, three players across the middle and one in front of the net']);
+  wrong('netball', ['all seven court zones', 'Every goal begins', 'who has driven into the centre third', 'shooting circle', 'elite', 'GD, and GK']);
+  right('netball', ['three thirds', 'goal circle', 'After every goal', 'The pass has to be received in the centre third', 'GK stays in the goal third']);
+});
 test('volleyball: the coaching part says the same as our page about the rotations', () => {
   const s = text(read('volleyball-tactics-board/index.html').match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), { ROTATIONS } = require(path.join(ROOT, 'scripts/volleyball-rotation.js'));
   none(['three active hitters', 'right-back position when serving', 'three passers in a diagonal row', 'three are free at the net', 'outside hitter is in the front left', 'mid-rotation without a whistle', 'Reading blocking', 'focus entirely on attacking', 'most common undefended'].filter(w => s.includes(w)));
