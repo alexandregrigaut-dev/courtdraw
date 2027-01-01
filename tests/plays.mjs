@@ -178,7 +178,7 @@ test('every link leads somewhere', () => {
 test('the page leads to its sport, to its other plays, and once into the board', () => {
   for (const p of ALL) {
     const m = mainOf(read(file(p)));
-    assert(all(m, /href="\/app([^"]*)"/g).join() === `${p.rotation && p.beats ? `?play=${p.id},` : ''}${p.rotation === '5-1' || MOVING.includes(p) ? '' : `?play=${p.id}&watch=1,`}?play=${p.id}`, `${p.id}: ${all(m, /href="\/app([^"]*)"/g)}`);
+    assert(all(m, /href="\/app([^"]*)"/g).filter(a => a !== `?training=1&add=${p.id}`).join() === `${p.rotation && p.beats ? `?play=${p.id},` : ''}${p.rotation === '5-1' || MOVING.includes(p) ? '' : `?play=${p.id}&watch=1,`}?play=${p.id}`, `${p.id}: ${all(m, /href="\/app([^"]*)"/g)}`);
     assert(m.includes(`href="/${p.sport}-tactics-board/"`), `${p.id}: sport`);
     for (const id of p.related) { const own = ALL.find(x => x.id === id); assert(m.includes(`href="${own ? address(own) : `/play/${id}`}"`), `${p.id}: ${id}`); }
     assert(words(m).includes('Free, no account needed'), `${p.id}: free`);

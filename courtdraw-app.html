@@ -7195,10 +7195,31 @@ function trainingHere(mine) {   // mine: only what the window of the sessions wo
   else if (!mine && !window.__signInKnown) try { all = ['guest', ...new Set(Object.keys(localStorage).map(k => k.match(/^courtdraw_session(?:s|_draft)_(.+)$/)?.[1]).filter(w => w && w !== 'guest'))]; } catch {}
   for (const who of all) {
     let draft = null; try { draft = JSON.parse(localStorage.getItem(of('session_draft', who))); } catch {}
-    const last = draft?.plays?.length ? draft : storedPlays(of('sessions', who)).filter(s => s?.plays).sort((a, b) => playTime(b) - playTime(a))[0];
+    const going = mine && storedPlays(of('sessions', who)).find(s => s?.plays && onCourtAt(s));
+    const last = going || (draft?.plays?.length ? draft : storedPlays(of('sessions', who)).filter(s => s?.plays).sort((a, b) => playTime(b) - playTime(a))[0]);
     if (last) return { ...last, unsaved: last === draft, own: storedPlays(who === 'guest' ? GUEST_TACTICS_KEY : of('tactics', who)) };
   }
   return null;
+}
+// How far it was on court when the page was closed, for some hours (src/session-run.js keeps
+// it); null at its first block, or when the training was changed since.
+function onCourtAt(s) {
+  const user = window.__currentUser;
+  try {
+    const r = JSON.parse(localStorage.getItem(`courtdraw_session_run_${user ? user.uid : 'guest'}`));
+    return r && r.id === s.id && r.ts === s.ts && r.at > 0 && Date.now() - r.t < 4 * 3600e3 && s.plays[r.at] && Array.isArray(r.spent) ? `Go on at block ${r.at + 1} of ${s.plays.length}` : null;
+  } catch { return null; }
+}
+// Straight to the court, from the line at the start.
+async function goOnWith(s) {
+  await planKnown();
+  withSessionScript(() => {
+    let n = 0; const wait = setInterval(() => {   // the part for the court comes after the window
+      if (!window.sessionRun && n++ < 100) return;
+      clearInterval(wait);
+      window.sessionRun ? sessionRun.start(s) : openSessionBuilder('plan');
+    }, 100);
+  });
 }
 // The court of its first play; null when it has only blocks without a drawing.
 function courtOfSession(s) {
@@ -7214,11 +7235,18 @@ function sayTraining() {
   const s = trainingHere(true), key = s && String(s.id);
   if (!s || [...document.querySelectorAll(WINDOWS)].some(isOpen)) return;
   try { if (sessionStorage.getItem('cd_training_said') === key) return; } catch {}
-  const name = (s.name || '').trim(), line = n => (n ? `Your training: <b>${escHtml(n)}</b>` : 'Your training is not finished yet.');
-  const said = sayInRow('training', [line(name), ...[20, 12].filter(n => name.length > n + 2).map(n => line(name.slice(0, n).trim() + '…'))], [['Open', () => openSessionBuilder('plan')], ['✕', () => {}]], 0, null);
+  const name = (s.name || '').trim(), goOn = !s.unsaved && onCourtAt(s), line = n => (n ? `Your training: <b>${escHtml(n)}</b>` : 'Your training is not finished yet.');
+  const said = sayInRow('training', [line(name), ...[20, 12].filter(n => name.length > n + 2).map(n => line(name.slice(0, n).trim() + '…')), 'Your training'], [goOn ? [goOn, () => goOnWith(s)] : ['Open', () => openSessionBuilder('plan')], ['✕', () => {}]], 0, null);
   if (!said) return;
   _askedTraining = null;
+  hideToolCard();
   document.querySelector('#board-strip > button:last-child').setAttribute('aria-label', 'Close');
+}
+// Whether this visit has the line: it stands there, was closed, or comes in a moment.
+function trainingIsSaid() {
+  if (_row?.kind === 'training') return true;
+  try { if (sessionStorage.getItem('cd_training_said')) return true; } catch {}
+  return !!_askedTraining && !hasBegun && !!trainingHere();
 }
 function trainingWasSaid() { const s = trainingHere(true); try { if (s) sessionStorage.setItem('cd_training_said', String(s.id)); } catch {} }
 
@@ -7226,7 +7254,8 @@ const mayAddSession = () => state.isPro || state.isClub || !state.savedSessions.
 const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today.';
 
 // `plan`: they come to plan one, so the session of their coach does not come first.
-// `how`: { sport, fresh: an empty one, again: the one that was open when the page was reloaded }.
+// `how`: { sport, fresh: an empty one, again: the one that was open when the page was reloaded,
+// put: ready-made plays that go into one }.
 function openSessionBuilder(plan, how) {
   try { localStorage.setItem('cd_sessions_opened', '1'); } catch {}
   markSessions();
@@ -8693,7 +8722,8 @@ function maybeShowToolCard(courtId) {
 
   // A shared play opened by a stranger is somebody else's board, not a place
   // to advertise. And two stacked messages would cover the board.
-  const blocked = document.body.classList.contains('share-view') || _mcGaveWay || document.querySelector(OTHER_MESSAGES);
+  // On a visit that speaks of their own training it stays away too.
+  const blocked = document.body.classList.contains('share-view') || _mcGaveWay || trainingIsSaid() || document.querySelector(OTHER_MESSAGES);
 
   if (!_laterVisit || !tool || toolCardDismissed(tool) || seenOften(tool) || blocked) { hideToolCard(); return; }
 
@@ -11226,11 +11256,15 @@ function init() {
   // ?sessions=1, the address in our e-mails: the sessions open for everybody, with and
   // without an account. Who has one waits for their plan, so that their list comes first.
   const _training = trainingHere();
-  const _wantsSessions = _query.get('sessions') === '1';
+  // ?training=1&add=<play>,<play>: the same with these ready-made plays in a training, from
+  // the pages of the plays.
+  const _addThem = _query.get('training') === '1' ? (_query.get('add') || '').split(',').filter(Boolean).slice(0, 20) : null;
+  const _wantsSessions = _query.get('sessions') === '1' || !!_addThem;
   if (_wantsSessions) onceThePlayersAreThere.push(async () => {
     await planKnown();
     history.replaceState(null, '', adKept(location.pathname));   // not again when they reload
-    whenHandIsFree(() => openSessionBuilder('plan'));
+    if (_addThem?.length && !_libraryPlays().length) await loadOwnPlays();
+    whenHandIsFree(() => openSessionBuilder('plan', _addThem ? { put: _addThem } : undefined));
   });
   // Deep-link: load a specific play queued from the /community public page
   if (new URLSearchParams(location.search).get('loadplay') === '1') {
@@ -11354,7 +11388,7 @@ function init() {
   });
 
   const _urlCourt = new URLSearchParams(location.search).get('court');
-  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || (!window.sharedSession && courtOfSession(_training)) || FIRST_BOARD);
+  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || (!window.sharedSession && courtOfSession(_addThem?.length ? { plays: _addThem.map(libraryId => ({ libraryId })) } : _training)) || FIRST_BOARD);
   const court = COURTS.find(c => c.id === startCourtId) || COURTS[0];
   state.courtId = court.id;
   state.courtChosen = _namedCourt || !!_ownPlay;
@@ -12002,8 +12036,12 @@ async function firstStepIn(box, line, play) {
     box.style.background = svg.style.background;
     mine.motion = window.playMotion({ moves, svgs: [svg], show() {} });
     if (mine.motion.still || beats.length < 2) return;
-    const now = beats[0].length;   // a pass and a run at the same time are two sentences
-    line.textContent = `Step${now > 1 ? `s 1 ${now > 2 ? 'to' : 'and'} ${now}` : ' 1'} of ${says.length}: ${beats[0].map(s => s.text.trim()).join(' ')}`;
+    // A pass and a run at the same time are two sentences. Of a whole team that moves at
+    // once, the ones that leave the button on the screen of a small phone.
+    const all = beats[0].map(s => s.text.trim());
+    while (all.length > 1 && all.join(' ').length > 165) all.pop();
+    const now = all.length;
+    line.textContent = `Step${now > 1 ? `s 1 ${now > 2 ? 'to' : 'and'} ${now}` : ' 1'} of ${says.length}: ${all.join(' ')}`;
     const run = () => {
       if (box.getClientRects().length) mine.motion.back();   // before the second step this is the first one
       mine.again = setTimeout(run, moves.beats[0].ms + 2000);
