@@ -373,6 +373,7 @@ const listMain = byId => `<main>
 ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s).sort((a, b) => moves4all(b) - moves4all(a))).map(p => card(addressOf(p), byId(p.id), p.name, p.when, p.sport, moves4all(p))).join('\n')}
     </div>
     <p class="pl-links">More plays to open and draw on: <a href="/community">Community Library</a> · <a href="/sports/">All sports</a></p>
+    <p class="pl-links" style="margin-top:12px">Which play is missing? <a style="padding:14px 0" href="mailto:hello@courtdraw.app?subject=A%20play%20is%20missing">Tell us your sport and the play</a>, and we may draw it next.</p>
   </div>
 </section>
 </main>`;

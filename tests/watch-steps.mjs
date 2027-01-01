@@ -126,6 +126,16 @@ test('app: every play with a page has the link, no other play has one', async ()
   await ctx.close();
 });
 
+// "Which play is missing?": the way to tell us, an e-mail the coach writes, nothing else.
+const MISSING = 'Which play is missing? Tell us your sport and the play, and we may draw it next.', MAIL = 'mailto:hello@courtdraw.app?subject=A%20play%20is%20missing';
+test('/plays/ ends with the question which play is missing', async () => {
+  for (const size of ['small phone', 'iPad', 'computer']) {
+    const [width, height] = SCREENS[size], page = await browser.newPage({ viewport: { width, height } }); await page.route(u => u.origin !== BASE, r => r.abort()); await page.goto(BASE + '/plays/');
+    const s = await page.evaluate(() => { const last = document.querySelector('main').innerText.trim().split('\n').pop(), a = [...document.querySelectorAll('main a[href^="mailto:"]')]; return { last, n: a.length, href: a[0]?.getAttribute('href'), forms: document.querySelectorAll('main form, main input').length, h: a[0]?.getBoundingClientRect().height, wide: document.documentElement.scrollWidth - innerWidth }; });
+    assert(s.last === MISSING && s.n === 1 && s.href === MAIL && !s.forms && s.h >= 44 && s.wide <= 0, `${size}: ${JSON.stringify(s)}`); await page.close();
+  }
+});
+
 for (const size of Object.keys(SCREENS)) test(`app, ${size}: a touch area of 44 px, nothing inside a button, and the cards in line`, async () => {
   const { ctx, page } = await open('/app', { size });
   for (const sport of ['Basketball', 'Volleyball', 'All']) {

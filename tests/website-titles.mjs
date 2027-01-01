@@ -75,6 +75,32 @@ test('futsal has touchlines, no boards', () => {
   assert(read('futsal-tactics-board/index.html').includes('trap the ball at the touchline.'), 'the press ends nowhere');
 });
 
+// Sentences that were wrong against the rules of the sport or against our own board.
+// [what may not stand there any more, what stands there instead]
+const FACTS = {
+  'rugby-union': [[/width view/, 'an accurate full-pitch view'], [/position 7 or 8/, 'back (position 6)'], [/blindside flanker or wing/, 'ball out to the blindside wing'], [/ahead of the pick/, 'the flankers, who stay bound until the ball is out'],
+    [/halfback/, 'quick delivery to the scrum-half'], [/rather than advancing/, 'then slides across']],
+  'american-football': [[/corner route from the outside receiver/, 'hitch route from the outside receiver with a corner route from the inside receiver'], [/seam/, 'the deep middle between the two safeties'], [/where field goal opportunities end/, 'the defense has less field to cover']],
+  squash: [[/T-line/, 'where the short line meets the half-court line'], [/be hit from the T/, 'move the opponent off the T'], [/geometrically true/, 'the same length after each of them'], [/8–10 metres/, 'has to leave the T'], [/aimed at the side wall near the service box/, 'off the front wall, then high onto the side wall']],
+  'beach-volleyball': [[/no teammate/, 'only one partner'], [/signals to the setter/, 'signals to the partner behind them']],
+  'roller-hockey': [[/smaller (?:surface|boards|competitive)/, 'a hard floor instead of ice'], [/(?:goalkeeper|goalie) carries/, 'a defender carries the puck']],
+};
+for (const [sport, list] of Object.entries(FACTS)) test(`${sport}: the page fits the rules of the sport and our board`, () => {
+  const html = read(`${sport}-tactics-board/index.html`), wrong = [];
+  for (const [no, yes] of list) { if (no.test(html)) wrong.push(`still there: ${no}`); if (!html.includes(yes)) wrong.push(`missing: ${yes}`); }
+  // The players stand on the court already, and runs are dashed as in our plays.
+  for (const no of [/from blank court/i, /tokens into position/, /solid arrows for passes and runs/, /arrows for passes and runs/]) if (no.test(html)) wrong.push(`still there: ${no}`);
+  // Google reads the same about the arrows as the coach, in the steps, the answer and its data.
+  const arrows = [...html.matchAll(/solid arrows for ([a-z ]+) and dashed arrows for ([a-z ]+?)(?=,)/g)].map(m => m[0]);
+  if (arrows.length !== 3 || new Set(arrows).size !== 1) wrong.push(`arrows: ${arrows.join(' / ')}`);
+  for (const g of ['scripts/generate-seo-pages.py', 'scripts/generate-seo-pages.js']) {
+    const t = read(g), from = t.search(new RegExp(`['"]?slug['"]?: '${sport}'`)), next = t.slice(from + 9).search(/\n  \{\n\s*['"]?slug/), own = t.slice(from, next < 0 ? undefined : from + 9 + next);
+    if (from < 0) wrong.push(`${g} has no ${sport}`);
+    for (const [no, yes] of list) { if (no.test(own)) wrong.push(`${g} still writes ${no}`); if (!own.includes(yes)) wrong.push(`${g} does not write: ${yes}`); }
+  }
+  assert(!wrong.length, wrong.join('\n      '));
+});
+
 const only = process.argv[2];
 let failed = 0;
 for (const { name, fn } of tests.filter(t => !only || t.name.includes(only))) {
