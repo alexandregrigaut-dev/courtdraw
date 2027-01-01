@@ -44,6 +44,7 @@ const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23
   'rugby_draw_and_pass', 'rugby_hands_wide', 'rugby_lineout_off_top', 'fieldhockey_give_and_go', 'fieldhockey_switch_back', 'fieldhockey_sideline_press', 'handball_fast_break', 'handball_parallel_attack', 'handball_pivot_screen', 'icehockey_breakout', 'icehockey_2_on_1',
   'basketball_flex', 'basketball_spain', 'basketball_backdoor', 'basketball_beat_zone', 'basketball_press_break', 'football_third_man', 'football_cut_back',
   'football_short_corner', 'football_442_shift', 'football_rondo_4v2', 'tennis_i_formation', 'volleyball_62_rotation', 'volleyball_42_rotation', 'volleyball_free_ball', 'tennis_inside_out', 'tennis_serve_volley', 'padel_chiquita', 'padel_australian', 'pickleball_shake_bake', 'pickleball_erne',
+  'handball_cross', 'lacrosse_slide', 'lacrosse_clear', 'netball_zone', 'icehockey_box_kill', 'icehockey_left_wing_lock',
   'volleyball_pipe', 'lacrosse_give_and_go', 'lacrosse_4v3',
   'basketball_3_on_2', 'basketball_sideline_line', 'basketball_screen_away', 'football_throw_in', 'football_wide_free_kick', 'football_switch_play',
   'futsal_31_rotation', 'futsal_22_formation', 'futsal_kick_in', 'futsal_diamond', 'amfootball_curl_flat'];
@@ -317,7 +318,7 @@ test('the pictures on the cards are small files of their own that wait until the
   }
   const files = fs.readdirSync(path.join(ROOT, dir)); assert(files.length === want.size, `${files.length} files, ${want.size} used`);
   for (const f of files) { const s = read(`${dir}/${f}`); assert(/^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(s) && /width="1000" height="600"/.test(s) && s.length < 16000 && !/<(script|image)|href=/.test(s), `${f}: ${s.length}`); }
-  const size = Buffer.byteLength(read('plays/index.html')); assert(size < 90000, `the list has ${size} bytes`);
+  const size = Buffer.byteLength(read('plays/index.html')); assert(size < 900 * ALL.length, `the list has ${size} bytes`);
 });
 test('the basketball page keeps every word until our ads there are over: only the address behind two names is new', () => {
   const m = mainOf(read('basketball-tactics-board/index.html')), cards = m.split('<div class="play-card">').slice(1);

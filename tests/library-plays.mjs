@@ -26,8 +26,8 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
 const pt = ([x, y]) => ({ x, y });
 
-test('there are 100 plays in 15 sports, open to everybody, each with its own id and words', () => {
-  assert(PLAYS.length === 100, `${PLAYS.length} plays`);
+test('there are 106 plays in 15 sports, open to everybody, each with its own id and words', () => {
+  assert(PLAYS.length === 106, `${PLAYS.length} plays`);
   assert(new Set(PLAYS.map(p => p.sport)).size === 15, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
   assert(PLAYS.every(p => !('tier' in p)), 'a play is marked free or pro');
   for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === PLAYS.length, `two plays with the same ${k}`);
@@ -49,7 +49,7 @@ function outline(id) {
 // The rules put these behind a line: the ball comes back into play from there,
 // the keeper stands on it, or the ball is played after it has bounced.
 const OUTSIDE = {
-  football_corner_near_post: ['RW'], football_short_corner: ['RW'], basketball_baseline_box: ['SF'], basketball_press_break: ['PF'], basketball_sideline_line: ['SF'], football_throw_in: ['RB'], futsal_kick_in: ['AL'], netball_goal_line_throw_in: ['GK'],
+  football_corner_near_post: ['RW'], football_short_corner: ['RW'], basketball_baseline_box: ['SF'], basketball_press_break: ['PF'], basketball_sideline_line: ['SF'], football_throw_in: ['RB'], futsal_kick_in: ['AL'], netball_goal_line_throw_in: ['GK'], netball_zone: ['GK'],
   rugby_lineout_off_top: ['2'], fieldhockey_penalty_corner: ['INJ', 'GK', 'D1', 'D2', 'D3'], volleyball_w_receive: ['P1'], volleyball_62_rotation: ['P1'], volleyball_42_rotation: ['P1'],
 };
 const BASELINE = /^(tennis|pickleball)/;
