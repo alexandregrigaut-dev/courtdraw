@@ -31,7 +31,8 @@ const FREE_MOVES = [
   'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net',
   'lacrosse_give_and_go', 'lacrosse_4v3',
   'waterpolo_6_on_5', 'waterpolo_counter',
-  'gaelic_two_pointer', 'gaelic_kick_out'];
+  'gaelic_two_pointer', 'gaelic_kick_out',
+  'fiveaside_diamond', 'fiveaside_corner'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3422,6 +3423,120 @@ const PLAY_PAGES = [
     easier: 'Carry the ball in both hands and leave the solo out.',
     harder: 'Use the weaker foot for the solo and the weaker hand for the pass.',
     related: ['gaelic_two_pointer', 'gaelic_kick_pass', 'gaelic_zonal_arc'],
+  },
+  {
+    id: 'fiveaside_diamond', sport: '5-a-side', show: [110, 600, 100, 500], slug: '1-2-1-diamond', name: '1-2-1 Diamond: Switch the Side', beside: [30, 8],
+    title: '5-a-side Formation 1-2-1: How to Attack | CourtDraw',
+    description: 'The 5-a-side diamond in attack: where the four players of a 1-2-1 stand, when the ball changes sides and who shoots, in four steps.',
+    h1: '5-a-side Tactics: Attack with the 1-2-1 Diamond',
+    when: 'Use it when red defends with four players near the ball and the far side is open.',
+    key: 'Blue attacks in a 1-2-1: DF behind, MU and ML on the sides, FW in front. DF has the ball. Red stands in a diamond too: 1 in front, 2 and 3 on the sides, 4 behind, and GK in the goal. The goalkeeper of blue stays back and is not drawn.',
+    beats: [
+      { steps: [{ do: [0], say: 'DF plays out to MU.' }, { do: [1], say: 'Red 2 goes to the ball.' }, { do: [2], say: 'Red 1 moves across.' }, { do: [3], say: 'Red 3 comes into the middle to help.' }] },
+      { steps: [{ do: [4], say: 'MU plays it back at once.' }, { do: [5], say: 'DF has moved to open the angle.' }, { do: [6], say: 'FW runs towards MU.' }, { do: [7], say: 'Red 4 goes with FW.' }] },
+      { steps: [{ do: [8], say: 'DF plays the ball firmly to the free side.' }, { do: [9], say: 'ML takes it on the move.' }] },
+      { steps: [{ do: [10], say: 'ML shoots across the goal into the far corner.' }, { do: [11], say: 'GK covers the near post.' }] }],
+    points: [
+      'DF has the body open before the ball comes back, so that the next pass needs two touches only.',
+      'ML stays wide and patient, even if nobody seems to look.',
+      'FW runs away from the space, not into it.'],
+    mistakes: [
+      { wrong: 'MU keeps the ball and dribbles against two.', fix: 'The pass back is the idea: it brings red to the wrong side.' },
+      { wrong: 'ML comes inside too soon and stands beside red 3.', fix: 'ML keeps one foot near the side line until DF has the ball again.' }],
+    easier: 'Play four against two, and count one point for each change of sides.',
+    harder: 'If red 3 stays with ML, DF has to see it and play straight to FW.',
+    related: ['fiveaside_two_on_one', 'fiveaside_line_press', 'fiveaside_corner'],
+  },
+  {
+    id: 'fiveaside_two_on_one', sport: '5-a-side', upright: [104, 908, 100, 500], slug: 'two-on-one', name: 'Two-on-One Break', beside: [8, -30],
+    title: '5-a-side Counter-Attack: Two Against One | CourtDraw',
+    description: 'A fast 5-a-side counter-attack: the throw of the goalkeeper, the run with the ball and the pass at the right moment, shown in steps.',
+    h1: '5-a-side Counter-Attack: From the Throw to the Goal',
+    when: 'Use it when your goalkeeper holds the ball and three red players are still near your goal.',
+    key: 'The save is made: blue GK holds the ball, M runs, FW has stayed in front. Red 1 is the last defender, red GK is in the other goal, red 2 has just shot. Four players who are too far away are left out.',
+    beats: [
+      { steps: [{ do: [0], say: 'M starts as soon as the save is made.' }, { do: [1], say: 'GK throws low in front of M.' }] },
+      { steps: [{ do: [2], say: 'M runs with the ball at the defender.' }, { do: [3], say: 'FW stays wide and goes level with the area.' }, { do: [4], say: 'Red 1 has to choose and goes to M.' }, { do: [5], say: 'Red 2 hurries back.' }] },
+      { steps: [{ do: [6], say: 'M plays the ball across to FW.' }, { do: [7], say: 'The goalkeeper goes with the pass.' }] },
+      { steps: [{ do: [8], say: 'FW shoots into the corner that is open now.' }] }],
+    points: [
+      'The throw goes to the side where no red player stands.',
+      'M looks up before the run, then the decision is easy.',
+      'FW stands still for a moment behind the back of red 1: nobody can watch the ball and a player.'],
+    mistakes: [
+      { wrong: 'M passes too early, and red 1 has time to change.', fix: 'M waits until the feet of the defender move.' },
+      { wrong: 'FW runs into the middle.', fix: 'FW stays outside, where the angle for the shot is better.' }],
+    easier: 'The defender may only move on the line of the penalty area.',
+    harder: 'Red 2 starts level with M and may win the ball back.',
+    related: ['fiveaside_diamond', 'fiveaside_line_press', 'fiveaside_corner'],
+  },
+  {
+    id: 'fiveaside_line_press', sport: '5-a-side', show: [110, 690, 100, 500], slug: 'side-line-press', name: 'Press on the Side Line', beside: [27, 15],
+    title: '5-a-side Defending: Press on the Side Line | CourtDraw',
+    description: 'Defending tactics for 5-a-side: wait in the diamond, press when the ball goes wide and win it on the line, with each player explained.',
+    h1: '5-a-side Defending: When to Wait and When to Press',
+    when: 'Use it when you lead, or when the others are fitter and like to have the ball.',
+    key: 'Blue defends in a diamond: FW in front, MU and ML on the sides, DF behind, GK in the goal. Red D has the ball, U and L are on the sides, P is the forward. Red D, U and L and blue GK stand still here. The goalkeeper of red is left out.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red plays the ball to the side line.' }, { do: [1], say: 'That is the signal: MU sprints to U.' }, { do: [2], say: 'FW closes the way back to D.' }, { do: [3], say: 'ML guards the middle.' }] },
+      { steps: [{ do: [4], say: 'Red P runs to the line to help.' }, { do: [5], say: 'DF reads it and gets in front of P.' }, { do: [6], say: 'U has only this pass, and DF takes it.' }] },
+      { steps: [{ do: [7], say: 'FW runs at once towards the other goal.' }, { do: [8], say: 'DF plays forward in one touch.' }] }],
+    points: [
+      'Nobody presses before the ball has left the middle.',
+      'MU runs in a curve, so that the body closes the inside.',
+      'The far red player stays alone: a ball over the whole pitch gives you time.',
+      'After the ball is won, the first look goes forward.'],
+    mistakes: [
+      { wrong: 'FW chases the ball alone.', fix: 'FW waits for the pass to the side, then four players press together.' },
+      { wrong: 'DF stays behind P, and P can turn.', fix: 'DF steps in front when U looks down at the ball.' }],
+    easier: 'Mark a zone of three metres along the line: only there may blue win the ball.',
+    harder: 'Red may also play back to the goalkeeper, and blue must decide in one second: go on or go back.',
+    related: ['fiveaside_diamond', 'fiveaside_two_on_one', 'fiveaside_corner'],
+  },
+  {
+    id: 'fiveaside_corner', sport: '5-a-side', show: [110, 460, 90, 430], slug: 'two-pass-corner', name: 'Two-Pass Corner', beside: [-8, 30],
+    title: '5-a-side Corner Routine: Goal in Two Passes | CourtDraw',
+    description: 'An easy 5-a-side corner routine: one run to the near post, a pass back and a second pass to the far post, with a moving diagram.',
+    h1: '5-a-side Corner Routine: Back, Across, Goal',
+    when: 'Use it with every corner until the other team knows it, then change the two runners.',
+    key: 'Blue has a corner. T takes it, A runs short, B goes to the far post, C comes from outside. Red 2 and 3 are in front of the goal, 4 is outside, GK is in the goal. Red 1 guards the near post. Red 1 and 3 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A sprints to the ball and calls for it.' }, { do: [1], say: 'Red 2 follows.' }, { do: [2], say: 'C comes forward into the gap behind them.' }] },
+      { steps: [{ do: [3], say: 'T plays it back to C and not to A.' }, { do: [4], say: 'Red 4 comes out too late.' }, { do: [5], say: 'B runs around the back of red 3 to the far post.' }] },
+      { steps: [{ do: [6], say: 'C plays the ball hard and low through the area.' }, { do: [7], say: 'GK has to turn and cross the goal.' }] },
+      { steps: [{ do: [8], say: 'B only has to push it in.' }] }],
+    points: [
+      'A makes noise: the better the acting, the more space C has.',
+      'C strikes the ball with the first touch.',
+      'B arrives late. A player who waits at the far post is seen.'],
+    mistakes: [
+      { wrong: 'T waits and the defenders find their places.', fix: 'The ball lies ready, and T plays as soon as A runs.' },
+      { wrong: 'C stops the ball first.', fix: 'Practise only the second pass, ten times from each side.' }],
+    easier: 'Leave out red 3 and 4, and let C take two touches.',
+    harder: 'C may also shoot, so that GK cannot leave early.',
+    related: ['fiveaside_diamond', 'fiveaside_two_on_one', 'fiveaside_line_press'],
+  },
+  {
+    id: 'fiveaside_y_passing', sport: '5-a-side', show: [200, 660, 130, 470], slug: 'y-passing-drill', name: 'Y-Shape Passing Drill', beside: [0, 31],
+    title: '5-a-side Passing Drill: The Y-Shape | CourtDraw',
+    description: 'A 5-a-side passing drill for five players and one ball: pass, turn, pass and change places, with tips for children and a faster version.',
+    h1: '5-a-side Passing Drill: Pass, Turn and Move On',
+    when: 'Use it for eight minutes at the start, first to one side and then to the other.',
+    key: 'Five blue players, no opponents. S has the ball at the foot of the Y, and S2 stands behind S. M is in the centre, U and W are at the two ends. W waits for the second round.',
+    beats: [
+      { steps: [{ do: [0], say: 'S passes along the ground to M.' }] },
+      { steps: [{ do: [1], say: 'M turns with the first touch and plays to U.' }] },
+      { steps: [{ do: [2], say: 'U dribbles back to the start and stands behind the others.' }, { do: [3], say: 'M takes the place of U.' }, { do: [4], say: 'S goes to the centre.' }, { do: [5], say: 'S2 is next.' }] }],
+    points: [
+      'M has one look behind before the pass arrives.',
+      'The first touch goes to the side of the next pass.',
+      'Passes are firm: a slow ball gives nobody time.'],
+    mistakes: [
+      { wrong: 'M stops the ball under the foot and turns afterwards.', fix: 'M stands half open and lets it roll across the body.' },
+      { wrong: 'The players walk to the next place.', fix: 'The coach starts a second ball when the first one is at U.' }],
+    easier: 'Make the distances shorter and allow as many touches as they need.',
+    harder: 'Put a passive defender behind M, who shows left or right at the last moment.',
+    related: ['fiveaside_diamond', 'fiveaside_two_on_one', 'fiveaside_line_press'],
   },
 ];
 
