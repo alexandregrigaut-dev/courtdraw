@@ -17,6 +17,9 @@ const test = (name, fn) => tests.push({ name, fn });
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
 const PAGES = {
+  'field-hockey-tactics-board': ['Field Hockey Tactics Board — Draw & Share Plays | CourtDraw', 'Free field hockey board for coaches. Draw penalty corners, your press and circle attacks, start from a formation, and send it by link. No account.'],
+  'padel-tactics-board': ['Padel Tactics Board — Draw & Share Plays | CourtDraw', 'Free padel board for coaches. Draw the lob, the bandeja, balls off the glass and the way to the net with all four players, and send it by link.'],
+  'tennis-tactics-board': ['Tennis Tactics Board — Draw & Share Plays | CourtDraw', 'Free tennis board for singles and doubles. Draw serve patterns, rallies and net play, open a ready-made play, and send it by link. No account.'],
   'rugby-union-tactics-board': ['Rugby Tactics Board Online, Free | CourtDraw', 'Free rugby board for coaches. Drag the players, draw lineouts, backs moves and defence, and send a drawing by link. No download, no account.'],
   'american-football-tactics-board': ['Draw Football Plays Online Free: Play Diagrams | CourtDraw', 'Draw American football plays in your browser: routes, runs and blocks. Open a ready-made play or start from a formation. No download, no account.'],
   'handball-tactics-board': ['Handball Tactics Board Online, Free | CourtDraw', 'Draw handball plays in your browser: 6-0 defence, fast break, pivot screen. The players are already on the court. Free on one court, no account.'],
@@ -90,9 +93,11 @@ for (const [sport, list] of Object.entries(FACTS)) test(`${sport}: the page fits
   for (const [no, yes] of list) { if (no.test(html)) wrong.push(`still there: ${no}`); if (!html.includes(yes)) wrong.push(`missing: ${yes}`); }
   // The players stand on the court already, and runs are dashed as in our plays.
   for (const no of [/from blank court/i, /tokens into position/, /solid arrows for passes and runs/, /arrows for passes and runs/]) if (no.test(html)) wrong.push(`still there: ${no}`);
-  // Google reads the same about the arrows as the coach, in the steps, the answer and its data.
   const arrows = [...html.matchAll(/solid arrows for ([a-z ]+) and dashed arrows for ([a-z ]+?)(?=,)/g)].map(m => m[0]);
-  if (arrows.length !== 3 || new Set(arrows).size !== 1) wrong.push(`arrows: ${arrows.join(' / ')}`);
+  // Google reads the same about the arrows as the coach, in the steps, the answer and its data.
+  // The pages with a play at the top have their own words for it: tests/ad-pages.mjs.
+  if (html.includes('ad-hero')) { if (!/Solid arrows show passes, dashed arrows show (?:routes and )?runs\./.test(html)) wrong.push('arrows'); }
+  else if (arrows.length !== 3 || new Set(arrows).size !== 1) wrong.push(`arrows: ${arrows.join(' / ')}`);
   for (const g of ['scripts/generate-seo-pages.py', 'scripts/generate-seo-pages.js']) {
     const t = read(g), from = t.search(new RegExp(`['"]?slug['"]?: '${sport}'`)), next = t.slice(from + 9).search(/\n  \{\n\s*['"]?slug/), own = t.slice(from, next < 0 ? undefined : from + 9 + next);
     if (from < 0) wrong.push(`${g} has no ${sport}`);

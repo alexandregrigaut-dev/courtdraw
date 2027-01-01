@@ -45,7 +45,7 @@ SPORTS = [
     'faqSport': 'tennis',
     'primaryKeyword': 'tennis tactics board',
     'title': 'Tennis Tactics Board — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online tennis tactics board for singles and doubles. Draw serve patterns, rally drills, and net-play sequences. Works on iPad offline. No install needed.',
+    'metaDesc': 'Free tennis board for singles and doubles. Draw serve patterns, rallies and net play, open a ready-made play, and send it by link. No account.',
     'h1': 'Tennis Tactics Board',
     'emoji': '🎾',
     'courtIds': [('tennis_singles','Singles Court'),('tennis_doubles','Doubles Court')],
@@ -90,7 +90,7 @@ SPORTS = [
     'faqSport': 'padel',
     'primaryKeyword': 'padel tactics board',
     'title': 'Padel Tactics Board — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online padel tactics board for coaches. Draw bandeja patterns, wall play, lob-and-recover, and net domination plays for 2v2. Works on iPad offline.',
+    'metaDesc': 'Free padel board for coaches. Draw the lob, the bandeja, balls off the glass and the way to the net with all four players, and send it by link.',
     'h1': 'Padel Tactics Board',
     'emoji': '🏸',
     'courtIds': [('padel','Padel Court')],
@@ -963,7 +963,7 @@ SPORTS = [
     'faqSport': 'field hockey',
     'primaryKeyword': 'field hockey tactics board',
     'title': 'Field Hockey Tactics Board — Draw & Share Plays | CourtDraw',
-    'metaDesc': 'Free online field hockey tactics board for coaches. Draw penalty corner routines, high press, 3-5-2 formations, and circle attack patterns. Works on iPad.',
+    'metaDesc': 'Free field hockey board for coaches. Draw penalty corners, your press and circle attacks, start from a formation, and send it by link. No account.',
     'h1': 'Field Hockey Tactics Board',
     'emoji': '🏑',
     'courtIds': [('field_hockey','Field Hockey Pitch')],
@@ -1854,7 +1854,7 @@ def build_sitemap():
 # ─── GENERATE ────────────────────────────────────────────────────────────────
 
 # These two are written by scripts/ad-pages.mjs.
-AD_PAGES = ('basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball')
+AD_PAGES = ('basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football', 'field-hockey', 'padel', 'tennis')
 for sport in SPORTS:
   if sport['slug'] in AD_PAGES:
     continue

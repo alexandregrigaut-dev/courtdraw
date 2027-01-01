@@ -30,14 +30,14 @@
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet"></noscript>
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "CourtDraw \u2014 American Football Tactics Board",
+      "name": "CourtDraw — American Football Tactics Board",
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Web",
       "url": "https://courtdraw.app/courtdraw-app.html",
@@ -76,26 +76,42 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Is there a free american football tactics board?",
+          "name": "Is there a free American football tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the American Football tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, for example the American football field, with 3 saved plays and sharing by link. You don't need an account or a card to start."
           }
         },
         {
           "@type": "Question",
-          "name": "How do I draw american football plays online?",
+          "name": "How do I draw American football plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the American Football court, and use the drawing tools to drag the players, draw solid arrows for passes and dashed arrows for routes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open the field, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show routes and runs. Then save the play or share it by link."
           }
         },
         {
           "@type": "Question",
-          "name": "Does the american football tactics board work on iPad and offline?",
+          "name": "Which football formations are ready to use?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "Shotgun and I-Form against a 4-3, Trips against a nickel defense and Pistol against a 3-4, each with all 22 players."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use it for flag football?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Tap Players and take off the ones you do not need, for example for 5-on-5. The field keeps the lines of the 11-player game."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on iPad and offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -204,6 +220,65 @@
     .sp-cta { text-align: center; padding: 80px 0; }
     .sp-cta h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
     .sp-cta p { color: var(--muted); max-width: 480px; margin: 0 auto 36px; }
+    /* first screen, benefits and plans: scripts/ad-pages.mjs */
+    .ad-hero { padding: 28px 0 48px; text-align: center; }
+    .ad-hero .small { color: #93c5fd; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+    .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
+    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
+    .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
+    .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .breadcrumb nav { background: none; border: 0; }
+    .sp-benefits { padding-top: 16px; }
+    .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+    .device svg { display: block; border-radius: 16px; }
+    .device .wide { display: none; }
+    .device .upright { width: auto; height: min(420px, 74vw); }
+    .chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    .chip { padding: 5px 12px; border: 1px solid var(--border2); border-radius: 100px; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; }
+    .ad-hero .says { width: 0; min-width: min(100%, 290px); margin: 0 auto; }
+    .ad-hero .says .hero-say { max-width: none; }
+    .says .under-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 2px; }
+    .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .says #hero-again { padding: 0; }
+    @media (max-width: 680px) {   /* the play as high as possible: the line about the free court under it, as on the homepage */
+      .ad-hero .container { display: flex; flex-direction: column; }
+      .ad-hero .container > :first-child { display: contents; }
+      .ad-hero .btn-primary { align-self: center; }
+      .ad-hero .under { order: 1; margin-top: 10px; }
+    }
+    @media (min-width: 681px) {
+      .device .upright { display: none; }
+      .device .wide { display: block; width: auto; height: min(400px, 46vw); max-width: 100%; }
+    }
+    @media (min-width: 1000px) {
+      .ad-hero { padding: 56px 0 64px; }
+      .ad-hero .container { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px 48px; text-align: left; }
+      .ad-hero .line { margin-left: 0; }
+      .ad-hero .play { display: block; padding-left: 0; }
+      .device { margin-top: 0; }
+      .ad-hero .container > :first-child { margin-bottom: 107px; }   /* beside the picture, not beside its sentence */
+      .device .wide { height: 340px; }
+    }
+    .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+    .box { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; }
+    .box h2, .box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+    .box p, .box li { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; }
+    .box ul { padding-left: 20px; }
+    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }
+    .whole { white-space: nowrap; }
+    .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
+    .plans-line { text-align: center; color: #cbd5e1; margin-top: 24px; }
+    .picture [data-ball], .picture:not(.ready) .hero-say, #hero-again { visibility: hidden; }
+    .picture.ready [data-ball] { visibility: visible; }
+    .hero-say { display: grid; max-width: 330px; margin: 14px auto 0; color: #e2e8f0; font-size: 0.95rem; line-height: 1.4; }
+    .hero-say p { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
+    .hero-say p.now { visibility: visible; }
+    .hero-say b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #1e3a8a; color: #fff; font-size: 0.8em; line-height: 20px; text-align: center; }
+    #hero-again { min-height: 44px; padding: 0 16px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    #hero-again.on { visibility: visible; }
+    /* end of first screen, benefits and plans */
   </style>
 </head>
 <body>
@@ -236,7 +311,7 @@
     </div>
     <div class="nav-cta">
       <a href="/login.html" class="btn btn-ghost" style="padding:9px 18px;font-size:.875rem;">Sign in</a>
-      <a href="/courtdraw-app.html?court=american_football" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
+      <a href="/app?court=american_football" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
     </div>
   </div>
 </nav>
@@ -254,57 +329,30 @@
 </div>
 
 <main>
-<section class="sp-hero">
+<section class="sp-hero ad-hero">
   <div class="container">
-    <div class="sp-hero-badge">
-      <span class="badge"><span class="badge-dot"></span>🏈 American Football</span>
+    <div>
+      <p class="small">Free online football play designer</p>
+      <h1>American Football Playbook and Play Designer</h1>
+      <p class="line">Draw routes, runs and blocks, and send the play to your team by link.</p>
+      <a href="/app?court=american_football" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <div><a href="/app?play=amfootball_double_slants" class="play">Open Double Slants</a></div>
+      <p class="under">Free on one field. No download, no account, no card.</p>
     </div>
-    <h1>American Football Playbook</h1>
-    <div class="sp-hero-sub">
-      <p>American football is the most diagram-intensive team sport in the world — professional teams carry hundreds of plays in their playbook. CourtDraw gives coaches at every level a digital playbook tool where you can draw offensive formations, defensive coverages, and special teams plays and share them with players before game day. No printing, no laminating, no lost sheets.</p>
-    </div>
-    
-    
-    <div class="sp-hero-actions" style="margin-top:28px;">
-      <a href="/courtdraw-app.html?court=american_football" class="btn btn-primary btn-lg">Start Drawing American Football Free →</a>
-      <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
-    </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <div class="picture">
+      <div class="device" role="img" aria-label="Double slants drawn on a football field in CourtDraw: both receivers run three steps and cut inside, and the quarterback throws to one of them.">
+      <svg class="upright" aria-hidden="true" data-moves="" viewBox="79 270 442 470" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="70" y="109" width="860" height="382" fill="#2d6a4f"/><rect x="70" y="109" width="860" height="382" fill="none" stroke="white" stroke-width="3"/><line x1="142" y1="109" x2="142" y2="491" stroke="white" stroke-width="2.5"/><line x1="177.8" y1="109" x2="177.8" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="213.6" y1="109" x2="213.6" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="249.4" y1="109" x2="249.4" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="285.2" y1="109" x2="285.2" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="321" y1="109" x2="321" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="356.8" y1="109" x2="356.8" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="392.6" y1="109" x2="392.6" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="428.4" y1="109" x2="428.4" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="464.2" y1="109" x2="464.2" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="500" y1="109" x2="500" y2="491" stroke="white" stroke-width="3"/><line x1="535.8" y1="109" x2="535.8" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="571.6" y1="109" x2="571.6" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="607.4" y1="109" x2="607.4" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="643.2" y1="109" x2="643.2" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="679" y1="109" x2="679" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="714.8" y1="109" x2="714.8" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="750.6" y1="109" x2="750.6" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="786.4" y1="109" x2="786.4" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="822.2" y1="109" x2="822.2" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="858" y1="109" x2="858" y2="491" stroke="white" stroke-width="2.5"/><line x1="142" y1="236" x2="858" y2="236" stroke="rgba(255,255,255,0.6)" stroke-width="8" stroke-dasharray="1.2 5.96"/><line x1="142" y1="364" x2="858" y2="364" stroke="rgba(255,255,255,0.6)" stroke-width="8" stroke-dasharray="1.2 5.96"/><g text-anchor="middle" font-family="system-ui" font-size="20" font-weight="700"><text x="213.6" y="478" fill="rgba(255,255,255,0.8)">10</text><text x="285.2" y="478" fill="rgba(255,255,255,0.8)">20</text><text x="356.8" y="478" fill="rgba(255,255,255,0.8)">30</text><text x="428.4" y="478" fill="rgba(255,255,255,0.8)">40</text><text x="500" y="478" fill="rgba(255,255,255,0.8)">50</text><text x="571.6" y="478" fill="rgba(255,255,255,0.8)">40</text><text x="643.2" y="478" fill="rgba(255,255,255,0.8)">30</text><text x="714.8" y="478" fill="rgba(255,255,255,0.8)">20</text><text x="786.4" y="478" fill="rgba(255,255,255,0.8)">10</text><text x="213.6" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">10</text><text x="285.2" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">20</text><text x="356.8" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">30</text><text x="428.4" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">40</text><text x="500" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">50</text><text x="571.6" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">40</text><text x="643.2" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">30</text><text x="714.8" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">20</text><text x="786.4" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">10</text></g><g data-a="0"><defs><marker id="up-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M478,130 L515,130 L625,215" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="up-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M478,470 L515,470 L625,385" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="up-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M415,300 L625,215" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u3)" stroke-linecap="round"/></g><g data-ball="" data-size="1.25" transform="translate(442.5 327.5)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.25)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><ellipse cx="12" cy="12" rx="10" ry="6" fill="#7B3F00" stroke="#3D1C00" stroke-width="1.5" transform="rotate(-25,12,12)"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5" stroke="white" stroke-width="1.5" transform="rotate(-25,12,12)"/><line x1="8" y1="11" x2="12" y2="11" stroke="white" stroke-width="0.9" transform="rotate(-25,12,12)"/><line x1="8.8" y1="13" x2="12.8" y2="13" stroke="white" stroke-width="0.9" transform="rotate(-25,12,12)"/></svg></g></g><g data-t="5"><g class="player" transform="translate(575 124.98) rotate(-90) scale(1.25)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="6"><g class="player" transform="translate(575 475.02) rotate(-90) scale(1.25)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="7"><g class="player" transform="translate(590 300) rotate(-90) scale(1.25)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">LB</text></g></g><g data-t="0"><g class="player" transform="translate(478 300) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="1"><g class="player" transform="translate(415 300) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">QB</text></g></g><g data-t="2"><g class="player" transform="translate(360 364.97999999999996) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">RB</text></g></g><g data-t="3"><g class="player" transform="translate(478 130.02) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WR</text></g></g><g data-t="4"><g class="player" transform="translate(478 469.98) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WR</text></g></g></g></svg>
+      <svg class="wide" aria-hidden="true" data-moves="" viewBox="270 79 470 442" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="70" y="109" width="860" height="382" fill="#2d6a4f"/><rect x="70" y="109" width="860" height="382" fill="none" stroke="white" stroke-width="3"/><line x1="142" y1="109" x2="142" y2="491" stroke="white" stroke-width="2.5"/><line x1="177.8" y1="109" x2="177.8" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="213.6" y1="109" x2="213.6" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="249.4" y1="109" x2="249.4" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="285.2" y1="109" x2="285.2" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="321" y1="109" x2="321" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="356.8" y1="109" x2="356.8" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="392.6" y1="109" x2="392.6" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="428.4" y1="109" x2="428.4" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="464.2" y1="109" x2="464.2" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="500" y1="109" x2="500" y2="491" stroke="white" stroke-width="3"/><line x1="535.8" y1="109" x2="535.8" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="571.6" y1="109" x2="571.6" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="607.4" y1="109" x2="607.4" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="643.2" y1="109" x2="643.2" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="679" y1="109" x2="679" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="714.8" y1="109" x2="714.8" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="750.6" y1="109" x2="750.6" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="786.4" y1="109" x2="786.4" y2="491" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><line x1="822.2" y1="109" x2="822.2" y2="491" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="858" y1="109" x2="858" y2="491" stroke="white" stroke-width="2.5"/><line x1="142" y1="236" x2="858" y2="236" stroke="rgba(255,255,255,0.6)" stroke-width="8" stroke-dasharray="1.2 5.96"/><line x1="142" y1="364" x2="858" y2="364" stroke="rgba(255,255,255,0.6)" stroke-width="8" stroke-dasharray="1.2 5.96"/><g text-anchor="middle" font-family="system-ui" font-size="20" font-weight="700"><text x="213.6" y="478" fill="rgba(255,255,255,0.8)">10</text><text x="285.2" y="478" fill="rgba(255,255,255,0.8)">20</text><text x="356.8" y="478" fill="rgba(255,255,255,0.8)">30</text><text x="428.4" y="478" fill="rgba(255,255,255,0.8)">40</text><text x="500" y="478" fill="rgba(255,255,255,0.8)">50</text><text x="571.6" y="478" fill="rgba(255,255,255,0.8)">40</text><text x="643.2" y="478" fill="rgba(255,255,255,0.8)">30</text><text x="714.8" y="478" fill="rgba(255,255,255,0.8)">20</text><text x="786.4" y="478" fill="rgba(255,255,255,0.8)">10</text><text x="213.6" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">10</text><text x="285.2" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">20</text><text x="356.8" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">30</text><text x="428.4" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">40</text><text x="500" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">50</text><text x="571.6" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">40</text><text x="643.2" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">30</text><text x="714.8" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">20</text><text x="786.4" y="478" fill="rgba(255,255,255,0.8)" transform="rotate(180 500 300)">10</text></g><g data-a="0"><defs><marker id="wide-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M478,130 L515,130 L625,215" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="wide-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M478,470 L515,470 L625,385" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="wide-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M415,300 L625,215" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c3)" stroke-linecap="round"/></g><g data-ball="" data-size="1.2" transform="translate(441.4 326.4)"><g class="ball" transform="translate(0 0) scale(1.2)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><ellipse cx="12" cy="12" rx="10" ry="6" fill="#7B3F00" stroke="#3D1C00" stroke-width="1.5" transform="rotate(-25,12,12)"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5" stroke="white" stroke-width="1.5" transform="rotate(-25,12,12)"/><line x1="8" y1="11" x2="12" y2="11" stroke="white" stroke-width="0.9" transform="rotate(-25,12,12)"/><line x1="8.8" y1="13" x2="12.8" y2="13" stroke="white" stroke-width="0.9" transform="rotate(-25,12,12)"/></svg></g></g><g data-t="5"><g transform="translate(575 124.98) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="6"><g transform="translate(575 475.02) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="7"><g transform="translate(590 300) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LB</text></g></g><g data-t="0"><g transform="translate(478 300) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="1"><g transform="translate(415 300) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">QB</text></g></g><g data-t="2"><g transform="translate(360 364.97999999999996) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RB</text></g></g><g data-t="3"><g transform="translate(478 130.02) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">WR</text></g></g><g data-t="4"><g transform="translate(478 469.98) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">WR</text></g></g></svg>
+      </div>
+      <div class="says">
+      <div class="hero-say"><p><b>1</b> Both receivers take three steps straight ahead.</p><p><b>2</b> Both receivers cut inside at an angle. <b>3</b> QB throws to one of them, into the space between the cornerback and the linebacker.</p></div>
+      <div class="under-play"><a href="/plays/#american-football">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
+      </div>
+      <script type="application/json" id="hero-moves">{"play":"amfootball_double_slants","ball":[415,300],"beside":[22,22],"beats":[{"ms":900,"run":[[3,[[478,130.02],[515,130]]],[4,[[478,469.98],[515,470]]]],"lines":[0,1]},{"ms":1069,"run":[[3,[[515,130],[625,215]]],[4,[[515,470],[625,385]]]],"lines":[0,1,2],"ball":[[415,300],[625,215]],"held":[1,1]}],"read":[2874,6024]}</script>
   </div>
 </section>
 
-<section class="sp-section sp-content">
-  <div class="container">
-    <div class="sp-body">
-      <h2>Offensive Formation Design</h2>
-<p>American football offense begins with formation — the alignment of players before the snap that determines the available routes, blocking assignments, and defensive matchups. CourtDraw lets you diagram any formation accurately:</p>
-<ul>
-<li><strong>Shotgun vs under-center</strong> — show how the QB's starting position changes the timing of handoffs, play-action fakes, and the offensive line's protection responsibilities.</li>
-<li><strong>Personnel groupings</strong> — 11 (one TE, one RB), 12 (two TE, one RB), 21 (two RB, one TE) packages each create different blocking and receiving options. Diagram how each grouping changes the defensive alignment before the play begins.</li>
-<li><strong>Pre-snap motion</strong> — a receiver in motion before the snap can reveal man or zone coverage; diagram the motion path and the two defensive responses (a defender following indicates man coverage; no follow indicates zone).</li>
-</ul>
-<h2>Route Trees and Passing Concepts</h2>
-<p>A passing play is more than one route — it's a concept where multiple routes combine to attack the same defensive zone from different angles:</p>
-<ul>
-<li><strong>Mesh concept</strong> — two receivers cross paths in the middle of the field; the QB reads which receiver comes open first based on the linebacker's decision to follow which crosser.</li>
-<li><strong>Smash concept</strong> — hitch route from the outside receiver with a corner route from the inside receiver; attacks the cornerback's deep-or-shallow decision.</li>
-<li><strong>Four verticals</strong> — all four receivers run vertical routes; the safety's decision to cover one side opens the other; QB identifies the open lane based on pre-snap safety position.</li>
-</ul>
-<h2>Defensive Coverage Systems</h2>
-<p>Defensive coverage is the chess game within the game:</p>
-<ul>
-<li><strong>Cover 2</strong> — two safeties cover the deep halves; cornerbacks sink to the flats. Vulnerable near the sideline, between the cornerback in the flat and the safety behind him, and in the deep middle between the two safeties. Show both gaps and how offenses attack them.</li>
-<li><strong>Cover 3</strong> — three defenders cover deep thirds; four defenders cover short zones. Vulnerable to the 4-verticals concept when four receivers flood the three deep zones.</li>
-<li><strong>Man coverage</strong> — each defender covers a specific receiver regardless of their route; show the leverage position for each defensive assignment.</li>
-</ul>
-<h2>Red Zone and Short-Yardage</h2>
-<p>In the red zone (inside the opponent's 20-yard line) the defense has less field to cover, so there is little room for deep routes. Diagram the specific plays that work in compressed space — shorter routes, more motion, and tighter formations that create mismatches. Show the difference between a standard passing play and its red zone adaptation, and why certain concepts are specifically designed for the reduced field depth.</p>
-    </div>
-  </div>
-</section>
-
-
-  <section class="sp-section sp-plays">
+<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
@@ -401,33 +449,95 @@
     </div>
   </section>
 
-<section class="sp-section sp-how">
+<section class="sp-section sp-benefits">
+  <div class="container three">
+      <div class="box">
+        <h2>Offense and defense lined up</h2>
+        <p>Pick a formation. All 22 players take their places, and you drag the ones you want to move.</p>
+      <ul class="chips"><li class="chip">Shotgun vs 4-3</li><li class="chip">I-Form vs 4-3</li><li class="chip">Trips vs Nickel</li><li class="chip">Pistol vs 3-4</li></ul>
+      </div>
+      <div class="box">
+        <h2>Everybody knows the route</h2>
+        <p>Send the play before practice. Your players look it up on their phone, with nothing to install.</p>
+      </div>
+      <div class="box">
+        <h2>Start from a football play</h2>
+        <p>Open the running back screen, the flood concept or Cover 2, then change it for your team.</p>
+      </div>
+  </div>
+</section>
+
+<section class="sp-section sp-how steps">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From the first drag to a shared play in 60 seconds</h2>
+      <h2>How to Draw a Football Play Online</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
-        <h3>Choose American Football</h3>
-        <p>Open CourtDraw and select the American Football court. The board loads instantly in your browser — no install, no account required.</p>
+        <h3>Open the field</h3>
+        <p>Eleven against eleven are already on it. For flag football, take off the players you do not need.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
-        <h3>Place &amp; Draw</h3>
-        <p>The players are on the court already: drag them where you need them. Draw solid arrows for passes and dashed arrows for routes and runs, and add zones and text. With Pro you animate your own plays, up to 5 steps.</p>
+        <h3>Draw the play</h3>
+        <p>Draw the throw as a solid arrow and the routes as dashed arrows, or change a ready-made play.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
-        <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <h3>Send it</h3>
+        <p>Tap Share and send the link to your team, or save the play for later.</p>
       </div>
-      <div class="how-step">
-        <div class="how-num">4</div>
-        <h3>Share</h3>
-        <p>Share a play by link or export it as a PNG, free on every plan. Players open it on their phone, with nothing to download. PDF is part of Pro.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sp-section sp-plans">
+  <div class="container">
+    <div class="section-header">
+      <h2>What Is Free, and What Pro Adds</h2>
+    </div>
+    <div class="three">
+      <div class="box">
+        <h3>Free</h3>
+        <ul><li>One court of your choice, for example the American football field.</li><li>3 saved plays</li><li>Watch 2 plays in each of 15 sports move, step by step</li><li>Every ready-made play to open</li><li>Formations</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
       </div>
+      <div class="box">
+        <h3>Pro adds</h3>
+        <ul><li>All 38 courts</li><li>Watch all 106 plays move, step by step</li><li>Training Sessions: plan it, start it on court, send it by link</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
+      </div>
+    </div>
+    <p class="plans-line">Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.</p>
+  </div>
+</section>
+
+<section class="sp-section sp-content">
+  <div class="container">
+    <div class="sp-body">
+<p>American football is played from a playbook: before every snap all eleven players have to know the same play. In CourtDraw you draw offensive formations, defensive coverages, and special teams plays and share them with players before game day. No printing, no laminating, no lost sheets.</p>
+<h2>Offensive Formation Design</h2>
+<p>American football offense begins with formation — the alignment of players before the snap that determines the available routes, blocking assignments, and defensive matchups. CourtDraw lets you diagram any formation accurately:</p>
+<ul>
+<li><strong>Shotgun vs under-center</strong> — show how the QB's starting position changes the timing of handoffs, play-action fakes, and the offensive line's protection responsibilities.</li>
+<li><strong>Personnel groupings</strong> — 11 (one TE, one RB), 12 (two TE, one RB), 21 (two RB, one TE) packages each create different blocking and receiving options. Diagram how each grouping changes the defensive alignment before the play begins.</li>
+<li><strong>Pre-snap motion</strong> — a receiver in motion before the snap can show what the defense plays. A defender who follows usually means man coverage; if nobody follows, it is usually zone. Draw the path of the motion and both answers.</li>
+</ul>
+<h2>Route Trees and Passing Concepts</h2>
+<p>A passing play is more than one route — it's a concept where multiple routes combine to attack the same defensive zone from different angles:</p>
+<ul>
+<li><strong>Mesh concept</strong> — two receivers cross paths in the middle of the field; the QB reads which receiver comes open first based on the linebacker's decision to follow which crosser.</li>
+<li><strong>Smash concept</strong> — hitch route from the outside receiver with a corner route from the inside receiver; attacks the cornerback's deep-or-shallow decision.</li>
+<li><strong>Four verticals</strong> — all four receivers run vertical routes; the safety's decision to cover one side opens the other; QB identifies the open lane based on pre-snap safety position.</li>
+</ul>
+<h2>Defensive Coverage Systems</h2>
+<p>Three coverages to draw, and where each of them is open:</p>
+<ul>
+<li><strong>Cover 2</strong> — two safeties cover the deep halves; cornerbacks sink to the flats. Vulnerable near the sideline, between the cornerback in the flat and the safety behind him, and in the deep middle between the two safeties. Show both gaps and how offenses attack them.</li>
+<li><strong>Cover 3</strong> — three defenders cover deep thirds; four defenders cover short zones. Four verticals send four receivers into three deep zones, so one of the three has two players to cover.</li>
+<li><strong>Man coverage</strong> — each defender has one receiver and stays with that player on every route. Show who has whom, and on which side of the receiver each defender lines up.</li>
+</ul>
+<h2>Red Zone and Short-Yardage</h2>
+<p>In the red zone (inside the opponent's 20-yard line) the defense has less field to cover, so there is little room for deep routes. Diagram the specific plays that work in compressed space — shorter routes, more motion, and tighter formations that create mismatches. Show the difference between a standard passing play and its red zone adaptation, and why certain concepts are specifically designed for the reduced field depth.</p>
     </div>
   </div>
 </section>
@@ -435,21 +545,28 @@
 <section class="sp-section sp-faq">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>FAQ</span>
       <h2>American Football Tactics Board — Questions</h2>
     </div>
     <div class="faq-list">
       <div class="faq-item">
-        <h3>Is there a free american football tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the American Football board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <h3>Is there a free American football tactics board?</h3>
+        <p>Yes. CourtDraw is free on one court of your choice, for example the American football field, with 3 saved plays and sharing by link. You don&#39;t need an account or a card to start.</p>
       </div>
       <div class="faq-item">
-        <h3>How do I draw american football plays online?</h3>
-        <p>Open CourtDraw, select the American Football court, and use the drawing tools: drag the players, draw solid arrows for passes and dashed arrows for routes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <h3>How do I draw American football plays online?</h3>
+        <p>Open the field, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show routes and runs. Then save the play or share it by link.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Which football formations are ready to use?</h3>
+        <p>Shotgun and I-Form against a 4-3, Trips against a nickel defense and Pistol against a 3-4, each with all 22 players.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I use it for flag football?</h3>
+        <p>Yes. Tap Players and take off the ones you do not need, for example for 5-on-5. The field keeps the lines of the 11-player game.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -487,14 +604,11 @@
   </div>
 </section>
 
-
-
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
-    <h2>Start Drawing <span class="gradient-text">American Football Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
-    <a href="/courtdraw-app.html?court=american_football" class="btn btn-primary btn-lg">Open American Football Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <h2>Start Drawing Football Plays Free</h2>
+    <p>Free on one field. No download, no account, no card.</p>
+    <a href="/app?court=american_football" class="btn btn-primary btn-lg">Start Drawing Free</a>
   </div>
 </section>
 
@@ -564,6 +678,31 @@
     </div>
   </div>
 </footer>
+
+<!-- moving -->
+<script>
+// The play at the top runs once, when the page is there and somebody can see it.
+addEventListener('load', function () {
+  var picture = document.querySelector('.picture'), again = document.getElementById('hero-again'), says = [].slice.call(document.querySelectorAll('.hero-say p')), moves = JSON.parse(document.getElementById('hero-moves').textContent), s = document.createElement('script');
+  s.src = '/src/play-motion.js';
+  s.onload = function () {
+    var motion = playMotion({ moves: moves, read: moves.read, svgs: [].slice.call(picture.querySelectorAll('[data-moves]')), show: function (now) {
+      says.forEach(function (p, i) { p.classList.toggle('now', i === now.at); });
+      again.classList.toggle('on', now.over && !now.playing);
+    } });
+    picture.classList.add('ready');
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
+    if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
+    // It rests while it is out of sight.
+    new IntersectionObserver(function (seen) {
+      var inView = seen[seen.length - 1].isIntersecting;
+      if (inView && !motion.playing() && !motion.over()) motion.play(); else if (!inView && motion.playing()) motion.stop();
+    }, { threshold: 0.35 }).observe(picture.querySelector('.device'));
+  };
+  document.head.appendChild(s);
+});
+</script>
+<!-- /moving -->
 
 </body>
 </html>
