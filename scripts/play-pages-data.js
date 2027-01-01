@@ -34,7 +34,8 @@ const FREE_MOVES = [
   'beachsoccer_keeper_throw', 'beachsoccer_flick_volley',
   'beachhandball_in_flight', 'beachhandball_two_against_one',
   'padbol_set_smash', 'padbol_two_touch_rally',
-  'racquetball_drive_serve', 'racquetball_step_back'];
+  'racquetball_drive_serve', 'racquetball_step_back',
+  'fistball_three_hits', 'fistball_bounce_rally'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3782,6 +3783,128 @@ const PLAY_PAGES = [
     easier: 'Catch the ball after every shot, and start again from there.',
     harder: 'Go all the way back and then forward again, without a mistake and only with the backhand.',
     related: ['racquetball_drive_serve', 'racquetball_ceiling_ball', 'racquetball_pinch'],
+  },
+  {
+    id: 'fistball_three_hits', sport: 'fistball', slug: 'defend-set-attack', name: 'Defend, Set, Attack',
+    title: 'Fistball Attack: Defend, Set, Attack | CourtDraw',
+    description: 'The basic attack in fistball: a moving diagram of the three hits, from the back player to the set and the attack between two defenders, with points.',
+    h1: 'Fistball Attack: The Three Hits, Step by Step',
+    when: 'Use it in every rally. All other attacks begin in the same way.',
+    key: 'DL and DR defend at the back, M is in the middle, AL and AR attack. Red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red AL plays a long ball to DL.' }] },
+      { steps: [{ do: [1], say: 'DL lifts it to M with a straight arm.' }] },
+      { steps: [{ do: [2], say: 'M sets it high, just behind the three-metre line.' }, { do: [3], say: 'AL walks up to it.' }] },
+      { steps: [{ do: [4], say: 'AL hits it down the middle of the red side.' }] }],
+    points: [
+      'One bounce is allowed before every hit. Use it, and you have time to stand well.',
+      'DL plays high and not far. M should be able to walk under the ball.',
+      'The set is as good as it is quiet: no spin, and high enough for a full swing.',
+      'Each player may hit the ball only once, so everybody else gets ready at once.'],
+    mistakes: [
+      { wrong: 'The first hit goes straight to the attacker.', fix: 'Take all three hits. Without the set there is no real attack.' },
+      { wrong: 'AL runs in early and has the ball behind the shoulder.', fix: 'Wait for the bounce, then go. The ball must stay in front of you.' }],
+    easier: 'DL catches the first ball and throws it to M.',
+    harder: 'M may set to AL or to AR, and decides only after the bounce.',
+    related: ['fistball_short_ball', 'fistball_bounce_rally', 'fistball_long_serve'],
+  },
+  {
+    id: 'fistball_long_serve', sport: 'fistball', slug: 'long-serve', name: 'Long Serve to the Corner',
+    title: 'Fistball Serve: Long to the Corner | CourtDraw',
+    description: 'A serve plan for fistball: a diagram of the long serve to the back corner, the hit on the run and the easy ball that comes back, with coaching points.',
+    h1: 'Fistball Serve: Long and Into the Corner',
+    when: 'Use it when your server hits hard and the red back players stand near the middle.',
+    key: 'Blue AR serves from behind the three-metre line. Red DR and DL defend at the back. DL, AL and AR of red stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'AR serves over the net into the far corner.' }, { do: [1], say: 'Red DR has to run.' }] },
+      { soon: true, steps: [{ do: [4], say: 'AR takes the place in front again.' }] },
+      { steps: [{ do: [2], say: 'Red DR gets it to M, but too low for a set.' }] },
+      { steps: [{ do: [3], say: 'Red M can only play it over, and blue M waits for an easy ball.' }] }],
+    points: [
+      'Let the ball fall from the open hand, and hit it with the fist or the arm.',
+      'Serve between the sideline and the body of DR, not at the body.',
+      'The bounce in the corner carries the ball out of the court. That is the real difficulty for red.',
+      'The team that lost the last point serves. Take the time you need for a calm one.'],
+    mistakes: [
+      { wrong: 'AR steps over the line before the ball is hit.', fix: 'Start one shoe length further back. Then the last step is safe.' },
+      { wrong: 'Every serve goes to the same corner.', fix: 'Show one corner with the eyes and serve to the other one from time to time.' }],
+    easier: 'Serve from nearer the middle of the net, and only ask for a ball that lands behind M.',
+    harder: 'Put a towel in both corners. The coach calls the corner while the ball falls.',
+    related: ['fistball_three_hits', 'fistball_shift_defence', 'fistball_short_ball'],
+  },
+  {
+    id: 'fistball_short_ball', sport: 'fistball', slug: 'short-ball', name: 'Short Ball behind the Net',
+    title: 'Fistball Tactics: The Short Ball | CourtDraw',
+    description: 'The short ball in fistball: a diagram of the big swing, the soft tap over the net and the defender who comes too late, with points and mistakes.',
+    h1: 'The Short Ball in Fistball: Swing Big, Play Soft',
+    when: 'Use it after two or three hard attacks, when red has moved back.',
+    key: 'Blue attacks, and the ball is with DL. Red waits far back. Red AL, AR, DL and DR stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'DL plays up to M.' }] },
+      { steps: [{ do: [1], say: 'M sets close to the net.' }, { do: [2], say: 'AR runs up as if for a hard hit.' }] },
+      { steps: [{ do: [3], say: 'AR slows the arm and taps the ball just over the net.' }] },
+      { soon: true, steps: [{ do: [4], say: 'Red M sprints forward, but the second bounce is there first.' }] }],
+    points: [
+      'The run-up looks the same as always. Only the last part of the swing is different.',
+      'Touch the ball from below with the flat inside of the fist.',
+      'Play it into the space between two red players, not in front of one.',
+      'The partner AL goes along to the net, because the answer is often short as well.'],
+    mistakes: [
+      { wrong: 'The ball flies high, and red has time to walk under it.', fix: 'Play it low over the net. It may not touch the net, but it should nearly do so.' },
+      { wrong: 'AR uses it three times in a row.', fix: 'It lives from surprise. First the hard hit, then the soft one.' }],
+    easier: 'AR throws the ball up alone and taps it into a hoop behind the net.',
+    harder: 'Red AR may move forward at any time. If that happens, AR hits long.',
+    related: ['fistball_three_hits', 'fistball_shift_defence', 'fistball_long_serve'],
+  },
+  {
+    id: 'fistball_shift_defence', sport: 'fistball', slug: 'five-player-defence', name: 'Five-Player Defence Shift',
+    title: 'Fistball Defence: How All Five Shift | CourtDraw',
+    description: 'Team defence in fistball: a diagram of five players who shift with the set, guard the short ball and cover the long diagonal, with coaching points.',
+    h1: 'Fistball Defence: Five Players Shift Together',
+    when: 'Use it every time red has a good set and an attacker who can choose the side.',
+    key: 'Blue defends, and red M has the ball. Red AR will attack. Red M, AL, DL and DR stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red M sets the ball for AR.' }, { do: [1], say: 'Red AR steps up to it.' }] },
+      { soon: true, steps: [{ do: [2], say: 'AL goes to the net and guards the short ball.' }, { do: [3, 4, 5], say: 'M, DL and AR move in behind, each with a piece of the court.' }] },
+      { steps: [{ do: [6], say: 'Red AR hits diagonally.' }, { do: [7], say: 'DR is on the line of the ball.' }] },
+      { steps: [{ do: [8], say: 'DR lifts it to M, and the own attack begins.' }] }],
+    points: [
+      'Everybody moves during the set and stands still when the attacker hits.',
+      'Bend the knees and hold the arm low. Most hard balls arrive below the hip.',
+      'Look at the shoulder of the attacker. It turns to the side where the ball will go.',
+      'If you cannot cover everything, leave the spot that is hardest to hit.'],
+    mistakes: [
+      { wrong: 'DL and DR stand next to each other on the back line.', fix: 'One deeper, one further in front. Then no ball falls between them.' },
+      { wrong: 'AL and AR watch and do not defend.', fix: 'Attackers are the first defenders: short balls and low balls are theirs.' }],
+    easier: 'Red catches the set and throws the ball, so that blue has more time.',
+    harder: 'Red sets to AL or AR, and blue must shift to both sides.',
+    related: ['fistball_three_hits', 'fistball_long_serve', 'fistball_short_ball'],
+  },
+  {
+    id: 'fistball_bounce_rally', sport: 'fistball', slug: 'three-hits-drill', name: 'Three Hits and Over',
+    title: 'Fistball Drill for Beginners: Three Hits | CourtDraw',
+    description: 'A fistball drill for children and beginners: a moving diagram of the rally with three players on each side, a bounce before every hit and three hits.',
+    h1: 'Three Hits and Over: A Fistball Drill for Beginners',
+    when: 'Use it as the first game with a net or a rope, as soon as the children can hit the ball with the arm.',
+    key: 'Both teams work together and count. Three against three, and all six stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A passes to B, with one bounce on the way.' }] },
+      { steps: [{ do: [1], say: 'B sets the ball for C.' }] },
+      { steps: [{ do: [2], say: 'C plays it high over the net.' }] },
+      { steps: [{ do: [3], say: 'Red B passes to A.' }] },
+      { steps: [{ do: [4], say: 'Red A sets for C.' }] },
+      { steps: [{ do: [5], say: 'Red C plays it back to blue.' }] }],
+    points: [
+      'Hit the ball with the inside of the lower arm, and keep the arm straight.',
+      'Wait until the ball has bounced and is coming down again.',
+      'Call the name of the one who should play next.',
+      'After every rally all three go one place further, so that everybody sets and attacks.'],
+    mistakes: [
+      { wrong: 'The children hit with the open hand.', fix: 'Let them hold a small towel in the fist. Then the hand stays closed.' },
+      { wrong: 'Everybody runs to the ball.', fix: 'Draw a circle for each player. The one in whose circle it bounces plays it.' }],
+    easier: 'Use a light ball and a rope at the height of the chest, and allow two bounces.',
+    harder: 'Now play for points, but a point only counts after three hits.',
+    related: ['fistball_three_hits', 'fistball_short_ball', 'fistball_shift_defence'],
   },
 ];
 
