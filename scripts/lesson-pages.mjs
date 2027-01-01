@@ -302,7 +302,7 @@ function nextLink({ to, of, pro }, l) {
   return `<nav class="next" aria-label="Next lesson"><a class="btn" href="${at || '/lessons/'}">${esc(words)}</a>${pro && isFree(l) ? `<p class="small">This lesson is free. Lessons 2 to ${of} of every sport come with <a href="/#pricing">Pro</a>.</p>` : ''}</nav>`;
 }
 // Who the letters are, said once under the first drawing and on the sheet.
-const key = l => `A, B, C, D = one group. X = the other team or the defender.${l.groups ? ' All six groups play at the same time.' : ''}`;
+const key = l => `A, B, C, D = the players of one group. X = the other team or the defender.${l.groups ? ' From drill 1 on, all six groups play at the same time.' : ''}`;
 export function page(l, slug, kind = 'open', free = null, more = {}) {
   const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `${l.name}: a ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
   const film = l.parts.filter(p => p.svgs).reduce((n, p) => n + p.read.reduce((a, b) => a + b, 0) + FILM_TITLE + FILM_END, 0), cover = l.parts.filter(p => p.svgs).at(-1);
