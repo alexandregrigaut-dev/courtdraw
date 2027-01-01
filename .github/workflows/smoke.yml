@@ -11,6 +11,13 @@ on:
   push:
     branches: [main]
 
+# A new commit on a pull request stops the run of the commit before it, so that the
+# machines are free for the newest one. A run on main has a group of its own, because
+# no two runs have the same id: it is never stopped and never waits for another one.
+concurrency:
+  group: smoke-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   tests:
     name: tests (${{ matrix.part }} of 5)
@@ -70,7 +77,9 @@ jobs:
 
   smoke:
     needs: tests
-    if: always()
+    # Also when a part has failed: a job that is skipped counts as passed. Only a run that
+    # was stopped ends without it, or its last job would hold up the run of the new commit.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
