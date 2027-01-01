@@ -223,7 +223,7 @@ test('on the Duo and a small iPad on its side nothing lies over My Plays, Sessio
 });
 test('the toolbar begins with the same buttons on every size, and Sessions is not in it a second time', async () => {
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'iPad on its side', 'Duo', 'computer']) for (const all of [false, true]) { const { ctx, page } = await open(size, '/app?court=football_full'); await show(page, all);
-    same(await page.evaluate(() => [[...document.querySelectorAll('#toolbar .tb-btn')].slice(0, 6).map(b => b.children[1].textContent), document.querySelectorAll('#btn-sessions').length, !!document.querySelector('#court-and-plays > #btn-pro-library + #btn-sessions')]), [['Select', 'Players', 'Arrow', 'Dash', 'Erase', 'Full screen'], 1, true], size); await ctx.close(); }
+    same(await page.evaluate(() => [[...document.querySelectorAll('#toolbar .tb-btn')].slice(0, 7).map(b => b.children[1].textContent), document.querySelectorAll('#btn-sessions').length, !!document.querySelector('#court-and-plays > #btn-pro-library + #btn-sessions')]), [['Select', 'Players', 'Formations', 'Arrow', 'Dash', 'Erase', 'Full screen'], 1, true], size); await ctx.close(); }
 });
 test('the My Plays window has one quiet line to plan a training session, on every screen', async () => {
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'Duo', 'phone on its side', 'computer']) for (const plan of ['', 'isPro', 'isClub']) { const { ctx, page } = await open(size, '/app?court=football_full', { plan }); await page.evaluate(() => { state.savedTactics = [{ id: 1, name: 'Corner', courtId: 'football_full', ts: 1, tokens: [], objects: [] }]; openLibrary(); }); await page.locator('#modal-library.open').waitFor(); await page.waitForTimeout(350);

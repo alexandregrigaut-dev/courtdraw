@@ -848,6 +848,9 @@ export const FORMATIONS = {
       ['GK',90,300], ['FX',180,300], ['AL',280,150], ['PI',320,300], ['AR',280,450]]) },
     { id:'3-1',   name:'3-1 Defend',    desc:'Defensive Shape', tokens: _m([
       ['GK',90,300], ['FL',200,180], ['FC',200,300], ['FR',200,420], ['PI',380,300]]) },
+    // Nobody in front: four across the court, 11 metres from their own goal line.
+    { id:'4-0',   name:'4-0 Line',      desc:'No Pivot', tokens: _m([
+      ['GK',90,300], ['AL',306,145], ['FL',306,248], ['FR',306,352], ['AR',306,455]]) },
   ],
 
   rugby_union: [

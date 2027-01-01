@@ -181,13 +181,17 @@ test('the other lines the rules give', () => {
   const has = (id, re, what) => assert(re.test(svg(id)), `${id}: ${what}`), not = (id, re, what) => assert(!re.test(svg(id)), `${id}: still ${what}`);
   has('netball', /<circle cx="500" cy="300" r="13"/, 'centre circle');
   const six = /M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461/;
-  has('handball', six, '6 m line'); has('futsal', six, 'penalty area'); not('futsal', /<line x1="(199|801)"/, 'upright lines');
+  has('handball', six, '6 m line'); has('futsal', six, 'penalty area'); has('futsal', /<circle cx="500" cy="300" r="64.5"/, 'a centre circle of 3 m, with 21.5 to the metre'); assert(read('courtdraw-app.html').includes('<circle cx="500" cy="300" r="64.5"') && !/r="43"/.test(read('courtdraw-app.html')), 'futsal in the app: the centre circle'); not('futsal', /<line x1="(199|801)"/, 'upright lines');
   has('handball', /M150,85 A199,199 0 0,1 269,268 L269,332 A199,199 0 0,1 150,515/, '9 m line'); has('handball', /M850,85 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 850,515/, '9 m line, right');
   not('lacrosse', /<rect x="70" y="292"/, 'a goal on the end line'); assert(['344', '656'].every(x => upright('lacrosse').includes(+x)) && !upright('lacrosse').includes(310), `lacrosse: ${upright('lacrosse')}`);
   has('australian_rules', /<rect x="370" y="170" width="260" height="260"/, 'centre square'); has('australian_rules', /M194,132 A260,260 0 0,1 194,468/, '50 m arc'); has('australian_rules', /M806,132 A260,260 0 0,0 806,468/, '50 m arc, right');
   has('australian_rules', /width="46" height="34"/, 'goal square'); not('australian_rules', /rx="215"/, 'an inner ellipse');
   assert(upright('racquetball').includes(500) && !/x1="500"[^>]*dasharray/.test(svg('racquetball')), 'racquetball: short line'); not('racquetball', /SERVICE BOX/, 'a service box'); has('racquetball', /SERVICE ZONE/, 'service zone');
   has('floorball', /<rect x="131" y="246" width="86" height="108"/, 'goal area'); has('floorball', /<rect x="783" y="246" width="86" height="108"/, 'goal area, right'); not('floorball', /A97,97/, 'arcs');
+});
+test('futsal 4-0: a goalkeeper, and four in one line, 10 to 12 metres from their own goal line', () => {
+  const four = getFormations('futsal').find(f => f.id === '4-0').tokens.filter(t => t.team === 'blue'), x = four.slice(1).map(t => (t.pct[0] * 1000 - 70) / 21.5), y = four.slice(1).map(t => (t.pct[1] * 600 - 85) / 21.5);
+  assert(four.length === 5 && four[0].label === 'GK' && new Set(x).size === 1 && x[0] >= 10 && x[0] <= 12, x.join()); assert(y.every((v, i) => !i || v - y[i - 1] > 4) && y[0] > 2 && y[3] < 18 && Math.abs(y[0] + y[3] - 20) < 0.1, y.join());
 });
 test('American football: a line every five yards, the 50 in the middle, numbers both ways', () => {
   const x = [...new Set(upright('american_football').map(Math.round))].sort((a, b) => a - b);

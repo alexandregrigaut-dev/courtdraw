@@ -113,12 +113,14 @@ test('nothing in the app speaks of a Community button or library any more', () =
   const app = read('courtdraw-app.html').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''); same(app.match(/[^\n]{0,40}(Community (button|Library|Tactic)|Publish(ed)? to Community|🌐 Community)[^\n]{0,40}/g) || [], [], 'found');
 });
 
-const ORDER = ['Select', 'Players', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', 'Line', 'Curve L', 'Curve R', 'Circle', 'Zone', 'Text', '|', 'colours', '|', 'Formations', 'My Plays', '|', 'Reset', 'Clear', '|', 'Media', 'Print', 'PNG', '|', 'Free tools', 'Follow us', 'Cookies'];
+const ORDER = ['Select', 'Players', 'Formations', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', 'Line', 'Curve L', 'Curve R', 'Circle', 'Zone', 'Text', '|', 'colours', '|', 'My Plays', '|', 'Reset', 'Clear', '|', 'Media', 'Print', 'PNG', '|', 'Free tools', 'Follow us', 'Cookies'];
 const order = page => page.evaluate(() => { const at = [...document.querySelectorAll('#toolbar > *')].filter(e => e.getClientRects().length && e.offsetWidth).sort((a, b) => a.offsetLeft - b.offsetLeft || 0).map(e => e.matches('.tool-sep') ? '|' : e.querySelector('input[type=color], .color-dot') ? 'colours' : e.id === 'save-counter' ? '' : e.children[1]?.textContent).filter(Boolean); return at.filter((x, i) => x !== at[i - 1]); });
 const plain = all => { const out = []; for (const x of all.filter(x => !['Save', 'Share', 'More', 'Less'].includes(x))) if (out.at(-1) !== x && !(x === 'colours' && out.includes('colours'))) out.push(x); return out.filter((x, i) => !(x === '|' && (out[i + 1] === '|' || i === out.length - 1))); };
 for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: the tools stand in the new order, and none is gone`, async () => {
-  const { ctx, page } = await open(size, '/app?court=football_full', { storage: { courtdraw_free_court: 'football_full' } }); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); t.scrollLeft = 0; }); 
-  same(plain(await order(page)), ORDER, 'open'); await page.evaluate(() => toggleToolbarExpanded()); const short = plain(await order(page)); same(short, ['Select', 'Players', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', '|', 'colours', '|', 'Formations', 'My Plays'], 'closed'); await ctx.close();
+  const { ctx, page } = await open(size, '/app?court=football_full', { storage: { courtdraw_free_court: 'football_full' } }); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); t.scrollLeft = 0; });
+  const here = all => size === 'iPhone' ? all.filter((x, i) => !(x === '|' && all[i - 1] === 'Formations')) : all;   // a narrow phone has no room for the first line
+
+  same(plain(await order(page)), here(ORDER), 'open'); await page.evaluate(() => toggleToolbarExpanded()); const short = plain(await order(page)); same(short, here(['Select', 'Players', 'Formations', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', '|', 'colours', '|', 'My Plays']), 'closed'); await ctx.close();
 });
 test('Save and Share stay at the right edge while the tools scroll', async () => {
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) { const { ctx, page } = await open(size, '/app?court=basketball_half'); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); });
