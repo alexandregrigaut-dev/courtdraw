@@ -346,7 +346,9 @@ test('by keyboard: the bar at the bottom never hides what has the focus', async 
   const { ctx, p } = await open(b, [320, 568]); await p.focus('#names'); const seen = [];
   for (let i = 0; i < 9; i++) {
     await p.keyboard.press('Tab');
-    const [id, bottom, bar] = await p.evaluate(() => { const e = document.activeElement; return [e.id || e.name || e.getAttribute('aria-label'), e.getBoundingClientRect().bottom, e.closest('#bar') ? 1e9 : document.querySelector('#bar').getBoundingClientRect().top]; });
+    const look = () => p.evaluate(() => { const e = document.activeElement; return [e.id || e.name || e.getAttribute('aria-label'), e.getBoundingClientRect().bottom, e.closest('#bar') ? 1e9 : document.querySelector('#bar').getBoundingClientRect().top]; });
+    // WebKit scrolls to what has the focus a moment after the key, not with it.
+    let [id, bottom, bar] = await look(); for (const end = Date.now() + 2000; bottom > bar + 1 && Date.now() < end; [id, bottom, bar] = await look()) await p.waitForTimeout(20);
     seen.push(id); assert(bottom <= bar + 1, `${id} is behind the bar: ${bottom}, ${bar}`);
   }
   for (const id of ['periods', 'More minutes', 'changes', 'keeper', 'again']) assert(seen.includes(id), `Tab does not reach ${id}: ${seen}`); await ctx.close();
