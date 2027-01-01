@@ -34,7 +34,8 @@ const FREE_MOVES = [
   'gaelic_two_pointer', 'gaelic_kick_out',
   'fiveaside_diamond', 'fiveaside_corner',
   'beachvolley_serve_receive', 'beachvolley_block_line',
-  'tabletennis_third_ball', 'tabletennis_footwork'];
+  'tabletennis_third_ball', 'tabletennis_footwork',
+  'squash_drive_drop', 'squash_high_serve'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3772,6 +3773,118 @@ const PLAY_PAGES = [
     easier: 'Do it without a ball first and say the three strokes aloud.',
     harder: 'After the third ball B plays anywhere, and the point is open.',
     related: ['tabletennis_third_ball', 'tabletennis_fast_serve', 'tabletennis_block_change'],
+  },
+  {
+    id: 'squash_drive_drop', sport: 'squash', slug: 'drive-and-drop', name: 'Straight Drive, Then Drop', beside: [30, 8],
+    title: 'Squash Tactics for Beginners: Drive and Drop | CourtDraw',
+    description: 'Squash tactics for beginners: a straight drive to the back, two steps to the middle and a drop into the front corner, step by step.',
+    h1: 'Squash Tactics for Beginners: First Deep, Then Short',
+    when: 'Use it in each rally where you can play the first ball close to the wall.',
+    key: 'Blue A has the ball at the back on the backhand side. Red B stands on the T in the middle. Right-handed players, both.',
+    beats: [
+      { steps: [{ do: [0], say: 'A drives along the side wall, deep into the same corner.' }, { do: [1], say: 'A walks around B to the T.' }, { do: [2], say: 'B has to go to the back.' }] },
+      { steps: [{ do: [3], say: 'B is late, and the ball comes back short.' }, { do: [4], say: 'A moves forward to meet it.' }] },
+      { steps: [{ do: [5], say: 'A drops the ball softly into the front corner on the other side.' }, { do: [6], say: 'B has the longest way in the court.' }] },
+      { steps: [{ do: [7], say: 'A goes back to the T and leaves the way to the ball free.' }] }],
+    points: [
+      'The drive is good when it touches the side wall near the back.',
+      'A is on the T before B hits.',
+      'The drop is played with a quiet wrist and a short swing.'],
+    mistakes: [
+      { wrong: 'A plays short from the back.', fix: 'From behind the service box the ball goes deep, always.' },
+      { wrong: 'A stays in front after the drop.', fix: 'Step back at once, otherwise B asks for a let.' }],
+    easier: 'The coach throws the short ball, and A only plays the drop.',
+    harder: 'B may answer with a deep ball too: then A plays another drive and waits.',
+    related: ['squash_volley_t', 'squash_high_lob', 'squash_high_serve'],
+  },
+  {
+    id: 'squash_volley_t', sport: 'squash', slug: 'volley-from-the-t', name: 'Straight Volley from the T', beside: [30, 8],
+    title: 'Squash Volley Tactics: Attack from the T | CourtDraw',
+    description: 'How to use the volley in squash: step across from the T, take the crosscourt ball in the air and play it straight to the back.',
+    h1: 'Squash Volley Tactics: Take the Time Away',
+    when: 'Use it when the other player hits across the court and the ball does not reach the side wall.',
+    key: 'Blue A is on the T. Red B is at the back on the forehand side and has the ball. Both hold the racket in the right hand.',
+    beats: [
+      { steps: [{ do: [0], say: 'B hits across, but not wide enough.' }, { do: [1], say: 'A takes one long step to the side and meets the ball in the air.' }] },
+      { steps: [{ do: [2], say: 'A volleys straight along the wall into the back.' }, { do: [3], say: 'B has only just left the other corner.' }] },
+      { steps: [{ do: [4], say: 'A is on the T again with one step.' }] }],
+    points: [
+      'The racket is up before B hits the ball.',
+      'Short swing: the ball already has enough speed.',
+      'The target is the back corner, not the winner at the front.'],
+    mistakes: [
+      { wrong: 'A waits for the bounce.', fix: 'Look at the shoulder of B: you can see the crosscourt early.' },
+      { wrong: 'The volley goes into the middle.', fix: 'Hit the ball beside the front foot, then it stays close to the wall.' }],
+    easier: 'B throws the ball against the front wall, and A volleys it.',
+    harder: 'B may also play straight, so A must not leave the T too soon.',
+    related: ['squash_drive_drop', 'squash_high_lob', 'squash_high_serve'],
+  },
+  {
+    id: 'squash_high_lob', sport: 'squash', slug: 'high-lob', name: 'High Lob to Recover', beside: [30, 8],
+    title: 'Squash Defence: The High Lob from the Front | CourtDraw',
+    description: 'The squash lob as defence: open racket, high on the front wall, over the T into the back corner, and time to walk back to the middle.',
+    h1: 'Squash Defence: Win Time with a High Lob',
+    when: 'Use it each time you reach a drop shot only at full stretch.',
+    key: 'Red B has just played short and stands on the T. Blue A starts behind the middle. The ball lies with B for the first step. Both players are right-handed.',
+    beats: [
+      { steps: [{ do: [0], say: 'B drops the ball into the front corner.' }, { do: [1], say: 'A runs and reaches it at the last moment.' }] },
+      { steps: [{ do: [2], say: 'A lifts the ball high on the front wall, and it flies over the court.' }, { do: [3], say: 'B has to turn and run to the back.' }] },
+      { steps: [{ do: [4], say: 'A walks back to the T and breathes.' }] }],
+    points: [
+      'The racket face is open and goes under the ball.',
+      'Aim at the upper third of the front wall.',
+      'A good lob touches the side wall high up and dies at the back.'],
+    mistakes: [
+      { wrong: 'The lob is too low, and B volleys it from the T.', fix: 'Think of height first and of length second.' },
+      { wrong: 'A plays hard because there is no time.', fix: 'A fast ball comes back fast. The slow ball is the one that helps.' }],
+    easier: 'Start in the front corner with a ball in the hand and lob ten times.',
+    harder: 'B plays short again if the lob is not good, and A runs a second time.',
+    related: ['squash_drive_drop', 'squash_volley_t', 'squash_high_serve'],
+  },
+  {
+    id: 'squash_high_serve', sport: 'squash', slug: 'high-serve', name: 'High Serve to the Backhand', beside: [30, 8],
+    title: 'Squash Serve Tips: High to the Backhand | CourtDraw',
+    description: 'Squash serve tactics: where to stand in the service box, where the ball meets the front wall and the side wall, and how to reach the T.',
+    h1: 'Squash Serve Tips: The High Serve to the Backhand',
+    when: 'Use it from the right service box against every right-handed player.',
+    key: 'Blue A serves from the service box and has the ball. Red B waits behind the other box. Nobody here is left-handed.',
+    beats: [
+      { steps: [{ do: [0], say: 'A serves softly and high, and the ball touches the side wall near the back.' }, { do: [1], say: 'B moves into the corner for the backhand.' }, { do: [2], say: 'A walks to the T.' }] },
+      { steps: [{ do: [3], say: 'From there B can hardly play more than a loose ball down the middle.' }, { do: [4], say: 'A steps forward with the racket up.' }] },
+      { steps: [{ do: [5], say: 'A plays the next ball deep into the empty side.' }] }],
+    points: [
+      'One foot is inside the box and touches no line.',
+      'Hit the ball above the head height of B, then no volley is possible.',
+      'The walk to the T belongs to the serve.'],
+    mistakes: [
+      { wrong: 'The ball does not touch the side wall, and B attacks it.', fix: 'Aim a little further to the left on the front wall.' },
+      { wrong: 'The serve is fast and comes off the back wall.', fix: 'Take the speed out: height makes it difficult, not power.' }],
+    easier: 'Serve without an opponent and try to land five balls behind the box.',
+    harder: 'B may volley the serve, and A varies the height.',
+    related: ['squash_drive_drop', 'squash_volley_t', 'squash_high_lob'],
+  },
+  {
+    id: 'squash_boast_drive', sport: 'squash', slug: 'boast-and-drive', name: 'Boast and Drive Drill', beside: [30, 8],
+    title: 'Squash Drill for 2 Players: Boast and Drive | CourtDraw',
+    description: 'A squash drill for 2 players: the boast over two walls from the back, the straight drive from the front, and how long to play before the change.',
+    h1: 'Squash Drill for Two Players: Boast, Drive and Run',
+    when: 'Use it after the warm-up, five minutes, then change the jobs.',
+    key: 'A plays at the back and has the ball, C plays in front. They work together, and nobody wins a point.',
+    beats: [
+      { steps: [{ do: [0], say: 'A plays a boast: first the side wall, then the front wall.' }, { do: [1], say: 'C runs to the front corner.' }] },
+      { steps: [{ do: [2], say: 'C drives straight back along the wall.' }, { do: [3], say: 'A crosses the court behind the middle.' }, { do: [4], say: 'C goes back to the centre.' }] },
+      { steps: [{ do: [5], say: 'A boasts again, now over the other side wall.' }, { do: [6], say: 'C reaches the second front corner.' }] },
+      { steps: [{ do: [7], say: 'The next drive follows the left wall.' }, { do: [8], say: 'A returns to the start, and the round begins again.' }] }],
+    points: [
+      'A turns the shoulders to the side wall for the boast.',
+      'C makes the last step long and low.',
+      'Count the good drives: ten in a row before the change.'],
+    mistakes: [
+      { wrong: 'The boast hits the tin.', fix: 'Aim higher on the side wall and further forward.' },
+      { wrong: 'C stays at the front.', fix: 'Each time go back to the centre, even if it is only three steps.' }],
+    easier: 'The ball may bounce twice, and only one side is played.',
+    harder: 'C may play a short ball instead of the drive, and A must come forward.',
+    related: ['squash_drive_drop', 'squash_volley_t', 'squash_high_lob'],
   },
 ];
 
