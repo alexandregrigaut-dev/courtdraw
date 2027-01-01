@@ -114,14 +114,14 @@ export const SPORT_TOKENS = {
   ],
 
   futsal_mini: [
-    // 5-a-side: 1-2-1.
+    // 5-a-side: 1-2-1. Only the keeper may stand in the area.
     { team: 'blue', label: 'GK',  pct: [0.15, 0.5] },
-    { team: 'blue', label: 'DF',  pct: [0.235, 0.5] },
+    { team: 'blue', label: 'DF',  pct: [0.285, 0.5] },
     { team: 'blue', label: 'MF',  pct: [0.325, 0.3333] },
     { team: 'blue', label: 'MF',  pct: [0.325, 0.6667] },
     { team: 'blue', label: 'FW',  pct: [0.43, 0.5] },
     { team: 'red',  label: 'GK',  pct: [0.85, 0.5] },
-    { team: 'red',  label: 'DF',  pct: [0.765, 0.5] },
+    { team: 'red',  label: 'DF',  pct: [0.715, 0.5] },
     { team: 'red',  label: 'MF',  pct: [0.675, 0.6667] },
     { team: 'red',  label: 'MF',  pct: [0.675, 0.3333] },
     { team: 'red',  label: 'FW',  pct: [0.57, 0.5] },

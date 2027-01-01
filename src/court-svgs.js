@@ -194,13 +194,13 @@ const COURT_SVGS = {
       <rect x="140" y="110" width="720" height="380" fill="#4a2e1e"/>
       <rect x="140" y="110" width="720" height="380" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="110" x2="500" y2="490" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="38" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M140,224 A76,76 0 0,1 140,376" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M860,224 A76,76 0 0,0 860,376" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="60" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M140,180 A120,120 0 0,1 140,420" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M860,180 A120,120 0 0,0 860,420" fill="none" stroke="white" stroke-width="2"/>
       <rect x="140" y="272" width="20" height="56" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <rect x="840" y="272" width="20" height="56" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <circle cx="216" cy="300" r="3" fill="white"/>
-      <circle cx="784" cy="300" r="3" fill="white"/>
+      <circle cx="260" cy="300" r="3" fill="white"/>
+      <circle cx="740" cy="300" r="3" fill="white"/>
       <text x="500" y="555" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FUTSAL MINI / 5-A-SIDE</text>`,
   football_full: `<rect width="1000" height="600" fill="#1a3a2a"/>
       <rect x="130" y="60" width="740" height="480" fill="#2d6a4f"/>
