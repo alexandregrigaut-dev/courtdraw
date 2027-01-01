@@ -30,7 +30,8 @@ const FREE_MOVES = [
   'netball_circle_feed', 'netball_centre_pass', 'handball_fast_break', 'handball_60_defence', 'futsal_give_and_go_line', 'futsal_pivot_lay_off',
   'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net',
   'lacrosse_give_and_go', 'lacrosse_4v3',
-  'beachtennis_serve_middle', 'beachtennis_figure_eight'];
+  'beachtennis_serve_middle', 'beachtennis_figure_eight',
+  'beachsoccer_keeper_throw', 'beachsoccer_flick_volley'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3304,6 +3305,125 @@ const PLAY_PAGES = [
     easier: 'The coach throws fast balls from the net instead of the smash, first to one player, then to the other.',
     harder: 'B2 may smash or play a soft short ball. The pair has to stop early enough to reach both.',
     related: ['beachtennis_lob_forward', 'beachtennis_serve_middle', 'beachtennis_drop_deep'],
+  },
+  {
+    id: 'beachsoccer_keeper_throw', sport: 'beach-soccer', slug: 'goalkeeper-throw', name: 'Goalkeeper Throw to the Pivot', beside: [22, -22],
+    title: 'Beach Soccer Attack: Goalkeeper Throw | CourtDraw',
+    description: 'A fast attack in beach soccer: a moving diagram of the long throw to the pivot, the lay-off and the shot of the winger, with points and mistakes.',
+    h1: 'Goalkeeper Throw to the Pivot: The Fastest Attack on Sand',
+    when: 'Use it straight after a save or a ball in the hands, while the other team is still on the way back.',
+    key: 'Blue attacks, and GK has the ball in the hands. PV waits in front of red DF. Red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'GK throws the ball through the air to PV.' }] },
+      { soon: true, steps: [{ do: [1], say: 'RW sprints forward as soon as GK lifts the arm.' }] },
+      { steps: [{ do: [2], say: 'PV stops the ball with the chest and lays it off.' }] },
+      { steps: [{ do: [3], say: 'RW shoots low past the goalkeeper.' }] }],
+    points: [
+      'GK looks for PV before the ball is even in the hands. There are only four seconds to play it.',
+      'Throw at the chest. A ball on the sand jumps, a ball in the air does not.',
+      'PV keeps the body between ball and DF, with both arms wide for balance.',
+      'The lay-off goes in front of RW, so that the shot needs no extra touch.'],
+    mistakes: [
+      { wrong: 'PV runs away from the throw to get behind DF.', fix: 'Come one step towards the ball first. Who meets it earlier keeps it.' },
+      { wrong: 'RW waits to see whether PV gets the ball.', fix: 'RW trusts the throw. Two seconds later the way is closed.' }],
+    easier: 'Without opponents: GK throws by hand, PV catches it and drops it on the foot of RW.',
+    harder: 'LW runs as well, and PV chooses the side. Red DF may now press from behind.',
+    related: ['beachsoccer_overhead_kick', 'beachsoccer_flick_volley', 'beachsoccer_diamond_shift'],
+  },
+  {
+    id: 'beachsoccer_overhead_kick', sport: 'beach-soccer', slug: 'overhead-kick', name: 'Flick Up and Overhead Kick',
+    title: 'Beach Soccer Overhead Kick: Diagram | CourtDraw',
+    description: 'The overhead kick in beach soccer: a diagram of the flick off the sand, the high ball from the wing and the finish of the pivot, with coaching points.',
+    h1: 'Overhead Kick in Beach Soccer: How to Set It Up',
+    when: 'Use it when PV stands near the goal but cannot turn, because a defender is right behind.',
+    key: 'Blue attacks, and DF has the ball. PV has the back to the goal. Red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'DF plays the ball out to LW.' }] },
+      { steps: [{ do: [1], say: 'LW flicks it up and carries it along the sideline, thigh to foot.' }] },
+      { steps: [{ do: [2], say: 'LW lifts it high in front of the goal.' }, { do: [3], say: 'PV takes two steps to the place where it comes down.' }] },
+      { steps: [{ do: [4], say: 'PV kicks it overhead at the goal.' }] }],
+    points: [
+      'The flick decides everything: foot under the ball, toes up, and a soft lift to the knee.',
+      'The high ball should drop on PV, not fly past. Height is more useful than speed here.',
+      'PV starts the jump with the leg that does not kick, and lands on hands and shoulder.',
+      'RW and DF move in for the second ball, because the goalkeeper often only pushes it away.'],
+    mistakes: [
+      { wrong: 'LW rolls the ball along the sand to the middle.', fix: 'On soft sand it slows down and jumps. Play it through the air.' },
+      { wrong: 'PV lets the arms hang and falls on the back.', fix: 'Practise the landing first, without a ball, until both hands come down early.' }],
+    easier: 'PV sits in the sand, a partner drops the ball from above, and PV kicks it over the head.',
+    harder: 'LW may also shoot. The defenders do not know which ball comes, and PV has to read it.',
+    related: ['beachsoccer_keeper_throw', 'beachsoccer_flick_volley', 'beachsoccer_corner_far_post'],
+  },
+  {
+    id: 'beachsoccer_diamond_shift', sport: 'beach-soccer', slug: 'diamond-defence', name: 'Diamond Defence Shift',
+    title: 'Beach Soccer Defence: Diamond Shift | CourtDraw',
+    description: 'How to defend in a diamond in beach soccer: a diagram of the press on the winger, the three players who close the middle and the ball they win.',
+    h1: 'Beach Soccer Defence: How the Diamond Shifts',
+    when: 'Use it against a team that keeps the ball in front of you and looks for its pivot.',
+    key: 'Blue defends in a diamond: DF at the back, LW and RW at the sides, PV in front. Red has the ball. Red GK, LW and PV stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red DF passes out to RW.' }] },
+      { soon: true, steps: [{ do: [1], say: 'LW runs out and closes the way along the sideline.' }] },
+      { soon: true, steps: [{ do: [3, 4], say: 'RW and PV move in and make the middle small.' }] },
+      { steps: [{ do: [5], say: 'Red RW tries the pass to the pivot.' }, { do: [2], say: 'DF steps in front and takes the ball.' }] }],
+    points: [
+      'Move while the ball travels, not when it has arrived.',
+      'LW runs in a curve, so that only the way to the inside stays open. That is where the others wait.',
+      'The player who is furthest from the ball comes in the most. The far winger of red may be free.',
+      'DF watches the eyes of the passer and keeps one hand on the pivot.'],
+    mistakes: [
+      { wrong: 'Two players run to the ball at the same time.', fix: 'The nearest one goes and says so. Everybody else looks for the middle.' },
+      { wrong: 'DF stays behind the pivot and has to fight for every ball.', fix: 'Stand half in front, on the side where the ball is.' }],
+    easier: 'Walk it first: the coach points to a red player, and the diamond moves to that side.',
+    harder: 'Red passes quickly from side to side, and the diamond has to close each side within two seconds.',
+    related: ['beachsoccer_keeper_throw', 'beachsoccer_corner_far_post', 'beachsoccer_overhead_kick'],
+  },
+  {
+    id: 'beachsoccer_corner_far_post', sport: 'beach-soccer', slug: 'corner-kick', name: 'Corner to the Far Post', beside: [-22, 22], show: [440, 900],
+    title: 'Beach Soccer Corner Kick: Far Post | CourtDraw',
+    description: 'A corner kick for beach soccer: a diagram of the run to the near post, the high ball over everybody and the volley at the far post.',
+    h1: 'Beach Soccer Corner: Near Run, Far Post Volley',
+    when: 'Use it when the other team defends the corner with everybody close to the goal.',
+    key: 'Blue has the corner, and LW takes it. Opponents have to be five metres away from the ball. Red GK, RW, LW and PV stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'PV runs to the near post and calls for the ball.' }, { do: [1], say: 'Red DF has to follow.' }] },
+      { steps: [{ do: [2], say: 'LW lifts the corner over both of them.' }, { do: [3], say: 'RW comes from far away to the far post.' }] },
+      { steps: [{ do: [4], say: 'RW volleys it into the goal.' }] }],
+    points: [
+      'Agree on a sign before you put the ball down: the corner has to be taken within four seconds.',
+      'Build a little hill of sand under the ball. It makes the lift much easier.',
+      'PV has to mean it. Only a real sprint takes a defender along.',
+      'DF stays behind the others and is ready for a counter-attack.'],
+    mistakes: [
+      { wrong: 'RW stands at the far post from the beginning.', fix: 'Start three metres away and arrive together with the ball.' },
+      { wrong: 'The corner is hard and flat, and the first defender clears it.', fix: 'Hit it from below with the toes, so that it drops behind the crowd.' }],
+    easier: 'LW throws the ball with two hands instead of kicking it.',
+    harder: 'Sometimes LW plays the near ball to PV, who flicks it on. Red must watch both.',
+    related: ['beachsoccer_overhead_kick', 'beachsoccer_flick_volley', 'beachsoccer_diamond_shift'],
+  },
+  {
+    id: 'beachsoccer_flick_volley', sport: 'beach-soccer', slug: 'flick-set-volley-drill', name: 'Flick, Set, Volley', show: [340, 900],
+    title: 'Beach Soccer Drill: Flick, Set, Volley | CourtDraw',
+    description: 'A beach soccer drill for children and beginners: a moving diagram of the flick, the set with chest or thigh and the volley, with easy versions.',
+    h1: 'Flick, Set, Volley: A Beach Soccer Drill for Beginners',
+    when: 'Use it in the first weeks, because in beach soccer the ball spends more time in the air than on the ground.',
+    key: 'A, B and C work together. The red goalkeeper GK stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A flicks the ball off the sand to B.' }] },
+      { soon: true, steps: [{ do: [1], say: 'A follows the ball and waits for a rebound.' }] },
+      { steps: [{ do: [2], say: 'B sets it with the chest or the thigh.' }, { do: [3], say: 'C steps in to meet it.' }] },
+      { steps: [{ do: [4], say: 'C volleys at the goal.' }] }],
+    points: [
+      'Everybody takes off the shoes and feels the ball on the top of the foot.',
+      'B leans back a little, so that the ball goes up and not into the sand.',
+      'C watches the ball until the foot touches it and only then looks at the goal.',
+      'After each turn the three change places: A goes to B, B to C, and C fetches the ball.'],
+    mistakes: [
+      { wrong: 'A kicks the ball with the toes, and it flies away.', fix: 'Roll it back onto the foot first, then lift the whole foot.' },
+      { wrong: 'C hits with full power and misses.', fix: 'Half power and a clean touch. The power comes by itself later.' }],
+    easier: 'The ball may be caught once: B catches it and throws it up for C.',
+    harder: 'The ball may not touch the sand from the flick to the goal. Who gets five in a row?',
+    related: ['beachsoccer_keeper_throw', 'beachsoccer_overhead_kick', 'beachsoccer_corner_far_post'],
   },
 ];
 
