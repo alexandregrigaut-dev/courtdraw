@@ -107,7 +107,8 @@ const app = async page => {
 /** Open the paywall and tap a trial button on it, as a signed-out visitor. */
 async function pickPlan(page, label = 'proMonthly') {
   await page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap'));
-  await page.locator(`#modal-paywall [onclick*="startCheckout('${label}')"]`).first().click();
+  if (label !== 'club') await page.locator(`.pw-pick [value="${label}"]`).check();
+  await page.locator(`#modal-paywall [onclick="${label === 'club' ? "startCheckout('club')" : 'startPicked()'}"]`).click();
   await page.locator('#paywall-signin').waitFor({ state: 'visible' });
 }
 const CLOSE = {
@@ -286,7 +287,7 @@ const account = page => page.addInitScript(() => {
 });
 const toast = page => page.evaluate(() => { const t = document.getElementById('toast'); return t.classList.contains('show') ? t.innerText : ''; });
 const clicks = page => page.evaluate(() => (window.dataLayer || []).filter(e => e[1] === 'upgrade_cta_click').length);
-const trial = page => page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap')).then(() => page.locator(`#modal-paywall [onclick*="startCheckout('proMonthly')"]`).first().click());
+const trial = page => page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap')).then(() => page.locator('.pw-pick [value="proMonthly"]').check()).then(() => page.locator('#modal-paywall [onclick="startPicked()"]').click());
 
 for (const [what, how] of [['no answer', () => {}], ['an error', r => r.fulfill({ status: 500, body: '{}' })]]) {
   test(`checkout with ${what}: they are told, and Try again works`, async () => {
