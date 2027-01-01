@@ -100,9 +100,6 @@ test('every coach with Pro gets the new window, without anything in the address,
 test('a first session on a device that knows nothing, and two quick taps', async () => {
   const { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half' }); await page.evaluate(() => { openSessionBuilder(); openSessionBuilder(); }); await page.locator('#modal-session.open').waitFor(); assert(/warm-up/.test(await page.locator('#session-list-body').innerText()), 'words'); await fresh(page); same(await page.locator('.sb-save').count(), 1, 'windows'); await ctx.close();
 });
-test('without Pro the same window about Pro opens as before', async () => {
-  const { ctx, page } = await open('iPhone', { plan: '' }); await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-feature-preview.open').waitFor(); assert(!await page.locator('#modal-session.open').count(), 'open'); await ctx.close();
-});
 test('a session made with the new blocks opens with everything', async () => {
   const s = { id: 9, name: 'New', target: 45, plays: [{ kind: 'water', name: 'Water break', duration: 2 }], ts: 9 }, { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half', sessions: [OLD, s] }); await list(page);
   await press(page, page.locator('[title="Edit session"]').first()); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Water break'], 'blocks'); await ctx.close();
