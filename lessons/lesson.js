@@ -2,7 +2,10 @@
 // print. What it shows stands in the page, written there by scripts/lesson-pages.mjs.
 // src/play-motion.js moves the drawings; the class view is the one of Training
 // Sessions, src/session-run.js.
-(() => {
+//
+// A lesson of Pro has only its overview and the warm-up in the page. For who has Pro or
+// Club, unlock() takes the rest from rest.html, and the page starts again as a whole one.
+(function start() {
   const $ = (q, on = document) => on.querySelector(q), $$ = (q, on = document) => [...on.querySelectorAll(q)];
   const lesson = JSON.parse($('#lesson').textContent), parts = lesson.parts, film = $('#film'), useBox = $('#use-box');
   const boardOf = i => $(`[data-board="${i}"]`), moving = parts.map((p, i) => (p.moves ? i : -1)).filter(i => i >= 0);
@@ -35,6 +38,28 @@
       }
     }, { threshold: 0.75 });
     for (const i of moving) seen.observe(boardOf(i));
+  }
+
+  if (lesson.locked) return locked();
+  // For who has no Pro the buttons lead to what Pro gives. Nobody is told to pay before it
+  // is known what they have, or when it could not be found out.
+  function locked() {
+    const says = $('.plan-says'), all = ['#watch', '#show', '#use', '#print'];
+    let opening = null;
+    const unlock = () => opening ||= fetch('rest.html').then(r => (r.ok ? r.text() : Promise.reject())).then(text => {
+      const whole = new DOMParser().parseFromString(text, 'text/html');
+      rest(); for (const i of moving) { clearTimeout(motions[i].more); if (motions[i].playing()) motions[i].stop(); }
+      for (const q of ['.sheet', '#lesson', 'main']) $(q).replaceWith(document.importNode($(q, whole), true));
+      for (const q of ['#film', '#use-box']) $('.screen').after(document.importNode($(q, whole), true));
+      start(); return true;
+    }).catch(() => { opening = null; return false; });
+    for (const q of all) $(q).onclick = async () => {
+      const wait = setTimeout(() => { says.textContent = 'One moment, we are checking your plan.'; }, 300), plan = await lessonPlan(); clearTimeout(wait); says.textContent = '';
+      if (plan === 'free') { const box = $('#pro'); box.scrollIntoView(); return $('h2', box).focus({ preventScroll: true }); }
+      if (plan === 'pro' && await unlock()) return $(q).click();
+      says.textContent = 'This did not load. Check your connection and try again.';
+    };
+    lessonPlan().then(plan => plan === 'pro' && unlock());
   }
 
   // The upright drawing, as on the page, or the lying one where that is much larger.
@@ -127,7 +152,8 @@
     sessionRun.start({ id: 'lesson', ts: 0, name: lesson.name, plays }, false, { word: 'Close', act: () => $('#show').focus() });
   };
   // Loaded before it is asked for: the whole screen opens only right after a tap.
-  window.addEventListener('load', () => setTimeout(() => classView().catch(() => {}), 300));
+  const early = () => setTimeout(() => classView().catch(() => {}), 300);
+  if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
 
   // ── Use and print ──
   $('#use').onclick = () => { rest(); useBox.showModal(); };

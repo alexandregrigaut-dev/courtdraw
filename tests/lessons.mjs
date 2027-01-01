@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { LIVE, build, files, sessionOf } from '../scripts/lesson-pages.mjs';
 
 const require = createRequire(import.meta.url);
+const { esc } = require('../netlify/functions/_play-render.js');
 function loadPlaywright() {
   for (const id of ['playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js', '/opt/node22/lib/node_modules/playwright/index.js']) {
     try { return require(id); } catch { /* try next */ }
@@ -25,22 +26,26 @@ const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const srv = http.createServer((q, r) => {
-  const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
+// The same folder with the setting for Pro on: those pages are made here and are in no file.
+const PRO_ON = new Map(files(ROOT, () => {}, true));
+const serve = made => http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')), text = made?.get(path.relative(ROOT, f));
+  if (text) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(text); }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('not found'); }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r);
 });
-await new Promise(r => srv.listen(0, '127.0.0.1', r));
-const BASE = `http://127.0.0.1:${srv.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files(), LIST = 'lessons/index.html', LESSONS = made.filter(([f]) => f !== LIST && !f.startsWith('lessons/test/'));
+const srv = serve(), pro = serve(PRO_ON);
+await Promise.all([srv, pro].map(s => new Promise(r => s.listen(0, '127.0.0.1', r))));
+const BASE = `http://127.0.0.1:${srv.address().port}`, PRO_BASE = `http://127.0.0.1:${pro.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files(), LIST = 'lessons/index.html', LESSONS = made.filter(([f]) => f !== LIST && !f.startsWith('lessons/test/'));
 const SAMPLE = JSON.parse(read('lessons/data/basketball/pass-and-move.json')), copy = change => { const l = structuredClone(SAMPLE); change(l); return l; };
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
 
 let browser;
-async function open(size, { still = false, at = AT, base = BASE } = {}) {
+async function open(size, { still = false, at = AT, base = BASE, before = async () => {} } = {}) {
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: still ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
   await ctx.route(u => u.origin !== BASE && u.origin !== base, r => r.abort());
-  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
+  await before(ctx); const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
   await page.goto(base + at, { waitUntil: 'load' });
   return { ctx, page };
 }
@@ -77,6 +82,7 @@ once('a mistake in the data is named, and no page is made', () => {
 once('the blocks for Training Sessions are the parts of the lesson, with their minutes', () => {
   const s = sessionOf(build(SAMPLE));
   same(s.plays.map(p => p.duration), SAMPLE.parts.map(p => p.minutes), 'minutes'); same(s.target, SAMPLE.minutes, 'length');
+  same(s.plays.map(p => p.kind), ['warmup', 'own', 'own', 'own', 'game', 'talk'], 'kinds of src/sessions.js');
   for (const p of s.plays) assert(p.name.length <= 50 && p.note.length <= 300, `too long for a block: ${p.name}`);
 });
 
@@ -245,6 +251,55 @@ once('every card leads to a lesson, and the test page is not in the list', () =>
   const text = made.find(([f]) => f === LIST)[1], to = [...text.matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`).sort(); same(to, LESSONS.map(([f]) => f).sort(), 'links'); assert(!text.includes('lessons/test'), 'the test page'); assert(/<title>PE Lesson Plans with Moving Drills/.test(text), 'title');
 });
 
+// ── Free and Pro ── with the setting on.
+// Firebase as the page sees it: who is signed in, and what is in their document; null: it cannot be read.
+const LOCKED = '/lessons/basketball/stop-and-shoot/', BUTTONS = ['#watch', '#show', '#use', '#print'];
+const visitor = (user, { kept = user, storage = {} } = {}) => async ctx => {
+  ctx.asked = []; ctx.user = user;
+  await ctx.addInitScript(([kept, storage]) => { if (kept) localStorage.setItem('firebase:authUser:x:[DEFAULT]', JSON.stringify({ uid: 'coach' })); for (const [k, v] of Object.entries(storage)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); window.print = () => { window.printed = true; }; }, [kept !== undefined, storage]);
+  await ctx.route('https://www.gstatic.com/firebasejs/**', r => { ctx.asked.push(r.request().url()); if (ctx.user === 'offline') return r.abort();
+    r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: `export const initializeApp = () => ({}), initializeAuth = () => ({ app: {}, currentUser: ${ctx.user === undefined ? 'null' : "{ uid: 'coach' }"}, authStateReady: async () => {} }), indexedDBLocalPersistence = 0, browserLocalPersistence = 0, browserSessionPersistence = 0, getFirestore = () => ({}), doc = (db, ...at) => at.join('/');
+      export const getDoc = async at => { if (at !== 'users/coach') throw new Error(at); const d = ${JSON.stringify(ctx.user ?? null)}; if (!d) throw new Error('unavailable'); return { exists: () => true, data: () => d }; };` }); });
+};
+const locked = (user, more = {}) => open(more.size || 'iPhone', { at: LOCKED, base: PRO_BASE, before: visitor(user, more) }), drawings = page => page.locator('.board').count();
+once('with the setting for Pro on, the first lesson of a sport is complete and the others keep the rest out of the page', () => {
+  for (const [f, text] of LESSONS) {
+    const lesson = JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json'))), now = PRO_ON.get(f), rest = PRO_ON.get(f.replace('index.html', 'rest.html'));
+    if (lesson.no === 1) { same(now, text, `${f} is another one`); assert(!rest, `${f} has a rest`); continue; }
+    for (const p of lesson.parts) { assert(now.includes(esc(p.name)), `${f}: ${p.name} is not in the order`); for (const s of p.steps || []) { const there = esc(s.text); same(now.includes(there), p.kind === 'warmup', `${f}, ${p.name}: ${there}`); assert(rest.includes(there), `${f}: not in the rest: ${there}`); } }
+    assert(/noindex/.test(rest) && rest.includes("location.replace('./')"), `${f}: the rest opens by itself`);
+  }
+  same(PRO_ON.get(LIST).match(/free-tag/g).length, 5, 'free ones in the list');
+});
+for (const size of Object.keys(SCREENS)) test(`Pro, ${size}: who is not signed in sees the warm-up and what Pro gives, and nothing more is loaded`, async () => {
+  const o = await locked(undefined, { size }), { page, ctx } = o; same(await drawings(page), 1, 'drawings'); same(await wide(page), 0, 'too wide');
+  for (const q of BUTTONS) { await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await page.click(q); await page.waitForFunction(() => document.activeElement.closest('#pro')); }
+  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/#pricing', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
+  same(await page.evaluate(() => [...document.querySelectorAll('.order a, .screen .btn')].filter(a => a.getBoundingClientRect().height < 44 || a.hash && !document.querySelector(a.hash) && a.pathname === location.pathname).length), 0, 'small buttons or links to nowhere');
+  same(ctx.asked, [], 'Firebase was loaded'); await close(o);
+});
+test('Pro: a coach without Pro is asked once who they are, and sees the same', async () => {
+  const o = await locked({ plan: 'free' }), { page, ctx } = o; await page.click('#watch'); await page.waitForFunction(() => document.activeElement.closest('#pro')); same(await drawings(page), 1, 'drawings'); same(ctx.asked.length, 3, 'files of Firebase'); await close(o);
+});
+for (const [who, data] of [['Pro', { plan: 'pro' }], ['Club', { plan: 'club' }], ['a coach of a club', { plan: 'free', clubMember: true, clubId: 'x' }]]) test(`Pro: ${who} has the whole lesson: film, class view, print`, async () => {
+  const o = await locked(data), { page } = o; await page.waitForFunction(() => document.querySelectorAll('.board').length === 5); same(await page.locator('#pro, .plan-says').count(), 0, 'what Pro gives');
+  await page.click('#watch'); await page.waitForFunction(() => document.querySelector('#film').open); await page.click('.f-next'); assert(/^Drill 1/.test(await page.locator('.f-title').textContent()), 'the film'); await page.click('.f-close'); await page.waitForFunction(() => !document.querySelector('#film').open);
+  await page.click('#print'); assert(await page.evaluate(() => window.printed), 'print'); await page.evaluate(() => { document.querySelector('[data-board="3"]').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await page.waitForFunction(() => document.querySelector('[data-play="3"]').textContent.includes('Pause'));
+  await page.click('#show'); await page.waitForSelector('#session-run.open'); await close(o);
+});
+test('Pro: a tap before the plan is known waits for it and then does what was asked', async () => {
+  let go; const wait = new Promise(r => { go = r; }), o = await open('iPhone', { at: LOCKED, base: PRO_BASE, before: async ctx => { await visitor({ plan: 'pro' })(ctx); await ctx.route('**/src/firebase-session.js', async r => { await wait; r.fallback(); }); } }), { page } = o;
+  await page.click('#watch'); await page.waitForFunction(() => /checking your plan/.test(document.querySelector('.plan-says').textContent)); go(); await page.waitForFunction(() => document.querySelector('#film')?.open); await close(o);
+});
+test('Pro: when the plan cannot be read nobody is told to pay, and the next tap tries again', async () => {
+  const o = await locked(null), { page, ctx } = o; await page.click('#show'); await page.waitForFunction(() => /did not load/.test(document.querySelector('.plan-says').textContent)); assert(!await page.evaluate(() => document.activeElement.closest('#pro')), 'told to pay'); await close(o);
+});
+test('Pro: in a hall without internet the plan of last time counts, and one that has ended is noticed', async () => {
+  const o = await locked({ plan: 'pro' }), { page, ctx } = o, five = () => page.waitForFunction(() => document.querySelectorAll('.board').length === 5), kept = () => page.evaluate(() => localStorage.getItem('cd_lessons_pro')); await five(); await page.waitForFunction(() => localStorage.getItem('cd_lessons_pro') === 'coach');
+  ctx.user = 'offline'; await page.reload(); await five(); ctx.user = { plan: 'free' }; await page.reload(); await five(); await page.waitForFunction(() => localStorage.getItem('cd_lessons_pro') === 'no coach');
+  await page.reload(); await page.click('#print'); await page.waitForFunction(() => document.activeElement.closest('#pro')); same(await drawings(page), 1, 'drawings'); same(await kept(), 'no coach', 'kept'); await close(o);
+});
+
 // ── Use and print ──
 test('"Use this lesson" shows the blocks and says that nothing is saved', async () => {
   const o = await open('smallest phone'), { page } = o; await page.click('#use');
@@ -280,6 +335,6 @@ for (const [n, engine] of (process.env.ENGINES || 'chromium,webkit').split(',').
   }));
   await browser.close();
 }
-srv.close();
+srv.close(); pro.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed || !passed ? 1 : 0);
