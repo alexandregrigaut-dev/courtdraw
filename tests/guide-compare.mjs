@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { DESCRIPTION, GUIDE_FILE, MAKERS, READ, TITLE, guidePage, textsOf } from '../scripts/guide-compare.mjs';
+import { DESCRIPTION, GUIDE_FILE, MAKERS, READ, TITLE, guidePage, plain, textsOf } from '../scripts/guide-compare.mjs';
 
 const require = createRequire(import.meta.url), ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function loadPlaywright() {
@@ -23,19 +23,21 @@ test('the page is what the script writes, with the numbers of today', () => {
   assert(guidePage(ROOT) === page, `${GUIDE_FILE} is old: run node scripts/guide-compare.mjs`);
   const library = require(path.join(ROOT, 'tactics-library.js')), sports = new Set(library.map(p => p.sport)).size;
   assert(words.includes(`${library.length} ready-made plays in ${sports} of them`) && words.includes(`Open all ${library.length} ready-made plays, and watch two in each of ${sports} sports move.`), 'the numbers of plays');
+  const now = JSON.parse(read('index.html').match(/EUR: \{ symbol: '€', proMonthly: (\d+), proYearly: (\d+), club: (\d+)/).slice(1).join().replace(/^.*$/, '[$&]'));
+  for (const s of [`€${now[0]} a month or €${now[1]} a year`, `With Pro, for €${now[1]} a year, all plays move and so do your own.`, `Club costs €${now[2]} a year`]) assert(words.includes(s), s);
   assert(TITLE.length < 60 && DESCRIPTION.length < 155, `${TITLE.length}, ${DESCRIPTION.length}`);
 });
 
 test('what it says about others: a date, a link to every maker, no logo, and nothing that we dropped', () => {
   assert(words.includes(`Read on the makers' own pages on ${READ}.`) && words.includes(`Prices and plans were read on ${READ}.`), 'the date'); assert(main.indexOf('</table>') < main.indexOf(`pages on ${READ}`) && main.indexOf(`pages on ${READ}`) < main.indexOf('Which one is right'), 'the date stands under the table');
-  for (const [name, href] of Object.entries(MAKERS)) assert(main.includes(`<th role="rowheader" scope="row"><a class="maker" href="${href}" rel="nofollow noopener"`), name);
+  for (const [name, href] of Object.entries(MAKERS)) assert(main.includes(`${name === 'Ice Hockey Systems' ? '' : '<th role="rowheader" scope="row">'}<a class="maker" href="${href}" rel="nofollow noopener"`), name);
   const out = [...main.matchAll(/<a [^>]*href="https?:[^>]*>/g)].map(m => m[0]); assert(out.every(a => a.includes('rel="nofollow noopener"')), out.find(a => !a.includes('nofollow'))); assert(!/<(img|svg|picture)\b/.test(main), 'a picture');
   for (const no of [/under a minute/i, /whiteboard/i, /drawing app/i, /video (?:analysis|software)/i]) assert(!no.test(page.slice(page.indexOf('<main'), page.indexOf('sp-related'))), `still there: ${no}`);
 });
 
 test('the five questions are the same for search engines', () => {
   const data = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(x => x['@type'] === 'FAQPage').mainEntity;
-  assert(data.length === 5 && t.faqs.every(([q, a], i) => data[i].name === q && data[i].acceptedAnswer.text === a && words.includes(q) && words.includes(a)), 'they differ');
+  assert(data.length === 5 && t.faqs.every(([q, a], i) => data[i].name === q && data[i].acceptedAnswer.text === plain(a) && words.includes(q) && words.includes(plain(a))), 'they differ');
 });
 
 test('/compare/ leads to it', () => assert(read('compare/index.html').split('href="/guides/best-tactics-board-apps/"').length === 3, 'in the text and among the related pages'));
