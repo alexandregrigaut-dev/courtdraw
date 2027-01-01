@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { SPORT_PAGES } from '../scripts/match-day-sports.mjs';
 import * as T from '../match-day/teams.mjs';
 import { schedule } from '../match-day/schedule.mjs';
+import { hasPast } from '../match-day/past.mjs';
 import { readSheet, sheetOf } from '../match-day/sheet.mjs';
 
 const { GAMES, SPORTS } = T, ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,6 +75,7 @@ test('what the words promise is what the tool does', () => {
   // Netball: the numbers on the page, for a team as it is typed.
   const quarters = n => { const all = {}; for (const p of schedule(team('netball', [...'ABCDEFGHIJKL'].slice(0, n))).players) all[p.total / 10] = (all[p.total / 10] ?? 0) + 1; return all; };
   same([8, 9, 10, 11, 12].map(quarters), [{ 3: 4, 4: 4 }, { 3: 8, 4: 1 }, { 2: 2, 3: 8 }, { 2: 5, 3: 6 }, { 2: 8, 3: 4 }], 'netball: quarters for each player');
+  { const t = words(about('netball')); assert(/“Keep for next match”/.test(t) && !/does not remember/.test(t) && read(file('netball')).includes('id="keep-match">Keep for next match<') && hasPast(team('netball')), 'netball: the last matches'); }
   const double = (n, ticked) => { let s = team('netball', [...'ABCDEFGHIJKL'].slice(0, n)); if (ticked) for (const name of s.names) s = T.setNote(s, name, { noDouble: true }); const { blocks } = schedule(s); return s.names.filter(x => blocks.some((b, i) => i && !b.court.includes(x) && !blocks[i - 1].court.includes(x))).length > 0; };
   same([8, 9, 10, 11, 12].map(n => [double(n), double(n, true)]), [[false, false], [false, false], [false, false], [true, false], [true, false]], 'netball: two quarters in a row');
   const hockey = T.setTime(team('field_hockey'), { periods: 4, minutes: 15, changes: 1 }), plan = schedule(hockey); same([hockey.periods, hockey.minutes, plan.blocks.every(b => b.court[0] === hockey.court[0]), partsOf(hockey, i => T.linesOf(hockey)[i])], [4, 15, true, 0], 'field hockey: four quarters, the goalkeeper stays, and nobody leaves the own line');
@@ -138,6 +140,20 @@ test('a new visitor: the sport is chosen, and names, line-up, plan and link work
   }
 }, 'browser');
 
+test('the first screen says that it is free, in one line, and the button stays in sight', async b => {
+  const FREE = 'Free, no account. Type names, get the plan.'; for (const f of ['match-day/index.html', ...ALL.map(([, { slug }]) => file(slug))]) same(one(read(f), '<p class="free">([^<]*)</p>'), FREE, f); for (const f of ['match-day/app/index.html', 'match-day/app/install.html']) assert(!read(f).includes('class="free"'), f);
+  for (const to of ['/match-day/', ...ALL.map(([, { slug }]) => at(slug))]) for (const size of [[320, 568], [1280, 800]]) {
+    const { ctx, p } = await open(b, to, { size }), got = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), text = document.createRange(); text.selectNodeContents(document.querySelector('.free')); return { lines: new Set([...text.getClientRects()].map(x => Math.round(x.top))).size, under: r('.free').top >= [...document.querySelectorAll('h1')].at(-1).getBoundingClientRect().bottom - 1, bottom: r('.free').bottom <= r('.sports').top, button: r('#bar .main') }; });
+    same([got.lines, got.under, got.bottom], [1, true, true], `${to} ${size}`); if (size[0] < 900) assert(got.button.height >= 44 && got.button.bottom <= size[1], `${to}: the button ends at ${got.button.bottom}`);
+    if (size[0] < 900) { await p.fill('#names', NAMES.join('\n')); await p.click('#bar [data-go="line-up"]'); assert(!await p.isVisible('.free'), `${to}: also in step 2`); } await ctx.close();
+  }
+}, 'browser');
+test('netball: a plan made before the ends were kept apart opens as it was', async b => {
+  const s = T.setText(T.setGame(T.fresh(), 'netball'), 'Al\nBob\nCam\nDave\nEd\nFred\nGreg\nHal\nIan'), last = async p => { await p.waitForFunction(() => document.querySelector('#making').hidden && document.querySelectorAll('#changes li').length); return (await p.textContent('#changes li:last-child')).replace(/\s+/g, ' '); };
+  const { ctx, p } = await open(b, at('netball')); await p.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ v: 1, state: s, undo: [], step: 'plan' })]);
+  for (const time of ['first', 'second']) { await p.reload(); assert(/Al GS/.test(await last(p)), `the ${time} time: ${await last(p)}`); await p.click('.steps [data-go="line-up"]'); await p.click('.steps [data-go="plan"]'); }
+  await p.click('.steps [data-go="match"]'); await p.fill('#names', `${s.text}\nJim`); await p.fill('#names', s.text); await p.click('.steps [data-go="plan"]'); assert(!/Al GS/.test(await last(p)), 'the same after a change'); await p.reload(); assert(!/Al GS/.test(await last(p)), 'back after a reload'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
 test('a saved team of another sport stays as it is until the coach says yes, and undo brings it back', async b => {
   const [sport, { slug }] = ALL[0], first = await open(b, '/match-day/'), { ctx } = first; await first.p.fill('#names', NAMES.join('\n')); await first.p.check('[name="size"][value="7v7"]'); const before = await kept(first.p); await first.p.close();
   const { p } = await open(b, at(slug), { ctx }); assert(await p.isVisible('#other-sport'), 'no question'); same([await sportOn(p), await names(p), await kept(p)], ['football', NAMES.join('\n'), before], 'the team'); assert(/Football \/ Soccer/.test(await p.textContent('#other-words')) && (await p.textContent('#other-yes')).toLowerCase().includes(SPORTS[sport].name.toLowerCase()), await p.textContent('#other-sport'));
