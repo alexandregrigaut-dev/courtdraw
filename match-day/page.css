@@ -242,7 +242,7 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #to-board { margin: 24px auto 0; max-width: 480px; text-decoration: none; }
 
 /* A sheet that was shared: to read, in the colors of the plan. */
-[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] .asks, [data-shared] h1.own, [data-shared] #also-for { display: none !important; }
+[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] .asks, [data-shared] h1.own, [data-shared] .free, [data-shared] #also-for { display: none !important; }
 #shared { --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
 #shared ol, #shared ul { list-style: none; }
 #shared h3 { margin: 18px 0 6px; font-size: 1.15rem; line-height: 1.3; }
@@ -316,7 +316,9 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #about { max-width: 700px; margin: 0 auto; padding: 24px 14px 0; }
 #about p { margin-top: 6px; color: var(--soft); }
 /* The page for one sport: its heading above the tool, its words and a sheet below. */
-h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 8px; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--soft); }
+/* What it costs, on the first screen: one line, also on a phone of 320 px. */
+.free { max-width: 1000px; margin: 0 auto; padding: 0 14px 6px; font-size: 0.8125rem; line-height: 1.3; color: var(--soft); }
+h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 2px; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--soft); }
 #about.own { max-width: 1000px; }
 #about.own > div { max-width: 700px; }
 #about ul { margin-top: 10px; padding-left: 1.2em; color: var(--soft); }
@@ -335,7 +337,7 @@ h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 8px; font-size: 1.06
 footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; padding: 10px 14px 20px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
 
-@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out, [data-step="line-up"] h1.own, [data-step="plan"] h1.own { display: none; } }
+@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out, [data-step="line-up"] h1.own, [data-step="plan"] h1.own, [data-step="line-up"] .free, [data-step="plan"] .free { display: none; } }
 /* Many rows on a small phone, also with very large text. */
 @media (max-width: 379px) { .full .men i { width: 36px; height: 36px; line-height: 32px; } }
 /* A long message in very large text must not cover the page above it. */
@@ -369,7 +371,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 }
 /* Three columns: the plan follows every change of the line-up. */
 @media (min-width: 1180px) {
-  .top, main, h1.own, #about.own { max-width: 1320px; }
+  .top, main, h1.own, .free, #about.own { max-width: 1320px; }
   body[data-step] #say { max-width: 1292px; }
   main { grid-template-columns: 300px 340px 1fr; gap: 32px; }
   #plan { grid-column: auto; }

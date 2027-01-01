@@ -1,7 +1,7 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, canChangeKeeper, chooseFor, complete, fresh, frontOf, isState, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, rolesOf, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTick, setTime, setUncontested, sportOf, spotsOf, swap, titleOf, rotatedBy, withTurns } from './teams.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, asBefore, canChangeKeeper, chooseFor, complete, fresh, frontOf, isState, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, rolesOf, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTick, setTime, setUncontested, sportOf, spotsOf, swap, titleOf, rotatedBy, withTurns } from './teams.mjs';
 import { changePlaces, chooseCount, countOf, countWords, halfOf, lineUp, otherKeeper, possibleCounts, shareWords, skatersOf, suggested } from './lines.mjs';
 import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
 import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
@@ -31,10 +31,10 @@ try {
 } catch { /* nothing there, or not ours */ }
 try {
   const kept = isShared ? null : JSON.parse(localStorage.getItem(KEY));
-  const mine = s => !!s && isState(complete(s));
+  const mine = s => !!s && isState(complete(s)), opened = s => (kept.apart ? complete(s) : asBefore(complete(s)));
   if (kept?.v === 1 && mine(kept.state)) {
-    state = complete(kept.state); step = STEPS.includes(kept.step) ? kept.step : 'match';
-    undo = Array.isArray(kept.undo) ? kept.undo.filter(u => mine(u?.state) && typeof u.what === 'string').map(({ past: p, ...u }) => ({ ...u, state: complete(u.state), ...(p && (p.before === null || isMatch(p.before)) ? { past: p } : {}) })) : [];
+    state = opened(kept.state); step = STEPS.includes(kept.step) ? kept.step : 'match';
+    undo = Array.isArray(kept.undo) ? kept.undo.filter(u => mine(u?.state) && typeof u.what === 'string').map(({ past: p, ...u }) => ({ ...u, state: opened(u.state), ...(p && (p.before === null || isMatch(p.before)) ? { past: p } : {}) })) : [];
   }
 } catch { /* nothing there, or not ours */ }
 recent = lastFirst(GAMES[state.game].sport);
@@ -43,7 +43,7 @@ function keep() {
   const { sport } = GAMES[state.game], last = JSON.stringify(lastFirst(sport));
   if (!recent.includes(sport)) recent = lastFirst(sport);
   try { if (last !== (localStorage.getItem(`${KEY}_sports`) ?? '["football","basketball"]')) localStorage.setItem(`${KEY}_sports`, last); } catch { /* said below */ }
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, state, undo, step })); canKeep = true; }
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, state, undo, step, apart: true })); canKeep = true; }
   catch { canKeep = false; }
   $('not-kept').hidden = canKeep;
 }
