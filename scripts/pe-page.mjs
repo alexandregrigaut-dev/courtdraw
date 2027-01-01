@@ -16,6 +16,7 @@ export const PE_FILE = 'pe-teachers/index.html';
 const BOARD = '/app?courts=pe', ADDRESS = 'https://courtdraw.app/pe-teachers/', GUIDE = '/guides/coaching-a-sport-you-have-never-played/';
 const TITLE = 'Tactics Board for PE Teachers | CourtDraw';
 const ABOUT = 'One board for the sports you teach: %%COURTS%% courts and pitches for %%SPORTS%% sports. Show the class where to stand and where to move. Free on one court, no account needed.';
+const LINE = LIVE ? 'Open a ready-made lesson or draw your own play. Show it to the class on your tablet or the big screen.' : 'Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.';
 const UNDER = LIVE ? 'Five lessons and one court are free. No account, no card.' : 'Free on one court. No account, no card.';
 export const PE_COURTS = [['basketball_half', 'Basketball'], ['volleyball', 'Volleyball'], ['football_full', 'Football / Soccer'], ['netball', 'Netball'], ['rugby_union', 'Rugby'], ['badminton_singles', 'Badminton']];
 // The same six places in the United States.
@@ -50,6 +51,8 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
     .sport img { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #122440; }
     .sport span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 6px; text-align: center; font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
     /* Two buttons, what is free, and the link for the computer: all on the first screen of a phone. */
+    /* The link stands in the middle of the picture, and stays there when "Play again" appears. */
+    .ad-hero .says .under-play { display: grid; grid-template-columns: 1fr; justify-items: center; }
     .pe-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
     .pe-go .btn { justify-content: center; } .pe-go .btn-ghost { min-height: 48px; padding: 11px 24px; border-color: #64748b; }
     .pe-send { min-height: 44px; padding: 0 12px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -166,7 +169,7 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
   <div class="container">
     <div>
       <h1>The Sports You Teach in PE, on One Board</h1>
-      <p class="line">Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.</p>
+      <p class="line">${LINE}</p>
       ${LIVE ? `<div class="pe-go"><a href="#lessons" class="btn btn-primary btn-lg">Open a free lesson</a> <a href="${BOARD}" class="btn btn-ghost">Draw a play, free</a></div>` : button('Draw a play, free')}
       <p class="under" style="margin-top:12px;">${UNDER}</p>
       ${SEND}

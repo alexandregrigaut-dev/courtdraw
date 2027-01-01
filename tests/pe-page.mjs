@@ -165,6 +165,16 @@ test('with large text nothing leaves the screen, and the first button begins on 
   }
 }, 'browser');
 
+test('the line under the headline names the lessons when they are open, and the link under the picture stands in its middle', async b => {
+  const LINES = { true: 'Open a ready-made lesson or draw your own play. Show it to the class on your tablet or the big screen.', false: 'Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.' };
+  assert(main().includes(`<p class="line">${LINES[LIVE]}</p>`) && !main().includes(LINES[!LIVE]), 'the line');
+  for (const size of [[320, 568], [390, 844], [820, 1180], [1366, 768]]) {
+    const { ctx, p } = await open(b, size), got = () => p.evaluate(() => { const r = e => e.getBoundingClientRect(), a = r(document.querySelector('.under-play a')), box = r(document.querySelector('.device')), g = r(document.getElementById('hero-again')); return { off: Math.abs((a.left + a.right) / 2 - (box.left + box.right) / 2), left: a.left, over: g.left < a.right && g.right > a.left && g.top < a.bottom - 1 && g.bottom > a.top + 1, out: g.right > innerWidth, lines: g.height > 50 }; });
+    const one = await got(); await p.evaluate(() => document.getElementById('hero-again').classList.add('on')); const two = await got();
+    assert(one.off < 2 && two.left === one.left && !two.over && !two.out && !two.lines, `${size}: ${JSON.stringify([one, two])}`); await ctx.close();
+  }
+}, 'browser');
+
 test('the letters of the first picture: A and B play, X defends, and the steps say the same', () => {
   const hero = main().match(/<div class="picture">[\s\S]*?<\/section>/)[0]; for (const svg of hero.match(/<svg class="(?:upright|wide)"[\s\S]*?<\/g><\/svg>/g)) { const names = [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(m => m[1]).sort().join(); assert(names === 'A,B,X,X', names); }
   assert(!/\b(PG|SF)\b/.test(text(hero)) && /A passes to B, a teammate at the side\./.test(text(hero)), text(hero)); assert(/>PG</.test(read('basketball-tactics-board/index.html')), 'the basketball page keeps its letters');

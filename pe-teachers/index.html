@@ -281,6 +281,8 @@
     .sport img { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #122440; }
     .sport span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 6px; text-align: center; font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
     /* Two buttons, what is free, and the link for the computer: all on the first screen of a phone. */
+    /* The link stands in the middle of the picture, and stays there when "Play again" appears. */
+    .ad-hero .says .under-play { display: grid; grid-template-columns: 1fr; justify-items: center; }
     .pe-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
     .pe-go .btn { justify-content: center; } .pe-go .btn-ghost { min-height: 48px; padding: 11px 24px; border-color: #64748b; }
     .pe-send { min-height: 44px; padding: 0 12px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -379,7 +381,7 @@
   <div class="container">
     <div>
       <h1>The Sports You Teach in PE, on One Board</h1>
-      <p class="line">Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.</p>
+      <p class="line">Open a ready-made lesson or draw your own play. Show it to the class on your tablet or the big screen.</p>
       <div class="pe-go"><a href="#lessons" class="btn btn-primary btn-lg">Open a free lesson</a> <a href="/app?courts=pe" class="btn btn-ghost">Draw a play, free</a></div>
       <p class="under" style="margin-top:12px;">Five lessons and one court are free. No account, no card.</p>
       <button type="button" class="pe-send" hidden><span aria-live="polite">Send this page to my school computer</span></button>
