@@ -20,7 +20,7 @@ const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.
 const tests = [], test = (name, fn) => tests.push({ name, fn });
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), there = f => fs.existsSync(path.join(ROOT, f));
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
-const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRARY = require(path.join(ROOT, 'tactics-library.js')), byId = id => LIBRARY.find(p => p.id === id);
+const { pageOf, HANDS_OFF, SPORTS } = require(path.join(ROOT, 'scripts/play-pages-data.js')), LIBRARY = require(path.join(ROOT, 'tactics-library.js')), byId = id => LIBRARY.find(p => p.id === id);
 // ALL: every page. PAGES: those with a play that moves. What the three pages of the rotations have on top is in rotation.mjs.
 const { AD } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/ad-pages.mjs')));
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
@@ -47,11 +47,14 @@ const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23
   'handball_cross', 'lacrosse_slide', 'lacrosse_clear', 'netball_zone', 'icehockey_box_kill', 'icehockey_left_wing_lock',
   'volleyball_pipe', 'lacrosse_give_and_go', 'lacrosse_4v3',
   'basketball_3_on_2', 'basketball_sideline_line', 'basketball_screen_away', 'football_throw_in', 'football_wide_free_kick', 'football_switch_play',
-  'futsal_31_rotation', 'futsal_22_formation', 'futsal_kick_in', 'futsal_diamond', 'amfootball_curl_flat'];
+  'futsal_31_rotation', 'futsal_22_formation', 'futsal_kick_in', 'futsal_diamond', 'amfootball_curl_flat',
+  'basketball_4out_1in', 'amfootball_mesh', 'basketball_131_zone', 'icehockey_dzone', 'football_4231', 'amfootball_cover_3', 'football_y_drill', 'amfootball_flag_trips',
+  'icehockey_oz_faceoff', 'football_7v7_231', 'amfootball_jet_sweep', 'lacrosse_man_up_wheel', 'basketball_youth_box', 'volleyball_rotation_defense', 'rugby_switch', 'basketball_221_press',
+  'football_433', 'badminton_six_corners', 'fieldhockey_pc_defence', 'volleyball_slide', 'lacrosse_231', 'fieldhockey_433', 'badminton_pair_rotation', 'rugby_loop'];
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
-  assert(ALL.map(p => p.id).sort().join() === [...WANT].sort().join(), ALL.map(p => p.id).join());
+  const gone = WANT.filter(id => !ALL.some(p => p.id === id)); assert(!gone.length && new Set(ALL.map(p => p.id)).size === ALL.length, gone.join());   // those of before stay, new ones come
   assert(ALL.every(p => byId(p.id)), 'a play that is not in the library');
   assert(new Set(ALL.map(address)).size === ALL.length && ALL.every(p => /^[a-z0-9-]+$/.test(p.slug)), 'addresses');
 });
@@ -81,8 +84,9 @@ test('every page has its parts, and the lengths search engines show', () => {
 // Pages that say the same in the same words are of no use to anybody. The line that says who stands still is a legend.
 const textsOf = p => [p.when, p.key, p.letters || '', ...(p.rule || []), ...p.points, p.easier, p.harder, ...p.mistakes.flatMap(m => [m.wrong, m.fix]), ...(p.beats || []).flatMap(b => b.steps.map(s => s.say))].flatMap(t => t.split(/(?<=[.!?:;])\s+/)).filter(t => !/still here\.$/.test(t));
 test('every page is written for its own play: no sentence and no longer piece of one stands on two pages', () => {
-  const seen = {}, twice = [];
-  for (const p of ALL) for (const t of textsOf(p)) {
+  // One sentence is the same on purpose: where coaches teach a play in more than one way, the page says so.
+  const seen = {}, twice = [], ASIDE = /^(Coaches teach different versions|this is a common one)\.?$/;
+  for (const p of ALL) for (const t of textsOf(p).filter(t => !ASIDE.test(t.trim()))) {
     const w = t.toLowerCase().replace(/[^a-z0-9' -]/g, '').split(/\s+/).filter(Boolean), whole = w.length > 4 ? [w.join(' ')] : [];
     for (let i = 0; i + 8 <= w.length; i++) whole.push(w.slice(i, i + 8).join(' '));
     for (const k of whole) { if (seen[k] && seen[k] !== p.id) twice.push(`${seen[k]} and ${p.id}: ${k}`); seen[k] = p.id; }
@@ -90,7 +94,7 @@ test('every page is written for its own play: no sentence and no longer piece of
   assert(!twice.length, `${twice.length}: ${twice.slice(0, 6).join(' | ')}`);
 });
 test('where nobody may carry the ball it never travels with a player: it waits where he meets it', () => {
-  const HANDS_OFF = ['tennis', 'padel', 'pickleball', 'badminton', 'volleyball'], wrong = [];
+  const wrong = []; assert(['tennis', 'padel', 'pickleball', 'badminton', 'volleyball', 'beach-tennis', 'squash', 'table-tennis', 'racquetball'].every(s => HANDS_OFF.includes(s)), HANDS_OFF.join());
   for (const p of PAGES) movesOf(p, byId(p.id)).beats.forEach((b, i) => { if (HANDS_OFF.includes(p.sport) && b.ball && b.run.some(([, way]) => JSON.stringify(way) === JSON.stringify(b.ball))) wrong.push(`${p.id}, beat ${i + 1}`); });
   assert(!wrong.length, wrong.join(', '));
   const m = movesOf(PAGES.find(p => p.id === 'tennis_approach_volley'), byId('tennis_approach_volley')), [t, way] = m.beats[0].run[0];
@@ -102,7 +106,7 @@ test('playing out from the back shows the half where it happens, and a little mo
   const room = read('plays/football/playing-out-from-the-back/index.html').match(/class="upright" [^>]*data-room="([^"]*)"/)[1]; assert(room === [x, y, w, h].join(' '), `in the app: ${room}`);
 });
 test('two plays with the same name say in the title and in the heading which sport it is', () => {
-  const WORD = { basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i, badminton: /badminton/i, netball: /netball/i, lacrosse: /lacrosse/i };
+  const WORD = { ...Object.fromEntries(Object.entries(SPORTS).map(([page, sport]) => [page, new RegExp(sport, 'i')])), basketball: /basketball/i, football: /football/i, futsal: /futsal/i, 'field-hockey': /hockey/i, handball: /handball/i, tennis: /tennis/i, pickleball: /pickleball/i, volleyball: /volleyball/i, 'american-football': /football/i, 'ice-hockey': /hockey/i, 'rugby-union': /rugby/i, padel: /padel/i, badminton: /badminton/i, netball: /netball/i, lacrosse: /lacrosse/i };
   let n = 0;
   for (const kind of [/give[- ]and[- ]go/i, /poach/i, /high press/i, /corner/i, /fast break|counter/i]) {
     const same = ALL.filter(p => kind.test(p.h1)); if (new Set(same.map(p => p.sport)).size < 2) continue;
@@ -118,7 +122,7 @@ test('nobody waits in an offside place when the ball is played: the two who brea
   for (const [i, t] of play.tokens.entries()) if (t.team === 'blue' && t.label !== 'CM') assert(at[i] < last, `${t.label} at ${at[i]}, the last defender at ${last}`);
 });
 test('American words for American sports, British words for the others', () => {
-  const US = /^(basketball|american-football|ice-hockey|volleyball|pickleball|lacrosse)$/;
+  const US = /^(basketball|american-football|ice-hockey|volleyball|beach-volleyball|pickleball|lacrosse)$/;
   for (const p of ALL) {
     const text = JSON.stringify(p), wrong = US.test(p.sport) ? /\b(defence|centre|practise|colour|pitch)\b/i : /\b(defense|center|practice (the|a|against)|color)\b/i;
     assert(!wrong.test(text), `${p.id}: ${text.match(wrong)}`);
@@ -257,7 +261,7 @@ test('the key says what a reader could miss: who stands still, and where the sla
   for (const p of PAGES) {
     const play = byId(p.id), m = movesOf(p, play), runs = new Set(m.beats.flatMap(b => b.run.map(([t]) => t))), far = t => Math.hypot(t.pct[0] * 1000 - m.ball[0], t.pct[1] * 600 - m.ball[1]);
     const attack = [...play.tokens].sort((a, b) => far(a) - far(b))[0].team, still = play.tokens.filter((t, i) => t.team !== attack && !runs.has(i));
-    assert(!still.length || /stands? still here\./.test(p.key), `${p.id}: ${still.map(t => t.label)} stand still, the key says "${p.key}"`);
+    assert(!still.length || /(?:stand|stay)s? still here\./.test(p.key), `${p.id}: ${still.map(t => t.label)} stand still, the key says "${p.key}"`);
   }
   assert(/one slant on each side/.test(PAGES.find(p => p.id === 'amfootball_double_slants').key), 'slants');
 });
@@ -274,6 +278,13 @@ test('flex: the second screen comes while the cutter runs, and the pass as soon 
   const pass = runs('SF') + 1; assert(runs('C') === pass && beats[pass].ball && beats[pass].held[1], 'the pass does not follow at once'); assert(beats.length === pass + 2, `${beats.length} beats`);
 });
 // The plays from flex on: a ball that rolls over an opponent looks like an interception.
+// The tip goes over the hands of the block, and the one it comes to waits for it.
+const OVER = { volleyball_rotation_defense: ['OPP', 'MB', 'S'], waterpolo_6_on_5: ['2', '4'] };   // water polo: a pass through the air, over the defence, and the page says so
+test('no step says "upper side" or "lower corner": on a phone the court stands upright, and that side is somewhere else', () => {
+  const SIDE = /\b(?:upper|lower) (?:wing|side|corner|post|gap|end|half|line)\b/i; assert(SIDE.test('L sprints down the lower side.') && !SIDE.test('Keep the upper body upright.'), 'the rule itself');
+  const wrong = ALL.filter(p => p.beats).flatMap(p => [p.when, p.easier, p.harder, ...p.beats.flatMap(b => b.steps.map(s => s.say)), ...p.points, ...p.mistakes.flatMap(m => [m.wrong, m.fix])].filter(s => SIDE.test(s)).map(s => `${p.id}: ${s}`));
+  assert(!wrong.length, wrong.join(' | '));
+});
 test('on its way the ball touches no opponent who stands still', () => {
   const from = PAGES.findIndex(p => p.id === 'basketball_flex'), wrong = [], off = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0; return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]); };
   for (const p of PAGES.slice(from)) {
@@ -283,7 +294,8 @@ test('on its way the ball touches no opponent who stands still', () => {
       if (b.ball && b.held[0] && b.lines.some(n => play.objects[n].type === 'arrow')) {
         const near = q => at.map((a, t) => [Math.hypot(a[0] - q[0], a[1] - q[1]), t]).sort((x, y) => x[0] - y[0])[0][1], team = play.tokens[near(b.ball[0])].team, way = b.ball.map(side), keeper = !b.held[1];
         at.forEach((a, t) => {
-          if (play.tokens[t].team === team || runs.has(t) || (keeper && /^GK?$/.test(play.tokens[t].label))) return;
+          if (play.tokens[t].team === team || runs.has(t) || (HANDS_OFF.includes(p.sport) && t === near(b.ball.at(-1)))   // over the net it is played to an opponent
+             || OVER[p.id]?.includes(play.tokens[t].label) || (keeper && /^GK?$/.test(play.tokens[t].label))) return;
           const d = Math.min(...way.slice(1).map((q, k) => off(a, way[k], q))) / size - 24; if (d < 9) wrong.push(`${p.id}, beat ${i + 1}: ${play.tokens[t].label} (${d.toFixed(0)})`);
         });
       }
@@ -301,8 +313,8 @@ test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card
 test('a serve is not called a pass: every drawing names its lines in the words of its sport', () => {
   for (const p of PAGES) {
     const said = words(read(file(p)).match(/<p class="pl-lines">[\s\S]*?<\/p>/)[0]).trim(), lines = byId(p.id).objects, has = f => lines.some(f);
-    const ball = /^(tennis|padel|pickleball|volleyball)$/.test(p.sport) ? 'Ball' : p.sport === 'badminton' ? 'Shuttle' : 'Pass', shot = { volleyball: 'Attack', badminton: 'Smash' }[p.sport] || 'Shot';
-    const want = [has(o => o.type === 'dashed-arrow') && 'Run', has(o => o.type === 'arrow' && o.color !== '#22c55e') && ball, has(o => o.type === 'arrow' && o.color === '#22c55e') && shot].filter(Boolean).join('');
+    const ball = p.sport === 'badminton' ? 'Shuttle' : HANDS_OFF.includes(p.sport) ? 'Ball' : 'Pass', shot = { volleyball: 'Attack', badminton: 'Smash' }[p.sport] || 'Shot';
+    const want = [has(o => o.type === 'dashed-arrow') && (p.sport === 'water-polo' ? 'Swim' : 'Run'), has(o => o.type === 'arrow' && o.color !== '#22c55e') && ball, has(o => o.type === 'arrow' && o.color === '#22c55e') && shot].filter(Boolean).join('');
     assert(said.replace(/\s/g, '') === want, `${p.id}: "${said}" instead of ${want}`);
   }
 });
@@ -345,7 +357,7 @@ test('2-on-1: the puck is over the blue line before the winger without it', () =
   assert(over(p.objects[0]) + 0.01 < over(p.objects[1]), `${over(p.objects[0])} and ${over(p.objects[1])}`);
 });
 test('rugby: no pass goes forward, and the throw into the lineout is straight', () => {
-  for (const p of LIBRARY.filter(p => /^rugby/.test(p.id) && p.id !== 'rugby_line_speed')) for (const [i, o] of p.objects.entries()) if (o.type === 'arrow' && o.color === '#fbbf24') { const [a, b] = [o.points[0], o.points.at(-1)]; assert(b[0] <= a[0], `${p.id} ${i}: ${a} to ${b}`); }
+  for (const p of LIBRARY.filter(p => /^rugby/.test(p.id) && p.id !== 'rugby_line_speed')) for (const [i, o] of p.objects.entries()) if (o.type === 'arrow' && o.color === '#fbbf24') { const [a, b] = [o.points[0], o.points.at(-1)]; const way = /^rugbyleague/.test(p.id) ? -1 : 1; assert((b[0] - a[0]) * way <= 0, `${p.id} ${i}: ${a} to ${b}`); }   // in rugby league they attack to the left
   const t = byId('rugby_lineout_off_top').objects[0].points; assert(t[0][0] === t.at(-1)[0], `${t[0]} to ${t.at(-1)}`);
 });
 test('the footer leads to the plays, wherever it has this column', () => {

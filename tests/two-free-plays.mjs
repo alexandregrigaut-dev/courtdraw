@@ -112,7 +112,7 @@ for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${siz
 });
 test('its button opens the play in the app: the play window with Pro, the paywall and the drawing without', async () => {
   for (const plan of ['', 'isPro', 'isClub']) { const { ctx, page } = await open('iPhone', pageOf(PRO_PLAY)); await ctx.addInitScript(p => { if (p) addEventListener('DOMContentLoaded', () => Object.defineProperty(state, p, { get: () => true, set() {} })); }, plan);
-    await page.click('#pl-watch'); await page.waitForFunction(() => document.querySelector('#watch-window.open, #modal-paywall.open')); same([await isOpen(page, 'watch-window'), await isOpen(page, 'modal-paywall')], [!!plan, !plan], plan || 'free'); same(await page.evaluate(() => state.readyPlay?.name), 'Horns', 'the play on the board'); same(new URL(page.url()).search, '', 'the address'); await ctx.close(); }
+    await page.click('#pl-watch'); await page.waitForFunction(() => document.querySelector('#watch-window.open, #modal-paywall.open')); same([await isOpen(page, 'watch-window'), await isOpen(page, 'modal-paywall')], [!!plan, !plan], plan || 'free'); same(await page.evaluate(() => state.readyPlay?.name), 'Horns Set', 'the play on the board'); same(new URL(page.url()).search, '', 'the address'); await ctx.close(); }
 });
 test('who pays and is still being recognised sees no paywall', async () => {
   for (const [name, plan, wall] of [['Pro', { isPro: true }, false], ['free', {}, true], ['a plan that cannot be read', null, false]]) { const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => { window.__currentUser = { uid: 'u1' }; window.__planState = null; });
@@ -129,8 +129,8 @@ test('the list: the two free plays first in every sport, and a mark on every Wat
     await ctx.close(); }
 });
 for (const size of ['smallest phone', 'iPhone', 'phone on its side', 'iPad', 'computer']) test(`${size}: a Pro play asks by its name, over a free play that moves, with the way to the two free ones`, async () => {
-  const { ctx, page } = await open(size, '/app?court=basketball_half', { choice: 'yes' }); await list(page, 'Basketball'); await page.locator('.comm-card', { hasText: 'Horns' }).locator('.comm-steps').click(); await page.waitForTimeout(300);
-  same([await isOpen(page, 'modal-paywall'), await isOpen(page, 'watch-window'), await page.textContent('#paywall-hero-title')], [true, false, 'Watch “Horns” Move'], 'the paywall'); await page.waitForFunction(() => document.querySelector('.pw-back [data-ball]')); const pic = () => page.locator('.pw-back > svg').innerHTML(), a = await pic(); await page.waitForFunction(was => document.querySelector('.pw-back > svg').innerHTML !== was, a, { polling: 100 }); // it moves, also where a page is drawn slowly
+  const { ctx, page } = await open(size, '/app?court=basketball_half', { choice: 'yes' }); await list(page, 'Basketball'); await page.locator('.comm-card', { hasText: 'Horns Set' }).locator('.comm-steps').click(); await page.waitForTimeout(300);
+  same([await isOpen(page, 'modal-paywall'), await isOpen(page, 'watch-window'), await page.textContent('#paywall-hero-title')], [true, false, 'Watch “Horns Set” Move'], 'the paywall'); await page.waitForFunction(() => document.querySelector('.pw-back [data-ball]')); const pic = () => page.locator('.pw-back > svg').innerHTML(), a = await pic(); await page.waitForFunction(was => document.querySelector('.pw-back > svg').innerHTML !== was, a, { polling: 100 }); // it moves, also where a page is drawn slowly
   const cta = await page.locator('#modal-paywall .modal-body > .pw-cta-primary').boundingBox(); if (size !== 'phone on its side') assert(cta.y + cta.height <= SCREENS[size][1], `the trial button is at ${cta.y}`);
   same(await page.locator('#pw-free > *').allTextContents(), ['Pick and Roll', 'Give and Go'], 'the free ones'); for (const b of await page.locator('#pw-free > *').all()) { const r = await b.boundingBox(); assert(r.height >= 44 && r.x >= 0 && r.x + r.width <= SCREENS[size][0], JSON.stringify(r)); }
   same([(await events(page, 'paywall_shown')).map(e => e.source), await events(page, 'play_locked')], [['library_play'], [{ play_id: PRO_PLAY, place: 'community' }]], 'what is counted');
@@ -156,7 +156,7 @@ test('a Pro play sent by link opens as the drawing', async () => {
   const p = byId(PRO_PLAY), { ctx, page } = await open('computer', '/app#s=' + Buffer.from(encodeURIComponent(JSON.stringify({ courtId: p.courtId, objects: p.objects, tokens: p.tokens, name: p.name }))).toString('base64')); same(await page.evaluate(() => state.objects.length), p.objects.length, 'the drawing'); await page.click('#btn-play-anim'); await page.waitForTimeout(200); same([await isOpen(page, 'watch-window'), await runs(page)], [false, false], 'it moves'); await ctx.close();
 });
 test('opening a Pro play on the board stays free, and Pro sees all of them move', async () => {
-  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await list(page, 'Basketball'); await page.locator('.comm-card', { hasText: 'Horns' }).locator('.comm-card-open').click(); same([await page.evaluate(() => state.readyPlay?.name), await isOpen(page, 'modal-paywall')], ['Horns', false], 'on the board'); await page.evaluate(() => { state.isPro = true; }); await page.evaluate(id => watchPlay(id, 'community'), PRO_PLAY); assert(await isOpen(page, 'watch-window'), 'Pro'); await ctx.close();
+  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await list(page, 'Basketball'); await page.locator('.comm-card', { hasText: 'Horns Set' }).locator('.comm-card-open').click(); same([await page.evaluate(() => state.readyPlay?.name), await isOpen(page, 'modal-paywall')], ['Horns Set', false], 'on the board'); await page.evaluate(() => { state.isPro = true; }); await page.evaluate(id => watchPlay(id, 'community'), PRO_PLAY); assert(await isOpen(page, 'watch-window'), 'Pro'); await ctx.close();
 });
 test('the paywall: watching all plays comes right after the courts', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); const tiles = () => page.locator('#modal-paywall .pw-cell:visible').evaluateAll(l => l.map(e => e.dataset.feature)); await page.evaluate(() => openPaywall('', 'header')); same((await tiles()).slice(0, 3), ['courts', 'watch', 'animation'], 'the order'); same((await page.locator('[data-feature="watch"]').innerText()).replace(/\s+/g, ' ').trim(), `✓ 👀 Watch all ${LIBRARY.length} plays move step by step, new plays added regularly`, 'the words');
@@ -167,7 +167,7 @@ test('a play page counts a free play once, after consent only', async () => {
 });
 
 // ── The words ──
-const N = String(LIBRARY.length), FREE = 'Watch 2 plays in each of 15 sports move, step by step', PRO = `Watch all ${N} plays move, step by step`;
+const N = String(LIBRARY.length), FREE = `Watch 2 plays in each of ${SPORTS_OF.length} sports move, step by step`, PRO = `Watch all ${N} plays move, step by step`;
 test('no text says that all plays move for free', () => {
   const wrong = [/every play move[^.]*free/i, /\b(all \d+|\d+)( ready-made)? plays?\b(?! in each of)[^.]*(move|watch)[^.]*\bfree\b(?! (to open|plan))/i, /free to open and to watch/i, /watch them move[^.]*free/i, /six moves, step by step, free/i, /plays to watch, step by step/i, /watch all \d+ plays move[^.]*free/i, /\bfree plan\b[^.;]*\ball \d+ plays move/i];
   for (const f of files()) { const t = words(read(f)); for (const re of wrong) for (const s of t.split(/(?<=[.!?])\s/)) { const m = s.match(re); assert(!m, `${f}: ${m?.[0].slice(0, 160)}`); } }
@@ -192,7 +192,7 @@ test('a sport with only its two free plays does not say that Pro moves more of t
 });
 test('the free numbers in the texts are counted too', async () => {
   const { counted } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs')).href); const some = LIBRARY.filter(p => p.sport !== 'Tennis').slice(0, 40).filter(p => p.sport === 'Football' || p.sport === 'Basketball'), three = [...FREE_MOVES, 'football_build_up', 'basketball_horns'];
-  same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', LIBRARY), `Watch 2 plays in each of 15 sports move, ${FREE_MOVES.length} of them move free`, 'today'); same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', some, three), 'Watch 3 plays in each of 2 sports move, 6 of them move free', 'another day'); let threw = false; try { counted('Watch 2 plays in each of 14 sports move', LIBRARY, FREE_MOVES.slice(1)); } catch { threw = true; } assert(threw, 'a sport with fewer');
+  same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', LIBRARY), `Watch 2 plays in each of ${SPORTS_OF.length} sports move, ${FREE_MOVES.length} of them move free`, 'today'); same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', some, three), 'Watch 3 plays in each of 2 sports move, 6 of them move free', 'another day'); let threw = false; try { counted('Watch 2 plays in each of 14 sports move', LIBRARY, FREE_MOVES.slice(1)); } catch { threw = true; } assert(threw, 'a sport with fewer');
 });
 
 test('on a play page the way into the app carries the Pro mark for a Pro play, a free one has none', async () => {

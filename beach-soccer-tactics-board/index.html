@@ -8,19 +8,19 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Beach Soccer Tactics Board — Draw Plays | CourtDraw</title>
-  <meta name="description" content="Free online beach soccer tactics board for coaches. Draw volley finishing patterns, high-ball strategy, overhead kick setups, and pressing on sand. Works on iPad." />
+  <meta name="description" content="Free online beach soccer tactics board for coaches. Draw attacks, high balls and volleys, free kicks without a wall, and pressing on sand." />
   <link rel="canonical" href="https://courtdraw.app/beach-soccer-tactics-board/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/beach-soccer-tactics-board/" />
   <meta property="og:title" content="Beach Soccer Tactics Board — Draw Plays | CourtDraw" />
-  <meta property="og:description" content="Free online beach soccer tactics board for coaches. Draw volley finishing patterns, high-ball strategy, overhead kick setups, and pressing on sand. Works on iPad." />
+  <meta property="og:description" content="Free online beach soccer tactics board for coaches. Draw attacks, high balls and volleys, free kicks without a wall, and pressing on sand." />
   <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Beach Soccer Tactics Board — Draw Plays | CourtDraw" />
-  <meta name="twitter:description" content="Free online beach soccer tactics board for coaches. Draw volley finishing patterns, high-ball strategy, overhead kick setups, and pressing on sand. Works on iPad." />
+  <meta name="twitter:description" content="Free online beach soccer tactics board for coaches. Draw attacks, high balls and volleys, free kicks without a wall, and pressing on sand." />
   <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
@@ -46,7 +46,7 @@
         "price": "0",
         "priceCurrency": "EUR"
       },
-      "description": "Free online beach soccer tactics board for coaches. Draw volley finishing patterns, high-ball strategy, overhead kick setups, and pressing on sand. Works on iPad."
+      "description": "Free online beach soccer tactics board for coaches. Draw attacks, high balls and volleys, free kicks without a wall, and pressing on sand."
     },
     {
       "@type": "BreadcrumbList",
@@ -79,7 +79,7 @@
           "name": "Is there a free beach soccer tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Beach Soccer tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark."
           }
         },
         {
@@ -87,7 +87,7 @@
           "name": "How do I draw beach soccer plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Beach Soccer court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open CourtDraw, select the Beach Soccer court, and use the drawing tools: drag the players, draw solid arrows for passes and shots and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro."
           }
         },
         {
@@ -95,7 +95,7 @@
           "name": "Does the beach soccer tactics board work on iPad and offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -159,6 +159,7 @@
     .sp-hero-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .sp-hero-fine { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
     .breadcrumb { padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
     .breadcrumb-nav { display: block; }
     .bc-list { list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }
     .bc-list li + li::before { content: '/'; color: var(--border2); }
@@ -261,7 +262,7 @@
     </div>
     <h1>Beach Soccer Tactics Board</h1>
     <div class="sp-hero-sub">
-      <p>Beach soccer's spectacular scoring — volleys, overhead kicks, scissor shots — demands a tactical understanding of high-ball play, aerial positioning, and sand-specific movement. CourtDraw's beach soccer board helps coaches diagram the 5v5 attacking patterns, plan free kick routines that set up overhead kick finishes, and show the defensive positioning required against a fast, vertical game on sand.</p>
+      <p>Beach soccer's spectacular scoring — volleys, overhead kicks, scissor shots — demands a tactical understanding of high-ball play, aerial positioning, and sand-specific movement. CourtDraw's beach soccer board helps coaches diagram the 5v5 attacking patterns, plan free kicks, and show the defensive positioning required against a fast, vertical game on sand.</p>
     </div>
     
     
@@ -269,15 +270,113 @@
       <a href="/courtdraw-app.html?court=beach_soccer" class="btn btn-primary btn-lg">Start Drawing Beach Soccer Free →</a>
       <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
     </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <p class="sp-hero-fine">Free on one court. No download, no account, no card.</p>
   </div>
 </section>
+
+<section class="sp-section sp-plays">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
+        <h2 class="gradient-text">Ready-Made Beach Soccer Plays</h2>
+        <p>Open every play free, and watch 2 of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.</p>
+      </div>
+      <div class="plays-grid">
+        <div class="play-card">
+          <a href="/app?play=beachsoccer_keeper_throw" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goalkeeper Throw to the Pivot, Beach Soccer" width="100%"><title>Goalkeeper Throw to the Pivot, Beach Soccer</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="130" y="76" width="740" height="448" fill="#a1824a"/>
+      <rect x="130" y="76" width="740" height="448" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="315" y1="76" x2="315" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="685" y1="76" x2="685" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <circle cx="315" cy="300" r="4" fill="white"/>
+      <circle cx="685" cy="300" r="4" fill="white"/>
+      <rect x="99" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <rect x="870" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH SOCCER</text><defs><marker id="p1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M160,300 L630,225" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m1)" stroke-linecap="round"/><defs><marker id="p1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M400,455 L615,395" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m2)" stroke-linecap="round"/><defs><marker id="p1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M630,225 L615,395" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m3)" stroke-linecap="round"/><defs><marker id="p1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M615,395 L880,330" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p1-m4)" stroke-linecap="round"/><circle cx="160" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="160" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="290" cy="345" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="290" y="353" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DF</text><circle cx="400" cy="139.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="400" y="147.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="400" cy="454.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="400" y="462.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="630" cy="225" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="630" y="233" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="845" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="845" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="722" cy="210" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="722" y="218" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DF</text><circle cx="540" cy="120" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="540" y="128" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="515" cy="355.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="515" y="363.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="430" cy="375" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="430" y="383" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-soccer/goalkeeper-throw/" style="color:inherit;text-decoration:none;">Goalkeeper Throw to the Pivot</a></div>
+          <p class="play-card-desc">The goalkeeper throws the ball through the air to the pivot, who lays it off for the winger coming from behind; use it right after a save, before the others are back.</p>
+          <a href="/app?play=beachsoccer_keeper_throw" class="play-load-btn" aria-label="Open this play: Goalkeeper Throw to the Pivot">Open this play →</a>
+          <a href="/plays/beach-soccer/goalkeeper-throw/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Goalkeeper Throw to the Pivot, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachsoccer_flick_volley" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flick, Set, Volley, Beach Soccer" width="100%"><title>Flick, Set, Volley, Beach Soccer</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="130" y="76" width="740" height="448" fill="#a1824a"/>
+      <rect x="130" y="76" width="740" height="448" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="315" y1="76" x2="315" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="685" y1="76" x2="685" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <circle cx="315" cy="300" r="4" fill="white"/>
+      <circle cx="685" cy="300" r="4" fill="white"/>
+      <rect x="99" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <rect x="870" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH SOCCER</text><defs><marker id="p2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M400,310 L545,180" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m1)" stroke-linecap="round"/><defs><marker id="p2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M400,310 L520,300" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m2)" stroke-linecap="round"/><defs><marker id="p2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M545,180 L680,350" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m3)" stroke-linecap="round"/><defs><marker id="p2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M600,400 L680,350" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m4)" stroke-linecap="round"/><defs><marker id="p2-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M680,350 L880,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p2-m5)" stroke-linecap="round"/><circle cx="400" cy="310.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="400" y="318.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text><circle cx="545" cy="180" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="545" y="188" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text><circle cx="600" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="600" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="845" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="845" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-soccer/flick-set-volley-drill/" style="color:inherit;text-decoration:none;">Flick, Set, Volley</a></div>
+          <p class="play-card-desc">Three players keep the ball in the air: one flicks it up, one sets it with the chest or the thigh and one volleys at the goal; use it to teach children to play above the sand.</p>
+          <a href="/app?play=beachsoccer_flick_volley" class="play-load-btn" aria-label="Open this play: Flick, Set, Volley">Open this play →</a>
+          <a href="/plays/beach-soccer/flick-set-volley-drill/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Flick, Set, Volley, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachsoccer_overhead_kick" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flick Up and Overhead Kick, Beach Soccer" width="100%"><title>Flick Up and Overhead Kick, Beach Soccer</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="130" y="76" width="740" height="448" fill="#a1824a"/>
+      <rect x="130" y="76" width="740" height="448" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="315" y1="76" x2="315" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="685" y1="76" x2="685" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <circle cx="315" cy="300" r="4" fill="white"/>
+      <circle cx="685" cy="300" r="4" fill="white"/>
+      <rect x="99" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <rect x="870" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH SOCCER</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M390,300 L540,150" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M540,150 L690,125" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M690,125 L725,285" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M640,335 L725,285" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m4)" stroke-linecap="round"/><defs><marker id="p3-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M725,285 L880,275" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p3-m5)" stroke-linecap="round"/><circle cx="160" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="160" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="390" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="390" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DF</text><circle cx="540" cy="150" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="540" y="158" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="520" cy="439.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="520" y="447.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="640" cy="334.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="640" y="342.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="845" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="845" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="690" cy="394.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="690" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DF</text><circle cx="600" cy="225" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="600" y="233" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="580" cy="394.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="580" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="475" cy="370.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="475" y="378.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-soccer/overhead-kick/" style="color:inherit;text-decoration:none;">Flick Up and Overhead Kick</a></div>
+          <p class="play-card-desc">The winger lifts the ball off the sand, carries it forward in the air and plays it high to the pivot for an overhead kick; use it when the pivot has the back to the goal.</p>
+          <a href="/app?play=beachsoccer_overhead_kick" class="play-load-btn" aria-label="Open this play: Flick Up and Overhead Kick">Open this play →</a>
+          <a href="/plays/beach-soccer/overhead-kick/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Flick Up and Overhead Kick, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachsoccer_diamond_shift" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diamond Defence Shift, Beach Soccer" width="100%"><title>Diamond Defence Shift, Beach Soccer</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="130" y="76" width="740" height="448" fill="#a1824a"/>
+      <rect x="130" y="76" width="740" height="448" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="315" y1="76" x2="315" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="685" y1="76" x2="685" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <circle cx="315" cy="300" r="4" fill="white"/>
+      <circle cx="685" cy="300" r="4" fill="white"/>
+      <rect x="99" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <rect x="870" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH SOCCER</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M620,300 L520,140" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M375,180 L455,105" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M250,305 L275,245" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M375,420 L365,347" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M480,300 L450,270" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m5)" stroke-linecap="round"/><defs><marker id="p4-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M520,140 L275,245" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m6)" stroke-linecap="round"/><circle cx="155" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="155" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="250" cy="304.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="250" y="312.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DF</text><circle cx="375" cy="180" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="375" y="188" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="375" cy="420" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="375" y="428" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="480" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="480" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="845" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="845" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="620" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="620" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DF</text><circle cx="520" cy="139.98000000000002" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="520" y="147.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="520" cy="465" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="520" y="473" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="310" cy="319.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="310" y="327.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-soccer/diamond-defence/" style="color:inherit;text-decoration:none;">Diamond Defence Shift</a></div>
+          <p class="play-card-desc">The four outfield players stand in a diamond, the nearest one goes to the ball and the other three close the middle; use it when the opponents pass the ball around in front of you.</p>
+          <a href="/app?play=beachsoccer_diamond_shift" class="play-load-btn" aria-label="Open this play: Diamond Defence Shift">Open this play →</a>
+          <a href="/plays/beach-soccer/diamond-defence/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Diamond Defence Shift, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachsoccer_corner_far_post" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corner to the Far Post, Beach Soccer" width="100%"><title>Corner to the Far Post, Beach Soccer</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="130" y="76" width="740" height="448" fill="#a1824a"/>
+      <rect x="130" y="76" width="740" height="448" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="315" y1="76" x2="315" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="685" y1="76" x2="685" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <circle cx="315" cy="300" r="4" fill="white"/>
+      <circle cx="685" cy="300" r="4" fill="white"/>
+      <rect x="99" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <rect x="870" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH SOCCER</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M690,290 L785,235" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M735,335 L738,268" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M862,84 L755,430" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M640,450 L755,430" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M755,430 L880,325" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p5-m5)" stroke-linecap="round"/><circle cx="200" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="200" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="520" cy="250.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="520" y="258.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DF</text><circle cx="862" cy="84.00000000000001" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="862" y="92.00000000000001" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="690" cy="289.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="690" y="297.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="640" cy="450" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="640" y="458" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="850" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="850" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="735" cy="334.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="735" y="342.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DF</text><circle cx="765" cy="175.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="765" y="183.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="680" cy="390" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="680" y="398" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="600" cy="319.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="600" y="327.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-soccer/corner-kick/" style="color:inherit;text-decoration:none;">Corner to the Far Post</a></div>
+          <p class="play-card-desc">The pivot runs to the near post and takes a defender along, and the high corner drops at the far post for a volley; use it when the opponents all look at the ball.</p>
+          <a href="/app?play=beachsoccer_corner_far_post" class="play-load-btn" aria-label="Open this play: Corner to the Far Post">Open this play →</a>
+          <a href="/plays/beach-soccer/corner-kick/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Corner to the Far Post, step by step">Step by step →</a>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>
+    </div>
+  </section>
 
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
       <h2>High-Ball and Aerial Play</h2>
-<p>Unlike grass football, beach soccer rewards spectacular technique — goals scored by volley, overhead kick, or bicycle kick count as any other goal, and the combination of sand (which limits running speed) and the no-bounce preference creates a naturally aerial game. Every tactical system in beach soccer must account for aerial duels:</p>
+<p>The ball does not roll well on sand, so teams keep it in the air. Plan for that:</p>
 <ul>
 <li><strong>Pivot aerial target</strong> — the front player jumps for high balls and flicks them down to arriving teammates; diagram the jumping position, flick direction, and the supporting runners' lanes.</li>
 <li><strong>Overhead kick sequence</strong> — a lofted pass into a specific zone where the attacker can position for an overhead kick; diagram the passer's position, the target aerial zone, and the two secondary positions covering the rebound.</li>
@@ -287,11 +386,11 @@
 <p>With five players and no offside rule, beach soccer attack is fluid and vertical:</p>
 <ul>
 <li><strong>Overloading the central channel</strong> — three players driving through the middle simultaneously, forcing the defence to choose; diagram the three runs and the goalkeeper's outlet pass to the centre player.</li>
-<li><strong>Wide-and-cross</strong> — a player makes a wide run to the touchline; a long pass creates a 1v1 with the central defender; the cross is aimed at the back post for an attacking run by two teammates.</li>
+<li><strong>Wide-and-cross</strong> — a player makes a wide run to the touchline; a long pass gives them the space to control the ball; the cross is aimed at the back post for an attacking run by two teammates.</li>
 <li><strong>Goalkeeper counter-throw</strong> — the goalkeeper's long throw directly to a striker running in behind the defence; diagram the striker's run angle and the timing of the release.</li>
 </ul>
 <h2>Free Kicks and Set Pieces</h2>
-<p>Free kicks in beach soccer are among the most entertaining set pieces in sport — specialists can curl, dip, and rainbow the ball over walls. Diagram the wall position, the fake run to distract the wall, and the intended ball flight path. Also show the secondary option: a pass around the wall to a player who volleys first-time while the goalkeeper is committed to the direct shot.</p>
+<p>A beach soccer free kick is direct, and a wall is not allowed. So nearly every one is a chance to shoot. Draw the line from the ball to the goal, where your other players wait for the rebound, and who stays back. Against you, draw where the goalkeeper stands and who covers the rebound.</p>
 <h2>Pressing on Sand</h2>
 <p>Because footing is less secure on sand, pressing in beach soccer is more targeted than in grass football. Show the pressing trigger (usually a loose heavy touch) and the compact pressing shape that cuts off the lateral pass while allowing the ball carrier to only play forward into a waiting defender. Sand reduces acceleration, meaning a player who commits to a press has less recovery ability — diagram the cover positions carefully to avoid being caught on a turnover.</p>
     </div>
@@ -304,23 +403,23 @@
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>Draw It, Save It, Send It</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
         <h3>Choose Beach Soccer</h3>
-        <p>Open CourtDraw and select the Beach Soccer court. The board loads instantly in your browser — no install, no account required.</p>
+        <p>Open CourtDraw and select the Beach Soccer court. It opens in your browser, with nothing to install and no account needed.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
+        <p>The players are on the court already: drag them where you need them. Draw solid arrows for passes and shots and dashed arrows for runs, and add zones and text. With Pro you animate your own plays, up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
         <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <p>Name your play and save it. Free keeps 3 plays, Pro has no limit.</p>
       </div>
       <div class="how-step">
         <div class="how-num">4</div>
@@ -340,15 +439,15 @@
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free beach soccer tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Beach Soccer board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw beach soccer plays online?</h3>
-        <p>Open CourtDraw, select the Beach Soccer court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the Beach Soccer court, and use the drawing tools: drag the players, draw solid arrows for passes and shots and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -391,7 +490,7 @@
   <div class="container" style="text-align:center;">
     <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
     <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 106 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 225 ready-made plays in 34 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
     <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
   </div>
 </section>
@@ -399,9 +498,9 @@
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Start Drawing <span class="gradient-text">Beach Soccer Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
+    <p>Free on one court. No download, no account, no card.</p>
     <a href="/courtdraw-app.html?court=beach_soccer" class="btn btn-primary btn-lg">Open Beach Soccer Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 

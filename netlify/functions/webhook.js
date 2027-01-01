@@ -4,7 +4,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2
 const admin = require('firebase-admin');
 const { sendGa4Event } = require('./_ga4');
 const { recordEmailFailure } = require('./_email-budget');
-const { highestLivePlan } = require('./_subscription-state');
+const { highestLivePlan, isEnding } = require('./_subscription-state');
 const { linkCustomer, reportSecondSubscription } = require('./_two-subscriptions');
 
 if (!admin.apps.length) {
@@ -212,6 +212,12 @@ function planLabel(plan) {
   return plan === 'club' ? 'Club' : 'Pro';
 }
 
+// The day a plan ends, for the app. Null when Stripe names none.
+const endOf = sub => {
+  const at = sub.cancel_at || sub.current_period_end || sub.trial_end;
+  return at ? new Date(at * 1000).toISOString() : null;
+};
+
 exports.handler = async (event) => {
   const sig = event.headers['stripe-signature'];
   let stripeEvent;
@@ -284,6 +290,7 @@ exports.handler = async (event) => {
         };
         if (sub.trial_end) {
           update.isTrialing      = true;
+          update.planEndsAt      = null;   // one they cancelled before is over
           update.trialEndsAt     = new Date(sub.trial_end * 1000).toISOString();
           update.trialStartedAt  = new Date().toISOString();
           isTrial = true;
@@ -352,7 +359,11 @@ exports.handler = async (event) => {
 
     // Already cancelled — no charge is coming, so warning about one would be
     // both wrong and alarming.
-    if (sub.cancel_at_period_end === true) {
+    if (isEnding(sub)) {
+      // The app has a line about the charge too. This tells it, also for
+      // somebody who cancelled before the app was told at the time.
+      const ending = await db.collection('users').where('stripeCustomerId', '==', sub.customer).limit(1).get();
+      if (!ending.empty) await ending.docs[0].ref.update({ planEndsAt: endOf(sub) });
       return { statusCode: 200, body: JSON.stringify({ received: true, skipped: 'cancelling' }) };
     }
 
@@ -513,9 +524,12 @@ exports.handler = async (event) => {
       }
     }
 
-    // 2. User cancelled via billing portal (cancel_at_period_end just flipped to true)
+    // 2. User cancelled via billing portal, or took the cancellation back.
     //    Works for both paying subscribers and trial users (trial will end at trial_end).
-    if (sub.cancel_at_period_end === true && prev.cancel_at_period_end === false) {
+    //    `prev` holds only what this event changed, so this is how it was before.
+    //    Two events for one cancellation (the date, then the flag) count once.
+    const wasEnding = isEnding({ ...sub, ...prev });
+    if (isEnding(sub) !== wasEnding) {
       const customerId = sub.customer;
       const snap = await db.collection('users')
         .where('stripeCustomerId', '==', customerId)
@@ -523,14 +537,20 @@ exports.handler = async (event) => {
         .get();
       if (!snap.empty) {
         const userData  = snap.docs[0].data();
-        const userEmail = await resolveUserEmail(userData, customerId);
+        const endTs     = sub.cancel_at || sub.current_period_end || sub.trial_end;
+        // Stripe can deliver an event twice. `canceled_at` is the moment they
+        // asked, so a second cancellation later has another one.
+        const asked     = `${sub.id}:${sub.canceled_at || endTs}`;
+        const userEmail = isEnding(sub) && userData.cancellationSentFor !== asked
+          ? await resolveUserEmail(userData, customerId) : null;
+        await snap.docs[0].ref.update({ planEndsAt: isEnding(sub) ? endOf(sub) : null });
         if (userEmail) {
-          const endTs   = sub.cancel_at || sub.current_period_end || sub.trial_end;
           const endDate = endTs
             ? new Date(endTs * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
             : 'the end of your billing period';
           const plan = userData.plan || 'pro';
           await sendEmail('cancellationScheduled', userEmail, { endDate, plan });
+          await snap.docs[0].ref.update({ cancellationSentFor: asked });
         }
       }
     }
@@ -599,6 +619,7 @@ exports.handler = async (event) => {
       await userDoc.ref.update({
         plan:        'free',
         isTrialing:  false,
+        planEndsAt:  null,
         cancelledAt: new Date().toISOString()
       });
       const userEmail = await resolveUserEmail(userData, sub.customer);

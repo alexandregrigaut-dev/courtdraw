@@ -11,6 +11,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { GUIDE_FILE, aboutOthers } from '../scripts/guide-compare.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -63,15 +64,16 @@ function counts() {
 
 // ── (a) the numbers ─────────────────────────────────────────────────────────
 test('the site says how many courts and sports the app really has', () => {
-  const n = counts();
+  const n = counts(), inLibrary = new Set(createRequire(import.meta.url)('../tactics-library.js').map(p => p.sport)).size;
   assert(n.courts > 30 && n.sports > 25, JSON.stringify(n));
   const wrong = [];
   for (const f of [...PAGES, ...MADE]) {
-    // The library covers 12 sports; that number is not about the courts.
+    // The library has plays in fewer sports than we have courts: "plays in 27 sports" says how many.
     for (const m of read(f).matchAll(/\b(\d+)(\+?)(?: |&nbsp;|<[^>]+>)*((?:[A-Za-z-]+ ){0,2}?)(sports?|courts?|pitch(?:es)?)\b/gi)) {
       const v = +m[1]; if (v < 25 || v > 60) continue;
       if (/^(sports?)$/i.test(m[4]) && v === n.sports && !m[2]) continue;
       if (/^(courts?)$/i.test(m[4]) && v === n.courts && !m[2]) continue;
+      if (/^sports$/i.test(m[4]) && v === inLibrary && !m[2] && /\bplays in (?:each of )?$/.test(read(f).slice(0, m.index))) continue;
       wrong.push(`${f}: ${m[0]}`);
     }
     for (const m of read(f).matchAll(/\b3[4-9]\+|\b3[4-9] more\b|thirty more/g)) wrong.push(`${f}: ${m[0]}`);
@@ -120,7 +122,7 @@ test('half and full court are promised for basketball and football only, and whe
 
 // ── (c) (d) what is Pro says so ─────────────────────────────────────────────
 test('a sentence about PDF, phases or animation says that it is Pro', () => {
-  const bad = [];
+  const bad = [], others = aboutOthers(ROOT);
   for (const f of [...SPORT, ...GUIDES, 'sports/index.html', 'llms.txt', 'manifest.json']) {
     // A table row or a card is judged as a whole, prose sentence by sentence.
     for (const block of words(f).replace(/<h3>Pro adds<\/h3>\s*<ul>[\s\S]*?<\/ul>/, '').split(/<\/(?:p|li|tr|h1|h2|h3|div|summary)>|\n\n|",?\n/)) {
@@ -129,6 +131,7 @@ test('a sentence about PDF, phases or animation says that it is Pro', () => {
         if (!/\bPDF\b|\bmulti-phase\b|\bmultiple phases\b|\bseparate phases?\b|two-phase (animation|play)|\banimat(e|ed|ion|ing)\b|phase system/i.test(s)) continue;
         // Match Chart is another app: its PDF comes with it. The guide to sessions says at the top that Session Builder is Pro.
         if (/match point by point|stats as a|check whether the tool/.test(s) || /training-session-plan/.test(f)) continue;
+        if (f === GUIDE_FILE && others.includes(s.trim())) continue;   // about another tool, in the comparison
         if (!/\bPro\b|\bClub\b|paid plans| — /.test(/<td/.test(block) ? text : text.includes('part of Pro') ? 'Pro' : s.replace(/ — /g, ' '))) bad.push(`${f}: ${s.trim().slice(0, 400)}`);
       }
     }
@@ -176,7 +179,19 @@ test('the library links on the sport pages open the library', () => {
 });
 test('no page promises a price in your own currency: Stripe holds euro only', () => {
   none(found([...PAGES, ...MADE], /\bown currency|local currency|currency where available/gi, f => read(f).replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')));
-  assert(/Free forever · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('badminton-tactics-board/index.html')), 'the line of prices');
+  assert(/Free on one court · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('squash-tactics-board/index.html')), 'the line of prices');
+});
+
+test('the sport pages without plays of their own say what the board does, and no more', () => {
+  const old = SPORT.filter(f => !/class="sp-hero ad-hero"/.test(read(f))), runs = { 'water-polo': 'swims', 'table-tennis': 'footwork', 'american-football': 'routes and runs' }; assert(old.length === 19, `${old.length} pages`);
+  none(found([...PAGES, ...MADE], /in 60 seconds|Works on iPad offline|offline courtside|one-tap access|No drawing experience|completely free to start|loads instantly|fully offline|no signal\.|Free forever ·/g, f => read(f)));
+  none(found(old, /dashed arrows for off-ball|arrows for passes and runs|player tokens into position/gi, f => read(f)));
+  for (const f of old) {
+    const s = read(f), slug = f.split('-tactics-board')[0], faq = [...s.matchAll(/<div class="faq-item">\s*<h3>([^<]*)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [m[1], m[2]].map(t => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/&#39;/g, "'").trim()));
+    if (slug !== '5-a-side') assert(s.includes(`dashed arrows for ${runs[slug] || 'runs'}`), `${f}: what a dashed arrow is`);
+    const told = JSON.parse(s.match(/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(g => g['@type'] === 'FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]);
+    assert(faq.length >= 3 && told.length === faq.length, `${f}: ${told.length} questions for a search engine, ${faq.length} on the page`); for (const [i, [q, a]] of faq.entries()) if (/free|offline|draw/i.test(q)) assert(told[i][1] === a, `${f}: two answers to "${q}"\n${told[i][1]}\n${a}`);
+  }
 });
 
 // ── (n) the right English for each sport ────────────────────────────────────
@@ -189,6 +204,12 @@ test('no touchline where the sport has none', () => {
   const none_ = SPORT.filter(f => /^(tennis|beach-tennis|pickleball|padel|padbol|squash|badminton|table-tennis|racquetball|basketball|netball|volleyball|beach-volleyball|american-football|ice-hockey|roller-hockey|water-polo|korfball|floorball|lacrosse|fistball)-/.test(f));
   assert(none_.length >= 18, String(none_.length));
   none(found([...none_, 'guides/tennis-drill-diagrams-for-coaches/index.html', 'guides/how-to-plan-a-junior-tennis-lesson/index.html', 'guides/padel-positioning-drills-for-beginners/index.html'], /touchlines?/gi));
+});
+test('the league of Australian rules is named in one sentence on its own page, and nowhere else', () => {
+  const SAID = '<p>Many people call the game footy or AFL, after its biggest league. CourtDraw has no connection with the league.</p>', own = 'australian-rules-tactics-board/index.html';
+  assert(read(own).split(SAID).length === 2, 'the sentence is not there once');
+  const plays = fs.readdirSync(path.join(ROOT, 'plays/australian-rules')).map(d => `plays/australian-rules/${d}/index.html`).filter(f => fs.existsSync(path.join(ROOT, f)));
+  for (const f of [...new Set([...PAGES, own, ...plays, 'courtdraw-app.html', 'tactics-library.js', 'llms.txt'])]) assert(!/\bAFL\b|\bfooty\b/i.test(f === own ? read(f).replace(SAID, '') : read(f)), f);
 });
 test('netball in the words of netball', () => {
   none(found(['netball-tactics-board/index.html'], /no-run rule|\bcenter (third|pass|circle)|man-to-man|on the new ball-holder within three seconds/gi));

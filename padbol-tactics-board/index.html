@@ -79,7 +79,7 @@
           "name": "Is there a free padbol tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Padbol tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark."
           }
         },
         {
@@ -87,7 +87,7 @@
           "name": "How do I draw padbol plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Padbol court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open CourtDraw, select the Padbol court, and use the drawing tools: drag the players, draw solid arrows for shots and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro."
           }
         },
         {
@@ -95,7 +95,7 @@
           "name": "Does the padbol tactics board work on iPad and offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -159,6 +159,7 @@
     .sp-hero-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .sp-hero-fine { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
     .breadcrumb { padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
     .breadcrumb-nav { display: block; }
     .bc-list { list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }
     .bc-list li + li::before { content: '/'; color: var(--border2); }
@@ -261,7 +262,7 @@
     </div>
     <h1>Padbol Tactics Board</h1>
     <div class="sp-hero-sub">
-      <p>Padbol merges the glass-wall geometry of padel with foot and body striking, creating a unique 2v2 game where positioning and wall-reading are as important as technique. CourtDraw's padbol board helps coaches diagram net dominance principles, explain the wall rebound angles unique to padbol's smaller court, and plan training drills before the session starts.</p>
+      <p>Padbol merges the glass-wall geometry of padel with foot and body striking, creating a unique 2v2 game where positioning and wall-reading are as important as technique. CourtDraw's padbol board helps coaches diagram net dominance principles, show how the ball comes off the walls of a smaller court, and plan training drills before the session starts.</p>
     </div>
     
     
@@ -269,26 +270,119 @@
       <a href="/courtdraw-app.html?court=padbol" class="btn btn-primary btn-lg">Start Drawing Padbol Free →</a>
       <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
     </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <p class="sp-hero-fine">Free on one court. No download, no account, no card.</p>
   </div>
 </section>
+
+<section class="sp-section sp-plays">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
+        <h2 class="gradient-text">Ready-Made Padbol Plays</h2>
+        <p>Open every play free, and watch 2 of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.</p>
+      </div>
+      <div class="plays-grid">
+        <div class="play-card">
+          <a href="/app?play=padbol_set_smash" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Set and Smash, Padbol" width="100%"><title>Set and Smash, Padbol</title><rect width="1000" height="600" fill="#0d2233"/>
+      <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+      <rect x="414" y="85" width="172" height="430" fill="rgba(239,68,68,0.28)"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
+      <line x1="220.5" y1="85" x2="220.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="779.5" y1="85" x2="779.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="220.5" y1="300" x2="500" y2="300" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="300" x2="779.5" y2="300" stroke="white" stroke-width="2"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADBOL</text><defs><marker id="p1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M745,405 L235,195" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m1)" stroke-linecap="round"/><defs><marker id="p1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M235,195 L455,325" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m2)" stroke-linecap="round"/><defs><marker id="p1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M330,400 L455,325" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m3)" stroke-linecap="round"/><defs><marker id="p1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M455,325 L890,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p1-m4)" stroke-linecap="round"/><circle cx="235" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="235" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="330" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="330" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="745" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="745" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="745" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="745" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/padbol/set-and-smash/" style="color:inherit;text-decoration:none;">Set and Smash</a></div>
+          <p class="play-card-desc">One touch lifts the ball close to the net, and the partner steps into the red zone and smashes it between the two opponents; use it on every high, slow ball.</p>
+          <a href="/app?play=padbol_set_smash" class="play-load-btn" aria-label="Open this play: Set and Smash">Open this play →</a>
+          <a href="/plays/padbol/set-and-smash/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Set and Smash, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=padbol_two_touch_rally" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-Touch Rally, Padbol" width="100%"><title>Two-Touch Rally, Padbol</title><rect width="1000" height="600" fill="#0d2233"/>
+      <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+      <rect x="414" y="85" width="172" height="430" fill="rgba(239,68,68,0.28)"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
+      <line x1="220.5" y1="85" x2="220.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="779.5" y1="85" x2="779.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="220.5" y1="300" x2="500" y2="300" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="300" x2="779.5" y2="300" stroke="white" stroke-width="2"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADBOL</text><defs><marker id="p2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M255,195 L255,405" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m1)" stroke-linecap="round"/><defs><marker id="p2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M255,405 L745,195" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m2)" stroke-linecap="round"/><defs><marker id="p2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M745,195 L745,405" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m3)" stroke-linecap="round"/><defs><marker id="p2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M745,405 L255,195" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m4)" stroke-linecap="round"/><circle cx="255" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="255" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="255" cy="405" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="255" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="745" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="745" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="745" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="745" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/padbol/two-touch-rally-drill/" style="color:inherit;text-decoration:none;">Two-Touch Rally</a></div>
+          <p class="play-card-desc">Each pair takes two touches, one to control and one to play over the net, and counts how long the ball stays in play; use it as the first exercise for beginners and children.</p>
+          <a href="/app?play=padbol_two_touch_rally" class="play-load-btn" aria-label="Open this play: Two-Touch Rally">Open this play →</a>
+          <a href="/plays/padbol/two-touch-rally-drill/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Two-Touch Rally, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=padbol_empty_corner" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three Touches to the Empty Corner, Padbol" width="100%"><title>Three Touches to the Empty Corner, Padbol</title><rect width="1000" height="600" fill="#0d2233"/>
+      <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+      <rect x="414" y="85" width="172" height="430" fill="rgba(239,68,68,0.28)"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
+      <line x1="220.5" y1="85" x2="220.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="779.5" y1="85" x2="779.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="220.5" y1="300" x2="500" y2="300" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="300" x2="779.5" y2="300" stroke="white" stroke-width="2"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADBOL</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M740,405 L250,405" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M250,405 L330,195" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M740,405 L690,310" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M330,195 L395,380" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m4)" stroke-linecap="round"/><defs><marker id="p3-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M250,405 L395,380" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m5)" stroke-linecap="round"/><defs><marker id="p3-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M395,380 L890,485" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p3-m6)" stroke-linecap="round"/><circle cx="330" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="330" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="250" cy="405" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="250" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="740" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="740" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="740" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="740" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/padbol/three-touches-empty-corner/" style="color:inherit;text-decoration:none;">Three Touches to the Empty Corner</a></div>
+          <p class="play-card-desc">The pair uses all three touches, the opponents move with the ball, and the last touch goes low into the corner they have left; use it when a smash is not possible.</p>
+          <a href="/app?play=padbol_empty_corner" class="play-load-btn" aria-label="Open this play: Three Touches to the Empty Corner">Open this play →</a>
+          <a href="/plays/padbol/three-touches-empty-corner/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Three Touches to the Empty Corner, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=padbol_back_wall" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Control off the Back Wall, Padbol" width="100%"><title>Control off the Back Wall, Padbol</title><rect width="1000" height="600" fill="#0d2233"/>
+      <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+      <rect x="414" y="85" width="172" height="430" fill="rgba(239,68,68,0.28)"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
+      <line x1="220.5" y1="85" x2="220.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="779.5" y1="85" x2="779.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="220.5" y1="300" x2="500" y2="300" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="300" x2="779.5" y2="300" stroke="white" stroke-width="2"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADBOL</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M572,195 L82,425 L185,455" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M255,440 L185,455" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M185,455 L300,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M235,195 L300,300" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M300,300 L885,305" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m5)" stroke-linecap="round"/><defs><marker id="p4-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M300,300 L395,200" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m6)" stroke-linecap="round"/><defs><marker id="p4-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M185,455 L390,405" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m7)" stroke-linecap="round"/><circle cx="235" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="235" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="255" cy="439.97999999999996" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="255" y="447.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="572" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="572" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="600" cy="409.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="600" y="417.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/padbol/back-wall-control/" style="color:inherit;text-decoration:none;">Control off the Back Wall</a></div>
+          <p class="play-card-desc">Let the smash bounce and come off the back wall, control it up to your partner and lob both opponents; use it when the ball is too fast to take before the wall.</p>
+          <a href="/app?play=padbol_back_wall" class="play-load-btn" aria-label="Open this play: Control off the Back Wall">Open this play →</a>
+          <a href="/plays/padbol/back-wall-control/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Control off the Back Wall, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=padbol_deep_serve" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deep Serve, Volley in the Red Zone, Padbol" width="100%"><title>Deep Serve, Volley in the Red Zone, Padbol</title><rect width="1000" height="600" fill="#0d2233"/>
+      <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+      <rect x="414" y="85" width="172" height="430" fill="rgba(239,68,68,0.28)"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
+      <line x1="220.5" y1="85" x2="220.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="779.5" y1="85" x2="779.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="220.5" y1="300" x2="500" y2="300" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="300" x2="779.5" y2="300" stroke="white" stroke-width="2"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADBOL</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M180,390 L720,195 L835,150" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M850,225 L835,150" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M180,390 L345,400" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M835,150 L755,410" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M755,410 L450,235" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m5)" stroke-linecap="round"/><defs><marker id="p5-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M390,195 L450,235" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m6)" stroke-linecap="round"/><defs><marker id="p5-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M450,235 L890,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p5-m7)" stroke-linecap="round"/><circle cx="180" cy="390" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="180" y="398" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="390" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="390" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="850" cy="225" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="850" y="233" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="755" cy="409.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="755" y="417.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/padbol/deep-serve-and-volley/" style="color:inherit;text-decoration:none;">Deep Serve, Volley in the Red Zone</a></div>
+          <p class="play-card-desc">A deep diagonal serve keeps the opponents at the back, and the partner at the net volleys their return; use it to win the net from the first ball.</p>
+          <a href="/app?play=padbol_deep_serve" class="play-load-btn" aria-label="Open this play: Deep Serve, Volley in the Red Zone">Open this play →</a>
+          <a href="/plays/padbol/deep-serve-and-volley/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Deep Serve, Volley in the Red Zone, step by step">Step by step →</a>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>
+    </div>
+  </section>
 
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
       <h2>Padbol Court and Positioning</h2>
-<p>The padbol court is smaller than a padel court and fully enclosed with glass walls and a metallic grid. The shorter distances make net dominance even more critical — the team at the net can volley almost anything before it reaches the back glass. Position diagrams on CourtDraw help players understand the key positioning principles: both players in the attacking formation should be roughly 1–1.5 metres from the net, covering the width of the court without leaving the central gap unprotected.</p>
+<p>The padbol court is smaller than a padel court and fully enclosed with glass walls and a metallic grid. The distances are short, so a pair at the net reaches most balls before they get to the back glass. Position diagrams on CourtDraw help players understand the key positioning principles: both players in the attacking formation stand close to the net and next to each other, covering the width of the court without leaving the central gap unprotected.</p>
 <h2>Wall Combinations</h2>
-<p>Padbol's back and side glass walls create rebound combinations that are almost impossible to explain without a diagram. A ball struck at a side glass at a 45-degree angle will rebound across the court and, if hit with the right pace, reach the opposite back glass. Key combinations to diagram:</p>
+<p>Padbol's back and side glass walls send the ball back at the angle it came in. Draw the way in and the way out, and three combinations become clear:</p>
 <ul>
-<li><strong>Side glass to back glass</strong> — attacking ball struck at the side glass to redirect into the back corner.</li>
+<li><strong>Side glass to back glass</strong> — an attacking ball that bounces, touches the side glass and runs into the back corner.</li>
 <li><strong>Back glass cross-court</strong> — defensive ball off the back glass redirected across the court with angle to wrong-foot the net players.</li>
-<li><strong>Lob over the net to back glass</strong> — when pressed, a lob that lands near the back glass and bounces unpredictably gives the lobbing team time to advance.</li>
+<li><strong>Lob over the net to back glass</strong> — when pressed, a lob that comes down near the back glass gives the lobbing team time to move up.</li>
 </ul>
 <h2>Net Attack Patterns</h2>
-<p>The attacking formation in padbol — both players at the net, volleying aggressively — is won or lost on communication. Draw the coverage zones for each player: the right-net player covers their half plus the central corridor, the left-net player mirrors. When an opponent's ball is coming cross-court, the near-net player calls and attacks while the partner holds position to cover the rebound. Diagram this communication on the board and players start making the calls automatically in matches.</p>
+<p>The attacking formation in padbol — both players at the net, volleying aggressively — is won or lost on communication. Draw the coverage zones for each player: the right-net player covers their half plus the central corridor, the left-net player mirrors. When an opponent's ball is coming cross-court, the near-net player calls and attacks while the partner holds position to cover the rebound. Draw who calls and who covers, then practise it with the call.</p>
 <h2>Training Drills on the Board</h2>
-<p>Because padbol is a relatively new sport, many coaches are also learning the tactical concepts alongside their players. CourtDraw is ideal for planning drills before the session: draw the feeding position, the movement paths, and the target zones for each drill. Players who see the drill diagrammed before they execute it make fewer positioning errors and need less corrective coaching mid-drill.</p>
+<p>Because padbol is a relatively new sport, many coaches are also learning the tactical concepts alongside their players. CourtDraw is ideal for planning drills before the session: draw the feeding position, the movement paths, and the target zones for each drill. Show it before the first ball, and everybody starts from the right place.</p>
     </div>
   </div>
 </section>
@@ -299,23 +393,23 @@
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>Draw It, Save It, Send It</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
         <h3>Choose Padbol</h3>
-        <p>Open CourtDraw and select the Padbol court. The board loads instantly in your browser — no install, no account required.</p>
+        <p>Open CourtDraw and select the Padbol court. It opens in your browser, with nothing to install and no account needed.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
+        <p>The players are on the court already: drag them where you need them. Draw solid arrows for shots and dashed arrows for runs, and add zones and text. With Pro you animate your own plays, up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
         <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <p>Name your play and save it. Free keeps 3 plays, Pro has no limit.</p>
       </div>
       <div class="how-step">
         <div class="how-num">4</div>
@@ -335,15 +429,15 @@
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free padbol tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Padbol board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw padbol plays online?</h3>
-        <p>Open CourtDraw, select the Padbol court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the Padbol court, and use the drawing tools: drag the players, draw solid arrows for shots and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -387,7 +481,7 @@
   <div class="container" style="text-align:center;">
     <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
     <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 106 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 225 ready-made plays in 34 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
     <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
   </div>
 </section>
@@ -395,9 +489,9 @@
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Start Drawing <span class="gradient-text">Padbol Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
+    <p>Free on one court. No download, no account, no card.</p>
     <a href="/courtdraw-app.html?court=padbol" class="btn btn-primary btn-lg">Open Padbol Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 

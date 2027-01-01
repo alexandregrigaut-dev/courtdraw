@@ -8,19 +8,19 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fistball Tactics Board — Draw & Share Plays | CourtDraw</title>
-  <meta name="description" content="Free online fistball tactics board for coaches. Draw 5v5 attack patterns, jump serve tactics, libero coverage systems, and back-line defense setups." />
+  <meta name="description" content="Free online fistball tactics board for coaches. Draw 5v5 attack patterns, serve targets, who receives, and how the back line covers the court." />
   <link rel="canonical" href="https://courtdraw.app/fistball-tactics-board/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/fistball-tactics-board/" />
   <meta property="og:title" content="Fistball Tactics Board — Draw &amp; Share Plays | CourtDraw" />
-  <meta property="og:description" content="Free online fistball tactics board for coaches. Draw 5v5 attack patterns, jump serve tactics, libero coverage systems, and back-line defense setups." />
+  <meta property="og:description" content="Free online fistball tactics board for coaches. Draw 5v5 attack patterns, serve targets, who receives, and how the back line covers the court." />
   <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Fistball Tactics Board — Draw &amp; Share Plays | CourtDraw" />
-  <meta name="twitter:description" content="Free online fistball tactics board for coaches. Draw 5v5 attack patterns, jump serve tactics, libero coverage systems, and back-line defense setups." />
+  <meta name="twitter:description" content="Free online fistball tactics board for coaches. Draw 5v5 attack patterns, serve targets, who receives, and how the back line covers the court." />
   <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
@@ -46,7 +46,7 @@
         "price": "0",
         "priceCurrency": "EUR"
       },
-      "description": "Free online fistball tactics board for coaches. Draw 5v5 attack patterns, jump serve tactics, libero coverage systems, and back-line defense setups."
+      "description": "Free online fistball tactics board for coaches. Draw 5v5 attack patterns, serve targets, who receives, and how the back line covers the court."
     },
     {
       "@type": "BreadcrumbList",
@@ -79,7 +79,7 @@
           "name": "Is there a free fistball tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Fistball tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark."
           }
         },
         {
@@ -87,7 +87,7 @@
           "name": "How do I draw fistball plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Fistball court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open CourtDraw, select the Fistball court, and use the drawing tools: drag the players, draw solid arrows for passes and attacks and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro."
           }
         },
         {
@@ -95,7 +95,7 @@
           "name": "Does the fistball tactics board work on iPad and offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -159,6 +159,7 @@
     .sp-hero-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .sp-hero-fine { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
     .breadcrumb { padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
     .breadcrumb-nav { display: block; }
     .bc-list { list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }
     .bc-list li + li::before { content: '/'; color: var(--border2); }
@@ -261,7 +262,7 @@
     </div>
     <h1>Fistball Tactics Board</h1>
     <div class="sp-hero-sub">
-      <p>Fistball's 5v5 format with a three-touch limit and one bounce allowed per side creates tactical patterns unlike any other net sport. CourtDraw's fistball board helps coaches design attack combinations, diagram serve-and-receive positioning, and show defensive coverage responsibilities for both the deep and front-court zones.</p>
+      <p>Fistball's 5v5 format with a three-touch limit and one bounce allowed before each of them gives a team more time than volleyball does. CourtDraw's fistball board helps coaches design attack combinations, diagram serve-and-receive positioning, and show defensive coverage responsibilities for both the deep and front-court zones.</p>
     </div>
     
     
@@ -269,15 +270,123 @@
       <a href="/courtdraw-app.html?court=fistball" class="btn btn-primary btn-lg">Start Drawing Fistball Free →</a>
       <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
     </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <p class="sp-hero-fine">Free on one court. No download, no account, no card.</p>
   </div>
 </section>
+
+<section class="sp-section sp-plays">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
+        <h2 class="gradient-text">Ready-Made Fistball Plays</h2>
+        <p>Open every play free, and watch 2 of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.</p>
+      </div>
+      <div class="plays-grid">
+        <div class="play-card">
+          <a href="/app?play=fistball_three_hits" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Defend, Set, Attack, Fistball" width="100%"><title>Defend, Set, Attack, Fistball</title><rect width="1000" height="600" fill="#1a3a0a"/>
+      <rect x="70" y="124" width="860" height="352" fill="#2d5a1b"/>
+      <rect x="70" y="124" width="860" height="352" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="124" x2="500" y2="476" stroke="white" stroke-width="3"/>
+      <circle cx="500" cy="124" r="5" fill="white"/>
+      <circle cx="500" cy="476" r="5" fill="white"/>
+      <line x1="500" y1="112" x2="500" y2="124" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="500" y1="476" x2="500" y2="488" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="448.5" y1="124" x2="448.5" y2="476" stroke="white" stroke-width="2"/>
+      <line x1="551.5" y1="124" x2="551.5" y2="476" stroke="white" stroke-width="2"/>
+      <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">FISTBALL</text>
+      <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>
+      <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text><defs><marker id="p1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M615,395 L165,200" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m1)" stroke-linecap="round"/><defs><marker id="p1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M165,200 L265,335" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m2)" stroke-linecap="round"/><defs><marker id="p1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M265,335 L430,225" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m3)" stroke-linecap="round"/><defs><marker id="p1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M385,205 L430,225" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m4)" stroke-linecap="round"/><defs><marker id="p1-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M430,225 L895,285" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p1-m5)" stroke-linecap="round"/><circle cx="165" cy="199.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="207.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DL</text><circle cx="165" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DR</text><circle cx="265" cy="334.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="265" y="342.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">M</text><circle cx="385" cy="205.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="385" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AL</text><circle cx="385" cy="394.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="385" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AR</text><circle cx="615" cy="394.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="615" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AL</text><circle cx="615" cy="205.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="615" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AR</text><circle cx="725" cy="345" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="725" y="353" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">M</text><circle cx="835" cy="400.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="835" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DL</text><circle cx="835" cy="190.01999999999998" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="835" y="198.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DR</text></svg></a>
+          <div class="play-card-name"><a href="/plays/fistball/defend-set-attack/" style="color:inherit;text-decoration:none;">Defend, Set, Attack</a></div>
+          <p class="play-card-desc">The back player lifts the ball with the arm, the middle player sets it near the line and the attacker hits it between the defenders; use it as the plan for every rally.</p>
+          <a href="/app?play=fistball_three_hits" class="play-load-btn" aria-label="Open this play: Defend, Set, Attack">Open this play →</a>
+          <a href="/plays/fistball/defend-set-attack/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Defend, Set, Attack, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=fistball_bounce_rally" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three Hits and Over, Fistball" width="100%"><title>Three Hits and Over, Fistball</title><rect width="1000" height="600" fill="#1a3a0a"/>
+      <rect x="70" y="124" width="860" height="352" fill="#2d5a1b"/>
+      <rect x="70" y="124" width="860" height="352" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="124" x2="500" y2="476" stroke="white" stroke-width="3"/>
+      <circle cx="500" cy="124" r="5" fill="white"/>
+      <circle cx="500" cy="476" r="5" fill="white"/>
+      <line x1="500" y1="112" x2="500" y2="124" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="500" y1="476" x2="500" y2="488" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="448.5" y1="124" x2="448.5" y2="476" stroke="white" stroke-width="2"/>
+      <line x1="551.5" y1="124" x2="551.5" y2="476" stroke="white" stroke-width="2"/>
+      <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">FISTBALL</text>
+      <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>
+      <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text><defs><marker id="p2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M200,400 L200,200" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m1)" stroke-linecap="round"/><defs><marker id="p2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M200,200 L400,240" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m2)" stroke-linecap="round"/><defs><marker id="p2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M400,240 L800,200" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m3)" stroke-linecap="round"/><defs><marker id="p2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M800,200 L800,400" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m4)" stroke-linecap="round"/><defs><marker id="p2-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M800,400 L600,360" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m5)" stroke-linecap="round"/><defs><marker id="p2-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M600,360 L200,400" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m6)" stroke-linecap="round"/><circle cx="200" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="200" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text><circle cx="200" cy="199.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="200" y="207.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text><circle cx="400" cy="240" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="400" y="248" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text><circle cx="800" cy="400.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="800" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text><circle cx="800" cy="199.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="800" y="207.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text><circle cx="600" cy="360" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="600" y="368" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></svg></a>
+          <div class="play-card-name"><a href="/plays/fistball/three-hits-drill/" style="color:inherit;text-decoration:none;">Three Hits and Over</a></div>
+          <p class="play-card-desc">Three players on each side pass, set and play over the net, with one bounce before every hit; use it with children and beginners to learn the three hits.</p>
+          <a href="/app?play=fistball_bounce_rally" class="play-load-btn" aria-label="Open this play: Three Hits and Over">Open this play →</a>
+          <a href="/plays/fistball/three-hits-drill/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Three Hits and Over, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=fistball_long_serve" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Long Serve to the Corner, Fistball" width="100%"><title>Long Serve to the Corner, Fistball</title><rect width="1000" height="600" fill="#1a3a0a"/>
+      <rect x="70" y="124" width="860" height="352" fill="#2d5a1b"/>
+      <rect x="70" y="124" width="860" height="352" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="124" x2="500" y2="476" stroke="white" stroke-width="3"/>
+      <circle cx="500" cy="124" r="5" fill="white"/>
+      <circle cx="500" cy="476" r="5" fill="white"/>
+      <line x1="500" y1="112" x2="500" y2="124" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="500" y1="476" x2="500" y2="488" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="448.5" y1="124" x2="448.5" y2="476" stroke="white" stroke-width="2"/>
+      <line x1="551.5" y1="124" x2="551.5" y2="476" stroke="white" stroke-width="2"/>
+      <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">FISTBALL</text>
+      <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>
+      <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M435,385 L895,150" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M815,225 L895,150" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M895,150 L705,360" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M705,360 L275,285" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m4)" stroke-linecap="round"/><defs><marker id="p3-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M435,385 L400,400" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m5)" stroke-linecap="round"/><circle cx="435" cy="385.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="435" y="393.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AR</text><circle cx="385" cy="214.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="385" y="222.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AL</text><circle cx="275" cy="285" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="275" y="293" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">M</text><circle cx="165" cy="199.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="207.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DL</text><circle cx="165" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DR</text><circle cx="615" cy="394.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="615" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AL</text><circle cx="615" cy="235.01999999999998" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="615" y="243.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AR</text><circle cx="705" cy="360" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="705" y="368" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">M</text><circle cx="835" cy="409.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="835" y="417.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DL</text><circle cx="815" cy="225" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="815" y="233" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DR</text></svg></a>
+          <div class="play-card-name"><a href="/plays/fistball/long-serve/" style="color:inherit;text-decoration:none;">Long Serve to the Corner</a></div>
+          <p class="play-card-desc">The serve goes deep into a back corner, so that the defender has to run and the first hit flies back without an attack; use it when the server is strong.</p>
+          <a href="/app?play=fistball_long_serve" class="play-load-btn" aria-label="Open this play: Long Serve to the Corner">Open this play →</a>
+          <a href="/plays/fistball/long-serve/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Long Serve to the Corner, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=fistball_short_ball" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Short Ball behind the Net, Fistball" width="100%"><title>Short Ball behind the Net, Fistball</title><rect width="1000" height="600" fill="#1a3a0a"/>
+      <rect x="70" y="124" width="860" height="352" fill="#2d5a1b"/>
+      <rect x="70" y="124" width="860" height="352" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="124" x2="500" y2="476" stroke="white" stroke-width="3"/>
+      <circle cx="500" cy="124" r="5" fill="white"/>
+      <circle cx="500" cy="476" r="5" fill="white"/>
+      <line x1="500" y1="112" x2="500" y2="124" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="500" y1="476" x2="500" y2="488" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="448.5" y1="124" x2="448.5" y2="476" stroke="white" stroke-width="2"/>
+      <line x1="551.5" y1="124" x2="551.5" y2="476" stroke="white" stroke-width="2"/>
+      <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">FISTBALL</text>
+      <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>
+      <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M165,200 L280,330" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M280,330 L440,350" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M395,395 L440,350" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M440,350 L565,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M765,310 L640,305" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m5)" stroke-linecap="round"/><circle cx="165" cy="199.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="207.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DL</text><circle cx="165" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DR</text><circle cx="280" cy="330" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="280" y="338" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">M</text><circle cx="395" cy="205.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="395" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AL</text><circle cx="395" cy="394.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="395" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AR</text><circle cx="690" cy="400.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="690" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AL</text><circle cx="690" cy="205.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="690" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AR</text><circle cx="765" cy="310.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="765" y="318.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">M</text><circle cx="860" cy="400.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="860" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DL</text><circle cx="860" cy="210" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="860" y="218" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DR</text></svg></a>
+          <div class="play-card-name"><a href="/plays/fistball/short-ball/" style="color:inherit;text-decoration:none;">Short Ball behind the Net</a></div>
+          <p class="play-card-desc">The attacker takes a big swing like for a hard hit and only taps the ball short over the net; use it when all the defenders wait far back.</p>
+          <a href="/app?play=fistball_short_ball" class="play-load-btn" aria-label="Open this play: Short Ball behind the Net">Open this play →</a>
+          <a href="/plays/fistball/short-ball/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Short Ball behind the Net, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=fistball_shift_defence" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-Player Defence Shift, Fistball" width="100%"><title>Five-Player Defence Shift, Fistball</title><rect width="1000" height="600" fill="#1a3a0a"/>
+      <rect x="70" y="124" width="860" height="352" fill="#2d5a1b"/>
+      <rect x="70" y="124" width="860" height="352" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="124" x2="500" y2="476" stroke="white" stroke-width="3"/>
+      <circle cx="500" cy="124" r="5" fill="white"/>
+      <circle cx="500" cy="476" r="5" fill="white"/>
+      <line x1="500" y1="112" x2="500" y2="124" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="500" y1="476" x2="500" y2="488" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="448.5" y1="124" x2="448.5" y2="476" stroke="white" stroke-width="2"/>
+      <line x1="551.5" y1="124" x2="551.5" y2="476" stroke="white" stroke-width="2"/>
+      <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">FISTBALL</text>
+      <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>
+      <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M735,310 L565,190" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M610,205 L565,190" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M395,205 L445,200" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M270,300 L300,210" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M165,195 L150,265" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m5)" stroke-linecap="round"/><defs><marker id="p5-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M400,355 L365,405" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m6)" stroke-linecap="round"/><defs><marker id="p5-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M565,190 L150,370" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p5-m7)" stroke-linecap="round"/><defs><marker id="p5-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M165,405 L150,370" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m8)" stroke-linecap="round"/><defs><marker id="p5-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M150,370 L300,210" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m9)" stroke-linecap="round"/><circle cx="165" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DL</text><circle cx="165" cy="405" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DR</text><circle cx="270" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="270" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">M</text><circle cx="395" cy="205.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="395" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AL</text><circle cx="400" cy="355.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="400" y="363.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AR</text><circle cx="735" cy="310.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="735" y="318.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">M</text><circle cx="610" cy="394.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="610" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AL</text><circle cx="610" cy="205.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="610" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">AR</text><circle cx="835" cy="400.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="835" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DL</text><circle cx="835" cy="199.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="835" y="207.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">DR</text></svg></a>
+          <div class="play-card-name"><a href="/plays/fistball/five-player-defence/" style="color:inherit;text-decoration:none;">Five-Player Defence Shift</a></div>
+          <p class="play-card-desc">The five defenders turn and move with the ball, one guards the short ball and the back players share the long side; use it when the opponents set the ball close to the net.</p>
+          <a href="/app?play=fistball_shift_defence" class="play-load-btn" aria-label="Open this play: Five-Player Defence Shift">Open this play →</a>
+          <a href="/plays/fistball/five-player-defence/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Five-Player Defence Shift, step by step">Step by step →</a>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>
+    </div>
+  </section>
 
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
       <h2>Fistball Basics for Tactical Coaching</h2>
-<p>Fistball is played with a closed fist or forearm on a rectangular court divided by a net. Each team gets up to three contacts before the ball must cross the net, and one bounce per contact is allowed. The three-contact pattern — typically receive, set, attack — parallels volleyball but the bounce option creates additional strategic depth: a controlled bounce can reset a difficult receive and allow a higher-quality set and attack sequence.</p>
+<p>Fistball is played with the fist or the forearm on a 50 x 20 metre court, divided by a ribbon or a net. Each team gets up to three contacts before the ball must cross the net, and the ball may bounce once before each contact. The three-contact pattern — typically receive, set, attack — parallels volleyball but the bounce option creates additional strategic depth: a controlled bounce can reset a difficult receive and allow a higher-quality set and attack sequence.</p>
 <h2>Attack Patterns</h2>
 <p>Five players on the court means attack assignments must be clearly defined. The standard attack formation uses one player as the primary hitter positioned just behind the net to attack high sets, with two secondary attackers available from deeper positions. Diagram:</p>
 <ul>
@@ -286,14 +395,14 @@
 <li><strong>Cross-court attack</strong> — diagonal attack to expose the defensive gap when the opponent's coverage is weighted toward one side.</li>
 </ul>
 <h2>Serve and Receive</h2>
-<p>The serve in fistball is a jump or standing punch aimed to make accurate receive difficult. Show target zones:</p>
+<p>The serve is struck from behind the service line, standing or with a jump. Show target zones:</p>
 <ul>
 <li><strong>Short serve</strong> — low over the net, bouncing close to the net to force a difficult reach-forward receive.</li>
 <li><strong>Deep line serve</strong> — deep to a corner, forcing the back-court player to travel maximum distance.</li>
 <li><strong>Body serve</strong> — aimed at the receiver's dominant arm to force an awkward contact.</li>
 </ul>
 <p>The receive formation — typically two deep players and two mid-court players with one near the net — should be diagrammed showing which player calls for the ball and which back player provides secondary support.</p>
-<h2>Defense</h2>
+<h2>Defence</h2>
 <p>With five players defending, coverage is primarily man-zone: each player covers an assigned zone but can assist the adjacent player's zone when the ball is clearly heading there. Diagram the coverage responsibility for each position, the communication protocol between the front-court players and the deep players, and the specific defensive positioning adjustments required when the opponent has a strong cross-court attack.</p>
     </div>
   </div>
@@ -305,23 +414,23 @@
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>Draw It, Save It, Send It</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
         <h3>Choose Fistball</h3>
-        <p>Open CourtDraw and select the Fistball court. The board loads instantly in your browser — no install, no account required.</p>
+        <p>Open CourtDraw and select the Fistball court. It opens in your browser, with nothing to install and no account needed.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
+        <p>The players are on the court already: drag them where you need them. Draw solid arrows for passes and attacks and dashed arrows for runs, and add zones and text. With Pro you animate your own plays, up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
         <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <p>Name your play and save it. Free keeps 3 plays, Pro has no limit.</p>
       </div>
       <div class="how-step">
         <div class="how-num">4</div>
@@ -341,15 +450,15 @@
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free fistball tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Fistball board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw fistball plays online?</h3>
-        <p>Open CourtDraw, select the Fistball court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the Fistball court, and use the drawing tools: drag the players, draw solid arrows for passes and attacks and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -392,7 +501,7 @@
   <div class="container" style="text-align:center;">
     <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
     <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 106 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 225 ready-made plays in 34 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
     <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
   </div>
 </section>
@@ -400,9 +509,9 @@
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Start Drawing <span class="gradient-text">Fistball Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
+    <p>Free on one court. No download, no account, no card.</p>
     <a href="/courtdraw-app.html?court=fistball" class="btn btn-primary btn-lg">Open Fistball Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 
