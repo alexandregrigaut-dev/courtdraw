@@ -92,10 +92,11 @@ test('no page says any more that animation as such is Pro', () => {
     for (const m of read(at).matchAll(/plays in several (steps|phases)|animated phases|phase animation|multi-phase animation|phases and animation|animate it in phases|animated playback/gi)) wrong.push(`${at}: ${m[0]}`); });
   walk('.'); assert(!wrong.length, `${wrong.length}: ${[...new Set(wrong)].slice(0, 12).join(' | ')}`);
 });
-test('every page of a sport uses the short words', () => {
+test('every page of a sport uses the short words', async () => {
+  const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs'))), table = Object.values(AD).map(a => a.file);
   const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d) && !/^(basketball|football|5-a-side)-/.test(d)); assert(pages.length > 28, `${pages.length} pages`);
   // The pages with a table of the plans have it there.
-  for (const p of pages) assert(read(`${p}/index.html`).includes(/^(futsal|volleyball)-/.test(p) ? `<li>${ANIMATE}</li>` : `With Pro you ${ANIMATE[0].toLowerCase()}${ANIMATE.slice(1)}.`), p);
+  for (const p of pages) assert(read(`${p}/index.html`).includes(table.includes(`${p}/index.html`) ? `<li>${ANIMATE}</li>` : `With Pro you ${ANIMATE[0].toLowerCase()}${ANIMATE.slice(1)}.`), p);
 });
 test('the number in the new words is counted too', async () => {
   const { counted } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs'))), few = Array.from({ length: 7 }, (_, i) => ({ sport: `s${i % 3}` }));
