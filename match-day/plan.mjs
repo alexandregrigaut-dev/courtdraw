@@ -88,6 +88,10 @@ function makePlan({ players, blocks, spots, start = [], goal = [] }, measure = f
   const owing = players.some(p => p.owed), neediest = owing ? P.reduce((a, p) => ((players[p].owed ?? 0) > (players[a].owed ?? 0) ? p : a), 0) : -1;
   const most = P.map(p => (!owing ? Infinity : fair[p] % unit ? Math.ceil(fair[p] / unit) : fair[p] / unit + (p === neediest && players[p].owed > 0 ? 1 : 0)));
 
+  // Nobody gets less than the whole turns in the fair share either. Where the share is a whole
+  // number, it may be one turn less.
+  const least = P.map(p => (!owing ? 0 : fair[p] % unit ? Math.floor(fair[p] / unit) : Math.max(0, fair[p] / unit - 1)));
+
   // ── The first block, as the coach has set it ─────────────────────────────
   const first = spots.map((_, s) => (mayPlay[start[s]]?.[0] && start.indexOf(start[s]) === s ? start[s] : null));
   const set = P.map(p => first.includes(p));
@@ -114,7 +118,7 @@ function makePlan({ players, blocks, spots, start = [], goal = [] }, measure = f
     };
     for (;;) {
       far.fill(Infinity); head = size = 0;
-      for (let p = 0; p < n; p++) if (p !== stays) go(p, FAIR * (2 * (done[p] * unit - target[p]) + unit + (done[p] >= most[p] ? TOO_MANY * blocks * unit : 0)), -1, p, -1);
+      for (let p = 0; p < n; p++) if (p !== stays) go(p, FAIR * (2 * (done[p] * unit - target[p]) + unit + ((done[p] >= most[p] ? 1 : 0) - (done[p] < least[p] ? 1 : 0)) * TOO_MANY * blocks * unit), -1, p, -1);
       while (size) {
         const at = queue[head], d = far[at]; head = (head + 1) % N; size--; waiting[at] = 0;
         work += at < n ? blocks * K : n;
@@ -223,7 +227,7 @@ function makePlan({ players, blocks, spots, start = [], goal = [] }, measure = f
       if (m >= 0) { if (p < q && l !== m && mayBe[p][m] && mayBe[q][l] && attempt([[p, b, m], [q, b, l]])) made = true; continue; }
       if (!mayPlay[q][b] || !mayBe[q][l]) continue;
       // One block from p to q, when they only change roles by it.
-      if (done[q] < most[q] && (done[p] - done[q]) * unit - target[p] + target[q] === unit && attempt([[p, b, -1], [q, b, l]])) { done[p]--; done[q]++; made = true; continue; }
+      if (done[q] < most[q] && done[p] > least[p] && (done[p] - done[q]) * unit - target[p] + target[q] === unit && attempt([[p, b, -1], [q, b, l]])) { done[p]--; done[q]++; made = true; continue; }
       for (const c of B) if (c !== b && line[q][c] >= 0 && line[p][c] < 0 && mayPlay[p][c] && mayBe[p][line[q][c]] && !fixed(q, c)
         && attempt([[p, b, -1], [q, b, l], [q, c, -1], [p, c, line[q][c]]])) { made = true; break; }
     }
@@ -241,7 +245,7 @@ function makePlan({ players, blocks, spots, start = [], goal = [] }, measure = f
     const done = played(line), all = [];
     for (let i = 0; i < 60; i++) {
       const [p, q, r] = [chance(n), chance(n), chance(n)], [b, c] = [chance(blocks), chance(blocks)];
-      if (done[q] >= most[q] || (done[p] - done[q]) * unit - target[p] + target[q] !== unit || r === p || r === q || b === c || [p, q, r].includes(stays)) continue;
+      if (done[q] >= most[q] || done[p] <= least[p] || (done[p] - done[q]) * unit - target[p] + target[q] !== unit || r === p || r === q || b === c || [p, q, r].includes(stays)) continue;
       if (line[p][b] < 0 || line[r][b] >= 0 || !mayPlay[r][b] || fixed(p, b) || line[r][c] < 0 || line[q][c] >= 0 || !mayPlay[q][c] || fixed(r, c) || !mayBe[r][line[p][b]] || !mayBe[q][line[r][c]]) continue;
       all.push([[p, b, -1], [r, b, line[p][b]], [r, c, -1], [q, c, line[r][c]]]);
     }
