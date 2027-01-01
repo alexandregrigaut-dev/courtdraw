@@ -1,0 +1,131 @@
+{
+ "sport": "5-a-side",
+ "page": "5-a-side",
+ "court": "futsal_mini",
+ "plays": [
+  {
+   "id": "fiveaside_diamond",
+   "slug": "1-2-1-diamond",
+   "show": [
+    110,
+    600,
+    100,
+    500
+   ],
+   "key": "Blue attacks in a 1-2-1: DF behind, MU and ML on the sides, FW in front. DF has the ball. Red stands in a diamond too: 1 in front, 2 and 3 on the sides, 4 behind, and GK in the goal. The goalkeeper of blue stays back and is not drawn.",
+   "swap": [
+    [
+     "DF plays to the upper side.",
+     "DF plays out to MU."
+    ],
+    [
+     "FW runs to the upper side.",
+     "FW runs towards MU."
+    ]
+   ],
+   "beside": [
+    30,
+    8
+   ]
+  },
+  {
+   "id": "fiveaside_two_on_one",
+   "slug": "two-on-one",
+   "key": "The save is made: blue GK holds the ball, M runs, FW has stayed in front. Red 1 is the last defender, red GK is in the other goal, red 2 has just shot. Four players who are too far away are left out.",
+   "swap": [
+    [
+     "Red RGK:",
+     "Red GK:"
+    ]
+   ],
+   "beside": [
+    8,
+    -30
+   ],
+   "upright": [
+    104,
+    908,
+    100,
+    500
+   ]
+  },
+  {
+   "id": "fiveaside_line_press",
+   "slug": "side-line-press",
+   "show": [
+    110,
+    690,
+    100,
+    500
+   ],
+   "key": "Blue defends in a diamond: FW in front, MU and ML on the sides, DF behind, GK in the goal. Red D has the ball, U and L are on the sides, P is the forward. Red D, U and L and blue GK stand still here. The goalkeeper of red is left out.",
+   "swap": [
+    [
+     "(400, 240 > 440, 206)",
+     "(400, 240 > 444, 220)"
+    ],
+    [
+     "(536, 262 > 650, 242)",
+     "(536, 262 > 650, 244)"
+    ],
+    [
+     "(372, 168 > 650, 242)",
+     "(372, 168 > 650, 244)"
+    ]
+   ],
+   "beside": [
+    27,
+    15
+   ]
+  },
+  {
+   "id": "fiveaside_corner",
+   "slug": "two-pass-corner",
+   "show": [
+    110,
+    460,
+    90,
+    430
+   ],
+   "key": "Blue has a corner. T takes it, A runs short, B goes to the far post, C comes from outside. Red 2 and 3 are in front of the goal, 4 is outside, GK is in the goal. Red 1 guards the near post. Red 1 and 3 stand still here.",
+   "swap": [
+    [
+     "(252, 322)",
+     "(282, 306)"
+    ],
+    [
+     "(300, 340)",
+     "(312, 344)"
+    ],
+    [
+     "(300, 340 > 270",
+     "(312, 344 > 270"
+    ],
+    [
+     "(240, 260 > 240, 202)",
+     "(240, 260 > 240, 210)"
+    ]
+   ],
+   "beside": [
+    -8,
+    30
+   ]
+  },
+  {
+   "id": "fiveaside_y_passing",
+   "slug": "y-passing-drill",
+   "show": [
+    200,
+    660,
+    130,
+    470
+   ],
+   "key": "Five blue players, no opponents. S has the ball at the foot of the Y, and S2 stands behind S. M is in the centre, U and W are at the two ends. W waits for the second round.",
+   "swap": [],
+   "beside": [
+    0,
+    31
+   ]
+  }
+ ]
+}

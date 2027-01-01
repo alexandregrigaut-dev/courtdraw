@@ -1,0 +1,14 @@
+// beside.mjs <tree> ids… : for every place of the ball beside its player: who the ball touches, on whom it lies
+import { createRequire } from 'node:module'; import path from 'node:path'; const [tree, ...ids] = process.argv.slice(2), R = path.resolve(tree), require = createRequire(R + '/x.js');
+const { movesOf, looksOf } = await import(R + '/scripts/play-pages.mjs'), { PLAY_PAGES, HANDS_OFF } = require(R + '/scripts/play-pages-data.js'), L = require(R + '/tactics-library.js');
+const off = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0; return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]); };
+for (const id of ids) { const p0 = PLAY_PAGES.find(p => p.id === id), play = L.find(x => x.id === id), res = [];
+  for (let g = 0; g < 360; g += 15) for (const r of [29, 31]) { const beside = [Math.round(r*Math.cos(g*Math.PI/180)), Math.round(r*Math.sin(g*Math.PI/180))], p = { ...p0, beside }, m = movesOf(p, play), looks = looksOf(play, m), size = looks.upright, at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), side = q => [q[0] + beside[0] * size, q[1] + beside[1] * size], bad = [], lies = [];
+    let ball = m.ball, held = 1; const check = k => { if (!held) return; const o = at.map((a, t) => [Math.hypot(a[0] - ball[0], a[1] - ball[1]), t]).sort((x, y) => x[0] - y[0])[0][1]; at.forEach((a, t) => { const d = Math.hypot(a[0] - ball[0] - beside[0], a[1] - ball[1] - beside[1]); if (play.tokens[t].team !== play.tokens[o].team && d <= 34) lies.push(`${k}:${play.tokens[t].label}(${d.toFixed(0)})`); else if (t !== o && d <= 30) lies.push(`${k}:own ${play.tokens[t].label}`); }); };
+    check(0);
+    m.beats.forEach((b, i) => { const runs = new Set(b.run.map(([t]) => t));
+      if (b.ball && b.held[0] && b.lines.some(n => play.objects[n].type === 'arrow')) { const near = q => at.map((a, t) => [Math.hypot(a[0] - q[0], a[1] - q[1]), t]).sort((x, y) => x[0] - y[0])[0][1], team = play.tokens[near(b.ball[0])].team, way = b.ball.map(side), keeper = !b.held[1];
+        at.forEach((a, t) => { if (play.tokens[t].team === team || runs.has(t) || (HANDS_OFF.includes(p.sport) && t === near(b.ball.at(-1))) || (keeper && /^GK?$/.test(play.tokens[t].label))) return; const d = Math.min(...way.slice(1).map((q, k) => off(a, way[k], q))) / size - 24; if (d < 9) bad.push(`${i + 1}:${play.tokens[t].label}(${d.toFixed(0)})`); }); }
+      for (const [t, pts] of b.run) at[t] = pts.at(-1); if (b.ball) { ball = b.ball.at(-1); held = b.held[1]; } check(i + 1); });
+    res.push([lies.length * 10 + bad.length, beside, lies.join(' '), bad.join(' '), size]); }
+  res.sort((a, b) => a[0] - b[0]); console.log('\n' + id, 'size', res[0][4]); for (const r of res.slice(0, 4)) console.log('  ', JSON.stringify(r[1]), '| lies on', r[2] || '-', '| touches', r[3] || '-'); }
