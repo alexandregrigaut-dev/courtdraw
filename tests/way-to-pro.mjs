@@ -94,7 +94,7 @@ for (const size of PHONES) test(`${size}: from every reason, Google, both fields
 test('the account step says the price, the day and the e-mail in few words, for every plan', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half');
   for (const [button, pays] of [['.modal-body > .pw-cta-primary', '€6 every month'], ['.pw-sec-btn:nth-child(1)', '€49 every year'], ['.pw-sec-btn:nth-child(2)', '€99 every year']]) {
-    await ask(page, REASONS.export); await start(page, button); same([(await page.locator('.pw-signin-title').innerText()).replace(/\s+/g, ' '), (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' ').trim()], ['Two short steps: your account, then your card', `€0 today. ${pays} from ${FROM}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`], button); await page.evaluate(() => closeModal('modal-paywall')); }
+    await ask(page, REASONS.export); await start(page, button); same([(await page.locator('.pw-signin-title').textContent()).replace(/\s+/g, ' '), (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' ').trim()], ['Two short steps: your account, then your card', `€0 today. ${pays} from ${FROM}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`], button); await page.evaluate(() => closeModal('modal-paywall')); }
   await ctx.close();
 });
 for (const size of PHONES) test(`${size}: under the trial button it says that a card is needed, on the first screen and only once`, async () => {
