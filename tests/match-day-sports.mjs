@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import * as T from '../match-day/teams.mjs';
 import { packTeam, unpackTeam } from '../match-day/carry.mjs';
 import { possibleChanges } from '../match-day/plan.mjs';
-import { blocksOf, longTime, schedule, shortTime, swapInBlock, timeOfBlock } from '../match-day/schedule.mjs';
+import { blocksOf, longTime, schedule, settle, shortTime, swapInBlock, timeOfBlock } from '../match-day/schedule.mjs';
 import { PAPER, asSvg, drawSheet, pack, readSheet, relabel, sheetOf, unpack, withoutNames } from '../match-day/sheet.mjs';
 
 const { GAMES } = T;
@@ -103,6 +103,28 @@ test('netball: the goalkeeper and the goal shooter are players like the others, 
   const s = team('netball', 10), x = schedule(s); assert(x.players.every(p => p.goal === 0 && !p.keeper), 'somebody stays in goal'); same(x.players.reduce((a, p) => a + p.total, 0), 280, 'all minutes');
   assert(Math.max(...x.players.map(p => p.total)) - Math.min(...x.players.map(p => p.total)) <= 10, 'not fair'); assert(new Set(x.blocks.map(b => b.court[0])).size > 1, 'GK plays the whole match');
   same([T.canChangeKeeper(s), x.blocks.map(b => b.time.join(' ').trim())], [false, ['Start', 'Q2 start', 'Q3 start', 'Q4 start']], 'changes between the quarters'); assert(!/in goal/.test(asSvg(drawSheet(sheetOf(s), courtOf('netball'), measure), '')), 'the sheet speaks of a goal');
+});
+// In netball: who plays in both ends, among those who start in one, and among the others.
+const bothEnds = s => {
+  const lines = T.linesOf(s), { blocks } = schedule(s), all = s.names.filter(name => ['D', 'A'].every(end => blocks.some(b => lines[b.court.indexOf(name)] === end))), starts = name => ['D', 'A'].includes(lines[blocks[0].court.indexOf(name)]);
+  return [all.filter(starts), all.filter(name => !starts(name))];
+};
+const unfair = s => schedule(s).players.reduce((a, p) => a + (p.total - p.target) ** 2, 0), NINE = ['Al', 'Bob', 'Cam', 'Dave', 'Ed', 'Fred', 'Greg', 'Hal', 'Ian'];
+test('netball: who starts in GK or GD never goes to GS or GA, nor the other way round, and the minutes are just as fair', () => {
+  for (let n = 8; n <= 12; n++) for (const changes of [0, 1]) for (const ticked of [false, true]) {
+    let s = T.setTime(team('netball', n), { changes }); if (ticked) for (const name of s.names) s = T.setNote(s, name, { noDouble: true });
+    same(bothEnds(s), [[], []], `${n} players, ${changes} changes, ${ticked}`); same(unfair(s), unfair({ ...s, before: true }), `${n} players, ${changes} changes: the minutes`);
+  }
+  const late = T.setNote(T.setNote(team('netball', 9, NINE), 'Greg', { from: 10 }), 'Bob', { to: 20 }); same(bothEnds(late)[0], [], 'late and early'); same(unfair(late), unfair({ ...late, before: true }), 'late and early: the minutes');
+  // Nobody is left for the other end: then somebody goes there, and no place stays empty.
+  let few = team('netball', 8, NINE); for (const name of ['Fred', 'Greg', 'Hal']) few = T.setNote(few, name, { to: 20 }); assert(schedule(few).blocks.every((b, i) => b.court.filter(Boolean).length === (i < 2 ? 7 : 5)), 'an empty place too many');
+});
+test('netball: a plan from before that rule stays as it was, until the coach changes something', () => {
+  const s = team('netball', 9, NINE), old = { ...s, before: true }, WAS = [['Al', 'Bob', 'Cam', 'Dave', 'Ed', 'Fred', 'Greg'], ['Al', 'Hal', 'Cam', 'Dave', 'Ian', 'Fred', 'Greg'], ['Bob', 'Hal', 'Cam', 'Ed', 'Ian', 'Fred', 'Greg'], ['Bob', 'Hal', 'Dave', 'Ed', 'Ian', 'Fred', 'Al']];
+  const courts = x => schedule(x).blocks.map(b => b.court), packed = 'WzEsIm5ldGJhbGwiLCIiLFsiQWwiLCJCb2IiLCJDYW0iLCJEYXZlIiwiRWQiLCJGcmVkIiwiR3JlZyIsIkhhbCIsIklhbiJdLDAsWzAsMSwyLDMsNCw1LDZdLFs3LDhdLFs0LDEwLDBdLDAsLTEsW10sW10sMF0';
+  same(courts(old), WAS, 'the plan'); same(courts(unpackTeam(packed)), WAS, 'from a link of then'); for (const x of [s, old]) same(courts(unpackTeam(packTeam(x))), courts(x), 'there and back'); assert(JSON.stringify(courts(s)) !== JSON.stringify(WAS), 'the rule does nothing');
+  const mine = swapInBlock(old, 2, { court: 2 }, { bench: 0 }); assert(mine.edits.length && mine.before && settle(old, mine).before, 'an edit alone'); const late = settle(mine, T.setNote(mine, 'Ian', { from: 10 })); same([late.before, late.edits, late.remade], [undefined, [], true], 'a player who comes late');
+  assert(T.isState(old) && !T.isState({ ...old, before: 1 }) && !T.isState({ ...team('9v9', 12), before: true }) && T.asBefore(team('9v9', 12)).before === undefined, 'for netball alone'); same(settle(old, T.setGame(old, '9v9')).before, undefined, 'another sport');
 });
 test('with a goalkeeper: he stays, his minutes count apart, and he can change at half-time', () => {
   for (const game of NEW.filter(g => T.SPORTS[GAMES[g].sport].keeper && T.SPORTS[GAMES[g].sport].units !== 'always')) {
