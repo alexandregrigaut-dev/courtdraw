@@ -48,8 +48,8 @@ test('the right answers stay B, C, A, C, B, and every word of the texts is on th
 
 test('the five plays stop at the moment that the words describe', () => {
   const plays = require(path.join(ROOT, 'tactics-library.js')), at = QUESTIONS.map((q, i) => {
-    const play = plays.find(p => p.id === q.play), now = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]); let ball = data.questions[i].moves.ball;
-    for (const b of data.questions[i].moves.beats.slice(0, q.stop)) { for (const [t, way] of b.run) now[t] = way.at(-1); if (b.ball) ball = b.ball.at(-1); }
+    const play = plays.find(p => p.id === q.play), now = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]); const back = ([x, y]) => (q.turn ? [1000 - x, 600 - y] : [x, y]); let ball = back(data.questions[i].moves.ball);   // as the play stands in the library
+    for (const b of data.questions[i].moves.beats.slice(0, q.stop)) { for (const [t, way] of b.run) now[t] = back(way.at(-1)); if (b.ball) ball = back(b.ball.at(-1)); }
     const who = (team, label) => now[play.tokens.findIndex(t => t.team === team && t.label === label)]; return { ball, who, far: (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) };
   });
   const [basketball, football, volleyball, tennis, pickleball] = at;
@@ -63,7 +63,7 @@ test('the five plays stop at the moment that the words describe', () => {
 test('the source gives nothing away to somebody who listens, and keeps nothing', () => {
   const main = page.match(/<main>[\s\S]*<\/main>/)[0].replace(/<section id="result"[\s\S]*/, ''), code = page.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   assert(![...main.matchAll(/<svg class[^>]*>/g)].some(m => !m[0].includes('aria-hidden="true"')) && !/<title>/.test(main), 'a drawing says the name of its play');
-  assert(!/localStorage|sessionStorage|indexedDB|cookie|pushState|replaceState|location/.test(code), 'it keeps something');
+  assert(!/localStorage|sessionStorage|indexedDB|cookie|location/.test(code), 'it keeps something'); same([...code.matchAll(/(?:push|replace)State\((.*?)\);/g)].map(m => m[1]), ["{ at: k }, ''", "{ at: -1 }, ''"], 'what the browser hears');
   const ids = [...page.matchAll(/ id="([^"]+)"/g)].map(m => m[1]); same(ids.filter((id, i) => ids.indexOf(id) !== i), [], 'an id twice');
 });
 
@@ -111,12 +111,31 @@ test('on a first visit every answer is on the screen too, below the question abo
   }
 }, 'browser');
 
+test('the own team plays upwards in every question, and the own player has a ring and the word You', async b => {
+  for (const size of [[320, 568], [390, 664], [844, 340], [820, 1180], [1366, 768]]) { const { ctx, p } = await open(b, size); await p.click('#go');
+    for (const [i, q] of QUESTIONS.entries()) { await p.waitForSelector(`#q${i + 1}.stopped`); const look = () => p.evaluate(n => { const c = document.querySelector(`#q${n} .court`), box = c.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; }, men = [...c.querySelectorAll('[data-t]')].map(g => ({ name: g.querySelector('text').textContent, red: g.querySelector('circle').getAttribute('fill') === '#dc2626', at: mid(g.querySelector('circle')), ring: !!g.querySelector('.ring') })), you = c.querySelector('.you').getBoundingClientRect();
+      const [X, Y] = mid(c.querySelector('.court-line, rect:nth-of-type(2)') || c); return { X, Y, men, rings: c.querySelectorAll('.ring').length, words: [...c.querySelectorAll('.you')].map(e => e.textContent), inside: you.left >= box.left && you.right <= box.right && you.top >= box.top && you.bottom <= box.bottom, under: men.filter(m => !m.ring && Math.hypot(Math.max(you.left - m.at[0], 0, m.at[0] - you.right), Math.max(you.top - m.at[1], 0, m.at[1] - you.bottom)) < m.at[2] - 2).map(m => m.name), ball: mid(c.querySelector('[data-ball]')), px: you.height }; }, i + 1);
+      const at = await look(), me = at.men.find(m => m.ring), where = `${size}, ${q.sport}`, mean = list => list.reduce((n, m) => n + m.at[1], 0) / list.length; same([at.rings, at.words, me.name, at.inside, at.under], [1, ['You'], q.you[0], true, []], where); assert(at.px >= 9, `${where}: the word is ${at.px} high`);
+      if (i) assert(mean(at.men.filter(m => m.red)) < mean(at.men.filter(m => !m.red)) - 20, `${where}: the own team plays down`); if ([1, 2].includes(i)) assert(me.at[0] < at.X, `${where}: left is right`);
+      await p.click(`#q${i + 1} [data-answer="${q.right}"]`); await p.waitForTimeout(100); await p.click(`#q${i + 1} .next`); }
+    await ctx.close(); }
+}, 'browser');
+
+test('the Back button goes to the question before, from the first one to the start, and the answers stay', async b => {
+  for (const calm of [true, false]) { const { ctx, p } = await open(b, [390, 664], { calm }), seen = () => p.evaluate(() => { const s = document.querySelector('main > section:not([hidden])'), mine = [...s.querySelectorAll('[data-given]')].find(li => !li.querySelector('em').hidden); return [s.id, s.classList.contains('answered'), mine ? Number(mine.dataset.given) : null]; }), address = p.url(), back = async () => { await p.goBack(); await p.waitForTimeout(60); }, given = [1, 0, 2, 1, 0];
+    await p.click('#go'); await p.waitForSelector('#q1.stopped'); await back(); same(await seen(), ['start', false, null], 'from the first one, not answered'); await play(p, given); const result = await p.textContent('#h-result'); same(await seen(), ['result', false, null], 'the result');
+    for (let i = 4; i >= 0; i--) { await back(); same(await seen(), [`q${i + 1}`, true, given[i]], `back at question ${i + 1}`); assert(await p.locator(`#q${i + 1} .next`).isVisible() && !await p.locator(`#q${i + 1} [data-answer="0"]`).isVisible(), 'only Next'); same(await p.evaluate(() => document.activeElement.className), 'after', 'the focus'); if (i === 2) { await p.goForward(); await p.waitForTimeout(60); same(await seen(), ['q4', true, given[3]], 'forward'); await back(); } }
+    await back(); same(await seen(), ['start', false, null], 'the start'); await p.click('#go'); for (let i = 1; i <= 5; i++) { same(await seen(), [`q${i}`, true, given[i - 1]], `again question ${i}`); await p.click(`#q${i} .next`); } same([await p.textContent('#h-result'), p.url(), (await events(p)).map(e => e[0])], [result, address, ['quiz_started', 'quiz_finished']], 'the same result, one address, counted once');
+    await p.reload(); await p.waitForTimeout(100); same(await seen(), ['start', false, null], 'after a reload'); await back(); same(await seen(), ['start', false, null], 'and back: nothing is kept'); await p.click('#go'); await p.waitForSelector('#q1.stopped'); same(p.errors, [], 'errors'); await ctx.close(); }
+  const { ctx, p } = await open(b, [390, 664]); await p.click('#go'); await p.waitForSelector('#q1.stopped'); await p.click('#q1 [data-answer="1"]'); await p.click('#q1 .next'); await p.waitForSelector('#q2.stopped'); await p.goBack(); await p.click('#q1 .next'); await p.waitForSelector('#q2.stopped:not(.answered)'); await p.click('#q2 [data-answer="2"]'); assert(await p.locator('#q2.answered').isVisible(), 'the next one can be answered'); await ctx.close();
+}, 'browser');
+
 test('the play moves, stops without the answer, and goes on, the same after a wrong one', async b => {
   await Promise.all([RIGHT, WRONG].map(async answers => {
     const { ctx, p } = await open(b, [390, 664], { calm: false }); await p.click('#go');
     for (const i of [0, 4]) {
       if (i) for (let k = 1; k < 4; k++) { await p.waitForSelector(`#q${k + 1}.stopped`); await p.click(`#q${k + 1} [data-answer="0"]`); await p.click(`#q${k + 1} .next`); }
-      const where = () => p.evaluate(n => [...document.querySelectorAll(`#q${n} .lying [data-t]`), document.querySelector(`#q${n} .lying [data-ball]`)].map(g => (g.getAttribute('transform') || '').match(/-?[\d.]+/g)?.map(v => Math.round(v)).join(' ') || '0 0').join('|'), i + 1);
+      const where = () => p.evaluate(n => [...document.querySelectorAll(`#q${n} .upright [data-t]`), document.querySelector(`#q${n} .upright [data-ball]`)].map(g => (g.getAttribute('transform') || '').match(/-?[\d.]+/g)?.map(v => Math.round(v)).join(' ') || '0 0').join('|'), i + 1);
       const q = data.questions[i], first = await where(); await p.waitForSelector(`#q${i + 1}.stopped`); const still = await where(); if (q.stop) assert(still !== first, 'it has not moved'); await p.waitForTimeout(500); same(await where(), still, 'it stands');
       const later = [...new Set(q.moves.beats.slice(q.stop).flatMap(x => x.lines))]; assert(later.length && await p.evaluate(([n, lines]) => lines.every(a => [...document.querySelectorAll(`#q${n} [data-a="${a}"]`)].every(g => getComputedStyle(g).visibility === 'hidden')), [i + 1, later]), 'an arrow shows what comes');
       await p.click(`#q${i + 1} [data-answer="${answers[i]}"]`); await p.waitForTimeout(q.moves.beats.slice(q.stop).reduce((n, x) => n + x.ms + 350, 900)); const end = await where(); assert(end !== still, 'it does not go on');
@@ -130,7 +149,7 @@ test('the play moves, stops without the answer, and goes on, the same after a wr
 
 test('with less motion the play goes step by step', async b => {
   const { ctx, p } = await open(b); await p.click('#go'); await p.waitForSelector('#q1.stopped', { timeout: 500 });
-  const ball = () => p.evaluate(() => document.querySelector('#q1 .lying [data-ball]').getAttribute('transform')), seen = new Set([await ball()]); await p.click('#q1 [data-answer="1"]');
+  const ball = () => p.evaluate(() => document.querySelector('#q1 .upright [data-ball]').getAttribute('transform')), seen = new Set([await ball()]); await p.click('#q1 [data-answer="1"]');
   for (let i = 0; i < 20; i++) { seen.add(await ball()); await p.waitForTimeout(100); } assert(seen.size === 3, `${seen.size} places of the ball, not 3`); await ctx.close();
 }, 'browser');
 

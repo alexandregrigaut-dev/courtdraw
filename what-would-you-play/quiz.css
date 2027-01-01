@@ -40,7 +40,6 @@ h1, #result h2 { font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 800; line
 .court { position: relative; flex: 1 0 150px; overflow: hidden; }
 .court > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .court [data-t] > g > * { transform: scale(var(--grow, 1)); }
-.court > .off { display: none; }
 .court .later { visibility: hidden; }
 /* Both states in one place, so that the court keeps its size. */
 .panel { display: grid; padding: 10px 14px 12px; }

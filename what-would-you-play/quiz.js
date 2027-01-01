@@ -11,7 +11,7 @@ function show(id, focus) {
   scrollTo(0, 0); focus.focus({ preventScroll: true });
 }
 
-// ── The court: lying or upright, whichever shows the players larger ──────────
+// ── The court ────────────────────────────────────────────────────────────────
 function fit() {
   if (at < 0 || at >= questions.length) return;
   const top = Math.round($(`q${at + 1}`).getBoundingClientRect().top + scrollY); $(`q${at + 1}`).style.setProperty('--above', `${top}px`);
@@ -22,18 +22,22 @@ function fit() {
   rows.forEach((li, i) => { [li.hidden, li.lastChild.hidden] = was[i]; });
   panel.style.minHeight = `${Math.max(...heights)}px`;
   const box = $(`q${at + 1}`).querySelector('.court'), { clientWidth: w, clientHeight: h } = box;
-  const size = s => { const [, , x, y] = s.getAttribute('viewBox').split(' ').map(Number); return Math.min(w / x, h / y) * s.querySelector('[data-ball]').dataset.size; };
-  const [lying, upright] = box.querySelectorAll('svg.lying, svg.upright'), turned = size(upright) > size(lying);
-  lying.classList.toggle('off', turned); upright.classList.toggle('off', !turned); box.style.background = lying.style.background;
+  const svg = box.querySelector('.upright'), [, , x, y] = svg.getAttribute('viewBox').split(' ').map(Number), size = Math.min(w / x, h / y) * svg.querySelector('[data-ball]').dataset.size; box.style.background = svg.style.background;
   // On a small screen the players are larger, as far as there is room between them.
-  box.style.setProperty('--grow', Math.min(questions[at].grow, Math.max(1, 13 / (22 * Math.max(size(lying), size(upright))))));
+  box.style.setProperty('--grow', Math.min(questions[at].grow, Math.max(1, 13 / (22 * size))));
 }
 addEventListener('resize', fit); new ResizeObserver(fit).observe(document.body, { box: 'border-box' }); document.fonts?.ready.then(fit);
 
 // ── One question ─────────────────────────────────────────────────────────────
+function rest() { timers.forEach(clearTimeout); timers = []; if (motion && motion.playing()) motion.stop(); }
 function ask(k) {
-  at = k; timers.forEach(clearTimeout); timers = []; if (motion && motion.playing()) motion.stop();
+  at = k; rest();
   const q = questions[k], box = $(`q${k + 1}`), svgs = [...box.querySelectorAll('.court > svg')];
+  if (k < given.length) {   // back at one that is answered: the whole play once more
+    show(box.id, box.querySelector('.after')); fit(); motion = window.playMotion({ moves: q.moves, svgs, show() {} });
+    if (motion.still) for (let i = 0; i < q.moves.beats.length; i++) motion.next(); else motion.play();
+    return;
+  }
   show(box.id, box.querySelector('h2')); fit();
   // What comes after the stop would show the answer.
   const hidden = new Set(q.moves.beats.slice(q.stop).flatMap(b => b.lines));
@@ -59,15 +63,17 @@ function answer(choice) {
 
 // ── The result ───────────────────────────────────────────────────────────────
 let line = '';
+const counted = new Set();   // going back and on again is not another quiz
+function count(what, more) { if (!counted.has(what)) { counted.add(what); gtag('event', what, ...(more ? [more] : [])); } }
 function finish() {
-  at = questions.length; timers.forEach(clearTimeout); if (motion.playing()) motion.stop();
+  at = questions.length; rest();
   const ok = given.map((a, i) => a === questions[i].right), score = ok.filter(Boolean).length, say = text => text.replace('{score}', score), r = results.find(x => score >= x.from);
   $('h-result').textContent = say(r.head); $('result-text').textContent = r.text; line = say(r.send);
   for (const li of document.querySelectorAll('[data-of]')) li.classList.toggle('right', ok[li.dataset.of]);
   // The first one that was missed, or the last one.
   const open = ok.includes(false) ? ok.indexOf(false) : ok.length - 1;
   $('board').href = `/app?play=${questions[open].play}`; $('board').querySelector('small').textContent = document.querySelector(`[data-of="${open}"] a`).lastChild.textContent.trim();
-  show('result', $('h-result')); gtag('event', 'quiz_finished', { right: score });
+  show('result', $('h-result')); count('quiz_finished', { right: score });
 }
 async function send() {
   const sent = () => gtag('event', 'quiz_sent');
@@ -76,9 +82,17 @@ async function send() {
   sent();
 }
 
-$('go').addEventListener('click', () => { gtag('event', 'quiz_started'); ask(0); });
+// ── Where they are: -1 is the start, then the questions, then the result ─────
+// The Back button of the phone goes one question back. The browser keeps only which one,
+// in this tab; the address stays the same, and the answers stay in the page.
+function go(k) { if (k < 0) { rest(); at = -1; show('start', document.querySelector('h1')); } else if (k < questions.length) ask(k); else finish(); }
+function on(k) { history.pushState({ at: k }, ''); go(k); }
+history.replaceState({ at: -1 }, '');
+addEventListener('popstate', e => { const k = e.state?.at ?? -1; go(k <= given.length ? k : -1); });   // after a reload there are no answers
+
+$('go').addEventListener('click', () => { count('quiz_started'); on(0); });
 $('send').addEventListener('click', send);
 document.querySelector('main').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.answer) answer(Number(b.dataset.answer)); else if (b.classList.contains('next')) { if (at + 1 < questions.length) ask(at + 1); else finish(); }
+  if (b.dataset.answer) answer(Number(b.dataset.answer)); else if (b.classList.contains('next')) on(at + 1);
 });
