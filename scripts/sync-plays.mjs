@@ -4,6 +4,7 @@
 // ad-pages.mjs, pe-page.mjs and play-pages.mjs.
 //
 // Run after build-library.mjs or sync-courts.mjs: node scripts/sync-plays.mjs
+import { WITH_PRICES, pricesIn } from './app-prices.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -79,7 +80,8 @@ export async function files(root) {
   const COURT_SVGS = require('./src/court-svgs.js'), { SPORTS } = await import(pathToFileURL(path.join(root, 'match-day/teams.mjs')));
   const counts = `// Made by scripts/sync-plays.mjs for the emails. The plays and their sports are counted when an email is sent.\nmodule.exports = { courts: ${Object.keys(COURT_SVGS).filter(id => id !== 'whiteboard').length}, matchDaySports: ${Object.keys(SPORTS).length} };\n`;
   const made = [...out, ...home, ['netlify/functions/_counts.js', counts], [PE_FILE, pe], ...pages].map(([f, text]) => [f, counted(text, plays)]), known = new Set(made.map(([f]) => path.normalize(f)));
-  return [...made, ...textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).filter(([, text]) => counted(text, plays) !== text).map(([f, text]) => [f, counted(text, plays)])];
+  const rest = textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).map(([f, was]) => [f, was, counted(WITH_PRICES.includes(path.normalize(f)) ? pricesIn(root, was) : was, plays)]);
+  return [...made, ...rest.filter(([, was, text]) => text !== was).map(([f, , text]) => [f, text])];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

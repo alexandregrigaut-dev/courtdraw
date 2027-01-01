@@ -170,7 +170,7 @@ test('Clip has a preview of its own, about the video', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => exportClip()); same(await page.textContent('#fp-title'), 'Save Your Play as a Video', 'the title'); assert(!/watermark|PNG/i.test(await page.textContent('#fp-desc')), 'the text'); await page.waitForFunction(() => document.querySelector('.fp-play svg')); await page.evaluate(() => skipFeaturePreview()); same((await events(page, 'paywall_shown')).at(-1).source, 'feature:clip', 'the source'); await ctx.close();
 });
 test('a click on a plan says which window it came from', async () => {
-  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }); await page.locator('#modal-paywall .pw-cta-primary').first().tap(); same((await events(page, 'upgrade_cta_click')).map(e => [e.plan, e.source]), [['proMonthly', 'play_window']], 'the event'); await ctx.close();
+  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }); await page.locator('#modal-paywall .pw-cta-primary').first().tap(); same((await events(page, 'upgrade_cta_click')).map(e => [e.plan, e.source]), [['proYearly', 'play_window']], 'the event'); await ctx.close();
 });
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));

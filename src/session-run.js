@@ -73,7 +73,7 @@
 @media (min-aspect-ratio: 5/4) { .sr-bar.makes { grid-template-columns: 1fr 1fr; } .sr-bar.makes .sr-next { grid-column: 1 / -1; order: -1; } #session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { min-height: 48px; } }
 @media (min-aspect-ratio: 5/4) and (max-height: 700px) { #session-run .sr-bar button { min-height: 64px; font-size: 17px; padding: 0 8px; } #session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { min-height: 44px; } }
 </style>`);
-  document.body.insertAdjacentHTML('beforeend', `<div id="session-run" role="dialog" aria-modal="true" aria-label="Training session" tabindex="-1">
+  document.body.insertAdjacentHTML('beforeend', `<div id="session-run" role="dialog" aria-modal="true" aria-label="Training" tabindex="-1">
   <div class="sr-head"><button type="button" class="sr-exit">✕ Exit</button><span class="sr-at" role="status"></span><span class="sr-of"></span><span class="sr-pro" hidden>This play moves with Pro</span><button type="button" class="sr-play"></button></div>
   <div class="sr-stage"></div>
   <div class="sr-text"><div class="sr-say"><h2 class="sr-name"></h2><p class="sr-note"></p></div><div class="sr-side"><button type="button" class="sr-clock"></button><button type="button" class="sr-anew" hidden>From the start</button></div></div>
@@ -314,7 +314,7 @@
   // shared: it came by link, and nobody has to have Pro here. after: the example, and
   // what its last button does ({ act }).
   function start(session, shared, after) {
-    if (!session?.plays?.length) return showToast('This session is empty.');
+    if (!session?.plays?.length) return showToast('This training is empty.');
     const r = after ? null : interrupted(session);
     run = { session, at: r ? r.at : 0, spent: r ? r.spent : [], since: null, shared, after };
     // What ran when the phone closed the page went on running on the court.
