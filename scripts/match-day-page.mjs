@@ -33,7 +33,7 @@ export function files(root) {
   const scriptOf = (...names) => names.map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
   const stepper = (id, words) => `<div class="part"><label for="${id}">${words}</label><div class="stepper"><button type="button" data-more="${id}" data-by="-1" aria-label="Fewer ${id}">−</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="${id}" data-by="1" aria-label="More ${id}">+</button></div></div>`;
   const choice = (name, all) => `<div class="choice"${name === 'size' ? ' id="sizes"' : ''}>${all.map(([value, words]) => `<label><input type="radio" name="${name}" value="${value}"><span>${words}</span></label>`).join('')}</div>`;
-  const script = scriptOf('plan', 'teams', 'lines', 'schedule', 'rotations', 'sheet', 'carry', 'install', 'page');
+  const script = scriptOf('plan', 'teams', 'lines', 'schedule', 'rotations', 'sheet', 'carry', 'past', 'install', 'page');
   const icons = `<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -199,7 +199,20 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
       <p class="note" id="about-minutes">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
       <p class="note" id="late">Late players get a fair share of the time they are there.</p>
       <ul id="minutes-of"></ul>
+      <div id="keep-box" role="group" aria-labelledby="keep-words"><p id="keep-words" class="note"></p>
+        <button type="button" class="btn ghost" id="keep-match">Keep for next match</button><button type="button" class="btn ghost" id="next-match">Plan the next match</button></div>
       <a class="btn main" id="to-board" href="${app ? `${home}/match-day/` : '/app?loadplay=1'}">Draw a play for this team</a>
+    </div>
+    <div id="past" hidden>
+      <h3 id="h-past"><button type="button" class="row" id="open-past" aria-controls="past-all"></button></h3>
+      <div id="past-all">
+        <p class="note" id="about-past"></p>
+        <div id="past-scroll"><table id="past-table" aria-labelledby="h-past"></table></div>
+        <ul id="past-list"></ul>
+        <button type="button" id="forget">Delete all</button>
+        <div id="forget-sure" role="group" aria-labelledby="forget-words" hidden><p id="forget-words"></p>
+          <div><button type="button" class="btn ghost" id="forget-no">Keep them</button><button type="button" class="btn" id="forget-yes">Delete</button></div></div>
+      </div>
     </div>
     <div id="home-of-panels" hidden>
       <div id="block-panel" data-board>
