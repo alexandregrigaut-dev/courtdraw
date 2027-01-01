@@ -29,7 +29,7 @@
     const step = () => { m.next(); const s = sayAt(p, at); if (at < s.last) m.more = setTimeout(step, p.moves.beats[at].ms + 250); };
     $(`[data-step="${i}"]`).onclick = () => { asked.add(i); clearTimeout(m.more); rest(i); step(); };
   }
-  const busy = () => film.open || !!$('#session-run.open');
+  const busy = () => film?.open || !!$('#session-run.open');
   if (window.IntersectionObserver) {
     const seen = new IntersectionObserver(all => {
       for (const { target, isIntersecting } of all) {

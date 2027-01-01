@@ -42,12 +42,12 @@ const SAMPLE = JSON.parse(read('lessons/data/basketball/pass-and-move.json')), c
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
 
 let browser;
-async function open(size, { still = false, at = AT, base = BASE, before = async () => {} } = {}) {
+async function open(size, { still = false, at = AT, base = BASE, before = async () => {}, until = 'load' } = {}) {
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: still ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
   await ctx.route(u => u.origin !== BASE && u.origin !== base, r => r.abort());
   await before(ctx); const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
-  await page.goto(base + at, { waitUntil: 'load' });
+  await page.goto(base + at, { waitUntil: until });
   return { ctx, page };
 }
 const wide = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -261,14 +261,14 @@ test('the class view moves the drawing, and the page behind it rests', async () 
 // ── All of them ──
 test('every lesson: nothing is too wide, the class can read its words, and it prints on one page', async () => {
   const o = await open('iPhone', { still: true }), { page } = o;
-  const go = async f => { const at = f.replace('index.html', ''); await page.goto(`${BASE}/${at}`); return at; };
+  const go = async (f, page = o.page) => { const at = f.replace('index.html', ''); await page.goto(`${BASE}/${at}`); return at; };
   await page.emulateMedia({ media: 'print' }); await page.setViewportSize({ width: Math.floor((215.9 - 22) * 96 / 25.4), height: 900 });
   for (const [f] of LESSONS) { const at = await go(f), high = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height * 25.4 / 96); assert(high > 100 && high < 279.4 - 20 - 5, `${at}: ${Math.round(high)} mm on Letter`); }
-  await page.emulateMedia({ media: 'screen' }); await page.setViewportSize({ width: 390, height: 664 });
-  for (const [f] of LESSONS) {
-    const at = await go(f); same(await wide(page), 0, `${at} is too wide`); await page.click('#show'); await page.waitForSelector('#session-run.open');
-    for (let i = 0; i < 6; i++) { assert(await page.evaluate(() => { const n = document.querySelector('.sr-note'); return n.scrollHeight <= n.clientHeight + 1; }), `${at}, part ${i + 1}: the words are cut`); await page.click('.sr-next'); }
-  }
+  // A page of its own for each size: the class view is in full screen, where a window keeps its size.
+  for (const [width, height] of [[390, 664], [360, 640]]) { const page = await o.ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => o.page.wrong.push(e.message)); await page.setViewportSize({ width, height }); for (const [f] of LESSONS) {
+    const at = await go(f, page); same(await wide(page), 0, `${at} is too wide`); await page.click('#show'); await page.waitForSelector('#session-run.open');
+    for (let i = 0; i < 6; i++) { assert(await page.evaluate(() => { const n = document.querySelector('.sr-note'); return n.scrollHeight <= n.clientHeight + 1; }), `${width}, ${at}, part ${i + 1}: the words are cut`); await page.click('.sr-next'); }
+  } await page.close(); }
   await close(o);
 });
 
@@ -352,6 +352,14 @@ for (const size of Object.keys(SCREENS)) test(`Pro, ${size}: who is not signed i
   same(await page.evaluate(() => [...document.querySelectorAll('.order a, .screen .btn')].filter(a => a.getBoundingClientRect().height < 44 || a.hash && !document.querySelector(a.hash) && a.pathname === location.pathname).length), 0, 'small buttons or links to nowhere');
   same(ctx.asked, [], 'Firebase was loaded'); await close(o);
 });
+test('Pro: on every width of a phone the buttons stay on the page of a lesson, and its warm-up starts by itself', async () => {
+  const o = await locked(), { page } = o;
+  for (const width of [320, 360, 375, 390, 412, 430]) for (const [f] of LESSONS.filter(([f]) => PRO_ON.has(f.replace('index.html', 'rest.html'))).slice(0, 4)) {
+    await page.setViewportSize({ width, height: 700 }); await page.goto(`${PRO_BASE}/${f.replace('index.html', '')}`);
+    same(await page.locator('.do .btn').evaluateAll((l, w) => l.filter(b => { const r = b.getBoundingClientRect(), box = b.parentElement.getBoundingClientRect(); return r.right > box.right + 1 || r.right > w - 8 || r.height < 44; }).length, width), 0, `${width}, ${f}: a button sticks out`); same(await wide(page), 0, `${width}, ${f}: too wide`);
+  }
+  await page.locator('.board').first().evaluate(b => b.scrollIntoView({ block: 'center' })); await page.waitForFunction(() => /Pause/.test(document.querySelector('[data-play]').textContent)); await close(o);
+});
 test('Pro: a coach without Pro is asked once who they are, and sees the same', async () => {
   const o = await locked({ plan: 'free' }), { page, ctx } = o; await page.click('#watch'); await page.waitForFunction(() => document.activeElement.closest('#pro')); same(await drawings(page), 1, 'drawings'); same(ctx.asked.length, 3, 'files of Firebase'); await close(o);
 });
@@ -362,7 +370,7 @@ for (const [who, data] of [['Pro', { plan: 'pro' }], ['Club', { plan: 'club' }],
   await page.click('#show'); await page.waitForSelector('#session-run.open'); await close(o);
 });
 test('Pro: a tap before the plan is known waits for it and then does what was asked', async () => {
-  let go; const wait = new Promise(r => { go = r; }), o = await open('iPhone', { at: LOCKED, base: PRO_BASE, before: async ctx => { await visitor({ plan: 'pro' })(ctx); await ctx.route('**/src/firebase-session.js', async r => { await wait; r.fallback(); }); } }), { page } = o;
+  let go; const wait = new Promise(r => { go = r; }), o = await open('iPhone', { at: LOCKED, base: PRO_BASE, until: 'domcontentloaded', before: async ctx => { await visitor({ plan: 'pro' })(ctx); await ctx.route('**/src/firebase-session.js', async r => { await wait; r.fallback(); }); } }), { page } = o;
   await page.click('#watch'); await page.waitForFunction(() => /checking your plan/.test(document.querySelector('.plan-says').textContent)); go(); await page.waitForFunction(() => document.querySelector('#film')?.open); await close(o);
 });
 test('Pro: when the plan cannot be read nobody is told to pay, and the next tap tries again', async () => {
