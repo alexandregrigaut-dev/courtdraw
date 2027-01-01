@@ -154,7 +154,7 @@ ${LAST}`,
 <li>10 players: eight sit out one quarter, two sit out two.</li>
 <li>11 or 12 players: everybody plays two or three quarters. Somebody must not sit out two in a row? Tap the name in the plan and tick it.</li>
 </ul>
-<p>Changes come between the quarters, more only if you ask for them: check your competition’s rules first. Match Day does not remember your last match, so keep your team sheets.</p>
+<p>Changes come between the quarters, more only if you ask for them: check your competition’s rules first. After the match, tap “Keep for next match”: you see who played less.</p>
 ${LAST}`,
     alt: 'A printed Match Day sheet for netball: seven players on the court with their positions, the changes for each of four quarters, and how many minutes every player gets',
     caption: 'Ten players, and who comes on in which position in every quarter.',
