@@ -3339,8 +3339,9 @@ document.addEventListener('DOMContentLoaded', startApp);
 
 // Whoever has begun is not interrupted: no window opens by itself over their
 // board in this visit. Begun is a player or the board touched, a button or a
-// key pressed. The answer to the cookie question is not.
-let hasBegun = false, _handDown = false;
+// key pressed (by a screen reader without a pointer), or a window that is or was
+// open. The answer to the cookie question is not.
+let hasBegun = false, _handDown = false, _hadWindow = false;
 const _begins = e => {
   const at = e.target.closest ? e.target : document.body;
   if (at.closest('#pc-bar')) return;
@@ -3348,6 +3349,7 @@ const _begins = e => {
     : at.closest('button, a, input, select, label') || (at.closest('#board-area') && document.querySelector('.player-token'))) hasBegun = true;
 };
 window.addEventListener('keydown', _begins, true);
+window.addEventListener('click', _begins, true);
 window.addEventListener('pointerdown', e => { _handDown = true; _begins(e); }, true);
 for (const up of ['pointerup', 'pointercancel']) window.addEventListener(up, () => { _handDown = false; }, true);
 // What has to be said all the same waits until the line is finished.
@@ -7659,7 +7661,7 @@ function askToAnimate() {
 function showWelcomeOverlay() {
   // Never show for: returning visitors, shared board viewers, logged-in users
   if (localStorage.getItem('cd_welcomed')) return;
-  if (window.__currentUser || hasBegun) return;
+  if (window.__currentUser || hasBegun || _hadWindow) return;
   openModal('modal-welcome');
   gtag('event', 'welcome_overlay_shown', { event_category: 'engagement' });
 }
@@ -10221,6 +10223,7 @@ document.addEventListener('pointerdown', () => { _byTab = false; }, true);
 function windowChanged(w) {
   const at = document.activeElement;
   if (isOpen(w)) {
+    if (w.id !== 'account-menu') _hadWindow = true;
     if (w.contains(at)) return;
     if (!_focusBefore) _focusBefore = at;
     const menu = w.id === 'account-menu', box = menu ? w : w.firstElementChild;
@@ -11256,7 +11259,7 @@ function init() {
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the court their link names: the sport is chosen. Nor over a play
     // or the library they asked for. Nor over a board they have begun to use.
-    if (!hasBegun && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    if (!hasBegun && !_hadWindow && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
