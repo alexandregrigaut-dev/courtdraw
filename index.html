@@ -550,6 +550,8 @@
     .footer-col ul { gap: 2px; }
     .footer-col a { display: inline-block; padding: 5px 0; }
     @media (max-width: 780px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; } .footer-brand { grid-column: 1 / -1; } }
+    /* Under the short list stands the long one of the others, and the other way round: no empty space. */
+    @media (max-width: 780px) { .footer-col:nth-child(2) { grid-area: 2 / 1; } .footer-col:nth-child(3) { grid-area: 2 / 2 / span 2; } .footer-col:nth-child(4) { grid-area: 4 / 2; } .footer-col:nth-child(5) { grid-area: 3 / 1 / span 2; } }
   </style>
 </head>
 <body>
