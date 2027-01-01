@@ -124,7 +124,7 @@ for (const plan of ['isPro', 'isClub']) test(`${plan}: it is simply a new one be
 });
 test('after the last block the same button is there', async () => {
   const { ctx, page } = await visit('iPhone'); await press(page, '.sc-start'); await page.locator('#session-run.open').waitFor(); for (let i = 0; i < 7; i++) { await press(page, '.sr-next'); await page.waitForTimeout(60); }
-  same(await page.textContent('.sr-make'), 'Change this training', 'the button'); await press(page, '.sr-make'); await building(page); same((await built(page)).title, PIVOT.name, 'builder'); await ctx.close();
+  same(await page.textContent('.sr-bar.makes .sr-next span'), 'Change this training', 'the button'); await press(page, '.sr-next'); await building(page); same((await built(page)).title, PIVOT.name, 'builder'); await ctx.close();
 });
 for (const size of Object.keys(SCREENS)) test(`${size}: both buttons are in sight, and so is the answer`, async () => {
   const { ctx, page } = await visit(size, 'tennis-doubles', { sessions: [MINE] }), [w, h] = SCREENS[size]; const fits = async (what, list) => { const r = await page.evaluate(() => ({ b: [...document.querySelectorAll('#session-cover button, .sc-ask')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [b.textContent.slice(0, 20), r.x, r.y, r.right, r.bottom, b.scrollWidth - b.clientWidth]; }), l: document.querySelector('.sc-list').clientHeight }));
