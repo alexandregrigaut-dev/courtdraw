@@ -30,7 +30,8 @@ const FREE_MOVES = [
   'netball_circle_feed', 'netball_centre_pass', 'handball_fast_break', 'handball_60_defence', 'futsal_give_and_go_line', 'futsal_pivot_lay_off',
   'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net',
   'lacrosse_give_and_go', 'lacrosse_4v3',
-  'waterpolo_6_on_5', 'waterpolo_counter'];
+  'waterpolo_6_on_5', 'waterpolo_counter',
+  'gaelic_two_pointer', 'gaelic_kick_out'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3300,6 +3301,127 @@ const PLAY_PAGES = [
     easier: 'Nobody swims: the ball only goes around, and it may touch the water once.',
     harder: 'Use a second ball that starts at C, or change the direction when the coach whistles.',
     related: ['waterpolo_6_on_5', 'waterpolo_counter', 'waterpolo_m_drop'],
+  },
+  {
+    id: 'gaelic_two_pointer', sport: 'gaelic-football', show: [80, 480, 100, 420], slug: 'two-pointer', name: 'Two-Pointer from the Arc', beside: [8, -30],
+    title: 'Gaelic Football Two-Pointer: Play and Steps | CourtDraw',
+    description: 'A Gaelic football two-pointer play: one runner takes a defender away, one draws two more and the third kicks from outside the 40 m arc.',
+    h1: 'Gaelic Football Two-Pointer: How to Free the Kicker',
+    when: 'Use it when all defenders stand inside the arc and nobody comes out to the ball.',
+    key: 'HF starts with the ball, WF is on the right wing, MF comes from behind, FF waits in front of the goal. Red 1, 2 and 3 mark HF, WF and MF, red FB marks FF, red GK is in the goal. Red FB and GK stand still here. The rest of both teams is further back.',
+    beats: [
+      { steps: [{ do: [0], say: 'HF kicks the ball out to WF.' }, { do: [1], say: 'HF runs at the goal as if the ball came straight back.' }, { do: [2], say: 'Red 1 goes too.' }] },
+      { steps: [{ do: [3], say: 'WF carries the ball inside, along the outside of the arc.' }, { do: [4], say: 'Red 2 moves across in front of WF.' }, { do: [5], say: 'Red 3 leaves MF to help.' }] },
+      { steps: [{ do: [6], say: 'MF runs around the back of WF and stops outside the arc.' }] },
+      { steps: [{ do: [7], say: 'WF gives a short hand-pass back to MF.' }] },
+      { steps: [{ do: [8], say: 'MF kicks over the bar: two points.' }] }],
+    points: [
+      'WF looks at the goal until the last moment, so that both defenders stay there.',
+      'MF checks the feet before the kick: one of them is on the line or outside it.',
+      'HF runs hard although the ball goes the other way.',
+      'FF stays close to the posts for a kick that drops short.'],
+    mistakes: [
+      { wrong: 'MF runs too early and stands still when the ball comes.', fix: 'MF starts when red 3 turns to WF, and takes the pass on the last steps.' },
+      { wrong: 'The kicker steps over the line in the run-up.', fix: 'Take the ball two metres further back, then the last step is still outside.' }],
+    easier: 'Walk through it without opponents, and put cones on the arc so that everybody sees the line.',
+    harder: 'Red 3 may choose: after a jump back to MF, WF keeps the ball and runs through the gap to the goal.',
+    related: ['gaelic_kick_pass', 'gaelic_zonal_arc', 'gaelic_kick_out'],
+  },
+  {
+    id: 'gaelic_kick_pass', sport: 'gaelic-football', show: [80, 520, 150, 480], slug: 'kick-pass-attack', name: 'Kick Pass to the Full-Forward', beside: [30, 8],
+    title: 'Gaelic Football Attack: Kick Pass and Runner | CourtDraw',
+    description: 'A direct Gaelic football attack: a long kick pass to the full-forward, a hand-pass to the runner and a shot at goal, step by step.',
+    h1: 'Gaelic Football Attacking Play: Kick Long, Run Past, Shoot',
+    when: 'Use it straight after a turnover, while most red defenders are still on the way back.',
+    key: 'HF has the ball, and HB comes from behind and has no marker. F1 and F2 are the two forwards near the goal. Red 2 marks F1, red 3 marks F2, red GK is in the goal. Red 1 is in front of HF and stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'F1 sprints out to the right and shows for the ball.' }, { do: [1], say: 'Red 2 is one step behind.' }, { do: [2], say: 'F2 pulls away to the other side line.' }, { do: [3], say: 'Red 3 follows, and the middle is empty.' }] },
+      { steps: [{ do: [4], say: 'HF kicks the ball in front of F1.' }, { do: [5], say: 'HB starts while the ball is in the air.' }] },
+      { steps: [{ do: [6], say: 'HB runs past on the inside, close enough for a hand-pass.' }] },
+      { steps: [{ do: [7], say: 'F1 turns the shoulder and passes by hand to HB.' }] },
+      { steps: [{ do: [8], say: 'HB goes straight at the goal with the ball.' }, { do: [9], say: 'GK has to come out.' }] },
+      { steps: [{ do: [10], say: 'HB kicks low past the goalkeeper.' }] }],
+    points: [
+      'F1 runs away from the goal first: a forward who waits is easy to mark.',
+      'The kick lands one metre in front of F1, never over the head.',
+      'HB does not call for the ball, the run itself is the call.'],
+    mistakes: [
+      { wrong: 'F1 catches the ball and tries to beat red 2 alone.', fix: 'Look for the runner first, and shoot only if nobody comes.' },
+      { wrong: 'HB stays behind F1 and never runs past.', fix: 'Agree on the side before: the runner always passes between the ball and the goal.' }],
+    easier: 'Take red 2 and 3 away and play the three passes at half speed.',
+    harder: 'A fourth defender starts ten metres behind HB and gives chase.',
+    related: ['gaelic_two_pointer', 'gaelic_zonal_arc', 'gaelic_kick_out'],
+  },
+  {
+    id: 'gaelic_zonal_arc', sport: 'gaelic-football', show: [80, 440, 110, 490], slug: 'zonal-defence', name: 'Zonal Defence on the Arc', beside: [30, 8],
+    title: 'Gaelic Football Zonal Defence: The Arc | CourtDraw',
+    description: 'Zonal defence in Gaelic football: who leaves the 40 m arc, how the others slide across and where three players win the ball back.',
+    h1: 'Gaelic Football Zonal Defence: Guard the Arc Together',
+    when: 'Use it against patient teams that pass around the outside and wait for a mistake.',
+    key: 'Blue defends: D1 to D4 are on the arc, FB is behind them, GK is in the goal. Red R1, R2 and R3 are outside the arc, and R2 has the ball. R2, R3 and GK stand still here. Nobody else is drawn.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red passes out to R1.' }] },
+      { steps: [{ do: [1], say: 'D1 goes out with the arms up, because a kick from there is worth two points.' }, { do: [2], say: 'D2 takes one place to the ball.' }, { do: [3], say: 'D3 closes the middle.' }, { do: [4], say: 'D4 comes in and leaves the far side free.' }] },
+      { steps: [{ do: [5], say: 'R1 carries the ball inside, past D1.' }, { do: [6], say: 'D1 turns as well.' }, { do: [7], say: 'D2 stops the run from the other side.' }, { do: [8], say: 'FB comes forward and shuts the way to the goal.' }] },
+      { steps: [{ do: [9], say: 'D2 knocks the ball out with the open hand, and it rolls to D3.' }, { do: [10], say: 'D3 is there first.' }] },
+      { steps: [{ do: [11], say: 'D3 breaks out with the ball into the open field.' }] }],
+    points: [
+      'The player who goes out to the ball runs fast and arrives slowly.',
+      'Everybody can name the player on the left and on the right.',
+      'The far side stays free: a long pass takes time, and you can run there while it flies.'],
+    mistakes: [
+      { wrong: 'Two defenders go out to the same red player.', fix: 'The nearest one calls out loud, and the others slide.' },
+      { wrong: 'The line drops back to the small rectangle.', fix: 'FB talks all the time and sends it forward until the feet are on the arc again.' }],
+    easier: 'Red only passes and never runs inside: the blue line moves with each ball.',
+    harder: 'Red may change sides with one long kick, and D4 must be out before the catch.',
+    related: ['gaelic_two_pointer', 'gaelic_kick_pass', 'gaelic_kick_out'],
+  },
+  {
+    id: 'gaelic_kick_out', sport: 'gaelic-football', show: [90, 560, 110, 490], slug: 'kick-out', name: 'Kick-Out to the Free Side', beside: [30, 8],
+    title: 'Gaelic Football Kick-Out Play: The Free Side | CourtDraw',
+    description: 'A Gaelic football kick-out play for the new rules: two decoy runs, one turn to the free side and a runner who takes the next pass.',
+    h1: 'Gaelic Football Kick-Out: Win the Ball on the Free Side',
+    when: 'Use it when every blue player has a marker and you lose the high balls in the middle.',
+    key: 'Blue has the kick-out. GK has the ball on the 20 m line. MF1, MF2 and HF stand close together outside the arc, HB is further back. Red 1 to 4 are their markers. The others are left out of the picture.',
+    beats: [
+      { steps: [{ do: [0], say: 'GK lifts an arm, and MF1 sprints to one side.' }, { do: [1], say: 'HF runs the same way, further out.' }, { do: [2], say: 'Red 1 stays with MF1.' }, { do: [3], say: 'Red 3 stays with HF.' }] },
+      { steps: [{ do: [4], say: 'MF2 takes two steps after them, turns and runs to the other side.' }, { do: [5], say: 'Red 2 believes the first steps and goes the wrong way.' }] },
+      { steps: [{ do: [6], say: 'GK kicks over the arc into the path of MF2.' }, { do: [7], say: 'HB runs across the pitch to help.' }, { do: [8], say: 'Red 4 follows, but too late.' }] },
+      { steps: [{ do: [9], say: 'MF2 passes by hand to HB, who is at full speed.' }] },
+      { steps: [{ do: [10], say: 'HB carries the ball over the middle of the pitch.' }] }],
+    points: [
+      'The sign for the kick is the same each time, and everybody knows it.',
+      'MF1 and HF run as if the ball came to them.',
+      'GK kicks to a place, not to a player: the ball must land outside the arc.'],
+    mistakes: [
+      { wrong: 'MF2 turns before the others have gone.', fix: 'Count to two first, then there is space on the other side.' },
+      { wrong: 'The kick falls short inside the arc.', fix: 'Aim ten metres further than the line, mainly into the wind.' }],
+    easier: 'Only GK, MF2 and red 2: who reaches the ball first?',
+    harder: 'Red leaves one more player alone, and GK has to choose between three targets.',
+    related: ['gaelic_two_pointer', 'gaelic_kick_pass', 'gaelic_zonal_arc'],
+  },
+  {
+    id: 'gaelic_relay', sport: 'gaelic-football', show: [100, 420, 120, 310], slug: 'hand-pass-relay', name: 'Solo and Hand-Pass Relay', beside: [22, 22],
+    title: 'Gaelic Football Drill for Kids: The Relay | CourtDraw',
+    description: 'A Gaelic football drill for kids with four players and one ball: solo, hand-pass and change sides, with an easier and a harder version.',
+    h1: 'Gaelic Football Drill for Kids: Solo, Pass, Change Sides',
+    when: 'Use it at the start of training with children from about seven years, one ball for four.',
+    key: 'Four blue players and no opponents. A1 has the ball, and A2 waits behind A1. B1 and B2 stand in the same way on the other side, 24 metres away.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 runs to the middle and plays the ball once from foot to hand.' }] },
+      { steps: [{ do: [1], say: 'A1 passes by hand to the front.' }, { do: [2], say: 'B1 comes to meet the ball.' }] },
+      { steps: [{ do: [3], say: 'B1 runs on with it to the other side.' }, { do: [4], say: 'A1 runs around and joins the end of the other group.' }, { do: [5], say: 'B2 moves up.' }] },
+      { steps: [{ do: [6], say: 'B1 passes to A2, and it starts again.' }, { do: [7], say: 'A2 steps forward to take it.' }] }],
+    points: [
+      'The ball is dropped onto the foot, not thrown up.',
+      'The passing hand is a fist, and the other hand holds the ball still until it strikes.',
+      'Who waits has the hands ready in front of the chest.'],
+    mistakes: [
+      { wrong: 'The children look only at the ball and run into each other.', fix: 'They always pass each other on the right side.' },
+      { wrong: 'The pass is a throw.', fix: 'Practise it slowly: one hand carries, the other one hits.' }],
+    easier: 'Carry the ball in both hands and leave the solo out.',
+    harder: 'Use the weaker foot for the solo and the weaker hand for the pass.',
+    related: ['gaelic_two_pointer', 'gaelic_kick_pass', 'gaelic_zonal_arc'],
   },
 ];
 
