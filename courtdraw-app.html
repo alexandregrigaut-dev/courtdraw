@@ -923,7 +923,7 @@ body.portrait-mode .bs-words { flex: 1; }
 .pw-pick input:checked + .pw-pick-card { border-color: #93c5fd; background: rgba(59,130,246,0.22); }
 .pw-pick input:checked + .pw-pick-card .pw-tick { border-color: #fff; background: #fff; }
 .pw-tick::after { content: ''; display: block; } .pw-pick input:checked + .pw-pick-card .pw-tick::after { content: '✓'; color: #1e3a8a; font-size: 12px; font-weight: 900; line-height: 14px; text-align: center; }
-.pw-pick input:focus-visible + .pw-pick-card { outline: 3px solid #fff; outline-offset: 2px; }
+.pw-pick input:focus-visible + .pw-pick-card, .pw-picks.keys input:focus + .pw-pick-card { outline: 3px solid #fff; outline-offset: 2px; }
 .pw-cta-primary {
   display: block; width: calc(100% - 32px); margin: 0 16px 8px;
   background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
@@ -3069,7 +3069,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
       <!-- The plans come first and the feature list under them: below the list,
            the trial button sat past the fold on a phone. -->
-      <div class="pw-picks" role="radiogroup" aria-label="Pro plan">
+      <div class="pw-picks" role="radiogroup" aria-label="Pro plan" onkeydown="this.classList.add('keys')" onpointerdown="this.classList.remove('keys')">
         <label class="pw-pick"><input type="radio" name="pw-plan" value="proYearly" onchange="sayPicked()">
           <span class="pw-pick-card"><span class="pw-pick-name"><i class="pw-tick" aria-hidden="true"></i>Yearly <b class="pw-save">Save 32%</b></span>
             <span class="pw-pick-price"><b data-price="proYearly">€49</b></span> <span class="pw-pick-month">about €4 a month</span></span></label>
