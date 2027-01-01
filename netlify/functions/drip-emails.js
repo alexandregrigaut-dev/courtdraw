@@ -6,8 +6,10 @@
  * Logic:
  *  1. List all Firebase Auth users (paginated)
  *  2. For each user created exactly 2, 5, or 10 days ago (±12h window):
- *     a. Check Firestore: plan must be 'free' (or missing)
+ *     a. Check Firestore: no paid plan, neither their own nor through a club
  *     b. Check dripEmailsSent array: don't re-send the same day
+ *        Day 2 (plan a training) not for a coach who already has a session,
+ *        day 10 (what Pro adds) not for one who already had a trial
  *     c. Send the email via the internal send-email function
  *     d. Update dripEmailsSent in Firestore
  */
@@ -27,6 +29,7 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
+const { hasPaidPlan, hadTrial, hasSession } = require('./_email-people');
 
 const DRIP_DAYS = [2, 5, 10];
 const DAY_MS    = 24 * 60 * 60 * 1000;
@@ -86,13 +89,14 @@ exports.handler = async () => {
         }
 
         const data             = userDoc.exists ? userDoc.data() : {};
-        const plan             = data.plan || 'free';
         const dripEmailsSent   = Array.isArray(data.dripEmailsSent) ? data.dripEmailsSent : [];
 
         // Only send to free users who haven't received this drip yet
         if (data.unsubscribed) { skipped++; continue; }
-        if (plan !== 'free') { skipped++; continue; }
+        if (hasPaidPlan(data)) { skipped++; continue; }
         if (dripEmailsSent.includes(matchDay)) { skipped++; continue; }
+        if (matchDay === 2 && hasSession(data)) { skipped++; continue; }
+        if (matchDay === 10 && hadTrial(data)) { skipped++; continue; }
 
         const template = `dripDay${matchDay}`;
         try {

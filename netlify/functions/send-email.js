@@ -15,6 +15,9 @@ if (!admin.apps.length) {
 const resend = new Resend(process.env.RESEND_API_KEY);
 const { recordEmailFailure } = require('./_email-budget');
 const LIBRARY = require('../../tactics-library.js');   // the emails count the ready-made plays here
+const COUNTS = require('./_counts.js');                 // courts and Match Day sports, written by scripts/sync-plays.mjs
+const SETTINGS = require('./_email-settings');
+const librarySports = () => new Set(LIBRARY.map(play => play.sport)).size;
 
 const FROM     = 'CourtDraw <hello@courtdraw.app>';
 const REPLY_TO = 'hello@courtdraw.app';
@@ -87,7 +90,7 @@ function layout({ label, labelColor = '#3b82f6', title, body, ctaText, ctaUrl, f
 
         <!-- Card -->
         <tr><td style="background:#0d1f3c;border:1px solid #1e3a5f;border-radius:16px;padding:40px 36px;">
-          <p style="margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${labelColor};">${label}</p>
+          ${label ? `<p style="margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${labelColor};">${label}</p>` : ''}
           <h1 style="margin:0 0 16px;font-size:28px;font-weight:800;color:#f1f5f9;letter-spacing:-0.02em;line-height:1.2;">${title}</h1>
           <div style="font-size:16px;line-height:1.7;color:#94a3b8;">${body}</div>
 
@@ -113,7 +116,7 @@ function layout({ label, labelColor = '#3b82f6', title, body, ctaText, ctaUrl, f
             <a href="mailto:hello@courtdraw.app" style="color:#3b82f6;text-decoration:none;">hello@courtdraw.app</a>
           </p>
           <p style="margin:0 0 10px;font-size:11px;color:#334155;">
-            &copy; 2026 CourtDraw &middot; ${footerNote}
+            &copy; ${new Date().getUTCFullYear()} CourtDraw &middot; ${footerNote}
           </p>
           <p style="margin:0;">
             <a href="${unsubscribeUrl}" style="font-size:11px;color:#64748b;text-decoration:underline;">Unsubscribe from these emails</a>
@@ -132,8 +135,8 @@ const WITHDRAW_LINE = `<br><br><span style="font-size:13px;">You can also withdr
 
 // Strip HTML tags for the plain-text alternative.
 // Sending only HTML with no text part is a strong spam signal.
-function toPlainText({ title, body, ctaText, ctaUrl, features, footerNote, unsubscribeUrl }) {
-  const bodyText = body
+function toPlainText({ title, plainTitle, body, textBody, ctaText, ctaUrl, features, footerNote, unsubscribeUrl }) {
+  const bodyText = textBody !== undefined ? textBody : body
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<strong>(.*?)<\/strong>/gi, '$1')
     .replace(/<a href="([^"]*\/withdraw)"[^>]*>(.*?)<\/a>/g, '$2 ($1)')
@@ -144,7 +147,7 @@ function toPlainText({ title, body, ctaText, ctaUrl, features, footerNote, unsub
     ? '\n\n' + features.map(f => `  ${f.icon}  ${f.label}`).join('\n')
     : '';
   return [
-    title,
+    plainTitle || title,
     '─'.repeat(48),
     bodyText,
     featureText,
@@ -190,9 +193,8 @@ function buildEmail(email, subject, data) {
 //
 // Gated by the caller rather than by a date in here, so the templates stay
 // dumb and the test suite can render both states.
-function matchChartBlock(show) {
-  if (!show) return '';
-  return `<table width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-radius:10px;background:#132238;border:1px solid #1e3a5f;">
+const MATCH_CHART = {
+  html: `<table width="100%" cellpadding="0" cellspacing="0" style="margin:0;border-radius:10px;background:#132238;border:1px solid #1e3a5f;">
         <tr><td style="padding:16px 20px;">
           <div style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:6px;">Also new — Match Chart</div>
           <div style="font-size:13px;line-height:1.6;color:#94a3b8;">
@@ -202,30 +204,51 @@ function matchChartBlock(show) {
             <a href="https://matchchart.courtdraw.app" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#3b82f6;text-decoration:none;">Open Match Chart &rarr;</a>
           </div>
         </td></tr>
-      </table>`;
+      </table>`,
+  text: `Also new — Match Chart
+A parent or assistant charts the match from the stands; you get the stats as a link or a PDF, and bring what matters back to the board. Free, no account, works offline, and everything stays on the phone that recorded it.
+Open Match Chart: https://matchchart.courtdraw.app`,
+};
+
+// An automatic email: a title, short paragraphs and one button. The HTML and the
+// plain text are made from the same parts, so they always say the same. A part is
+// a sentence, { list: [...] }, or { html, text } for a box. Names typed by a coach
+// go through esc() and plain() alone.
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const LINKS = /\b(courtdraw\.app\/[\w/-]*\w)/g;   // an address in a text: written out, and a link in the HTML
+function letter(email, { subject, title, parts, button, url, footerNote }) {
+  const of = parts.filter(Boolean).map(p => typeof p === 'string'
+    ? { html: esc(p).replace(LINKS, `<a href="https://$1" style="color:#3b82f6;">$1</a>`), text: p }
+    : p.list ? { block: true, html: p.list.map(x => `<div style="padding-left:14px;text-indent:-14px;">&bull;&nbsp; ${esc(x)}</div>`).join(''), text: p.list.map(x => `- ${x}`).join('\n') } : p);
+  return buildEmail(email, subject, {
+    title: esc(title), ctaText: button, ctaUrl: url, footerNote,
+    body: of.map((p, i) => p.html + (i === of.length - 1 ? '' : p.block ? '<br>' : '<br><br>')).join(''), textBody: of.map(p => p.text).join('\n\n'), plainTitle: title,
+  });
 }
+const BECAUSE = {
+  free: "You're receiving this because you created a free CourtDraw account.",
+  account: "You're receiving this because you have a CourtDraw account.",
+  paid: "You're receiving this monthly digest because you have CourtDraw Pro or Club.",
+};
+const inApp = query => `${APP_URL}/courtdraw-app.html${query}`;
 
 // ─── Templates ────────────────────────────────────────────────────────────────
 
 const templates = {
 
-  welcome: (email) => {
-    const data = {
-      label: 'Account created',
-      title: 'Welcome to CourtDraw',
-      body: `Your account is ready. The free plan gives you the court of your choice, three saved plays and sharing by link.<br><br>
-             Pro adds all 33 sports, unlimited saves, animated phases, exports without a watermark, and PDF.`,
-      ctaText: 'Open the app',
-      ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      features: [
-        { icon: '✏️', label: 'Draw & annotate' },
-        { icon: '🔗', label: 'Share by link' },
-        { icon: '📤', label: 'Export PNG' },
-      ],
-      footerNote: "You're receiving this because you created a CourtDraw account."
-    };
-    return buildEmail(email, 'Welcome to CourtDraw', data);
-  },
+  // At once, to everybody who creates an account.
+  welcome: (email) => letter(email, {
+    subject: 'Welcome to CourtDraw. Watch one play first',
+    title: 'Watch one play first',
+    parts: [
+      'Your account is ready.',
+      'The quickest way to see what CourtDraw does: choose your sport, open a play and press Play. You see who moves, where and when.',
+      `Two plays in each of ${librarySports()} sports move for free. You can open all the others as a drawing.`,
+      'Your own board is free too: one court, three saved plays and one training session.',
+    ],
+    button: 'Watch a play', url: `${APP_URL}/plays/`,
+    footerNote: "You're receiving this because you created a CourtDraw account.",
+  }),
 
   paymentConfirmed: (email) => {
     const data = {
@@ -476,69 +499,48 @@ const templates = {
   },
 
   // ── Drip email: Day 2 — Feature spotlight ───────────────────────────────────
-  dripDay2: (email) => {
-    const data = {
-      label: 'Did you know?',
-      labelColor: '#3b82f6',
-      title: 'Your plays can come to life — step by step',
-      body: `A play doesn't have to stay a single picture.<br><br>
-             CourtDraw Pro lets you build it in <strong>phases</strong> — Phase 1 shows the initial positions, Phase 2 shows the first movement, Phase 3 shows the finish. Tap through them during a timeout so your players see exactly what to do.<br><br>
-             There's also <strong>animated playback</strong> — hit play and watch the whole sequence run automatically.<br><br>
-             Give it a try. Your first 7 days are free. You need a card to start. Cancel before the trial ends and you pay nothing.`,
-      ctaText: 'Try Pro free for 7 days',
-      ctaUrl: `${APP_URL}/#pricing`,
-      features: [
-        { icon: '📐', label: 'Phases' },
-        { icon: '▶️',  label: 'Playback' },
-        { icon: '📄', label: 'PDF export' },
-      ],
-      footerNote: "You're receiving this because you created a free CourtDraw account."
-    };
-    return buildEmail(email, 'Did you know CourtDraw can animate your plays?', data);
-  },
+  dripDay2: (email) => letter(email, {
+    subject: 'Your next training, on your phone',
+    title: 'Plan your next training',
+    parts: [
+      'Put your training together: a warm-up, a play, a game, each with its minutes.',
+      'On court you press Start. The phone shows what you do now, how much time is left and what comes next.',
+      'One session is free, and you can change it as often as you like. Want to see one first? Press "Try an example".',
+    ],
+    button: 'Plan my training', url: inApp('?sessions=1'), footerNote: BECAUSE.free,
+  }),
 
   // ── Drip email: Day 5 — Urgency around save limit ────────────────────────────
-  dripDay5: (email) => {
-    const data = {
-      label: 'You\'ve got 3 saves',
-      labelColor: '#f59e0b',
-      title: 'Save every play, not just three',
-      body: `On the free plan you can save 3 plays. That fills up fast once you're building tactics for multiple opponents.<br><br>
-             CourtDraw Pro gives you <strong>unlimited saves</strong> — every play, every sport, every opponent, organised in one place.<br><br>
-             Try Pro free for 7 days. You need a card to start. Cancel before the trial ends and you pay nothing.`,
-      ctaText: 'Start my 7-day free trial',
-      ctaUrl: `${APP_URL}/#pricing`,
-      features: [
-        { icon: '💾', label: 'Unlimited saves' },
-        { icon: '🏟', label: '38 courts' },
-        { icon: '📤', label: 'Clean exports' },
-      ],
-      footerNote: "You're receiving this because you created a free CourtDraw account."
-    };
-    return buildEmail(email, 'You\'ve got 3 saves — Pro makes them unlimited', data);
-  },
+  dripDay5: (email) => letter(email, {
+    subject: 'Who has played less so far?',
+    title: 'Fair minutes, without counting',
+    parts: [
+      'In the middle of a match it is hard to know who has played enough.',
+      'Type your players in Match Day. It makes a plan with fair minutes and shows who changes, and when. For the next match, press "Keep for next match": players who had less get more.',
+      `It is free, for ${COUNTS.matchDaySports} team sports, and you don't need an account.`,
+      SETTINGS.lessons && 'You coach tennis or pickleball? The first lesson is free: courtdraw.app/lessons',
+    ],
+    button: 'Open Match Day', url: `${APP_URL}/match-day/`, footerNote: BECAUSE.free,
+  }),
 
   // ── Drip email: Day 10 — Direct trial CTA ────────────────────────────────────
-  dripDay10: (email) => {
-    const data = {
-      label: 'Your free trial is waiting',
-      labelColor: '#10b981',
-      title: 'Your 7-day Pro trial — nothing to pay before it ends',
-      body: `You've been using CourtDraw for a few days now. If you're serious about your coaching prep, Pro is worth trying.<br><br>
-             <strong>Everything unlocked for 7 days — completely free:</strong><br>
-             All 38 courts, unlimited saves, phase animation, video overlay, and clean PNG and PDF exports. You can draw on and change all ${LIBRARY.length} ready-made plays.<br><br>
-             You need a card to start. Cancel before the trial ends and you pay nothing.`,
-      ctaText: 'Claim my free 7-day trial →',
-      ctaUrl: `${APP_URL}/#pricing`,
-      features: [
-        { icon: '🏟', label: '38 courts' },
-        { icon: '💾', label: 'Unlimited saves' },
-        { icon: '📹', label: 'Video overlay' },
-      ],
-      footerNote: "You're receiving this because you created a free CourtDraw account."
-    };
-    return buildEmail(email, 'Your 7-day CourtDraw Pro trial is waiting', data);
-  },
+  dripDay10: (email) => letter(email, {
+    subject: 'What Pro adds, and what stays free',
+    title: 'What Pro adds',
+    parts: [
+      'Your free plan stays as it is. It has no end date.',
+      'Pro is for coaches who want more:',
+      { list: [
+        `all ${LIBRARY.length} ready-made plays move`,
+        'your own plays move too, in up to 5 steps',
+        'as many plays and training sessions as you like',
+        `all ${COUNTS.courts} courts`,
+        'pictures and PDF without our mark',
+      ] },
+      'Try it free for 7 days. You need a card to start. Cancel before the trial ends and you pay nothing.',
+    ],
+    button: 'See Pro and the price', url: `${APP_URL}/#pricing`, footerNote: BECAUSE.free,
+  }),
 
   // Sent when a Pro trial checkout completes (no charge yet)
   proTrialStarted: (email) => {
@@ -603,139 +605,98 @@ const templates = {
   },
 
   // ── Monthly digest: Pro/Club user who saved plays since the last one ─────────
-  // (matchChartBlock is defined above the templates object.)
   weeklyDigestActive: (email, opts = {}) => {
-    const { count = 1, spotlightName = 'Your latest play', spotlightSport = '', suggestionSport = null, showMatchChart = false } = opts;
+    const { count = 1, spotlightName = 'Your latest play', spotlightSport = '', showMatchChart = false } = opts;
+    const plays = `${count} ${count === 1 ? 'play' : 'plays'}`;
     const sportIcon = { Football: '⚽', Basketball: '🏀', Tennis: '🎾', Volleyball: '🏐', Handball: '🤾', Rugby: '🏉', 'American Football': '🏈', 'Ice Hockey': '🏒', Baseball: '⚾', Padel: '🏓', Pickleball: '🏓', Badminton: '🏸', Futsal: '⚽', Hockey: '🏑' };
-    const icon = sportIcon[spotlightSport] || '📋';
-    const suggestionLine = suggestionSport
-      ? `<br><br>💡 <em>It's been a while since you drew a ${suggestionSport} play — your next session might be coming up.</em>`
-      : '';
-    const spotlight = `
-      <table width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;border-radius:10px;background:#132238;border:1px solid #1e3a5f;overflow:hidden;">
+    const box = `
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin:0;border-radius:10px;background:#132238;border:1px solid #1e3a5f;overflow:hidden;">
         <tr>
-          <td style="padding:16px 20px;vertical-align:middle;width:48px;font-size:28px;">${icon}</td>
-          <td style="padding:16px 0 16px 4px;vertical-align:middle;">
-            <div style="font-size:14px;font-weight:700;color:#f1f5f9;">${spotlightName}</div>
-            <div style="font-size:12px;color:#64748b;margin-top:2px;">${spotlightSport}</div>
-          </td>
-          <td style="padding:16px 20px;vertical-align:middle;text-align:right;">
-            <span style="font-size:11px;font-weight:700;color:#3b82f6;letter-spacing:0.05em;text-transform:uppercase;">Latest</span>
+          <td style="padding:16px 20px;vertical-align:middle;width:48px;font-size:28px;">${sportIcon[spotlightSport] || '📋'}</td>
+          <td style="padding:16px 20px 16px 4px;vertical-align:middle;">
+            <div style="font-size:14px;font-weight:700;color:#f1f5f9;">${esc(spotlightName)}</div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${esc(spotlightSport)}</div>
           </td>
         </tr>
       </table>`;
-    const data = {
-      label: 'Your month in CourtDraw',
-      labelColor: '#3b82f6',
-      title: `You saved ${count} ${count === 1 ? 'play' : 'plays'} in the last 30 days`,
-      body: `Good work. Here's your latest:${spotlight}Keep building — consistent prep is what separates good coaches from great ones.${suggestionLine}${matchChartBlock(showMatchChart)}`,
-      ctaText: 'Open the app →',
-      ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      footerNote: "You're receiving this monthly digest because you have CourtDraw Pro or Club."
-    };
-    return buildEmail(email, `You saved ${count} ${count === 1 ? 'play' : 'plays'} in the last 30 days — keep it up`, data);
+    return letter(email, {
+      subject: `You saved ${plays} in the last 30 days`,
+      title: `${count} new ${count === 1 ? 'play' : 'plays'} in 30 days`,
+      parts: [
+        { block: true, html: `Your latest:<div style="height:12px;line-height:12px;">&nbsp;</div>${box}`, text: `Your latest: ${spotlightName}${spotlightSport ? ` (${spotlightSport})` : ''}` },
+        'Use it in your next training: put it in a session, give it its minutes, and start it on court.',
+        showMatchChart && MATCH_CHART,
+      ],
+      button: 'Plan a session', url: inApp('?sessions=1'), footerNote: BECAUSE.paid,
+    });
   },
 
   // ── Monthly digest: Pro/Club user who saved nothing since the last one ───────
   weeklyDigestLapsed: (email, opts = {}) => {
-    const { lastPlayName = null, lastPlaySport = '', daysSince = null, suggestionSport = null, showMatchChart = false } = opts;
-    const sportIcon = { Football: '⚽', Basketball: '🏀', Tennis: '🎾', Volleyball: '🏐', Handball: '🤾', Rugby: '🏉', 'American Football': '🏈', 'Ice Hockey': '🏒', Baseball: '⚾', Padel: '🏓', Pickleball: '🏓', Badminton: '🏸', Futsal: '⚽', Hockey: '🏑' };
-    const recapLine = lastPlayName
-      ? `<br><br>Your last play was <strong>${lastPlayName}</strong>${lastPlaySport ? ` (${lastPlaySport})` : ''}${daysSince ? ` — ${daysSince} days ago` : ''}.`
-      : '';
-    const suggestionLine = suggestionSport
-      ? `<br><br>💡 <em>You haven't drawn a ${suggestionSport} play in a while — if a session is coming up, now's a good time to prep.</em>`
-      : '';
-    const data = {
-      label: 'Monthly check-in',
-      labelColor: '#f59e0b',
-      title: "Quiet month — what's on the schedule?",
-      body: `No new plays saved in the last 30 days.${recapLine}${suggestionLine}<br><br>Jump back in whenever you're ready — your board is waiting.${matchChartBlock(showMatchChart)}`,
-      ctaText: 'Open the app →',
-      ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      footerNote: "You're receiving this monthly digest because you have CourtDraw Pro or Club."
-    };
-    return buildEmail(email, "What's on this month? Your CourtDraw board is ready", data);
+    const { lastPlayName = null, lastPlaySport = '', showMatchChart = false } = opts;
+    return letter(email, {
+      subject: `${LIBRARY.length} plays that move, ready for your next training`,
+      title: 'Need an idea for your next training?',
+      parts: [
+        `All ${LIBRARY.length} ready-made plays move for you. Open one, change what you like and save it as yours.`,
+        lastPlayName && `Your last saved play was ${lastPlayName}${lastPlaySport ? ` (${lastPlaySport})` : ''}. It is still there.`,
+        showMatchChart && MATCH_CHART,
+      ],
+      button: 'Choose a play', url: inApp('?community=1'), footerNote: BECAUSE.paid,
+    });
   },
 
   // ── Monthly digest: Free user re-engagement ──────────────────────────────────
-  weeklyDigestFree: (email) => {
-    const data = {
-      label: 'Your free plan',
-      labelColor: '#3b82f6',
-      title: 'You have 3 free saves',
-      body: `Draw a play for your next session and save it, or open one of the ${LIBRARY.length} ready-made plays.<br><br>
-             On the free plan you get 3 saves. When you're ready to build a full library, Pro gives you unlimited saves, all 38 courts, phase animation, and more. First 7 days are free.`,
-      ctaText: 'Open the app →',
-      ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      features: [
-        { icon: '💾', label: 'Unlimited saves' },
-        { icon: '🏟', label: '38 courts' },
-        { icon: '📐', label: 'Phase animation' },
-      ],
-      footerNote: "You're receiving this because you have a CourtDraw account."
-    };
-    return buildEmail(email, 'Your CourtDraw board is ready', data);
-  },
+  weeklyDigestFree: (email) => letter(email, {
+    subject: `${LIBRARY.length} plays to look at before your next training`,
+    title: 'One new idea for your next training',
+    parts: [
+      `There are ${LIBRARY.length} ready-made plays in ${librarySports()} sports. Each one shows the steps, what to say to your players and the mistakes to watch for. Two in each sport move for free.`,
+      'Take one, and try it in your next training.',
+      SETTINGS.lessons
+        ? 'Also free: one training session, Match Day for fair minutes, and the first lesson in five sports at courtdraw.app/lessons'
+        : 'Also free: one training session and Match Day for fair minutes.',
+    ],
+    button: 'Choose a play', url: `${APP_URL}/plays/`, footerNote: BECAUSE.account,
+  }),
 
   // ── Re-engagement: Email 1 — zero sessions, Pro/Club user ───────────────────
-  reengageEmptySessionsPaid: (email) => {
-    const data = {
-      label: 'Training Sessions',
-      labelColor: '#3b82f6',
-      title: 'Chain 3 plays into a session plan',
-      body: `Put your plays to work in a session.<br><br>
-             Save 3 plays, tap <strong>Sessions</strong>, add them, set drill durations, and you'll have a full training plan ready to present on the sideline.<br><br>
-             Your players will know exactly what's coming — no re-explaining between drills.`,
-      ctaText: 'Start a session →',
-      ctaUrl: `${APP_URL}/courtdraw-app.html?sessions=1`,
-      features: [
-        { icon: '📅', label: 'Session plans' },
-        { icon: '▶️', label: 'Present a session' },
-        { icon: '📤', label: 'PDF export' },
-      ],
-      footerNote: "You're receiving this because you have a CourtDraw account."
-    };
-    return buildEmail(email, 'Chain your plays into a session plan', data);
-  },
+  reengageEmptySessionsPaid: (email) => letter(email, {
+    subject: 'Plan the training once, then press Start',
+    title: 'Your next training, ready for the court',
+    parts: [
+      'Open Training Sessions and choose your plays: your own, ready-made ones, or both. Add a warm-up and breaks, and give each block its minutes.',
+      'On court you press Start. The screen shows what you do now, how much time is left and what comes next.',
+      'You can also send the session by link, for example to your assistant.',
+    ],
+    button: 'Plan a session', url: inApp('?sessions=1'), footerNote: BECAUSE.account,
+  }),
 
-  // ── Re-engagement: Email 1 — zero sessions, Free user (upsell) ──────────────
-  reengageEmptySessionsFree: (email) => {
-    const data = {
-      label: 'Training Sessions',
-      labelColor: '#3b82f6',
-      title: 'Chain 3 plays into a session plan',
-      body: `With Pro, you can chain your saved plays into a structured training plan, set drill durations, and present the whole session on the sideline.<br><br>
-             On the free plan you can draw and save individual plays. Upgrade to Pro to chain them into session plans, animate the sequence, and export as a PDF.`,
-      ctaText: 'Upgrade to unlock sessions →',
-      ctaUrl: `${APP_URL}/#pricing`,
-      features: [
-        { icon: '📅', label: 'Session plans' },
-        { icon: '▶️', label: 'Present a session' },
-        { icon: '💾', label: 'Unlimited saves' },
-      ],
-      footerNote: "You're receiving this because you have a CourtDraw account."
-    };
-    return buildEmail(email, 'Chain your plays into a session plan — Pro feature', data);
-  },
+  // ── Re-engagement: Email 1 — zero sessions, free user ──────────────
+  reengageEmptySessionsFree: (email) => letter(email, {
+    subject: 'See a training run before you plan one',
+    title: 'Try the example first',
+    parts: [
+      'Open Training Sessions and press "Try an example". You see a warm-up, two plays that move and a game, one after the other, with the clock.',
+      'Nothing of the example is kept, so you can press everything.',
+      'Then make your own. One session is free.',
+    ],
+    button: 'See the example', url: inApp('?sessions=1'), footerNote: BECAUSE.account,
+  }),
 
   // ── Re-engagement: Email 2 — zero plays, all users ──────────────────────────
-  reengageZeroPlays: (email, isPaid) => {
-    const ctaText = "Draw a play →";
-    const ctaUrl  = `${APP_URL}/courtdraw-app.html`;
-    const data = {
-      label: 'Your board is ready',
-      labelColor: '#f59e0b',
-      title: 'Your board is ready',
-      body: `Your board is ready whenever you are — pick a court, sketch your next play, and save it before your next session.${isPaid
-               ? ''
-               : '<br><br>On the free plan you can draw plays and save up to 3. When you\'re ready for more, Pro gives you unlimited saves, phase animation, and session planning.'}`,
-      ctaText,
-      ctaUrl,
-      footerNote: "You're receiving this because you have a CourtDraw account."
-    };
-    return buildEmail(email, 'Your CourtDraw board is waiting', data);
-  },
+  reengageZeroPlays: (email, isPaid) => letter(email, {
+    subject: "You don't have to start with an empty court",
+    title: 'Start from a ready-made play',
+    parts: isPaid ? [
+      `Open one of the ${LIBRARY.length} ready-made plays and watch it move.`,
+      'Then make it yours: move the players, change a line, add a step and save it for your team.',
+    ] : [
+      `Open one of the ${LIBRARY.length} ready-made plays and look at it step by step. You read what every player does, and which mistakes to watch for.`,
+      'Is it a play for your own free court? Then move the players, change a line and save it as yours.',
+    ],
+    button: 'Choose a play', url: inApp('?community=1'), footerNote: BECAUSE.account,
+  }),
 
   // ── Broadcast: Community Library announcement ────────────────────────────────
   communityLibraryAnnouncement: (email, isPaid) => {
