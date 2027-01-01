@@ -1145,6 +1145,16 @@ body.shared-steps:not(.may-animate) #share-footer-pro { display: block; }
 .confirm-body { text-align: center; padding: 8px 0 16px; }
 .confirm-body p { color: var(--text2); font-size: 14px; line-height: 1.5; margin-top: 8px; }
 .confirm-actions { display: flex; gap: 10px; }
+/* From monthly to yearly, in the window "Your Pro Plan" */
+#yearly { padding: 14px 16px 16px; border: 1px solid var(--accent); border-radius: 10px; font-size: 14px; line-height: 1.5; color: var(--text); }
+#yearly p { margin: 0 0 10px; }
+#yearly a { color: inherit; }
+#yearly a { text-decoration: underline; }
+#yearly div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+#yearly button { min-height: 46px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); color: var(--text); font-size: 14px; font-weight: 700; }
+#yearly button:first-child { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+[data-theme="dark"] #yearly button:first-child { background: #fff; border-color: #fff; color: #1e3a8a; }
+#yearly button:disabled { opacity: 0.6; }
 .btn-danger { flex: 1; padding: 12px; border-radius: 10px; background: rgba(239,68,68,0.15); color: var(--danger-text); border: 1px solid rgba(239,68,68,0.6); font-weight: 700; font-size: 14px; cursor: pointer; }
 .btn-cancel { flex: 1; padding: 12px; border-radius: 10px; background: var(--surface2); color: var(--text); border: 1px solid var(--border); font-weight: 600; font-size: 14px; cursor: pointer; }
 /* ── PWA Install Banner ─────────────────────────────────────────────────── */
@@ -3000,6 +3010,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-pro-upgrade')">✕</button>
     </div>
     <div class="modal-body" style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:14px;">
+      <div id="yearly" role="status" hidden></div>
       <button onclick="closeModal('modal-pro-upgrade'); openBillingPortal();"
         style="width:100%;padding:13px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;">
         💳 <span>Manage billing</span>
@@ -8462,6 +8473,67 @@ async function startCheckout(planKey, sourceOverride, again) {
 
 function openProUpgradeModal() {
   openModal('modal-pro-upgrade');
+  if (!_yearlyBusy) { document.getElementById('yearly').hidden = true; yearlyStep({ step: 'look' }); }
+}
+
+// From monthly to yearly (netlify/functions/change-to-yearly.js). Only who pays
+// monthly gets an offer. Every amount and date here comes from Stripe.
+let _yearlyBusy = false;
+const MONTH_WORDS = ',first,second,third,fourth,fifth,sixth,seventh,eighth,ninth,tenth,eleventh,twelfth'.split(',');
+const yearlyGa = (what, more) => gtag('event', 'yearly_' + what, { event_category: 'ecommerce', ...more });
+const stayMonthly = ['Stay monthly', () => closeModal('modal-pro-upgrade')];
+const changeToYearly = () => yearlyStep({ step: 'preview' });
+
+function showYearly(lines, buttons) {
+  const box = document.getElementById('yearly'), row = document.createElement('div');
+  for (const [name, press] of buttons) row.append(Object.assign(document.createElement('button'), { type: 'button', textContent: name, onclick: press }));
+  box.replaceChildren(...lines.map(l => { const p = document.createElement('p'); p.append(...[].concat(l)); return p; }), row);
+  box.hidden = false;
+}
+
+async function yearlyStep(ask) {
+  const user = window.__currentUser, box = document.getElementById('yearly');
+  if (!user || _yearlyBusy) return;
+  _yearlyBusy = true;
+  box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  const limit = timeLimit();
+  let a = null;
+  try {
+    const token = await limit.within(user.getIdToken());
+    const res = await fetch('/api/change-to-yearly', { method: 'POST', signal: limit.signal, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(ask) });
+    if (res.ok) a = await res.json();
+  } catch { /* no answer: a stays empty */ } finally { limit.end(); _yearlyBusy = false; }
+
+  if (ask.step === 'stay') return;   // the window is closed already
+  if (!a) {
+    if (ask.step === 'preview') showYearly(['Stripe does not answer. Nothing has changed.'], [['Try again', changeToYearly], stayMonthly]);
+    if (ask.step === 'pay') showYearly(['We do not know yet if the payment went through. Please look again. You will not pay twice.'], [['Look again', () => yearlyStep(ask)]]);
+    return;
+  }
+  if (a.state === 'monthly') {
+    showYearly([`You pay ${a.month} a month. A year is ${a.year}, so it is cheaper from the ${MONTH_WORDS[a.from]} month. What is left of this month counts.`],
+      [['Change to yearly', () => { yearlyGa('tapped'); changeToYearly(); }], stayMonthly]);
+    yearlyGa('offer_shown');
+  } else if (a.state === 'preview' && a.refused) {
+    showYearly(['Your bank said no. Nothing was charged, and you are still on monthly. To use another card: Manage billing.'], [['OK', stayMonthly[1]]]);
+    yearlyGa('refused');
+  } else if (a.state === 'preview') {
+    const link = (name, href) => Object.assign(document.createElement('a'), { textContent: name, href, target: '_blank', rel: 'noopener' });
+    showYearly([...(a.changed ? ['The amount is a little different now. Nothing was charged.'] : []),
+      `Today you pay ${a.pay}.${a.rest ? ` That is ${a.year} for a year, less ${a.rest} for what is left of this month.` : ''}`,
+      `The next payment is ${a.year} on ${a.date}, and then every year until you cancel: Manage billing.`,
+      ['The ', link('Terms', '/terms.html'), ' apply. ', link('Withdraw from contract', '/withdraw')]],
+      [[`Pay ${a.pay}`, () => yearlyStep({ step: 'pay', at: a.at, due: a.due })], stayMonthly]);
+  } else if (a.state === 'open') {
+    showYearly(['The payment is not through yet, so you are still on monthly. Your bank may want a confirmation from you, or another card.'],
+      [['Finish the payment', () => { saveBoardDraft(); window.location.href = a.url; }], ['Stay monthly', () => { closeModal('modal-pro-upgrade'); yearlyStep({ step: 'stay' }); }]]);
+    if (ask.step === 'pay') yearlyGa('open');
+  } else if (a.state === 'done') {
+    showYearly([`Done. You are on the yearly plan. The next payment is ${a.year} on ${a.date}.`], [['OK', stayMonthly[1]]]);
+    yearlyGa('done');
+  } else if (ask.step !== 'look') {
+    showYearly(['This does not work for your plan right now. Nothing was charged.'], [['OK', stayMonthly[1]]]);
+  }
 }
 
 // ══════════════════════════════════════════════

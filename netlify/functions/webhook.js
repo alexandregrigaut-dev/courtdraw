@@ -688,7 +688,12 @@ exports.handler = async (event) => {
     const isFirstInvoice = invoice.billing_reason === 'subscription_create';
     const attemptCount   = invoice.attempt_count || 1;
 
-    if (!isFirstInvoice) {
+    // A change of plan that was not paid (change-to-yearly.js): Stripe does not try
+    // again, and the old plan simply goes on. Nobody is told that Pro will end.
+    const onlyAChange = invoice.billing_reason === 'subscription_update' && !invoice.next_payment_attempt && subscriptionOf(invoice)
+      && (await stripe.subscriptions.retrieve(subscriptionOf(invoice))).status === 'active';
+
+    if (!isFirstInvoice && !onlyAChange) {
       // Stripe states whether it intends to try again. Keying the final notice
       // on next_payment_attempt being empty, rather than on a hardcoded attempt
       // number, means the retry schedule can be changed in the dashboard
