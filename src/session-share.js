@@ -119,7 +119,7 @@
     try { const s = window.sharedSessionData = await read(hash); if (window.sharedSession) keepIt(hash, s); cover(s); }
     catch (err) {
       window.sharedSession = null; try { sessionStorage.removeItem('courtdraw_shared'); } catch {}
-      showToast(err?.message === 'old' ? 'This browser is too old for the link of a session. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
+      showTrouble(err?.message === 'old' ? 'This browser is too old for the link of a session. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
     }
   }
 
