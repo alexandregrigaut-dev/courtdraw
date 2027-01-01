@@ -131,10 +131,10 @@ dialog { color: var(--text); border: 0; } dialog::backdrop { background: rgba(3,
 .next { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line); } .next .btn { width: 100%; min-height: 56px; text-align: center; } .next p { margin-top: 10px; text-align: center; } .next p a { text-decoration: underline; text-underline-offset: 3px; }
 /* The class view on a projector or a computer: read from the other end of the hall. Phones and iPads keep theirs. */
 .sr-step { display: none; }
-@media (min-width: 1200px) and (min-aspect-ratio: 3/2) {
-  #session-run.open { --say: clamp(28px, min(3vw, 5.3vh), 84px); column-gap: 28px; grid-template-columns: minmax(0, 1fr) 41vw; }
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  #session-run.open { --say: clamp(28px, min(3.35vw, 5.6vh), 92px); column-gap: 28px; grid-template-columns: minmax(0, 1fr) 41vw; }
   #session-run .sr-at { font-size: calc(var(--say) * .5); } #session-run .sr-text { gap: 14px; } #session-run .sr-say { gap: calc(var(--say) * .4); }
-  #session-run .sr-name { font-size: calc(var(--say) * 1.15); } #session-run .sr-note, #session-run .sr-words .sr-note { font-size: var(--say); line-height: 1.28; }
+  #session-run .sr-name { font-size: calc(var(--say) * 1.15); -webkit-line-clamp: 3; line-clamp: 3; max-height: none; } #session-run .sr-note, #session-run .sr-words .sr-note { font-size: var(--say); line-height: 1.28; }
   #session-run .sr-step { display: block; flex-shrink: 0; order: 1; margin: 0; padding: .3em .5em; border-left: 6px solid #60a5fa; border-radius: 0 12px 12px 0; background: #13294b; font-size: var(--say); line-height: 1.25; font-weight: 700; min-height: 3.1em; } #session-run:has(.sr-words) .sr-step { display: none; }
   #session-run .sr-side .sr-clock { font-size: calc(var(--say) * 1.3); } #session-run .sr-side .sr-clock::before, #session-run .sr-words .sr-clock::before { font-size: 18px; }
 }

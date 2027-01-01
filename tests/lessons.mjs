@@ -303,16 +303,29 @@ once('every lesson says its number and leads to the next one, the last one to th
   same(order.filter(f => data(f).no === 1).map(f => f.split('/')[2]), ['pass-and-move', 'stop-look-pass', 'catch-throw-move', 'racket-and-ball', 'paddle-and-kitchen'], 'the first ones');
 });
 once('the letters are explained once on the page, under the first drawing, and once on the sheet', () => {
-  const words = 'A, B, C, D = one group. X = the other team or the defender. All six groups play at the same time.';
+  const words = 'A, B, C, D = the players of one group. X = the other team or the defender. From drill 1 on, all six groups play at the same time.';
   for (const [f, text] of LESSONS) { const [page, sheet] = text.split('<div class="sheet"'); same([page.split(words).length, sheet.split(words).length], [2, 2], f); assert(page.indexOf(words) > page.indexOf('data-board="0"') && page.indexOf(words) < page.indexOf('data-part="1"'), `${f}: not under the first drawing`); }
 });
-test('the class view on a large screen: words of 48 pixels and more, and the sentence of the step that moves', async () => {
-  for (const [width, height, large] of [[1920, 1080, 48], [1366, 768, 34]]) {
+test('the class view from 1000 pixels: large words, nothing cut, and the sentence of the step that moves', async () => {
+  for (const [width, height, large] of [[1920, 1080, 56], [1366, 768, 40], [1180, 820, 38], [1024, 768, 33], [1093, 614, 33]]) {
     const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' }), page = await ctx.newPage(); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message)); await page.route(u => u.origin !== BASE, r => r.abort());
     await page.goto(BASE + AT); await page.click('#show'); await page.waitForSelector('#session-run.open .sr-stage svg'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => document.querySelector('.sr-at').textContent.startsWith('2'));
     const sizes = await page.evaluate(() => ['.sr-note', '.sr-step', '.sr-name'].map(q => parseFloat(getComputedStyle(document.querySelector(q)).fontSize))); assert(sizes.every(s => s >= large) && sizes[2] > sizes[0], `${width}: ${sizes}`);
     const says = JSON.parse(await page.locator('#lesson').textContent()).parts[1].says.map(s => s.say), seen = new Set(); for (let i = 0; i < 60 && seen.size < 2; i++) { seen.add(await page.locator('.sr-step').textContent()); await page.waitForTimeout(150); }
     assert(seen.size > 1 && [...seen].every(s => says.includes(s)), [...seen].join(' | ')); await close({ ctx, page });
+  }
+  // The lessons with the most to read: on an iPad on its side and a small laptop nothing is cut.
+  for (const [width, height] of [[1024, 768], [1093, 614]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' }), page = await ctx.newPage(); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message)); await page.route(u => u.origin !== BASE, r => r.abort());
+    for (const at of ['pickleball/serve-and-two-bounces', 'volleyball/the-overhead-pass', 'football/two-against-one', 'basketball/pass-and-move']) {
+      await page.goto(`${BASE}/lessons/${at}/`); await page.click('#show'); const says = JSON.parse(await page.locator('#lesson').textContent()).parts.map(p => (p.says || []).map(s => s.say).sort((a, b) => b.length - a.length)[0]);
+      for (const [i, longest] of says.entries()) {
+        await page.waitForFunction(n => document.querySelector('.sr-at')?.textContent.startsWith(n), `${i + 1}`);
+        const cut = await page.evaluate(t => { if (t) document.querySelector('.sr-step').textContent = t; return ['.sr-name', '.sr-note', '.sr-say', '.sr-text'].filter(q => { const e = document.querySelector(q); return e.scrollHeight > e.clientHeight + 4 || e.scrollWidth > e.clientWidth + 1; }); }, longest); same(cut, [], `${width} x ${height}, ${at}, block ${i + 1}: cut`);
+        await page.keyboard.press('ArrowRight');
+      }
+    }
+    await close({ ctx, page });
   }
   for (const size of ['iPhone', 'iPad']) { const o = await open(size); await o.page.click('#show'); await o.page.waitForSelector('#session-run.open .sr-stage svg'); assert(!await o.page.locator('.sr-step').isVisible(), `${size}: it was to stay as it is`); await close(o); }
 });
