@@ -7,8 +7,8 @@
  * Usage:  node tests/run.mjs [folder]     node tests/run.mjs --list
  *
  * GitHub runs the files in parts, side by side (.github/workflows/smoke.yml):
- *   node tests/run.mjs --part=2/5 --report=2.json     one part
- *   node tests/run.mjs --check=<folder> --parts=5     did the parts run everything once?
+ *   node tests/run.mjs --part=2/7 --report=2.json     one part
+ *   node tests/run.mjs --check=<folder> --parts=7     did the parts run everything once?
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -31,23 +31,23 @@ if (args.includes('--list')) { console.log(files.join('\n')); process.exit(0); }
 // How long the slow files take on GitHub, in seconds. It only decides which part
 // a file goes to: one that is not here, or takes longer by now, still runs.
 const SECONDS = {
-  'smoke.mjs': 410, 'watch-window.mjs': 405, 'plays.mjs': 310, 'paywall-recovery.mjs': 285, 'play-shared.mjs': 255, 'match-day-app.mjs': 220,
-  'phone-bars.mjs': 190, 'find-session.mjs': 185, 'first-ten-seconds.mjs': 185, 'who-is-on.mjs': 175, 'toolbar-tidy.mjs': 150,
-  'what-would-you-play.mjs': 140, 'match-day-past.mjs': 135, 'cookie-choice.mjs': 130, 'match-day-board.mjs': 125, 'phone-board.mjs': 120,
-  'first-use.mjs': 110, 'follow-links.mjs': 100, 'two-free-plays.mjs': 100, 'website-order.mjs': 90, 'install-banner.mjs': 80,
-  'match-day-next.mjs': 75, 'keep-drawings.mjs': 70, 'player-menu.mjs': 70, 'windows.mjs': 70, 'match-day.mjs': 65, 'ad-pages.mjs': 60,
-  'double-purchase.mjs': 60, 'free-session.mjs': 60, 'match-day-pages.mjs': 60, 'match-day-rugby.mjs': 60, 'session-builder.mjs': 60,
-  'session-run.mjs': 60, 'session-share.mjs': 60, 'plays-button.mjs': 55, 'tell-moving-plays.mjs': 55, 'account-plays.mjs': 50,
-  'one-position.mjs': 50, 'pending-checkout.mjs': 50, 'free-share.mjs': 45, 'google-first-tap.mjs': 45, 'large-courts.mjs': 45,
-  'match-day-sheet.mjs': 45, 'open-court.mjs': 45, 'paywall-signin.mjs': 45, 'session-example.mjs': 45, 'session-words.mjs': 45,
-  'way-to-pro.mjs': 45, 'club-look.mjs': 40, 'first-visit.mjs': 40, 'free-tools.mjs': 40, 'match-day-rotations.mjs': 40, 'rotation.mjs': 40,
-  'phase-bar.mjs': 35, 'undo.mjs': 35, 'fast-start.mjs': 30, 'moving-plays.mjs': 30, 'password-eye.mjs': 30, 'board-draft.mjs': 25,
-  'clear-and-reachable.mjs': 25, 'login-focus.mjs': 25, 'match-day-sports.mjs': 25, 'pe-page.mjs': 25, 'session-print.mjs': 25, 'signed-in.mjs': 25,
-  'click-ids.mjs': 20, 'library.mjs': 20, 'small-phones.mjs': 20, 'watch-steps.mjs': 20, 'auth-domain.mjs': 15, 'contrast.mjs': 15,
-  'easier-editing.mjs': 15, 'homepage.mjs': 15, 'player-size.mjs': 15, 'works-offline.mjs': 15, 'match-day-lines.mjs': 10,
-  'match-day-volleyball.mjs': 5,
+  'smoke.mjs': 435, 'watch-window.mjs': 310, 'paywall-recovery.mjs': 285, 'match-day-app.mjs': 220, 'phone-bars.mjs': 190, 'plays.mjs': 185,
+  'who-is-on.mjs': 175, 'toolbar-tidy.mjs': 150, 'cookie-choice.mjs': 130, 'phone-board.mjs': 120, 'play-shared.mjs': 240, 'first-use.mjs': 110,
+  'follow-links.mjs': 100, 'website-order.mjs': 90, 'install-banner.mjs': 80, 'keep-drawings.mjs': 70, 'player-menu.mjs': 70, 'windows.mjs': 70,
+  'double-purchase.mjs': 60, 'session-builder.mjs': 60, 'plays-button.mjs': 55, 'session-words.mjs': 45, 'tell-moving-plays.mjs': 55, 'account-plays.mjs': 50,
+  'one-position.mjs': 50, 'pending-checkout.mjs': 50, 'free-share.mjs': 45, 'google-first-tap.mjs': 45, 'large-courts.mjs': 45, 'open-court.mjs': 45,
+  'paywall-signin.mjs': 45, 'session-run.mjs': 45, 'two-free-plays.mjs': 45, 'club-look.mjs': 40, 'first-visit.mjs': 40, 'first-ten-seconds.mjs': 100, 'session-example.mjs': 45, 'free-session.mjs': 80, 'way-to-pro.mjs': 45, 'find-session.mjs': 150, 'free-tools.mjs': 40,
+  'match-day-board.mjs': 90, 'phase-bar.mjs': 35, 'session-share.mjs': 60, 'undo.mjs': 35, 'fast-start.mjs': 30, 'match-day.mjs': 30,
+  'moving-plays.mjs': 30, 'password-eye.mjs': 30, 'board-draft.mjs': 25, 'clear-and-reachable.mjs': 25, 'login-focus.mjs': 25,
+  'match-day-next.mjs': 40, 'match-day-sheet.mjs': 25, 'match-day-sports.mjs': 25, 'match-day-rugby.mjs': 25, 'match-day-lines.mjs': 25, 'match-day-volleyball.mjs': 20, 'match-day-pages.mjs': 60, 'pe-page.mjs': 25, 'signed-in.mjs': 25, 'click-ids.mjs': 20, 'library.mjs': 20, 'small-phones.mjs': 20,
+  'watch-steps.mjs': 20, 'auth-domain.mjs': 15, 'contrast.mjs': 15, 'easier-editing.mjs': 15, 'homepage.mjs': 15, 'player-size.mjs': 15,
+  'rotation.mjs': 40, 'works-offline.mjs': 15,
 };
 const SMOKE_PIECES = 3;   // smoke.mjs reads which piece to run from PART
+
+// times.json has what the files really took there, the longest of several runs. It counts
+// before the list above, which is for a new file until its time is measured.
+Object.assign(SECONDS, JSON.parse(fs.readFileSync(path.join(path.dirname(SELF), 'times.json'), 'utf8')));
 
 const everything = files.flatMap(f => f === 'smoke.mjs'
   ? Array.from({ length: SMOKE_PIECES }, (_, i) => ({ name: `${f} ${i + 1}/${SMOKE_PIECES}`, file: f, piece: `${i + 1}/${SMOKE_PIECES}`, seconds: SECONDS[f] / SMOKE_PIECES }))
@@ -66,13 +66,14 @@ function split(count) {
 // ── The check at the end ─────────────────────────────────────────────────────
 if (option('check')) {
   const count = Number(option('parts'));
-  const problems = [], ran = [], took = {};
+  const problems = [], ran = [], took = {}, minutes = [];
   for (let i = 1; i <= count; i++) {
     let r;
     try { r = JSON.parse(fs.readFileSync(path.join(option('check'), `${i}.json`), 'utf8')); }
     catch { problems.push(`part ${i} left no report`); continue; }
     if (r.part !== i || r.of !== count) problems.push(`the report of part ${i} is from part ${r.part} of ${r.of}`);
     if (!r.ran.length) problems.push(`part ${i} ran nothing`);
+    minutes.push(Math.round(r.ran.reduce((m, x) => m + x.seconds, 0) / 60));
     for (const x of r.ran) { const f = x.name.split(' ')[0]; took[f] = (took[f] || 0) + x.seconds; ran.push(x.name); if (!x.passed) problems.push(`${x.name} failed`); }
   }
   for (const name of new Set([...everything.map(x => x.name), ...ran])) {
@@ -82,7 +83,9 @@ if (option('check')) {
   if (!count || !files.length) problems.push('nothing to check');
   // Enough slow files that count as quick ones, and a part runs out of time.
   const slow = Object.entries(took).filter(([f, s]) => s > 40 && s > 2 * (SECONDS[f] || 2)).map(([f, s]) => `${f} ${s} s`);
-  if (slow.length) console.log(`Slower than planned, SECONDS in tests/run.mjs needs the new times: ${slow.join(', ')}`);
+  if (slow.length) console.log(`Slower than planned, tests/times.json needs the new times: ${slow.join(', ')}`);
+  console.log(`Minutes of each part: ${minutes.join(', ')}`);
+  if (Math.max(...minutes) >= 20) console.log('A part comes near its limit: take one part more in .github/workflows/smoke.yml');
   console.log(problems.length ? `Not everything passed:\n${problems.map(p => `  ✗ ${p}`).join('\n')}` : `All ${files.length} files passed, in ${count} parts`);
   process.exit(problems.length ? 1 : 0);
 }
