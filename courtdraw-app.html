@@ -10476,6 +10476,8 @@ function windowChanged(w) {
     if (at === document.body || w.contains(at)) (under ? under.firstElementChild : _focusBefore).focus({ preventScroll: true });
     if (!under) _focusBefore = null;
   }
+  // "Watch it move" finds no place under a window: it looks again when the last one is gone.
+  if (!isOpen(w) && !openWindow() && !_row && document.getElementById('watch-cue').hidden) watchCueSoon();
 }
 atStart(() => {
   const watch = new MutationObserver(list => new Set(list.map(m => m.target)).forEach(windowChanged));

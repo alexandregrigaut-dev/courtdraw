@@ -234,7 +234,8 @@ test('a play opened by its link has the same button on a computer: the same word
 
 test('without a place on the court the button stands in the row under it, and does the same', async () => {
   const { ctx, page } = await open('narrowest phone', { court: 'tennis_singles' }); await library(page, 'tennis_i_formation'); const r = await rowSays(page, /^Step by step:$/, 'row'); assert(r.buttons.join() === '▶ Watch it move · Pro', r.buttons.join());
-  await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); await page.evaluate(() => closeModal('modal-paywall')); await rowSays(page, /^Step by step/, 'after the window'); await draw(page); assert(!/step by step/i.test((await row(page))?.words || ''), 'after a change'); fine(page); await ctx.close();
+  await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); await settle(page);   // as long as somebody reads it
+  await page.evaluate(() => closeModal('modal-paywall')); await rowSays(page, /^Step by step/, 'after the window'); await draw(page); assert(!/step by step/i.test((await row(page))?.words || ''), 'after a change'); fine(page); await ctx.close();
 });
 
 test('the button goes with the first change, comes back with Undo, and is not there on their own play or under a window, on a phone and on a computer', async () => {
