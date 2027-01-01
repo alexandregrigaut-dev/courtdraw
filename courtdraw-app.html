@@ -640,8 +640,8 @@ body.portrait-mode .bs-words { flex: 1; }
   justify-content: center; flex-wrap: wrap;
   pointer-events: none;
 }
-#return-visitor-banner.visible { display: flex; animation: slideDown 0.3s ease; }
-@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+#return-visitor-banner.visible { display: flex; animation: noteIn 0.3s ease; }   /* not from above: it would pass over the header */
+@keyframes noteIn { from { opacity: 0; } }
 #return-visitor-banner p { color: #fff; font-size: 13px; font-weight: 600; margin: 0; }
 #return-visitor-banner .rv-cta { background: #fff; color: #1d4ed8; border: none; border-radius: 8px; padding: 5px 14px; font-size: 12px; font-weight: 800; cursor: pointer; pointer-events: auto; }
 #return-visitor-banner .rv-cta[hidden] { display: none; }
