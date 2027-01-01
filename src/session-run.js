@@ -57,6 +57,15 @@
   .sr-of { display: none; } .sr-at { flex: 1; } .sr-text { height: auto; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; }
   .sr-side { flex-direction: row; justify-content: space-between; }
 }
+/* The own sentence of a play is longer than most notes. On an upright phone the words of such a
+   session go under the clock, over the whole width, and that in every block: nothing jumps. */
+.sr-text .sr-note.own { font-size: 14px; line-height: 1.3; }
+@media (min-width: 700px) and (min-height: 701px) { .sr-text .sr-note.own { font-size: 17px; } }
+@media (max-width: 359px), (max-height: 330px) { .sr-text .sr-note.own { font-size: 13px; line-height: 1.2; } .sr-say { gap: 0; } }
+@media (max-width: 699px) and (max-aspect-ratio: 5/4) {
+  #session-run.says .sr-text { height: 130px; gap: 2px 10px; grid-template: "name clock" auto "note note" minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  #session-run.says .sr-say { display: contents; } #session-run.says .sr-side { grid-area: clock; } #session-run.says .sr-text .sr-note { grid-area: note; }
+}
 @media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 104px; padding: 0 4px; font-size: 12.5px; } }
 @media (min-aspect-ratio: 5/4) and (max-height: 700px) { #session-run .sr-bar button { min-height: 64px; font-size: 17px; padding: 0 8px; } }
 </style>`);
@@ -116,9 +125,9 @@
     if (!steps?.inApp || !mayWatch(id)) return null;   // without Pro, a play of Pro is its drawing
     return pages[id] ||= _stepsPage(steps.href).then(stepsFrom).catch(() => null);
   }
-  // Without Pro a play of Pro stands still, and so does an own one in steps. One that a
-  // coach sent by link moves. Why it stands is said once it is known who is looking.
-  const stands = p => (p.libraryId ? !!window.stepsOf?.(p.libraryId)?.inApp && !mayWatch(p.libraryId) : !run.shared && blockPlay(p)?.phases?.length > 1 && !state.isPro && !state.isClub);
+  // Without Pro a play of Pro stands still, and so does an own one in steps, except the
+  // one that moves for free. One that a coach sent by link moves. Why it stands is said once it is known who is looking.
+  const stands = p => (p.libraryId ? !!window.stepsOf?.(p.libraryId)?.inApp && !mayWatch(p.libraryId) : !run.shared && blockPlay(p)?.phases?.length > 1 && !state.isPro && !state.isClub && !movesForFree(p.tacticId));
   const forPro = p => !!(window.__signInKnown && !planUnknown() && stands(p));
   function moving(steps) {
     const me = { ...steps, drawing: null };
@@ -128,16 +137,33 @@
     me.motion = window.playMotion({ moves: steps.moves, svgs: [me.drawing], read: steps.read, show: s => button(s.playing, s.over) });
     return { fit: me.fit, stop: () => me.motion.stop(), play: () => me.motion.play(), playing: () => me.motion.playing(), still: me.motion.still };
   }
+  // The page of the 5-1 Rotation shows six rotations and has no steps to take from it.
+  // What moves in the play is drawn in it: the player at the start of a dashed line runs along it.
+  function waysOf(play) {
+    const near = (t, [x, y]) => Math.hypot(t.pct[0] * 1000 - x, t.pct[1] * 600 - y) < 30;
+    const ways = play.objects.filter(o => o.type === 'dashed-arrow').map(o => [play.tokens.findIndex(t => near(t, o.points[0])), o.points]).filter(([i]) => i >= 0);
+    return ways.length ? ways : null;
+  }
+  function along({ objects, tokens }, ways, time) {
+    const k = time * time * (3 - 2 * time), at = new Map(ways.map(([i, points]) => {
+      const long = points.slice(1).map((p, n) => Math.hypot(p[0] - points[n][0], p[1] - points[n][1]));
+      let left = k * long.reduce((a, b) => a + b), n = 0;
+      while (n < long.length - 1 && left > long[n]) left -= long[n++];
+      const [a, b] = [points[n], points[n + 1]], part = Math.min(1, left / long[n]);
+      return [i, [(a[0] + (b[0] - a[0]) * part) / 1000, (a[1] + (b[1] - a[1]) * part) / 600]];
+    }));
+    return { objects, tokens: tokens.map((t, i) => (at.has(i) ? { ...t, pct: at.get(i) } : t)) };
+  }
   // A play of the coach, or a ready-made one without its page: painted like the board,
   // with the court as large as the room allows. Upright on an upright phone, as the
   // board stands there, and where it is larger.
-  async function painted(play) {
+  async function painted(play, ways) {
     const phases = play.phases?.length ? play.phases : [{ objects: play.objects, tokens: play.tokens?.length ? play.tokens : getDefaultTokensForCourt(play.courtId) }];
-    const c = document.createElement('canvas'), last = phases.length - 1, still = matchMedia('(prefers-reduced-motion: reduce)').matches, [x1, y1, x2, y2] = room(play.courtId, phases);
+    const c = document.createElement('canvas'), last = ways ? 1 : phases.length - 1, still = matchMedia('(prefers-reduced-motion: reduce)').matches, [x1, y1, x2, y2] = room(play.courtId, phases);
     let art = null, k = 0, up = false, time = 0, before = 0, frame = 0, asked = 0;
     const paint = () => {
       if (!art) return;
-      const f = frameAt(phases, time, !still), oc = c.getContext('2d'), dot = c.width / parseFloat(c.style.width);
+      const f = ways ? along(phases[0], ways, still ? Math.floor(time) : time) : frameAt(phases, time, !still), oc = c.getContext('2d'), dot = c.width / parseFloat(c.style.width);
       oc.setTransform(1, 0, 0, 1, 0, 0);
       if (up) oc.setTransform(0, 1, -1, 0, y2 * k, -x1 * k); else oc.translate(-x1 * k, -y1 * k);
       oc.drawImage(art.ground, 0, 0, 1000 * k, 600 * k);
@@ -197,7 +223,7 @@
     $('.sr-at').textContent = `${at + 1} of ${all.length}`;
     $('.sr-of').textContent = run.session.name;
     $('.sr-name').textContent = blockName(p);
-    note.textContent = p.note || ''; note.scrollTop = 0;
+    note.textContent = blockWords(p); note.classList.toggle('own', !p.note); box.classList.toggle('says', all.some(b => !b.note && blockWords(b))); note.scrollTop = 0;
     $('.sr-back').disabled = !at;
     $('.sr-next span').textContent = after ? 'Next' : 'Finish';
     $('.sr-next small').textContent = after ? blockName(after) : '';
@@ -217,7 +243,7 @@
     const steps = page && await Promise.race([page, new Promise(r => setTimeout(r, 1500, null))]);
     if (!still()) return;
     let next = null;
-    try { next = steps ? moving(steps) : await painted(stands(p) && play.phases?.length ? { ...play, phases: play.phases.slice(0, 1) } : play); } catch (err) { console.warn('[CourtDraw] session:', err); }
+    try { next = steps ? moving(steps) : await painted(stands(p) && play.phases?.length ? { ...play, phases: play.phases.slice(0, 1) } : play, p.libraryId && window.stepsOf?.(p.libraryId)?.inApp === false && waysOf(play)); } catch (err) { console.warn('[CourtDraw] session:', err); }
     if (!still()) { next?.stop(); return; }
     mover = next;
     if (page && !steps) page.then(s => { if (s && still() && mover === next) { next?.stop(); mover = moving(s); begin(at); } });
@@ -343,9 +369,9 @@
   $('.sr-clock').onclick = () => { if (run.since) rest(); else run.since = Date.now(); clock(); keep(); };
 
   // A training to try without Pro: plays that move for free, of the sport of the court
-  // where there are any (of volleyball one moves here).
+  // where there are any.
   window.sessionExample = () => {
-    const free = _libraryPlays().filter(p => window.stepsOf?.(p.id)?.inApp && stepsOf(p.id).free), here = window.sessionBuilder.sportOf(state.courtId), sport = free.some(p => p.sport === here) ? here : 'Basketball';
+    const free = _libraryPlays().filter(p => window.stepsOf?.(p.id)?.free), here = window.sessionBuilder.sportOf(state.courtId), sport = free.some(p => p.sport === here) ? here : 'Basketball';
     const notes = ['Walk through it first, then at match speed.', 'Change roles after a few turns.'];
     return { id: 'example', ts: 0, name: `${sport} training, an example`, plays: [
       { kind: 'warmup', name: 'Warm-up', duration: 10, note: 'Easy pace to start. Your notes for each block stand here.' },

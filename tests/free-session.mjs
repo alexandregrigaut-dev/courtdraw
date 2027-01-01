@@ -190,10 +190,10 @@ test('with Pro and Club all is as before: the list first, no Pro mark, as many a
 });
 
 // ── The example ──
-test('"Try an example" stands in the empty session, leads back to it, and is gone once there is a block', async () => {
+test('"Try an example" stands in the empty session, leads to a copy of it, and is gone once there is a block', async () => {
   for (const size of Object.keys(SCREENS)) { const { ctx, page } = await open({ size }); await sessionsButton(page); await building(page); const b = named(page, 'Try an example');
     await b.scrollIntoViewIfNeeded(); const r = await b.boundingBox(); assert(r && r.height >= 43.5 && r.x >= 0 && r.x + r.width <= SCREENS[size][0], `${size}: ${JSON.stringify(r)}`); await press(page, b); await page.locator('#session-run.open').waitFor(); for (let i = 0; i < 4; i++) await press(page, '.sr-next');
-    same(await page.innerText('.sr-next'), 'Make your own training', 'button'); await press(page, '.sr-next'); await building(page); same([await page.locator('.sb-block').count(), await page.locator('#modal-paywall.open, #modal-feature-preview.open, #session-run.open').count()], [0, 0], `${size}: an empty session`);
+    same(await page.innerText('.sr-next'), 'Make your own training', 'button'); await press(page, '.sr-next'); await building(page); same([await page.locator('.sb-block').count(), await page.locator('#modal-paywall.open, #modal-feature-preview.open, #session-run.open').count()], [4, 0], `${size}: a copy`); await press(page, named(page, 'Start empty')); same(await page.locator('.sb-block').count(), 0, `${size}: an empty session`);
     await add(page); same(await page.locator('.sb-try').count(), 0, 'with a block'); same([await names(page), (await count(page, 'button_use')).map(e => e.button).filter(b => b !== 'sessions'), (await count(page, 'session_started')).length], [[], ['session_example'], 0], 'nothing is kept'); same(page.wrong, [], 'errors'); await ctx.close(); }
 });
 
@@ -215,9 +215,9 @@ test('the link: an own play in steps goes out with its first step only, with Pro
   for (const plan of ['free', 'pro']) { const o = await open({ who: somebody(MIX), plan }); const link = await linkFrom(o.page); await o.ctx.close(); const { ctx, page } = await open({ plays: [], address: link }); await page.locator('#session-cover.open').waitFor();
     same(await page.evaluate(() => sharedSessionData.plays.filter(p => p.play).map(p => [p.play.name, p.play.phases?.length || 1])), [['Give and move', plan === 'pro' ? 3 : 1], ['Thumbs up', 1]], plan); same(page.wrong, [], 'errors'); await ctx.close(); }
 });
-test('the print carries the mark of the free picture, with Pro it does not', async () => {
-  for (const plan of ['free', 'pro']) { const { ctx, page } = await open({ size: 'computer', who: somebody(MIX), plan }); await sessionsButton(page); await page.evaluate(() => { window.marked = 0; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { if (t === 'courtdraw.app') marked++; return f.call(this, t, ...a); }; });
-    const [paper] = await Promise.all([ctx.waitForEvent('page'), press(page, '[title="Print or PDF"]')]); await paper.waitForSelector('figure img'); const pictures = await paper.locator('figure img').count(); same([pictures, await page.evaluate(() => marked)], [6, plan === 'free' ? 6 : 0], plan); await ctx.close(); }
+test('the print carries the line of CourtDraw at its foot, with Pro it does not', async () => {
+  for (const plan of ['free', 'pro']) { const { ctx, page } = await open({ size: 'computer', who: somebody(MIX), plan }); await sessionsButton(page);
+    const [paper] = await Promise.all([ctx.waitForEvent('page'), press(page, '[title="Print or PDF"]')]); await paper.waitForSelector('main li svg'); same([await paper.locator('main li').count(), /Made with CourtDraw/.test(await paper.locator('body').innerText())], [MIX.plays.length, plan === 'free'], plan); await ctx.close(); }
 });
 
 // ── The account ──
