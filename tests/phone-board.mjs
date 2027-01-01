@@ -117,7 +117,7 @@ test('the court name is shown in full, whatever the court; beside "Plays" on a p
 
 test('from 600 px on every court name is whole, in a shorter form below 768 px, and every button keeps its name', async () => {
   const wrong = [];
-  await Promise.all([[600, 960], [640, 900], [680, 900], [719, 900], [720, 960], [744, 1133], [767, 1000], [768, 1024]].map(async ([w, h]) => {
+  await Promise.all([[600, 960], [640, 900], [680, 900], [719, 900], [720, 960], [744, 1133], [750, 343], [767, 1000], [768, 1024]].map(async ([w, h]) => {
     const { ctx, page } = await open([w, h], { courtdraw_free_court: 'football_full' });
     wrong.push(...await page.evaluate(w => {
       const chip = document.getElementById('court-name-chip'), out = [];
@@ -126,6 +126,7 @@ test('from 600 px on every court name is whole, in a shorter form below 768 px, 
         const c = COURTS.find(c => c.id === id); setCourtChip(c); const said = chip.innerText.replace(/[^\w()/ -]/g, '').trim(), want = w < 768 ? name : c.name; if (said !== want) out.push(`${w}: "${said}" and not "${want}"`);
         if (!chip.textContent.includes(c.name) || !document.title.includes(c.name)) out.push(`${w}: ${c.name} is lost`);
       }
+      if (w >= 720 && !/Sessions|Training/.test(document.getElementById('btn-sessions').innerText)) out.push(`${w}: the word beside the calendar is gone`);
       for (const b of document.querySelectorAll('#app-header button')) if (b.getClientRects().length) { const r = b.getBoundingClientRect(); if (b.id !== 'pro-badge' && (r.height < 36 || r.width < 38) || r.right > innerWidth || !(b.getAttribute('aria-label') || b.innerText.trim() || b.title)) out.push(`${w}: ${b.id} ${Math.round(r.width)}x${Math.round(r.height)}`); }
       return out;
     }, w)); await ctx.close();
