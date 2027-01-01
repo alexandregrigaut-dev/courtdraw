@@ -373,13 +373,13 @@ once('with the setting for Pro on, the first lesson of a sport is complete and t
 for (const size of Object.keys(SCREENS)) test(`Pro, ${size}: who is not signed in sees the warm-up and what Pro gives, and nothing more is loaded`, async () => {
   const o = await locked(undefined, { size }), { page, ctx } = o; same(await drawings(page), 1, 'drawings'); same(await wide(page), 0, 'too wide');
   for (const q of BUTTONS) { await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await page.click(q); await page.waitForFunction(() => document.activeElement.closest('#pro')); }
-  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/login.html?checkout=proMonthly', '/pe-teachers/#pro-plan', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
+  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/login.html?checkout=proYearly', '/login.html?checkout=proMonthly', '/pe-teachers/#pro-plan', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
   same(await page.evaluate(() => [...document.querySelectorAll('.order a, .screen .btn')].filter(a => a.getBoundingClientRect().height < 44 || a.hash && !document.querySelector(a.hash) && a.pathname === location.pathname).length), 0, 'small buttons or links to nowhere');
   same(ctx.asked, [], 'Firebase was loaded'); await close(o);
 });
 test('who starts Pro from a lesson finds the way back to it after the payment, and the lesson is open', async () => {
   const PAID = '/success.html?session_id=cs_test&plan=pro&value=6&interval=month&trial=true', CLUB = PAID.replace('plan=pro', 'plan=club'), buttons = page => page.locator('.card a:not([data-cookie-settings])').evaluateAll(l => l.map(a => `${a.textContent} ${a.getAttribute('href')}`)), APP = 'Open the app → /courtdraw-app.html';
-  for (const from of ['#pro .main', '#pro .pro-more a:first-child']) {
+  for (const from of ['#pro .main', '#pro .pro-month', '#pro a[href$="#pro-plan"]']) {
     // The message about the payment is still on its way: on the server the plan is the old one.
     const o = await locked({ plan: 'free' }), { page } = o; await page.waitForFunction(() => localStorage.getItem('cd_lessons_pro') === 'no coach'); await page.evaluate(() => document.addEventListener('click', e => e.preventDefault())); await page.click(from); await page.goto(PRO_BASE + PAID);
     same(await buttons(page), [`Back to your lesson → ${LOCKED}`, APP], from); for (const a of await page.locator('.card a:not([data-cookie-settings])').all()) assert((await a.boundingBox()).height >= 40, 'too small'); same(await wide(page), 0, 'too wide');
@@ -390,10 +390,13 @@ test('who starts Pro from a lesson finds the way back to it after the payment, a
 });
 test('Pro: what the lesson says about the price is what the price block says, in the currency of the visitor, and the other free lessons are one tap away', async () => {
   const home = read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0];
+  const table = text => text.match(/const euro = .*about = .*/)[0]; for (const f of ['login.html', 'courtdraw-app.html']) same(table(PRO_ON.get(LOCKED.slice(1) + 'index.html')), table(read(f)), `the prices of the lesson and of ${f}`);
   for (const [zone, money] of [['Europe/Budapest', 'EUR'], ['Europe/London', 'GBP'], ['America/Chicago', 'USD'], ['America/Toronto', 'CAD'], ['Australia/Sydney', 'AUD'], ['Pacific/Auckland', 'AUD'], ['Asia/Tokyo', 'EUR']]) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, timezoneId: zone, serviceWorkers: 'block' }), page = await ctx.newPage(); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message)); await ctx.route(u => u.origin !== PRO_BASE, r => r.abort());
     const [, sign, month, year] = home.match(new RegExp(`${money}: \\{ symbol: '([^']+)', proMonthly: (\\d+), proYearly: (\\d+)`)), about = money === 'EUR' ? '' : 'about ';
-    await page.goto(PRO_BASE + LOCKED); const line = page.locator('.pro-price'), says = `Pro: 7 days free, then ${about}${sign}${month} a month or ${about}${sign}${year} a year.`, day = new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone }); same(await line.textContent(), `You need a card. ${sign}0 today, then ${about}${sign}${month} every month from ${day}. Cancel anytime. We e-mail you 3 days before.`, zone);
+    await page.goto(PRO_BASE + LOCKED); const line = page.locator('.pro-price'), says = `Pro: 7 days free, then ${about}${sign}${month} a month or ${about}${sign}${year} a year.`, day = new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone }); // As in the app and on the sign-in page: the euro, and outside the euro countries about how much that is.
+    const said = plan => (euro => money === 'EUR' ? `€${euro[plan]}` : `€${euro[plan]} (about ${sign}${[month, year][plan]})`)(home.match(/EUR: \{ symbol: '€', proMonthly: (\d+), proYearly: (\d+)/).slice(1));
+    same([await line.textContent(), await page.textContent('#pro .pro-month')], [`You need a card. €0 today, then ${said(1)} every year from ${day}. Cancel anytime. We e-mail you 3 days before.`, `Or pay monthly: ${said(0)}`], zone);
     const y = async q => (await page.locator(q).boundingBox()).y; assert(await y('#pro .main') < await y('.pro-price') && await y('.pro-price') < await y('.pro-more'), 'button, line, and the quiet links under it'); same(await wide(page), 0, 'too wide');
     await page.goto(`${PRO_BASE}/pe-teachers/`); assert((await page.textContent('#price-lines')).startsWith(says), `${zone}: the price block says ${await page.textContent('#price-lines')}`); await close({ ctx, page });
   }
