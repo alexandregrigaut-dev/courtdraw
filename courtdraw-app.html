@@ -447,7 +447,7 @@ body.portrait-mode .bs-words { flex: 1; }
 /* A phone: Arrow, Dash and Erase stay in sight after Players and Formations, on a narrow one
    Arrow and Erase, on the narrowest at least Arrow. Save and Share lie over the rest. */
 @media (max-width: 411px) { #toolbar [data-tool="dashed-arrow"], #toolbar [data-tool="eraser"] ~ * { order: 1; } #toolbar#toolbar { padding-left: 4px; gap: 0; } }
-@media (max-width: 459px) { #toolbar { gap: 1px; } #toolbar .tb-btn:not(#btn-save, #btn-share) { padding: 0 3px; } #toolbar #btn-formations + .tool-sep { width: 0; min-width: 0; margin: 0; } }
+@media (max-width: 459px) { #toolbar { gap: 1px; } #toolbar .tb-btn:not(#btn-save, #btn-share) { padding: 0 3px; } #toolbar #btn-formations + .tool-sep { width: 0; min-width: 0; margin: 0; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
 .tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tb-btn.pro-lock .icon { opacity: 0.6; }
