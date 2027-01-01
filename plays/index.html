@@ -276,8 +276,8 @@
 <section class="pl-top">
   <div class="container">
     <h1>Coaching Plays, Step by Step</h1>
-    <p class="pl-when">Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 15 sports move for free, with Pro all 100 plays move.</p>
-    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (100)</option><option value="basketball">Basketball (15)</option><option value="american-football">American Football (6)</option><option value="ice-hockey">Ice Hockey (6)</option><option value="field-hockey">Field Hockey (4)</option><option value="football">Football (14)</option><option value="rugby-union">Rugby (4)</option><option value="tennis">Tennis (7)</option><option value="futsal">Futsal (8)</option><option value="volleyball">Volleyball (9)</option><option value="handball">Handball (4)</option><option value="padel">Padel (6)</option><option value="pickleball">Pickleball (7)</option><option value="badminton">Badminton (4)</option><option value="netball">Netball (4)</option><option value="lacrosse">Lacrosse (2)</option></select></p>
+    <p class="pl-when">Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 15 sports move for free, with Pro all 106 plays move.</p>
+    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (106)</option><option value="basketball">Basketball (15)</option><option value="american-football">American Football (6)</option><option value="ice-hockey">Ice Hockey (8)</option><option value="field-hockey">Field Hockey (4)</option><option value="football">Football (14)</option><option value="rugby-union">Rugby (4)</option><option value="tennis">Tennis (7)</option><option value="futsal">Futsal (8)</option><option value="volleyball">Volleyball (9)</option><option value="handball">Handball (5)</option><option value="padel">Padel (6)</option><option value="pickleball">Pickleball (7)</option><option value="badminton">Badminton (4)</option><option value="netball">Netball (5)</option><option value="lacrosse">Lacrosse (4)</option></select></p>
     <script>(function () {
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
       function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; }); }
@@ -421,6 +421,16 @@
           <a href="/plays/ice-hockey/2-on-1-rush/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/icehockey_2_on_1.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/ice-hockey/2-on-1-rush/"><span style="white-space:nowrap">2-on-1</span> Rush</a><span class="pl-sport">Ice Hockey</span></div>
           <p class="play-card-desc">Use it to practice the decision that comes up on almost every odd-man rush.</p>
+        </div>
+        <div class="play-card" data-sport="ice-hockey">
+          <a href="/plays/ice-hockey/box-penalty-kill/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/icehockey_box_kill.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/ice-hockey/box-penalty-kill/">Box Penalty Kill</a><span class="pl-sport">Ice Hockey</span></div>
+          <p class="play-card-desc">Use it as the first penalty kill you teach: everybody guards one corner of the box.</p>
+        </div>
+        <div class="play-card" data-sport="ice-hockey">
+          <a href="/plays/ice-hockey/left-wing-lock/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/icehockey_left_wing_lock.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/ice-hockey/left-wing-lock/">Left Wing Lock</a><span class="pl-sport">Ice Hockey</span></div>
+          <p class="play-card-desc">Use it when you are ahead, or when the other team keeps getting rushes with more attackers than you have defenders.</p>
         </div>
         <div class="play-card" data-sport="field-hockey">
           <a href="/plays/field-hockey/penalty-corner/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/fieldhockey_penalty_corner.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
@@ -672,6 +682,11 @@
           <div class="play-card-name"><a href="/plays/handball/pivot-screen/">Pivot Screen</a><span class="pl-sport">Handball</span></div>
           <p class="play-card-desc">Use it against a flat 6-0 defence, when your backs cannot find a gap on their own.</p>
         </div>
+        <div class="play-card" data-sport="handball">
+          <a href="/plays/handball/backcourt-cross/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/handball_cross.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/handball/backcourt-cross/">Backcourt Cross</a><span class="pl-sport">Handball</span></div>
+          <p class="play-card-desc">Use it when the defenders stay on the 6-metre line and your backs come to the ball standing still.</p>
+        </div>
         <div class="play-card" data-sport="padel">
           <a href="/plays/padel/bandeja/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/padel_bandeja.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/padel/bandeja/">Bandeja</a><span class="pl-sport">Padel<b class="pl-moves">Moves free</b></span></div>
@@ -777,6 +792,11 @@
           <div class="play-card-name"><a href="/plays/netball/defend-the-centre-pass/">Defend the Centre Pass</a><span class="pl-sport">Netball</span></div>
           <p class="play-card-desc">Use it when the other team has the centre pass and always finds WA with the first ball.</p>
         </div>
+        <div class="play-card" data-sport="netball">
+          <a href="/plays/netball/centre-third-zone/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/netball_zone.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/netball/centre-third-zone/">Centre Third Zone</a><span class="pl-sport">Netball</span></div>
+          <p class="play-card-desc">Use it when the other team brings the ball out easily against one-on-one marking.</p>
+        </div>
         <div class="play-card" data-sport="lacrosse">
           <a href="/plays/lacrosse/give-and-go/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/lacrosse_give_and_go.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/lacrosse/give-and-go/">Give and Go</a><span class="pl-sport">Lacrosse<b class="pl-moves">Moves free</b></span></div>
@@ -786,6 +806,16 @@
           <a href="/plays/lacrosse/4-on-3-fast-break/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/lacrosse_4v3.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/lacrosse/4-on-3-fast-break/"><span style="white-space:nowrap">4-on-3</span> Fast Break</a><span class="pl-sport">Lacrosse<b class="pl-moves">Moves free</b></span></div>
           <p class="play-card-desc">Use it after a save or a ground ball, while one midfielder is a few steps ahead of everybody.</p>
+        </div>
+        <div class="play-card" data-sport="lacrosse">
+          <a href="/plays/lacrosse/slide-and-recover/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/lacrosse_slide.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/lacrosse/slide-and-recover/">Slide and Recover</a><span class="pl-sport">Lacrosse</span></div>
+          <p class="play-card-desc">Use it when one dodge past your first defender ends in a shot every time.</p>
+        </div>
+        <div class="play-card" data-sport="lacrosse">
+          <a href="/plays/lacrosse/goalie-clear/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/lacrosse_clear.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/lacrosse/goalie-clear/">Goalie Clear up the Side</a><span class="pl-sport">Lacrosse</span></div>
+          <p class="play-card-desc">Use it when your team wins the ball in front of the own goal and loses it again before midfield.</p>
         </div>
     </div>
     <p class="pl-links">More plays to open and draw on: <a href="/community">Community Library</a> · <a href="/sports/">All sports</a></p>
