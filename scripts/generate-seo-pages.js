@@ -1489,7 +1489,7 @@ function buildPage(sport) {
           {
             '@type': 'Question',
             name: `How do I draw ${sport.faqSport} plays online?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Open CourtDraw, select the ${sport.name} court, and use the drawing tools ${arrows ? `to drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'to drag player tokens, draw arrows (solid for passes/runs, dashed for off-ball movement), and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag the players, draw solid arrows for passes and dashed arrows for runs, and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.` },
           },
           {
             '@type': 'Question',
@@ -1808,7 +1808,7 @@ ${playsSection}
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>
-        <p>Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add'} circles and zones for areas. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
+        <p>Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>

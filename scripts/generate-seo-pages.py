@@ -1405,7 +1405,7 @@ ARROWS = {
 
 def build_json_ld(sport, url):
   arrows = ARROWS.get(sport['slug'])
-  how_answer = 'to drag the players, draw solid arrows for %s and dashed arrows for %s, and add' % arrows if arrows else 'to drag player tokens, draw arrows for passes and runs, and add'
+  how_answer = 'drag the players, draw solid arrows for %s and dashed arrows for %s, and add' % arrows if arrows else 'drag the players, draw solid arrows for passes and dashed arrows for runs, and add'
   data = {
     "@context": "https://schema.org",
     "@graph": [
@@ -1437,7 +1437,7 @@ def build_json_ld(sport, url):
           {
             "@type": "Question",
             "name": f"How do I draw {sport['faqSport']} plays online?",
-            "acceptedAnswer": {"@type": "Answer", "text": f"Open CourtDraw, select the {sport['name']} court, and use the drawing tools {how_answer} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro."},
+            "acceptedAnswer": {"@type": "Answer", "text": f"Open CourtDraw, select the {sport['name']} court, and use the drawing tools: {how_answer} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro."},
           },
           {
             "@type": "Question",
