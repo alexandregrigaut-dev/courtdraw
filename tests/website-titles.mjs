@@ -28,7 +28,7 @@ const PAGES = {
   'squash-tactics-board': ['Squash Board Online: Draw Court Diagrams Free | CourtDraw', 'Draw squash drills and patterns on a court diagram in your browser. Move the players, add shots and runs, save a picture. Free, no account.'],
   'beach-volleyball-tactics-board': ['Beach Volleyball Board Online: Draw Plays | CourtDraw', 'Free beach volleyball board for coaches. Move both pairs, draw serve, pass and attack, and send the drawing by link. No download, no account.'],
   'roller-hockey-tactics-board': ['Roller Hockey Board Online: Draw Plays Free | CourtDraw', 'Draw roller hockey plays on a rink in your browser. Drag the players, add passes, runs and shots, save a picture. Free on one rink, no account.'],
-  'guides/best-tactics-board-apps': ['Best Tactics Board Apps for Coaches: How to Choose', 'Whiteboard, drawing app, video software or tactics board: what each one does well, where it falls short, and what to check before you choose.'],
+  'guides/best-tactics-board-apps': ['Best Tactics Board Apps: Free Plans and Prices Compared', "Six tactics boards and CourtDraw side by side: sports, free plan, price, and whether a play moves. And which one suits you, also when it isn't ours."],
   compare: ['Compare Tactics Boards: Sports, Video, Install', 'Choosing a tactics board? See what to check first: your sports, sharing, video and what your club needs, before you start with one.'],
 };
 const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"');

@@ -132,6 +132,19 @@ test('without Pro and without an account, both ways in open an empty session', a
     same([await page.locator('.sb-block').count(), await page.locator('#modal-feature-preview.open, #modal-paywall.open').count(), await page.locator('#library-to-session .pro-mark').count()], [0, 0, 0], `${size}, ${way}`); same(page.wrong, [], 'errors'); await ctx.close();
   }
 });
+test('the link ?sessions=1 opens them for everybody, and no other window before or above', async () => {
+  const first = { cd_welcomed: '', courtdraw_free_court: '' };   // never here before: the welcome window would come
+  for (const [what, o] of Object.entries({ 'never here before': { storage: first }, 'on the computer': { storage: first, size: 'computer' }, guest: {}, 'who has one': { sessions: [session(1, 'Monday')] }, 'signed in, free': { who: somebody() }, 'the plan cannot be read': { who: somebody(), storage: { t_net: 'broken' } }, 'with Pro': { who: somebody(session(2, 'Tuesday')), plan: 'pro' } })) {
+    const { ctx, page } = await open({ ...o, address: '/courtdraw-app.html?sessions=1' }); await page.locator('#modal-session.open').waitFor(); await page.waitForTimeout(900);
+    same(await page.evaluate(() => [...document.querySelectorAll('.modal-backdrop.open, .modal.open, #modal-welcome.open')].map(m => m.id)), ['modal-session'], `${what}: windows`); same(await page.locator('#modal-session.building').count(), o.sessions || o.plan ? 0 : 1, `${what}: a new one`);
+    same(new URL(page.url()).search, '', `${what}: the address`); same(page.wrong, [], `${what}: errors`); await closed(page); await page.waitForTimeout(300); same(await page.locator('.modal-backdrop.open').count(), 0, `${what}: after it`); await ctx.close();
+  }
+});
+test('the link ?sessions=1 works without an answer about the account', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, serviceWorkers: 'block' }); await ctx.route(u => u.origin !== BASE, r => r.abort());
+  await ctx.addInitScript(s => { for (const k in s) localStorage.setItem(k, s[k]); }, KNOWN);
+  const page = await ctx.newPage(); await page.goto(BASE + '/app?sessions=1'); await page.locator('#modal-session.open.building').waitFor({ timeout: 8000 }); await ctx.close();
+});
 test('it is saved on this device, and is there at the next visit', async () => {
   const { ctx, page } = await open(); await make(page, 'Monday U12'); same(await names(page), ['Monday U12'], 'now'); await ready(page); same(await names(page), ['Monday U12'], 'the next visit');
   await sessionsButton(page); await page.locator('.session-row').waitFor(); same(await page.locator('.session-row-name').allTextContents(), ['Monday U12'], 'the list'); same(page.wrong, [], 'errors'); await ctx.close();
@@ -180,7 +193,7 @@ test('with Pro and Club all is as before: the list first, no Pro mark, as many a
 test('"Try an example" stands in the empty session, leads back to it, and is gone once there is a block', async () => {
   for (const size of Object.keys(SCREENS)) { const { ctx, page } = await open({ size }); await sessionsButton(page); await building(page); const b = named(page, 'Try an example');
     await b.scrollIntoViewIfNeeded(); const r = await b.boundingBox(); assert(r && r.height >= 43.5 && r.x >= 0 && r.x + r.width <= SCREENS[size][0], `${size}: ${JSON.stringify(r)}`); await press(page, b); await page.locator('#session-run.open').waitFor(); for (let i = 0; i < 4; i++) await press(page, '.sr-next');
-    same(await page.innerText('.sr-next'), 'Make your own training', 'button'); await press(page, '.sr-next'); await building(page); same([await page.locator('.sb-block').count(), await page.locator('#modal-paywall.open, #modal-feature-preview.open, #session-run.open').count()], [0, 0], `${size}: an empty session`);
+    same((await page.innerText('.sr-next')).trim(), 'Make your own training, free', 'button'); await press(page, '.sr-next'); await building(page); same([await page.locator('.sb-block').count(), await page.locator('#modal-paywall.open, #modal-feature-preview.open, #session-run.open').count()], [0, 0], `${size}: an empty session`);
     await add(page); same(await page.locator('.sb-try').count(), 0, 'with a block'); same([await names(page), (await count(page, 'button_use')).map(e => e.button).filter(b => b !== 'sessions'), (await count(page, 'session_started')).length], [[], ['session_example'], 0], 'nothing is kept'); same(page.wrong, [], 'errors'); await ctx.close(); }
 });
 
@@ -202,9 +215,9 @@ test('the link: an own play in steps goes out with its first step only, with Pro
   for (const plan of ['free', 'pro']) { const o = await open({ who: somebody(MIX), plan }); const link = await linkFrom(o.page); await o.ctx.close(); const { ctx, page } = await open({ plays: [], address: link }); await page.locator('#session-cover.open').waitFor();
     same(await page.evaluate(() => sharedSessionData.plays.filter(p => p.play).map(p => [p.play.name, p.play.phases?.length || 1])), [['Give and move', plan === 'pro' ? 3 : 1], ['Thumbs up', 1]], plan); same(page.wrong, [], 'errors'); await ctx.close(); }
 });
-test('the print carries the mark of the free picture, with Pro it does not', async () => {
-  for (const plan of ['free', 'pro']) { const { ctx, page } = await open({ size: 'computer', who: somebody(MIX), plan }); await sessionsButton(page); await page.evaluate(() => { window.marked = 0; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { if (t === 'courtdraw.app') marked++; return f.call(this, t, ...a); }; });
-    const [paper] = await Promise.all([ctx.waitForEvent('page'), press(page, '[title="Print or PDF"]')]); await paper.waitForSelector('figure img'); const pictures = await paper.locator('figure img').count(); same([pictures, await page.evaluate(() => marked)], [6, plan === 'free' ? 6 : 0], plan); await ctx.close(); }
+test('the print carries the line of CourtDraw at its foot, with Pro it does not', async () => {
+  for (const plan of ['free', 'pro']) { const { ctx, page } = await open({ size: 'computer', who: somebody(MIX), plan }); await sessionsButton(page);
+    const [paper] = await Promise.all([ctx.waitForEvent('page'), press(page, '[title="Print or PDF"]')]); await paper.waitForSelector('main li svg'); same([await paper.locator('main li').count(), /Made with CourtDraw/.test(await paper.locator('body').innerText())], [MIX.plays.length, plan === 'free'], plan); await ctx.close(); }
 });
 
 // ── The account ──

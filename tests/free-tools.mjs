@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { SPORTS } from '../match-day/teams.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -59,7 +60,7 @@ test('homepage: the section stands between the sports and the pricing, with both
     const got = await page.evaluate(() => { const s = document.getElementById('free-tools'), box = e => e.getBoundingClientRect(), cards = [...s.querySelectorAll('.tool')];
       return { before: s.previousElementSibling.id, after: s.nextElementSibling.id, words: s.innerText.replace(/\s+/g, ' '), links: [...s.querySelectorAll('a')].map(a => `${a.textContent.trim()} ${a.getAttribute('href')} ${box(a).height >= 44}`), beside: Math.abs(box(cards[0]).top - box(cards[1]).top) < 2, below: box(cards[1]).top >= box(cards[0]).bottom }; });
     assert(got.before === 'sports' && got.after === 'pricing', `between ${got.before} and ${got.after}`);
-    for (const w of ['Two Free Tools for the Match', 'Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.', 'Chart a tennis match point by point and send the numbers to the coach.', 'Free for everyone. No account.']) assert(got.words.includes(w), `"${w}" is missing: ${got.words}`);
+    for (const w of ['Two Free Tools for the Match', `Set the line-up, get a fair substitution plan, print or share it. For ${Object.keys(SPORTS).length} team sports.`, 'Chart a tennis match point by point and send the numbers to the coach.', 'Free for everyone. No account.']) assert(got.words.includes(w), `"${w}" is missing: ${got.words}`);
     assert(got.links.join() === 'Open Match Day /match-day/ true,Open Match Chart /match-chart true', got.links.join());
     assert(size === COMPUTER ? got.beside : got.below, `${size}: how the cards stand`); await ctx.close();
   }
