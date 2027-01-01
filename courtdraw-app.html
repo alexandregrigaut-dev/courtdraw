@@ -11275,6 +11275,9 @@ function init() {
   const _namedCourt = COURTS.some(c => c.id === _query.get('court'));
   const _invited = _namedCourt && _query.get('utm_source') === 'shared_board';
   _fromSharedPlay = sharedBoard ? 'shared' : _invited ? 'own' : null;
+  // ?training=<name>: one of our own trainings (src/example-trainings.json), from the pages about planning.
+  const _ours = /^[a-z-]{1,40}$/.exec(_query.get('training') || '');
+  if (_ours && !sharedBoard && !window.sharedSession) window.sharedSession = 'training=' + _ours[0];
   if (window.sharedSession) withSessionScript(() => {});   // src/session-share.js shows it
   startBars();
   buildColors();

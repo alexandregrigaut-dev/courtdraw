@@ -1,0 +1,50 @@
+{
+  "tennis-doubles": { "name": "Doubles: take the net", "target": 60, "plays": [
+    {"kind": "warmup", "name": "Warm-up", "duration": 8, "note": "Mini tennis in the service boxes, first with a bounce, then only volleys."},
+    {"libraryId": "tennis_serve_wide", "duration": 12, "note": "Two cones near the sideline of the service box. Serve, split step, next ball into the open side. Change the server after five balls."},
+    {"libraryId": "tennis_doubles_poach", "duration": 12, "note": "Feed the return by hand first. The net player says before the point: go or stay."},
+    {"kind": "water", "name": "Water break", "duration": 2},
+    {"libraryId": "tennis_approach_volley", "duration": 10, "note": "Feed a short ball. Approach down the line, split step, one volley. Then play the point out."},
+    {"kind": "game", "name": "Doubles to 11 points", "duration": 12, "note": "A point won at the net counts double. Change the server every two points."},
+    {"kind": "talk", "name": "Talk", "duration": 4, "note": "When was it right to go to the net, and when too early?"} ] },
+  "basketball-layup": { "name": "Pass, cut, layup", "target": 60, "plays": [
+    {"kind": "warmup", "name": "Warm-up", "duration": 8, "note": "Layups from both sides, then passing in pairs on the move."},
+    {"libraryId": "basketball_give_and_go", "duration": 10, "note": "A chair is the defender for the first four minutes. Two slow steps away, then a fast cut."},
+    {"libraryId": "basketball_backdoor", "duration": 10, "note": "The passer watches the defender: a hand in the passing lane means go."},
+    {"kind": "water", "name": "Water break", "duration": 2},
+    {"libraryId": "basketball_pass_and_cut", "duration": 12, "note": "Five players, five spots, no shot for the first four minutes. Count the passes. Then add the two cuts from before."},
+    {"kind": "game", "name": "5-on-5, half court", "duration": 14, "note": "A basket straight after a cut counts double."},
+    {"kind": "talk", "name": "Talk and stretch", "duration": 4, "note": "Ask: what told you to cut?"} ] },
+  "football-wing": { "name": "Attack down the wing", "target": 60, "plays": [
+    {"kind": "warmup", "name": "Warm-up", "duration": 8, "note": "Dribble and turn in a box, then passing in threes on the move."},
+    {"libraryId": "football_rondo_4v2", "duration": 10, "note": "Two squares, six players in each. Change the two defenders every minute."},
+    {"libraryId": "football_overlap_left", "duration": 12, "note": "Two against one on the wing. Cross along the ground. Change roles after every attack."},
+    {"kind": "water", "name": "Drinks break", "duration": 2},
+    {"libraryId": "football_cut_back", "duration": 10, "note": "Without defenders first. The midfielder stops at the penalty spot and waits for the ball."},
+    {"kind": "game", "name": "6v6 with two wide lanes", "duration": 15, "note": "A goal after a pass from a wide lane counts double."},
+    {"kind": "talk", "name": "Talk and cool-down", "duration": 3, "note": "Ask: when does the winger pass, and when does the winger go alone?"} ] },
+  "volleyball-attack": { "name": "From the first pass to an attack", "target": 60, "plays": [
+    {"kind": "warmup", "name": "Warm-up", "duration": 8, "note": "In pairs: throw and catch on the move, then forearm pass, then overhead pass."},
+    {"libraryId": "volleyball_w_receive", "duration": 12, "note": "Throw the ball over the net instead of serving. The setter catches the pass. Call the ball early."},
+    {"libraryId": "volleyball_pass_set_hit", "duration": 14, "note": "Toss to the setter. The hitter catches the set, later hits it. Move one place on after each ball."},
+    {"kind": "water", "name": "Water break", "duration": 2},
+    {"libraryId": "volleyball_free_ball", "duration": 10, "note": "The coach throws easy balls over the net. Everybody calls: Free!"},
+    {"kind": "game", "name": "6-on-6", "duration": 11, "note": "Start each rally with an easy throw. Three touches win a bonus point."},
+    {"kind": "cooldown", "name": "Cool-down", "duration": 3, "note": "Ask: who takes the ball between two players?"} ] },
+  "futsal-pivot": { "name": "Play through the pivot", "target": 60, "plays": [
+    {"kind": "warmup", "name": "Warm-up", "duration": 8, "note": "Passing in pairs, stop every ball with the sole. Then change places after each pass."},
+    {"libraryId": "futsal_pivot_lay_off", "duration": 12, "note": "Without defenders: pass, lay-off, shot, change places. After five minutes add a defender behind the pivot."},
+    {"libraryId": "futsal_give_and_go_line", "duration": 10, "note": "Three players and a goalkeeper on each half. The far player always goes to the far post."},
+    {"kind": "water", "name": "Water break", "duration": 2},
+    {"libraryId": "futsal_kick_in", "duration": 8, "note": "The coach counts to four aloud. No shot after four."},
+    {"kind": "game", "name": "5v5", "duration": 16, "note": "Count four seconds at every restart. A goal after a lay-off counts double."},
+    {"kind": "talk", "name": "Talk and cool-down", "duration": 4, "note": "Ask: when may the pivot turn?"} ] },
+  "netball-centre-pass": { "name": "More goals from our centre pass", "target": 60, "plays": [
+    {"kind": "warmup", "name": "Warm-up", "duration": 8, "note": "Passing in threes on the move. Land, turn, look, pass within three seconds."},
+    {"libraryId": "netball_centre_pass", "duration": 14, "note": "WA waits for the whistle. Break at an angle, hand out. The next group starts when the first is in the goal third."},
+    {"libraryId": "netball_circle_feed", "duration": 10, "note": "One group at each circle. GS moves when WA lands."},
+    {"kind": "water", "name": "Water break", "duration": 2},
+    {"libraryId": "netball_defend_centre_pass", "duration": 8, "note": "One against one with a thrower first. Then from the whistle."},
+    {"kind": "game", "name": "7v7", "duration": 14, "note": "A goal straight from your own centre pass counts double."},
+    {"kind": "talk", "name": "Talk", "duration": 4, "note": "Ask: which first pass was free most often?"} ] }
+}

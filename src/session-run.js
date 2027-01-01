@@ -282,9 +282,16 @@
     $('.sr-play').style.visibility = 'hidden';
     $('.sr-side').prepend($('.sr-clock')); $('.sr-clock').style.visibility = 'hidden'; $('.sr-clock').style.fontSize = '';
     stage.innerHTML = `<div class="sr-words" role="status"><div class="sr-icon" aria-hidden="true">✅</div><p class="sr-done">Done: ${n} block${n > 1 ? 's' : ''}${min ? `, ${min} minute${min > 1 ? 's' : ''}` : ''}</p></div>`;
-    // Who got this training from a coach can make one: an empty one, in the same sport.
-    if (!run.shared || run.after || !mayAddSession()) return;
+    // Who got this training from a coach can make one: an empty one, in the same sport. One of ours
+    // goes on as their own.
+    if (!run.shared || run.after) return;
     const session = run.session;
+    if (session.change) {
+      stage.firstChild.insertAdjacentHTML('beforeend', '<button type="button" class="sr-make">Change this training</button>');
+      stage.querySelector('.sr-make').onclick = () => { close(); session.change(); };
+      return;
+    }
+    if (!mayAddSession()) return;
     stage.firstChild.insertAdjacentHTML('beforeend', `<button type="button" class="sr-make">Make your own training${state.isPro || state.isClub || planUnknown() ? '' : ', free'}</button>`);
     stage.querySelector('.sr-make').onclick = () => {
       try { gtag('event', 'button_use', { button: 'session_make_own', event_category: 'engagement' }); } catch {}

@@ -7,11 +7,11 @@
 //   { kind, name, duration, note? }  without a drawing
 (() => {
   if (window.sessionBuilder) return;   // two quick taps load it twice
-  const KINDS = [['warmup', 'Warm-up', 10, '🔥'], ['water', 'Water break', 2, '💧'], ['game', 'Game', 10, '🏆'], ['talk', 'Talk', 3, '💬'], ['cooldown', 'Cool-down', 5, '🧘'], ['own', 'Own block', 10, '✏️']];
+  const COPY = 'This is a copy of the example. Change what you like.', KINDS = [['warmup', 'Warm-up', 10, '🔥'], ['water', 'Water break', 2, '💧'], ['game', 'Game', 10, '🏆'], ['talk', 'Talk', 3, '💬'], ['cooldown', 'Cool-down', 5, '🧘'], ['own', 'Own block', 10, '✏️']];
   const TARGETS = [30, 45, 60, 75, 90, 120], MOST = 20, e = escHtml;
   const box = document.getElementById('modal-session'), $ = q => view.querySelector(q);
   // What is being built: id of the saved session or null, name, target, plays.
-  let now = null, copied = false, first = '', noteOpen = new Set(), sport = null, wanted = null;   // wanted: the sport they come from
+  let now = null, copied = '', first = '', noteOpen = new Set(), sport = null, wanted = null;   // wanted: the sport they come from
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #modal-session.sb .session-row .spi-move, #modal-session.sb .session-row .spi-remove { width: 44px; height: 44px; padding: 0; font-size: 15px; border-radius: 9px; }
@@ -113,7 +113,7 @@ span.sb-name { padding: 0 4px; }
       <div class="sb-line" aria-hidden="true"><i></i></div>
     </div>
     <div class="sb-body">
-      <div class="sb-plan"><p class="sb-copy" hidden>This is a copy of the example. Change what you like. <button>Start empty</button></p><ol></ol></div>
+      <div class="sb-plan"><p class="sb-copy" hidden><span></span> <button>Start empty</button></p><ol></ol></div>
       <div class="sb-add">
         <p class="sb-label">Blocks without a drawing</p>
         <div class="sb-kinds">${KINDS.map(([k, name, , icon]) => `<button data-kind="${k}" aria-label="Add ${name}"><span aria-hidden="true">${icon}</span>${name}</button>`).join('')}</div>
@@ -142,7 +142,7 @@ span.sb-name { padding: 0 4px; }
   const thumb = t => renderTacticThumb(t.phases?.[0] ? { ...t, ...t.phases[0], courtId: t.courtId } : t);
 
   function total() {
-    $('.sb-copy').hidden = !copied || changed();
+    $('.sb-copy').hidden = !copied || changed(); $('.sb-copy span').textContent = copied || '';
     const sum = now.plays.reduce((n, p) => n + (p.duration || 0), 0), left = now.target - sum;
     $('.sb-sum').textContent = sum;
     $('.sb-of').textContent = now.target ? 'of' : 'min,';
@@ -325,20 +325,33 @@ span.sb-name { padding: 0 4px; }
   }
   const showList = () => { view.style.display = 'none'; showSessionListView(); };
   const asDraft = s => (s ? { id: s.id, name: s.name || '', target: s.target || 0, plays: JSON.parse(JSON.stringify(s.plays || [])) } : { id: null, name: '', target: 60, plays: [] });
-  const edit = s => { const d = asDraft(s); first = JSON.stringify(d); copied = false; show(d); };
-  // After the example: its blocks, to change. What its first note says about notes stays there.
-  function openCopy(example) {
-    const plays = example.plays.map(p => ({ ...p, note: p.note.replace(/ Your notes .*/, '') })), d = { ...asDraft(null), name: readDraft()?.name || '', target: plays.reduce((n, p) => n + p.duration, 0), plays };
-    first = JSON.stringify(d); copied = true; show(d); openModal('modal-session');
+  const edit = s => { const d = asDraft(s); first = JSON.stringify(d); copied = ''; show(d); };
+  // A new training with these blocks in it, as they are stored: { name, target, plays, sport }.
+  // `line` stands above them until the first change. Nothing is kept before that, only a
+  // reload of this page brings them back. What the coach has is never replaced: true when it
+  // is open, 'saved' when they have their free one already, 'draft' when one is not finished
+  // (with `instead` they have said that this one takes its place).
+  function openWith({ name = '', target, plays, sport = null, line = COPY }, { instead } = {}) {
+    if (!mayAddSession()) return 'saved';
+    if (readDraft()?.plays.length && !instead) return 'draft';
+    const d = { ...asDraft(null), name, target: target || plays.reduce((n, p) => n + (p.duration || 0), 0), plays: plays.map(p => { const b = { ...p }; if (!b.note) delete b.note; return b; }) };
+    first = JSON.stringify(d); copied = line; wanted = sport; show(d);
+    sessionIsOpen('copy'); try { sessionStorage.setItem('cd_copy', JSON.stringify({ name: d.name, target: d.target, plays: d.plays, sport, line })); } catch {}
+    openModal('modal-session');
+    return true;
   }
+  // After the example: its blocks, to change. What its first note says about notes stays there.
+  const openCopy = example => openWith({ name: readDraft()?.name || '', plays: example.plays.map(p => ({ ...p, note: p.note.replace(/ Your notes .*/, '') })) }, { instead: true });
+  const copyAgain = () => { try { return openWith(JSON.parse(sessionStorage.getItem('cd_copy'))) === true; } catch { return false; } };
   function open(own, how = {}) {
+    if (how.again === 'copy' && !readDraft() && copyAgain()) return;
     const draft = readDraft(), again = how.again && state.savedSessions.find(s => String(s.id) === how.again);
     wanted = how.sport || null;
     if (draft) {
       const from = state.savedSessions.find(s => s.id === draft.id);
-      first = JSON.stringify(asDraft(from)); copied = false; show({ ...asDraft(from), ...draft, id: from ? from.id : null });
+      first = JSON.stringify(asDraft(from)); copied = ''; show({ ...asDraft(from), ...draft, id: from ? from.id : null });
     } else if (again) edit(again);
-    else if (own && isFirst() || (how.fresh || how.again === 'new') && mayAddSession()) edit(null);
+    else if (own && isFirst() || (how.fresh || /^(new|copy)$/.test(how.again)) && mayAddSession()) edit(null);
     else showList();
     openModal('modal-session');
   }
@@ -362,9 +375,9 @@ span.sb-name { padding: 0 4px; }
   $('.sb-more').onclick = () => { view.classList.add('adding'); $('.sb-add').scrollTop = 0; };
   $('.sb-done').onclick = () => { view.classList.remove('adding'); plan.scrollTop = plan.scrollHeight; };
   $('.sb-save').onclick = save;
-  $('.sb-copy button').onclick = () => { open(true); list.querySelector('button')?.focus(); };   // as it was before the example
+  $('.sb-copy button').onclick = () => { open(true, { fresh: true, sport }); list.querySelector('button')?.focus(); };   // as it was before the example
   $('.sb-back').onclick = () => { if (changed() && !confirm('Leave without saving? Your changes are lost.')) return; dropDraft(); showList(); };
 
   box.classList.add('sb');
-  window.sessionBuilder = { open, openCopy, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
+  window.sessionBuilder = { open, openWith, openCopy, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
 })();
