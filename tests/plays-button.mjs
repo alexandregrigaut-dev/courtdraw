@@ -118,8 +118,8 @@ const order = page => page.evaluate(() => { const at = [...document.querySelecto
 const plain = all => { const out = []; for (const x of all.filter(x => !['Save', 'Share', 'More', 'Less'].includes(x))) if (out.at(-1) !== x && !(x === 'colours' && out.includes('colours'))) out.push(x); return out.filter((x, i) => !(x === '|' && (out[i + 1] === '|' || i === out.length - 1))); };
 for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: the tools stand in the new order, and none is gone`, async () => {
   const { ctx, page } = await open(size, '/app?court=football_full', { storage: { courtdraw_free_court: 'football_full' } }); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); t.scrollLeft = 0; });
-  const here = all => size === 'iPhone' ? all.filter((x, i) => !(x === '|' && all[i - 1] === 'Formations')) : all;   // a narrow phone has no room for the first line
-
+  // A narrow phone has no room for the first line, and there Erase comes before Dash.
+  const here = all => size === 'iPhone' ? all.filter((x, i) => !(x === '|' && all[i - 1] === 'Formations')).map(x => ({ Dash: 'Erase', Erase: 'Dash' })[x] || x) : all;
   same(plain(await order(page)), here(ORDER), 'open'); await page.evaluate(() => toggleToolbarExpanded()); const short = plain(await order(page)); same(short, here(['Select', 'Players', 'Formations', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', '|', 'colours', '|', 'My Plays']), 'closed'); await ctx.close();
 });
 test('Save and Share stay at the right edge while the tools scroll', async () => {
