@@ -231,8 +231,8 @@ test('beach volleyball: nothing but the net in the middle', () => assert(!/<circ
 const has = (id, ...tags) => tags.forEach(t => assert(svg(id).includes(t), `${id}: no ${t}`));
 const rects = id => [...svg(id).matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map(m => m.slice(1).map(Number).join());
 const isAt = (id, ...xs) => assert(upright(id).sort((a, b) => a - b).join() === xs.join(), `${id}: upright lines at ${upright(id).sort((a, b) => a - b).join()}`);
-test('korfball (21.5): the posts at one sixth of the length, the penalty spot 2.5 m in front, nobody on top of a post', () => {
-  for (const x of [213, 787]) has('korfball', `<circle cx="${x}" cy="300" r="18"`); for (const x of [267, 733]) has('korfball', `<circle cx="${x}" cy="300" r="4"`);
+test('korfball (21.5): the posts at one sixth of the length, the penalty spot 2.5 m in front with its circle of 2.5 m, nobody on top of a post', () => {
+  for (const x of [213, 787]) has('korfball', `<circle cx="${x}" cy="300" r="18"`); for (const x of [267, 733]) has('korfball', `<circle cx="${x}" cy="300" r="4"`, `<circle cx="${x}" cy="300" r="54" fill="none"`);
   isAt('korfball', 500); assert(lines('korfball').length === 1, 'a line no rule knows');
   const b = BOARDS.find(b => b.id === 'korfball'); for (const t of players(b)) for (const x of [213, 787]) assert(gap(t, { x, y: 300 }) >= 38, `${at(t)} on the post`);
   for (const [team, label, left] of [['blue', 'D', true], ['blue', 'A', false], ['red', 'A', true], ['red', 'D', false]]) assert(b.tokens.filter(t => t.team === team && t.label[0] === label && (t.x < 500) === left).length === 4, `${team} ${label}`);

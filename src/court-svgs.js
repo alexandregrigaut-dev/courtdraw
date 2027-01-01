@@ -193,9 +193,11 @@ const COURT_SVGS = {
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2.5"/>
       <circle cx="213" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
       <circle cx="213" cy="300" r="5" fill="white"/>
+      <circle cx="267" cy="300" r="54" fill="none" stroke="white" stroke-width="2"/>
       <circle cx="267" cy="300" r="4" fill="white"/>
       <circle cx="787" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
       <circle cx="787" cy="300" r="5" fill="white"/>
+      <circle cx="733" cy="300" r="54" fill="none" stroke="white" stroke-width="2"/>
       <circle cx="733" cy="300" r="4" fill="white"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">KORFBALL</text>`,
   netball: `<rect width="1000" height="600" fill="#0d2233"/>
