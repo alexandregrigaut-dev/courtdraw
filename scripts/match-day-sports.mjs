@@ -25,7 +25,8 @@ export const SPORT_PAGES = {
 <li>Ten players: everybody plays 16.</li>
 <li>Twelve players: 12 or 16.</li>
 </ul>
-<p>Should nobody sit out two turns in a row? Tick that for each player. With up to ten players it works for the whole team. Guards come in for guards and forwards for forwards, as far as equal playing time allows. Two halves are possible too.</p>
+<p>Should nobody sit out two turns in a row? Tick that for each player. With up to ten players it works for the whole team. Guards come in for guards and forwards for forwards, as far as equal playing time allows. Two halves work too.</p>
+<p>After the game, tap “Keep for next match”: the next plan gives more time to those who played less.</p>
 ${LAST}`,
     alt: 'A printed Match Day sheet for basketball: the starting five on the court, who comes in and goes out in each of four quarters, and how many minutes every player gets',
     caption: 'Ten players, four quarters, and everybody plays 16 minutes.',
@@ -46,8 +47,9 @@ ${LAST}`,
 <li>7v7 with 10 players: the goalkeeper stays in, and the nine others play 40 minutes each.</li>
 <li>9v9 with 13 players: one is in goal, and twelve play 40 minutes each.</li>
 </ul>
-<p>11v11 and 5v5 work the same way. Another player can go in goal after half-time. Players may go back on in the plan, so look at the rules of your league.</p>
-<p>In the US you may call this equal playing time, in the UK equal game time or a sub rota. It is the same sheet.</p>
+<p>11v11 and 5v5 work too. Another player can go in goal after half-time. Players may go back on, so look at your league’s rules.</p>
+<p>Tap “Keep for next match” after each match, and who played less gets more time in the next plan.</p>
+<p>In the US this is equal playing time, in the UK equal game time or a sub rota.</p>
 ${LAST}`,
     alt: 'A printed Match Day sheet for football, or soccer: nine players on the pitch in a 3-2-3, who comes on and goes off in each half, and how many minutes every player gets',
     caption: '9v9 with 13 players: all but the goalkeeper play 40 minutes.',
@@ -175,7 +177,7 @@ ${LAST}`,
 <li>Two goalkeepers? Each can take one half.</li>
 <li>FX, AL, AR and PI on the sheet are your fixo, your two alas and your pivot.</li>
 </ul>
-<p>In the match you may change sooner than planned. Then the sheet still tells you whose turn it is; it does not measure the time.</p>
+<p>In the match you may change sooner than planned. Then the sheet still tells you whose turn it is; it does not measure the time. Keep the match with one tap afterwards, and your next plan gives more minutes to those who had fewer.</p>
 ${LAST}`,
     alt: 'A printed Match Day sheet for futsal: a goalkeeper and four players on the court in a 1-2-1, a change every five minutes, and how many minutes every player gets',
     caption: 'Nine players: one in goal, and eight who play 20 minutes each.',

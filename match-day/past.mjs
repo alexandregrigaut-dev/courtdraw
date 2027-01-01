@@ -90,13 +90,17 @@ export function pastTable(past, sport, names) {
 // The matches the plan on the page can look back at: never at itself.
 const earlier = (past, s, today) => (pastOf(past, s, today) === 'new' ? past : dropPast(past, past.open));
 export const canShare = (past, s, today) => hasPast(s) && s.bench.length > 0 && pastTable(earlier(past, s, today), GAMES[s.game].sport, s.names).rows.some(r => r.here && r.fair);
-// In blocks, in quarters, so that half a minute corrected in the table does not turn the
-// whole plan around: how far each player is behind the others, and at most one block.
-function owedIn(past, s) {
+// In blocks: how far each player is behind the others.
+function behind(past, s) {
   if (!hasPast(s) || !s.bench.length) return [];
   const inGoal = sportOf(s).keeper && !s.keeperChanges ? s.court[0] : null, rows = pastTable(past, GAMES[s.game].sport, s.names).rows.filter(r => r.here && r.name !== inGoal), mean = rows.reduce((a, r) => a + r.ahead, 0) / rows.length;
-  return rows.map(r => [r.name, Math.round(Math.max(-1, Math.min(1, (mean - r.ahead) / lengthOf(s))) * 4) / 4]).filter(([, n]) => n);
+  return rows.map(r => [r.name, (mean - r.ahead) / lengthOf(s)]);
 }
+// In quarters, so that half a minute corrected in the table does not turn the whole plan
+// around, and at most one block.
+const owedIn = (past, s) => behind(past, s).map(([name, n]) => [name, Math.round(Math.max(-1, Math.min(1, n)) * 4) / 4]).filter(([, n]) => n);
+// Whom the page names: at least half a block behind, and the plan looks after them.
+export const farBehind = (past, s, today) => (s.alone ? [] : behind(earlier(past, s, today), s).filter(([who, n]) => n > 0.5 - 1e-9 && s.owed?.some(([name, q]) => name === who && q > 0)).map(([name]) => name));
 function owing({ owed, ...s }, past) { const now = s.alone ? [] : owedIn(past, s); return now.length ? { ...s, owed: now } : s; }
 // A team with what the last matches say. The plan of a match that is kept stays as it was
 // played, whatever the coach corrects or deletes later.
