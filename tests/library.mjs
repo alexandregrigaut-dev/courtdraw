@@ -95,7 +95,7 @@ test('CourtDraw Team is a plain name, a coach is a link', async () => {
 test('the public library: every play, the ball of the sport, the name without @, no program code', async () => {
   const { ctx, page } = await open('/community');
   await page.waitForSelector('.filter-pill[data-sport="Netball"]');
-  const card = name => page.locator('.play-card', { hasText: name }).first();
+  const card = name => page.locator('.play-card').filter({ has: page.getByText(name, { exact: true }) }).first();
   for (const [name, sport] of [['Inside Run', '\u{1F3C8} American Football'], ['Feed the Circle', '\u{1F3D0} Netball'], ['By a coach', '\u{1F3D3} Table Tennis']]) {
     await page.locator(`.filter-pill[data-sport="${sport.slice(3)}"]`).click();
     assert((await card(name).locator('.play-card-sport').textContent()).trim() === sport, `${name}: ${await card(name).locator('.play-card-sport').textContent()}`);
