@@ -238,6 +238,13 @@ body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
 #mc-card.follow .mc-x { width: 44px; height: 44px; margin: -6px -8px -6px -4px; }
 body.portrait-mode #mc-card.follow { flex-wrap: nowrap; padding-right: 58px; }
 body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
+/* As long as a renewal is not paid, the strip has the line about it, see showPayLine(). */
+#pay-line { display: none; flex: 1; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+#mc-card.pay #pay-line { display: flex; }
+#mc-card.pay > :not(#pay-line) { display: none; }
+#pay-text { flex: 1 1 240px; min-width: 0; }
+#mc-card #pay-line button { min-height: 44px; padding: 6px 14px; font-size: 13px; }
+#pay-line .later { background: none; color: var(--text); box-shadow: inset 0 0 0 1px var(--edge, var(--border)); }
 #logo-wrap { display: flex; align-items: center; gap: 8px; }
 #logo-svg { width: 28px; height: 28px; }
 .app-title {
@@ -2505,6 +2512,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <a class="mc-btn" id="mc-link" href="/match-chart" target="_blank" rel="noopener noreferrer" onclick="trackToolCardClick()">Take a look</a>
   <a id="follow-line" href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="after_share">Get a new play every week on Instagram</a>
   <button class="mc-x" type="button" aria-label="Dismiss" onclick="dismissToolCard()">&#10005;</button>
+  <div id="pay-line"><span id="pay-text"></span><button class="mc-btn" type="button" onclick="payLineTapped('check')">Check my card</button><button class="mc-btn later" type="button" onclick="payLineTapped('later')">Later</button></div>
 </div>
 
 <!-- Account dropdown -->
@@ -8527,8 +8535,50 @@ function openFreeTools() {
 }
 let _mcTool = 'match_chart';
 // Any other message on the board: the card is never there together with one.
-const OTHER_MESSAGES = '#pc-bar, #board-strip.says:not([hidden]), #trial-banner.show, #return-visitor-banner.visible, #pwa-banner.visible, #export-share-banner.show';
+const OTHER_MESSAGES = '#pc-bar, #board-strip.says:not([hidden]), #trial-banner.show, #return-visitor-banner.visible, #pwa-banner.visible, #export-share-banner.show, #mc-card.pay';
 let _mcGaveWay = false;
+// ── "Your Pro payment did not go through." ──────────────────────────────────
+// For who pays, from the first failed try until the payment is in. The webhook
+// keeps the note (users/{uid}.paymentProblem). It has the strip of the card, so it
+// is never over the sport, Plays or a player, and it stays when other notices come.
+// PAY_KEY: which payment was shown to whom, until when "Later" hides it.
+const PAY_KEY = 'courtdraw_payment_line';
+let _pay = null, _payShown = false;
+const payKept = () => { try { return JSON.parse(localStorage.getItem(PAY_KEY)) || {}; } catch { return {}; } };
+const payKeep = kept => { try { kept ? localStorage.setItem(PAY_KEY, JSON.stringify(kept)) : localStorage.removeItem(PAY_KEY); } catch {} };
+const payTold = (what, more) => { try { gtag('event', 'payment_line_' + what, more); } catch {} };
+function setPayLine(uid, data) {
+  const plan = data?.plan, problem = plan === 'pro' || plan === 'club' ? data.paymentProblem : null, kept = payKept(), mine = kept.uid === uid;
+  _pay = null;
+  if (problem) {
+    const name = plan === 'club' ? 'Club' : 'Pro', next = Date.parse(problem.nextTry);
+    _pay = { uid, plan, since: problem.since, until: mine && kept.since === problem.since ? kept.until || 0 : 0 };
+    // The same day as in the email, which counts in UTC.
+    document.getElementById('pay-text').textContent = `Your ${name} payment did not go through. You keep ${name} while we try again${next > Date.now()
+      ? ', next on ' + new Date(next).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : ''}.`;
+  } else if (mine && uid) {
+    if (plan === kept.plan) payTold('paid', { plan });
+    payKeep(null);
+  }
+  if (_pay || document.getElementById('mc-card').classList.contains('pay')) maybeShowToolCard(state.courtId);
+}
+// true: the strip is taken. The cookie question goes first.
+function showPayLine() {
+  const on = !!_pay && Date.now() >= _pay.until && !document.body.classList.contains('share-view') && !document.getElementById('pc-bar');
+  document.getElementById('mc-card').classList.toggle('pay', on);
+  if (!on) return false;
+  document.getElementById('mc-card').classList.add('show');
+  layoutTopStrip();
+  if (_mcHeight && !_payShown) { _payShown = true; payTold('shown', { plan: _pay.plan }); payKeep(_pay); }
+  return true;
+}
+function payLineTapped(button) {
+  payTold('tapped', { plan: _pay.plan, button });
+  if (button === 'check') { openBillingPortal(); return; }
+  _pay.until = Date.now() + 3 * 86400000;
+  payKeep(_pay);
+  maybeShowToolCard(state.courtId);
+}
 const _mcShownThisSession = new Set();
 // `var`: the first layout pass can run before this line does.
 var _mcHeight = 0, _stripHeight = 0;
@@ -8619,6 +8669,7 @@ function onCookieBar() {
     document.getElementById('mc-card').classList.remove('show');   // one at a time
   }
   layoutTopStrip();
+  if (!bar) showPayLine();
 }
 window.addEventListener('cookie-bar', onCookieBar);
 onCookieBar();
@@ -8626,6 +8677,7 @@ onCookieBar();
 function maybeShowToolCard(courtId) {
   const el = document.getElementById('mc-card'), tool = cardFor(courtId);
   el.classList.remove('follow');
+  if (showPayLine()) return;
 
   // A shared play opened by a stranger is somebody else's board, not a place
   // to advertise. And two stacked messages would cover the board.
@@ -8698,7 +8750,7 @@ function endFollowLine() {
 // that the board does not move again when the other message closes.
 const _otherMessage = new MutationObserver(() => {
   if (document.querySelector(OTHER_MESSAGES)) hideZoomHint();
-  if (!document.getElementById('mc-card').classList.contains('show') || !document.querySelector(OTHER_MESSAGES)) return;
+  if (!document.querySelector('#mc-card.show:not(.pay)') || !document.querySelector(OTHER_MESSAGES)) return;
   _mcGaveWay = true;
   hideToolCard();
 });
@@ -8737,7 +8789,8 @@ async function openBillingPortal() {
   const user = window.__currentUser;
   if (!user) { openPaywall(null, 'billing_signed_out'); return; }
   // Club members (invited coaches) don't have their own subscription
-  if (state.isClub && !state.isClubOwner) {
+  // (isPro: one who pays for a Pro plan of their own does)
+  if (state.isClub && !state.isClubOwner && !state.isPro) {
     showToast("You're a club member — billing is managed by your club owner.");
     return;
   }
@@ -13210,6 +13263,7 @@ onAuthStateChanged(auth, async user => {
     }
     if (!user) {
       // Signed out — clear stale plan data immediately
+      if (typeof setPayLine === 'function') setPayLine(null);
       localStorage.removeItem('courtdraw_pro');
       localStorage.removeItem('courtdraw_club_name');
       forgetClubLook();
@@ -13265,6 +13319,7 @@ onAuthStateChanged(auth, async user => {
       whenHandIsFree(() => {
         if (myGen !== _authGen) return;
         if (typeof maybeShowTrialBanner === 'function') maybeShowTrialBanner(data);
+        if (typeof setPayLine === 'function') setPayLine(user.uid, data);
       });
 
       // ?billing=1 — where the failed-payment email lands. Open the portal once

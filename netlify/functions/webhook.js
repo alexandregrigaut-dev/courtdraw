@@ -114,12 +114,41 @@ async function provisionClub(userId) {
   return clubId;
 }
 
+function subscriptionOf(invoice) {
+  return (invoice.parent
+          && invoice.parent.subscription_details
+          && invoice.parent.subscription_details.subscription)
+      || invoice.subscription
+      || null;
+}
+
+// ── A failed renewal, for the line in the app ────────────────────────────────
+// users/{uid}.paymentProblem = { sub, since, nextTry } from the first failed try
+// until the payment is in or the plan is over, then null. Only the coach's own
+// app reads it. paymentEventAt is when the newest of these events happened: Stripe
+// can deliver an old one again, and that must not bring the note back.
+const happenedAt = e => e.created || Math.floor(Date.now() / 1000);
+const isoOf = s => (s ? new Date(s * 1000).toISOString() : null);
+
+function paymentFailedNote(stripeEvent, userData) {
+  const invoice = stripeEvent.data.object, sub = subscriptionOf(invoice), when = happenedAt(stripeEvent);
+  // Renewals only: in the checkout and for a change of plan Stripe's page says it.
+  if (invoice.billing_reason !== 'subscription_cycle' || !sub || when < userData.paymentEventAt) return null;
+  const known = userData.paymentProblem && userData.paymentProblem.sub === sub ? userData.paymentProblem.since : null;
+  return {
+    paymentProblem: { sub, since: known || isoOf(when), nextTry: isoOf(invoice.next_payment_attempt) },
+    paymentEventAt: when,
+  };
+}
+
+function paymentSettledNote(stripeEvent, userData) {
+  const problem = userData.paymentProblem, when = happenedAt(stripeEvent);
+  if (when < userData.paymentEventAt || (problem && problem.sub !== stripeEvent.data.object.id)) return {};
+  return { paymentProblem: null, paymentEventAt: when };
+}
+
 async function isFirstChargeAfterTrial(invoice) {
-  const subId = (invoice.parent
-                 && invoice.parent.subscription_details
-                 && invoice.parent.subscription_details.subscription)
-             || invoice.subscription
-             || null;
+  const subId = subscriptionOf(invoice);
   if (!subId || typeof subId !== 'string') return false;
   try {
     const sub = await stripe.subscriptions.retrieve(subId);
@@ -509,6 +538,13 @@ exports.handler = async (event) => {
       }
     }
 
+    // 4. A payment that had failed is in.
+    if (sub.status === 'active' && (prev.status === 'past_due' || prev.status === 'unpaid')) {
+      const snap = await db.collection('users').where('stripeCustomerId', '==', sub.customer).limit(1).get();
+      const note = snap.empty ? {} : paymentSettledNote(stripeEvent, snap.docs[0].data());
+      if (Object.keys(note).length) await snap.docs[0].ref.update(note);
+    }
+
     // 2. User cancelled via billing portal, or took the cancellation back.
     //    Works for both paying subscribers and trial users (trial will end at trial_end).
     //    `prev` holds only what this event changed, so this is how it was before.
@@ -588,12 +624,11 @@ exports.handler = async (event) => {
         // They still pay for something. Keep the best plan they hold, and send
         // nothing: this is not a goodbye, and a cancellation mail here would
         // tell a current subscriber their account had ended.
+        const update = paymentSettledNote(stripeEvent, userData);
         if (userData.plan !== remaining.plan) {
-          await userDoc.ref.update({
-            plan:           remaining.plan,
-            planChangedAt:  new Date().toISOString(),
-          });
+          Object.assign(update, { plan: remaining.plan, planChangedAt: new Date().toISOString() });
         }
+        if (Object.keys(update).length) await userDoc.ref.update(update);
         console.log(`[webhook] ${sub.id} ended; customer keeps ${remaining.plan}`);
         return {
           statusCode: 200,
@@ -605,7 +640,8 @@ exports.handler = async (event) => {
         plan:        'free',
         isTrialing:  false,
         planEndsAt:  null,
-        cancelledAt: new Date().toISOString()
+        cancelledAt: new Date().toISOString(),
+        ...paymentSettledNote(stripeEvent, userData),
       });
       const userEmail = await resolveUserEmail(userData, sub.customer);
       if (userEmail) {
@@ -679,6 +715,10 @@ exports.handler = async (event) => {
 
       const userDoc  = snap.empty ? null : snap.docs[0];
       const userData = userDoc ? userDoc.data() : {};
+
+      // Every try, also those without a mail: the line in the app names the next one.
+      const note = userDoc && paymentFailedNote(stripeEvent, userData);
+      if (note) await userDoc.ref.update(note);
 
       // Prefer the account's own address. Every other handler here mails the
       // user record, and the two can differ when checkout was completed with a

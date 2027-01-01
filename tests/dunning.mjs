@@ -67,7 +67,7 @@ Module._load = function (request) {
     const snapshot = (id) => (userDocs[id] ? { ...userDocs[id] } : undefined);
     const docRef = (id) => ({
       async get() { return { exists: !!userDocs[id], data: () => snapshot(id) }; },
-      async update(patch) { Object.assign(userDocs[id], patch); },
+      async update(patch) { if (!Object.keys(patch).length) throw new Error('Firestore refuses an empty update'); Object.assign(userDocs[id], patch); },
       async set(patch) { Object.assign(userDocs[id] ||= {}, patch); },
     });
     return {
@@ -103,6 +103,7 @@ globalThis.fetch = async (url, opts) => {
 process.env.PUBLIC_URL = 'https://courtdraw.app';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
 process.env.FIREBASE_PRIVATE_KEY = 'x';
+process.env.STRIPE_PRICE_ID_CLUB = 'price_club';
 
 const { handler } = require(path.join(ROOT, 'netlify/functions/webhook.js'));
 
@@ -585,6 +586,66 @@ test('the reactivation mail sends them somewhere that works', async () => {
   assert(mail.html.includes('#pricing'), 'must link to pricing, where resubscribing is possible');
   assert(!mail.html.includes('?billing=1'), 'the billing portal is a dead end for a deleted subscription');
   assert(mail.html.includes('Club'), 'must offer back the plan they lost');
+});
+
+// ── What the line in the app is made of ───────────────────────────────────────
+// paymentProblem is there from the first failed try until the payment is in, or
+// the plan is over. The app only reads it, see tests/payment-line.mjs.
+const at = (evt, created) => ({ ...evt, created });
+const statusOf = (status, before, over = {}) => ({ type: 'customer.subscription.updated',
+  data: { object: { id: 'sub_1', customer: 'cus_1', status, cancel_at: null, cancel_at_period_end: false, ...over }, previous_attributes: { status: before } } });
+const ended = (id = 'sub_1') => ({ type: 'customer.subscription.deleted', data: { object: { id, customer: 'cus_1', cancellation_details: { reason: 'payment_failed' } } } });
+const iso = s => new Date(s * 1000).toISOString(), NOW = SOON - 2 * DAY;
+const problem = () => JSON.stringify(userDocs.u1.paymentProblem ?? null);
+const noted = async (over, created = NOW) => { await fire(at(failedInvoice(over), created)); assert(problem() !== 'null', 'a failed renewal left no note'); return problem(); };
+const isProblem = (want, msg) => assert(problem() === JSON.stringify(want), `${msg}: ${problem()}`);
+
+test('a failed renewal is noted with the date of the next try', async () => {
+  resetWorld(); await fire(at(failedInvoice(), NOW));
+  isProblem({ sub: 'sub_1', since: iso(NOW), nextTry: iso(SOON) }, 'after the first try');
+});
+test('a later try moves the date and keeps the first day, also when it is not mailed', async () => {
+  resetWorld(); await fire(at(failedInvoice(), NOW)); await fire(at(failedInvoice({ attempt_count: 2, next_payment_attempt: SOON + 7 * DAY }), SOON));
+  isProblem({ sub: 'sub_1', since: iso(NOW), nextTry: iso(SOON + 7 * DAY) }, 'after the second try');
+  assert(sentEmails.length === 1, 'the second try must still send nothing');
+});
+test('after the last try there is no date', async () => {
+  resetWorld(); await fire(at(failedInvoice(), NOW)); await fire(at(failedInvoice({ attempt_count: 8, next_payment_attempt: null }), SOON));
+  isProblem({ sub: 'sub_1', since: iso(NOW), nextTry: null }, 'after the last try');
+});
+test('once it is paid, the note goes', async () => {
+  for (const before of ['past_due', 'unpaid']) {
+    resetWorld(); await noted(); await fire(at(statusOf('active', before), SOON)); isProblem(null, `${before} to active`);
+  }
+});
+test('the note stays while it is not paid, and when it is another subscription that is', async () => {
+  resetWorld(); const before = await noted();
+  await fire(at(statusOf('past_due', 'active'), NOW)); assert(problem() === before, 'past_due took it away');
+  await fire(at(statusOf('active', 'past_due', { id: 'sub_2' }), SOON)); assert(problem() === before, 'another subscription took it away');
+});
+test('a plan that is over takes its note along, also when another one stays', async () => {
+  resetWorld(); await noted(); await fire(at(ended(), SOON)); isProblem(null, 'the only plan ended');
+  resetWorld(); await noted();
+  remainingSubscriptions = [{ id: 'sub_2', status: 'active', items: { data: [{ price: { id: 'price_club' } }] } }];
+  await fire(at(ended(), SOON)); assert(userDocs.u1.plan === 'club', 'the other plan stays'); isProblem(null, 'another plan stays');
+});
+test('an old event that Stripe delivers again brings nothing back', async () => {
+  resetWorld(); await noted(); const before = await noted({ attempt_count: 2, next_payment_attempt: SOON + 7 * DAY }, SOON);
+  await fire(at(failedInvoice(), NOW)); assert(problem() === before, 'the old date came back');
+  await fire(at(statusOf('active', 'past_due'), SOON + 60)); await fire(at(failedInvoice({ attempt_count: 2, next_payment_attempt: SOON + 7 * DAY }), SOON));
+  isProblem(null, 'the note came back after the payment');
+});
+test('a failed try that Stripe delivers after the plan is over leaves no note', async () => {
+  // A later plan would begin with a line about a payment of the old one.
+  resetWorld(); await fire(at(ended(), SOON)); await fire(at(failedInvoice(), NOW)); isProblem(null, 'the note of a plan that is over');
+  resetWorld(); await fire(at(statusOf('active', 'past_due'), SOON)); await fire(at(failedInvoice(), NOW)); isProblem(null, 'the note of a payment that is in');
+});
+test('the first payment in the checkout and a change of plan leave no note', async () => {
+  // Stripe's own page tells them there and then.
+  resetWorld(); await noted();
+  for (const billing_reason of ['subscription_create', 'subscription_update', 'manual']) {
+    resetWorld(); await fire(at(failedInvoice({ billing_reason }), NOW)); isProblem(null, billing_reason);
+  }
 });
 
 // ── Runner ────────────────────────────────────────────────────────────────────
