@@ -2361,6 +2361,8 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 .comm-empty {
   grid-column: 1/-1; text-align: center; color: #94a3b8; padding: 40px 20px;
 }
+.comm-missing { grid-column: 1 / -1; margin: 0; padding: 12px 0; font-size: 13px; line-height: 1.5; color: #94a3b8; text-align: center; }
+.comm-missing a { padding: 15px 0; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
 .comm-empty-icon { font-size: 40px; margin-bottom: 12px; }
 .comm-empty-title { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
 /* A phone on its side: flat cards, so that a whole card fits in the list. */
@@ -11578,12 +11580,15 @@ function renderCommunityGrid() {
     return;
   }
 
+  // At the very end of the list: a play that is not here. An e-mail the coach writes.
+  const missingPlay = isClubTab ? '' : '<p class="comm-missing">Which play is missing? <a href="mailto:hello@courtdraw.app?subject=A%20play%20is%20missing">Tell us your sport and the play</a>, and we may draw it next.</p>';
+
   // Empty state
   if (!plays.length) {
     const msg = isClubTab
       ? 'No club plays yet. Save a tactic to share it with your club.'
       : 'No plays match this filter.';
-    grid.innerHTML = `<div class="comm-empty"><div class="comm-empty-icon">📋</div><div class="comm-empty-title">${msg}</div></div>`;
+    grid.innerHTML = `<div class="comm-empty"><div class="comm-empty-icon">📋</div><div class="comm-empty-title">${msg}</div></div>${missingPlay}`;
     if (pagEl) pagEl.style.display = 'none';
     return;
   }
@@ -11656,7 +11661,7 @@ function renderCommunityGrid() {
         ${stepsLink}
       </div>
     </div>`;
-  }).join('');
+  }).join('') + (page === pages - 1 ? missingPlay : '');
 }
 
 // ── Play click handler ────────────────────────────────────────────────────────
