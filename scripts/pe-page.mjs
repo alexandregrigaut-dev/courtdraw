@@ -21,7 +21,7 @@ const TOP = 'basketball_give_and_go', TOP_WORDS = ['PG passes to SF, a teammate 
 // A teacher plans a lesson, not a training.
 const SESSION = '1 session: plan your lesson, start it on court, send it by link';
 // What Pro adds, for a teacher.
-const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
+const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play, at least five per sport', ANIMATE, 'Pictures without the mark, and PDF'];
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
   ['In class', 'Hold up the tablet or put the board on the big screen, and move the players while you explain.'],
