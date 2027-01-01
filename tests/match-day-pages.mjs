@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { SPORT_PAGES } from '../scripts/match-day-sports.mjs';
 import * as T from '../match-day/teams.mjs';
 import { schedule } from '../match-day/schedule.mjs';
+import { hasPast } from '../match-day/past.mjs';
 import { readSheet, sheetOf } from '../match-day/sheet.mjs';
 
 const { GAMES, SPORTS } = T, ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,6 +75,7 @@ test('what the words promise is what the tool does', () => {
   // Netball: the numbers on the page, for a team as it is typed.
   const quarters = n => { const all = {}; for (const p of schedule(team('netball', [...'ABCDEFGHIJKL'].slice(0, n))).players) all[p.total / 10] = (all[p.total / 10] ?? 0) + 1; return all; };
   same([8, 9, 10, 11, 12].map(quarters), [{ 3: 4, 4: 4 }, { 3: 8, 4: 1 }, { 2: 2, 3: 8 }, { 2: 5, 3: 6 }, { 2: 8, 3: 4 }], 'netball: quarters for each player');
+  { const t = words(about('netball')); assert(/“Keep for next match”/.test(t) && !/does not remember/.test(t) && read(file('netball')).includes('id="keep-match">Keep for next match<') && hasPast(team('netball')), 'netball: the last matches'); }
   const double = (n, ticked) => { let s = team('netball', [...'ABCDEFGHIJKL'].slice(0, n)); if (ticked) for (const name of s.names) s = T.setNote(s, name, { noDouble: true }); const { blocks } = schedule(s); return s.names.filter(x => blocks.some((b, i) => i && !b.court.includes(x) && !blocks[i - 1].court.includes(x))).length > 0; };
   same([8, 9, 10, 11, 12].map(n => [double(n), double(n, true)]), [[false, false], [false, false], [false, false], [true, false], [true, false]], 'netball: two quarters in a row');
   const hockey = T.setTime(team('field_hockey'), { periods: 4, minutes: 15, changes: 1 }), plan = schedule(hockey); same([hockey.periods, hockey.minutes, plan.blocks.every(b => b.court[0] === hockey.court[0]), partsOf(hockey, i => T.linesOf(hockey)[i])], [4, 15, true, 0], 'field hockey: four quarters, the goalkeeper stays, and nobody leaves the own line');

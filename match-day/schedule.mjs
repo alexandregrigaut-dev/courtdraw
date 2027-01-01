@@ -18,12 +18,14 @@ export function timeThere(s, name) {
 
 export const secondKeeper = s => (s.second && s.second !== s.court[0] ? s.second : s.bench[0] ?? s.court.slice(1).find(Boolean) ?? null);
 
+// From the last matches, in blocks: more than 0 for who had less than a fair share.
+const owedTo = (s, name) => { const all = s.owed?.find(([who]) => who === name); return all ? { owed: all[1] } : {}; };
 // What fairPlan needs. As long as this is the same, so is the plan.
 export function inputOf(s) {
   const blocks = sureOf(s), goal = sportOf(s).keeper, skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
   // The front row has lines of its own: who has no tick for one is never in it.
   const notIn = name => { const not = lines.slice(0, frontOf(s)).filter((_, i) => !rolesOf(s, name).includes(sportOf(s).front[i])); return not.length ? { not } : {}; };
-  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...notIn(name) }));
+  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...notIn(name), ...owedTo(s, name) }));
   const there = (name, b) => name !== null && players[index(name)].from <= b && b < players[index(name)].to;
   const change = goal && s.keeperChanges && canChangeKeeper(s), second = secondKeeper(s);
   return {
@@ -87,7 +89,7 @@ export function schedule(s) {
   const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: s.edits.some(e => e.block === b) }));
   const players = s.names.map((who, p) => {
     const inGoal = goal ? sure.filter(c => c[0] === who).length : 0, all = sure.filter(c => c.includes(who)).length, x = plan.players[p], libero = liberosOf(s).includes(who);
-    return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null || libero ? null : x.target * length, keeper: x.target === null && all === inGoal, ...(libero ? { libero } : {}), ...timeThere(s, who), note: noteOf(s, who) };
+    return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null || libero ? null : x.target * length, ...(x.share === undefined ? {} : { share: x.share * length }), keeper: x.target === null && all === inGoal, ...(libero ? { libero } : {}), ...timeThere(s, who), note: noteOf(s, who) };
   });
   return { blocks, players, words: s.names.length ? words(s, courts, base, players) : [] };
 }

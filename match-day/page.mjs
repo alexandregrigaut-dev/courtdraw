@@ -7,6 +7,7 @@ import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime
 import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
 import { SERVE, asSvg, drawSheet, frontLine, liberoLine, lineWords, pack, pictureScale, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
+import { PAST_LONGEST, canShare, dayOf, dayWords, dropPast, farBehind, forgetPast, hasPast, isMatch, keepPast, nextPast, noPast, packPast, pastOf, pastTable, putPast, readPast, setPastAway, setPastMinutes, shareLast, unpackPast, withLast, writePast } from './past.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
 const KEY = 'courtdraw_match_day', KEPT = 40;
@@ -33,7 +34,7 @@ try {
   const mine = s => !!s && isState(complete(s));
   if (kept?.v === 1 && mine(kept.state)) {
     state = complete(kept.state); step = STEPS.includes(kept.step) ? kept.step : 'match';
-    undo = Array.isArray(kept.undo) ? kept.undo.filter(u => mine(u?.state) && typeof u.what === 'string').map(u => ({ ...u, state: complete(u.state) })) : [];
+    undo = Array.isArray(kept.undo) ? kept.undo.filter(u => mine(u?.state) && typeof u.what === 'string').map(({ past: p, ...u }) => ({ ...u, state: complete(u.state), ...(p && (p.before === null || isMatch(p.before)) ? { past: p } : {}) })) : [];
   }
 } catch { /* nothing there, or not ours */ }
 recent = lastFirst(GAMES[state.game].sport);
@@ -45,6 +46,19 @@ function keep() {
   try { localStorage.setItem(KEY, JSON.stringify({ v: 1, state, undo, step })); canKeep = true; }
   catch { canKeep = false; }
   $('not-kept').hidden = canKeep;
+}
+
+// The matches the coach has kept. Read again before each change: another tab may have
+// kept one in the meantime.
+const PAST = `${KEY}_last`;
+function loadPast() { if (!isShared) try { past = readPast(localStorage.getItem(PAST)); } catch { /* storage blocked */ } }
+let past = noPast(); loadPast();
+const today = () => dayOf(new Date());
+// Kept before this page could share, or in another tab.
+if (!isShared) state = settle(state, withLast(past, state, today()));
+function savePast(next) {
+  try { if (next.matches.length) localStorage.setItem(PAST, writePast(next)); else localStorage.removeItem(PAST); past = next; return true; }
+  catch { tell('Your browser blocks storage: nothing was kept.'); return false; }
 }
 
 // ?sport= chooses the sport while there are no players yet, and leaves the address.
@@ -67,7 +81,7 @@ const pageSport = isShared ? undefined : document.body.dataset.for; let wanted;
 }
 
 function change(next, what, { sameStep = false, say = '' } = {}) {
-  next = settle(state, next); hideOffer();
+  next = settle(state, withLast(past, next, today())); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   if (GAMES[next.game].sport !== GAMES[state.game].sport) askSport(false);
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
@@ -79,7 +93,8 @@ const REMADE = 'The plan was made again, without your changes. Undo brings them 
 function takeBack() {
   const last = undo.pop();
   if (!last) return;
-  state = last.state; chosen = null; typing = null; hideOffer();
+  if (last.past) { loadPast(); savePast(putPast(past, last.past.id, last.past.before, last.past.open)); }
+  state = settle(last.state, withLast(past, last.state, today())); chosen = null; typing = null; hideOffer();
   keep(); show(); tell(`Undone: ${last.what}.`);
 }
 
@@ -167,7 +182,7 @@ function show() {
   $('h-bench').textContent = $('h-plan-bench').textContent = state.units ? 'The other lines' : 'On the bench';
   $('out').hidden = $('to-board').hidden = !state.names.length;
   if (!state.names.length) askNames(false);
-  showPlan();
+  showPlan(); showPast();
 }
 // The front row: two ticks for each player, prop and hooker, and only the coach sets them.
 function showFront() {
@@ -328,6 +343,87 @@ function drawPlan() {
     $('no-double').checked = p.note.noDouble;
   }
 }
+// ── The last matches ─────────────────────────────────────────────────────────
+const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`, rounded = n => Math.round(n) || 0, count1 = (n, word) => `${n} ${word}${n === 1 ? '' : word === 'match' ? 'es' : 's'}`;
+let pastOpen = false, pastRow = null;
+function showPast() {
+  const on = hasPast(state), { sport } = GAMES[state.game], is = on ? pastOf(past, state, today()) : 'new', match = past.matches.find(m => m.id === past.open);
+  $('keep-box').hidden = !on;
+  $('keep-words').textContent = is === 'kept' ? `This match is kept: ${dayWords(match.day)}.` : is === 'changed' ? 'You kept this match, and then you changed the plan.' : 'After the match: the minutes stay on this device, and you see who has played less.';
+  // The button stays where it is: a second tap must not meet another one.
+  $('keep-match').setAttribute('aria-disabled', is === 'kept'); $('keep-match').textContent = is === 'kept' ? 'Kept' : is === 'changed' ? 'Keep the changes' : 'Keep for next match'; $('next-match').hidden = is === 'new';
+  showShare();
+  const { matches, count, rows } = on ? pastTable(past, sport, state.names) : { matches: [], rows: [] }, box = $('past');
+  box.hidden = !rows.length; if (!rows.length) { pastOpen = false; pastRow = null; return; }
+  $('open-past').textContent = 'Last matches'; $('open-past').setAttribute('aria-expanded', pastOpen); $('past-all').hidden = !pastOpen; if (!pastOpen) return;
+  // The table is made new each time; the keyboard keeps its place.
+  const focus = box.contains(document.activeElement) ? document.activeElement.dataset.key : null, short = m => { const [date, month] = dayWords(m.day, true); return el('th', '', el('b', '', date), el('small', '', month)); };
+  if (!rows.some(r => r.name === pastRow)) pastRow = null;
+  const head = el('tr', '', el('th', '', 'Player'), ...matches.map(short), el('th', '', '+/−')); for (const th of head.children) th.scope = 'col';
+  $('past-table').replaceChildren(el('thead', '', head), el('tbody', '', ...rows.flatMap(r => {
+    const open = r.name === pastRow, ahead = rounded(r.ahead), b = el('button', '', el('span', '', r.name), el('small', '', r.count ? `${minutes(r.total)} min in ${r.count}` : 'not there yet')), first = el('th', '', b); first.scope = 'row'; b.type = 'button'; b.dataset.key = `row ${r.name}`; b.dataset.past = r.name; b.disabled = !r.cells.some(Boolean); b.setAttribute('aria-expanded', open);
+    b.setAttribute('aria-label', `${r.name}, ${minutes(r.total)} minutes in ${count1(r.count, 'match')}${r.fair ? `, ${ahead ? `${count1(Math.abs(ahead), 'minute')} ${ahead > 0 ? 'more' : 'less'} than a fair share` : 'a fair share'}` : ''}`);
+    const row = el('tr', r.here ? '' : 'not-here', first, ...r.cells.map(c => el('td', c?.goal ? 'goal' : '', !c || c.away ? '–' : minutes(c.minutes))), el('td', ahead < 0 ? 'less' : '', r.fair ? signed(ahead) : '–'));
+    return open ? [row, el('tr', 'fix', Object.assign(el('td', '', ...matches.flatMap((m, i) => (r.cells[i] ? [pastFix(m, r.name, r.cells[i])] : [])).reverse()), { colSpan: matches.length + 2 }))] : [row];
+  })));
+  $('about-past').textContent = `${count > matches.length ? `The last ${matches.length} of ${count} matches; the total and +\u2060/\u2060− count all of them. ` : ''}+ is more than a fair share, − is less. Tap a player to correct the minutes. Another spelling is another player.${rows.some(r => r.cells.some(c => c?.goal)) ? ' In goal for the whole match is not counted.' : ''}`;
+  $('past-list').replaceChildren(...[...matches].reverse().map(m => { const b = el('button', '', 'Delete'); b.type = 'button'; b.dataset.key = `drop ${m.id}`; b.dataset.drop = m.id; b.setAttribute('aria-label', `Delete the match of ${dayWords(m.day)}`); return el('li', '', el('span', '', `${dayWords(m.day)}, ${count1(m.players.length, 'player')}`), b); }));
+  if (focus) [...box.querySelectorAll('[data-key]')].find(e => e.dataset.key === focus && !e.disabled)?.focus({ preventScroll: true });
+}
+// The minutes of one player in one match, to correct.
+function pastFix(m, name, c) {
+  const day = dayWords(m.day), key = `${m.id} ${name}`, field = Object.assign(el('input'), { value: String(c.minutes), disabled: c.away, inputMode: 'decimal', autocomplete: 'off', maxLength: 5 }), tick = Object.assign(el('input'), { type: 'checkbox', checked: c.away });
+  const by = (n, word, sign) => { const b = Object.assign(el('button', '', sign), { type: 'button', disabled: c.away }); b.dataset.key = `${word} ${key}`; b.dataset.by = n; b.setAttribute('aria-label', `One minute ${word}, ${day}`); return b; };
+  field.dataset.key = `field ${key}`; tick.dataset.key = `away ${key}`; field.setAttribute('aria-label', `Minutes of ${name}, ${day}`); tick.setAttribute('aria-label', `${name} was not there, ${day}`);
+  const box = el('div', '', el('b', '', day), el('div', 'stepper', by(-1, 'less', '−'), field, by(1, 'more', '+')), el('label', 'check', tick, 'Was not there')); box.dataset.id = m.id; return box;
+}
+// The switch stands with the minutes, as soon as there is a match to look back at.
+function showShare() {
+  const less = farBehind(past, state, today()), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
+  $('even-box').hidden = !canShare(past, state, today()); $('even-on').checked = !state.alone;
+  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had about a fair share.';
+}
+$('even-on').addEventListener('change', e => change(shareLast(past, state, today(), e.target.checked), 'the last matches in the plan'));
+// One step that undo takes back: what is kept, and the team when it changes too.
+function pastStep(next, id, what, say, team = state) {
+  team = settle(state, withLast(next, team, today())); if (team.remade && !state.remade) say = `${say} ${REMADE}`.trim();
+  const step = { state, what, past: { id, before: past.matches.find(m => m.id === id) ?? null, open: past.open } }, last = undo.at(-1);
+  if (JSON.stringify(next) === JSON.stringify(past) && team === state) return show();
+  if (!savePast(next)) return;
+  // Ten taps on + are one step.
+  if (!(what.startsWith('the minutes of') && last?.what === what && last.past?.id === id && state === corrected)) undo = [...undo, step].slice(-KEPT);
+  state = corrected = team; chosen = null; keep(); show(); tell(say);
+}
+let corrected = null;
+$('keep-match').addEventListener('click', () => {
+  loadPast(); if (pastOf(past, state, today()) === 'kept') return; const changed = pastOf(past, state, today()) === 'changed', next = keepPast(past, state, today()); pastOpen = true;
+  pastStep(next, next.open, changed ? 'the changes in the kept match' : 'keeping the match', `${changed ? 'The changes are kept.' : 'Kept.'} See the last matches below.`); if (past.open) sheetIsOut();
+});
+// The same players with a fair plan again; who came late or left early is there from the start.
+$('next-match').addEventListener('click', () => {
+  loadPast(); let team = state; if (pastOf(past, state, today()) === 'kept') { for (const x of state.notes) team = setNote(team, x.name, { from: 0, to: null }); team = backToFair(team); }
+  pastStep(nextPast(past), null, 'the next match', '', team); go('match', true); tell('The next match. Take out who is not there.');
+});
+$('open-past').addEventListener('click', () => { pastOpen = !pastOpen; showPast(); });
+$('past-table').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.past !== undefined) { pastRow = pastRow === b.dataset.past ? null : b.dataset.past; return showPast(); }
+  const id = +b.closest('[data-id]').dataset.id, now = past.matches.find(m => m.id === id).players.find(p => p[0] === pastRow)[1]; correct(id, Math.min(PAST_LONGEST, Math.max(0, now + +b.dataset.by)));
+});
+$('past-table').addEventListener('change', e => {
+  const id = +e.target.closest('[data-id]').dataset.id, name = pastRow; if (e.target.type !== 'checkbox') return correct(id, parseFloat(e.target.value.replace(',', '.')));
+  loadPast(); pastStep(setPastAway(past, id, name, e.target.checked), id, `${name}, ${e.target.checked ? 'not there' : 'there'}`, e.target.checked ? `${name} was not there: the match does not count for ${name}.` : `${name} was there.`);
+});
+function correct(id, n) { const name = pastRow; loadPast(); const m = past.matches.find(x => x.id === id); if (m) pastStep(setPastMinutes(past, id, name, n), id, `the minutes of ${name}, ${dayWords(m.day)}`, Number.isNaN(n) ? '' : `${name}, ${dayWords(m.day)}: ${minutes(Math.round(n * 2) / 2)} minutes.`); else show(); }
+$('past-list').addEventListener('click', e => {
+  const id = +(e.target.closest('button')?.dataset.drop ?? 0); if (!id) return; loadPast(); const m = past.matches.find(x => x.id === id);
+  if (m) pastStep(dropPast(past, id), id, 'the deleted match', `The match of ${dayWords(m.day)} is deleted. Undo brings it back.`); if ($('past').hidden) $('h-plan').focus({ preventScroll: true }); else $('open-past').focus({ preventScroll: true });
+});
+// All of them, for good: undo forgets them too.
+function askForget(open) { $('forget-sure').hidden = !open; $('forget').hidden = open; (open ? $('forget-no') : $('forget')).focus(); }
+$('forget').addEventListener('click', () => { $('forget-words').textContent = `Delete all kept matches in ${sportOf(state).name.toLowerCase()} from this device? You cannot undo this.`; askForget(true); });
+$('forget-no').addEventListener('click', () => askForget(false));
+$('forget-yes').addEventListener('click', () => { loadPast(); askForget(false); if (!savePast(forgetPast(past, GAMES[state.game].sport))) return; undo = undo.filter(u => !u.past); keep(); show(); tell('The last matches are deleted.'); $('h-plan').focus({ preventScroll: true }); });
 // The rotations of the set that is open: who sets, for whom the libero comes in, and
 // the courts. All of it is about these six; the same names count in the other sets.
 const sixOpen = () => schedule(state).blocks[openTurns].court.filter(name => name !== null);
@@ -603,7 +699,7 @@ async function install() {
   closeOffer(); hideOffer();
   if (isApp && canInstall()) return askToInstall();
   if (device.apple) countInstall('pwa_ios_prompt_tapped');
-  const along = state.names.length && (!isApp || device.apple) ? `#t=${packTeam(state)}` : '';
+  const along = state.names.length && (!isApp || device.apple) ? `#t=${[packTeam(state), packPast(past, GAMES[state.game].sport)].filter(Boolean).join('.')}` : '';
   location.assign(`${isApp ? '' : APP}/install${along}`);
 }
 $('offer-go').addEventListener('click', install);
@@ -618,14 +714,14 @@ function forgetCarried(text) { try { localStorage.removeItem(CARRIED); if (text)
 if (isApp && !isShared) {
   let text = null, known = null;
   try { text = window.carriedTeam ?? localStorage.getItem(CARRIED); known = localStorage.getItem(ANSWERED); } catch { text = window.carriedTeam ?? null; }
-  const team = text && markOf(text) !== known ? unpackTeam(text) : null;
-  if (team?.names.length && packTeam(team) !== packTeam(state)) {
+  const [line, matches] = (text ?? '').split('.'), team = text && markOf(text) !== known ? unpackTeam(line) : null, along = matches ? unpackPast(matches) : noPast(), emptyHere = !past.matches.length && along.matches.length > 0;
+  if (team?.names.length && (emptyHere || packTeam(team) !== packTeam(state))) {
     const { names, game } = team, first = names.slice(0, 3).join(', '), own = state.names.length;
     $('carried-words').textContent = `Keep the line-up from your browser? ${GAMES[game].title}, ${names.length} ${names.length === 1 ? 'player' : 'players'}: ${first}${names.length > 3 ? '…' : ''}${own ? ' It takes the place of the one here.' : ''}`;
     $('carried').hidden = false;
     const answer = yes => {
       forgetCarried(text); $('carried').hidden = true;
-      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
+      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; if (emptyHere) savePast(along); state = settle(state, withLast(past, state, today())); chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
       else $(`h-${step}`).focus({ preventScroll: true });
     };
     $('carried-yes').addEventListener('click', () => answer(true)); $('carried-no').addEventListener('click', () => answer(false));
@@ -715,12 +811,13 @@ document.addEventListener('keydown', e => {
 $('names').addEventListener('beforeinput', e => { if (e.inputType === 'historyUndo') { e.preventDefault(); takeBack(); } });
 
 function ask(open) { $('sure').hidden = !open; $('again').hidden = open; (open ? $('no') : $('again')).focus(); }
-$('again').addEventListener('click', () => ask(true));
+$('again').addEventListener('click', () => { loadPast(); $('sure-words').textContent = `Delete the players and the line-up from this device? You cannot undo this.${past.matches.length ? ' The last matches stay: you delete them in step 3.' : ''}`; ask(true); });
 $('no').addEventListener('click', () => ask(false));
 $('yes').addEventListener('click', () => {
-  state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = openTurns = null;
+  state = setGame(fresh(), state.game); undo = []; step = 'match'; chosen = null; typing = null; openBlock = openPlayer = openTurns = pastRow = null; pastOpen = false;
   hideOffer(); askSport(false); forgetCarried(); show(); try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
-  ask(false); tell('Everything is deleted.'); $('names').focus();
+  if (past.open) { savePast(nextPast(past)); show(); }
+  ask(false); tell(past.matches.length ? 'The team is deleted. The last matches are still in step 3.' : 'Everything is deleted.'); $('names').focus();
 });
 
 for (const c of document.querySelectorAll('#line-up .court svg')) { $('plan-court').prepend(c.cloneNode(true)); $('shared-court').prepend(c.cloneNode(true)); }
