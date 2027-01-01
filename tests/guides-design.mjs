@@ -49,6 +49,11 @@ for (const { g, html, main, words } of PAGES) {
   }, 'browser');
 }
 
+test('the list of guides is not wider than the smallest phone', async b => {
+  const ctx = await b.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await ctx.newPage(); await ctx.route('**/*', r => r.abort()); await p.setContent(read('guides/index.html'));
+  const out = await p.evaluate(() => [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > screen.width + 1).length); assert(!out, `${out} things stick out`); await ctx.close();
+}, 'browser');
+
 const only = process.argv[2], run = tests.filter(x => !only || x.name.includes(only)); let bad = 0, ran = 0;
 const say = (ok, name, e) => { ran++; if (!ok) bad++; console.log(`${ok ? '  ✓' : '  ✗'} ${name}${ok ? '' : '\n      ' + e.message.split('\n')[0]}`); };
 for (const x of run.filter(x => !x.only)) try { await x.fn(); say(1, x.name); } catch (e) { say(0, x.name, e); }
