@@ -122,7 +122,7 @@ test('nobody waits in an offside place when the ball is played: the two who brea
   for (const [i, t] of play.tokens.entries()) if (t.team === 'blue' && t.label !== 'CM') assert(at[i] < last, `${t.label} at ${at[i]}, the last defender at ${last}`);
 });
 test('American words for American sports, British words for the others', () => {
-  const US = /^(basketball|american-football|ice-hockey|volleyball|pickleball|lacrosse)$/;
+  const US = /^(basketball|american-football|ice-hockey|volleyball|beach-volleyball|pickleball|lacrosse)$/;
   for (const p of ALL) {
     const text = JSON.stringify(p), wrong = US.test(p.sport) ? /\b(defence|centre|practise|colour|pitch)\b/i : /\b(defense|center|practice (the|a|against)|color)\b/i;
     assert(!wrong.test(text), `${p.id}: ${text.match(wrong)}`);

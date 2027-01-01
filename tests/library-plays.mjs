@@ -63,8 +63,9 @@ function outline(id) {
 const OUTSIDE = {
   football_corner_near_post: ['RW'], football_short_corner: ['RW'], basketball_baseline_box: ['SF'], basketball_press_break: ['PF'], basketball_221_press: ['PF'], basketball_sideline_line: ['SF'], football_throw_in: ['RB'], futsal_kick_in: ['AL'], netball_goal_line_throw_in: ['GK'], netball_zone: ['GK'],
   rugby_lineout_off_top: ['2'], fieldhockey_penalty_corner: ['INJ', 'GK', 'D1', 'D2', 'D3'], fieldhockey_pc_defence: ['GK', 'R1', 'R2', 'P1', 'P2'], volleyball_w_receive: ['P1'], volleyball_62_rotation: ['P1'], volleyball_42_rotation: ['P1'],
+  beachvolley_serve_receive: ['B1'], beachvolley_short_serve: ['A1'],
 };
-const BASELINE = /^(tennis|pickleball|beach_tennis)/;
+const BASELINE = /^(tennis|pickleball|beach_tennis|table_tennis)/;
 test('every player stands inside the lines, or where the rules put them', () => {
   const wrong = [];
   for (const p of PLAYS) {
@@ -77,6 +78,9 @@ test('every player stands inside the lines, or where the rules put them', () => 
   all(wrong);
 });
 
+test('a hurling ball is round, on the board and on the pages', () => {
+  for (const f of ['courtdraw-app.html', 'src/ball-svgs.js']) { const s = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'); assert(/\bhurling:'hockey_ball'/.test(s) && !/\bhurling:'rugby'/.test(s), f); }
+});
 test('no two players stand on top of each other', () => {
   const wrong = [];
   for (const p of PLAYS) { const t = p.tokens.map(px); t.forEach((a, i) => t.slice(i + 1).forEach(b => { if (gap(a, b) < 40 - 1e-6) wrong.push(`${p.id}: ${at(a)} and ${at(b)}, ${gap(a, b).toFixed(0)}`); })); }
