@@ -125,7 +125,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
   });
   test(`${sport}: the buttons open the right board`, () => {
     const s = main(), to = [...s.matchAll(/<a href="([^"]+)" class="btn btn-primary[^>]*>([\s\S]*?)<\/a>/g)].map(m => `${m[1]} ${text(m[2])}`); assert(to.length === 2 && to.every(t => t === `/app?court=${want.court} ${want.button}`), to.join(' | '));
-    assert(new RegExp(`<section class="sp-hero[\\s\\S]*href="/app\\?play=${want.play}"[\\s\\S]*?</section>`).test(s), 'the ready-made play'); assert(!page().includes('courtdraw-app.html?court='), 'an old address'); assert(text(s.match(/<section class="[^"]*sp-cta[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/)[1]) === want.last, 'the last heading');
+    assert(new RegExp(`<section class="sp-hero[\\s\\S]*href="/app\\?play=${want.play}&amp;watch=1"[\\s\\S]*?</section>`).test(s), 'the ready-made play'); assert(!page().includes('courtdraw-app.html?court='), 'an old address'); assert(text(s.match(/<section class="[^"]*sp-cta[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/)[1]) === want.last, 'the last heading');
   });
   test(`${sport}: the first screen, from a small phone to a computer`, async b => {
     for (const [w, h, upright] of [[320, 690, 1], [360, 740, 1], [390, 844, 1], [768, 1024, 0], [1280, 760, 0]]) {
@@ -145,6 +145,22 @@ test('on a phone the play starts by itself, without scrolling, on every page our
     await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
   }
 }, 'browser');
+// What Facebook and Instagram leave of the page on a phone, with their own browsers.
+const IN_APP = { Facebook: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 [FBAN/FBIOS;FBAV/490.0.0.43.108;FBBV/656789012;FBDV/iPhone15,3;FBMD/iPhone;FBSN/iOS;FBSV/18.1;FBSS/3;FBCR/;FBID/phone;FBLC/en_US;FBOP/5]',
+  Instagram: 'Mozilla/5.0 (Linux; Android 14; SM-S911B Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.102 Mobile Safari/537.36 Instagram 358.0.0.51.95 Android (34/14; 480dpi; 1080x2340; samsung; SM-S911B; dm1q; qcom; en_GB; 660000000)' };
+test('from an ad, inside Facebook or Instagram: no strip and no small line, the button to the free play, and the play moves without scrolling', async b => {
+  const { FREE_MOVES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), low = [];
+  for (const [app, userAgent, asks] of Object.entries(IN_APP).flatMap(([a, u]) => [[a, u, 0], [`${a}, asked about cookies`, u, 1]])) { const ctx = await b.newContext({ userAgent, viewport: { width: 390, height: 560 }, isMobile: true, hasTouch: true }); await ctx.route(u => u.origin !== BASE, r => r.abort()); if (!asks) await ctx.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() })));
+    await Promise.all(Object.entries(PAGE).map(async ([sport, want]) => { const page = await ctx.newPage(); await page.goto(`${BASE}/${sport}-tactics-board/`);
+      const o = await page.evaluate(() => { const seen = q => !!document.querySelector(q).getClientRects().length, a = document.querySelector('.ad-hero .play'), r = a.getBoundingClientRect(); return { strip: seen('.breadcrumb'), small: seen('.ad-hero .small'), kept: !!document.querySelector('.breadcrumb a[href="/sports/"]') && !!document.querySelector('.ad-hero .small').textContent, says: a.textContent, to: a.getAttribute('href'), high: r.height, lines: a.getClientRects().length, bottom: r.bottom, top: document.querySelector('.ad-hero .device svg.upright, .ad-hero .device .upright').getBoundingClientRect().top }; });
+      assert(!o.strip && !o.small && o.kept, `${app} ${sport}: ${JSON.stringify(o)}`); assert(FREE_MOVES.includes(want.play) && o.to === `/app?play=${want.play}&watch=1` && /^Watch .+ move, free$/.test(o.says) && o.high >= 44 && o.high < (want.play === 'football_overlap_left' ? 66 : 56) && o.bottom <= 560, `${app} ${sport}: ${JSON.stringify(o)}`);
+      // With the question on top, a long court shows less than a quarter: there the play waits until more of it is seen. The ads lead to these two.
+      if (!asks || /^(basketball|football)$/.test(sport)) await page.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 6000 }).catch(() => low.push(`${app} ${sport} ${Math.round(o.top)}`)); await page.close(); }));
+    await ctx.close(); }
+  none(low);
+}, 'browser');
+test('on a computer the strip and the small line stand as before', async b => { const page = await b.newPage({ viewport: { width: 1366, height: 768 } }); await page.route(u => u.origin !== BASE, r => r.abort()); for (const sport of ['basketball', 'football', 'tennis']) { await page.goto(`${BASE}/${sport}-tactics-board/`); assert(await page.locator('.breadcrumb').isVisible() && await page.locator('.ad-hero .small').isVisible(), sport); } await page.close(); }, 'browser');
+test('the two pages our ads lead to say what the ad says', () => { for (const [sport, name] of [['basketball', 'the Pick and Roll'], ['football', 'the Overlapping Full-Back']]) { const s = text(read(`${sport}-tactics-board/index.html`).match(/<section class="sp-hero[\s\S]*?<\/section>/)[0]); assert(s.includes('Watch a play move, then draw your own. Send it to your team by link.') && s.includes(`Watch ${name} move, free`), s); } });
 const MATCH_DAY = [['volleyball', 'line-up sheet for volleyball'], ['ice-hockey', 'line sheet for ice hockey'], ['netball', 'rotation planner for netball'], ['rugby-union', 'team sheet for rugby', 'rugby'], ['field-hockey', 'team sheet for field hockey'], ['futsal', 'sub rotation planner for futsal'], ['handball', 'lineup sheet for handball'], ['lacrosse', 'lineup sheet for lacrosse']];
 test('"More plays, step by step" stands in the middle under the picture, "Play again" below it; the ad pages stay as they are', async b => {
   for (const [w, h] of [[320, 568], [390, 664], [820, 1106], [1366, 768]]) { const ctx = await b.newContext({ viewport: { width: w, height: h } }); await ctx.route(u => u.origin !== BASE, r => r.abort()); const page = await ctx.newPage();
