@@ -7,7 +7,7 @@ import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime
 import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
 import { SERVE, asSvg, drawSheet, frontLine, liberoLine, lineWords, pack, pictureScale, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
-import { PAST_LONGEST, dayOf, dayWords, dropPast, forgetPast, hasPast, isMatch, keepPast, nextPast, noPast, packPast, pastOf, pastTable, putPast, readPast, setPastAway, setPastMinutes, unpackPast, writePast } from './past.mjs';
+import { PAST_LONGEST, canShare, dayOf, dayWords, dropPast, forgetPast, hasPast, isMatch, keepPast, nextPast, noPast, packPast, pastOf, pastTable, putPast, readPast, setPastAway, setPastMinutes, shareLast, unpackPast, withLast, writePast } from './past.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
 const KEY = 'courtdraw_match_day', KEPT = 40;
@@ -53,6 +53,9 @@ function keep() {
 const PAST = `${KEY}_last`;
 function loadPast() { if (!isShared) try { past = readPast(localStorage.getItem(PAST)); } catch { /* storage blocked */ } }
 let past = noPast(); loadPast();
+const today = () => dayOf(new Date());
+// Kept before this page could share, or in another tab.
+if (!isShared) state = settle(state, withLast(past, state, today()));
 function savePast(next) {
   try { if (next.matches.length) localStorage.setItem(PAST, writePast(next)); else localStorage.removeItem(PAST); past = next; return true; }
   catch { tell('Your browser blocks storage: nothing was kept.'); return false; }
@@ -78,7 +81,7 @@ const pageSport = isShared ? undefined : document.body.dataset.for; let wanted;
 }
 
 function change(next, what, { sameStep = false, say = '' } = {}) {
-  next = settle(state, next); hideOffer();
+  next = settle(state, withLast(past, next, today())); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   if (GAMES[next.game].sport !== GAMES[state.game].sport) askSport(false);
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
@@ -91,7 +94,7 @@ function takeBack() {
   const last = undo.pop();
   if (!last) return;
   if (last.past) { loadPast(); savePast(putPast(past, last.past.id, last.past.before, last.past.open)); }
-  state = last.state; chosen = null; typing = null; hideOffer();
+  state = settle(last.state, withLast(past, last.state, today())); chosen = null; typing = null; hideOffer();
   keep(); show(); tell(`Undone: ${last.what}.`);
 }
 
@@ -341,7 +344,7 @@ function drawPlan() {
   }
 }
 // ── The last matches ─────────────────────────────────────────────────────────
-const today = () => dayOf(new Date()), signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`, rounded = n => Math.round(n) || 0, count1 = (n, word) => `${n} ${word}${n === 1 ? '' : word === 'match' ? 'es' : 's'}`;
+const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`, rounded = n => Math.round(n) || 0, count1 = (n, word) => `${n} ${word}${n === 1 ? '' : word === 'match' ? 'es' : 's'}`;
 let pastOpen = false, pastRow = null;
 function showPast() {
   const on = hasPast(state), { sport } = GAMES[state.game], is = on ? pastOf(past, state, today()) : 'new', match = past.matches.find(m => m.id === past.open);
@@ -349,6 +352,7 @@ function showPast() {
   $('keep-words').textContent = is === 'kept' ? `This match is kept: ${dayWords(match.day)}.` : is === 'changed' ? 'You kept this match, and then you changed the plan.' : 'After the match: the minutes stay on this device, and you see who has played less.';
   // The button stays where it is: a second tap must not meet another one.
   $('keep-match').setAttribute('aria-disabled', is === 'kept'); $('keep-match').textContent = is === 'kept' ? 'Kept' : is === 'changed' ? 'Keep the changes' : 'Keep for next match'; $('next-match').hidden = is === 'new';
+  showShare();
   const { matches, count, rows } = on ? pastTable(past, sport, state.names) : { matches: [], rows: [] }, box = $('past');
   box.hidden = !rows.length; if (!rows.length) { pastOpen = false; pastRow = null; return; }
   $('open-past').textContent = 'Last matches'; $('open-past').setAttribute('aria-expanded', pastOpen); $('past-all').hidden = !pastOpen; if (!pastOpen) return;
@@ -373,15 +377,24 @@ function pastFix(m, name, c) {
   field.dataset.key = `field ${key}`; tick.dataset.key = `away ${key}`; field.setAttribute('aria-label', `Minutes of ${name}, ${day}`); tick.setAttribute('aria-label', `${name} was not there, ${day}`);
   const box = el('div', '', el('b', '', day), el('div', 'stepper', by(-1, 'less', '−'), field, by(1, 'more', '+')), el('label', 'check', tick, 'Was not there')); box.dataset.id = m.id; return box;
 }
+// The switch stands with the minutes, as soon as there is a match to look back at.
+function showShare() {
+  const less = (state.owed ?? []).filter(([name, n]) => n > 0 && state.names.includes(name)).map(([name]) => name), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
+  $('even-box').hidden = !canShare(past, state, today()); $('even-on').checked = !state.alone;
+  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had a fair share.';
+}
+$('even-on').addEventListener('change', e => change(shareLast(past, state, today(), e.target.checked), 'the last matches in the plan'));
 // One step that undo takes back: what is kept, and the team when it changes too.
 function pastStep(next, id, what, say, team = state) {
+  team = settle(state, withLast(next, team, today())); if (team.remade && !state.remade) say = `${say} ${REMADE}`.trim();
   const step = { state, what, past: { id, before: past.matches.find(m => m.id === id) ?? null, open: past.open } }, last = undo.at(-1);
   if (JSON.stringify(next) === JSON.stringify(past) && team === state) return show();
   if (!savePast(next)) return;
   // Ten taps on + are one step.
-  if (!(what.startsWith('the minutes of') && last?.what === what && last.past?.id === id && last.state === state)) undo = [...undo, step].slice(-KEPT);
-  state = team; chosen = null; keep(); show(); tell(say);
+  if (!(what.startsWith('the minutes of') && last?.what === what && last.past?.id === id && state === corrected)) undo = [...undo, step].slice(-KEPT);
+  state = corrected = team; chosen = null; keep(); show(); tell(say);
 }
+let corrected = null;
 $('keep-match').addEventListener('click', () => {
   loadPast(); if (pastOf(past, state, today()) === 'kept') return; const changed = pastOf(past, state, today()) === 'changed', next = keepPast(past, state, today()); pastOpen = true;
   pastStep(next, next.open, changed ? 'the changes in the kept match' : 'keeping the match', `${changed ? 'The changes are kept.' : 'Kept.'} See the last matches below.`); if (past.open) sheetIsOut();
@@ -708,7 +721,7 @@ if (isApp && !isShared) {
     $('carried').hidden = false;
     const answer = yes => {
       forgetCarried(text); $('carried').hidden = true;
-      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; if (emptyHere) savePast(along); chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
+      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; if (emptyHere) savePast(along); state = settle(state, withLast(past, state, today())); chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
       else $(`h-${step}`).focus({ preventScroll: true });
     };
     $('carried-yes').addEventListener('click', () => answer(true)); $('carried-no').addEventListener('click', () => answer(false));
