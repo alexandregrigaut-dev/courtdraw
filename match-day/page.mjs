@@ -7,7 +7,7 @@ import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime
 import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
 import { SERVE, asSvg, drawSheet, frontLine, liberoLine, lineWords, pack, pictureScale, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
-import { PAST_LONGEST, agree, canShare, dayOf, dayWords, dropPast, farBehind, forgetPast, hasPast, isMatch, keepPast, newInStart, nextPast, nextStart, noPast, packPast, pastOf, pastTable, proposal, putPast, readPast, refuse, setPastAway, setPastMinutes, shareLast, unpackPast, whoGetsMore, withLast, writePast } from './past.mjs';
+import { PAST_LONGEST, agree, canShare, dayOf, dayWords, dropPast, farBehind, forgetPast, hasPast, isMatch, keepPast, newInStart, nextPast, nextStart, noPast, packPast, pastOf, pastTable, proposal, putPast, readPast, refuse, setPastAway, setPastMinutes, shareLast, unpackPast, wayBehind, whoGetsMore, withLast, writePast } from './past.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
 const KEY = 'courtdraw_match_day', KEPT = 40;
@@ -389,35 +389,37 @@ function startLine(s) {
   const all = [...(on.length ? [`${andList(on.map(([name, pos], i) => `${name} ${i ? '' : 'starts '}as ${placeOf(pos)}`))}${moves.length ? '' : ' this time'}`] : []), ...moves.map(([name, pos]) => `${name} moves to ${placeOf(pos)}`), ...(off.length ? [`${isAre(off, 'is', 'are')} on the bench`] : [])];
   return `${all.join(', ')}.`;
 }
-// It can be taken back when somebody else starts than in the old line-up with those who are here.
+// It can be taken back when somebody else starts than in the coach's own line-up with those who are here.
 const hasOld = s => oldStart(s).court.some((name, i) => name !== s.court[i]);
 let asked = null;
 function showStart() {
   const line = startLine(state), inPlan = step === 'plan' || wide.matches;
   if (inPlan) $('even-box').append($('start-box')); else $('formation-box').before($('start-box'));
   $('start-box').hidden = !line && !asked; $('start-words').hidden = !line; $('start-old').hidden = !line || !hasOld(state); $('can-words').hidden = $('can-yes').hidden = $('can-no').hidden = !asked;
-  $('start-words').textContent = line && inPlan ? `${line} Change it in ${wide.matches ? 'the line-up' : 'step 2'}.` : line; $('start-old').textContent = inPlan ? 'Back to the old line-up' : 'Old line-up';
-  if (asked) $('can-words').textContent = `Can ${asked.on} play ${placeOf(asked.place)}?`;
+  $('start-words').textContent = line && inPlan ? `${line} Change it in ${wide.matches ? 'the line-up' : 'step 2'}.` : line; $('start-old').textContent = inPlan ? 'Back to my line-up' : 'My line-up';
+  if (asked) $('can-words').textContent = `Can ${asked.on} start as ${placeOf(asked.place)}? Then the minutes are fairer.`;
 }
 const afterStart = () => $(step === 'plan' || wide.matches ? 'even-on' : 'h-line-up').focus({ preventScroll: true });
-$('start-old').addEventListener('click', () => { const old = oldStart(state); change(madeOwn(old, old), 'who starts', { say: 'This is the old line-up again.' }); afterStart(); });
+$('start-old').addEventListener('click', () => { const old = oldStart(state); change(madeOwn(old, old), 'who starts', { say: 'This is your line-up again.' }); afterStart(); });
 function answer(next) { const was = startLine(state); change(next, 'the answer'); if (startLine(state) === was) tell('The start stays as it is.'); if ($('can-yes').hidden) afterStart(); }
 $('can-yes').addEventListener('click', () => { if (asked) answer(agree(state, asked)); });
 $('can-no').addEventListener('click', () => { if (asked) answer(refuse(state, asked)); });
 // The switch stands with the minutes, as soon as there is a match to look back at.
 // "More" is only said of those who get more than the others in this plan.
-function lessWords(less) {
+const some = list => (list.length > 4 ? [...list.slice(0, 3), `${list.length - 3} more`] : list);
+// About those who need several matches it is enough that they catch up step by step.
+function lessWords(less, slow) {
   if (!less.length) return 'So far everybody has had about a fair share.';
-  const some = list => (list.length > 4 ? [...list.slice(0, 3), `${list.length - 3} more`] : list), all = `Less so far: ${less.length > 4 ? some(less).join(', ').replace(/, (?=\d+ more$)/, ' and ') : less.join(', ')}.`;
+  const all = `Less so far: ${less.length > 4 ? some(less).join(', ').replace(/, (?=\d+ more$)/, ' and ') : less.join(', ')}.`;
   if (!isReady(state)) return all;
-  const { more, same, less: fewer } = whoGetsMore(state, less); if (more.length === less.length) return `${all} They get more where it fits.`;
+  const { more, same: equal, less: fewer } = whoGetsMore(state, less), same = equal.filter(name => !slow.includes(name)); if (more.length === less.length) return `${all} They get more where it fits.`;
   return [all, ...(more.length ? [`${isAre(some(more), 'gets', 'get')} more this time.`] : []), ...(same.length ? [`${isAre(some(same), 'gets', 'get')} the same as the others this time.`] : []), ...(fewer.length ? [`${isAre(some(fewer), 'gets', 'get')} less than the others this time.`] : [])].join(' ');
 }
 function showShare() {
   $('even-box').hidden = !canShare(past, state, today()); $('even-on').checked = !state.alone;
   // About a player who is asked about there is only the question.
-  asked = proposal(past, state, today()); const less = farBehind(past, state, today()), others = less.filter(name => name !== asked?.on);
-  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length && !others.length ? 'One change at the start makes it fairer.' : lessWords(others); showStart();
+  asked = proposal(past, state, today()); const less = farBehind(past, state, today()), others = less.filter(name => name !== asked?.on), slow = wayBehind(past, state, today()).filter(name => others.includes(name));
+  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length && !others.length ? '' : [lessWords(others, slow), ...(slow.length ? [`${isAre(some(slow), 'catches', 'catch')} up step by step over the next matches.`] : [])].join(' '); $('even-words').hidden = !$('even-words').textContent; showStart();
 }
 $('even-on').addEventListener('change', e => change(shareLast(past, state, today(), e.target.checked), 'the last matches in the plan'));
 // One step that undo takes back: what is kept, and the team when it changes too.
