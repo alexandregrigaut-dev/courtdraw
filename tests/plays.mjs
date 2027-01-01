@@ -413,14 +413,15 @@ const now = page => page.evaluate(() => {
     faint: [...svg.querySelectorAll('[data-a]')].filter(a => Number(getComputedStyle(a).opacity) < 0.9).length, button: document.querySelector('#pl-play').innerText.trim() };
 });
 const moved = s => s.who.filter(([x, y]) => Math.abs(x) + Math.abs(y) > 1).length;
-const ended = page => page.waitForFunction(() => /again/i.test(document.querySelector('#pl-play').innerText), null, { timeout: 20000 });
+// The longest play takes 16 seconds, and longer where the browser draws slowly: no picture counts for more than 60 ms (play-motion.js).
+const ended = (page, id) => page.waitForFunction(() => /again/i.test(document.querySelector('#pl-play').innerText), null, { timeout: 45000 }).catch(e => { throw new Error(`${id} does not come to its end: ${e.message}`); });
 const endOf = p => { const play = byId(p.id), at = play.tokens.map(() => [0, 0]); for (const b of movesOf(p, play).beats) for (const [t, pts] of b.run) at[t] = [pts.at(-1)[0] - play.tokens[t].pct[0] * 1000, pts.at(-1)[1] - play.tokens[t].pct[1] * 600]; return at; };
 
 test('the play starts by itself, runs to its end and stops there, on every page of a free play', async () => {
   for (let k = 0; k < MOVING.length; k += 7) await Promise.all(MOVING.slice(k, k + 7).map(async (p, n) => {
     const i = k + n, { ctx, page } = await open([COMPUTER, IPHONE, IPAD, ANDROID][i % 4], address(p));
     // 'Play again' is only there after a run to the end, and nobody has pressed anything. The first step may be over before we look.
-    await ended(page); await page.waitForTimeout(400);
+    await ended(page, p.id); await page.waitForTimeout(400);
     const s = await now(page), want = endOf(p);
     assert(s.who.every(([x, y], t) => Math.hypot(x - want[t][0], y - want[t][1]) < 1.5), `${p.id}: ${JSON.stringify(s.who)} instead of ${JSON.stringify(want)}`);
     assert(s.ball && s.faint === 0 && !page.wrong.length, `${p.id}: ball ${s.ball}, faint ${s.faint}, ${page.wrong}`); await ctx.close();
@@ -514,7 +515,7 @@ test('Pause stops it, Play goes on, Step goes one step at a time', async () => {
   await page.waitForFunction(() => { const b = document.querySelector('#pl-play'), runs = document.querySelector('.pl-steps li.now') && b.textContent === 'Pause'; if (runs) b.click(); return runs; });
   const a = await now(page); await page.waitForTimeout(500); const b = await now(page);
   assert(/^Play$/.test(a.button) && JSON.stringify(a.who) === JSON.stringify(b.who), `it goes on: ${a.button}`);
-  await press('#pl-play'); await page.waitForTimeout(500); const c = await now(page); assert(/Pause/.test(c.button) && JSON.stringify(c.who) !== JSON.stringify(b.who), 'it does not go on'); await ended(page);
+  await press('#pl-play'); await page.waitForTimeout(500); const c = await now(page); assert(/Pause/.test(c.button) && JSON.stringify(c.who) !== JSON.stringify(b.who), 'it does not go on'); await ended(page, p.id);
   // After the end the first step comes again, then one after the other.
   let n = 0, s; for (const x of p.beats) {
     const want = x.steps.map(() => n++).join(); await press('#pl-step'); s = await now(page); assert(s.step === want, `${s.step} instead of ${want}`);
