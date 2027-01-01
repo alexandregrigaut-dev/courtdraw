@@ -26,8 +26,8 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
 const pt = ([x, y]) => ({ x, y });
 
-test('there are 106 plays in 15 sports, open to everybody, each with its own id and words', () => {
-  assert(PLAYS.length === 106, `${PLAYS.length} plays`);
+test('there are 114 plays in 15 sports, open to everybody, each with its own id and words', () => {
+  assert(PLAYS.length === 114, `${PLAYS.length} plays`);
   assert(new Set(PLAYS.map(p => p.sport)).size === 15, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
   assert(PLAYS.every(p => !('tier' in p)), 'a play is marked free or pro');
   for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === PLAYS.length, `two plays with the same ${k}`);

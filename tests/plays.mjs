@@ -47,7 +47,8 @@ const WANT = ['fieldhockey_penalty_corner', 'icehockey_umbrella', 'basketball_23
   'handball_cross', 'lacrosse_slide', 'lacrosse_clear', 'netball_zone', 'icehockey_box_kill', 'icehockey_left_wing_lock',
   'volleyball_pipe', 'lacrosse_give_and_go', 'lacrosse_4v3',
   'basketball_3_on_2', 'basketball_sideline_line', 'basketball_screen_away', 'football_throw_in', 'football_wide_free_kick', 'football_switch_play',
-  'futsal_31_rotation', 'futsal_22_formation', 'futsal_kick_in', 'futsal_diamond', 'amfootball_curl_flat'];
+  'futsal_31_rotation', 'futsal_22_formation', 'futsal_kick_in', 'futsal_diamond', 'amfootball_curl_flat',
+  'basketball_4out_1in', 'amfootball_mesh', 'basketball_131_zone', 'icehockey_dzone', 'football_4231', 'amfootball_cover_3', 'football_y_drill', 'amfootball_flag_trips'];
 
 // ── What is written ──
 test('the pages are about plays of the library, each once', () => {
