@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I look at the ball, let it bounce once and push it softly over the rope.",
-  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
   "equipment": ["One racket for each child, 58 to 66 cm long", "30 soft balls, foam or red (15 are enough)", "Rope of 28 m with ribbons, 80 cm high, or six small nets", "24 cones for the corners"],
   "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
   "times": "Each time includes explaining and changing over.",
@@ -67,8 +67,8 @@
       },
       "steps": [
         {
-          "text": "A and D throw softly from below over the rope.",
-          "say": "A and D throw softly from below.",
+          "text": "A and D throw softly underarm (US: underhand) over the rope.",
+          "say": "A and D throw softly underarm.",
           "moves": [{"pass": {"A": "B", "D": "C"}}]
         },
         {
@@ -88,7 +88,7 @@
       "harder": "After five good balls in a row, one step back.",
       "five": "Two children take turns with the racket, one ball each.",
       "safety": "Throw only when your partner looks at you. Whoever waits stands 2 metres behind the racket.",
-      "sheet": "Pairs across the rope, one throws from below, one has the racket. The ball bounces once, then push it back softly. Change after six balls."
+      "sheet": "Pairs across the rope, one throws underarm, one has the racket. The ball bounces once, then push it back softly. Change after six balls."
     },
     {
       "kind": "drill",
@@ -183,7 +183,7 @@
           "moves": [{"pass": "X1"}]
         },
         {
-          "text": "X catches it after one bounce and hits it from there to a free place.",
+          "text": "X catches it after one bounce and hits it from there into a space.",
           "say": "X catches it and hits it back.",
           "moves": [{"pass": "B", "run": {"B": [4.2, 8.7]}}]
         },

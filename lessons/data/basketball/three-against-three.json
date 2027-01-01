@@ -6,8 +6,8 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I pass, I move, I help my team to a good shot.",
-  "space": "One sports hall, about 15 x 28 m. No baskets needed.",
-  "equipment": ["15 balls, size 5 (8 are enough)", "24 cones", "Bibs for three groups"],
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). No baskets needed.",
+  "equipment": ["15 balls, size 5 (8 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
   "parts": [
@@ -19,7 +19,7 @@
       "drawing": { "size": [9, 6.6], "players": { "A": [1.5, 5], "B": [4, 3.4], "C": [7.6, 5.1], "D": [6.7, 1.3] }, "ball": "A" },
       "steps": [
         {
-          "text": "“Pass!” A passes to B and runs to a free place.",
+          "text": "“Pass!” A passes to B and runs into a space.",
           "say": "“Pass!” Then run.",
           "moves": [{ "pass": "B" }, { "run": { "A": [[1.3, 3.3], [2.1, 1.4]] } }]
         },
@@ -139,7 +139,7 @@
         },
         { "text": "B passes to A: one point.", "moves": [{ "pass": "A" }] }
       ],
-      "rules": ["After a point or a lost ball the two X attack from the other end."],
+      "rules": ["When X wins the ball or the attack ends, the teams change jobs. The new attackers start from the line opposite the end zone."],
       "words": "Run at X. Then away. Show your hands.",
       "easier": "The two X keep their arms down.",
       "harder": "No dribbling at all.",
@@ -185,7 +185,7 @@
         "A shot from two feet that the captain catches above the head is one point. If you have side baskets, use them instead.",
         "After a point the shooter is the new captain, and the other team starts from its own end zone.",
         "Dribble with one hand. Ball in both hands: pass or shoot.",
-        "Three rounds of 3 minutes. After each round one group of each court moves one court on."
+        "Play three rounds of 3 minutes. After each round, one group from each court moves to the next court."
       ],
       "easier": "X may not take the ball out of two hands.",
       "harder": "Everybody touches the ball before the shot.",

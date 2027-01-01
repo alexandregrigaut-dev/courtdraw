@@ -58,6 +58,24 @@ once('every page is the one that the script makes from its data', () => {
   assert(made.length > 0, 'no lesson');
   for (const [f, text] of made) assert(fs.existsSync(path.join(ROOT, f)) && read(f) === text, `${f} is old: node scripts/lesson-pages.mjs`);
 });
+const data = f => JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json')));
+once('the words are the same in every lesson, each one works alone, and American readers find theirs once', () => {
+  const need = text => text.match(/<dl class="need">[\s\S]*?<\/dl>/)[0];
+  for (const [f, text] of LESSONS) {
+    const d = data(f), all = JSON.stringify(d), page = text.split('<div class="sheet"')[0], drills = JSON.stringify(d.parts);
+    for (const no of [/free (place|space)/i, /\bguard/i, /from below/i, /from lesson|lessons before/i, /“Mine!”\./, /change of opponents/, /floor of the other/]) assert(!no.test(all), `${f}: ${all.match(no)?.[0]}`);
+    for (const yes of ['(gym)', '(50 x 92 ft)', '(about 3 feet)']) assert(need(page).split(yes).length === 2, `${f}: ${yes} once under what you need`);
+    assert(!/\b(gym|ft|feet\)|pinnies|soccer)\b/.test(drills), `${f}: repeated in the drills`); if (/Bibs/.test(all)) assert(need(page).includes('Bibs (pinnies)'), `${f}: pinnies`);
+    if (/underarm/.test(drills)) { const u = page.slice(page.indexOf('<section class="part"')); assert(u.indexOf('underarm') === u.indexOf('underarm (US: underhand)') && u.split('underhand').length === 2, `${f}: underhand, the first time and once`); }
+    assert(text.includes('<title>') && (d.sport !== 'football' || /<title>[^<]*Football \(soccer\)/.test(text)), `${f}: soccer in the title`);
+  }
+});
+once('the paper has the groups, and what to do with five', () => {
+  for (const [f, text] of LESSONS) { const d = data(f), sheet = text.split('<div class="sheet"')[1]; assert(sheet.includes(`<b>Groups:</b> ${d.groups}`), `${f}: groups`); same(sheet.split('<b>Group of five:</b>').length - 1, d.parts.filter(p => p.five && p.easier).length, `${f}: five`); assert(d.parts.every(p => !p.five || p.easier), `${f}: five without easier`); }
+});
+once('there are cones enough for every drill, and the pickleball has holes', () => {
+  for (const [f, text] of LESSONS) { const d = data(f), notes = build(d).notes; same(notes, [], f); const own = text.includes('fill="#F7E32C"'); same(own, d.sport === 'pickleball', `${f}: its ball`); }
+});
 once('a mistake in the data is named, and no page is made', () => {
   const part = l => l.parts[2];   // Give and Go
   for (const [what, change, says] of [
@@ -270,10 +288,10 @@ once('every card leads to a lesson, and the test page is not in the list', () =>
 
 // ── From one lesson to the next, and who the letters are ──
 once('every lesson says its number and leads to the next one, the last one to the list', () => {
-  const at = f => `/${f.replace('index.html', '')}`, go = text => text.match(/<nav class="next"[^>]*><a class="btn" href="([^"]*)">([^<]*)/).slice(1), data = f => JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json')));
+  const at = f => `/${f.replace('index.html', '')}`, go = text => text.match(/<nav class="next"[^>]*><a class="btn" href="([^"]*)">([^<]*)/).slice(1);
   const order = [...new Map(ALL_OPEN).get(LIST).matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`); same(order.length, 20, 'lessons');
   for (const [i, f] of order.entries()) for (const [set, name] of [[new Map(ALL_OPEN), 'open'], [PRO_ON, 'Pro']]) {
-    const text = set.get(f), d = data(f), to = order[i + 1]; assert(new RegExp(`class="kicker">[A-Z][a-z]+, lesson ${d.no} of 4<`).test(text), `${f}: its number`);
+    const text = set.get(f), d = data(f), to = order[i + 1]; assert(new RegExp(`class="kicker">[A-Z][a-z]+(?: .soccer.)?, lesson ${d.no} of 4<`).test(text), `${f}: its number`);
     const [href, words] = go(text); same(href, to ? at(to) : '/lessons/', `${f}, ${name}: the next one`); assert(to ? words.includes(`lesson ${data(to).no}, ${esc(data(to).name)}`) : words === 'All lessons', `${f}: ${words}`);
     same(/of every sport come with <a href="\/#pricing">Pro/.test(text), name === 'Pro' && d.no === 1, `${f}, ${name}: the line about Pro`);
   }

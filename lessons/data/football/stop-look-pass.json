@@ -6,8 +6,8 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I stop the ball, look up, and pass with the inside of my foot.",
-  "space": "Half a football pitch, or a sports hall of about 15 x 28 m. Outside, make every field 2 metres longer.",
-  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs for three groups"],
+  "space": "Half a football pitch, or a sports hall (gym) of about 15 x 28 m (50 x 92 ft). Outside, make every field 2 metres longer.",
+  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
   "parts": [
@@ -102,12 +102,12 @@
         {
           "text": "C passes to A in the middle and runs there.",
           "say": "C passes to A in the middle.",
-          "moves": [{ "pass": "A", "arrow": false }, { "shift": { "C": [[3.4, 2.6], [3.4, 4.2]], "B": [2.2, 1.3], "D": [2.2, 9.3] } }]
+          "moves": [{ "pass": "A", "arrow": false }, { "run": { "C": [[3.4, 2.6], [3.4, 4.2]] }, "shift": { "B": [2.2, 1.3], "D": [2.2, 9.3] } }]
         },
         {
-          "text": "A turns and passes to D. So it goes on and on.",
-          "say": "A turns and passes to D.",
-          "moves": [{ "pass": "D", "arrow": false }, { "shift": { "A": [[1, 6.5], [0.8, 9], [2.2, 10.6]], "C": [2.2, 5.3] } }]
+          "text": "A turns, passes to D and runs on to the end. So it goes on and on.",
+          "say": "A turns, passes to D and runs on.",
+          "moves": [{ "pass": "D", "arrow": false }, { "run": { "A": [[1, 6.5], [0.8, 8.6], [1.2, 10.4]] }, "shift": { "C": [2.2, 5.3] } }]
         }
       ],
       "words": "Half turn. Look over your shoulder. Pass.",
@@ -185,7 +185,7 @@
         "One point for a pass through a gate that a team-mate stops.",
         "Never twice in a row through the same gate.",
         "Ball over the line: the other team passes it in. No heading.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "Gates 2.5 metres wide.",
       "harder": "Two touches only.",

@@ -6,8 +6,8 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I get close, slow down, and take the ball without a foul.",
-  "space": "Half a football pitch, or a sports hall of about 15 x 28 m. Outside, make every field 2 metres longer.",
-  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs for three groups"],
+  "space": "Half a football pitch, or a sports hall (gym) of about 15 x 28 m (50 x 92 ft). Outside, make every field 2 metres longer.",
+  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
   "parts": [
@@ -191,7 +191,7 @@
         "A goal counts when the ball goes through the cones on the floor: one point.",
         "Win the ball back within five seconds: one extra point.",
         "No goalkeeper, no heading, no sliding tackles. After a foul the other team gets the ball.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "Eight seconds.",
       "harder": "Three seconds.",

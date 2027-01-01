@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I start the point with a serve across the court, and then I play on.",
-  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
   "equipment": ["One racket for each child, 58 to 66 cm long", "15 soft balls, foam or red (12 are enough)", "Rope of 28 m with ribbons, 80 cm high, or six small nets", "Tape or chalk: two lines 4 m from the rope, and a middle line between them", "24 cones for the corners"],
   "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
   "times": "Each time includes explaining and changing over.",
@@ -68,7 +68,7 @@
       ],
       "rules": ["A serve is hit before the ball touches the floor."],
       "words": "Lift. Reach up. Hit.",
-      "easier": "Serve from below: let the ball fall and hit it before it bounces.",
+      "easier": "Serve underarm (US: underhand): let the ball fall and hit it before it bounces.",
       "harder": "One step back after three good serves.",
       "five": "Two children on one side take turns.",
       "safety": "A and D serve together, then B and C. Look behind you before you lift the racket.",
@@ -166,13 +166,13 @@
           "moves": [{"pass": "B", "shift": {"A": [4.3, 12.2]}}]
         },
         {
-          "text": "B plays to a free place. Nobody gets it: one point.",
-          "say": "B plays to a free place: one point.",
+          "text": "B plays into a space. Nobody gets it: one point.",
+          "say": "B plays into a space: one point.",
           "moves": [{"pass": "X2", "shift": {"X2": [4.5, 1.6]}}]
         }
       ],
       "rules": ["Two tries for each serve. If the serve touches the rope and lands in the box, serve again.", "First serve from the right, second serve from the left. Then the other team serves two points. Partners take turns to serve.", "The other side lets the serve bounce. After that you may also hit the ball in the air.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
-      "easier": "Serve from below, or from 4 metres.",
+      "easier": "Serve underarm, or from 4 metres.",
       "harder": "The point counts double after a serve from above.",
       "five": "The fifth child calls the score and comes in after every third point.",
       "safety": "The partner of the server looks forward and stays 2 metres away.",

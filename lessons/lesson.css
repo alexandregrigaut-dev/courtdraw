@@ -165,16 +165,16 @@ dialog { color: var(--text); border: 0; } dialog::backdrop { background: rgba(3,
   @page { margin: 10mm 11mm; }
   html, body { background: #fff; color: #111; }
   body > :not(.sheet) { display: none !important; }
-  .sheet { display: block; font: 9.2pt/1.3 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { display: block; font: 9.1pt/1.26 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sheet header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5pt solid #111; padding-bottom: 4pt; margin-bottom: 5pt; }
   .sheet h1 { font-size: 20pt; } .sheet h2 { font-size: 11pt; letter-spacing: 0; } .sheet h2 span { font-weight: 600; color: #444; } .s-brand { font-weight: 700; color: #444; }
-  .sheet .eh, .s-key { font-size: 8.8pt; color: #333; } .s-goal { font-size: 10.5pt; }
+  .sheet .eh, .s-key { font-size: 8.7pt; color: #333; } .s-goal { font-size: 10.5pt; }
   .s-plain, .s-safety { margin-top: 5pt; }
-  .s-small { display: grid; grid-template-columns: 38mm minmax(0, 1fr); gap: 12pt; align-items: center; } .s-small > svg { width: 100%; height: 25mm; }
+  .s-small { display: grid; grid-template-columns: 38mm minmax(0, 1fr); gap: 12pt; align-items: center; } .s-small > svg { width: 100%; height: 24mm; }
   .s-drills { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 14pt; margin-top: 6pt; }
   .s-drills section { break-inside: avoid; display: grid; gap: 3pt; align-content: start; }
-  .s-drills section > svg { width: 100%; height: 38mm; }
-  .s-safety { border-top: 0.75pt solid #999; padding-top: 5pt; font-size: 8.8pt; } .s-key { margin-top: 4pt; } .s-key span { margin-right: 12pt; }
+  .s-drills section > svg { width: 100%; height: 37mm; }
+  .s-safety { border-top: 0.75pt solid #999; padding-top: 4pt; font-size: 8.7pt; } .s-key { margin-top: 4pt; } .s-key span { margin-right: 12pt; }
   .sheet .floor { fill: #fff; } .sheet .court { fill: #f3f4f6; stroke: #333; stroke-width: 2; } .sheet .zone { fill: #e2e5ea; stroke: #333; } .sheet .label { fill: #111; }
   .sheet .line { stroke: #333; stroke-width: 2; } .sheet .net { stroke: #111; }
   .sheet .pass .way { stroke: #b45309; } .sheet .pass .head { fill: #b45309; } .sheet .run .way { stroke: #1d4ed8; } .sheet .run .head { fill: #1d4ed8; } .sheet .runx .way { stroke: #b91c1c; } .sheet .runx .head { fill: #b91c1c; }

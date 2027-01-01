@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I stand under the ball and play it with my fingertips.",
-  "space": "One sports hall, about 15 x 28 m. A net or a rope along the whole hall, 2 metres high.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). A net or a rope along the whole hall, 2 metres high.",
   "equipment": ["15 light volleyballs or soft balls (12 are enough)", "24 cones", "Net or rope, with ribbons so that everybody sees it"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
@@ -29,7 +29,7 @@
           "moves": [{ "shift": { "A": [1, 4.6], "C": [8, 2] } }]
         },
         {
-          "text": "They bounce it to a free place. Now A and C run.",
+          "text": "They bounce it into a space. Now A and C run.",
           "say": "Now A and C run.",
           "moves": [{ "pass": { "B": "A", "D": "C" }, "run": { "A": [[0.8, 3.2], [1.4, 1.6]], "C": [[8.2, 3.4], [7.6, 5]] } }]
         }
@@ -101,7 +101,7 @@
       ],
       "words": "Turn to your partner. Play high. Run.",
       "easier": "Catch, turn, then push.",
-      "harder": "Change the direction on your call.",
+      "harder": "Change direction on your call.",
       "five": "Two children also start at cone 2.",
       "safety": "1.5 metres between the triangles. If the ball rolls away, only one child gets it.",
       "sheet": "Three cones in a triangle, 3.5 metres apart, two children at cone 1. Play high with the fingertips to the next cone and run after the ball."
@@ -177,16 +177,16 @@
           "moves": [{ "pass": "C" }]
         },
         {
-          "text": "C catches it and throws over into a free place.",
+          "text": "C catches it and throws over into a space.",
           "say": "C catches and throws over.",
           "moves": [{ "pass": "X3", "run": { "X3": [4.1, 4.5] } }]
         }
       ],
       "rules": [
         "Three touches on each side at most. One of them may be a catch.",
-        "Ball on the floor of the other side: one point. A fingertip pass to a partner before that: one extra point.",
+        "Ball on the floor on the other side: one point. A fingertip pass to a partner before that: one extra point.",
         "The winners throw first. Then the team moves one place on, like a clock.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "Two catches on each side.",
       "harder": "No catch at all.",

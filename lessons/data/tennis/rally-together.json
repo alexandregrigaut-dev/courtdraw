@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I play the ball so that my partner can hit it back.",
-  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
   "equipment": ["One racket for each child, 58 to 66 cm long", "15 soft balls, foam or red (12 are enough)", "Rope of 28 m with ribbons, 80 cm high, or six small nets", "24 cones for the corners"],
   "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
   "times": "Each time includes explaining and changing over.",
@@ -166,8 +166,8 @@
           "moves": [{"pass": "X2"}, {"pass": "A", "shift": {"A": [1.5, 11.2], "B": [3.8, 11.2]}}]
         },
         {
-          "text": "Now play: A turns and hits to a free place. Nobody gets it: one point.",
-          "say": "Now play! Hit to a free place.",
+          "text": "Now play: A turns and hits into a space. Nobody gets it: one point.",
+          "say": "Now play! Hit into a space.",
           "moves": [{"pass": "X1", "shift": {"X1": [1.5, 1.6]}}]
         }
       ],
@@ -175,7 +175,7 @@
       "easier": "Catching is allowed in the first four hits.",
       "harder": "The fifth hit must be a backhand.",
       "five": "The fifth child counts and comes in after every third point.",
-      "safety": "Call “Mine!”. Stay 2 metres from your partner.",
+      "safety": "Call “Mine!” Stay 2 metres from your partner.",
       "class": "Four hits together. Then play for the point.",
       "sheet": "Two against two on 4 x 11 metres. The first four hits are together, counted out loud. From the fifth hit on, play for the point."
     },

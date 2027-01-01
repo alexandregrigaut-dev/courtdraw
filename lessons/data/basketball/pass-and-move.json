@@ -6,8 +6,8 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "After the pass I do not stand still. I move to a new place.",
-  "space": "One sports hall, about 15 x 28 m. No baskets needed.",
-  "equipment": ["15 balls (8 are enough)", "24 cones", "Bibs for three groups"],
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). No baskets needed.",
+  "equipment": ["15 balls (8 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
   "parts": [
@@ -15,7 +15,7 @@
       "kind": "warmup",
       "name": "Find a Space",
       "minutes": 6,
-      "text": "Two children share one ball and jog anywhere in the hall. Pass, then run to a free place before you get the ball back.",
+      "text": "Two children share one ball and jog anywhere in the hall. Pass, then run into a space before you get the ball back.",
       "drawing": {
         "size": [9, 6.6],
         "players": { "A": [1.3, 5.1], "B": [3.5, 3.3], "C": [7.5, 1.3], "D": [5.4, 3.2] },
@@ -28,7 +28,7 @@
           "moves": [{ "pass": { "A": "B", "C": "D" } }]
         },
         {
-          "text": "A and C run to a free place.",
+          "text": "A and C run into a space.",
           "moves": [{ "run": { "A": [[0.9, 3.4], [1.5, 1.4]], "C": [[7.9, 3.1], [7.3, 5.1]] } }]
         },
         {
@@ -42,7 +42,7 @@
       "harder": "Say the name of the partner before each pass.",
       "fewerBalls": "Groups of four share one.",
       "safety": "Heads up, two hands on the ball, no throwing across the whole hall.",
-      "class": "Pass, then run to a free place."
+      "class": "Pass, then run into a space."
     },
     {
       "kind": "drill",
@@ -79,7 +79,7 @@
       ],
       "words": "Show your hands. Step into the pass. Follow it.",
       "easier": "3 metres, bounce pass.",
-      "harder": "Change the direction on your call.",
+      "harder": "Change direction on your call.",
       "five": "Two children also start at cone 2.",
       "safety": "2 metres between the triangles. If the ball rolls away, only one child gets it.",
       "sheet": "Three cones in a triangle, 4 metres apart, two children at cone 1. Pass to the next cone and run after the pass."
@@ -183,7 +183,7 @@
           "moves": [{ "pass": "B" }]
         },
         {
-          "text": "A runs to a free place and gets the ball back.",
+          "text": "A runs into a space and gets the ball back.",
           "moves": [{ "run": { "A": [[4.41, 8], [4.5, 5.8]] }, "shift": { "X1": [3.34, 6.9] } }, { "pass": "A" }]
         },
         {
@@ -195,7 +195,7 @@
         "Score by catching a pass inside the other team's end zone.",
         "No dribbling. With the ball: stand still and pass within three seconds.",
         "After a point the other team starts from its own end zone.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "One more child in attack who always plays with the team that has the ball.",
       "harder": "Three passes before a point counts.",

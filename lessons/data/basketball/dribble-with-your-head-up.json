@@ -6,8 +6,8 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I dribble and look at the others, not at the ball.",
-  "space": "One sports hall, about 15 x 28 m. No baskets needed.",
-  "equipment": ["15 balls, size 5 (12 are enough)", "24 cones", "Bibs for three groups"],
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). No baskets needed.",
+  "equipment": ["15 balls, size 5 (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
   "parts": [
@@ -71,16 +71,16 @@
       ],
       "words": "Push the ball down. Eyes up. Keep right.",
       "easier": "Walk, one street after the other.",
-      "harder": "Change the hand at every cone. The next child shows fingers.",
+      "harder": "Switch hands at every cone. The next child shows fingers.",
       "five": "Three at one end. That end starts.",
       "safety": "Six streets side by side across the hall, 3 metres wide, 1.5 metres apart. Always keep right.",
       "sheet": "A street of 8 metres, three cones in the middle, two children at each end. Both first children dribble at the same time and keep right. Stop, pass to the next child, stand behind."
     },
     {
       "kind": "drill",
-      "name": "Past the Guard",
+      "name": "Past the Defender",
       "minutes": 8,
-      "text": "A lane 8 metres long and 3 metres wide. X is the guard and may only move on the line in the middle. A has the ball at the bottom, D waits behind A, B waits at the top.",
+      "text": "A lane 8 metres long and 3 metres wide. X is the defender and may only move on the line in the middle. A has the ball at the bottom, D waits behind A, B waits at the top.",
       "drawing": {
         "size": [5, 10.7],
         "court": [1, 1.5, 3, 8],
@@ -109,10 +109,10 @@
       ],
       "words": "Slow. Look. Go past fast.",
       "easier": "X keeps the hands behind the back.",
-      "harder": "Change the hand just before X.",
+      "harder": "Switch hands just before X.",
       "five": "Two wait behind A.",
-      "safety": "X stays on the line and plays the ball, never the arm. Change the guard after four runs.",
-      "sheet": "A lane of 8 x 3 metres. X guards the line in the middle and stays on it. Dribble past on the free side, stop, pass to the child at the other end. A new guard after four runs."
+      "safety": "X stays on the line and plays the ball, never the arm. Change the defender after four runs.",
+      "sheet": "A lane of 8 x 3 metres. X defends the line in the middle and stays on it. Dribble past on the free side, stop, pass to the child at the other end. A new defender after four runs."
     },
     {
       "kind": "drill",
@@ -185,7 +185,7 @@
         "Score by dribbling into the other team's end zone and stopping there on two feet.",
         "Dribble with one hand. If you take the ball in both hands, you must pass.",
         "After a point the other team starts from its own end zone.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "Nobody may take the ball from a child who stands still.",
       "harder": "Two passes before a point counts.",
@@ -197,9 +197,9 @@
       "kind": "finish",
       "name": "Finish",
       "minutes": 3,
-      "text": "Children sit in a circle. Two questions: “What did you see when you looked up?” and “How did you get past the guard?” Then balls and cones away together.",
-      "class": "“What did you see when you looked up?” “How did you get past the guard?”",
-      "sheet": "In a circle: “What did you see when you looked up?” “How did you get past the guard?” Then balls and cones away together."
+      "text": "Children sit in a circle. Two questions: “What did you see when you looked up?” and “How did you get past the defender?” Then balls and cones away together.",
+      "class": "“What did you see when you looked up?” “How did you get past the defender?”",
+      "sheet": "In a circle: “What did you see when you looked up?” “How did you get past the defender?” Then balls and cones away together."
     }
   ]
 }

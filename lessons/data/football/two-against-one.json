@@ -6,8 +6,8 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I dribble at the defender. When the defender comes, I pass.",
-  "space": "Half a football pitch, or a sports hall of about 15 x 28 m. Outside, make every field 2 metres longer.",
-  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "24 cones", "Bibs for three groups"],
+  "space": "Half a football pitch, or a sports hall (gym) of about 15 x 28 m (50 x 92 ft). Outside, make every field 2 metres longer.",
+  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
   "parts": [
@@ -176,7 +176,7 @@
         "A goal counts when the ball goes through the cones on the floor, dribbled or passed.",
         "You lose the ball: one of you runs beside your own goal and waits there. You win it: all play.",
         "No goalkeeper, no heading, no sliding tackles.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "Two children wait beside the goal.",
       "harder": "A goal only after a pass.",

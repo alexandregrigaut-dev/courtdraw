@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "We move side by side, and we call the ball.",
-  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
   "equipment": ["One paddle for each child", "15 pickleballs (12 are enough)", "Rope of 28 m with ribbons, 86 to 90 cm high, or six small nets", "Tape or chalk for the kitchen lines", "Chalk or tape for a middle line behind each kitchen", "24 cones for the corners"],
   "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
   "times": "Each time includes explaining and changing over.",
@@ -44,7 +44,7 @@
       ],
       "rules": ["The one with the ball leads. Change after one minute."],
       "easier": "Hold a real string or a bib between you.",
-      "harder": "The leader changes the direction without a sign.",
+      "harder": "The leader changes direction without a sign.",
       "fewerBalls": "Lead without a ball.",
       "safety": "Small steps backwards. Stop behind the kitchen line.",
       "class": "Side by side, always 2 metres apart."
@@ -75,8 +75,8 @@
           "moves": [{"shift": {"A": [2, 6.8], "B": [4.2, 6.8]}}]
         },
         {
-          "text": "C throws into the middle. This time A calls “Mine!”.",
-          "say": "Next ball: A calls “Mine!”.",
+          "text": "C throws into the middle. This time A calls “Mine!”",
+          "say": "Next ball: A calls “Mine!”",
           "moves": [{"pass": "A", "shift": {"A": [2.5, 6.4], "B": [4.6, 7]}}, {"pass": "D"}]
         }
       ],
@@ -192,11 +192,13 @@
           "moves": [{"pass": "X2"}]
         }
       ],
-      "rules": ["At the very start, the first team has only one server.", "Kitchen, two bounces, one try for the serve: as in the lessons before.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
+      "rules": ["At the very start, the first team has only one server.", "One try for the serve. It must land across, behind the kitchen.",
+        "After the serve the ball bounces once on each side. Then you may hit it in the air, but never with a foot in the kitchen or on its line.",
+        "A mistake: into the rope, outside the court, or two bounces.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
       "easier": "Every ball gives a point.",
       "harder": "Call the score before each serve: our points, your points, server one or two.",
       "five": "The fifth child counts and comes in after every third point.",
-      "safety": "Call “Mine!”, and stay 2 metres from your partner.",
+      "safety": "Call “Mine!” Stay 2 metres from your partner.",
       "class": "Only the team that serves wins points. To seven.",
       "sheet": "Two against two to seven points. Only the serving team wins points. After a point serve again from the other side. After a mistake the partner serves, then the other team."
     },

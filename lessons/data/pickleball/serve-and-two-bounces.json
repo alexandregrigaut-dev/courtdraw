@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "After the serve, the ball bounces once on each side. Then I may hit it in the air.",
-  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
   "equipment": ["One paddle for each child", "15 pickleballs (12 are enough)", "Rope of 28 m with ribbons, 86 to 90 cm high, or six small nets", "Tape or chalk for the kitchen lines", "Chalk or tape for a middle line behind each kitchen", "24 cones for the corners"],
   "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
   "times": "Each time includes explaining and changing over.",
@@ -48,7 +48,7 @@
       "easier": "Go one step closer.",
       "harder": "Throw across.",
       "fewerBalls": "Groups of four share one.",
-      "safety": "Throw from below, and only when your partner looks at you.",
+      "safety": "Throw underarm (US: underhand), and only when your partner looks at you.",
       "class": "One bounce here, one bounce there. Then in the air."
     },
     {
@@ -67,7 +67,7 @@
       },
       "steps": [
         {
-          "text": "A and D let the ball fall, it bounces, and they hit it from below over the rope and the kitchen.",
+          "text": "A and D let the ball fall, it bounces, and they hit it underarm over the rope and the kitchen.",
           "say": "Let it fall, one bounce, hit.",
           "moves": [{"pass": {"A": "B", "D": "C"}}]
         },
@@ -194,7 +194,7 @@
       "easier": "Two tries for the serve.",
       "harder": "Whoever wins the point with a dink gets two.",
       "five": "The fifth child counts and comes in after every third point.",
-      "safety": "Stay 2 metres from your partner. Call “Mine!”.",
+      "safety": "Stay 2 metres from your partner. Call “Mine!”",
       "class": "Serve across. Bounce, bounce, play!",
       "sheet": "Two against two on 4 x 11 metres. Serve across over the kitchen, one bounce on each side, then the ball is free. Every mistake is a point for the others."
     },
