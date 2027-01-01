@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { UPDATED, PLAY_PAGES, FREE_MOVES, addressOf, pageOf } = require('./play-pages-data.js');
-const { LABELS, ROTATIONS } = require('./volleyball-rotation.js');
+const { SYSTEMS } = require('./volleyball-rotation.js');
 const { closeSvg, uprightSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
 // The others keep their drawing, their steps and all their words, and move in the app
@@ -58,7 +58,7 @@ export function movesOf(page, play) {
     beat.ms = Math.round(Math.min(2200, Math.max(900, ...run.map(([, p]) => long(p) / 0.13), pass ? long(beat.ball) / 0.27 : 0)));
     return beat;
   });
-  return { ball: start, beside: page.beside || [22, 22], beats: out };
+  return { ball: start, beside: page.beside || [22, 22], ...(page.larger && { larger: page.larger }), beats: out };
 }
 
 // How large the players are drawn: as large as usual, or smaller where two of them
@@ -74,7 +74,8 @@ export function looksOf(play, moves) {
   // The ball of a shot stays off the label of whoever stands next to it.
   const last = moves.beats.filter(b => b.ball).at(-1), end = last && !last.held[1] ? Math.min(...at.map(a => Math.hypot(a[0] - last.ball.at(-1)[0], a[1] - last.ball.at(-1)[1]))) / 27 : 9;
   const size = most => Math.min(most, Math.floor(Math.min(near / DISC, end) * 100) / 100), rank = i => (runs.has(i) ? 2 : 0) + (play.tokens[i].team === 'red' ? 0 : 1);
-  return { lying: size(1.2), picture: size(1), upright: size(UPRIGHT), order: play.tokens.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b) };
+  const more = moves.larger || 1;
+  return { lying: size(1.2 * more), picture: size(more), upright: size(UPRIGHT * more), order: play.tokens.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b) };
 }
 
 // ── The page ──
@@ -100,7 +101,7 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
     @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
     .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
-    .pl-free a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-free a { display: inline-flex; align-items: center; gap: 0.28em; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
     .pl-lines { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.85rem; }
     .pl-lines span::before { content: ''; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #22c55e; }
@@ -177,7 +178,7 @@ const card = (href, play, name, line, sport, free) => `        <div class="play-
           <p class="play-card-desc">${esc(line)}</p>
         </div>`;
 
-// ── The six rotations of the 5-1 ──
+// ── The six rotations of the 5-1, the 6-2 and the 4-2 ──
 // The places are in volleyball-rotation.js. Front row blue, back row white, libero
 // yellow: also in the share picture, so the colours stand in the drawing itself.
 const ROW = { front: ['#2563eb', '#fff', '#fff'], back: ['#fff', '#60a5fa', '#1e3a8a'], libero: ['#facc15', '#fff', '#1f2937'], out: ['#64748b', '#cbd5e1', '#fff'] };
@@ -207,15 +208,35 @@ const ROTATION_STYLE = `
     @media (max-width: 440px) { .rot-pictures { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 340px) { .pl-rot .container { padding-left: 14px; padding-right: 14px; } }`;
 const ROW_STYLE = Object.entries(ROW).map(([k, [fill, ring, text]]) => `.rot [data-t].${k} circle{fill:${fill};stroke:${ring}}.rot [data-t].${k} text{fill:${text}}`).join('') + '.rot .out{opacity:.75}.rot [data-a]{visibility:hidden}.rot [data-a].on{visibility:visible}';
-function rotationSvg(r, view, { title, own, live }) {
+function rotationSvg({ labels: LABELS, rotations: ROTATIONS }, r, view, { title, own, live }) {
   const it = ROTATIONS[r], line = points => ({ type: 'dashed-arrow', color: '#93c5fd', lineWidth: 4, points }), here = LABELS.map((_, i) => i).filter(i => live || it.rows[view][i] !== 'out');
-  const play = { courtId: 'volleyball', tokens: here.map(i => ({ team: 'blue', label: LABELS[i], pct: [it[view][i][0] / 1000, it[view][i][1] / 600] })), objects: live ? ROTATIONS.map(x => line(x.run)) : view === 'receive' ? [line(it.run)] : [] };
-  const wrap = (kind, i, svg) => (kind === 'player' ? `<g data-t="${here[i]}" class="${it.rows[view][here[i]]}">${svg}</g>` : `<g data-a="${i}"${live ? '' : ' class="on"'}>${svg}</g>`);
+  const play = { courtId: 'volleyball', tokens: here.map(i => ({ team: 'blue', label: LABELS[i], pct: [it[view][i][0] / 1000, it[view][i][1] / 600] })), objects: (live ? ROTATIONS : view === 'receive' ? [it] : []).filter(x => x.run.length > 1).map(x => line(x.run)) };
+  const drawn = ROTATIONS.map((_, i) => i).filter(i => ROTATIONS[i].run.length > 1);
+  const wrap = (kind, i, svg) => (kind === 'player' ? `<g data-t="${here[i]}" class="${it.rows[view][here[i]]}">${svg}</g>` : `<g data-a="${live ? drawn[i] : i}"${live ? '' : ' class="on"'}>${svg}</g>`);
   // The numbers of the zones, painted on the floor.
   const zones = [[8.65, 8.6], [8.65, 0.65], [5.65, 0.65], [2.65, 0.65], [2.65, 8.6], [5.65, 8.6]].map(([left, net], i) => { const x = 500 + net * 430 / 9, y = 515 - left * 430 / 9; return `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" transform="rotate(-90 ${x.toFixed(0)} ${y.toFixed(0)})" text-anchor="middle" font-size="20" font-weight="700" font-family="system-ui" fill="#fff" opacity=".45">${i + 1}</text>`; }).join('');
   return uprightSvg(play, { title, className: 'rot', show: [468, 992, 64, 590], size: 1.2, order: here.map((_, i) => i), wrap }).replace(/<g data-/, `${zones}<g data-`).replace(/(\bid="|url\(#)/g, `$1${own}-`);
 }
+// The 5-1 is one of the two volleyball plays that are free, and the whole page is about the
+// rotations. The pages of the 6-2 and the 4-2 have the same view on top, and under it their
+// play, step by step, like every other page: the app takes that one from there, so what is
+// on top has names of its own there.
+const OWN = { board: 'pl-board', steps: 'pl-steps', go: 'pl-go' }, GUEST = { board: 'rot-board', steps: 'rot-steps', go: 'rot-go' };
+const GUEST_STYLE = `
+    .rot-board { border-radius: 14px; overflow: hidden; border: 1px solid var(--border2); } .rot-board svg { width: 100%; height: auto; max-height: 62vh; }
+${STYLE.split('\n').filter(l => /^ {4}\.pl-steps/.test(l)).join('\n').replaceAll('.pl-steps', '.rot-steps')}
+    .rot-table { width: 100%; max-width: 620px; margin: 16px 0 32px; border-collapse: collapse; color: #cbd5e1; font-size: 0.875rem; text-align: center; }
+    .rot-table th, .rot-table td { padding: 8px 2px; border-bottom: 1px solid var(--border); } .rot-table th { color: var(--text); font-weight: 700; } .rot-table .sets { color: #93c5fd; font-weight: 800; }
+    .rot-play { padding: 48px 0 56px; border-top: 1px solid var(--border); } .rot-play h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; } .rot-play .pl-side h2 { font-size: 1.1rem; }
+    @media (max-width: 600px) and (orientation: portrait) { .rot-play .pl-board .upright { max-height: max(58vh, var(--least)); } }`;
 function rotationMain(page, play, byId) {
+  const name = page.rotation, { labels: LABELS, rotations: ROTATIONS, first } = SYSTEMS[name], free = moves4all(page), c = free ? OWN : GUEST, runs = ROTATIONS.every(x => x.run.length > 1);
+  const list = ROTATIONS.map((x, i) => `          <li${i ? '' : ' class="now"'}><span><strong>Rotation ${i + 1}.</strong> ${esc(x.text)}</span></li>`).join('\n');
+  const table = () => `    <h2>Who Is in Which Zone</h2>
+    <table class="rot-table"><thead><tr><th scope="col" aria-label="Rotation">R</th>${[1, 2, 3, 4, 5, 6].map(z => `<th scope="col" aria-label="Zone ${z}">${z}</th>`).join('')}<th scope="col">Sets</th></tr></thead><tbody>
+${ROTATIONS.map((x, i) => `      <tr><th scope="row">${i + 1}</th>${first.map((_, z) => first[(z + i) % 6]).map(l => `<td${l === LABELS[x.setter] ? ' class="sets"' : ''}>${l}</td>`).join('')}<td class="sets">${LABELS[x.setter]}</td></tr>`).join('\n')}
+    </tbody></table>
+`;
   return `<main>
 <section class="pl-top pl-rot">
   <div class="container">
@@ -223,12 +244,12 @@ function rotationMain(page, play, byId) {
     <p class="pl-when">${esc(page.when)}</p>
     <div class="pl-grid">
       <div>
-        <div class="pl-board">
-          <style>${ROW_STYLE}${ROTATION_STYLE}
+        <div class="${c.board}">
+          <style>${ROW_STYLE}${ROTATION_STYLE}${free ? '' : GUEST_STYLE}
           </style>
-          ${rotationSvg(0, 'order', { title: 'Volleyball court with the six places of a 5-1 rotation', own: 'b', live: true })}
+          ${rotationSvg(SYSTEMS[name], 0, 'order', { title: `Volleyball court with the six places of a ${name} rotation`, own: 'b', live: true })}
         </div>
-        <p class="rot-key"><span>Front row</span><span class="back">Back row</span><span class="libero">Libero</span></p>
+        <p class="rot-key"><span>Front row</span><span class="back">Back row</span>${LABELS.includes('L') ? '<span class="libero">Libero</span>' : ''}</p>
         <div class="rot-bar rot-two" role="group" aria-label="What to show">
           <button type="button" data-view="order" aria-pressed="true">Rotation order</button>
           <button type="button" data-view="receive" aria-pressed="false">Serve receive</button>
@@ -240,32 +261,39 @@ function rotationMain(page, play, byId) {
           <button type="button" id="rot-back">← Back</button>
           <button type="button" id="rot-next">Next →</button>
         </div>
-        <button type="button" id="rot-run" style="display:none">Setter to the net</button>
+        <button type="button" id="rot-run" style="display:none">${runs ? 'Setter to the net' : 'Setter to the middle'}</button>
         <p class="rot-say" id="rot-say" aria-live="polite">${esc(ROTATIONS[0].say.order)}</p>
       </div>
       <div class="pl-side">
         <h2>The Six Rotations</h2>
-        <ol class="pl-steps">
-${ROTATIONS.map((x, i) => `          <li${i ? '' : ' class="now"'}><span><strong>Rotation ${i + 1}.</strong> ${esc(x.text)}</span></li>`).join('\n')}
+        <ol class="${c.steps}">
+${list}
         </ol>
-        <p class="pl-key">${esc(page.key)}</p>
+        <p class="pl-key">${esc(free ? page.key : page.letters)}</p>
         <div class="pl-open">
-          <a href="/app?play=${page.id}" class="btn btn-primary btn-lg pl-go" onclick="gtag('event', 'play_page_open', { play_id: '${page.id}' })">Open Rotation 1 on the board</a>
+          <a href="/app?play=${page.id}" class="btn btn-primary btn-lg ${c.go}" onclick="gtag('event', 'play_page_open', { play_id: '${page.id}' })">Open Rotation 1 on the board</a>
           <p>Free, no account needed</p>
         </div>
       </div>
     </div>
-    <script type="application/json" id="pl-rotation">${JSON.stringify({ labels: LABELS, rotations: ROTATIONS.map(({ order, receive, rows, run, say }) => ({ order, receive, rows, run, say })) })}</script>
+    <script type="application/json" id="pl-rotation">${JSON.stringify({ ...(!free && { id: page.id, name, ...(!runs && { to: 'Setter to the middle' }) }), labels: LABELS, rotations: ROTATIONS.map(({ order, receive, rows, run, say, setter }) => ({ order, receive, rows, run, say, setter })) })}</script>
   </div>
 </section>
-
+${free ? '' : `
+<section class="rot-play" id="step-by-step">
+  <div class="container">
+    <h2>${esc(page.play)}</h2>
+${gridOf(page, play)}
+  </div>
+</section>
+`}
 <section class="rot-all" style="background:var(--bg2);border-top:1px solid var(--border);">
   <div class="container">
-    <h2>The Overlap Rule</h2>
+${free ? '' : table()}    <h2>${free ? 'The Overlap Rule' : 'What the Rules Say'}</h2>
 ${page.rule.map(s => `    <p>${esc(s)}</p>`).join('\n')}
     <h2 style="margin-top:32px;">All Six Rotations in Serve Receive</h2>
     <div class="rot-pictures">
-${ROTATIONS.map((x, i) => `      <figure>${rotationSvg(i, 'receive', { title: `Rotation ${i + 1} of the 5-1 in serve receive`, own: `f${i + 1}` })}<figcaption><strong>Rotation ${i + 1}.</strong> ${esc(x.say.receive.replace(/^Rotation \d: /, '').replace(/^(.*?\.).*$/, '$1'))}</figcaption></figure>`).join('\n')}
+${ROTATIONS.map((x, i) => `      <figure>${rotationSvg(SYSTEMS[name], i, 'receive', { title: `Rotation ${i + 1} of the ${name} in serve receive`, own: `f${i + 1}` })}<figcaption><strong>Rotation ${i + 1}.</strong> ${esc(x.say.receive.replace(/^Rotation \d: /, '').replace(/^(.*?\.).*$/, '$1'))}</figcaption></figure>`).join('\n')}
     </div>
   </div>
 </section>
@@ -305,17 +333,12 @@ ${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = 
   </div>
 </section>`;
 
-function mainOf(page, play, byId) {
-  if (page.rotation) return rotationMain(page, play, byId);
+// The drawing, the steps and the button.
+function gridOf(page, play) {
   const moves = movesOf(page, play);
   const steps = page.beats.flatMap((b, k) => b.steps.map(s => `          <li data-b="${k}">${esc(s.say)}</li>`));
   const lines = [['run', 'Run'], ['pass', BALL[page.sport] || 'Pass'], ['shot', SHOT[page.sport] || 'Shot']].filter(([k]) => play.objects.some(o => (o.type === 'dashed-arrow' ? 'run' : o.color === '#22c55e' ? 'shot' : 'pass') === k));
-  return `<main>
-<section class="pl-top">
-  <div class="container">
-    <h1>${heading(page.h1)}</h1>
-    <p class="pl-when">${esc(page.when)}</p>
-    <div class="pl-grid">
+  return `    <div class="pl-grid">
       <div>
         <div class="pl-board${moves4all(page) ? `" data-play="${page.id}` : ' still'}">
           ${boards(page, play, moves)}
@@ -339,7 +362,16 @@ ${steps.join('\n')}
         </div>
       </div>
     </div>
-    <script type="application/json" id="pl-moves">${JSON.stringify(moves)}</script>
+    <script type="application/json" id="pl-moves">${JSON.stringify(moves)}</script>`;
+}
+function mainOf(page, play, byId) {
+  if (page.rotation) return rotationMain(page, play, byId);
+  return `<main>
+<section class="pl-top">
+  <div class="container">
+    <h1>${heading(page.h1)}</h1>
+    <p class="pl-when">${esc(page.when)}</p>
+${gridOf(page, play)}
   </div>
 </section>
 
@@ -380,7 +412,7 @@ ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s).sort((a, b) => m
 
 // A share picture has the drawing in its name: a changed play asks for a new one.
 export const pictureOf = (page, play) => `assets/plays/share/${page.slug}-${crypto.createHash('sha1').update(pictureHtml(page, play)).digest('hex').slice(0, 8)}.jpg`;
-const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations: the order and serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.picture, order: looks.order }), moves4all(page) ? 'Watch it move, step by step' : 'Every step explained'); };
+const pictureHtml = (page, play) => { if (page.rotation) return cover(page, `<style>${ROW_STYLE}</style>${rotationSvg(SYSTEMS[page.rotation], 1, 'receive', { title: page.name, own: 's' })}`, 'All six rotations: the order and serve receive'); const looks = looksOf(play, movesOf(page, play)); return cover(page, closeSvg(play, { show: page.show, size: looks.picture, order: looks.order }), moves4all(page) ? 'Watch it move, step by step' : 'Every step explained'); };
 const cover = (page, drawing, line) => `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:grid;grid-template-columns:1fr 660px;background:#0a1628;color:#fff;font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif}
 .w{padding:56px 20px 48px 56px;display:flex;flex-direction:column}.s{color:#60a5fa;font-size:27px;font-weight:700}h1{font-size:${page.name.length > 22 ? 48 : 60}px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 18px}p{font-size:27px;color:#cbd5e1;line-height:1.4}.f{margin-top:auto;font-size:29px;font-weight:800}
 svg{width:660px;height:630px;display:block}</style><div class="w"><div class="s">${esc(SPORTS[page.sport])}</div><h1>${esc(page.name)}</h1><p>${line}</p><div class="f">CourtDraw</div></div>${drawing}`;
