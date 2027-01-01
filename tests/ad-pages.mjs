@@ -153,6 +153,16 @@ test('"More plays, step by step" stands in the middle under the picture, "Play a
       assert((/^(basketball|football)$/.test(sport) ? o.dir === 'row' : middle) && o.wide <= 0, `${sport} ${w}: ${JSON.stringify(o)}`); }
     await ctx.close(); }
 }, 'browser');
+test('"Free on one court" stands right under the button; on the ad pages it stays under the picture on a phone', async b => {
+  for (const [w, h] of [[320, 568], [390, 664], [820, 1106], [1366, 768]]) { const ctx = await b.newContext({ viewport: { width: w, height: h } }); await ctx.route(u => u.origin !== BASE, r => r.abort()); const page = await ctx.newPage();
+    for (const sport of Object.keys(PAGE)) { await page.goto(`${BASE}/${sport}-tactics-board/`); const o = await page.evaluate(() => { const r = q => { const x = document.querySelector('.ad-hero ' + q).getBoundingClientRect(); return { top: x.top, bottom: x.bottom }; }; return { btn: r('.btn-primary'), line: r('.under'), play: r('.play'), pic: r('.picture'), n: document.querySelectorAll('.ad-hero .under').length }; }), ad = /^(basketball|football)$/.test(sport);
+      assert(o.n === 1 && (ad ? w > 680 || o.line.top >= o.pic.bottom : o.line.top >= o.btn.bottom && o.line.top - o.btn.bottom <= 16 && o.line.bottom <= o.play.top + 1), `${sport} ${w}: ${JSON.stringify(o)}`); }
+    await ctx.close(); }
+}, 'browser');
+test('padel: how the points count is said as it is now', () => {
+  assert(read('padel-tactics-board/index.html').includes('Padel counts like tennis up to 40-40. What comes then depends on the competition: advantage, star point or golden point.'), 'the sentence');
+  const wrong = []; for (const f of fs.readdirSync(ROOT, { recursive: true }).map(String).filter(f => /\.(html|txt)$|^scripts\/.*\.(js|mjs|py)$/.test(f) && !/node_modules|^\.git/.test(f))) if (/padel[^.]{0,60}(exactly|just|same)[^.]{0,20}(like|as) (in )?tennis|scor[^.]{0,40}(exactly|just) like tennis/i.test(read(f))) wrong.push(f); none(wrong);
+});
 test('the strip with the way back to Home and Sports has one colour on every page', async b => {
   const pages = fs.readdirSync(ROOT, { recursive: true }).map(String).filter(f => f.endsWith('index.html') && !/node_modules|^\.git/.test(f) && /<nav[^>]*class="breadcrumb-nav"|class="breadcrumb"[^<]*<[^<]*<nav/.test(read(f))); assert(pages.length > 100, `${pages.length} pages`);
   const wrong = pages.filter(f => !/\.breadcrumb nav \{[^}]*background: none; border: 0;/.test(read(f))); none(wrong);

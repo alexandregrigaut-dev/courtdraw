@@ -279,6 +279,8 @@
     #hero-again.on { visibility: visible; }
     .device .upright { height: min(420px, 74vw, calc((100vw - 70px) / 1.200)); }
     @media (min-width: 1000px) { .device .wide { height: 420px; } }
+    .ad-hero .under { order: 0; margin-top: 6px; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero .small { margin-bottom: 4px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */
     .says .under-play { flex-direction: column; justify-content: center; }
     @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }
     /* end of first screen, benefits and plans */
@@ -339,8 +341,8 @@
       <h1>Lacrosse Tactics Board and Play Designer</h1>
       <p class="line">Draw your offense, slides and clears, and send the play to your team by link.</p>
       <a href="/app?court=lacrosse" class="btn btn-primary btn-lg">Start Drawing Free</a>
-      <div><a href="/app?play=lacrosse_give_and_go" class="play">Open the Give and Go</a></div>
       <p class="under">Free on one court. No download, no account, no card.</p>
+      <div><a href="/app?play=lacrosse_give_and_go" class="play">Open the Give and Go</a></div>
     </div>
     <div class="picture">
       <div class="device" role="img" aria-label="A give and go drawn on a lacrosse field in CourtDraw: the midfielder passes to the wing, cuts past the defender and gets the ball back for the shot.">

@@ -279,6 +279,8 @@
     #hero-again.on { visibility: visible; }
     @media (max-width: 680px) { .device .upright { height: min(420px, 92vw); } }
     @media (min-width: 1000px) { .device .wide { height: 230px; } }
+    .ad-hero .under { order: 0; margin-top: 6px; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero .small { margin-bottom: 4px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */
     .says .under-play { flex-direction: column; justify-content: center; }
     @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }
     /* end of first screen, benefits and plans */
@@ -339,8 +341,8 @@
       <h1>Badminton Tactics Board for Singles and Doubles</h1>
       <p class="line">Draw the shuttle and the footwork, and send it to your players by link.</p>
       <a href="/app?court=badminton_singles" class="btn btn-primary btn-lg">Start Drawing Free</a>
-      <div><a href="/app?play=badminton_clear_drop" class="play">Open Clear, Then Drop</a></div>
       <p class="under">Free on one court. No download, no account, no card.</p>
+      <div><a href="/app?play=badminton_clear_drop" class="play">Open Clear, Then Drop</a></div>
     </div>
     <div class="picture">
       <div class="device" role="img" aria-label="Clear and drop drawn on a badminton singles court in CourtDraw: a deep clear sends the opponent back, and the drop goes to the opposite front corner.">
@@ -413,7 +415,7 @@
           <a href="/plays/badminton/front-and-back-attack/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Front-and-Back Attack, step by step">Step by step →</a>
         </div>
         <div class="play-card">
-          <a href="/app?play=badminton_doubles_defence" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lift and Split to the Sides, Badminton" width="100%"><title>Lift and Split to the Sides, Badminton</title><rect width="1000" height="600" fill="#2a1a0e"/>
+          <a href="/app?play=badminton_doubles_defence" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Side-by-Side Defence, Badminton" width="100%"><title>Side-by-Side Defence, Badminton</title><rect width="1000" height="600" fill="#2a1a0e"/>
       <rect x="70" y="104" width="860" height="392" fill="#5c3a1e"/>
       <rect x="70" y="104" width="860" height="392" fill="none" stroke="white" stroke-width="3"/>
       <line x1="120" y1="104" x2="120" y2="496" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
@@ -426,10 +428,10 @@
       <line x1="120" y1="300" x2="373" y2="300" stroke="white" stroke-width="2"/>
       <line x1="627" y1="300" x2="880" y2="300" stroke="white" stroke-width="2"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">BADMINTON — DOUBLES</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M425,335 L880,175" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M425,335 L245,400" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M230,300 L245,200" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M740,272 L880,175" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M880,175 L287,218" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p4-m5)" stroke-linecap="round"/><circle cx="230" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="230" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="425" cy="334.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="425" y="342.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="740" cy="271.97999999999996" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="740" y="279.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="590" cy="310.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="590" y="318.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
-          <div class="play-card-name"><a href="/plays/badminton/side-by-side-defence/" style="color:inherit;text-decoration:none;">Lift and Split to the Sides</a></div>
+          <div class="play-card-name"><a href="/plays/badminton/side-by-side-defence/" style="color:inherit;text-decoration:none;">Side-by-Side Defence</a></div>
           <p class="play-card-desc">After a lift, both partners move side by side and each covers half the court; use it whenever your pair has to defend.</p>
-          <a href="/app?play=badminton_doubles_defence" class="play-load-btn" aria-label="Open this play: Lift and Split to the Sides">Open this play →</a>
-          <a href="/plays/badminton/side-by-side-defence/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Lift and Split to the Sides, step by step">Step by step →</a>
+          <a href="/app?play=badminton_doubles_defence" class="play-load-btn" aria-label="Open this play: Side-by-Side Defence">Open this play →</a>
+          <a href="/plays/badminton/side-by-side-defence/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Side-by-Side Defence, step by step">Step by step →</a>
         </div>
       </div>
       <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>

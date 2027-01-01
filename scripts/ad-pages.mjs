@@ -473,7 +473,7 @@ export const AD = {
     about: 'Free pickleball board for coaches. Draw the third-shot drop, stacking, dinks and the Erne with all four players, and send it by link. No account.',
     small: 'Free online pickleball tactics board', h1: 'Pickleball Tactics Board and Play Designer',
     line: 'Draw the third shot, stacking and the kitchen line, and send the play to your players by link.',
-    button: 'Start Drawing Free', play: ['pickleball_third_shot_drop', 'Open the Third-Shot Drop'],
+    button: 'Start Drawing Free', play: ['pickleball_third_shot_drop', 'Open the Third Shot Drop'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#pickleball', alt: 'A third-shot drop drawn in CourtDraw: the ball lands softly in the kitchen, and both partners move up to the kitchen line.' },
     benefits: [
@@ -508,7 +508,7 @@ export const AD = {
       [/<p>Once both teams are at the kitchen line[\s\S]*?(?=<h2>Stacking)/, `<p>With all four players at the kitchen line, the <strong>dink rally</strong> begins. A dink is a soft ball that lands in the other kitchen, too low to be hit down. You seldom win the point with the dink itself. You use it to <strong>set up an attack</strong>: move the other pair from side to side until one ball comes up too high.</p>
 <p>Draw it as a pattern. Two dinks go cross-court, where the net is lower in the middle and the way is longer, and the pair on the other side moves over. The third one goes between the two players. Show who takes the ball in the middle, and how the partner moves along, so that no gap opens.</p>
 `],
-      [/<p>Stacking is a positioning strategy[\s\S]*?<\/p>/, '<p>When partners stack, both start on the same side of the court and slide to their places after the serve or the return. So each one plays on the side that suits them best, for example with both forehands in the middle. The score still decides who serves, who receives and from which side: stacking does not change that. Draw the places before the serve, the way each player slides, and the moment when one side is still empty. Our play <a href="/plays/pickleball/stacking/">Stacking on the Serve</a> shows it step by step.</p>'],
+      [/<p>Stacking is a positioning strategy[\s\S]*?<\/p>/, '<p>When partners stack, both start on the same side of the court and slide to their places after the serve or the return. So each one plays on the side that suits them best, for example with both forehands in the middle. The score still decides who serves, who receives and from which side: stacking does not change that. Draw the places before the serve, the way each player slides, and the moment when one side is still empty. Our play <a href="/plays/pickleball/stacking/">Stacking</a> shows it step by step.</p>'],
       [/<p>Knowing when to speed up a dink rally[\s\S]*?<\/p>/, '<p>A speed-up is a sudden fast ball out of a dink rally. It works with a ball that sits up, above the net. With a low ball you have to hit up, and the answer comes back down at you. A good target is the body, at the hip or the shoulder on the paddle side, because there the other player has little room to swing. Draw the ball and the two places it is likely to come back to, and get the paddle up: the next ball is fast too. If your pair is the one under attack, draw the other answer as well: a soft <strong>reset</strong> into the kitchen, and the rally starts again.</p>'],
     ],
   },
@@ -702,9 +702,10 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
   // A long, slim court (`slim`) gets more height on a phone, and leaves room for the heading beside it on a computer.
   const flat = top.flat('', '', pic.wide).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number), long = flat[2] / flat[3];
   const slim = ad.slim ? `    @media (max-width: 680px) { .device .upright { height: min(420px, 92vw); } }\n    @media (min-width: 1000px) { .device .wide { height: ${Math.round(540 / long)}px; } }\n` : '';
+  // The line about the free court stands right under the button, also on a phone.
   // The link to the other plays stands in the middle under the picture, "Play again" below it. The pages
-  // the ads lead to (`ads`) keep both on one line.
-  const middle = ad.ads ? '' : `    .says .under-play { flex-direction: column; justify-content: center; }\n    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }\n`;
+  // the ads lead to (`ads`) keep both on one line, and the line about the court under the picture.
+  const middle = ad.ads ? '' : `    .ad-hero .under { order: 0; margin-top: 6px; }\n    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero .small { margin-bottom: 4px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */\n    .says .under-play { flex-direction: column; justify-content: center; }\n    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }\n`;
   // The formations of the app stand in the first box: under the picture they push the play down on a phone.
   const chipsOf = court => `\n      <ul class="chips">${getFormations(court).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>`;
   const item = ([h, p], tag) => `<${tag}>${heading(h)}</${tag}>\n        <p>${esc(p)}</p>`;
@@ -741,6 +742,7 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
     </div>
   </div>
 </section>`;
+  const ready = `<div><a href="/app?play=${ad.play[0]}" class="play">${esc(ad.play[1])}</a></div>`, free = `<p class="under">${esc(ad.under)}</p>`;
   const parts = ad.plays ? [steps, playList(ad.plays[1].map(id => plays.find(p => p.id === id)), ad.plays[0])] : [playList(plays.filter(p => p.sport === sport)), steps];
 
   const main = `<main>
@@ -751,8 +753,7 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
       <h1>${esc(ad.h1)}</h1>
       <p class="line">${esc(ad.line)}</p>
       ${link}
-      <div><a href="/app?play=${ad.play[0]}" class="play">${esc(ad.play[1])}</a></div>
-      <p class="under">${esc(ad.under)}</p>
+      ${ad.ads ? `${ready}\n      ${free}` : `${free}\n      ${ready}`}
     </div>
     ${movingDevice(top, { ...pic, alt: esc(pic.alt) })}
   </div>
