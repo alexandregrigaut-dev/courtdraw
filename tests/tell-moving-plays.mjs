@@ -107,7 +107,7 @@ test('the number in the new words is counted too', async () => {
 test('the homepage leads to the plays that move', async () => {
   const { ctx, page } = await open('iPhone', '/'), part = page.locator('#plays');
   same(await part.locator('h2').textContent(), 'Watch Plays Move, Step by Step', 'the heading');
-  same(await part.locator('.container > p').first().textContent(), `Ready-made plays for every sport, at least five in each. 2 plays in each of ${SPORTS} sports move for free. With Pro, all ${NUMBER} plays move.`, 'the line');
+  same(await part.locator('.container > p').first().textContent(), `Ready-made plays for every sport, at least five in each. 2 in each move for free, with Pro all ${NUMBER} plays move.`, 'the line');
   const cards = await part.locator('a.play').evaluateAll(all => all.map(a => { const m = a.querySelector('.go').getBoundingClientRect(), i = a.querySelector('img').getBoundingClientRect(); return [a.getAttribute('href'), m.width >= 28 && m.top >= i.bottom && m.right <= i.right && ['strong', 'span'].every(q => { const t = document.createRange(); t.selectNodeContents(a.querySelector(q)); return [...t.getClientRects()].every(b => b.right <= m.left || b.bottom <= m.top); })]; }));
   assert(cards.length === 6 && cards.every(([href, mark]) => mark && fs.existsSync(path.join(ROOT, href, 'index.html')) && read(`${href}index.html`).includes('id="pl-moves"')), JSON.stringify(cards)); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
