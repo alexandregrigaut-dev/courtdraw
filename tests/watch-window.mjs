@@ -237,7 +237,7 @@ for (const size of ['iPad', 'large iPad']) test(`${size}: a long court stands up
 for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: from the Community, and back to the same place in the list`, async () => {
   const { ctx, page } = await open(size, { address: '/app?court=american_football', plan: 'isPro' }); await page.evaluate(() => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); redrawAll(); });
   await community(page); const board = () => page.evaluate(() => JSON.stringify([state.courtId, state.tokenPositions, state.objects, state.readyPlay])), before = await board();
-  const id = await page.$$eval('.comm-steps:not([href*=rotation])', (as, all) => all.find(x => x[1] === as.at(-1).getAttribute('href'))[0], PAGES.map(p => [p.id, pageOf(p.id)])), a = link(page, id); await a.scrollIntoViewIfNeeded(); await page.waitForTimeout(150); const place = () => page.evaluate(() => [document.getElementById('community-lib-grid').scrollTop, commLibState.page, commLibState.sport].join()), there = await place(); assert(!there.startsWith('0,'), 'the list is not scrolled');
+  const id = await page.$$eval('.comm-steps:not([href*="5-1-rotation"])', (as, all) => all.find(x => x[1] === as.at(-1).getAttribute('href'))[0], PAGES.map(p => [p.id, pageOf(p.id)])), a = link(page, id); await a.scrollIntoViewIfNeeded(); await page.waitForTimeout(150); const place = () => page.evaluate(() => [document.getElementById('community-lib-grid').scrollTop, commLibState.page, commLibState.sport].join()), there = await place(); assert(!there.startsWith('0,'), 'the list is not scrolled');
   await press(page, a); await ready(page); assert(ctx.pages().length === 1, 'a new tab'); assert(await page.evaluate(() => document.getElementById('watch-window').contains(document.activeElement)), 'the focus is not in the window');
   await page.click('.ww-close'); await shut(page); await page.waitForTimeout(100);
   assert(await page.evaluate(() => document.getElementById('community-library-modal').classList.contains('open')) && await place() === there, `${await place()} instead of ${there}`);
@@ -260,7 +260,7 @@ test('"Use on my board" puts the play on the board; "Coaching tips" opens the pa
   await page.tap('.ww-use'); await page.waitForFunction(n => state.readyPlay?.name === n, byId('basketball_pick_and_roll').name); assert(await page.evaluate(() => !document.querySelector('#watch-window.open, #community-library-modal.open')), 'a window is still open'); await ctx.close();
 });
 test('the card of the rotations keeps its link to the page', async () => {
-  const { ctx, page } = await open('iPhone'); await community(page, 'Volleyball'); const [tab] = await Promise.all([ctx.waitForEvent('page'), page.locator('.comm-steps[href*="rotation"]').tap()]); await tab.waitForLoadState('domcontentloaded');
+  const { ctx, page } = await open('iPhone'); await community(page, 'Volleyball'); const [tab] = await Promise.all([ctx.waitForEvent('page'), page.locator('.comm-steps[href*="5-1-rotation"]').tap()]); await tab.waitForLoadState('domcontentloaded');
   assert(new URL(tab.url()).pathname === pageOf('volleyball_51_rotation') && !await page.locator('#watch-window.open').count(), tab.url()); await ctx.close();
 });
 

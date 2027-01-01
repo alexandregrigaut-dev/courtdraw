@@ -138,7 +138,7 @@ test('handball, ice hockey, netball: the coaching part holds to the rules and to
   right('netball', ['three thirds', 'goal circle', 'After every goal', 'The pass has to be received in the centre third', 'GK stays in the goal third']);
 });
 test('volleyball: the coaching part says the same as our page about the rotations', () => {
-  const s = text(read('volleyball-tactics-board/index.html').match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), { ROTATIONS } = require(path.join(ROOT, 'scripts/volleyball-rotation.js'));
+  const s = text(read('volleyball-tactics-board/index.html').match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), ROTATIONS = require(path.join(ROOT, 'scripts/volleyball-rotation.js')).SYSTEMS['5-1'].rotations;
   none(['three active hitters', 'right-back position when serving', 'three passers in a diagonal row', 'three are free at the net', 'outside hitter is in the front left', 'mid-rotation without a whistle', 'Reading blocking', 'focus entirely on attacking', 'most common undefended'].filter(w => s.includes(w)));
   assert(/Front row: OPP, MB1 and OH1\. The setter has three/.test(ROTATIONS[0].line) && s.includes('In rotation 1 (setter in right back), three attackers stand in the front row: the opposite on the left, a middle blocker in the center and an outside hitter on the right.'), 'rotation 1');
 });

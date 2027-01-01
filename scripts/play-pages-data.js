@@ -8,7 +8,9 @@
 //   show    the part of the court that the play needs, [x, x] or [x, x, y, y];
 //           upright: the same for the upright drawing, if it is another one;
 //           tight: the window of the app shows no more than that either
-//   rotation the page of the six rotations: the places are in volleyball-rotation.js
+//   rotation a page of six rotations, and which system: the places are in volleyball-rotation.js.
+//           `letters`: who is who there; `play`: the heading over the play under it; `rule`: what the rules say
+//   larger  players drawn larger than usual, by this factor, where long labels would be too small
 //   holds   who has the ball, by number, in a play without a pass
 //   related three other plays of the sport
 //
@@ -497,7 +499,7 @@ const PLAY_PAGES = [
   },
   // ── Plays that coaches search for ──
   {
-    id: 'volleyball_51_rotation', sport: 'volleyball', slug: '5-1-rotation', name: '5-1 Rotation', rotation: true, link: 'See all six rotations',
+    id: 'volleyball_51_rotation', sport: 'volleyball', slug: '5-1-rotation', name: '5-1 Rotation', rotation: '5-1', link: 'See all six rotations',
     title: '5-1 Volleyball Rotation: All Six Rotations | CourtDraw',
     description: 'A volleyball rotation simulator for the 5-1: tap through the order of all six rotations and the places in serve receive, and open each one on the board.',
     h1: 'Volleyball Rotations: All Six in the 5-1 System',
@@ -518,7 +520,7 @@ const PLAY_PAGES = [
       { wrong: 'Players learn only a spot on the floor and are lost after the next rotation.', fix: 'Ask them before the serve: who is in front of you, and who is next to you?' }],
     easier: 'Walk through it without a ball: call a rotation, and everybody goes to the place and names the neighbors.',
     harder: 'Receive a real serve in every rotation, play the attack, and rotate only after a good first pass.',
-    related: ['volleyball_w_receive', 'volleyball_pass_set_hit', 'volleyball_double_block'],
+    related: ['volleyball_62_rotation', 'volleyball_42_rotation', 'volleyball_w_receive'],
   },
   {
     id: 'amfootball_screen_pass', sport: 'american-football', slug: 'screen-pass', name: 'Running Back Screen', show: [250, 740], upright: [270, 740, 150, 505],
@@ -2188,6 +2190,238 @@ const PLAY_PAGES = [
     easier: 'QB, WR, H and a coach who plays LB and points to one side before the throw.',
     harder: 'Put a second linebacker under the curl. Now QB has to look to the flat first.',
     related: ['amfootball_double_slants', 'amfootball_flood_right', 'amfootball_cover_2'],
+  },
+  // ── Volleyball, tennis, padel, pickleball ──
+  {
+    id: 'volleyball_62_rotation', sport: 'volleyball', slug: '6-2-rotation', name: '6-2 Rotation', rotation: '6-2', beside: [-8, -29], larger: 1.2, upright: [14, 876, 72, 528],
+    title: '6-2 Volleyball Rotation: All Six Rotations | CourtDraw',
+    description: 'The 6-2 rotation in volleyball: tap through all six rotations and the serve receive places, and see who sets and who attacks in every one.',
+    h1: '6-2 Volleyball Rotation: All Six, With Both Setters',
+    when: 'Use it when you have two good setters who can also attack: you always have three attackers in the front row.',
+    letters: 'S1 and S2 are the two setters. The one in the back row sets, and the one in the front row attacks. OH1 and OH2 hit from the outside, MB1 and MB2 from the middle, and L is the libero.',
+    play: 'Rotation 1, From the Serve to the Attack',
+    key: 'Blue starts in Rotation 1, with L in the place of MB2. Red P1 serves. Players without a line stand still here.',
+    rule: [
+      'The receiving team must be in order until the serve is hit. In all six pictures blue stands in this order, so they are a safe place to start from.',
+      'The setter comes from the back row. So this player may not attack the ball above the net in front of the 3-meter line, and a tip over the net there is an attack as well.',
+      'It is the same order as in a 5-1, with the second setter in the place of the opposite. Nobody has to learn a new neighbor when you change from one system to the other.'],
+    beats: [
+      { steps: [{ do: [0], say: 'Red P1 serves to L.' }, { do: [1], say: 'At the hit S1 runs to the net, between zones 2 and 3.' }] },
+      { steps: [{ do: [2], say: 'L passes the ball to S1.' }, { do: ['3a', '5a'], say: 'MB1 and S2 take a few steps back from the net for their run-up.' }] },
+      { steps: [{ do: ['3b'], say: 'MB1 runs in for the quick ball, so red MB has to watch the middle.' }] },
+      { steps: [{ do: [4], say: 'S1 sets S2 instead, high to zone 4.' }, { do: ['5b'], say: 'S2 runs up to the ball.' }] },
+      { steps: [{ do: [6], say: 'S2 attacks along the line.' }] }],
+    points: [
+      'The setter always comes from behind: S1 in Rotations 1 to 3, S2 in Rotations 4 to 6.',
+      'If red MB leaves early for zone 4, S1 sets MB1 in the middle or OH1 in zone 2.',
+      'Both setters need the same tempo and the same calls, or the hitters have to adjust every three rotations.',
+      'The setter in front is a full attacker: practice the run-up and the hit with S1 and S2 as well.'],
+    mistakes: [
+      { wrong: 'The first pass goes straight to the net, and the setter arrives too late.', fix: 'Pass high, to the spot between zones 2 and 3. Height gives the setter time.' },
+      { wrong: 'After three rotations nobody knows who sets.', fix: 'Look at the back row: the setter you find there runs.' }],
+    easier: 'Play only Rotations 1 to 3 in practice, so that S1 always sets.',
+    harder: 'Change the rotation after every ball and let the players say at once who sets and who attacks.',
+    related: ['volleyball_51_rotation', 'volleyball_42_rotation', 'volleyball_quick_middle'],
+  },
+  {
+    id: 'volleyball_42_rotation', sport: 'volleyball', slug: '4-2-rotation', name: '4-2 Rotation', rotation: '4-2', beside: [0, 30], upright: [14, 880, 75, 525],
+    title: '4-2 Volleyball Rotation for Beginners | CourtDraw',
+    description: 'The 4-2 rotation in volleyball for beginners: all six rotations with the places in serve receive, who sets, who attacks and when the setter moves.',
+    h1: '4-2 Volleyball Rotation for Beginners: All Six Rotations',
+    when: 'Use it as the first real system after the W: the setter is always at the net already.',
+    letters: 'S1 and S2 are the setters, A1 to A4 the attackers. The setter in the front row sets, and the other one plays in the back. There is no libero here.',
+    play: 'Rotation 1, Step by Step',
+    key: 'Blue starts in Rotation 1. Red P1 serves, and red MB blocks. Players without a line stand still here.',
+    rule: [
+      'Until the serve is hit, the receiving team must be in order. Only then may S1 go to the middle and A2 to the outside.',
+      'The setter is a front-row player here, so nothing in the rules stops a tip or a jump set at the net.',
+      'Partners stand three zones apart: S1 and S2, A1 and A3, A2 and A4. When one of them is in front, the other one is in the back.'],
+    beats: [
+      { steps: [{ do: [0], say: 'Red P1 serves to A4.' }, { do: [1], say: 'As soon as the server hits the ball, S1 slides along the net to the middle.' }] },
+      { steps: [{ do: [2], say: 'A4 passes to S1.' }] },
+      { steps: [{ do: [3], say: 'A2 runs to the net on the left side.' }, { do: [4], say: 'A1 does the same on the right side.' }] },
+      { steps: [{ do: [5], say: 'S1 sets A2.' }, { do: [6], say: 'Red MB follows the ball.' }] },
+      { steps: [{ do: [7], say: 'A2 attacks along the sideline.' }] }],
+    points: [
+      'The five others receive in a W, the shape your players know already.',
+      'The setter faces A2 on the left and keeps the back to A1.',
+      'If red MB leaves early for A2, S1 sets backwards to A1.',
+      'A high pass to the middle of the net is the only target your team has to learn.'],
+    mistakes: [
+      { wrong: 'S1 slides before the serve is hit, and the order is wrong.', fix: 'Look at the hand of the server, not at the ball in the air.' },
+      { wrong: 'The setter is pulled into the first pass.', fix: 'S1 stays at the net and lets every serve go to the W.' }],
+    easier: 'Toss the ball over the net instead of a serve, and let S1 start in the middle.',
+    harder: 'Let the setter of the back row come forward to set: that is the step to a 6-2.',
+    related: ['volleyball_w_receive', 'volleyball_62_rotation', 'volleyball_51_rotation'],
+  },
+  {
+    id: 'volleyball_free_ball', sport: 'volleyball', slug: 'free-ball', name: 'Free Ball to Attack', upright: [150, 872, 75, 525],
+    title: 'Volleyball Free Ball Drill: Defense to Attack | CourtDraw',
+    description: 'A volleyball free ball drill: the call, the steps back from the net, the pass, the fake in the middle and the attack, with coaching points.',
+    h1: 'Volleyball Free Ball Drill: From Defense to Attack',
+    when: 'Use it when your team wins an easy ball and then only plays it back.',
+    key: 'Blue is ready to defend: OH1, MB and S at the net, OH2, L and OPP behind them. Red L has no good attack left. Players without a line stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red L plays an easy, high ball over the net, and blue calls it free.' }, { do: [1, 2], say: 'OH1 and MB drop back to the three-meter line, while S stays at the net.' }] },
+      { steps: [{ do: [3], say: 'L passes the ball high to S.' }] },
+      { steps: [{ do: [4], say: 'MB runs in and jumps for the quick ball.' }, { do: [5], say: 'Red MB has to go with MB.' }] },
+      { steps: [{ do: [6], say: 'S sets the ball high to the outside.' }, { do: [7], say: 'OH1 starts the run-up.' }] },
+      { steps: [{ do: [8], say: 'OH1 attacks against one blocker.' }] }],
+    points: [
+      'One loud word from everybody starts the change, and it has to come before the ball crosses the net.',
+      'Nobody at the net turns around: OH1 and MB step back and keep their eyes on the ball.',
+      'An easy ball deserves a perfect pass. L takes it overhead, if possible.',
+      'If red MB stays down, S sets MB.'],
+    mistakes: [
+      { wrong: 'The hitters stay at the net and have no run-up.', fix: 'Touch the three-meter line with a foot before the pass arrives.' },
+      { wrong: 'Blue relaxes because the ball is slow.', fix: 'Count a free ball only when it ends in a real attack.' }],
+    easier: 'The coach throws the ball over the net, and red has no blockers.',
+    harder: 'Mix easy balls with hard ones, so that blue has to read which one is coming.',
+    related: ['volleyball_pass_set_hit', 'volleyball_quick_middle', 'volleyball_pipe'],
+  },
+  {
+    id: 'tennis_inside_out', sport: 'tennis', slug: 'inside-out-forehand', name: 'Inside-Out Forehand', beside: [6, 30],
+    title: 'Inside-Out Forehand in Tennis: Diagram | CourtDraw',
+    description: 'The inside-out forehand in tennis: a diagram of the steps around the ball, the diagonal forehand, the short answer and the finish, with mistakes.',
+    h1: 'Inside-Out Forehand in Tennis: The Pattern',
+    when: 'Use it when your forehand is stronger than your backhand and the other player keeps finding your backhand.',
+    key: 'Blue A and red B are both right-handed. They rally from backhand to backhand until A runs around the ball.',
+    beats: [
+      { steps: [{ do: [0], say: 'B plays into the backhand corner of A.' }, { do: [1], say: 'A runs around the ball with small steps.' }] },
+      { steps: [{ do: [2], say: 'A hits the forehand inside-out, diagonally into the backhand corner of B.' }, { do: [3], say: 'B has to stretch.' }] },
+      { steps: [{ do: [4], say: 'B leaves the ball short.' }, { do: [5], say: 'A steps in.' }] },
+      { steps: [{ do: [6], say: 'A plays into the open side.' }] }],
+    points: [
+      'Start to move when you see where the ball is going. Late feet turn this shot into an emergency.',
+      'Leave room for the swing: the ball is beside you, not in front of your stomach.',
+      'The first forehand does not have to win the point. Its job is the short answer.',
+      'If B leaves early to cover the open side, play the second ball into the backhand corner again.'],
+    mistakes: [
+      { wrong: 'A runs around every ball and leaves half the court empty.', fix: 'Do it on slow balls only, and hit a backhand when you are late.' },
+      { wrong: 'The forehand lands in the middle of the court, and B is not under pressure.', fix: 'Aim for the corner between the sideline and the baseline, with a safe height over the net.' }],
+    easier: 'The coach feeds slow balls to the backhand side, and A plays only the first forehand to a target.',
+    harder: 'B may choose either side with the answer, so that A has to recover first.',
+    related: ['tennis_cross_then_line', 'tennis_approach_volley', 'tennis_serve_volley'],
+  },
+  {
+    id: 'tennis_serve_volley', sport: 'tennis', slug: 'serve-and-volley', name: 'Serve and Volley',
+    title: 'Serve and Volley in Tennis: Diagram and Steps | CourtDraw',
+    description: 'Serve and volley in tennis: a diagram of the serve down the middle, the way forward, the split step and the first volley, with common mistakes.',
+    h1: 'Serve and Volley, Step by Step',
+    when: 'Use it when the returns come back short or slow, or as a surprise at an important point.',
+    key: 'Blue A serves and comes to the net. Red B returns.',
+    beats: [
+      { steps: [{ do: [0], say: 'A serves down the middle, close to the centre line.' }, { do: [1], say: 'B moves across to reach it.' }] },
+      { soon: true, steps: [{ do: [2], say: 'A runs straight forward behind the serve.' }] },
+      { steps: [{ do: [3], say: 'B returns through the middle, and A makes a small jump to stop at that moment.' }, { do: [4], say: 'From this split step A goes to the ball.' }] },
+      { steps: [{ do: [5], say: 'A volleys deep into the side B has left.' }, { do: [6], say: 'A closes in to the net.' }] }],
+    points: [
+      'Serve down the middle: it takes away the sharp angles of the return.',
+      'The split step counts more than the distance. Stop wherever you are when B hits.',
+      'A may not touch the baseline or the court before the racket hits the serve. After the hit the way is free.',
+      'If the return is low at the feet, play the volley back deep through the middle and finish with the next one.'],
+    mistakes: [
+      { wrong: 'A is still running when the return comes.', fix: 'Give up two steps of ground and be balanced instead.' },
+      { wrong: 'The first volley is a big swing.', fix: 'Block it with a short movement and use the speed of the return.' }],
+    easier: 'Start one step inside the court with a soft serve, and catch the return at the service line.',
+    harder: 'B may lob or play to the feet, and A has to decide during the split step.',
+    related: ['tennis_serve_wide', 'tennis_approach_volley', 'tennis_inside_out'],
+  },
+  {
+    id: 'padel_chiquita', sport: 'padel', slug: 'chiquita', name: 'Chiquita', beside: [0, 30],
+    title: 'Chiquita in Padel: When and How to Play It | CourtDraw',
+    description: 'The chiquita in padel: a diagram of the soft ball to the feet, the way forward and the volley through the middle, with points and mistakes.',
+    h1: 'Chiquita in Padel: When and How to Play It',
+    when: 'Use it when the net players stand a little too far back and expect the lob.',
+    key: 'Blue defends at the back, and the ball has already bounced in front of A1. Red has the net. B1 and B2 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 plays a soft, low ball over the net to the feet of B1.' }] },
+      { soon: true, steps: [{ do: [1], say: 'A1 follows the ball forward.' }, { do: [2], say: 'A2 moves up at the same time.' }] },
+      { steps: [{ do: [3], say: 'B1 has to play the ball up from below the net.' }] },
+      { steps: [{ do: [4], say: 'A1 volleys down through the middle, between B1 and B2.' }] }],
+    points: [
+      'Slow is right: the ball has to drop as soon as it is over the net.',
+      'Go forward only when you see that the ball will be low. If it floats, stay back.',
+      'Hide it: prepare the racket as if you wanted to lob.',
+      'If B1 and B2 stand very close to the net, play the lob instead.'],
+    mistakes: [
+      { wrong: 'The ball is too high, and B1 volleys it away.', fix: 'Hit it with less speed and a little below the height of your hip.' },
+      { wrong: 'A1 goes forward alone.', fix: 'Both partners move as if a rope tied them together.' }],
+    easier: 'The coach drops the ball for A1, and a hoop on the floor shows where the feet of B1 are.',
+    harder: 'B1 and B2 change their distance to the net before every ball, and A1 chooses between chiquita and lob.',
+    related: ['padel_lob_take_net', 'padel_back_glass', 'padel_australian'],
+  },
+  {
+    id: 'padel_australian', sport: 'padel', slug: 'australian-formation', name: 'Australian Formation',
+    title: 'Australian Formation in Padel: Diagram | CourtDraw',
+    description: 'The Australian formation in padel: a diagram of where the server and the partner stand, who runs where and who takes the return, with mistakes.',
+    h1: 'Australian Formation in Padel: Where to Stand',
+    when: 'Use it when a strong diagonal return wins B1 point after point.',
+    key: 'Blue serves: A1 is at the net on the same side as the server A2. Red receives. B1 and B2 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A2 serves diagonally to B1.' }] },
+      { soon: true, steps: [{ do: [1], say: 'A2 runs to the net on the empty side.' }] },
+      { steps: [{ do: [2], say: 'B1 returns on the diagonal, as usual, and finds A1 there.' }] },
+      { steps: [{ do: [3], say: 'A1 volleys deep between B1 and B2.' }] }],
+    points: [
+      'Nothing in the rules tells A1 where to stand: every place on the own half is allowed.',
+      'A2 stays behind the service line, and on the own side of the centre, until the racket meets the ball.',
+      'The way of A2 is longer than usual, so the serve should be slow and deep.',
+      'If B1 returns straight ahead into the empty side, A2 arrives there and volleys deep.'],
+    mistakes: [
+      { wrong: 'A2 runs in a curve behind A1 and is late.', fix: 'Take the straight line to the net on the other side.' },
+      { wrong: 'The pair uses it on every point, and B1 gets used to it.', fix: 'Change between both formations, and tell each other before the serve.' }],
+    easier: 'Walk through it without a return: serve, change, stop side by side at the net.',
+    harder: 'B1 may choose the direction of the return, also with a lob.',
+    related: ['padel_serve_net', 'padel_bandeja', 'padel_chiquita'],
+  },
+  {
+    id: 'pickleball_shake_bake', sport: 'pickleball', slug: 'shake-and-bake', name: 'Shake and Bake',
+    title: 'Shake and Bake in Pickleball: Diagram | CourtDraw',
+    description: 'The shake and bake in pickleball: a diagram of the hard drive, the partner who crashes forward and the volley that ends it, with points and mistakes.',
+    h1: 'Shake and Bake in Pickleball, Step by Step',
+    when: 'Use it when the return is short, or when an opponent is still on the way to the kitchen line.',
+    key: 'Blue has served. Red B1 comes forward after the return, which is not drawn: the ball waits where A2 meets it. B2 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A2 lets the return bounce and steps to the ball.' }] },
+      { steps: [{ do: [1], say: 'A2 drives it hard and low at B1.' }, { do: [2], say: 'B1 is still coming forward.' }, { do: [3], say: 'A1 runs with the drive to the middle of the kitchen line.' }] },
+      { steps: [{ do: [4], say: 'B1 can only block, and the ball comes back high.' }] },
+      { steps: [{ do: [5], say: 'A1 volleys it down between B1 and B2, from behind the line.' }, { do: [6], say: 'A2 follows to the kitchen line.' }] }],
+    points: [
+      'Agree on it before the serve: A1 has to know that the drive is coming.',
+      'A1 leaves when A2 starts the swing. Waiting for the block is too late.',
+      'A1 may not touch the kitchen during the volley or be carried into it afterwards.',
+      'If the block is low, A1 lets it bounce and dinks, and both settle at the kitchen line.'],
+    mistakes: [
+      { wrong: 'A2 drives at B2, who is waiting at the line.', fix: 'Pick the opponent who is still moving.' },
+      { wrong: 'A1 runs through the line because of the speed.', fix: 'Slow down with small steps before the last one.' }],
+    easier: 'The coach plays the high block by hand, and A1 practices the run and the volley.',
+    harder: 'B1 may block to either side, or let a drive that is too high go out.',
+    related: ['pickleball_third_shot_drop', 'pickleball_middle_poach', 'pickleball_erne'],
+  },
+  {
+    id: 'pickleball_erne', sport: 'pickleball', slug: 'erne', name: 'Erne', beside: [-15, 26],
+    title: 'The Erne in Pickleball: Diagram and Steps | CourtDraw',
+    description: 'The Erne in pickleball: a diagram of the dink, the way around the kitchen and the volley beside the net, with what the rules allow and mistakes.',
+    h1: 'The Erne in Pickleball: Around the Kitchen',
+    when: 'Use it when an opponent dinks straight ahead along the sideline again and again.',
+    key: 'All four start at the kitchen line, A1 opposite B1 near the same sideline. The two red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 dinks straight ahead to B1, close to the sideline.' }] },
+      { soon: true, steps: [{ do: [1], say: 'B1 looks down at the ball, and A1 runs around the kitchen to a place outside the sideline, next to the net.' }] },
+      { steps: [{ do: [2], say: 'B1 dinks straight back.' }] },
+      { steps: [{ do: [3], say: 'A1 volleys the ball down, right beside the net.' }, { do: [4], say: 'A2 slides to the middle and covers the open side.' }] }],
+    points: [
+      'Both feet must be completely outside the kitchen before the volley. Standing beside the court is allowed.',
+      'Wait until the ball has crossed the net, and never touch the net.',
+      'Go when B1 looks down to hit. A step too early, and B1 plays somewhere else.',
+      'If B1 sees it and dinks on the diagonal, A2 takes the ball and A1 comes back.'],
+    mistakes: [
+      { wrong: 'A1 takes the short way through the kitchen and volleys with a foot still on its line.', fix: 'Run around it, or jump over it and land outside.' },
+      { wrong: 'The first dink is too far from the sideline, and B1 has room for an angle.', fix: 'Play it so close to the line that straight ahead is the easiest answer.' }],
+    easier: 'Without opponents: dink, run around the kitchen, and stop beside the net with both feet outside.',
+    harder: 'B1 may answer in any direction, and A1 fakes the run now and then.',
+    related: ['pickleball_dink_rally', 'pickleball_middle_poach', 'pickleball_shake_bake'],
   },
 ];
 
