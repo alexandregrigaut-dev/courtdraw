@@ -1,0 +1,193 @@
+{
+  "name": "Pass and Move",
+  "sport": "basketball",
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "After the pass I do not stand still. I move to a new place.",
+  "space": "One sports hall, about 15 x 28 m. No baskets needed.",
+  "equipment": ["15 balls (8 are enough)", "28 cones", "Bibs in two colours"],
+  "groups": "Fours from drill 1 to drill 3, so nobody has to be sorted again. If the number does not divide by four, some groups have five.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Find a Space",
+      "minutes": 6,
+      "text": "Two children share one ball and jog anywhere in the hall. Pass, then run to a free place before you get the ball back.",
+      "rules": ["On “Freeze!” everybody stands still and looks: is there an arm's length of room on every side?"],
+      "easier": "Walk.",
+      "harder": "Say the name of the partner before each pass.",
+      "fewerBalls": "Groups of four share one.",
+      "safety": "Heads up, two hands on the ball, no throwing across the whole hall.",
+      "class": "Pass, then run to a free place before you get the ball back."
+    },
+    {
+      "kind": "drill",
+      "name": "Pass and Follow",
+      "minutes": 8,
+      "text": "Three cones in a triangle, 4 metres apart. Four children: two at cone 1, one each at cones 2 and 3. One ball at cone 1.",
+      "drawing": {
+        "size": [7.4, 6.8],
+        "cones": [[2.75, 4.9, "cone 1"], [6.5, 1.25, "cone 2"], [0.9, 1.25, "cone 3"]],
+        "players": { "A": [3.7, 4.9], "B": [5.7, 1.35], "C": [1.7, 1.35], "D": [3.7, 6.1] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A passes to B at cone 2 and runs after the pass to cone 2.",
+          "say": "A passes to B and runs after the pass.",
+          "moves": [{ "pass": "B" }, { "run": { "A": [[5.6, 3.9], [6.3, 2.5]] } }]
+        },
+        {
+          "text": "B passes to C at cone 3 and runs to cone 3.",
+          "say": "B passes to C and runs after it.",
+          "moves": [{ "pass": "C" }, { "run": { "B": [[3.7, 2.2], [1.5, 2.6]] }, "shift": { "A": [5.7, 1.35], "D": [3.7, 4.9] } }]
+        },
+        {
+          "text": "C passes to D at cone 1 and runs to cone 1.",
+          "say": "C passes to D and runs after it.",
+          "moves": [{ "pass": "D" }, { "run": { "C": [[0.7, 2.4], [1.2, 4.6], [3.7, 6.1]] }, "shift": { "B": [1.7, 1.35] } }]
+        },
+        {
+          "text": "D starts again with a pass to A at cone 2.",
+          "say": "D starts again with a pass to A.",
+          "moves": [{ "pass": "A", "arrow": false }]
+        }
+      ],
+      "words": "Show your hands. Step into the pass. Follow it.",
+      "easier": "3 metres, bounce pass.",
+      "harder": "Change the direction on your call.",
+      "five": "Two children also start at cone 2.",
+      "safety": "2 metres between the triangles. If the ball rolls away, only one child gets it.",
+      "sheet": "Three cones in a triangle, 4 metres apart, two children at cone 1. Pass to the next cone and run after the pass."
+    },
+    {
+      "kind": "drill",
+      "name": "Give and Go",
+      "minutes": 9,
+      "text": "A lane 8 metres long and 4 metres wide, a cone at each end. A starts at the bottom with the ball. B stands halfway at the side. X is the defender, one step in front of A. D waits behind A.",
+      "drawing": {
+        "size": [6, 10.7],
+        "court": [1, 0.8, 4, 8],
+        "cones": [[3, 0.8], [3, 8.95]],
+        "players": { "A": [3, 8.2], "B": [1, 4.8], "X": [3.35, 6.8], "D": [3, 9.9] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A passes to B.",
+          "moves": [{ "pass": "B" }]
+        },
+        {
+          "text": "A runs past X, straight to the far cone.",
+          "say": "A runs past X to the far cone.",
+          "moves": [{ "run": { "A": [[4.5, 7.2], [4.3, 5.4], [3.7, 3.6]] } }]
+        },
+        {
+          "text": "B passes back to A in the run.",
+          "moves": [{ "pass": "A", "run": { "A": [3.1, 1.9] } }]
+        },
+        {
+          "text": "A catches, stops on two feet and holds the ball up. Everybody changes: A goes to the side and becomes B, B becomes X, X goes to the end of the line, and D is next with the ball.",
+          "say": "A stops with the ball. Everybody changes, D is next.",
+          "moves": [
+            { "shift": { "A": [1, 4.8], "B": [[1.6, 6.2], [3.35, 6.8]], "X": [[4.7, 7.9], [4.3, 9.6], [3, 9.9]], "D": [3, 8.2] } },
+            { "pass": "D", "arrow": false }
+          ]
+        }
+      ],
+      "words": "Pass and go at once. Hands ready.",
+      "easier": "X stands still with arms down.",
+      "harder": "X may move and use the arms.",
+      "five": "Two wait behind A.",
+      "safety": "All lanes run along the length of the hall in the same direction, 2 metres apart. X never pushes or holds.",
+      "sheet": "A lane of 8 x 4 metres. A passes to B, runs past X to the far cone and gets the ball back in the run. Then everybody changes places."
+    },
+    {
+      "kind": "drill",
+      "name": "Three Against One",
+      "minutes": 8,
+      "text": "A square of 6 by 6 metres. A, B and C keep the ball, X wants to touch it. No dribbling. After each pass move to another place.",
+      "drawing": {
+        "size": [7.4, 7.4],
+        "court": [0.7, 0.7, 6, 6],
+        "cones": [[0.7, 0.7], [6.7, 0.7], [0.7, 6.7], [6.7, 6.7]],
+        "players": { "A": [1.3, 6], "B": [1.3, 1.4], "C": [6.1, 1.4], "X": [2.9, 4.3] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A passes to B; X goes to B.",
+          "moves": [{ "pass": "B", "run": { "X": [1.75, 2.9] } }]
+        },
+        {
+          "text": "A moves into the free corner.",
+          "moves": [{ "run": { "A": [6.1, 6] } }]
+        },
+        {
+          "text": "B passes to A, who is free again.",
+          "moves": [{ "pass": "A" }]
+        },
+        {
+          "text": "C moves too, so that A has two choices.",
+          "moves": [{ "run": { "C": [6.1, 3.5] }, "shift": { "X": [2.9, 4.6] } }]
+        }
+      ],
+      "rules": ["Count the passes out loud. The defender changes after 45 seconds, not after a mistake."],
+      "easier": "8 by 8 metres.",
+      "harder": "Nobody passes back to the child the ball came from.",
+      "five": "Four against one.",
+      "safety": "X touches the ball, never the arms.",
+      "class": "No dribbling. After each pass move to another place.",
+      "sheet": "A square of 6 by 6 metres. A, B and C keep the ball, X wants to touch it. No dribbling. After each pass move to another place."
+    },
+    {
+      "kind": "game",
+      "name": "End Zone Ball",
+      "minutes": 11,
+      "text": "Three small courts side by side across the hall, each about 9 by 15 metres, with an end zone 2 metres deep on both sides. Two teams of four or five on each court, so up to 30 children play at the same time.",
+      "drawing": {
+        "size": [10, 16],
+        "court": [0.5, 0.5, 9, 15],
+        "zones": [[0.5, 0.5, 9, 2], [0.5, 13.5, 9, 2]],
+        "labels": [{ "at": [2.1, 1.5], "text": "end zone" }, { "at": [2.1, 14.5], "text": "end zone" }],
+        "players": { "A": [3, 11.6], "B": [7.4, 9.9], "C": [1.9, 7.3], "D": [7.3, 5.8], "X1": [3.4, 9.7], "X2": [7.9, 8], "X3": [3.3, 5.6], "X4": [8.5, 4.4] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A passes to B.",
+          "moves": [{ "pass": "B" }]
+        },
+        {
+          "text": "A runs to a free place and gets the ball back.",
+          "moves": [{ "run": { "A": [[4.9, 9.8], [5, 7.3]] }, "shift": { "X1": [3.7, 8.5] } }, { "pass": "A" }]
+        },
+        {
+          "text": "D runs into the end zone and catches the pass: one point.",
+          "moves": [{ "run": { "D": [[6.2, 3.9], [6.6, 1.5]] }, "shift": { "X4": [8.2, 2.9], "X3": [3.8, 5.2] } }, { "pass": "D" }]
+        }
+      ],
+      "rules": [
+        "Score by catching a pass inside the other team's end zone.",
+        "No dribbling. With the ball: stand still and pass within three seconds.",
+        "After a point the other team starts from its own end zone.",
+        "Two rounds of 4 minutes, in between a change of opponents: two teams move one court on."
+      ],
+      "easier": "One more child in attack who always plays with the team that has the ball.",
+      "harder": "Three passes before a point counts.",
+      "safety": "Nobody takes the ball out of someone's hands. Loose balls from another court: stop, give back, go on.",
+      "class": "Catch a pass inside the other team's end zone: one point. No dribbling.",
+      "sheet": "Three courts of about 9 by 15 metres, end zones 2 metres deep, two teams on each. Score by catching a pass inside the other team's end zone. No dribbling, pass within three seconds."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “Where did you run after your pass?” and “Who was easy to pass to, and why?” Then balls and cones away together.",
+      "class": "“Where did you run after your pass?” “Who was easy to pass to, and why?”",
+      "sheet": "In a circle: “Where did you run after your pass?” “Who was easy to pass to, and why?” Then balls and cones away together."
+    }
+  ]
+}

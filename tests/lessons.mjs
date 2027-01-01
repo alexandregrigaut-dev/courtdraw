@@ -1,0 +1,208 @@
+// The lessons: one data file each, and a page that is made from it. What does not fit
+// together in a data file must fail here, before anybody sees it on a page.
+//
+// Chromium and WebKit, the pages from this folder.
+//
+// Run: node tests/lessons.mjs [part of a test name]
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { LIVE, build, files, sessionOf } from '../scripts/lesson-pages.mjs';
+
+const require = createRequire(import.meta.url);
+function loadPlaywright() {
+  for (const id of ['playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js', '/opt/node22/lib/node_modules/playwright/index.js']) {
+    try { return require(id); } catch { /* try next */ }
+  }
+  throw new Error('Playwright not found. Install it:  npm i -g playwright');
+}
+const pw = loadPlaywright(), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tests = [], test = (name, fn) => tests.push({ name, fn }), once = (name, fn) => tests.push({ name, fn, once: true });
+const assert = (c, m) => { if (!c) throw new Error(m || 'assertion failed'); };
+const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('not found'); }
+  r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${srv.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files();
+const SAMPLE = JSON.parse(read('lessons/data/basketball/pass-and-move.json')), copy = change => { const l = structuredClone(SAMPLE); change(l); return l; };
+const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
+
+let browser;
+async function open(size, { still = false, at = AT, base = BASE } = {}) {
+  const [width, height] = SCREENS[size], touch = size !== 'computer';
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: still ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
+  await ctx.route(u => u.origin !== BASE && u.origin !== base, r => r.abort());
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
+  await page.goto(base + at, { waitUntil: 'load' });
+  return { ctx, page };
+}
+const wide = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+const close = async ({ ctx, page }) => { same(page.wrong, [], 'errors on the page'); await ctx.close(); };
+
+// ── The data ──
+once('every page is the one that the script makes from its data', () => {
+  assert(made.length > 0, 'no lesson');
+  for (const [f, text] of made) assert(fs.existsSync(path.join(ROOT, f)) && read(f) === text, `${f} is old: node scripts/lesson-pages.mjs`);
+});
+once('a mistake in the data is named, and no page is made', () => {
+  const part = l => l.parts[2];   // Give and Go
+  for (const [what, change, says] of [
+    ['minutes', l => { l.parts[0].minutes = 7; }, /46 minutes, not 45/],
+    ['an unknown name', l => { part(l).steps[0].moves[0].pass = 'Z'; }, /nobody is called Z/],
+    ['a pass to oneself', l => { part(l).steps[0].moves[0].pass = 'A'; }, /A passes to A/],
+    ['outside', l => { part(l).steps[1].moves[0].run.A = [9, 3]; }, /A leaves the picture/],
+    ['through the defender', l => { part(l).drawing.players.X = [2, 6.6]; }, /pass goes through X/],
+    ['two on one spot', l => { part(l).steps[1].moves[0].run.A = [1.2, 4.8]; }, /A and B stand on each other/],
+    ['a sport we do not have', l => { l.sport = 'chess'; }, /no such sport/],
+    ['tested', l => { l.parts[0].text += ' Tested on court.'; }, /tested on court/]]) {
+    let error = ''; try { build(copy(change)); } catch (e) { error = e.message; }
+    assert(says.test(error), `${what}: ${error || 'nothing was said'}`);
+  }
+});
+once('the blocks for Training Sessions are the parts of the lesson, with their minutes', () => {
+  const s = sessionOf(build(SAMPLE));
+  same(s.plays.map(p => p.duration), SAMPLE.parts.map(p => p.minutes), 'minutes'); same(s.target, SAMPLE.minutes, 'length');
+  for (const p of s.plays) assert(p.name.length <= 50 && p.note.length <= 300, `too long for a block: ${p.name}`);
+});
+
+// ── Not open yet ──
+once('while the switch is off nothing leads to a lesson, and search engines stay away', () => {
+  if (LIVE) return;
+  for (const [f, text] of made) assert(/<meta name="robots" content="noindex/.test(text) && !/rel="canonical"/.test(text), f);
+  const all = (dir = '.') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|lessons|\.)/.test(f.name) ? [] : f.isDirectory() ? all(path.join(dir, f.name)) : /\.(html|xml|txt|js|toml|json)$/.test(f.name) ? [path.join(dir, f.name)] : []));
+  const links = all().filter(f => /["'(>]\s*(https:\/\/courtdraw\.app)?\/lessons\//.test(read(f))); same(links, [], 'these lead to the lessons');
+});
+test('on courtdraw.app a lesson does not open', async () => {
+  if (LIVE) return;
+  const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
+  for (const host of ['courtdraw.app', 'www.courtdraw.app']) {
+    await ctx.route(u => u.hostname === host, r => { const p = new URL(r.request().url()).pathname, f = path.join(ROOT, p.replace(/\/$/, '/index.html')); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'text/plain' }) : r.fulfill({ status: 404, body: '' }); });
+    await page.goto(`https://${host}${AT}`).catch(() => {}); await page.waitForURL(`https://${host}/404.html`, { timeout: 8000 });
+  }
+  await ctx.close();
+});
+
+// ── The page ──
+for (const size of Object.keys(SCREENS)) test(`${size}: everything fits, buttons are large enough, and letters can be read`, async () => {
+  const o = await open(size), { page } = o;
+  same(await wide(page), 0, 'too wide');
+  const small = await page.evaluate(() => [...document.querySelectorAll('.screen button, .screen summary, .order a')].filter(b => b.getBoundingClientRect().height < 44).map(b => b.textContent)); same(small, [], 'small buttons');
+  const letters = await page.evaluate(() => [...document.querySelectorAll('.board > .upright')].map(s => s.getBoundingClientRect().width / s.viewBox.baseVal.width * 18)); same(letters.length, 4, 'drawings'); for (const px of letters) assert(px >= 9.5, `letters of ${px}px`);
+  if (size === 'iPhone') assert(await page.evaluate(() => document.querySelector('#print').getBoundingClientRect().bottom < innerHeight), 'the four buttons are not on the first screen');
+  await close(o);
+});
+test('a drawing starts when it is seen, one at a time, and its sentence is marked', async () => {
+  const o = await open('iPhone'), { page } = o, board = page.locator('[data-board="1"]');
+  await board.scrollIntoViewIfNeeded(); await page.evaluate(() => document.querySelector('[data-board="1"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const places = () => board.evaluate(b => [...b.querySelectorAll('.upright [data-t]')].map(g => g.getAttribute('transform')).join());
+  const before = await places(); await page.waitForFunction(() => document.querySelector('[data-play="1"]').textContent.includes('Pause')); await page.waitForTimeout(1800);
+  assert(await places() !== before, 'nobody moves'); same(await page.locator('#pass-and-follow .steps li.now').count(), 1, 'sentences');
+  await page.evaluate(() => document.querySelector('[data-board="3"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('[data-play="3"]').textContent.includes('Pause') && !document.querySelector('[data-play="1"]').textContent.includes('Pause'));
+  await close(o);
+});
+test('"Next step" shows one whole sentence: the pass and the run after it', async () => {
+  const o = await open('computer', { still: true }), { page } = o, x = n => page.evaluate(n => document.querySelectorAll('[data-board="1"] .upright [data-t]')[n].transform.baseVal[0].matrix.e, n);
+  await page.click('[data-step="1"]'); same(await x(0), 0, 'A before the pass is there');
+  await page.waitForFunction(() => document.querySelector('[data-board="1"] .upright [data-t]').transform.baseVal[0].matrix.e > 100);
+  same(await page.locator('#pass-and-follow .steps li').evaluateAll(l => l.map(e => e.classList.contains('now'))), [true, false, false, false], 'marked');
+  await close(o);
+});
+test('easier, harder and group of five are folded away and open with a tap', async () => {
+  const o = await open('smallest phone'), { page } = o, d = page.locator('#give-and-go details');
+  assert(!await d.locator('dl').isVisible(), 'open from the start'); await d.locator('summary').click();
+  same(await d.locator('dt').allTextContents(), ['Easier', 'Harder', 'Group of five'], 'what is in it'); assert(await d.locator('dl').isVisible(), 'closed'); same(await wide(page), 0, 'too wide');
+  await close(o);
+});
+
+// ── The film ──
+once('the film takes about one minute', () => { for (const [f, text] of made) { const ms = JSON.parse(text.match(/id="lesson">(.*?)<\/script>/)[1]).filmMs; assert(ms > 45e3 && ms < 75e3, `${f}: ${ms / 1000} s`); } });
+for (const size of Object.keys(SCREENS)) test(`${size}: the film shows one drill after another, and stops, goes on and goes back`, async () => {
+  const o = await open(size), { page } = o, title = () => page.locator('.f-title').textContent(), places = () => page.evaluate(() => [...document.querySelectorAll('.f-stage [data-t], .f-stage [data-ball]')].map(g => g.getAttribute('transform')).join());
+  await page.click('#watch'); same(await title(), 'Drill 1: Pass and Follow', 'first');
+  const first = await places(); await page.waitForFunction(was => [...document.querySelectorAll('.f-stage [data-t], .f-stage [data-ball]')].map(g => g.getAttribute('transform')).join() !== was, first);
+  await page.click('.f-play'); const here = await places(); await page.waitForTimeout(500); same(await places(), here, 'it goes on after Pause');
+  await page.click('.f-play'); await page.waitForTimeout(700); assert(await places() !== here, 'it does not go on');
+  for (const want of ['Drill 2: Give and Go', 'Drill 3: Three Against One', 'Small game: End Zone Ball']) {
+    await page.click('.f-next'); same(await title(), want, 'next');
+    const fits = await page.evaluate(() => { const s = document.querySelector('.f-stage > svg').getBoundingClientRect(), b = document.querySelector('.f-stage').getBoundingClientRect(), say = document.querySelector('.f-say'), bar = document.querySelector('.f-bar').getBoundingClientRect(); return s.width > 100 && s.left >= b.left - 1 && s.right <= b.right + 1 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1 && say.scrollHeight <= say.clientHeight + 1 && bar.bottom <= innerHeight; }); assert(fits, `${want} does not fit`);
+  }
+  assert(await page.locator('.f-next').isDisabled(), 'after the last one'); await page.click('.f-back'); same(await title(), 'Drill 3: Three Against One', 'back');
+  await page.goBack(); await page.waitForFunction(() => !document.querySelector('#film').open); assert(page.url().endsWith(AT), 'the back gesture leaves the page');
+  await close(o);
+});
+test('the film goes from drill to drill by itself and offers to watch it again', async () => {
+  const o = await open('iPhone'), { page } = o;
+  // Twenty times as quick: only the clock of the page is another one.
+  await page.evaluate(() => { const real = performance.now.bind(performance), t0 = real(), set = window.setTimeout, raf = window.requestAnimationFrame; window.setTimeout = (f, ms, ...a) => set(f, ms / 20, ...a); performance.now = () => t0 + (real() - t0) * 20; window.requestAnimationFrame = f => raf(() => f(performance.now())); });
+  await page.evaluate(() => { window.seen = []; new MutationObserver(() => seen.push(document.querySelector('.f-title').textContent)).observe(document.querySelector('.f-title'), { childList: true }); });
+  await page.click('#watch'); await page.waitForFunction(() => document.querySelector('.f-play').textContent.includes('Watch again'), null, { timeout: 30000 });
+  same(await page.evaluate(() => seen), ['Drill 1: Pass and Follow', 'Drill 2: Give and Go', 'Drill 3: Three Against One', 'Small game: End Zone Ball'], 'the order');
+  await page.click('.f-play'); same(await page.locator('.f-title').textContent(), 'Drill 1: Pass and Follow', 'again'); await close(o);
+});
+
+// ── The class view ──
+for (const size of Object.keys(SCREENS)) test(`${size}: the class sees every part with its clock, large, and "Next"`, async () => {
+  const o = await open(size), { page } = o;
+  await page.click('#show'); await page.waitForSelector('#session-run.open');
+  for (const [i, p] of SAMPLE.parts.entries()) {
+    same(await page.locator('.sr-at').textContent(), `${i + 1} of 6`, 'where'); assert((await page.locator('.sr-name').textContent()).includes(p.name), p.name);
+    assert(new RegExp(`^(${p.minutes}:00|${p.minutes - 1}:5\\d)$`).test(await page.locator('.sr-clock').textContent()), `clock of ${p.name}`);
+    same(await page.locator('.sr-note').textContent(), p.class || p.words, 'what the children read');
+    if (p.drawing) { await page.waitForSelector('.sr-stage > svg'); const part = await page.evaluate(() => { const s = document.querySelector('.sr-stage > svg').getBoundingClientRect(), b = document.querySelector('.sr-stage').getBoundingClientRect(); return [Math.max(s.width / b.width, s.height / b.height), s.width <= b.width + 1 && s.height <= b.height + 1]; }); assert(part[0] > 0.98 && part[1], `${p.name}: ${part}`); }
+    await page.click('.sr-next');
+  }
+  same(await page.locator('.sr-done').textContent(), 'Done: 6 blocks, 45 minutes', 'the end'); await page.click('.sr-next'); await page.waitForFunction(() => !document.querySelector('#session-run.open'));
+  same(await page.evaluate(() => Object.keys(localStorage)), [], 'something was kept'); await close(o);
+});
+test('the class view moves the drawing, and the page behind it rests', async () => {
+  const o = await open('iPad'), { page } = o; await page.click('#show'); await page.click('.sr-next'); await page.waitForSelector('.sr-stage > svg'); const at = () => page.evaluate(() => document.querySelector('.sr-stage [data-t]').getAttribute('transform')), was = await at();
+  await page.waitForFunction(w => document.querySelector('.sr-stage [data-t]').getAttribute('transform') !== w, was); assert(await page.evaluate(() => [...document.querySelectorAll('[data-play]')].every(b => !b.textContent.includes('Pause'))), 'another one moves too'); await close(o);
+});
+
+// ── Use and print ──
+test('"Use this lesson" shows the blocks and says that nothing is saved', async () => {
+  const o = await open('smallest phone'), { page } = o; await page.click('#use');
+  same(await page.locator('#use-box li').count(), 7, 'lines'); same(await page.evaluate(() => document.querySelector('#use-box').scrollTop), 0, 'it opens at its end'); assert(/nothing is saved/.test(await page.locator('#use-box').textContent()), 'it does not say so'); assert(await page.evaluate(() => { const b = document.querySelector('#use-box').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }), 'it does not fit');
+  await page.locator('#use-box .btn').click(); assert(!await page.evaluate(() => document.querySelector('#use-box').open), 'still open'); await close(o);
+});
+test('"Print" gives one page, on A4 and on Letter, with every drawing', async () => {
+  const o = await open('iPhone'), { page } = o;
+  await page.evaluate(() => { window.print = () => { window.printed = true; }; }); await page.click('#print'); assert(await page.evaluate(() => window.printed), 'nothing is printed');
+  await page.emulateMedia({ media: 'print' }); same(await page.locator('.sheet svg[role="img"]').count(), 4, 'drawings'); assert(!await page.locator('.screen').isVisible(), 'the page is printed too');
+  // The sheet on the paper, with room left for a browser that has wider margins.
+  for (const [paper, w, h] of [['A4', 210, 297], ['Letter', 215.9, 279.4]]) { await page.setViewportSize({ width: Math.floor((w - 22) * 96 / 25.4), height: 900 }); const high = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height * 25.4 / 96); assert(high < h - 20 - 8, `${paper}: ${Math.round(high)} mm of ${h - 20}`); }
+  if (browser.browserType().name() === 'chromium') for (const format of ['A4', 'Letter']) { const pdf = (await page.pdf({ format })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `pages on ${format}`); }
+  await close(o);
+});
+
+let passed = 0, failed = 0;
+const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
+for (const [n, engine] of (process.env.ENGINES || 'chromium,webkit').split(',').entries()) {
+  try { browser = await pw[engine].launch(); }
+  catch (e) {
+    // Never silent: a skipped engine must not look like a passing one.
+    if (process.env.CI || engine === 'chromium') throw e;
+    console.log(`  – WebKit is not installed here: its ${wanted.length} tests did NOT run`);
+    continue;
+  }
+  const queue = wanted.filter(t => !t.once || !n);
+  await Promise.all([1, 2, 3].map(async () => {
+    for (let t; (t = queue.shift());) {
+      try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
+      catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
+    }
+  }));
+  await browser.close();
+}
+srv.close();
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed || !passed ? 1 : 0);
