@@ -280,6 +280,11 @@ test('beach tennis (53.75): the zone of 3 m is marked beside the court, and noth
   isAt('beach_tennis', 500); assert(!/<circle/.test(svg('beach_tennis')), 'two dots at the net');
   for (const x of [339, 661]) for (const y of [71, 515]) has('beach_tennis', `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 14}"`);
 });
+test('one tone of sand on all beach courts, dark enough for the blue, the green and the yellow lines', () => {
+  const light = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
+  for (const id of ['beach_tennis', 'beach_volleyball', 'beach_soccer', 'beach_handball']) { const [around, sand] = [...svg(id).matchAll(/fill="(#[0-9a-f]{6})"/g)].map(m => m[1]); assert(around === '#644b26' && sand === '#a1824a', `${id}: ${around}, ${sand}`); }
+  for (const c of ['#60a5fa', '#22c55e', '#fbbf24', '#ffffff']) assert((light(c) + .05) / (light('#a1824a') + .05) > 1.4, `${c} is too close to the sand`);
+});
 test('American football: a line every five yards, the 50 in the middle, numbers both ways', () => {
   const x = [...new Set(upright('american_football').map(Math.round))].sort((a, b) => a - b);
   assert(x.length === 21 && x[0] === 142 && x[10] === 500 && x[20] === 858, x.join());
