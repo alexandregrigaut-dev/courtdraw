@@ -1,7 +1,8 @@
 // The pages of sports with a play that moves at the top: basketball and football,
-// where our ads lead to, futsal, volleyball, handball, ice hockey and netball. The texts are here; the pictures
-// come from the library and the formations of the app; the coaching sections, the
-// menu and the footer are kept as they stand in the page.
+// where our ads lead to, futsal, volleyball, handball, ice hockey, netball, rugby union and
+// American football. The texts are here; the pictures come from the library and the
+// formations of the app; the coaching sections, the menu and the footer are kept as
+// they stand in the page.
 //
 // Written by: node scripts/sync-plays.mjs. Another sport gets the same page with a
 // text of its own in AD, and its name in AD_PAGES of the two generate-seo-pages.
@@ -268,6 +269,77 @@ export const AD = {
       [/all players in their zones attempting to intercept or disrupt the first two passes\. Draw the press triggers, the recovery positions if the press fails, and the off-ball interception positions for WD, GD, and GK\./, 'the whole team in the first two passes. Draw where C, WD and GD try to win the ball and where they go if the pass gets through. GK stays in the goal third and waits for the long ball.'],
     ],
   },
+  Rugby: {
+    name: 'Rugby Union', file: 'rugby-union-tactics-board/index.html', matchDay: ['rugby', 'team sheet for rugby'], board: '/app?court=rugby_union',
+    title: 'Rugby Tactics Board Online, Free | CourtDraw',
+    about: 'Free rugby board for coaches. Drag the players, draw lineouts, backs moves and defence, and send a drawing by link. No download, no account.',
+    small: 'Free online rugby tactics board', h1: 'Rugby Union Tactics Board and Play Designer',
+    line: 'Draw your defence, your lineouts and your backs moves, and send them to the team by link.',
+    button: 'Start Drawing Free', play: ['rugby_line_speed', 'Open the Blitz Defence'],
+    under: 'Free on one pitch. No download, no account, no card.',
+    formations: 'rugby_union', picture: { more: '/plays/#rugby-union', alt: 'A blitz defence drawn on a rugby pitch in CourtDraw: the ball leaves the ruck, and the whole line comes forward together.' },
+    benefits: [
+      ['Both teams, 1 to 15', 'Start from open play, a defensive line or a scrum. For a backs move, leave the forwards off with one tap.'],
+      ['Forwards and backs see one plan', 'Send the drawing before training. It opens on any phone, without an account.'],
+      ['Start from a rugby play', 'Open the off-the-top lineout, hands to the wing or draw and pass, then change it for your team.']],
+    how: ['How to Draw a Rugby Play Online', [
+      ['Open the pitch', 'Thirty players are on it with their numbers. Keep the ones you need and drag them into place.'],
+      ['Draw the play', 'Passes are solid arrows, runs are dashed arrows. You can also open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
+    free: ['One court of your choice, for example the rugby union pitch.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
+    faq: [
+      ['Is there a free rugby union tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the rugby union pitch, with 3 saved plays and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw rugby union plays online?', 'Open the rugby union pitch, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Can I show only the backs?', 'Yes. Tap Players, and with one more tap only the backs or only the forwards of both teams stay on the pitch. The others come back in the same way.'],
+      ['Is there a rugby league pitch too?', 'Yes, rugby league has its own pitch with 13 players a side. Free covers one court of your choice, Pro opens them all.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Rugby Plays Free',
+    // What stood here was praise for the game, or a number that does not always hold.
+    words: [
+      [/is among the most tactically complex in team sport — lineout calls, scrum plays, kick-chase patterns, and backline moves all require detailed pre-match preparation\./, 'needs a plan that everybody knows: for the lineout, the scrum, the chase after a kick and the moves in the backs. Draw it before training, and use the time on the pitch to run it.'],
+      [/The lineout is rugby union's most structured set piece and one where a tactical advantage is most achievable\. Diagram the lineout as a choreographed operation:/, 'At a lineout your team knows the call and the other team does not, so it is worth rehearsing. Three things to draw:'],
+      [/number 8 or a back row peels off the maul end and attacks/, 'number 8 or a flanker takes the ball at the back, leaves the maul and attacks'],
+      [/Modern rugby union attack is built around creating width and then exploiting the overlaps that the defence's rush creates:/, 'Most attacks hold defenders close to the ruck first and then use the space outside:'],
+      [/full-back or wingers who catch a kick behind the gain line and counter-attack; diagram the two support runners' angles and how they create a 3v2 situation against the covering defence\./, 'the full-back or a wing catches a kick and runs it back. Draw where the other two come in support, and where the line of chasers has a gap.'],
+      [/Two primary defensive systems in modern rugby union:/, 'Two ways to defend in the line:'],
+    ],
+  },
+  'American Football': {
+    file: 'american-football-tactics-board/index.html', board: '/app?court=american_football',
+    title: 'Draw Football Plays Online Free: Play Diagrams | CourtDraw',
+    about: 'Draw American football plays in your browser: routes, runs and blocks. Open a ready-made play or start from a formation. No download, no account.',
+    small: 'Free online football play designer', h1: 'American Football Playbook and Play Designer',
+    line: 'Draw routes, runs and blocks, and send the play to your team by link.',
+    button: 'Start Drawing Free', play: ['amfootball_double_slants', 'Open Double Slants'],
+    under: 'Free on one field. No download, no account, no card.',
+    formations: 'american_football', picture: { more: '/plays/#american-football', alt: 'Double slants drawn on a football field in CourtDraw: both receivers run three steps and cut inside, and the quarterback throws to one of them.' },
+    benefits: [
+      ['Offense and defense lined up', 'Pick a formation. All 22 players take their places, and you drag the ones you want to move.'],
+      ['Everybody knows the route', 'Send the play before practice. Your players look it up on their phone, with nothing to install.'],
+      ['Start from a football play', 'Open the running back screen, the flood concept or Cover 2, then change it for your team.']],
+    how: ['How to Draw a Football Play Online', [
+      ['Open the field', 'Eleven against eleven are already on it. For flag football, take off the players you do not need.'],
+      ['Draw the play', 'Draw the throw as a solid arrow and the routes as dashed arrows, or change a ready-made play.'],
+      ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
+    free: ['One court of your choice, for example the American football field.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
+    faq: [
+      ['Is there a free American football tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the American football field, with 3 saved plays and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw American football plays online?', 'Open the field, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show routes and runs. Then save the play or share it by link.'],
+      ['Which football formations are ready to use?', 'Shotgun and I-Form against a 4-3, Trips against a nickel defense and Pistol against a 3-4, each with all 22 players.'],
+      ['Can I use it for flag football?', 'Yes. Tap Players and take off the ones you do not need, for example for 5-on-5. The field keeps the lines of the 11-player game.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Football Plays Free',
+    // What stood here was a claim nobody has measured, or said more than is true.
+    words: [
+      [/is the most diagram-intensive team sport in the world — professional teams carry hundreds of plays in their playbook\. CourtDraw gives coaches at every level a digital playbook tool where you can draw/, 'is played from a playbook: before every snap all eleven players have to know the same play. In CourtDraw you draw'],
+      [/a receiver in motion before the snap can reveal man or zone coverage; diagram the motion path and the two defensive responses \(a defender following indicates man coverage; no follow indicates zone\)\./, 'a receiver in motion before the snap can show what the defense plays. A defender who follows usually means man coverage; if nobody follows, it is usually zone. Draw the path of the motion and both answers.'],
+      [/Defensive coverage is the chess game within the game:/, 'Three coverages to draw, and where each of them is open:'],
+      [/Vulnerable to the 4-verticals concept when four receivers flood the three deep zones\./, 'Four verticals send four receivers into three deep zones, so one of the three has two players to cover.'],
+      [/each defender covers a specific receiver regardless of their route; show the leverage position for each defensive assignment\./, 'each defender has one receiver and stays with that player on every route. Show who has whom, and on which side of the receiver each defender lines up.'],
+    ],
+  },
 };
 
 const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
@@ -441,7 +513,7 @@ ${coaching}
 <section class="sp-section sp-faq">
   <div class="container">
     <div class="section-header">
-      <h2>${sport} Tactics Board — Questions</h2>
+      <h2>${ad.name || sport} Tactics Board — Questions</h2>
     </div>
     <div class="faq-list">
 ${ad.faq.map(q => `      <div class="faq-item">\n        ${item(q, 'h3')}\n      </div>`).join('\n')}
