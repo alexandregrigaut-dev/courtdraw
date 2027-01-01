@@ -325,6 +325,7 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   width: 100%; padding: 11px; border-radius: 8px; border: none; background: var(--accent); color: var(--on-accent);
   font: inherit; font-weight: 700; font-size: 0.9375rem; cursor: pointer; overflow-wrap: anywhere;
 }
+.save-new-pro { margin: 6px 0 0; font-size: 0.8125rem; color: var(--text2); text-align: center; }
 .save-update-box p { margin: 12px 0 6px; font-size: 0.8125rem; color: var(--text2); }
 /* What to do on the very first board; placeHint() finds a free place for it. */
 #board-hint {
@@ -348,6 +349,10 @@ body.portrait-mode .bs-words { flex: 1; }
 #board-strip .bs-words button::after { inset: 0; }   /* the whole line can be tapped */
 #board-strip .bs-words button:focus-visible { outline: 2px solid #fff; }
 @media (max-width: 350px) { #board-strip { font-size: 13px; line-height: 17px; gap: 6px; padding-right: 6px; } #board-strip > button { padding: 0 10px; } }
+body.portrait-mode #board-strip.three { gap: 5px; } body.portrait-mode #board-strip.three > button { padding: 0 9px; }   /* "+ Step", Share and Save on a phone */
+@media (max-width: 380px) { #board-strip.three { padding-left: 8px; font-size: 12px; } body.portrait-mode #board-strip.three > button { padding: 0 6px; } }
+#phase-bar.says-beside { justify-content: flex-end; }
+#phase-bar.says-beside #btn-add-phase { font-size: 13px; padding: 8px 10px; }
 /* On a play of ours, in the emptiest place of the court: see placeWatchCue(). */
 #watch-cue {
   position: fixed; z-index: 24; transform: translate(-50%, -50%); height: 44px; padding: 0 18px; border-radius: 22px; white-space: nowrap;
@@ -710,6 +715,8 @@ body.portrait-mode .bs-words { flex: 1; }
 }
 .tactic-info { flex: 1; min-width: 0; }
 .tactic-name { font-weight: 600; font-size: 14px; }
+.moves-mark { display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.moves-mark.free { padding: 1px 7px; border-radius: 5px; font-weight: 700; background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tactic-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
 .tactic-rating { font-size: 13px; color: #f59e0b; margin-top: 2px; letter-spacing: 1px; }
 .tactic-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
@@ -1097,7 +1104,7 @@ body.share-view.is-signed-in #share-footer { display: none; }
 #share-footer-cta:hover { background: #2563eb; }
 /* A shared play in steps: one line about own moving plays, for who has no Pro. */
 #share-footer-pro { display: none; min-height: 44px; padding: 0 6px; border: 0; background: none; color: #93c5fd; font: inherit; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
-body.shared-steps:not(.may-animate) #share-footer-pro { display: block; }
+body.shared-steps:not(.may-animate):not(.may-try) #share-footer-pro { display: block; }
 @media (max-width: 400px) { #share-footer-text { display: none; } }
 @media (max-width: 1000px) { body.shared-steps:not(.may-animate) #share-footer-text { display: none; } }
 @media (max-width: 400px) { body.shared-steps #share-footer { gap: 6px; padding-left: 10px; padding-right: 10px; font-size: 12px; } body.shared-steps:not(.may-animate) #share-footer strong { display: none; } }
@@ -2760,6 +2767,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
               style="width:100%;margin-top:10px;padding:11px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:0.9375rem;border:none;cursor:pointer;font-family:inherit;">
         <span class="save-new-label">Save Play</span>
       </button>
+      <p class="save-new-pro" hidden>The new one moves with Pro.</p>
       <button onclick="closeModal('modal-save-quick');openSaveDialogFull();"
               style="width:100%;margin-top:8px;padding:8px;border-radius:8px;background:none;border:1px solid var(--border2);color:var(--muted);font-size:0.8125rem;cursor:pointer;font-family:inherit;">
         + Add notes, tags &amp; rating
@@ -2839,6 +2847,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <input type="text" id="tactic-name-input" placeholder="Name your play, for example Corner 1" maxlength="40">
         <button class="btn-accent save-new-label" onclick="saveTactic()">Save Play</button>
       </div>
+      <p class="save-new-pro" hidden>The new one moves with Pro.</p>
       <!-- Community publish section — shown for Pro/Club only, hidden for Free -->
       <div id="community-publish-row">
         <div class="pub-toggle-row">
@@ -5688,6 +5697,12 @@ function updateUndoButtons() {
 
 // ── Clear ──
 function confirmClear() {
+  // His free moving play, and it stands nowhere else: the question of Delete.
+  const free = !isPaid() && freeOne();
+  if (free && boardIsTheFreeOne() && !playOf(free)) {
+    document.getElementById('free-play-delete').onclick = () => { closeModal('modal-free-play'); clearBoard(); };
+    return openModal('modal-free-play');
+  }
   // For free users on a locked court (e.g. loaded a community play): warn that
   // clearing will return them to their free court, not give them a blank locked canvas.
   const msgEl = document.querySelector('#modal-confirm .confirm-body p');
@@ -5992,8 +6007,9 @@ function sayInRow(kind, words, buttons = [], ms = 0, gone) {
   if (ms && !rowInSight()) return false;
   if (_row?.kind === kind && !ms) { fitRow(); return true; }
   closeRow();
-  const mine = _row = { kind, words, gone };
+  const mine = _row = { kind, words, gone, step: buttons.some(([word]) => word === '+ Step') };
   strip.classList.toggle('says', ms > 0);
+  strip.classList.toggle('three', buttons.length > 2);
   strip.innerHTML = '<span class="bs-words"></span>';
   for (const [word, act] of buttons) {
     const b = document.createElement('button');
@@ -6013,7 +6029,11 @@ function rowInSight() {
 function fitRow() {
   if (!_row) return;
   const strip = document.getElementById('board-strip'), pin = document.getElementById('toolbar-pin-btn'), said = strip.firstChild;
-  strip.style.right = (getComputedStyle(pin).display === 'none' ? 0 : pin.offsetWidth) + 'px';   // "Hide" stays free
+  const phone = getComputedStyle(pin).display !== 'none', bar = document.getElementById('phase-bar'), add = document.getElementById('btn-add-phase');
+  // On a phone "+ Step" stays in sight beside the line, unless the line has it itself.
+  const beside = phone && ['hint', 'keep', 'yours'].includes(_row.kind) && !_row.step && mayAddStep();
+  bar.classList.toggle('says-beside', beside);
+  strip.style.right = (beside ? Math.ceil(bar.getBoundingClientRect().right - add.getBoundingClientRect().left) + 6 : phone ? pin.offsetWidth : 0) + 'px';   // "Hide" stays free
   for (const w of _row.words) { if (said.innerHTML !== w) said.innerHTML = w; if (said.offsetHeight <= 38) break; }
 }
 function closeRow(kind, viaButton) {
@@ -6022,6 +6042,7 @@ function closeRow(kind, viaButton) {
   _row = null;
   clearTimeout(timer);
   document.getElementById('board-strip').hidden = true;
+  document.getElementById('phase-bar').classList.remove('says-beside');
   gone?.(viaButton === true);
 }
 // A tap on the words closes them.
@@ -6586,7 +6607,9 @@ function claimFreeCourt(bySmall, id = state.courtId) {
 }
 let _saidSend = 0;   // how often on this visit
 function saySendOrKeep(yours) {
-  const said = sayInRow('yours', [`${yours} Send your play or keep it:`, 'Yours, free. <span style="display:inline-block">Send or keep it:</span>', 'Yours, free.'], [['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000);
+  // The free moving play first. Who has used it is asked to send or keep the drawing.
+  const step = mayAddStep(), ask = step ? 'Make it move:' : 'Send or keep it:';
+  const said = sayInRow('yours', [`${yours} ${step ? ask : 'Send your play or keep it:'}`, `Yours, free. <span style="display:inline-block">${ask}</span>`, step ? ask : 'Yours, free.'], [...(step ? [['+ Step', () => addPhase()]] : []), ['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000);
   if (said) _saidSend++;
   return said;
 }
@@ -6729,7 +6752,8 @@ function renderLibrary() {
     return;
   }
 
-  const e = escHtml;
+  const e = escHtml, free = !isPaid() && !planUnknown() && freeOne();
+  const moves = t => (isPaid() || planUnknown() || !(t.phases?.length > 1) ? '' : `<span class="moves-mark${free && String(free.id) === String(t.id) ? ' free">Moves, free' : '">Moves with Pro'}</span>`);
 
   body.innerHTML = '';
   let shown = 0;
@@ -6758,7 +6782,7 @@ function renderLibrary() {
     const tagsHtml   = tTags.length ? `<div class="tactic-tags">${tTags.map(tag => `<span class="tag-pill">${e(tag)}</span>`).join('')}</div>` : '';
     row.innerHTML = `
       <div class="tactic-info">
-        <div class="tactic-name">${e(t.name)}</div>
+        <div class="tactic-name">${e(t.name)}</div>${moves(t)}
         ${ratingHtml}
         <div class="tactic-meta">${e(courtName)} · ${dateStr}</div>
         ${t.notes ? `<div class="tactic-notes">${e(t.notes)}</div>` : ''}
@@ -6825,6 +6849,8 @@ function offerUpdate() {
     if (play) box.querySelector('.save-update').textContent = `Update “${play.name}”`;
   });
   document.querySelectorAll('.save-new-label').forEach(b => { b.textContent = play ? 'Save as new' : 'Save Play'; });
+  const second = !!play && !isPaid() && !planUnknown() && state.phases?.length > 1 && isTheFreePlay(play);
+  document.querySelectorAll('.save-new-pro').forEach(p => { p.hidden = !second; });
   return play;
 }
 
@@ -6837,7 +6863,7 @@ function openSaveDialog(source) {
   if (counter) {
     if (!state.isPro && !state.isClub && !planUnknown()) {
       const used = state.savedTactics.filter(t => !t._tutorial).length;
-      counter.textContent = `${used} / ${FREE_SAVES} free saves used`;
+      counter.textContent = `${Math.min(used, FREE_SAVES)} / ${FREE_SAVES} free saves used`;   // a sent play is kept as a fourth one too
       counter.style.display = 'block';
     } else {
       counter.style.display = 'none';
@@ -6936,6 +6962,29 @@ function setLibFilter(tag) {
   renderLibrary();
 }
 
+// What is on the board, as a play to keep: in the place of `old`, or a new one.
+const boardAsPlay = (old, more) => ({
+  ...old,
+  id: old ? old.id : Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+  ...more,
+  courtId: state.courtId,
+  objects: JSON.parse(JSON.stringify(state.objects)),
+  tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
+  phases: JSON.parse(JSON.stringify(state.phases)),
+  currentPhase: state.currentPhase,
+  positions: POSITIONS,
+  // Always later than the version before, also when this device's clock is slow.
+  ts: Math.max(Date.now(), (old ? playTime(old) : 0) + 1)
+});
+// Puts it in My Saved Plays. Null: nowhere to keep it, and the list is as before.
+function putPlay(tactic, old) {
+  if (old) state.savedTactics[state.savedTactics.indexOf(old)] = tactic; else state.savedTactics.push(tactic);
+  const kept = saveToStorage(), uid = window.__currentUser && window.__currentUser.uid;
+  const inAccount = uid ? sendToAccount(uid, String(tactic.id)) : Promise.resolve(false);
+  if (kept || uid) return { kept, uid, inAccount };
+  if (old) state.savedTactics[state.savedTactics.indexOf(tactic)] = old; else state.savedTactics.pop();
+  return null;
+}
 // `update`: the play that is open takes what is on the board now. It keeps its
 // id and its name, and costs no free save.
 function saveTactic(update = false) {
@@ -6959,30 +7008,11 @@ function saveTactic(update = false) {
   const notes  = isPro ? (notesEl ? notesEl.value.trim() : '') : '';
   const tags   = isPro ? (tagsEl  ? tagsEl.value.trim()  : '') : '';
   const rating = isPro ? _tacticRating : 0;
-  const tactic = {
-    ...old,
-    id: old ? old.id : Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-    name,
-    // An update changes what was typed, and keeps the rest.
-    notes: notes || old?.notes || '',
-    tags: tags || old?.tags || '',
-    rating: rating || old?.rating || 0,
-    courtId: state.courtId,
-    objects: JSON.parse(JSON.stringify(state.objects)),
-    tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
-    phases: JSON.parse(JSON.stringify(state.phases)),
-    currentPhase: state.currentPhase,
-    positions: POSITIONS,
-    // Always later than the version before, also when this device's clock is slow.
-    ts: Math.max(Date.now(), (old ? playTime(old) : 0) + 1)
-  };
-  const free = freeOne(), isFreeOne = markFreePlay(tactic, old, free);
-  if (old) state.savedTactics[state.savedTactics.indexOf(old)] = tactic; else state.savedTactics.push(tactic);
-  const kept = saveToStorage(), _saveUid = window.__currentUser && window.__currentUser.uid;
-  const inAccount = _saveUid ? sendToAccount(_saveUid, String(tactic.id)) : Promise.resolve(false);
-  if (!kept && !_saveUid) {
-    // Nowhere to keep it: the board stays, and it is not called saved.
-    if (old) state.savedTactics[state.savedTactics.indexOf(tactic)] = old; else state.savedTactics.pop();
+  // An update changes what was typed, and keeps the rest.
+  const tactic = boardAsPlay(old, { name, notes: notes || old?.notes || '', tags: tags || old?.tags || '', rating: rating || old?.rating || 0 });
+  const free = freeOne(), isFreeOne = markFreePlay(tactic, old, free), put = putPlay(tactic, old);
+  const { kept, uid: _saveUid, inAccount } = put || {};
+  if (!put) {
     closeModal('modal-library');
     showToast(`"${name}" is not saved: this device has no room left, or your browser blocks storage. Free some space and save again.`, 9000);
     return;
@@ -7523,7 +7553,7 @@ function updateSaveCounter() {
   el.style.display = 'inline-block';
   el.classList.remove('warn', 'full');
   if (used >= max) {
-    el.textContent = `${used}/${max} saves — upgrade →`;
+    el.textContent = `${max}/${max} saves — upgrade →`;
     el.classList.add('full');
     el.onclick = () => openPaywall(`You've used all ${max} free saves. Upgrade to Pro for unlimited saves.`, 'save_cap_counter');
   } else if (used === max - 1) {
@@ -9082,6 +9112,7 @@ function shareLink() {
   // The title of the page that opens. A ready-made play keeps its name until it is changed.
   const ready = state.readyPlay, same = ready && !boardIsUnsaved();
   if (state.openPlay || same) payload.name = (state.openPlay || ready).name;
+  if (payload.name === SENT_PLAY) delete payload.name;   // our name for it, not his
   // A single-phase board is the common case, and for it phases[0] is a
   // byte-for-byte copy of objects and tokens above — every player and every
   // arrow travelling twice. That doubling is what put the full-squad sports
@@ -9123,10 +9154,11 @@ function shareLink() {
 // Everything up to navigator.share runs inside the tap: Safari refuses a share
 // that comes later.
 async function sendShareLink(url, encoded) {
+  let sent = '';   // see keepSentPlay()
   const told = (method) => {
     gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId,
       plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
-    sharedFreePlay();
+    sent = keepSentPlay();
     if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
     claimFreeCourt();
     followLineSoon('after_share');
@@ -9136,7 +9168,7 @@ async function sendShareLink(url, encoded) {
     try {
       await navigator.share({ title: 'Play from CourtDraw', url });
       told('share_sheet');
-      afterShare(false);
+      afterShare(false, sent);
       return;
     } catch (e) {
       if (e && e.name === 'AbortError') return;   // they closed it
@@ -9146,17 +9178,19 @@ async function sendShareLink(url, encoded) {
     await navigator.clipboard.writeText(url);
   } catch {
     history.replaceState(null, '', (window.withoutAd || String)(location.pathname + location.search) + '#s=' + encoded);
-    showToast('Link set — copy from address bar.');
     told('address_bar');
+    showToast('Link set — copy from address bar.' + (sent === 'kept' ? ` Saved as ${SENT_PLAY}.` : ''), sent ? 6000 : undefined);
     return;
   }
   told('copy');
-  afterShare(true);
+  afterShare(true, sent);
 }
 
 // One line about the next plan up, once per session.
-function afterShare(copied) {
+function afterShare(copied, sent) {
   const free = !isPaid(), key = free ? 'cd_free_share_line' : 'cd_share_upsell_shown';
+  if (sent === 'kept') { showToast(`${copied ? 'Link copied, paste it anywhere. ' : ''}Saved as ${SENT_PLAY}. It is your free one: you can change it as often as you like.`, 10000); return; }
+  if (sent === 'full') { showToast(`${copied ? 'Link copied, paste it anywhere. ' : ''}Your play is not saved: this device has no room left. Keep it on the board.`, 9000); return; }
   if (free && state.phases?.length > 1) { showToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} Your play moves for everybody who opens it.`, 6000); return; }
   if (!state.isClub && !sessionStorage.getItem(key)) {
     sessionStorage.setItem(key, '1');
@@ -9192,7 +9226,12 @@ function loadFromHash() {
     if (payload.courtId) state.courtId = payload.courtId;
     if (payload.objects) state.objects = payload.objects;
     if (payload.tokens) state.tokenPositions = payload.tokens;
-    if (payload.phases) { state.phases = payload.phases; state.currentPhase = payload.currentPhase || 0; }
+    // From the beginning, whatever step it was sent from. What this visitor drew on it opens where he was.
+    if (payload.phases) {
+      state.phases = payload.phases; state.currentPhase = payload.unchanged === false ? payload.currentPhase || 0 : 0;
+      const { objects, tokens } = state.phases[state.currentPhase] || {};
+      if (objects && tokens) { state.objects = JSON.parse(JSON.stringify(objects)); state.tokenPositions = JSON.parse(JSON.stringify(tokens)); }
+    }
     readOff(payload.phases ? payload.phases[state.currentPhase] : payload);
     if (payload.unchanged === false) { state.keptAs = ''; state.freeBoard = payload.freeBoard || null; }   // this visitor drew on it before a reload
     return true;
@@ -9763,11 +9802,30 @@ function noteFreePlay(tactic, free) {
   if (tactic.free) writeNote(freeKey(), { id: tactic.id, ...tactic.free });
   else if (isPaid() && free && String(free.id) === String(tactic.id)) writeNote(freeKey(), null);
 }
-// The link went out: now it is used, also when the play is not saved yet.
-function sharedFreePlay() {
-  if (isPaid() || state.phases?.length !== FREE_STEPS || isNotHis() || freeOne()) return;
-  const at = Date.now(), id = openPlay()?.id ?? (state.freeBoard = 'board-' + at);
-  writeNote(freeKey(), { id, at }); keepBoardSoon();
+// The link went out: now it is used, and so it is kept, by itself and also as a fourth play.
+// Sent again it is brought up to date. One that he saved under a name of his own stays as he
+// saved it. 'kept', 'full' (no room on this device) or nothing.
+const SENT_PLAY = 'My moving play';
+function keepSentPlay() {
+  if (isPaid() || state.phases?.length !== FREE_STEPS || isNotHis() || !boardIsTheFreeOne()) return '';
+  if (planUnknown()) { planKnown().then(known => known && keepSentPlay()); return ''; }   // it may be Pro
+  state.savedTactics = allPlays();   // it may be from another tab
+  const free = freeOne(), old = playOf(free, state.savedTactics);
+  if (old && old.name !== SENT_PLAY) return '';
+  saveCurrentPhase();
+  const tactic = boardAsPlay(old, { name: SENT_PLAY, notes: old?.notes || '', tags: old?.tags || '', rating: old?.rating || 0 });
+  markFreePlay(tactic, old, free);
+  if (!putPlay(tactic, old)) {
+    if (!free) writeNote(freeKey(), { id: state.freeBoard = 'board-' + tactic.ts, at: tactic.ts });
+    keepBoardSoon();
+    return 'full';
+  }
+  noteFreePlay(tactic, free);
+  state.openPlay = { id: tactic.id, name: SENT_PLAY };
+  state.freeBoard = null;
+  boardIsKept();
+  updateSaveCounter();
+  return 'kept';
 }
 // A guest who signs in takes it along. Who signs in later on this device does not.
 function carryFreePlay(uid) {
@@ -9780,7 +9838,7 @@ function carryFreePlay(uid) {
 function askForSteps(steps) {
   const third = steps > FREE_STEPS, first = third ? null : playOf(freeOne()), ALL = 'With Pro all your plays move, in up to 5 steps.';
   openPaywall(third ? `Your free play has two steps. ${ALL}` : ALL, third ? 'step_3' : 'second_moving_play');
-  document.getElementById('paywall-hero-title').textContent = third ? 'Step 3 comes with Pro' : first ? `${first.name} is your free moving play` : 'You have used your free moving play';
+  document.getElementById('paywall-hero-title').textContent = third ? 'Step 3 comes with Pro' : first && first.name !== SENT_PLAY ? `${first.name} is your free moving play` : 'You have used your free moving play';
   if (!first) return;
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = `Open ${first.name}`;
@@ -9794,7 +9852,7 @@ function askForSteps(steps) {
   sayFree('Or change your first play: that stays free.');
 }
 // Two steps are one movement: from where they start to where they finish.
-const MOVE_THEM = 'Now draw where they finish, then press Play.';
+const MOVE_THEM = 'Now pull the players to where they finish, then press Play.', PULL_FIRST = 'Pull a player first, then press Play.';
 
 async function addPhase() {
   if (!isPaid() && notTheirs()) return;
@@ -9822,8 +9880,21 @@ function markStepsStay() {
   has.toggle('steps-stay', stays);
   scheduleSyncCanvas();
 }
+// A shared play that moves invites who has his free moving play still, also with an account:
+// one clear button, to a board where he may use it.
+function markInvite() {
+  const has = document.body.classList, a = document.getElementById('share-footer-cta');
+  if (!has.contains('share-view')) return;
+  const may = has.contains('shared-steps') && !isPaid() && !planUnknown() && !freeOne();
+  has.toggle('may-try', may);
+  has.toggle('is-signed-in', !!window.__currentUser && !may);
+  const words = may ? 'Make your own play move, free' : 'Draw your own →', court = may && courtIsLocked() ? state.freeCourt : state.courtId;
+  if (a.textContent !== words) a.textContent = words;
+  a.href = a.getAttribute('href').replace(/court=[^&]*/, 'court=' + encodeURIComponent(court));
+}
 function updatePhaseUI() {
   if (!state.phases) return;
+  markInvite();
   const total = state.phases.length;
   const cur = state.currentPhase;
   document.getElementById('phase-label').innerHTML = `<span>Step </span>${cur + 1} / ${total}`;
@@ -9937,16 +10008,29 @@ async function toggleAnimation() {
     showToast('Add a second step to see it move: tap + Step.');
     return;
   }
-  if (!isPaid() && standsStill()) { if (state.currentPhase === 0) showPhase(1); showToast(MOVE_THEM, 6000); return; }
+  if (!isPaid() && !asItCame() && standsStill()) { if (state.currentPhase === 0) showPhase(1); showToast(PULL_FIRST, 6000); return; }
   const said = document.getElementById('toast');
-  if (said.textContent === MOVE_THEM) said.classList.remove('show');   // done
+  if ([MOVE_THEM, PULL_FIRST].includes(said.textContent)) said.classList.remove('show');   // done
   startAnimation();
 }
-// Step 2 as it was made: nobody has moved, and nothing is drawn in it.
+// A play that came by a link shows itself, once. Not where less motion is wanted, and not
+// for somebody who has begun to use the board.
+function playSharedOnce() {
+  if (!asItCame() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const on = ['pointerdown', 'keydown'], begun = e => { if (!e.target.closest?.('#pc-bar')) end(); };
+  const end = () => { clearInterval(wait); on.forEach(t => window.removeEventListener(t, begun, true)); };
+  const from = Date.now(), wait = setInterval(() => {
+    if (document.visibilityState !== 'visible' || openWindow() || Date.now() - from < 900) return;
+    end();
+    if (asItCame() && !animInterval && state.currentPhase === 0) startAnimation();
+  }, 150);
+  on.forEach(t => window.addEventListener(t, begun, true));
+}
+// Nobody has moved from step 1 to step 2. A line alone moves nobody.
 function standsStill() {
   saveCurrentPhase();
-  const [one, two] = state.phases;
-  return state.phases.length === 2 && !two.objects.length && JSON.stringify(one.tokens) === JSON.stringify(two.tokens);
+  const [one, two] = state.phases.map(p => JSON.stringify(p.tokens.map(t => [t.team, ...t.pct])));
+  return state.phases.length === 2 && one === two;
 }
 // The first time the free play has run to its end: one line, once.
 let _ranOnWholeScreen = false;
@@ -11440,6 +11524,8 @@ function init() {
       updatePhaseUI();
       if (state.keptAs === null) state.keptAs = _sharedAs = boardContent();
       document.body.classList.toggle('shared-steps', !!_sharedAs && state.phases.length > 1);
+      markInvite();
+      playSharedOnce();
     } else {
       buildTokens();
     }
@@ -13326,6 +13412,7 @@ onAuthStateChanged(auth, async user => {
     // someone who already has an account. Set before the signed-out early
     // return below so signing out puts the footer back.
     document.body.classList.toggle('is-signed-in', !!user);
+    markInvite();   // who has the free moving play still is invited, with an account too
     // Immediately reflect sign-in / sign-out in the account button
     if (typeof updateAccountUI === 'function') {
       updateAccountUI(user, false, false, false);

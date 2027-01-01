@@ -52,7 +52,7 @@ const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(
 
 let browser;
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
-async function open(size, address, { still = false, js = true, choice = 'no', storage = {}, theme = 'dark', plan = '', before } = {}) {
+async function open(size, address, { still = false, js = true, choice = 'no', storage = {}, theme = 'dark', plan = '', before, starts = false } = {}) {
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: still ? 'reduce' : 'no-preference', javaScriptEnabled: js });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
@@ -63,7 +63,7 @@ async function open(size, address, { still = false, js = true, choice = 'no', st
   if (before) await before(ctx);
   const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
   await page.goto(BASE + address);
-  if (address.startsWith('/app')) { await page.waitForFunction(() => document.querySelector('.player-token')); await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[p] = true; }, [theme, plan]); }
+  if (address.startsWith('/app')) { await page.waitForFunction(() => document.querySelector('.player-token')); await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[p] = true; }, [theme, plan]); if (!still && !starts) await page.evaluate(() => { window.dispatchEvent(new PointerEvent('pointerdown')); if (animInterval) { stopAnimation(); loadPhase(0); } }); }   // somebody is at work: it does not start by itself (tests/free-moving-play.mjs)
   return { ctx, page };
 }
 const events = (page, name) => page.evaluate(n => (window.dataLayer || []).map(a => [...a]).filter(a => a[0] === 'event' && a[1] === n).map(a => a[2]), name);
@@ -86,7 +86,7 @@ const runs = page => page.evaluate(() => !!animInterval);
 const play = async page => { await page.evaluate(() => { stopAnimation(); if (state.phases) loadPhase(0); }); await page.click('#btn-play-anim'); await page.waitForTimeout(120); return runs(page); };
 const asked = async page => await isOpen(page, 'modal-feature-preview') || await isOpen(page, 'modal-paywall');
 const opens = (page, id = 'modal-feature-preview') => page.locator(`#${id}.open`).waitFor();   // the answer to a tap may come a moment later
-const NEW = { courtdraw_free_court: 'tennis_singles' };
+const NEW = { courtdraw_free_court: 'tennis_singles' }, USED = { courtdraw_free_play_guest: JSON.stringify({ id: 'x', at: 5, gone: true }) };   // the free moving play
 // Open for as long as the test needs them: a slow engine takes longer for its taps than a coach.
 const keepBars = page => page.evaluate(() => document.body.classList.add('toolbar-pinned')).then(() => bars(page));
 
@@ -141,12 +141,12 @@ test('an own board in three steps plays for nobody without Pro, also when a link
   const { ctx, page } = await open('computer', '/app?court=basketball_half'); await steps(page, 3); await page.click('#btn-play-anim'); await opens(page, 'modal-paywall'); same(await runs(page), false, 'no link'); await ctx.close();
 });
 test('with one step the button makes the second, and says what to do', async () => {
-  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); await page.waitForFunction(() => state.phases.length === 2); same([await runs(page), await asked(page), await page.textContent('#toast')], [false, false, 'Now draw where they finish, then press Play.'], 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
+  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); await page.waitForFunction(() => state.phases.length === 2); same([await runs(page), await asked(page), await page.textContent('#toast')], [false, false, 'Now pull the players to where they finish, then press Play.'], 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
 });
 
 // ── The quiet line ──
 test('under the play one line says that own moving plays are part of Pro', async () => {
-  for (const size of ['smallest phone', '375', 'iPhone', '430', 'phone on its side', 'Duo', 'iPad', 'computer']) { const { ctx, page } = await open(size, link(3), { storage: NEW, choice: 'yes' }); const l = page.locator('#share-footer-pro');
+  for (const size of ['smallest phone', '375', 'iPhone', '430', 'phone on its side', 'Duo', 'iPad', 'computer']) { const { ctx, page } = await open(size, link(3), { storage: { ...NEW, ...USED }, choice: 'yes' }); const l = page.locator('#share-footer-pro');
     same(await l.innerText(), 'Animate your own plays with Pro', size); const b = await l.boundingBox(), c = await page.locator('#share-footer-cta').boundingBox(); assert(b.height >= 44 && b.x >= 0 && b.x + b.width <= c.x + .5 && c.x + c.width <= SCREENS[size][0] && b.y >= SCREENS[size][1] - 60, `${size}: ${JSON.stringify([b, c])}`);
     same(await l.evaluate(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight), true, `${size}: cut`); await l.click(); await opens(page); await page.click('#modal-feature-preview .fp-cta'); await opens(page, 'modal-paywall'); same((await events(page, 'paywall_shown')).map(e => e.source), ['shared_play'], 'the source'); same(await page.textContent('#paywall-hero-title'), 'Animate Your Own Plays', 'the headline'); await ctx.close(); }
 });
@@ -204,7 +204,7 @@ test('who has an account sees Play too, at the bottom of the screen', async () =
 });
 // The colours are measured on the ground each button really lies on.
 test('the bar that stays covers nothing of the footer, cuts no word and can be read, light and dark', async () => {
-  for (const size of ['smallest phone', 'iPhone', 'iPad', ...SIDE]) for (const theme of ['light', 'dark']) { const { ctx, page } = await open(size, link(3), { storage: NEW, theme }); await hidden(page);
+  for (const size of ['smallest phone', 'iPhone', 'iPad', ...SIDE]) for (const theme of ['light', 'dark']) { const { ctx, page } = await open(size, link(3), { storage: { ...NEW, ...USED }, theme }); await hidden(page);
     same(await page.evaluate(() => {
       const wrong = [], css = e => getComputedStyle(e), n = c => c.match(/[\d.]+/g).map(Number), lum = c => c.slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
       const over = (c, g) => { const [r, gr, b, a = 1] = n(c); return [r, gr, b].map((v, i) => v * a + g[i] * (1 - a)); }, el = id => document.getElementById(id);
