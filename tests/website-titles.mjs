@@ -17,6 +17,9 @@ const test = (name, fn) => tests.push({ name, fn });
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
 const PAGES = {
+  'field-hockey-tactics-board': ['Field Hockey Tactics Board — Draw & Share Plays | CourtDraw', 'Free field hockey board for coaches. Draw penalty corners, your press and circle attacks, start from a formation, and send it by link. No account.'],
+  'padel-tactics-board': ['Padel Tactics Board — Draw & Share Plays | CourtDraw', 'Free padel board for coaches. Draw the lob, the bandeja, balls off the glass and the way to the net with all four players, and send it by link.'],
+  'tennis-tactics-board': ['Tennis Tactics Board — Draw & Share Plays | CourtDraw', 'Free tennis board for singles and doubles. Draw serve patterns, rallies and net play, open a ready-made play, and send it by link. No account.'],
   'rugby-union-tactics-board': ['Rugby Tactics Board Online, Free | CourtDraw', 'Free rugby board for coaches. Drag the players, draw lineouts, backs moves and defence, and send a drawing by link. No download, no account.'],
   'american-football-tactics-board': ['Draw Football Plays Online Free: Play Diagrams | CourtDraw', 'Draw American football plays in your browser: routes, runs and blocks. Open a ready-made play or start from a formation. No download, no account.'],
   'handball-tactics-board': ['Handball Tactics Board Online, Free | CourtDraw', 'Draw handball plays in your browser: 6-0 defence, fast break, pivot screen. The players are already on the court. Free on one court, no account.'],

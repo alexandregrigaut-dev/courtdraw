@@ -343,7 +343,7 @@ export const AD = {
   'Field Hockey': {
     file: 'field-hockey-tactics-board/index.html', matchDay: ['field-hockey', 'team sheet for field hockey'], board: '/app?court=field_hockey',
     title: 'Field Hockey Tactics Board — Draw & Share Plays | CourtDraw',
-    about: 'Free online field hockey tactics board for coaches. Draw penalty corner routines, high press, 3-5-2 formations, and circle attack patterns. Works on iPad.',
+    about: 'Free field hockey board for coaches. Draw penalty corners, your press and circle attacks, start from a formation, and send it by link. No account.',
     small: 'Free online field hockey tactics board', h1: 'Field Hockey Tactics Board and Formation Maker',
     line: 'Draw penalty corners, your press and your attack, and send them to your team by link.',
     button: 'Start Drawing Free', play: ['fieldhockey_penalty_corner', 'Open the Penalty Corner'],
@@ -384,7 +384,7 @@ export const AD = {
   Padel: {
     file: 'padel-tactics-board/index.html', board: '/app?court=padel', slim: true,
     title: 'Padel Tactics Board — Draw & Share Plays | CourtDraw',
-    about: 'Free online padel tactics board for coaches. Draw bandeja patterns, wall play, lob-and-recover, and net domination plays for 2v2. Works on iPad offline.',
+    about: 'Free padel board for coaches. Draw the lob, the bandeja, balls off the glass and the way to the net with all four players, and send it by link.',
     small: 'Free online padel tactics board', h1: 'Padel Tactics Board and Play Designer',
     line: 'Draw the lob, the bandeja and the way to the net, and send them to your players by link.',
     button: 'Start Drawing Free', play: ['padel_lob_take_net', 'Open Lob and Take the Net'],
@@ -426,7 +426,7 @@ export const AD = {
   Tennis: {
     file: 'tennis-tactics-board/index.html', board: '/app?court=tennis_singles', slim: true,
     title: 'Tennis Tactics Board — Draw & Share Plays | CourtDraw',
-    about: 'Free online tennis tactics board for singles and doubles. Draw serve patterns, rally drills, and net-play sequences. Works on iPad offline. No install needed.',
+    about: 'Free tennis board for singles and doubles. Draw serve patterns, rallies and net play, open a ready-made play, and send it by link. No account.',
     small: 'Free online tennis tactics board', h1: 'Tennis Tactics Board for Singles and Doubles',
     line: 'Draw serve patterns, rallies and net play, and send them to your players by link.',
     button: 'Start Drawing Free', play: ['tennis_serve_wide', 'Open Wide Serve and Open Court'],
