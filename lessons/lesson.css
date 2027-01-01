@@ -104,6 +104,8 @@ dialog { color: var(--text); border: 0; } dialog::backdrop { background: rgba(3,
 #use-box li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; } #use-box li + li { border-top: 1px solid var(--line); } #use-box li b { white-space: nowrap; } #use-box .sum { font-weight: 800; }
 #use-box .btn { width: 100%; margin-top: 14px; }
 
+/* On a phone the picture takes the room that is left, also below the question about cookies: the four buttons are on the first screen. */
+@media (max-width: 699px) { .cover { aspect-ratio: auto; height: clamp(140px, 100vh - 470px, 62.5vw); height: clamp(140px, 100svh - 470px, 62.5vw); } }
 @media (max-width: 359px) { .do { grid-template-columns: minmax(0, 1fr); } .bar .btn { padding: 8px 12px; } .play { min-width: 128px; } .f-say { font-size: 18px; } }
 @media (min-width: 700px) {
   main { padding-left: 28px; padding-right: 28px; } .top { padding-left: 28px; padding-right: 28px; }
