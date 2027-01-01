@@ -648,15 +648,16 @@ body.portrait-mode .bs-words { flex: 1; }
 .fp-icon { font-size: 52px; margin-bottom: 12px; }
 .fp-body .fp-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; text-transform: none; }
 /* A play that moves, in place of the icon. Its room is there before the play is. */
-.fp-try { min-height: 44px; margin-top: 8px; padding: 0 16px; background: none; border: 0; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .fp-try[hidden] { display: none; }
-.fp-body:has(.fp-try:not([hidden])) { padding-bottom: 8px; }
-@media (max-height: 640px) { .fp-body:has(.fp-try:not([hidden])) { padding: 8px 20px 0; } .fp-body:has(.fp-try:not([hidden])) :is(.fp-play, .fp-title) { margin-bottom: 6px; } .fp-body:has(.fp-try:not([hidden])) .fp-desc { margin-bottom: 8px; line-height: 1.4; } .fp-try { margin-top: 2px; } }
+.fp-small { min-height: 44px; margin-top: 8px; padding: 0 16px; background: none; border: 0; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .fp-small[hidden] { display: none; }
+.fp-body:has(.fp-small:not([hidden])) { padding-bottom: 8px; } .fp-body:has(.fp-small:not([hidden])) .fp-cta { min-height: 44px; }
+@media (max-height: 640px) { .fp-body:has(.fp-small:not([hidden])) { padding: 8px 20px 0; } .fp-body:has(.fp-small:not([hidden])) :is(.fp-play, .fp-title) { margin-bottom: 6px; } .fp-body:has(.fp-small:not([hidden])) .fp-desc { margin-bottom: 8px; line-height: 1.4; } .fp-small { margin-top: 2px; } }
 .fp-play { display: none; width: 100%; height: min(230px, 32vh); margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: #3a2010; }
 .fp-play.on { display: block; }
 .fp-play.on + .fp-icon { display: none; }
 .fp-play > svg { display: block; width: 100%; height: 100%; }
 .fp-play.runs { height: clamp(156px, calc(100vh - 460px), 280px); padding: 8px; background: #0a1628; color: #fff; }
 .fp-play.runs.on { display: flex; flex-direction: column; gap: 6px; }
+@media (min-width: 640px) and (min-height: 501px) { #modal-feature-preview:has(.fp-play.runs) .modal-sheet { max-height: 94vh; max-height: 94dvh; } .fp-play.runs { height: clamp(150px, calc(94vh - 440px), 280px); } }
 .fp-play.runs > svg { flex: 1; height: auto; min-height: 0; border-radius: 6px; }
 .fp-run { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; text-align: left; line-height: 1.3; }
 .fp-name, .fp-next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -668,7 +669,7 @@ body.portrait-mode .bs-words { flex: 1; }
   .fp-body:has(.fp-play.on) .fp-play { grid-row: 1 / 5; height: min(200px, 50vh); margin: 0; }
   #modal-feature-preview:has(.fp-play.runs.on) .modal-sheet { max-height: 98vh; max-height: 98dvh; } #modal-feature-preview:has(.fp-play.runs.on) .modal-header { padding-top: 2px; padding-bottom: 2px; }
   .fp-body .fp-play.runs.on { height: min(210px, 56vh); } .fp-play.runs.on ~ .fp-desc { line-height: 1.45; }
-  .fp-body:has(.fp-play.on) .fp-title { grid-area: 1 / 2; align-self: end; } .fp-body:has(.fp-play.on) .fp-desc { grid-area: 2 / 2; margin-bottom: 14px; } .fp-body:has(.fp-play.on) .fp-cta { grid-area: 3 / 2; } .fp-body:has(.fp-play.on) .fp-try { grid-area: 4 / 2; align-self: start; }
+  .fp-body:has(.fp-play.on) .fp-title { grid-area: 1 / 2; align-self: end; } .fp-body:has(.fp-play.on) .fp-desc { grid-area: 2 / 2; margin-bottom: 14px; } .fp-body:has(.fp-play.on) .fp-cta { grid-area: 3 / 2; } .fp-body:has(.fp-play.on) .fp-small { grid-area: 4 / 2; align-self: start; }
 }
 .fp-desc { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
 .fp-cta { width: 100%; }
@@ -981,6 +982,7 @@ body.portrait-mode .bs-words { flex: 1; }
 .pw-sec-price { font-size: 18px; font-weight: 900; color: #93c5fd; line-height: 1.1; }
 .pw-sec-terms { font-size: 11.5px; line-height: 1.35; color: rgba(255,255,255,0.8); margin-bottom: auto; }
 .pw-sec-terms::first-letter { text-transform: uppercase; }
+.pw-made-by { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; font-size: 11.5px; line-height: 1.35; color: rgba(255,255,255,0.8); } #paywall-signin .pw-made-by { margin-top: 14px; }
 .pw-price-note { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; font-size: 11.5px; line-height: 1.35; color: rgba(255,255,255,0.8); }
 .pw-sec-price small { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.65); }
 .pw-sec-badge {
@@ -3046,6 +3048,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <div class="pw-sec-badge club-badge">€10/coach/yr</div>
         </button>
         <p class="pw-price-note">€0 today. The trial starts with a card. Cancel before it ends and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.</p>
+        <p class="pw-made-by">CourtDraw is made by a tennis coach.</p>
       </div>
 
       <!-- In the order in which these features bring people here. listFeatures()
@@ -3113,7 +3116,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
            into Stripe the moment auth resolves, with no reload. -->
       <div id="paywall-signin" hidden>
         <div class="pw-signin-head">
-          <div class="pw-signin-title">One step first</div>
+          <div class="pw-signin-title">Two short steps: <span style="display:inline-block">your account, then your card</span></div>
           <div class="pw-signin-sub" id="paywall-signin-sub">
             Your trial needs an account so the plays you draw stay yours.
             Your board is still here — you won't lose it.
@@ -3159,6 +3162,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <div class="pw-signin-alt">
           <a href="#" onclick="hidePaywallSignIn(); return false;">Back to plans</a>
         </div>
+        <p class="pw-made-by">CourtDraw is made by a tennis coach.</p>
         <div class="pw-signin-legal">
           By continuing you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a>
           and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.
@@ -3279,8 +3283,8 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="fp-icon" id="fp-icon">⚡</div>
       <div class="fp-title" id="fp-title" style="color:var(--text);">Pro Feature</div>
       <div class="fp-desc" id="fp-desc"></div>
-      <button class="btn-accent fp-cta" onclick="skipFeaturePreview()">See pricing →</button>
-      <button type="button" class="fp-try" id="fp-try" onclick="tryExample()" hidden>Try an example</button>
+      <button class="btn-accent fp-cta" id="fp-cta"></button>
+      <button type="button" class="fp-small" id="fp-small" onclick="skipFeaturePreview()" hidden>See pricing →</button>
     </div>
   </div>
 </div>
@@ -6566,15 +6570,40 @@ function claimFreeCourt(bySmall, id = state.courtId) {
   saveToStorage();
   sayCourtIsTheirs(Date.now() + 20000);
 }
+let _saidSend = 0;   // how often on this visit
+function saySendOrKeep(yours) {
+  const said = sayInRow('yours', [`${yours} Send your play or keep it:`, 'Yours, free. <span style="display:inline-block">Send or keep it:</span>', 'Yours, free.'], [['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000);
+  if (said) _saidSend++;
+  return said;
+}
+const courtIsYours = () => `${freeCourtPair() ? 'Half and full court are' : 'This court is'} yours, free.`;
+
+// The first time it goes while they still draw. Once more, then, when there is a play of
+// three lines or more and the hand has rested for ten seconds: not under a window, nor
+// for who has sent or saved it or was just asked to. A hand that did not move since the
+// first time has had the time to read it: nothing is set then.
+let _restTimer = null;
+function handRests() {
+  clearTimeout(_restTimer);
+  if (_saidSend !== 1 || _keptOrSent || _nudgeShown || state.isPro || state.isClub) return;
+  _restTimer = setTimeout(() => {
+    const free = !_handDown && !state.isDrawing && !_row && !openWindow() && document.visibilityState === 'visible'
+      && !document.querySelector(OTHER_MESSAGES + ', #toast.show, #players-sheet.open, .player-menu, .token-text-input, #text-input-wrap.show');
+    if (free && state.objects.length >= 3 && isTheirFreeCourt(state.courtId) && boardIsUnsaved() && saySendOrKeep(courtIsYours()))
+      gtag('event', 'share_line_again', { event_category: 'engagement', objects_count: state.objects.length, court_id: state.courtId });
+    else handRests();
+  }, 10000);
+}
+for (const moved of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown']) window.addEventListener(moved, handRests, { capture: true, passive: true });
+
 // Not over another message, and only while their court is on the screen.
 function sayCourtIsTheirs(until) {
   setTimeout(() => {
     if (state.isPro || state.isClub) return;
     const here = isTheirFreeCourt(state.courtId), busy = document.getElementById('toast').classList.contains('show');
-    const yours = `${freeCourtPair() ? 'Half and full court are' : 'This court is'} yours, free.`;
+    const yours = courtIsYours();
     if (here && !busy) {
-      if (_keptOrSent ? !sayInRow('yours', [yours], [], 5000)
-        : !sayInRow('yours', [`${yours} Send your play or keep it:`, 'Yours, free. <span style="display:inline-block">Send or keep it:</span>', 'Yours, free.'], [['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000))
+      if (_keptOrSent ? !sayInRow('yours', [yours], [], 5000) : !saySendOrKeep(yours))
         showToast(`${yours} Tap Share to send your play.`, 5000);
     }
     else if (Date.now() < until) sayCourtIsTheirs(until);
@@ -7572,14 +7601,17 @@ function showFeaturePreview(featureKey, paywallReason, source) {
   document.getElementById('fp-desc').textContent = preview.desc;
   const box = document.getElementById('fp-play');
   box.classList.toggle('runs', !!preview.runs);   // a session on court, small: the play with its minutes
-  document.getElementById('fp-try').hidden = !preview.runs;
+  const large = document.getElementById('fp-cta');   // what can be tried goes before the prices
+  large.textContent = preview.runs ? 'Try an example' : 'See pricing →';
+  large.onclick = preview.runs ? tryExample : skipFeaturePreview;
+  document.getElementById('fp-small').hidden = !preview.runs;
   if (preview.runs) withSessionScript(() => {}, true);   // for "Try an example"
   (preview.moves ? moveIn : stopIn)(box);
   openModal('modal-feature-preview');
 }
 
 // A whole training to run once, on the screen that a session by link has. Nothing of it
-// is kept, and at its end it leads back to the window it came from.
+// is kept, and at its end it leads to the prices.
 function tryExample() {
   withSessionScript(async () => {
     for (let i = 0; i < 60 && !window.sessionExample; i++) await new Promise(r => setTimeout(r, 100));   // its second file
@@ -7587,7 +7619,7 @@ function tryExample() {
     if (!window.sessionExample) return showToast('Training Sessions did not load. Check your connection.', 4000);
     try { gtag('event', 'button_use', { button: 'session_example', event_category: 'engagement' }); } catch {}
     closeModal('modal-feature-preview');
-    sessionRun.start(sessionExample(), true, { word: 'Make your own training', act: () => showFeaturePreview('session', '', 'session_example') });
+    sessionRun.start(sessionExample(), true, { word: 'Make your own training', act: () => openPaywall('Now make your own. Free for 7 days, €0\u00a0today.', 'session_example') });
   });
 }
 
@@ -7822,12 +7854,12 @@ function showPaywallSignIn(planKey, source) {
   body.classList.add('signin-mode');
   panel.hidden = false;
   // Name the plan and the terms here: this panel is now where someone decides,
-  // and "One step first" alone does not say what they are agreeing to.
+  // and its title alone does not say what they are agreeing to.
   const sub = document.getElementById('paywall-signin-sub');
   if (sub) {
     const terms = PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro;
     const [price, every] = terms.then.split(' every ');
-    sub.innerHTML = `Your 7-day free ${terms.name} trial: create your account, then add a card on the next page. <strong>€0 today.</strong> First payment: ${price} on ${firstPaymentDate()}, then every ${every}, unless you cancel before.`
+    sub.innerHTML = `Your 7-day free ${terms.name} trial: create your account, then add a card on the next page. <strong>€0 today.</strong> First payment: ${price} on ${firstPaymentDate()}, then every ${every}, unless you cancel before. We e-mail you 3 days before.`
       + ' Your board is still here; you won\u2019t lose it.';
   }
   // The panel replaces a list that may have been scrolled, and it is taller

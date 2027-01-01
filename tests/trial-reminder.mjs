@@ -201,6 +201,14 @@ test('a Pro trial is named Pro, not Club', async () => {
   assert(sentEmails[0].templateData.planName === 'Pro', 'plan name should follow the user record');
 });
 
+// The account step says it before the card: "We e-mail you 3 days before."
+test('every plan is warned, by the month and by the year', async () => {
+  for (const [plan, unit_amount, name, money] of [['pro', 600, 'Pro', '€6'], ['pro', 4900, 'Pro', '€49'], ['club', 9900, 'Club', '€99']]) {
+    resetWorld({ plan }); await fire(trialWillEndEvent({ unit_amount }));
+    const m = sentEmails[0]; assert(sentEmails.length === 1 && m.template === 'trialEndingSoon' && m.templateData.planName === name && m.templateData.amountText === money, `${name} ${money}: ${JSON.stringify(sentEmails)}`);
+  }
+});
+
 test('templateData key order matches the template signature', async () => {
   // send-email spreads templateData positionally:
   //   templates[t](email, ...Object.values(templateData))

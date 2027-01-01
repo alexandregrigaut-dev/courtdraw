@@ -107,7 +107,7 @@ test('without Pro, "Sessions" shows the session on court: the play moves and the
   assert(a.open && /^\d of \d$/.test(a.no) && /^(10:00|9:5\d)$/.test(a.clock) && a.name && /^Next: /.test(a.next), JSON.stringify(a));
   same(await page.textContent('#fp-title'), 'Your Training in One Place', 'the title'); const say = await page.textContent('#fp-desc'); for (const w of ['warm-up', 'breaks', 'minutes', 'Start on court', 'eady-made plays move', 'link']) assert(say.includes(w), `${w}: ${say}`);
   await until(page, v => v.at !== a.at, 'the play stands still'); await until(page, v => v.clock !== a.clock, 'the clock stands still');
-  await page.locator('#modal-feature-preview .fp-cta').tap(); await page.waitForFunction(() => document.getElementById('modal-paywall').classList.contains('open')); same((await events(page, 'paywall_shown')).map(e => e.source), ['feature:session'], 'the source');
+  await page.locator('#modal-feature-preview .fp-small').tap(); await page.waitForFunction(() => document.getElementById('modal-paywall').classList.contains('open')); same((await events(page, 'paywall_shown')).map(e => e.source), ['feature:session'], 'the source');
   same(await page.evaluate(() => [...document.querySelectorAll('.fp-play svg, .fp-clock')].filter(e => e.closest('#modal-feature-preview')).length), 0, 'it runs on behind the paywall'); assert(/start it on court/.test(await page.textContent('#paywall-reason')), 'what the paywall says'); assert(/start it on court/.test(await page.textContent('#modal-paywall [data-feature="session"] .pw-feat-sub')), 'its row'); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 for (const theme of ['dark', 'light']) test(`it fits every screen without scrolling, ${theme}`, async () => {

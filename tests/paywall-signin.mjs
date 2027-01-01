@@ -281,7 +281,7 @@ test('the account step gives the price and the date for the plan they picked', a
     const { ctx, page } = await open('desktop');
     await openPanel(page, plan);
     const said = await page.locator('#paywall-signin-sub').innerText();
-    assert(said.includes(`add a card on the next page. €0 today. First payment: ${PAID[plan].split(' every ')[0]} on ${firstPayment(plan)}, then every ${PAID[plan].split(' every ')[1]}, unless you cancel before.`), said);
+    assert(said.includes(`add a card on the next page. €0 today. First payment: ${PAID[plan].split(' every ')[0]} on ${firstPayment(plan)}, then every ${PAID[plan].split(' every ')[1]}, unless you cancel before. We e-mail you 3 days before.`), said);
     assert(!(await page.locator('#modal-paywall .pw-price-note').isVisible()), 'said once');
     await ctx.close();
   }
