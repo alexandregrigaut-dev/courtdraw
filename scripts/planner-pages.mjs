@@ -158,7 +158,7 @@ ${faqOf(faq)}
 ${g.key === 'main' ? '' : `\n<section class="pp pp-others">\n  <div class="container">\n${names(g.key)}  </div>\n</section>\n`}
 </main>`;
     let h = put(basketball, /<main>[\s\S]*<\/main>/, main);
-    h = head(h, { title: g.title, description: fill(g.description, g), address: g.address, faq, app: g.name, crumbs: [['Home', '/'], ...(g.key === 'main' ? [] : [['Session planner', nameOf('main').address]]), [g.short || g.name, g.address]] });
+    h = head(h, { title: g.title, description: fill(g.description, g), address: g.address, faq, app: g.name, crumbs: [['Home', '/'], ...(g.key === 'main' ? [] : [['Training planner', nameOf('main').address]]), [g.short || g.name, g.address]] });
     h = put(h, /href="\/app\?court=basketball_half" class="btn btn-primary" style/, `href="${builder}" class="btn btn-primary" style`);
     return [fileOf(g.address), put(h, /( *<\/style>)/, (_, a) => STYLE + a)];
   };

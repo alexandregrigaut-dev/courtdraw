@@ -683,9 +683,9 @@ for (const size of [[390, 760], [844, 390], [1280, 760]]) {
     const v = await visitor({ size });
     await v.go('/courtdraw-app.html'); await appReady(v.page);
     await v.page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap')); await wait(400);
-    for (const plan of ['proMonthly', 'proYearly']) same(await usable(v.page, `#modal-paywall [onclick*="startCheckout('${plan}')"]`), 'ok', plan);
+    for (const b of ['.pw-pick [value="proYearly"]', '.pw-pick [value="proMonthly"]', '#modal-paywall [onclick="startPicked()"]']) same(await usable(v.page, b), 'ok', b);
     await shot(v.page, `trial-${at}`);
-    await v.page.locator(`#modal-paywall [onclick*="startCheckout('proMonthly')"]`).first().click();
+    await v.page.locator('#modal-paywall [onclick="startPicked()"]').first().click();
     await v.page.locator('#paywall-signin').waitFor({ state: 'visible' }); await wait(200);
     same(await usable(v.page, '#paywall-signin button'), 'ok', 'sign-in step');
 

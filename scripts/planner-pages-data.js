@@ -14,11 +14,11 @@ const PAGES = [
     title: 'Futsal Session Planner: Free 60-Minute Plan | CourtDraw',
     description: 'Plan a futsal training session with pivot plays, kick-ins and pressing, all drawn for you. Set the minutes, start the clock, print or send it. Free.',
     h1: 'Futsal Session Planner', line: 'Most session planners are made for football. This one has a futsal court and {n!} futsal moves. Set the minutes and start the clock.',
-    plan: 'Plan My Free Session', free: 'One session is free. No account, no card.', open: 'Open This Session',
-    example: ['A 60-minute futsal session: play through the pivot', 'For ten players, two of them goalkeepers. The pivot holds the ball, somebody else scores. The first two moves are free to watch.'],
+    plan: 'Plan My Free Training', free: 'One training is free. No account, no card.', open: 'Open This Training',
+    example: ['A 60-minute futsal training: play through the pivot', 'For ten players, two of them goalkeepers. The pivot holds the ball, somebody else scores. The first two moves are free to watch.'],
     own: [
       { h2: 'Plan it differently from football', facts: [
-        ['There is no offside.', 'A player may wait at the far post, so practise that run in nearly every session.'],
+        ['There is no offside.', 'A player may wait at the far post, so practise that run in nearly every training.'],
         ['Four seconds.', 'Kick-ins, corners, free kicks and the goalkeeper’s throw all have this limit. Count aloud from the first minute, also in the warm-up.'],
         ['The court is small.', 'Two touches are often enough, and the usual way to stop the ball is with the sole.'],
         ['Short and fast.', 'Players change all the time in a match, so plan short, hard parts with a rest in between, and not one long run.']] },
@@ -26,20 +26,20 @@ const PAGES = [
         ['Pivot Lay-Off:', 'after the shot, everybody moves one place on. The one who waited passes first.'],
         ['Kick-In Routine:', 'one half kicks in from the left, the other from the right. Change after four minutes.'],
         ['Only one goal free?', 'Let the second group keep the ball in a small square, and change every four minutes.']] }],
-    gives: ['One session, as many changes as you like, and all {n!} futsal moves as drawings. The Pivot Lay-Off and the Give-and-Go Down the Line move. Clock, link and print included.',
-      `Sessions for the whole season, on all your devices. ${PRO} €6 a month (about £5) or €49 a year, after 7 days free with a card.`],
+    gives: ['One training, as many changes as you like, and all {n!} futsal moves as drawings. The Pivot Lay-Off and the Give-and-Go Down the Line move. Clock, link and print included.',
+      `Trainings for the whole season, on all your devices. ${PRO} €6 a month (about £5) or €49 a year, after 7 days free with a card.`],
     faq: [
-      ['Which system should I train first, 2-2 or 3-1?', 'The 2-2 is easier to learn: two behind, two in front. Take the 3-1 when you have a pivot who can hold the ball with a defender behind. The session above is made for that player.'],
+      ['Which system should I train first, 2-2 or 3-1?', 'The 2-2 is easier to learn: two behind, two in front. Take the 3-1 when you have a pivot who can hold the ball with a defender behind. The training above is made for that player.'],
       ['What if I have no second goalkeeper?', 'Let an outfield player stand in goal and change after every part. Or play the game with two small goals and without goalkeepers.'],
-      ['Can I send the session to the players before training?', 'Yes. Send the link to the group. It opens without an account, and the two free moves play on every phone.'],
-      ['Can I change the session for next week?', 'Yes, as often as you like. Swap the Kick-In Routine for the Futsal Corner Routine or for Press the First Pass, and you have a new session in a minute.']],
+      ['Can I send the training to the players beforehand?', 'Yes. Send the link to the group. It opens without an account, and the two free moves play on every phone.'],
+      ['Can I change the training for next week?', 'Yes, as often as you like. Swap the Kick-In Routine for the Futsal Corner Routine or for Press the First Pass, and you have a new training in a minute.']],
   },
   {
     key: 'volleyball', address: '/volleyball-practice-planner/', name: 'Volleyball practice planner', sport: 'Volleyball', court: 'volleyball', training: 'volleyball-attack', play: 'volleyball_pass_set_hit', plays: '/plays/#volleyball',
     title: 'Volleyball Practice Planner + Free 1-Hour Plan | CourtDraw',
     description: 'Plan a volleyball practice with plays and rotations that are already drawn. See a 1-hour plan for beginners, then make your own. Print or share it. Free.',
     h1: 'Volleyball Practice Planner', line: 'Gym time is short. Set the minutes for serve receive, attack and the game, and let the clock show you when to move on.',
-    plan: 'Plan My Free Practice', free: 'One practice plan is free. No account, no card.', open: 'Open This Practice',
+    plan: 'Plan My Free Training', free: 'One training is free. No account, no card.', open: 'Open This Training',
     example: ['A 1-hour volleyball practice plan for beginners', 'For twelve players and one net. Everything leads to one goal: three touches that end in an attack. Pass, Set, Hit moves for free, so the team can see who runs when.'],
     own: [
       { h2: 'Is it their very first practice?', text: ['Leave the hitting out. A new player has to do three things at once: watch the ball, run and decide. Take one away.'], facts: [
@@ -53,8 +53,8 @@ const PAGES = [
           ['1', '[[volleyball_42_rotation]]', 'The first real system. One of the two setters is always at the net'],
           ['2', '[[volleyball_51_rotation]] (free to tap through)', 'One player sets in every rotation'],
           ['3', '[[volleyball_62_rotation]]', 'Two good setters who can also attack']] }],
-    gives: ['One practice plan to change and use again, all {n!} volleyball plays as drawings, and Pass, Set, Hit in motion. On its own page you can tap through the 5-1 Rotation. The clock, the link and the print come with it.',
-      `As many plans as you like, on all your devices. ${PRO} €6 a month (about $7) or €49 a year, after 7 days free with a card.`],
+    gives: ['One training to change and use again, all {n!} volleyball plays as drawings, and Pass, Set, Hit in motion. On its own page you can tap through the 5-1 Rotation. The clock, the link and the print come with it.',
+      `As many trainings as you like, on all your devices. ${PRO} €6 a month (about $7) or €49 a year, after 7 days free with a card.`],
     faq: [
       ['What should a 1-hour volleyball practice include?', 'A short warm-up with the ball, one part for the first pass, one for the attack, a break and a game. Give the game at least ten minutes. Two skills are enough for one hour.'],
       ['How do I teach volleyball to beginners?', 'Let them catch before they pass. Throw the ball instead of serving it, and use a high, slow ball. When the feet are in the right place, take the catch away.'],
@@ -64,10 +64,10 @@ const PAGES = [
   {
     key: 'basketball', address: '/basketball-practice-planner/', name: 'Basketball practice planner', sport: 'Basketball', court: 'basketball_half', training: 'basketball-layup', play: 'basketball_give_and_go', plays: '/plays/#basketball',
     title: 'Basketball Practice Planner: Free, No Account | CourtDraw',
-    description: 'Plan your basketball practice with plays that are already drawn. Set the minutes, run the clock in the gym, print it or send a link. First practice free.',
+    description: 'Plan your basketball practice with plays that are already drawn. Set the minutes, run the clock in the gym, print it or send a link. First training free.',
     h1: 'Basketball Practice Planner', line: 'Pick from {n} basketball plays, set the minutes and walk into the gym with a plan. Your phone shows what comes next and how much time is left.',
-    plan: 'Plan My Free Practice', free: 'One practice plan is free. No account, no card.', open: 'Open This Practice',
-    example: ['A 60-minute practice: pass, cut, layup', 'For ten players and one hoop. One idea runs through the hour: you get open after the pass, not with the dribble. Give and Go moves for free, so you can show it to the team on your phone.'],
+    plan: 'Plan My Free Training', free: 'One training is free. No account, no card.', open: 'Open This Training',
+    example: ['A 60-minute training: pass, cut, layup', 'For ten players and one hoop. One idea runs through the hour: you get open after the pass, not with the dribble. Give and Go moves for free, so you can show it to the team on your phone.'],
     own: [
       { h2: 'Ten players, one hoop', facts: [
         ['Give and Go:', 'make two lines, one on each side of the top. The sides take turns, and after the layup you rebound and join the other line.'],
@@ -79,12 +79,12 @@ const PAGES = [
           ['Beat a zone (from age 12)', '[[basketball_23_zone]], 10', '[[basketball_beat_zone]], 12', '[[basketball_pass_and_cut]], 10'],
           ['Play fast (needs the whole court)', '[[basketball_press_break]], 12', '[[basketball_3_on_2]], 10', '[[basketball_give_and_go]], 10'],
           ['The day before a game', '[[basketball_baseline_box]], 10', '[[basketball_sideline_line]], 10', '[[basketball_pick_and_roll]], 12']], minutes: true }],
-    gives: ['One practice plan that you can change before every practice, all {n} basketball plays as drawings, and Give and Go and Pick and Roll in motion. The clock, the link and the print are included.',
-      `A plan for every practice of the season, on all your devices. ${PRO} €6 a month (about $7) or €49 a year, after 7 days free with a card.`],
+    gives: ['One training that you can change as often as you like, all {n} basketball plays as drawings, and Give and Go and Pick and Roll in motion. The clock, the link and the print are included.',
+      `Trainings for the whole season, on all your devices. ${PRO} €6 a month (about $7) or €49 a year, after 7 days free with a card.`],
     faq: [
       ['How do I build a basketball practice plan?', 'Choose one goal. Give the scrimmage its minutes first. Then pick two or three plays for the goal, start with the easiest one, and add a warm-up and a break. If the minutes don’t fit, take out a play and not the scrimmage.'],
-      ['Is there a template I can print?', 'Yes. Open the practice above, or make your own, and print it or save it as a PDF. It is one page, with the minutes, the notes and a small drawing of every play.'],
-      ['Does this practice work for young kids?', 'Take one play out and give the others more time. Each play page has an easier version. For Give and Go that means no defender, only a cone.'],
+      ['Is there a template I can print?', 'Yes. Open the training above, or make your own, and print it or save it as a PDF. It is one page, with the minutes, the notes and a small drawing of every play.'],
+      ['Does this training work for young kids?', 'Take one play out and give the others more time. Each play page has an easier version. For Give and Go that means no defender, only a cone.'],
       ['Can my assistant coach see the plan?', 'Yes. Send the link by text or email. It opens in the browser without an account, and your assistant can run the clock too.']],
   },
   {
@@ -117,9 +117,9 @@ const PAGES = [
     key: 'football', address: '/football-session-planner/', name: 'Football training session planner', short: 'Football session planner', sport: 'Football', court: 'football_half', training: 'football-wing', play: 'football_overlap_left', plays: '/plays/#football',
     title: 'Free Football Training Session Planner | CourtDraw',
     description: 'Football session planner with {n} ready-made moves, minutes for every part and a clock for the pitch. Print it or send a link. Free, no account.',
-    h1: 'Football Training Session Planner', line: 'Choose your moves, give them minutes and take the session to the pitch on your phone. You see the drawing, your coaching note and the time left.',
-    plan: 'Plan My Free Session', free: 'One session is free. No account, no card.', open: 'Open This Session',
-    example: ['A 60-minute session: attack down the wing', 'For 12 players on half a pitch. The ball goes wide, a runner goes past, and the last pass stays on the ground. The Overlapping Full-Back moves for free.'],
+    h1: 'Football Training Session Planner', line: 'Choose your moves, give them minutes and take the training to the pitch on your phone. You see the drawing, your coaching note and the time left.',
+    plan: 'Plan My Free Training', free: 'One training is free. No account, no card.', open: 'Open This Training',
+    example: ['A 60-minute training: attack down the wing', 'For 12 players on half a pitch. The ball goes wide, a runner goes past, and the last pass stays on the ground. The Overlapping Full-Back moves for free.'],
     own: [
       { h2: '8, 12 or 18 players came?', text: ['You plan for twelve, and it rains, or everybody brings a friend. The minutes stay. Only the groups change.'],
         table: [['Part', '8 players', '12 players', '18 players'],
@@ -131,13 +131,13 @@ const PAGES = [
         ['4v2 Rondo.', 'Too hard: make the square larger. Too easy: one touch, or two points for a pass through the middle.'],
         ['Overlapping Full-Back.', 'Too hard: take the defender away. Too easy: the winger decides, pass or go inside.'],
         ['Cut-Back from the Byline.', 'Too hard: dribble round a cone, then cut it back. Too easy: a midfielder chases the runner.']], after: ['Write the one you expect to need into your note. Then you have it on the pitch.'] }],
-    gives: ['One session, changed as often as you like, with all {n} football moves as drawings. The Overlapping Full-Back and the Give-and-Go move. You get the clock, the link and the print.',
-      `A session for every training day, on all your devices. ${PRO} €6 a month (about £5) or €49 a year, after 7 days free with a card.`],
+    gives: ['One training, changed as often as you like, with all {n} football moves as drawings. The Overlapping Full-Back and the Give-and-Go move. You get the clock, the link and the print.',
+      `A training for every day on the pitch, on all your devices. ${PRO} €6 a month (about £5) or €49 a year, after 7 days free with a card.`],
     faq: [
-      ['How do I plan a football training session?', 'Start with what went wrong in the last match, and choose one thing. Warm up with the ball, practise that thing without pressure, then with opponents, and finish with a game that rewards it. In the session above the game gives double goals for a pass from wide.'],
-      ['Is this session planner really free?', 'One session is free for as long as you want, with the clock, the link and the print. A second session at the same time needs Pro.'],
+      ['How do I plan a football training session?', 'Start with what went wrong in the last match, and choose one thing. Warm up with the ball, practise that thing without pressure, then with opponents, and finish with a game that rewards it. In the training above the game gives double goals for a pass from wide.'],
+      ['Is this session planner really free?', 'One training is free for as long as you want, with the clock, the link and the print. A second training at the same time needs Pro.'],
       ['Does it work for soccer?', 'Yes, it is the same pitch and the same moves. Only some words on this page are British.'],
-      ['Can I draw my own exercise?', 'Yes. Draw it on the board, save it and add it to the session. Three saved drawings are free.']],
+      ['Can I draw my own exercise?', 'Yes. Draw it on the board, save it and add it to the training. Three saved drawings are free.']],
   },
 ];
 // The guide answers "how do I plan a training?"; the pages above are the tool.
@@ -185,7 +185,7 @@ const GUIDE = {
 const ORDER = ['main', 'basketball', 'football', 'volleyball', 'futsal'];
 
 // A line on another page that leads to the planner of a sport; nothing for a sport without one.
-const plannerLine = (sport, line) => { const p = PAGES.find(x => x.sport && x.sport.toLowerCase() === sport); return p ? line(p.address, / practice /i.test(p.name) ? 'practice' : 'session') : ''; };
+const plannerLine = (sport, line) => { const p = PAGES.find(x => x.sport && x.sport.toLowerCase() === sport); return p ? line(p.address) : ''; };
 
 // The day the words changed last, for the map of the site.
 const UPDATED = '2027-01-01';

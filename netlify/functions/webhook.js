@@ -6,6 +6,7 @@ const { sendGa4Event } = require('./_ga4');
 const { recordEmailFailure } = require('./_email-budget');
 const { highestLivePlan } = require('./_subscription-state');
 const { linkCustomer, reportSecondSubscription } = require('./_two-subscriptions');
+const { formatMoney, formatDate, trialFacts } = require('./_trial-facts');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -156,11 +157,6 @@ async function sendEmail(template, email, templateData) {
   return true;
 }
 
-// ─── Shared formatting ────────────────────────────────────────────────────────
-// Checkout bills in five currencies, so an assumed figure could name an amount
-// the customer will never be charged. These return '' rather than guessing, and
-// every template that takes an amount or a date omits it when handed ''.
-
 // The address to write to, for an account that may not have one.
 //
 // Only registerUser ever wrote users/{uid}.email, so accounts created by a
@@ -180,31 +176,6 @@ async function resolveUserEmail(userData, customerId) {
   } catch (e) {
     console.warn('Could not read the customer email from Stripe:', e.message);
     return null;
-  }
-}
-
-function formatMoney(unitAmount, currency) {
-  if (typeof unitAmount !== 'number' || !currency) return '';
-  try {
-    const whole = unitAmount % 100 === 0;
-    return new Intl.NumberFormat('en-GB', {
-      style: 'currency',
-      currency: String(currency).toUpperCase(),
-      minimumFractionDigits: whole ? 0 : 2,
-      maximumFractionDigits: whole ? 0 : 2
-    }).format(unitAmount / 100);
-  } catch (e) {
-    return '';   // unrecognised currency — say it without a figure
-  }
-}
-
-function formatDate(unixSeconds) {
-  if (!unixSeconds) return '';
-  try {
-    return new Date(unixSeconds * 1000)
-      .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  } catch (e) {
-    return '';
   }
 }
 
@@ -270,7 +241,7 @@ exports.handler = async (event) => {
     // Also decides which welcome email goes out below. While this was inferred
     // from payment_status it was false for every one of those 37 checkouts, so
     // coaches starting a free trial were emailed "payment confirmed".
-    let isTrial = false;
+    let isTrial = false, facts;
     let trialDiag = { at: null, wrote: false, reason: 'no session.subscription' };
     if (session.subscription) {
       try {
@@ -287,6 +258,7 @@ exports.handler = async (event) => {
           update.trialEndsAt     = new Date(sub.trial_end * 1000).toISOString();
           update.trialStartedAt  = new Date().toISOString();
           isTrial = true;
+          facts   = trialFacts(sub);
           trialDiag.wrote  = true;
           trialDiag.reason = 'trial fields written';
           // Record the actual amount and currency so the in-app trial notice can
@@ -330,11 +302,15 @@ exports.handler = async (event) => {
 
     const customers = await linkCustomer(db, userId, update);
 
-    // Send appropriate email based on plan and trial status
+    // Send appropriate email based on plan and trial status.
+    // `customer_email` is what we prefilled, and empty for a coach Stripe knows
+    // already; `customer_details` has the address in both cases.
+    const email = (session.customer_details && session.customer_details.email) || session.customer_email
+      || await resolveUserEmail((await db.collection('users').doc(userId).get()).data(), session.customer);
     if (plan === 'club') {
-      await sendEmail(isTrial ? 'clubTrialStarted' : 'clubWelcome', session.customer_email);
+      await sendEmail(isTrial ? 'clubTrialStarted' : 'clubWelcome', email, isTrial ? { facts } : undefined);
     } else if (plan === 'pro') {
-      await sendEmail(isTrial ? 'proTrialStarted' : 'paymentConfirmed', session.customer_email);
+      await sendEmail(isTrial ? 'proTrialStarted' : 'paymentConfirmed', email, isTrial ? { facts } : undefined);
     }
 
     await reportSecondSubscription(stripe, db, userId, session, customers);
@@ -409,18 +385,26 @@ exports.handler = async (event) => {
         // Stripe re-delivers events on retry. Without this guard a redelivery
         // sends the "your trial converted" email a second time and counts the
         // same sale twice in GA4.
-        const alreadyHandled = userData.trialConverted === true;
+        // The end of the trial is kept, not a bare yes: a coach who comes back
+        // later has a second trial, and that one counts too. Accounts from
+        // before this have only the moment the last trial was handled.
+        const alreadyHandled = sub.trial_end && userData.trialConvertedFor
+          ? userData.trialConvertedFor === sub.trial_end
+          : userData.trialConverted === true && !(Date.parse(userData.trialConvertedAt) < (sub.trial_end - 86400) * 1000);
 
         if (!alreadyHandled) {
           await snap.docs[0].ref.update({
             isTrialing:        false,
             trialConverted:    true,
             trialConvertedAt:  new Date().toISOString(),
+            ...(sub.trial_end ? { trialConvertedFor: sub.trial_end } : {}),
           });
           if (userEmail) {
             // Send plan-appropriate "trial converted" email
-            const template = userPlan === 'club' ? 'clubTrialConverted' : 'proTrialConverted';
-            await sendEmail(template, userEmail);
+            // (the plan that is paid for now: it may have changed in this same event)
+            const paid = sub.items && sub.items.data && sub.items.data[0] && sub.items.data[0].price;
+            const template = ((paid && PLAN_BY_PRICE[paid.id]) || userPlan) === 'club' ? 'clubTrialConverted' : 'proTrialConverted';
+            await sendEmail(template, userEmail, { facts: trialFacts(sub) });
           }
 
           // Report the sale to GA4. Read the real figure off the subscription
@@ -506,7 +490,8 @@ exports.handler = async (event) => {
               ? await resolveUserEmail(userData, sub.customer)
               : null;
             if (clubEmail) {
-              await sendEmail(sub.status === 'trialing' ? 'clubTrialStarted' : 'clubWelcome', clubEmail);
+              if (sub.status === 'trialing') await sendEmail('clubTrialStarted', clubEmail, { facts: trialFacts(sub, { changed: true }) });
+              else await sendEmail('clubWelcome', clubEmail);
             }
           }
         }

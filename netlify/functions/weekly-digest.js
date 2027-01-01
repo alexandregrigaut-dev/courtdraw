@@ -44,7 +44,7 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 
 const { remainingBulkBudget, recordBulkSend, DIGEST_PER_RUN } = require('./_email-budget');
-const { hasPaidPlan, mustRest, LAST_SENT } = require('./_email-people');
+const { hasPaidPlan, inTrial, mustRest, LAST_SENT } = require('./_email-people');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -121,6 +121,7 @@ exports.handler = async () => {
         // Skip if unsubscribed or already sent this month
         if (userData.unsubscribed) { skipped++; continue; }
         if (userData.digestSentMonth === thisMonth) { skipped++; continue; }
+        if (inTrial(userData, now)) { skipped++; continue; }   // it waits until the trial is over
         if (mustRest(userData, now)) { skipped++; continue; }
 
         const isPro  = hasPaidPlan(userData);

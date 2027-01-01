@@ -178,6 +178,8 @@
     #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
     @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
+    .pl-train { margin-top: 4px; }
+    .pl-train a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
     .pl-free a { display: inline-flex; align-items: center; gap: 0.28em; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
@@ -213,8 +215,7 @@
     .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
     .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
-    .pl-links a, .to-plan { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
-    .to-plan { display: inline-block; padding: 12px 0; font-weight: 700; }
+    .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
     @media (max-width: 600px) {
       /* The picture, its buttons and the running step on the first screen, as often as they can be. */
@@ -322,6 +323,7 @@
           <a class="btn" id="pl-watch" href="/app?play=pickleball_shake_bake&watch=1" aria-label="Watch it move in CourtDraw, part of Pro"><span>Watch it move in CourtDraw</span><b class="pl-pro">Pro</b></a>
           <p class="pl-lines"><span class="run">Run</span><span class="pass">Ball</span><span class="shot">Shot</span></p>
         </div>
+        <p class="pl-train"><a href="/app?training=1&add=pickleball_shake_bake" onclick="gtag('event', 'button_use', { button: 'play_to_training', play_id: 'pickleball_shake_bake' })">Put this play into a training, free</a></p>
         <p class="pl-free">Free to watch: <a href="/plays/pickleball/third-shot-drop/">Third Shot Drop</a> <a href="/plays/pickleball/stacking/">Stacking</a></p>
       </div>
       <div class="pl-side">
@@ -430,7 +432,7 @@
         <ul>
           <li><a href="/courtdraw-app.html">Open App</a></li>
           <li><a href="/plays/">Plays, step by step</a></li>
-          <li><a href="/training-session-planner/">Session planner</a></li>
+          <li><a href="/training-session-planner/">Training planner</a></li>
           <li><a href="/#features">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#faq">FAQ</a></li>

@@ -936,7 +936,7 @@ ${parts.join('\n\n')}
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
-${coaching}${plannerLine(sport.toLowerCase(), (to, word) => `\n<!-- planner -->\n<p><a class="to-plan" style="display:inline-block;padding:12px 0;color:#93c5fd;font-weight:700;text-decoration:underline;text-underline-offset:3px;" href="${to}">Plan a 60-minute ${word}</a></p>\n<!-- /planner -->`)}
+${coaching}${plannerLine(sport.toLowerCase(), to => `\n<!-- planner -->\n<p><a class="to-plan" style="display:inline-block;padding:12px 0;color:#93c5fd;font-weight:700;text-decoration:underline;text-underline-offset:3px;" href="${to}">Plan a 60-minute training</a></p>\n<!-- /planner -->`)}
     </div>
   </div>
 </section>

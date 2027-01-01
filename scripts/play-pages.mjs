@@ -14,7 +14,6 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { UPDATED, PLAY_PAGES, FREE_MOVES, addressOf, pageOf } = require('./play-pages-data.js');
 const { SYSTEMS } = require('./volleyball-rotation.js');
-const { plannerLine } = require('./planner-pages-data.js');
 const { closeSvg, uprightSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
 // The others keep their drawing, their steps and all their words, and move in the app
@@ -101,6 +100,8 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
     @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
+    .pl-train { margin-top: 4px; }
+    .pl-train a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
     .pl-free a { display: inline-flex; align-items: center; gap: 0.28em; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
@@ -136,8 +137,7 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
     .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
-    .pl-links a, .to-plan { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
-    .to-plan { display: inline-block; padding: 12px 0; font-weight: 700; }
+    .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
     @media (max-width: 600px) {
       /* The picture, its buttons and the running step on the first screen, as often as they can be. */
@@ -275,6 +275,7 @@ ${list}
         <div class="pl-open">
           <a href="/app?play=${page.id}" class="btn btn-primary btn-lg ${c.go}" onclick="gtag('event', 'play_page_open', { play_id: '${page.id}' })">Open Rotation 1 on the board</a>
           <p>Free, no account needed</p>
+          ${free ? intoTraining(page.id) : ''}
         </div>
       </div>
     </div>
@@ -321,7 +322,7 @@ ${page.mistakes.map(m => `      <p><strong>${esc(m.wrong)}</strong> ${esc(m.fix)
     <div>
       <h2>Easier and Harder</h2>
       <p><strong>Easier:</strong> ${esc(page.easier)}</p>
-      <p><strong>Harder:</strong> ${esc(page.harder)}</p>${plannerLine(page.sport, (to, word) => `\n      <p><a class="to-plan" href="${to}">Put this play into a ${word}</a></p>`)}
+      <p><strong>Harder:</strong> ${esc(page.harder)}</p>
     </div>
   </div>
 </section>`;
@@ -335,6 +336,8 @@ ${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = 
   </div>
 </section>`;
 
+// Into a training: the builder opens with this play in it. The sport comes from the play.
+const intoTraining = id => `<p class="pl-train"><a href="/app?training=1&add=${id}" onclick="gtag('event', 'button_use', { button: 'play_to_training', play_id: '${id}' })">Put this play into a training, free</a></p>`;
 // The drawing, the steps and the button.
 function gridOf(page, play) {
   const moves = movesOf(page, play);
@@ -349,7 +352,8 @@ function gridOf(page, play) {
           ${moves4all(page) ? `<button type="button" class="btn" id="pl-play">Play</button>
           <button type="button" class="btn btn-ghost" id="pl-step">Step</button>` : `<a class="btn" id="pl-watch" href="/app?play=${page.id}&watch=1" aria-label="Watch it move in CourtDraw, part of Pro"><span>Watch it move in CourtDraw</span><b class="pl-pro">Pro</b></a>`}
           <p class="pl-lines">${lines.map(([k, w]) => `<span class="${k}">${w}</span>`).join('')}</p>
-        </div>${moves4all(page) ? '' : `
+        </div>
+        ${intoTraining(page.id)}${moves4all(page) ? '' : `
         <p class="pl-free">Free to watch: ${PLAY_PAGES.filter(p => p.sport === page.sport && moves4all(p)).map(p => `<a href="${addressOf(p)}">${heading(p.name)}</a>`).join(' ')}</p>`}
       </div>
       <div class="pl-side">
@@ -403,7 +407,7 @@ const listMain = byId => `<main>
       var asked = location.hash.slice(1); if ([].some.call(pick.options, function (o) { return o.value && o.value === asked; })) pick.value = asked;   // /plays/#football
       addEventListener('pageshow', show);
     })();</script>
-    <p class="pl-links" style="margin-top:12px"><a class="to-plan" href="/training-session-planner/">Put these plays into a training</a></p>
+    <p class="pl-links" style="margin-top:12px"><a style="display:inline-block;padding:12px 0;font-weight:700;" href="/training-session-planner/">Put these plays into a training</a></p>
     <div class="plays-grid pl-next pl-list" style="padding:12px 0 0;">
 ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s).sort((a, b) => moves4all(b) - moves4all(a))).map(p => card(addressOf(p), byId(p.id), p.name, p.when, p.sport, moves4all(p))).join('\n')}
     </div>

@@ -45,7 +45,7 @@
       return typeof p.kind === 'string' ? { kind: text(p.kind, 20), name: text(p.name, 80) || 'Block', ...block } : null;
     }).filter(Boolean);
     if (!plays.length) throw new Error('empty');
-    return { id: `link-${text(String(s.id), 40)}`, ts: number(s.ts, 1e15), name: text(s.name, 80) || 'Training session', target: number(s.target, 600), plays };
+    return { id: `link-${text(String(s.id), 40)}`, ts: number(s.ts, 1e15), name: text(s.name, 80) || 'Training', target: number(s.target, 600), plays };
   }
 
   // ── Sending ──
@@ -56,13 +56,13 @@
   }
   async function send(session, link) {
     if (!link) return showToast('Could not make a link.');
-    if (link.length > LONGEST) return showToast('This session is too long for a link. Print it or save it as a PDF, or leave out some of your own plays in steps.', 7000);
+    if (link.length > LONGEST) return showToast('This training is too long for a link. Print it or save it as a PDF, or leave out some of your own plays in steps.', 7000);
     const told = () => { try { gtag('event', 'button_use', { button: 'session_link', event_category: 'engagement' }); } catch {} };
     if (navigator.share && Math.min(screen.width, screen.height) < 600) {
-      try { await navigator.share({ title: `${session.name}, training session`, url: link }); return told(); }
+      try { await navigator.share({ title: `${session.name}, training`, url: link }); return told(); }
       catch (err) { if (err?.name === 'AbortError') return; }   // they closed it
     }
-    try { await navigator.clipboard.writeText(link); showToast('Link copied. Whoever has it can open the session, without an account.', 5000); }
+    try { await navigator.clipboard.writeText(link); showToast('Link copied. Whoever has it can open the training, without an account.', 5000); }
     catch { window.prompt('Copy this link:', link); }
     told();
   }
@@ -100,13 +100,13 @@
     document.body.insertAdjacentHTML('beforeend', `<div id="session-cover" role="dialog" aria-modal="true" aria-labelledby="sc-name" tabindex="-1"><div class="sc-in">
   <div class="sc-head"><div><p class="sc-from">${session.ours ? 'Example training from CourtDraw' : 'Your coach sent you this training'}</p><h2 id="sc-name">${e(session.name)}</h2><p class="sc-sum">${n} block${n > 1 ? 's' : ''}${min ? ` · ${min} min` : ''}</p></div>${session.ours ? '<button type="button" class="sc-close sc-print" aria-label="Print or PDF" title="Print or PDF">🖨</button>' : ''}<button type="button" class="sc-close" aria-label="Close and go to the board">✕</button></div>
   <ol class="sc-list" tabindex="0" aria-label="Blocks">${session.plays.map((p, i) => `<li><span class="sc-no">${i + 1}</span><span class="sc-name">${e(blockName(p))}</span><span class="sc-min">${p.duration ? `${p.duration} min` : ''}</span>${blockWords(p) ? `<span class="sc-note">${e(blockWords(p))}</span>` : ''}</li>`).join('')}</ol>
-  <div class="sc-foot"><button type="button" class="sc-start">▶ Start session</button>${session.ours ? '<button type="button" class="sc-more sc-change">Change this training</button><div class="sc-ask" role="group" tabindex="-1" hidden></div>' : ''}</div></div></div>`);
+  <div class="sc-foot"><button type="button" class="sc-start">▶ Start training</button>${session.ours ? '<button type="button" class="sc-more sc-change">Change this training</button><div class="sc-ask" role="group" tabindex="-1" hidden></div>' : ''}</div></div></div>`);
     const box = document.getElementById('session-cover');
     if (session.ours) { box.querySelector('.sc-print').onclick = () => exportSessionPDF(session); box.querySelector('.sc-change').onclick = session.change = () => change(session); }
     box.querySelector('.sc-close:not(.sc-print)').onclick = () => {
       const byLink = window.sharedSession;
       leave(session);
-      if (byLink && coachSession()?.id === session.id) showToast('You find this session again under Sessions, on this device.', 5000);
+      if (byLink && coachSession()?.id === session.id) showToast('You find it again under Training, on this device.', 5000);
     };
     box.querySelector('.sc-start').onclick = () => (window.sessionRun ? sessionRun.start(session, true) : showToast('One moment, still loading.'));
     box.classList.add('open'); setPageColor('#0a1628'); box.focus({ preventScroll: true });
@@ -154,7 +154,7 @@
     catch (err) {
       if (own) { window.sharedSession = null; history.replaceState(null, '', adKept(location.pathname)); return showToast('This training did not open. Check your connection and try again.', 6000); }
       window.sharedSession = null; try { sessionStorage.removeItem('courtdraw_shared'); } catch {}
-      showTrouble(err?.message === 'old' ? 'This browser is too old for the link of a session. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
+      showTrouble(err?.message === 'old' ? 'This browser is too old for the link of a training. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
     }
   }
 

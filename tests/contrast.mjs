@@ -112,7 +112,7 @@ const PROBE = `(() => {
           if (!out.has(key)) out.set(key, R.toFixed(2) + '  ' + key + '  "' + t.slice(0,30) + '"');
         }
       }
-      for (const e of (root || document).querySelectorAll('input:not([type=color]):not([type=range]):not([type=file]):not([type=checkbox]),textarea')) {
+      for (const e of (root || document).querySelectorAll('input:not([type=color]):not([type=range]):not([type=file]):not([type=checkbox]):not([type=radio]),textarea')) {
         for (const ps of [null, '::placeholder']) {
           if (ps && !e.placeholder) continue;
           const cs = getComputedStyle(e, ps), f = rgba(cs.color); f[3] *= +cs.opacity;

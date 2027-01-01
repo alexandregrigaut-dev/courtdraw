@@ -111,18 +111,24 @@ test('the numbers of plays and sports are those of the library', () => {
 test('no word that does not fit the app', () => {
   for (const g of ALL) { const t = plain(mainOf(g)); assert(!/tested on court|drawings? (?:follow|behind)|own plays in steps/i.test(t), `${g.address}: ${t.match(/.{30}(?:tested on court|drawings? (?:follow|behind)|own plays in steps).{10}/i)}`); if (g.key) assert(t.includes('Every ready-made play moves, and all your own plays in up to 5 steps'), `${g.address}: Pro`); }
 });
+test('what the app calls a training is a training here too; the names people search for stay', () => {
+  for (const g of PAGES) { const html = mainOf(g), t = plain(html), says = [...html.matchAll(/class="btn[^>]*>([^<]*)</g)].map(m => m[1]);
+    same([...new Set(says)], ['Plan My Free Training', 'Open This Training'], `${g.address}: the buttons`); assert(t.includes('One training is free'), `${g.address}: what is free`);
+    same(t.match(/\b(?:one|this|my|the|a second|a new|every|minute) (?:session|practice)s?(?= (?!planner|plan\b))[^.]{0,20}/gi) || [], [], g.address); }
+});
 test('the pages lead to each other, and the others lead to them', () => {
   for (const g of PAGES) for (const k of ORDER.filter(x => x !== g.key)) assert(mainOf(g).includes(`href="${PAGES.find(p => p.key === k).address}"`), `${g.address} to ${k}`);
   const main = '/training-session-planner/', says = (file, to, words) => assert(new RegExp(`href="${to}"[^>]*>${words.replace('?', '\\?')}<`).test(read(file)), `${file}: ${words}`);
-  says('index.html', main, 'Plan a training, free'); says('plays/index.html', main, 'Put these plays into a training'); says('pe-teachers/index.html', main, 'Plan your own lesson'); says('netlify/functions/play-page.js', main, 'Build a training session plan');
-  for (const g of PAGES.filter(p => p.sport)) { const s = g.sport.toLowerCase(), word = /practice/.test(g.address) ? 'practice' : 'session'; says(`${s}-tactics-board/index.html`, g.address, `Plan a 60-minute ${word}`);
-    for (const d of fs.readdirSync(path.join(ROOT, 'plays', s))) says(`plays/${s}/${d}/index.html`, g.address, `Put this play into a ${word}`); }
+  says('index.html', main, 'Plan a training, free'); says('plays/index.html', main, 'Put these plays into a training'); says('pe-teachers/index.html', main, 'Plan your own lesson'); says('netlify/functions/play-page.js', main, 'Plan a training');
+  for (const g of PAGES.filter(p => p.sport)) { const s = g.sport.toLowerCase(); says(`${s}-tactics-board/index.html`, g.address, 'Plan a 60-minute training');
+    // A play leads into a training by one line only, the one that takes it along.
+    for (const d of fs.readdirSync(path.join(ROOT, 'plays', s))) { const t = mainOf({ address: `/plays/${s}/${d}/` }); same([t.includes(g.address), (t.match(/href="\/app\?training=1&add=/g) || []).length], [false, 1], `plays/${s}/${d}`); } }
   for (const s of ['basketball', 'football']) says(`match-day/${s}/index.html`, PAGES.find(p => p.key === s).address, 'And the training before the match?');
   for (const g of PAGES) { assert(read('sitemap.xml').includes(`<loc>https://courtdraw.app${g.address}</loc>`), `${g.address} in the map`); assert(read('llms.txt').includes(`](https://courtdraw.app${g.address})`), `${g.address} in llms.txt`); assert(read('netlify.toml').includes(`from = "${g.address.slice(0, -1)}"`), `${g.address} without the last stroke`); }
 });
 test('every page with a footer has the planner under Product, and no link has the old name of the guide', () => {
   const pages = (dir = '.') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|\.)/.test(f.name) ? [] : f.isDirectory() ? pages(path.join(dir, f.name)) : f.name.endsWith('.html') ? [path.join(dir, f.name)] : []));
-  for (const f of pages()) { const t = read(f); const foot = t.match(/<footer[\s\S]*<\/footer>/)?.[0] || ''; if (/<a href="\/plays\/">Plays, step by step<\/a>/.test(foot)) same((foot.match(/<li><a href="\/training-session-planner\/">Session planner<\/a><\/li>/g) || []).length, 1, f); assert(!/>(?:How to )?Build a Training Session Plan</.test(t), `${f}: the old name`); }
+  for (const f of pages()) { const t = read(f); const foot = t.match(/<footer[\s\S]*<\/footer>/)?.[0] || ''; if (/<a href="\/plays\/">Plays, step by step<\/a>/.test(foot)) same((foot.match(/<li><a href="\/training-session-planner\/">Training planner<\/a><\/li>/g) || []).length, 1, f); assert(!/>(?:How to )?Build a Training Session Plan</.test(t), `${f}: the old name`); }
 });
 
 for (const g of ALL) test(`${g.address}: fits every screen, and what you press is large enough`, async () => {
