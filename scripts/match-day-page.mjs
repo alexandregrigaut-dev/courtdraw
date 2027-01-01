@@ -198,6 +198,8 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
       <h3 id="h-minutes">Minutes</h3>
       <p class="note" id="about-minutes">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
       <p class="note" id="late">Late players get a fair share of the time they are there.</p>
+      <div id="even-box" hidden><label class="check"><input type="checkbox" id="even-on" aria-describedby="even-words"> Share time with the last matches</label>
+        <p class="note" id="even-words"></p></div>
       <ul id="minutes-of"></ul>
       <div id="keep-box" role="group" aria-labelledby="keep-words"><p id="keep-words" class="note"></p>
         <button type="button" class="btn ghost" id="keep-match">Keep for next match</button><button type="button" class="btn ghost" id="next-match">Plan the next match</button></div>

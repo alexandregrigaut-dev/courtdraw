@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import * as T from '../match-day/teams.mjs';
 import * as H from '../match-day/past.mjs';
-import { schedule, swapInBlock } from '../match-day/schedule.mjs';
+import { inputOf, lengthOf, schedule, swapInBlock } from '../match-day/schedule.mjs';
+import { packTeam, unpackTeam } from '../match-day/carry.mjs';
+import { pack, sheetOf, unpack } from '../match-day/sheet.mjs';
 import { SPORT_PAGES } from '../scripts/match-day-sports.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,6 +75,40 @@ test('to the app on the home screen: the last ten matches come along, and a brok
   let past = H.noPast(); for (let i = 0; i < 12; i++) past = H.keepPast(H.nextPast(past), team('9v9', 14), SAT); past = H.setPastAway(past, 12, 'Leo', true); const text = H.packPast(past, 'football'), back = H.unpackPast(text); same([back.matches, back.open], [past.matches.slice(-10), 12], 'there'); assert(/^[\w-]+$/.test(text) && text.length < 6000, `${text.length} letters`); same([H.packPast(past, 'basketball'), H.unpackPast('x'), H.unpackPast(text.slice(0, 90)), H.unpackPast('')], ['', H.noPast(), H.noPast(), H.noPast()], 'nothing');
 });
 
+// ── The next plan ────────────────────────────────────────────────────────────
+const named = (game, names) => T.setText(T.setGame(T.fresh(), game), names.join('\n'));
+const minutesIn = (s, n) => schedule(s).players.find(p => p.name === n).total, gap = list => Math.max(...list) - Math.min(...list);
+// A season: each match is planned with what was kept before, kept, and the next one begins.
+function season(game, count, { matches = 8, missing = () => [], alone = false } = {}) {
+  let past = H.noPast(), inside = 0;
+  for (let i = 0; i < matches; i++) {
+    const day = `2027-02-${String(i + 1).padStart(2, '0')}`, not = missing(i); let s = named(game, ALL.slice(0, count).filter(n => !not.includes(n))); if (alone) s = H.shareLast(past, s, day, false); s = H.withLast(past, s, day);
+    const field = schedule(s).players.filter(p => p.target !== null); inside = Math.max(inside, gap(field.map(p => p.total)) / lengthOf(s)); past = H.nextPast(H.keepPast(past, s, day));
+  }
+  const rows = H.pastTable(past, T.GAMES[game].sport, ALL.slice(0, count)).rows.filter(r => r.fair); return { past, inside, gap: gap(rows.map(r => r.ahead)) / lengthOf(team(game, count)), rows };
+}
+test('nothing kept, or the switch is off: every plan is exactly as before', () => {
+  for (const [game, n] of [['5v5', 9], ['9v9', 14], ['netball', 10], ['volleyball', 10]]) { const s = team(game, n); assert(H.withLast(H.noPast(), s, SAT) === s && !JSON.stringify(inputOf(s)).includes('owed'), game); }
+  const past = season('5v5', 9, { matches: 2 }).past, s = team('5v5', 9), on = H.withLast(past, s, '2027-03-01'), off = H.shareLast(past, on, '2027-03-01', false); assert(on.owed?.length > 0, 'nobody is owed'); same([inputOf(off), off.owed], [inputOf(s), undefined], 'off'); same(H.withLast(past, off, '2027-03-01').owed, undefined, 'stays off'); same(H.shareLast(past, off, '2027-03-01', true), on, 'on again');
+});
+test('over eight matches the minutes come together, and in one match nobody gets more than one turn extra', () => {
+  for (const [game, n, most] of [['5v5', 9, 1.01], ['5v5', 12, 1.26], ['7v7', 10, 1.26], ['9v9', 14, 1.26], ['handball', 14, 1.26], ['netball', 10, 1.26]]) { const with_ = season(game, n), without = season(game, n, { alone: true }); assert(with_.gap <= most && with_.gap < without.gap / 2 && with_.inside <= 2.01 && without.inside <= 1.01, `${game} ${n}: ${[with_.gap, without.gap, with_.inside, without.inside]}`); }
+});
+test('who was not there is owed nothing, a new player starts at zero, the goalkeeper who stays in is left out', () => {
+  let past = H.keepPast(H.noPast(), team('9v9', 14), SAT); past = H.setPastAway(past, 1, 'Ivy', true); const s = H.withLast(H.nextPast(past), team('9v9', 14), NEXT), owed = n => s.owed?.find(x => x[0] === n)?.[1] ?? 0; assert(Math.abs(owed('Ivy')) <= 0.25 && owed('Ana') === 0, JSON.stringify(s.owed)); assert(s.owed.every(([, q]) => Number.isInteger(q * 4) && Math.abs(q) <= 1 && q), 'quarters');
+  const far = H.withLast(H.nextPast(H.setPastMinutes(past, 1, 'Bea', 0)), team('9v9', 14), NEXT); same(far.owed.find(x => x[0] === 'Bea')[1], 1, 'at most one turn'); assert(minutesIn(far, 'Bea') > Math.min(...schedule(far).players.map(p => p.total)), 'Bea gets no more');
+  assert(!H.withLast(H.nextPast(past), team('9v9', 9), NEXT).owed, 'nobody on the bench'); assert(!H.withLast(H.nextPast(past), team('5v5', 9), NEXT).owed, 'another sport'); same(H.withLast(H.nextPast(past), named('9v9', ALL.map(n => `${n}2`)), NEXT).owed, undefined, 'other spelling');
+});
+test('a kept plan stays as it was played; the table measures with the fair share, not with what was owed', () => {
+  let past = H.nextPast(H.keepPast(H.noPast(), team('5v5', 9), SAT)); const s = H.withLast(past, team('5v5', 9), NEXT); past = H.keepPast(past, s, NEXT); same(H.pastOf(past, s, NEXT), 'kept', 'kept'); assert(new Set(past.matches[1].players.map(p => p[2])).size === 1, 'the share has the debt in it');
+  const later = H.setPastMinutes(past, 1, 'Ana', 0); assert(H.withLast(later, s, NEXT) === s, 'the plan that was played has changed'); same(H.pastOf(later, { ...s, alone: true }, NEXT), 'kept', 'the switch alone is no other plan'); assert(H.withLast(H.nextPast(later), s, '2027-01-16').owed.find(x => x[0] === 'Ana')[1] === 1, 'the next plan does not see the correction');
+});
+test('a shared link has nothing of it, the way into the app has, and what is broken is refused', () => {
+  const past = season('5v5', 9, { matches: 1 }).past, s = H.withLast(past, team('5v5', 9), '2027-03-01'), link = unpack(pack(sheetOf(s))); assert(!/owed|alone/.test(JSON.stringify([sheetOf(s), link])), 'in the link'); same(link.courts, schedule(s).blocks.map(b => b.court), 'another plan in the link');
+  for (const x of [s, { ...s, alone: true }, H.shareLast(past, s, '2027-03-01', false), team('5v5', 9)]) same(JSON.stringify(Object.entries(unpackTeam(packTeam(x))).sort()), JSON.stringify(Object.entries(x).sort()), 'into the app');
+  for (const owed of [[], [['Ana', 2]], [['Ana', 0.1]], [['Ana']], 'Ana', [['Ana', 1], ['Ana', 1]], [[1, 1]]]) assert(!T.isState({ ...s, owed }), JSON.stringify(owed)); assert(!T.isState({ ...s, alone: 1 }), 'alone'); assert(T.isState(team('5v5', 9)), 'old');
+});
+
 // ── The words ────────────────────────────────────────────────────────────────
 test('the privacy text names the kept matches, and nothing of them is in a link or a request', () => {
   assert(read('privacy.html').includes('the line-up, the plan and the minutes of matches you keep stay in your browser. We do not receive them.'), 'the privacy text'); assert(!/past|PAST/.test(read('match-day/sheet.mjs')), 'in the sheet');
@@ -129,6 +165,13 @@ test('not in sets and not by lines; a shared sheet has none of it; a full storag
   await p.evaluate(k => localStorage.setItem(k, '{"v":1,"matches":[{"id":1,"day":"<b>"}]}'), LAST); await p.reload(); await ready(p); same([await p.isVisible('#past'), await keepButtons(p)], [false, ['Keep for next match', false]], 'broken'); assert(!p.errors.length, p.errors.join()); await ctx.close();
   const full = await open(b, { blocked: true }); await typed(full.p, 9); await full.p.click('#keep-match'); same([await said(full.p), await keepButtons(full.p), await full.p.isVisible('#past')], ['Your browser blocks storage: nothing was kept.', ['Keep for next match', false], false], 'full'); assert(!full.p.errors.length, full.p.errors.join()); await full.ctx.close();
 }, 'browser');
+test('the next plan: who had less gets more, the switch, undo, a correction in the table, and a reload', async b => {
+  const { ctx, p } = await open(b); await typed(p, 9); const mins = () => p.$$eval('#minutes-of .row', all => Object.fromEntries(all.map(e => [e.dataset.player, parseFloat(e.querySelector('.min').textContent)]))), fair = await mins(); assert(!await p.isVisible('#even-box'), 'without a match'); await p.click('#keep-match'); assert(!await p.isVisible('#even-box'), 'the match itself'); same(await mins(), fair, 'kept');
+  await on(p, NEXT); await p.click('#next-match'); await plan(p); const now = await mins(), less = Object.keys(fair).filter(n => fair[n] === Math.min(...Object.values(fair))); same([await p.isChecked('#even-on'), less.every(n => now[n] >= fair[n]), JSON.stringify(now) !== JSON.stringify(fair)], [true, true, true], JSON.stringify([fair, now])); const told = await p.textContent('#even-words'); assert(told.startsWith(`Less so far: ${less[0]}`) && told.endsWith('more where it fits.'), told);
+  await p.uncheck('#even-on'); await ready(p); same([await mins(), await p.textContent('#even-words')], [fair, 'Now this match is fair by itself.'], 'off'); await p.reload(); await ready(p); same([await p.isChecked('#even-on'), await mins()], [false, fair], 'off after a reload'); await p.click('#undo'); await ready(p); same([await p.isChecked('#even-on'), await mins()], [true, now], 'undo'); await p.reload(); await ready(p); same(await mins(), now, 'after a reload');
+  await p.click('#open-past'); await p.click(`[data-past="${less[0]}"]`); for (let i = 0; i < 12; i++) await p.click('.fix button[data-by="1"]'); await ready(p); assert(!(await p.textContent('#even-words')).includes(less[0]), 'still less'); await p.click('#undo'); await ready(p); same([await mins(), await p.textContent('#even-words')], [now, told], 'twelve taps, one undo');
+  await p.click('#keep-match'); same([await mins(), await p.textContent('#keep-words')], [now, 'This match is kept: 9 January.'], 'kept as it was'); await p.click('[data-past="Cleo"]').catch(() => {}); assert(!p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
 test('two tabs: a match kept in the other one is not lost', async b => {
   const { ctx, p } = await open(b); await typed(p, 9); const two = await ctx.newPage(); two.setDefaultTimeout(8000); await two.goto(`${BASE}/match-day/`); await two.click('.steps [data-go="match"]'); await two.check('[name="sport"][value="football"]'); await two.click('.steps [data-go="plan"]'); await ready(two); await two.click('#keep-match'); await p.click('#keep-match'); same((await stored(p)).matches.map(m => m.sport), ['football', 'basketball'], 'both'); await ctx.close();
 }, 'browser');
@@ -137,7 +180,7 @@ test('it fits: 320, a folded Duo, iPad and computer, five matches, long names, l
   for (const [width, height, text] of [[320, 568], [320, 568, 2], [360, 640], [390, 664], [540, 720], [820, 1180], [1180, 820], [1440, 900]]) {
     const { ctx, p } = await open(b, { size: [width, height], to: '/match-day/?sport=football', day: '2026-12-05' }), what = `${width}${text ? ', large text' : ''}`; await typed(p, names); await p.fill('#minutes', '25').catch(() => {}); for (const day of ['2026-12-12', '2026-12-19', '2026-12-26', SAT, NEXT, '2027-01-16']) { await on(p, day); if (await p.isVisible('#next-match')) { await p.click('#next-match'); await plan(p); } await p.click('#keep-match'); }
     if (text) await p.addStyleTag({ content: 'html { font-size: 200%; }' }); await p.click('[data-past="Alexander"]'); await p.click('[data-past="Mohammed"]');
-    const got = await p.evaluate(screen => ({ wide: document.documentElement.scrollWidth - screen, inside: document.querySelector('#past-scroll').scrollWidth - document.querySelector('#past-scroll').clientWidth, small: [...document.querySelectorAll('#past button, #keep-box button, #past label.check, #past .stepper input')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 43.5); }).map(e => e.textContent || e.tagName), columns: document.querySelectorAll('#past-table thead th').length, bold: document.querySelectorAll('#past-table b b').length, short: ['Alexander', 'Charlotte', 'Mohammed'].filter(n => document.querySelector(`[data-past="${n}"] span`).getClientRects().length > 1) }), width);
+    const got = await p.evaluate(screen => ({ wide: document.documentElement.scrollWidth - screen, inside: document.querySelector('#past-scroll').scrollWidth - document.querySelector('#past-scroll').clientWidth, small: [...document.querySelectorAll('#past button, #keep-box button, #past label.check, #even-box label, #past .stepper input')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 43.5); }).map(e => e.textContent || e.tagName), columns: document.querySelectorAll('#past-table thead th').length, bold: document.querySelectorAll('#past-table b b').length, short: ['Alexander', 'Charlotte', 'Mohammed'].filter(n => document.querySelector(`[data-past="${n}"] span`).getClientRects().length > 1) }), width);
     same([got.wide <= 0, text ? true : got.inside <= 0, got.small, got.columns, got.bold, text ? [] : got.short], [true, true, [], 7, 0, []], what); assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
 }, 'browser');

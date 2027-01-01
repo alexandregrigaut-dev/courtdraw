@@ -2,7 +2,7 @@
 // match: the day, the sport, and for each player the minutes and the fair share.
 // An entry keeps what the plan said; the coach can correct it.
 import { markOf, packTeam } from './carry.mjs';
-import { schedule } from './schedule.mjs';
+import { lengthOf, schedule } from './schedule.mjs';
 import { GAMES, MOST, SPORTS, sportOf } from './teams.mjs';
 
 export const PAST_KEPT = 40, PAST_SHOWN = 5, PAST_LONGEST = 240, PAST_ALONG = 10;
@@ -33,7 +33,8 @@ export const writePast = past => JSON.stringify({ v: 1, ...past });
 
 // Only sports with minutes: not in sets and not by lines.
 export const hasPast = s => !s.units && !sportOf(s).sets;
-const teamMark = s => markOf(packTeam(s));
+// The switch alone makes no other plan; what is owed does.
+const teamMark = ({ alone, ...s }) => markOf(packTeam(s));
 // Does the plan on the page belong to a match that is kept already?
 //   'kept'     yes, and it is still the same plan
 //   'changed'  the plan is another one, on the same day: the coach corrects it
@@ -47,7 +48,7 @@ export function pastOf(past, s, today) {
 export function keepPast(past, s, today) {
   const is = pastOf(past, s, today); if (!hasPast(s) || !s.names.length || is === 'kept') return past;
   const old = is === 'changed' ? past.matches.find(m => m.id === past.open) : null, { sport } = GAMES[s.game];
-  const match = { id: old?.id ?? Math.max(0, ...past.matches.map(m => m.id)) + 1, day: old?.day ?? today, sport, mark: teamMark(s), players: schedule(s).players.map(p => [p.name, p.total, p.target]) };
+  const match = { id: old?.id ?? Math.max(0, ...past.matches.map(m => m.id)) + 1, day: old?.day ?? today, sport, mark: teamMark(s), players: schedule(s).players.map(p => [p.name, p.total, p.share ?? p.target]) };
   const matches = old ? past.matches.map(m => (m === old ? match : m)) : [...past.matches, match], many = matches.filter(m => m.sport === sport);
   return { matches: many.length > PAST_KEPT ? matches.filter(m => m !== many[0]) : matches, open: match.id };
 }
@@ -84,6 +85,27 @@ export function pastTable(past, sport, names) {
   };
   return { matches: shown, count: matches.length, rows: (shown.length ? [...names, ...others] : []).map(row) };
 }
+
+// ── The next plan ────────────────────────────────────────────────────────────
+// The matches the plan on the page can look back at: never at itself.
+const earlier = (past, s, today) => (pastOf(past, s, today) === 'new' ? past : dropPast(past, past.open));
+export const canShare = (past, s, today) => hasPast(s) && s.bench.length > 0 && pastTable(earlier(past, s, today), GAMES[s.game].sport, s.names).rows.some(r => r.here && r.fair);
+// In blocks, in quarters, so that half a minute corrected in the table does not turn the
+// whole plan around: how far each player is behind the others, and at most one block.
+function owedIn(past, s) {
+  if (!hasPast(s) || !s.bench.length) return [];
+  const inGoal = sportOf(s).keeper && !s.keeperChanges ? s.court[0] : null, rows = pastTable(past, GAMES[s.game].sport, s.names).rows.filter(r => r.here && r.name !== inGoal), mean = rows.reduce((a, r) => a + r.ahead, 0) / rows.length;
+  return rows.map(r => [r.name, Math.round(Math.max(-1, Math.min(1, (mean - r.ahead) / lengthOf(s))) * 4) / 4]).filter(([, n]) => n);
+}
+function owing({ owed, ...s }, past) { const now = s.alone ? [] : owedIn(past, s); return now.length ? { ...s, owed: now } : s; }
+// A team with what the last matches say. The plan of a match that is kept stays as it was
+// played, whatever the coach corrects or deletes later.
+export function withLast(past, s, today) {
+  if (pastOf(past, s, today) !== 'new') return s;
+  const next = owing(s, past); return JSON.stringify(next.owed) === JSON.stringify(s.owed) ? s : next;
+}
+// The switch: also for a plan that is kept, which then is another one.
+export function shareLast(past, { alone, ...s }, today, on) { return withLast(past, owing(on ? s : { ...s, alone: true }, earlier(past, s, today)), today); }
 
 // With a team that goes to the app on the home screen: the last matches, as text.
 export function packPast(past, sport) {

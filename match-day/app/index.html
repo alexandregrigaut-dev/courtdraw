@@ -547,6 +547,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
       <h3 id="h-minutes">Minutes</h3>
       <p class="note" id="about-minutes">Tap a player who comes late, leaves early or must not sit twice in a row.</p>
       <p class="note" id="late">Late players get a fair share of the time they are there.</p>
+      <div id="even-box" hidden><label class="check"><input type="checkbox" id="even-on" aria-describedby="even-words"> Share time with the last matches</label>
+        <p class="note" id="even-words"></p></div>
       <ul id="minutes-of"></ul>
       <div id="keep-box" role="group" aria-labelledby="keep-words"><p id="keep-words" class="note"></p>
         <button type="button" class="btn ghost" id="keep-match">Keep for next match</button><button type="button" class="btn ghost" id="next-match">Plan the next match</button></div>
@@ -641,7 +643,8 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
     const places = spots.length + (keeper[b] !== null && stays === null ? 1 : 0);
     return sharing[b] ? Math.min(places, sharing[b]) * (unit / sharing[b]) : 0;
   });
-  const target = P.map(p => (p === stays ? 0 : B.reduce((a, b) => a + (there[p][b] ? share[b] : 0), 0)));
+  const fair = P.map(p => (p === stays ? 0 : B.reduce((a, b) => a + (there[p][b] ? share[b] : 0), 0)));
+  const target = P.map(p => (p === stays ? 0 : fair[p] + Math.round((players[p].owed ?? 0) * unit)));
   const first = spots.map((_, s) => (mayPlay[start[s]]?.[0] && start.indexOf(start[s]) === s ? start[s] : null));
   const set = P.map(p => first.includes(p));
   const empty = () => P.map(p => B.map(b => (b === 0 && set[p] ? lineOf[first.indexOf(p)] : -1)));
@@ -816,7 +819,7 @@ function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
     court, goal: keeper,
     players: P.map(p => {
       const inGoal = keeper.filter(k => k === p).length, field = line[p].filter(l => l >= 0).length;
-      return { goal: inGoal, field, total: inGoal + field, target: p === stays ? null : target[p] / unit };
+      return { goal: inGoal, field, total: inGoal + field, target: p === stays ? null : target[p] / unit, ...(target[p] !== fair[p] ? { share: fair[p] / unit } : {}) };
     }),
     missing: court.map(row => row.filter(p => p === null).length),
     changes: court.slice(1).map((row, i) => changesBetween(court[i], row, keeper[i], keeper[i + 1])),
@@ -1116,6 +1119,8 @@ function isState(s) {
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
   if (!areTurns(s)) return false;
+  const owed = x => Array.isArray(x) && x.length === 2 && text(x[0]) && Number.isInteger(x[1] * 4) && x[1] !== 0 && Math.abs(x[1]) <= 1;
+  if ((s.alone !== undefined && s.alone !== true) || (s.owed !== undefined && !(Array.isArray(s.owed) && s.owed.length > 0 && s.owed.every(owed) && new Set(s.owed.map(x => x[0])).size === s.owed.length))) return false;
   const some = (list, of) => list === undefined || (!!sportOf(s).front && Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => of.includes(n)));
   if (!some(s.trained, s.names) || !some(s.onlyProp, trainedOf(s)) || !some(s.onlyHooker, trainedOf(s)) || s.onlyProp?.some(n => s.onlyHooker?.includes(n)) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];
@@ -1260,10 +1265,11 @@ function timeThere(s, name) {
   return { from: first, to: to === null ? blocks : Math.max(first + 1, Math.min(blocks, Math.floor(to / lengthOf(s)))) };
 }
 const secondKeeper = s => (s.second && s.second !== s.court[0] ? s.second : s.bench[0] ?? s.court.slice(1).find(Boolean) ?? null);
+const owedTo = (s, name) => { const all = s.owed?.find(([who]) => who === name); return all ? { owed: all[1] } : {}; };
 function inputOf(s) {
   const blocks = sureOf(s), goal = sportOf(s).keeper, skip = goal ? 1 : 0, index = name => s.names.indexOf(name), lines = linesOf(s);
   const notIn = name => { const not = lines.slice(0, frontOf(s)).filter((_, i) => !rolesOf(s, name).includes(sportOf(s).front[i])); return not.length ? { not } : {}; };
-  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...notIn(name) }));
+  const players = s.names.map(name => ({ ...(liberosOf(s).includes(name) ? { from: blocksOf(s), to: blocksOf(s) } : timeThere(s, name)), noDouble: noteOf(s, name).noDouble, ...notIn(name), ...owedTo(s, name) }));
   const there = (name, b) => name !== null && players[index(name)].from <= b && b < players[index(name)].to;
   const change = goal && s.keeperChanges && canChangeKeeper(s), second = secondKeeper(s);
   return {
@@ -1315,7 +1321,7 @@ function schedule(s) {
   const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: s.edits.some(e => e.block === b) }));
   const players = s.names.map((who, p) => {
     const inGoal = goal ? sure.filter(c => c[0] === who).length : 0, all = sure.filter(c => c.includes(who)).length, x = plan.players[p], libero = liberosOf(s).includes(who);
-    return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null || libero ? null : x.target * length, keeper: x.target === null && all === inGoal, ...(libero ? { libero } : {}), ...timeThere(s, who), note: noteOf(s, who) };
+    return { name: who, goal: inGoal * length, field: (all - inGoal) * length, total: all * length, was: x.total * length, target: x.target === null || libero ? null : x.target * length, ...(x.share === undefined ? {} : { share: x.share * length }), keeper: x.target === null && all === inGoal, ...(libero ? { libero } : {}), ...timeThere(s, who), note: noteOf(s, who) };
   });
   return { blocks, players, words: s.names.length ? words(s, courts, base, players) : [] };
 }
@@ -1691,6 +1697,8 @@ function packTeam(s) {
   const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
   const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
     s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets, ...turnsIn(s, at)] : []), ...(sportOf(s).front ? [trainedOf(s).map(at), +!!s.uncontested, ...(s.onlyProp || s.onlyHooker ? [(s.onlyProp ?? []).map(at), (s.onlyHooker ?? []).map(at)] : [])] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
+  const owed = (s.owed ?? []).map(([name, n]) => [at(name), n]).filter(([i]) => i >= 0), last = { ...(owed.length ? { owed } : {}), ...(s.alone ? { alone: true } : {}) };
+  if (Object.keys(last).length) parts.push(last);
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function turnsIn(s, at) {
@@ -1704,10 +1712,11 @@ function turnsFrom([setters, relieved, servedFor, bySetter, rotations], name) {
 function unpackTeam(text) {
   try {
     const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
-    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets, onlyProp, onlyHooker] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), { sets: bySets, front } = sportOf({ game });
+    const parts = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), last = parts.at(-1)?.constructor === Object ? parts.pop() : {};
+    const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets, onlyProp, onlyHooker] = parts, { sets: bySets, front } = sportOf({ game });
     const name = i => (i === -1 ? null : names[i]);
     const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
-      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}), ...(bySets && onlyProp ? turnsFrom(onlyProp, name) : {}) });
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}), ...(bySets && onlyProp ? turnsFrom(onlyProp, name) : {}) , ...(last.owed ? { owed: last.owed.map(([i, n]) => [name(i), n]) } : {}), ...(last.alone ? { alone: true } : {}) });
     return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
   } catch { return null; }
 }
@@ -1736,7 +1745,7 @@ function readPast(text) {
 }
 const writePast = past => JSON.stringify({ v: 1, ...past });
 const hasPast = s => !s.units && !sportOf(s).sets;
-const teamMark = s => markOf(packTeam(s));
+const teamMark = ({ alone, ...s }) => markOf(packTeam(s));
 function pastOf(past, s, today) {
   const m = past.matches.find(x => x.id === past.open);
   if (!m || m.sport !== GAMES[s.game].sport) return 'new';
@@ -1745,7 +1754,7 @@ function pastOf(past, s, today) {
 function keepPast(past, s, today) {
   const is = pastOf(past, s, today); if (!hasPast(s) || !s.names.length || is === 'kept') return past;
   const old = is === 'changed' ? past.matches.find(m => m.id === past.open) : null, { sport } = GAMES[s.game];
-  const match = { id: old?.id ?? Math.max(0, ...past.matches.map(m => m.id)) + 1, day: old?.day ?? today, sport, mark: teamMark(s), players: schedule(s).players.map(p => [p.name, p.total, p.target]) };
+  const match = { id: old?.id ?? Math.max(0, ...past.matches.map(m => m.id)) + 1, day: old?.day ?? today, sport, mark: teamMark(s), players: schedule(s).players.map(p => [p.name, p.total, p.share ?? p.target]) };
   const matches = old ? past.matches.map(m => (m === old ? match : m)) : [...past.matches, match], many = matches.filter(m => m.sport === sport);
   return { matches: many.length > PAST_KEPT ? matches.filter(m => m !== many[0]) : matches, open: match.id };
 }
@@ -1775,6 +1784,19 @@ function pastTable(past, sport, names) {
   };
   return { matches: shown, count: matches.length, rows: (shown.length ? [...names, ...others] : []).map(row) };
 }
+const earlier = (past, s, today) => (pastOf(past, s, today) === 'new' ? past : dropPast(past, past.open));
+const canShare = (past, s, today) => hasPast(s) && s.bench.length > 0 && pastTable(earlier(past, s, today), GAMES[s.game].sport, s.names).rows.some(r => r.here && r.fair);
+function owedIn(past, s) {
+  if (!hasPast(s) || !s.bench.length) return [];
+  const inGoal = sportOf(s).keeper && !s.keeperChanges ? s.court[0] : null, rows = pastTable(past, GAMES[s.game].sport, s.names).rows.filter(r => r.here && r.name !== inGoal), mean = rows.reduce((a, r) => a + r.ahead, 0) / rows.length;
+  return rows.map(r => [r.name, Math.round(Math.max(-1, Math.min(1, (mean - r.ahead) / lengthOf(s))) * 4) / 4]).filter(([, n]) => n);
+}
+function owing({ owed, ...s }, past) { const now = s.alone ? [] : owedIn(past, s); return now.length ? { ...s, owed: now } : s; }
+function withLast(past, s, today) {
+  if (pastOf(past, s, today) !== 'new') return s;
+  const next = owing(s, past); return JSON.stringify(next.owed) === JSON.stringify(s.owed) ? s : next;
+}
+function shareLast(past, { alone, ...s }, today, on) { return withLast(past, owing(on ? s : { ...s, alone: true }, earlier(past, s, today)), today); }
 function packPast(past, sport) {
   const all = past.matches.filter(m => m.sport === sport).slice(-PAST_ALONG), names = [...new Set(all.flatMap(m => m.players.map(p => p[0])))];
   return all.length ? btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([1, sport, names, past.open, all.map(m => [m.id, m.day, m.mark, m.players.map(([name, ...more]) => [names.indexOf(name), ...more])])])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
@@ -1855,6 +1877,8 @@ function keep() {
 const PAST = `${KEY}_last`;
 function loadPast() { if (!isShared) try { past = readPast(localStorage.getItem(PAST)); } catch { /* storage blocked */ } }
 let past = noPast(); loadPast();
+const today = () => dayOf(new Date());
+if (!isShared) state = settle(state, withLast(past, state, today()));
 function savePast(next) {
   try { if (next.matches.length) localStorage.setItem(PAST, writePast(next)); else localStorage.removeItem(PAST); past = next; return true; }
   catch { tell('Your browser blocks storage: nothing was kept.'); return false; }
@@ -1871,7 +1895,7 @@ const pageSport = isShared ? undefined : document.body.dataset.for; let wanted;
   if (!isApp && Object.hasOwn(GAMES, game ?? '') && Object.hasOwn(GAMES[game].formations, formation)) { queuePlay({ game, formation }); location.replace('/app?loadplay=1'); }
 }
 function change(next, what, { sameStep = false, say = '' } = {}) {
-  next = settle(state, next); hideOffer();
+  next = settle(state, withLast(past, next, today())); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   if (GAMES[next.game].sport !== GAMES[state.game].sport) askSport(false);
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
@@ -1884,7 +1908,7 @@ function takeBack() {
   const last = undo.pop();
   if (!last) return;
   if (last.past) { loadPast(); savePast(putPast(past, last.past.id, last.past.before, last.past.open)); }
-  state = last.state; chosen = null; typing = null; hideOffer();
+  state = settle(last.state, withLast(past, last.state, today())); chosen = null; typing = null; hideOffer();
   keep(); show(); tell(`Undone: ${last.what}.`);
 }
 function hint() {
@@ -2105,13 +2129,14 @@ function drawPlan() {
     $('no-double').checked = p.note.noDouble;
   }
 }
-const today = () => dayOf(new Date()), signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`, rounded = n => Math.round(n) || 0, count1 = (n, word) => `${n} ${word}${n === 1 ? '' : word === 'match' ? 'es' : 's'}`;
+const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`, rounded = n => Math.round(n) || 0, count1 = (n, word) => `${n} ${word}${n === 1 ? '' : word === 'match' ? 'es' : 's'}`;
 let pastOpen = false, pastRow = null;
 function showPast() {
   const on = hasPast(state), { sport } = GAMES[state.game], is = on ? pastOf(past, state, today()) : 'new', match = past.matches.find(m => m.id === past.open);
   $('keep-box').hidden = !on;
   $('keep-words').textContent = is === 'kept' ? `This match is kept: ${dayWords(match.day)}.` : is === 'changed' ? 'You kept this match, and then you changed the plan.' : 'After the match: the minutes stay on this device, and you see who has played less.';
   $('keep-match').setAttribute('aria-disabled', is === 'kept'); $('keep-match').textContent = is === 'kept' ? 'Kept' : is === 'changed' ? 'Keep the changes' : 'Keep for next match'; $('next-match').hidden = is === 'new';
+  showShare();
   const { matches, count, rows } = on ? pastTable(past, sport, state.names) : { matches: [], rows: [] }, box = $('past');
   box.hidden = !rows.length; if (!rows.length) { pastOpen = false; pastRow = null; return; }
   $('open-past').textContent = 'Last matches'; $('open-past').setAttribute('aria-expanded', pastOpen); $('past-all').hidden = !pastOpen; if (!pastOpen) return;
@@ -2134,13 +2159,21 @@ function pastFix(m, name, c) {
   field.dataset.key = `field ${key}`; tick.dataset.key = `away ${key}`; field.setAttribute('aria-label', `Minutes of ${name}, ${day}`); tick.setAttribute('aria-label', `${name} was not there, ${day}`);
   const box = el('div', '', el('b', '', day), el('div', 'stepper', by(-1, 'less', '−'), field, by(1, 'more', '+')), el('label', 'check', tick, 'Was not there')); box.dataset.id = m.id; return box;
 }
+function showShare() {
+  const less = (state.owed ?? []).filter(([name, n]) => n > 0 && state.names.includes(name)).map(([name]) => name), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
+  $('even-box').hidden = !canShare(past, state, today()); $('even-on').checked = !state.alone;
+  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had a fair share.';
+}
+$('even-on').addEventListener('change', e => change(shareLast(past, state, today(), e.target.checked), 'the last matches in the plan'));
 function pastStep(next, id, what, say, team = state) {
+  team = settle(state, withLast(next, team, today())); if (team.remade && !state.remade) say = `${say} ${REMADE}`.trim();
   const step = { state, what, past: { id, before: past.matches.find(m => m.id === id) ?? null, open: past.open } }, last = undo.at(-1);
   if (JSON.stringify(next) === JSON.stringify(past) && team === state) return show();
   if (!savePast(next)) return;
-  if (!(what.startsWith('the minutes of') && last?.what === what && last.past?.id === id && last.state === state)) undo = [...undo, step].slice(-KEPT);
-  state = team; chosen = null; keep(); show(); tell(say);
+  if (!(what.startsWith('the minutes of') && last?.what === what && last.past?.id === id && state === corrected)) undo = [...undo, step].slice(-KEPT);
+  state = corrected = team; chosen = null; keep(); show(); tell(say);
 }
+let corrected = null;
 $('keep-match').addEventListener('click', () => {
   loadPast(); if (pastOf(past, state, today()) === 'kept') return; const changed = pastOf(past, state, today()) === 'changed', next = keepPast(past, state, today()); pastOpen = true;
   pastStep(next, next.open, changed ? 'the changes in the kept match' : 'keeping the match', `${changed ? 'The changes are kept.' : 'Kept.'} See the last matches below.`); if (past.open) sheetIsOut();
@@ -2425,7 +2458,7 @@ if (isApp && !isShared) {
     $('carried').hidden = false;
     const answer = yes => {
       forgetCarried(text); $('carried').hidden = true;
-      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; if (emptyHere) savePast(along); chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
+      if (yes) { undo = [...undo, { state, what: 'the line-up from the browser' }].slice(-KEPT); state = team; if (emptyHere) savePast(along); state = settle(state, withLast(past, state, today())); chosen = null; typing = null; go('plan', true); tell('Your line-up is here.'); }
       else $(`h-${step}`).focus({ preventScroll: true });
     };
     $('carried-yes').addEventListener('click', () => answer(true)); $('carried-no').addEventListener('click', () => answer(false));
