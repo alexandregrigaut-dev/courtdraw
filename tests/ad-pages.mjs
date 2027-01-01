@@ -155,8 +155,8 @@ test('"More plays, step by step" stands in the middle under the picture, "Play a
 }, 'browser');
 test('"Free on one court" stands right under the button; on the ad pages it stays under the picture on a phone', async b => {
   for (const [w, h] of [[320, 568], [390, 664], [820, 1106], [1366, 768]]) { const ctx = await b.newContext({ viewport: { width: w, height: h } }); await ctx.route(u => u.origin !== BASE, r => r.abort()); const page = await ctx.newPage();
-    for (const sport of Object.keys(PAGE)) { await page.goto(`${BASE}/${sport}-tactics-board/`); const o = await page.evaluate(() => { const r = q => { const x = document.querySelector('.ad-hero ' + q).getBoundingClientRect(); return { top: x.top, bottom: x.bottom }; }; return { btn: r('.btn-primary'), line: r('.under'), play: r('.play'), pic: r('.picture'), n: document.querySelectorAll('.ad-hero .under').length }; }), ad = /^(basketball|football)$/.test(sport);
-      assert(o.n === 1 && (ad ? w > 680 || o.line.top >= o.pic.bottom : o.line.top >= o.btn.bottom && o.line.top - o.btn.bottom <= 16 && o.line.bottom <= o.play.top + 1), `${sport} ${w}: ${JSON.stringify(o)}`); }
+    for (const sport of Object.keys(PAGE)) { await page.goto(`${BASE}/${sport}-tactics-board/`); const o = await page.evaluate(() => { const r = q => { const x = document.querySelector('.ad-hero ' + q).getBoundingClientRect(); return { top: x.top, bottom: x.bottom }; }; return { btn: r('.btn-primary'), line: r('.under'), play: r('.play'), pic: r('.picture'), n: document.querySelectorAll('.ad-hero .under').length, cut: [...document.querySelectorAll('.ad-hero .under span')].filter(e => e.getClientRects().length > 1 || e.getBoundingClientRect().right > innerWidth).length }; }), ad = /^(basketball|football)$/.test(sport);
+      assert(o.n === 1 && !o.cut && (ad ? w > 680 || o.line.top >= o.pic.bottom : o.line.top >= o.btn.bottom && o.line.top - o.btn.bottom <= 16 && o.line.bottom <= o.play.top + 1), `${sport} ${w}: ${JSON.stringify(o)}`); }
     await ctx.close(); }
 }, 'browser');
 test('padel: how the points count is said as it is now', () => {

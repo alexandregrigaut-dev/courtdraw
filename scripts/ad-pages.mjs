@@ -742,7 +742,7 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
     </div>
   </div>
 </section>`;
-  const ready = `<div><a href="/app?play=${ad.play[0]}" class="play">${esc(ad.play[1])}</a></div>`, free = `<p class="under">${esc(ad.under)}</p>`;
+  const ready = `<div><a href="/app?play=${ad.play[0]}" class="play">${esc(ad.play[1])}</a></div>`, free = `<p class="under">${ad.ads ? esc(ad.under) : ad.under.split(/(?<=\.) /).map(t => `<span class="whole">${esc(t)}</span>`).join(' ')}</p>`;
   const parts = ad.plays ? [steps, playList(ad.plays[1].map(id => plays.find(p => p.id === id)), ad.plays[0])] : [playList(plays.filter(p => p.sport === sport)), steps];
 
   const main = `<main>
