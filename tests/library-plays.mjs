@@ -114,7 +114,7 @@ const PAGE = { 'American Football': 'american-football', Badminton: 'badminton',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
 const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d));
 // Our ads lead to the pages of basketball and football: they name six plays each, and lead on to the list of all.
-const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs'))), NOT_ON_PAGE = PLAYS.filter(p => AD[p.sport] && !AD[p.sport].plays[1].includes(p.id)).map(p => p.id);
+const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs'))), NOT_ON_PAGE = PLAYS.filter(p => AD[p.sport]?.plays && !AD[p.sport].plays[1].includes(p.id)).map(p => p.id);
 test('the page of a sport lists its own plays, each with a link that opens it; the others have no such list', () => {
   for (const d of pages) {
     const html = read(`${d}/index.html`).replace(/&#39;/g, "'"), sport = Object.keys(PAGE).find(s => `${PAGE[s]}-tactics-board` === d);

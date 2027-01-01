@@ -30,14 +30,14 @@
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet"></noscript>
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "CourtDraw \u2014 Handball Tactics Board",
+      "name": "CourtDraw — Handball Tactics Board",
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Web",
       "url": "https://courtdraw.app/courtdraw-app.html",
@@ -79,7 +79,7 @@
           "name": "Is there a free handball tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Handball tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, for example handball, with 3 saved plays and sharing by link. You don't need an account or a card to start."
           }
         },
         {
@@ -87,15 +87,31 @@
           "name": "How do I draw handball plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Handball court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open the handball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link."
           }
         },
         {
           "@type": "Question",
-          "name": "Does the handball tactics board work on iPad and offline?",
+          "name": "Which handball formations are ready to use?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "For the defence 6-0, 5-1 and 4-2, for the attack 3-3 and 4-2, each with a goalkeeper. For a 3-2-1, drag the defenders into place."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a beach handball court too?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, beach handball has a court and a team of its own. Free covers one court of your choice, Pro opens them all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on iPad and offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -204,6 +220,67 @@
     .sp-cta { text-align: center; padding: 80px 0; }
     .sp-cta h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
     .sp-cta p { color: var(--muted); max-width: 480px; margin: 0 auto 36px; }
+    /* first screen, benefits and plans: scripts/ad-pages.mjs */
+    .ad-hero { padding: 28px 0 48px; text-align: center; }
+    .ad-hero .small { color: #93c5fd; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+    .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
+    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
+    .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
+    .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .breadcrumb nav { background: none; border: 0; }
+    .sp-benefits { padding-top: 16px; }
+    .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+    .device svg { display: block; border-radius: 16px; }
+    .device .wide { display: none; }
+    .device .upright { width: auto; height: min(420px, 74vw); }
+    .chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    .chip { padding: 5px 12px; border: 1px solid var(--border2); border-radius: 100px; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; }
+    .ad-hero .says { width: 0; min-width: min(100%, 290px); margin: 0 auto; }
+    .ad-hero .says .hero-say { max-width: none; }
+    .says .under-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 2px; }
+    .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .says #hero-again { padding: 0; }
+    @media (max-width: 680px) {   /* the play as high as possible: the line about the free court under it, as on the homepage */
+      .ad-hero .container { display: flex; flex-direction: column; }
+      .ad-hero .container > :first-child { display: contents; }
+      .ad-hero .btn-primary { align-self: center; }
+      .ad-hero .under { order: 1; margin-top: 10px; }
+    }
+    @media (min-width: 681px) {
+      .device .upright { display: none; }
+      .device .wide { display: block; width: auto; height: min(400px, 46vw); max-width: 100%; }
+    }
+    @media (min-width: 1000px) {
+      .ad-hero { padding: 56px 0 64px; }
+      .ad-hero .container { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px 48px; text-align: left; }
+      .ad-hero .line { margin-left: 0; }
+      .ad-hero .play { display: block; padding-left: 0; }
+      .device { margin-top: 0; }
+      .ad-hero .container > :first-child { margin-bottom: 107px; }   /* beside the picture, not beside its sentence */
+      .device .wide { height: 340px; }
+    }
+    .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+    .box { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; }
+    .box h2, .box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+    .box p, .box li { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; }
+    .box ul { padding-left: 20px; }
+    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }
+    .whole { white-space: nowrap; }
+    .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
+    .plans-line { text-align: center; color: #cbd5e1; margin-top: 24px; }
+    .picture [data-ball], .picture:not(.ready) .hero-say, #hero-again { visibility: hidden; }
+    .picture.ready [data-ball] { visibility: visible; }
+    .hero-say { display: grid; max-width: 330px; margin: 14px auto 0; color: #e2e8f0; font-size: 0.95rem; line-height: 1.4; }
+    .hero-say p { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
+    .hero-say p.now { visibility: visible; }
+    .hero-say b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #1e3a8a; color: #fff; font-size: 0.8em; line-height: 20px; text-align: center; }
+    #hero-again { min-height: 44px; padding: 0 16px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    #hero-again.on { visibility: visible; }
+    .device .upright { height: min(420px, 74vw, calc((100vw - 70px) / 1.289)); }
+    @media (min-width: 1000px) { .device .wide { height: 420px; } }
+    /* end of first screen, benefits and plans */
   </style>
 </head>
 <body>
@@ -236,7 +313,7 @@
     </div>
     <div class="nav-cta">
       <a href="/login.html" class="btn btn-ghost" style="padding:9px 18px;font-size:.875rem;">Sign in</a>
-      <a href="/courtdraw-app.html?court=handball" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
+      <a href="/app?court=handball" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
     </div>
   </div>
 </nav>
@@ -254,56 +331,30 @@
 </div>
 
 <main>
-<section class="sp-hero">
+<section class="sp-hero ad-hero">
   <div class="container">
-    <div class="sp-hero-badge">
-      <span class="badge"><span class="badge-dot"></span>🤾 Handball</span>
+    <div>
+      <p class="small">Free online handball tactics board</p>
+      <h1>Handball Tactics Board and Formation Maker</h1>
+      <p class="line">Draw your defence, your fast break and your attack, and send them to your team by link.</p>
+      <a href="/app?court=handball" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <div><a href="/app?play=handball_60_defence" class="play">Open the 6-0 Defence</a></div>
+      <p class="under">Free on one court. No download, no account, no card.</p>
     </div>
-    <h1>Handball Tactics Board</h1>
-    <div class="sp-hero-sub">
-      <p>Handball is a game of structured systems — both in attack and defence — where every player has a defined role and triggers specific movement from their teammates. Trying to explain a 6-0 block defence or a crossing play at the 9-metre line in words alone leaves players guessing. CourtDraw gives you an accurate 7v7 handball court where you can diagram every formation and movement before the session begins.</p>
-    </div>
-    
-    
-    <div class="sp-hero-actions" style="margin-top:28px;">
-      <a href="/courtdraw-app.html?court=handball" class="btn btn-primary btn-lg">Start Drawing Handball Free →</a>
-      <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
-    </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <div class="picture">
+      <div class="device" role="img" aria-label="A 6-0 defence drawn on a handball court in CourtDraw: one defender steps out to the player with the ball and the others move across to close the gap.">
+      <svg class="upright" aria-hidden="true" data-moves="" viewBox="55 40 490 380" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/><rect x="70" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="910" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/><path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/><path d="M150,85 A199,199 0 0,1 269,268 L269,332 A199,199 0 0,1 150,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><path d="M850,85 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 850,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><circle cx="221" cy="300" r="5" fill="white"/><circle cx="779" cy="300" r="5" fill="white"/><g data-a="0"><defs><marker id="up-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M345,300 L325,435" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="up-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M188,430 L262,430" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="up-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M222,338 L218,385" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="up-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M222,262 L222,325" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="up-u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M188,170 L212,235" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u5)" stroke-linecap="round"/></g><g data-ball="" data-size="1.25" transform="translate(372.5 327.5)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.25)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#C85420" stroke="#222" stroke-width="1.5"/><path d="M12 1 Q17 5,17 12 Q17 19,12 23" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/><path d="M12 1 Q7 5,7 12 Q7 19,12 23" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/><path d="M2 9 Q12 11,22 9" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/><path d="M2 15 Q12 13,22 15" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="7"><g class="player" transform="translate(325 165) rotate(-90) scale(1.25)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">RB</text></g></g><g data-t="8"><g class="player" transform="translate(345 300) rotate(-90) scale(1.25)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="9"><g class="player" transform="translate(325 435) rotate(-90) scale(1.25)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">LB</text></g></g><g data-t="0"><g class="player" transform="translate(92 300) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="1"><g class="player" transform="translate(120 115.02000000000001) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">1</text></g></g><g data-t="6"><g class="player" transform="translate(120 484.98) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">6</text></g></g><g data-t="2"><g class="player" transform="translate(188 169.98) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">2</text></g></g><g data-t="3"><g class="player" transform="translate(222 262.02) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">3</text></g></g><g data-t="4"><g class="player" transform="translate(222 337.98) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">4</text></g></g><g data-t="5"><g class="player" transform="translate(188 430.02) rotate(-90) scale(1.25)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">5</text></g></g></g></svg>
+      <svg class="wide" aria-hidden="true" data-moves="" viewBox="40 55 380 490" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/><rect x="70" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="910" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/><path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/><path d="M150,85 A199,199 0 0,1 269,268 L269,332 A199,199 0 0,1 150,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><path d="M850,85 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 850,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><circle cx="221" cy="300" r="5" fill="white"/><circle cx="779" cy="300" r="5" fill="white"/><g data-a="0"><defs><marker id="wide-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M345,300 L325,435" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="wide-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M188,430 L262,430" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="wide-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M222,338 L218,385" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="wide-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M222,262 L222,325" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="wide-c5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M188,170 L212,235" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c5)" stroke-linecap="round"/></g><g data-ball="" data-size="1.2" transform="translate(371.4 326.4)"><g class="ball" transform="translate(0 0) scale(1.2)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#C85420" stroke="#222" stroke-width="1.5"/><path d="M12 1 Q17 5,17 12 Q17 19,12 23" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/><path d="M12 1 Q7 5,7 12 Q7 19,12 23" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/><path d="M2 9 Q12 11,22 9" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/><path d="M2 15 Q12 13,22 15" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="7"><g transform="translate(325 165) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RB</text></g></g><g data-t="8"><g transform="translate(345 300) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="9"><g transform="translate(325 435) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LB</text></g></g><g data-t="0"><g transform="translate(92 300) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="1"><g transform="translate(120 115.02000000000001) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">1</text></g></g><g data-t="6"><g transform="translate(120 484.98) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">6</text></g></g><g data-t="2"><g transform="translate(188 169.98) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">2</text></g></g><g data-t="3"><g transform="translate(222 262.02) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">3</text></g></g><g data-t="4"><g transform="translate(222 337.98) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">4</text></g></g><g data-t="5"><g transform="translate(188 430.02) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">5</text></g></g></svg>
+      </div>
+      <div class="says">
+      <div class="hero-say"><p><b>1</b> Red CB passes to LB.</p><p><b>2</b> Defender 5 steps out to LB. <b>3</b> Defender 4 moves across to close the gap. <b>4</b> Defenders 3 and 2 move the same way.</p></div>
+      <div class="under-play"><a href="/plays/#handball">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
+      </div>
+      <script type="application/json" id="hero-moves">{"play":"handball_60_defence","ball":[345,300],"beside":[22,22],"beats":[{"ms":900,"run":[],"lines":[0],"ball":[[345,300],[325,435]],"held":[1,1]},{"ms":900,"run":[[5,[[188,430.02],[262,430]]],[4,[[222,337.98],[218,385]]],[3,[[222,262.02],[222,325]]],[2,[[188,169.98],[212,235]]]],"lines":[1,2,3,4],"soon":true}],"read":[1740,5352]}</script>
   </div>
 </section>
 
-<section class="sp-section sp-content">
-  <div class="container">
-    <div class="sp-body">
-      <h2>Defensive Systems</h2>
-<p>Handball defence is defined by its formation — the shape in which the six outfield defenders position themselves relative to the 6-metre line:</p>
-<ul>
-<li><strong>6-0 defence</strong> — all six defenders on or just inside the 6-metre line, forming a compact wall. Show the spacing (roughly 2–3 metres between each player) and the sliding coordination when the ball moves between positions.</li>
-<li><strong>5-1 defence</strong> — one defender moves out to pressure the opponent's centre-back at 9 metres; the remaining five hold the 6-metre line. Show how this changes the spacing requirements for the five back players.</li>
-<li><strong>3-2-1 defence</strong> — aggressive man-to-man hybrid; one defender at 9m, two at 7m, three at 6m. Show the specific assignment for each attacker and how the formation adjusts when the ball is passed.</li>
-</ul>
-<h2>Attacking Formations</h2>
-<p>Handball attack is built around the <strong>3-3 structure</strong>: three backcourt players (left-back, centre-back, right-back) outside the 9-metre line, two wings, and one pivot inside or near the 6-metre line. Every attack pattern is a variant of how these six positions interact:</p>
-<ul>
-<li><strong>Crossing play at 9m</strong> — centre-back and a back player cross paths to force a defensive switch; the player receiving after the cross has a half-second of separation to shoot. Diagram the cross paths and the pivot's screen to delay pursuit.</li>
-<li><strong>Pivot screen</strong> — the pivot (PV) sets a body screen on the defender covering the shooting back player; show the timing relative to the ball position.</li>
-<li><strong>Wing break</strong> — when a wing player cuts inside after their marker pushes the 6-metre line, creating a run behind the defence; show the wing's cut path and the trigger pass from the centre-back.</li>
-</ul>
-<h2>Fast Break Organisation</h2>
-<p>The fast break is handball's highest-percentage scoring opportunity — a transition directly from defence to a numerical advantage before the opposition defence can reset:</p>
-<ul>
-<li><strong>Wing fast break</strong> — the wing player sprints immediately on change of possession; the goalkeeper or pivoting defender targets them with a long outlet pass. Show the wing's run path, the pass target zone, and the finish angle at the post.</li>
-<li><strong>Organised counter-attack</strong> — a slightly slower transition where two or three players push forward together; diagram their lanes and the passing options available at each stage of the break.</li>
-</ul>
-<h2>7-Metre Throw (Penalty)</h2>
-<p>The 7-metre throw is a guaranteed shooting opportunity and should be rehearsed as a tactical element. Show the shooter's approach angle, the two primary aiming zones (low corner vs high corner), and — for training purposes — the goalkeeper's statistical tendencies for guessing direction. You can use CourtDraw to show the data: if your goalkeeper dives right 70% of the time, aim left.</p>
-    </div>
-  </div>
-</section>
-
-
-  <section class="sp-section sp-plays">
+<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
@@ -396,33 +447,94 @@
     </div>
   </section>
 
-<section class="sp-section sp-how">
+<section class="sp-section sp-benefits">
+  <div class="container three">
+      <div class="box">
+        <h2>Attack or defence, ready to move</h2>
+        <p>Pick a <span class="whole">6-0</span>, a <span class="whole">5-1</span> or a <span class="whole">3-3</span> attack, and drag each player from there.</p>
+      <ul class="chips"><li class="chip">Attack 4-2</li><li class="chip">Attack 3-3</li><li class="chip">Def 6-0</li><li class="chip">Def 5-1</li><li class="chip">Def 4-2</li></ul>
+      </div>
+      <div class="box">
+        <h2>Nobody has to guess the shift</h2>
+        <p>Show who steps out and who closes the gap. Your players open the link on their phone, without an account.</p>
+      </div>
+      <div class="box">
+        <h2>Start from a handball play</h2>
+        <p>Open the fast break, the pivot screen or the attack on the gaps, then change it for your team.</p>
+      </div>
+  </div>
+</section>
+
+<section class="sp-section sp-how steps">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>How to Draw a Handball Play Online</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
-        <h3>Choose Handball</h3>
-        <p>Open CourtDraw and select the Handball court. The board loads instantly in your browser — no install, no account required.</p>
+        <h3>Open the court</h3>
+        <p>Seven players a side are already on it. Drag them to the 6-metre line or to the backcourt.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
-        <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
+        <h3>Draw the play</h3>
+        <p>Solid arrows are passes, dashed arrows are runs. Or begin with a ready-made play and change it.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
-        <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <h3>Send it</h3>
+        <p>Tap Share and send the link to your team, or save the play for later.</p>
       </div>
-      <div class="how-step">
-        <div class="how-num">4</div>
-        <h3>Share</h3>
-        <p>Share a play by link or export it as a PNG, free on every plan. Players open it on their phone, with nothing to download. PDF is part of Pro.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sp-section sp-plans">
+  <div class="container">
+    <div class="section-header">
+      <h2>What Is Free, and What Pro Adds</h2>
+    </div>
+    <div class="three">
+      <div class="box">
+        <h3>Free</h3>
+        <ul><li>One court of your choice, for example handball.</li><li>3 saved plays</li><li>Watch 2 plays in each of 15 sports move, step by step</li><li>Every ready-made play to open</li><li>Formations</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
       </div>
+      <div class="box">
+        <h3>Pro adds</h3>
+        <ul><li>All 38 courts</li><li>Watch all 80 plays move, step by step</li><li>Training Sessions: plan it, start it on court, send it by link</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
+      </div>
+    </div>
+    <p class="plans-line">Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.</p>
+  </div>
+</section>
+
+<section class="sp-section sp-content">
+  <div class="container">
+    <div class="sp-body">
+<p>Handball is a game of structured systems — both in attack and defence — where every player has a defined role and triggers specific movement from their teammates. Trying to explain a 6-0 block defence or a crossing play at the 9-metre line in words alone leaves players guessing. CourtDraw gives you an accurate 7v7 handball court where you can diagram every formation and movement before the session begins.</p>
+<h2>Defensive Systems</h2>
+<p>Handball defence is defined by its formation — the shape in which the six outfield defenders position themselves relative to the 6-metre line:</p>
+<ul>
+<li><strong>6-0 defence</strong> — all six defenders stand just outside the 6-metre line, closest together in the middle. Show who steps out to the ball and how the others move across when it is passed.</li>
+<li><strong>5-1 defence</strong> — one defender moves out to pressure the opponent's centre-back at 9 metres; the remaining five hold the 6-metre line. Show how this changes the spacing requirements for the five back players.</li>
+<li><strong>3-2-1 defence</strong> — three lines: one defender in front, two behind, three at the 6-metre line. It attacks the ball further out and leaves more space behind. Show the specific assignment for each attacker and how the formation adjusts when the ball is passed.</li>
+</ul>
+<h2>Attacking Formations</h2>
+<p>Handball attack is built around the <strong>3-3 structure</strong>: three backcourt players (left-back, centre-back, right-back) outside the 9-metre line, two wings, and one pivot at the 6-metre line, between the defenders. Most attacks are built from a few movements of these six:</p>
+<ul>
+<li><strong>Crossing play at 9m</strong> — centre-back and a back player cross paths to force a defensive switch; if the defenders hesitate, the player who receives after the cross is free to shoot. Diagram the cross paths and the pivot's screen to delay pursuit.</li>
+<li><strong>Pivot screen</strong> — the pivot (PV) sets a body screen on the defender covering the shooting back player; show the timing relative to the ball position.</li>
+<li><strong>Wing break</strong> — the wing leaves the corner without the ball and runs along the 6-metre line between the defenders, to become a second pivot. Show the path of the wing and the pass that starts the run.</li>
+</ul>
+<h2>Fast Break Organisation</h2>
+<p>The fast break goes straight from defence to attack, before the other team is back and in order:</p>
+<ul>
+<li><strong>Wing fast break</strong> — the wing player sprints immediately on change of possession; the goalkeeper throws long into the run. Show the path of the wing, where the ball should come down, and how the wing cuts in for a better angle.</li>
+<li><strong>Organised counter-attack</strong> — a slightly slower transition where two or three players push forward together; diagram their lanes and the passing options available at each stage of the break.</li>
+</ul>
+<h2>7-Metre Throw (Penalty)</h2>
+<p>At a 7-metre throw only the goalkeeper stands between the shooter and the goal. All the other players are outside the 9-metre line. Draw where yours stand, who goes for the rebound, and who runs back first if the goalkeeper saves it.</p>
     </div>
   </div>
 </section>
@@ -430,21 +542,28 @@
 <section class="sp-section sp-faq">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>FAQ</span>
       <h2>Handball Tactics Board — Questions</h2>
     </div>
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free handball tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Handball board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, for example handball, with 3 saved plays and sharing by link. You don&#39;t need an account or a card to start.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw handball plays online?</h3>
-        <p>Open CourtDraw, select the Handball court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open the handball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Which handball formations are ready to use?</h3>
+        <p>For the defence 6-0, 5-1 and 4-2, for the attack 3-3 and 4-2, each with a goalkeeper. For a 3-2-1, drag the defenders into place.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is there a beach handball court too?</h3>
+        <p>Yes, beach handball has a court and a team of its own. Free covers one court of your choice, Pro opens them all.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -482,14 +601,11 @@
   </div>
 </section>
 
-
-
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
-    <h2>Start Drawing <span class="gradient-text">Handball Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
-    <a href="/courtdraw-app.html?court=handball" class="btn btn-primary btn-lg">Open Handball Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <h2>Start Drawing Handball Plays Free</h2>
+    <p>Free on one court. No download, no account, no card.</p>
+    <a href="/app?court=handball" class="btn btn-primary btn-lg">Start Drawing Free</a>
   </div>
 </section>
 
@@ -548,7 +664,7 @@
     </div>
     <!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow -->
     <div class="footer-bottom">
-      <p>© 2026 CourtDraw. All rights reserved.</p>
+      <p>© 2027 CourtDraw. All rights reserved.</p>
       <div class="footer-legal">
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
@@ -559,6 +675,31 @@
     </div>
   </div>
 </footer>
+
+<!-- moving -->
+<script>
+// The play at the top runs once, when the page is there and somebody can see it.
+addEventListener('load', function () {
+  var picture = document.querySelector('.picture'), again = document.getElementById('hero-again'), says = [].slice.call(document.querySelectorAll('.hero-say p')), moves = JSON.parse(document.getElementById('hero-moves').textContent), s = document.createElement('script');
+  s.src = '/src/play-motion.js';
+  s.onload = function () {
+    var motion = playMotion({ moves: moves, read: moves.read, svgs: [].slice.call(picture.querySelectorAll('[data-moves]')), show: function (now) {
+      says.forEach(function (p, i) { p.classList.toggle('now', i === now.at); });
+      again.classList.toggle('on', now.over && !now.playing);
+    } });
+    picture.classList.add('ready');
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
+    if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
+    // It rests while it is out of sight.
+    new IntersectionObserver(function (seen) {
+      var inView = seen[seen.length - 1].isIntersecting;
+      if (inView && !motion.playing() && !motion.over()) motion.play(); else if (!inView && motion.playing()) motion.stop();
+    }, { threshold: 0.35 }).observe(picture.querySelector('.device'));
+  };
+  document.head.appendChild(s);
+});
+</script>
+<!-- /moving -->
 
 </body>
 </html>

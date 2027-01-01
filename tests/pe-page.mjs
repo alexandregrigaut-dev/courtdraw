@@ -82,6 +82,10 @@ test('the price block is the one of the homepage, apart from the list under Pro'
   assert(page().match(/const PRICING = \{[\s\S]*?\};/)[0] === read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0], 'the amounts');
 });
 
+test('Pro: the sessions stand near the top of the list, in the words of a teacher', () => {
+  const pro = [...main().matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1]), at = pro.findIndex(l => /^All \d+ courts$/.test(l)); assert(at >= 0 && pro[at + 2] === 'Sessions: plan your lesson, start it on court, send it by link', pro.join(' | '));
+});
+
 test('the page is linked: sitemap, homepage, guide, and its address without a slash', () => {
   assert(read('sitemap.xml').includes('<loc>https://courtdraw.app/pe-teachers/</loc>'), 'sitemap'); assert(/<footer>[\s\S]*href="\/pe-teachers\/"/.test(read('index.html')), 'homepage');
   assert(read('guides/coaching-a-sport-you-have-never-played/index.html').includes('href="/pe-teachers/"'), 'guide'); assert(main().includes('href="/guides/coaching-a-sport-you-have-never-played/"'), 'the link to the guide');

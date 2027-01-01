@@ -106,6 +106,13 @@ test('an own play in steps glides from step to step, one with a single step stan
   const { ctx, page } = await opened('iPhone', { storage: at(2) }); await start(page); await drawn(page); const look = () => page.locator('.sr-stage canvas').evaluate(c => c.toDataURL()); await page.waitForFunction(() => /Pause/.test(document.querySelector('.sr-play').textContent)); const a = await look();
   await page.waitForFunction(a => document.querySelector('.sr-stage canvas').toDataURL() !== a, a); await page.waitForFunction(() => /again/.test(document.querySelector('.sr-play').textContent)); await next(page); same((await says(page)).name, 'Thumbs up', 'block'); await drawn(page); assert(!await page.locator('.sr-play').isVisible(), 'a button without a movement'); await ctx.close();
 });
+// A browser may date a picture a little before the timer that asked for it. The play stopped there for good (seen on GitHub).
+test('an own play runs to its end when the first picture is dated before its start', async () => {
+  const { ctx, page } = await opened('iPhone', { storage: at(2) });
+  await page.evaluate(() => { const ask = window.requestAnimationFrame.bind(window), now = performance.now.bind(performance); let began = 0; performance.now = () => began = now();
+    window.requestAnimationFrame = f => ask(t => { const early = began && String(f).includes('animSpeedMs') ? began - 16 : t; if (early !== t) began = 0; f(early); }); });
+  await start(page); await drawn(page); await page.waitForFunction(() => /again/.test(document.querySelector('.sr-play').textContent)); same(page.wrong, [], 'errors'); await ctx.close();
+});
 test('the minutes count down, stop with a tap, go below zero and never move on by themselves', async () => {
   const { ctx, page } = await opened('iPhone', { storage: at(1, [0, 118500]) }); await start(page); assert(/^0:0[12]$/.test((await says(page)).clock), (await says(page)).clock); await page.waitForFunction(() => /^\+0:0[12]$/.test(document.querySelector('.sr-clock').textContent.trim())); same((await says(page)).name, 'Water break', 'it moved on'); assert(await page.locator('.sr-clock.over').count(), 'not marked');
   await press(page, '.sr-clock'); const a = (await says(page)).clock; await page.waitForTimeout(1300); same((await says(page)).clock, a, 'it goes on'); assert(await page.locator('.sr-clock.rests').count(), 'it does not say so'); await press(page, '.sr-clock'); await page.waitForFunction(a => document.querySelector('.sr-clock').textContent.trim() !== a, a); await ctx.close();
