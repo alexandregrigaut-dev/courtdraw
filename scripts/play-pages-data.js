@@ -4683,7 +4683,7 @@ const PLAY_PAGES = [
     related: ['waterpolo_counter', 'waterpolo_m_drop', 'waterpolo_after_goal'],
   },
   {
-    id: 'waterpolo_counter', sport: 'water-polo', upright: [118, 892, 78, 522], slug: 'counter-attack', name: 'Counter-Attack', beside: [30, 8],
+    id: 'waterpolo_counter', sport: 'water-polo', upright: [118, 874, 78, 522], slug: 'counter-attack', name: 'Counter-Attack', beside: [21, -23],
     title: 'Water Polo Counter-Attack: Two Against One | CourtDraw',
     description: 'A water polo counter-attack from the save to the goal: when the first swimmer leaves, where the long pass goes and how two players beat one.',
     h1: 'Water Polo Counter-Attack: From the Save to the Goal',
@@ -5011,7 +5011,7 @@ const PLAY_PAGES = [
     related: ['fiveaside_diamond', 'fiveaside_two_on_one', 'fiveaside_line_press'],
   },
   {
-    id: 'beachvolley_serve_receive', sport: 'beach-volleyball', slug: 'serve-receive', name: 'Serve Receive and Attack', beside: [-30, 8],
+    id: 'beachvolley_serve_receive', sport: 'beach-volleyball', slug: 'serve-receive', name: 'Serve Receive and Attack', beside: [-30, 8], upright: [62, 987, 55, 545],
     title: 'Beach Volleyball Serve Receive: Pass to Attack | CourtDraw',
     description: 'Beach volleyball serve receive for two players: where to pass, how the partner runs to set and how the passer becomes the hitter.',
     h1: 'Beach Volleyball Serve Receive: Pass, Set and Attack',
@@ -5081,7 +5081,7 @@ const PLAY_PAGES = [
     related: ['beachvolley_serve_receive', 'beachvolley_high_line', 'beachvolley_short_serve'],
   },
   {
-    id: 'beachvolley_short_serve', sport: 'beach-volleyball', slug: 'short-serve', name: 'Short Serve Trap', beside: [30, 8],
+    id: 'beachvolley_short_serve', sport: 'beach-volleyball', slug: 'short-serve', name: 'Short Serve Trap', beside: [30, 8], upright: [13, 938, 55, 545],
     title: 'Beach Volleyball Serve: The Short Serve Trap | CourtDraw',
     description: 'A beach volleyball serve tactic: play it short, make the best hitter pass near the net and wait for the soft ball that follows.',
     h1: 'Beach Volleyball Serving Strategy: Short to the Best Hitter',
