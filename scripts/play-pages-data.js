@@ -32,7 +32,8 @@ const FREE_MOVES = [
   'lacrosse_give_and_go', 'lacrosse_4v3',
   'waterpolo_6_on_5', 'waterpolo_counter',
   'gaelic_two_pointer', 'gaelic_kick_out',
-  'fiveaside_diamond', 'fiveaside_corner'];
+  'fiveaside_diamond', 'fiveaside_corner',
+  'beachvolley_serve_receive', 'beachvolley_block_line'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3537,6 +3538,122 @@ const PLAY_PAGES = [
     easier: 'Make the distances shorter and allow as many touches as they need.',
     harder: 'Put a passive defender behind M, who shows left or right at the last moment.',
     related: ['fiveaside_diamond', 'fiveaside_two_on_one', 'fiveaside_line_press'],
+  },
+  {
+    id: 'beachvolley_serve_receive', sport: 'beach-volleyball', slug: 'serve-receive', name: 'Serve Receive and Attack', beside: [-30, 8],
+    title: 'Beach Volleyball Serve Receive: Pass to Attack | CourtDraw',
+    description: 'Beach volleyball serve receive for two players: where to pass, how the partner runs to set and how the passer becomes the hitter.',
+    h1: 'Beach Volleyball Serve Receive: Pass, Set and Attack',
+    when: 'Use it after each serve that lands in front of you or next to you.',
+    key: 'Blue A1 and A2 receive. Red B1 serves from behind the end line, which the rules demand, and red B2 waits near the net.',
+    beats: [
+      { steps: [{ do: [0], say: 'B1 serves to A1.' }, { do: [1], say: 'A1 takes one step to get behind the ball.' }] },
+      { steps: [{ do: [2], say: 'A1 passes high to a spot two meters from the net.' }, { do: [3], say: 'A2 runs there as soon as the serve has crossed the net.' }, { do: [4], say: 'B2 comes up to block.' }, { do: [5], say: 'B1 runs in to defend.' }] },
+      { steps: [{ do: [6], say: 'A2 sets the ball back to the side it came from.' }, { do: [7], say: 'A1 starts outside and runs in to jump.' }, { do: [8], say: 'B2 blocks the line.' }] },
+      { steps: [{ do: [9], say: 'A1 hits across the court, away from both.' }] }],
+    points: [
+      'The pass goes up, not fast: a high ball gives A2 time to run in the sand.',
+      'A2 stops before the set and points both feet to the hitter.',
+      'A1 waits one moment after the pass. Most beginners start too soon.'],
+    mistakes: [
+      { wrong: 'The pass flies over the net.', fix: 'Hold the arms still and let the legs do the work.' },
+      { wrong: 'A2 watches the pass and then starts to run.', fix: 'The run begins when it is clear who passes.' }],
+    easier: 'Throw the ball in by hand from the other side, without a blocker.',
+    harder: 'Serve to the seam between the two, so that they must decide who passes.',
+    related: ['beachvolley_high_line', 'beachvolley_block_line', 'beachvolley_short_serve'],
+  },
+  {
+    id: 'beachvolley_high_line', sport: 'beach-volleyball', slug: 'high-line-shot', name: 'High Line Shot', beside: [30, 8],
+    title: 'Beach Volleyball Strategy: High Line Shot | CourtDraw',
+    description: 'The high line shot in beach volleyball: how your partner calls the open corner and how to beat the block without power.',
+    h1: 'Beach Volleyball Strategy: Beat the Block with a High Line Shot',
+    when: 'Use it when the defender leaves early and runs to the long diagonal.',
+    key: 'Blue attacks. A1 has just dug the ball, and A2 is in the middle. On the red side B1 blocks and B2 defends.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 plays the first ball up to A2.' }, { do: [1], say: 'A2 gets under it near the net.' }, { do: [2], say: 'The blocker moves in front of A1.' }] },
+      { steps: [{ do: [3], say: 'A2 sets, turns the head and calls the free corner.' }, { do: [4], say: 'A1 comes in fast, as for a hard hit.' }, { do: [5], say: 'B2 bets on the diagonal and leaves.' }] },
+      { steps: [{ do: [6], say: 'A1 plays the ball high over the line side of the block.' }, { do: [7], say: 'A2 stays close in case the block touches it.' }] }],
+    points: [
+      'The approach looks the same for the hit and for the shot.',
+      'A2 uses one short word for each corner, agreed before the match.',
+      'The ball is played with a stiff hand or the knuckles, at the highest point.'],
+    mistakes: [
+      { wrong: 'The shot is too flat, and the blocker reaches it.', fix: 'Aim one meter above the hands and let it fall behind them.' },
+      { wrong: 'A1 slows down before the jump.', fix: 'Keep the speed, and slow down only the hand.' }],
+    easier: 'No defender: the blocker holds up both arms, and A1 aims at a towel in the corner.',
+    harder: 'The defender may choose a side late, and A1 has to listen to the call.',
+    related: ['beachvolley_serve_receive', 'beachvolley_block_line', 'beachvolley_short_serve'],
+  },
+  {
+    id: 'beachvolley_block_line', sport: 'beach-volleyball', slug: 'block-line-dig-angle', name: 'Block Line, Dig Angle', beside: [30, 8],
+    title: 'Beach Volleyball Defense: Line and Angle | CourtDraw',
+    description: 'Beach volleyball defense explained: what the hand signal means, which side the blocker takes and when the defender starts to run.',
+    h1: 'Beach Volleyball Defense: Who Takes the Line, Who Takes the Angle',
+    when: 'Use it against every team that sets near the net and hits hard.',
+    key: 'Blue defends: A1 is the blocker, A2 the defender. Before the serve A1 showed one finger behind the back: one means line. Red B2 has the ball to set, red B1 will hit.',
+    beats: [
+      { steps: [{ do: [0], say: 'B2 sets to the outside.' }, { do: [1], say: 'B1 runs in to hit.' }, { do: [2], say: 'A1 slides along the net until the line is closed.' }] },
+      { steps: [{ do: [3], say: 'A2 leaves when the arm of B1 goes back, not before.' }] },
+      { steps: [{ do: [4], say: 'B1 finds only the angle, and A2 is there to dig.' }, { do: [5], say: 'A1 lands, turns and looks for the ball.' }] },
+      { steps: [{ do: [6], say: 'A2 digs it up to the middle.' }] },
+      { steps: [{ do: [7], say: 'A1 sets for the counterattack.' }, { do: [8], say: 'A2 gets up and runs to the net.' }] }],
+    points: [
+      'The blocker presses the hands over the net and stays on the agreed side.',
+      'A2 is low and still at the moment of the hit.',
+      'If the set is far from the net, A1 drops back and both defend.',
+      'After the dig everybody counts: the block has used one hit if it touched the ball.'],
+    mistakes: [
+      { wrong: 'A2 runs early, and B1 sees it.', fix: 'Take one small step to the wrong side first.' },
+      { wrong: 'A1 jumps between line and angle.', fix: 'Half a block helps nobody. Choose one side and keep it.' }],
+    easier: 'B1 stands on the sand and hits from a toss, always to the angle.',
+    harder: 'B1 may also shoot short over the block, and A1 must turn and chase it.',
+    related: ['beachvolley_serve_receive', 'beachvolley_high_line', 'beachvolley_short_serve'],
+  },
+  {
+    id: 'beachvolley_short_serve', sport: 'beach-volleyball', slug: 'short-serve', name: 'Short Serve Trap', beside: [30, 8],
+    title: 'Beach Volleyball Serve: The Short Serve Trap | CourtDraw',
+    description: 'A beach volleyball serve tactic: play it short, make the best hitter pass near the net and wait for the soft ball that follows.',
+    h1: 'Beach Volleyball Serving Strategy: Short to the Best Hitter',
+    when: 'Use it when one opponent is much stronger at the net, and when the wind blows in your face.',
+    key: 'Blue A1 serves from behind the end line, as the rules demand, and A2 waits at the net. Red B1 is the strong hitter, red B2 the partner.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 serves softly, and the ball drops short in front of B1.' }, { do: [1], say: 'B1 has to run forward and bend down.' }] },
+      { steps: [{ do: [2], say: 'B1 can only lift the ball to the middle.' }, { do: [3], say: 'B2 comes in to set.' }, { do: [4], say: 'A1 is back on the court.' }] },
+      { steps: [{ do: [5], say: 'B2 sets, but B1 has no room for a run-up.' }, { do: [6], say: 'B1 jumps from a standing start.' }, { do: [7], say: 'A2 blocks the side of the line.' }] },
+      { steps: [{ do: [8], say: 'A weak shot past the block is all that is left.' }, { do: [9], say: 'A1 reads it and plays it easily.' }] }],
+    points: [
+      'The serve must drop in the first three meters behind the net.',
+      'Serve deep two times first, then the short one surprises.',
+      'A2 watches the feet of B1 and not the ball.'],
+    mistakes: [
+      { wrong: 'The serve is high and slow.', fix: 'Give it less height: it should fall just behind the tape.' },
+      { wrong: 'A1 admires the serve.', fix: 'Run in at once, the first defender comes from behind the line.' }],
+    easier: 'Put a towel three meters behind the net and count how many of ten serves hit it.',
+    harder: 'The red pair knows that a short serve will come, but not when.',
+    related: ['beachvolley_serve_receive', 'beachvolley_high_line', 'beachvolley_block_line'],
+  },
+  {
+    id: 'beachvolley_three_drill', sport: 'beach-volleyball', slug: 'three-player-drill', name: 'Three-Player Pass and Set Drill', beside: [30, 8],
+    title: 'Beach Volleyball Drill for 3 People: Pass, Set | CourtDraw',
+    description: 'A beach volleyball drill for beginners and 3 people: throw, pass, set, easy ball back, with one job for each player and a change after ten.',
+    h1: 'Beach Volleyball Drill for Three People: Pass, Set, Send It Back',
+    when: 'Use it for the first fifteen minutes on the sand, with children too.',
+    key: 'Three players and no opponents. T stands on the other side and has the ball. P passes, S sets.',
+    beats: [
+      { steps: [{ do: [0], say: 'T throws the ball over the net with both hands.' }] },
+      { steps: [{ do: [1], say: 'P passes up to the front.' }, { do: [2], say: 'S runs to the front and gets under it.' }] },
+      { steps: [{ do: [3], say: 'S sets high to the side.' }, { do: [4], say: 'P follows and meets the ball in front of the net.' }] },
+      { steps: [{ do: [5], say: 'P sends an easy ball over to T, who catches it.' }] }],
+    points: [
+      'P says the word mine before each pass.',
+      'S stops, looks up and then plays.',
+      'T throws in the same way every time: a good throw makes a good drill.'],
+    mistakes: [
+      { wrong: 'P stands with straight legs.', fix: 'Touch the sand with one hand before each throw.' },
+      { wrong: 'The three never change.', fix: 'Move one place after ten balls, so that everybody learns everything.' }],
+    easier: 'S catches the pass, throws it up and then sets.',
+    harder: 'T plays the ball back at once instead of catching it.',
+    related: ['beachvolley_serve_receive', 'beachvolley_high_line', 'beachvolley_block_line'],
   },
 ];
 
