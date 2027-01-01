@@ -1648,7 +1648,7 @@ const PLAY_PAGES = [
     mistakes: [
       { wrong: 'SF cuts in a curve and gives red SF time to recover.', fix: 'One hard step, then a straight line to the hoop.' },
       { wrong: 'PG waits for SF to be open and passes too late.', fix: 'The ball leaves the hands when SF passes the shoulder of the defender.' }],
-    easier: 'Put a cone where the defender stands and practice the footwork and the bounce pass on both sides.',
+    easier: 'Use a cone as the defender and practice the footwork and the bounce pass on both sides.',
     harder: 'The defender decides alone to deny or to stay back, and SF either cuts or catches on the wing.',
     related: ['basketball_give_and_go', 'basketball_flex', 'basketball_beat_zone'],
   },
