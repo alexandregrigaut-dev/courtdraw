@@ -31,7 +31,8 @@ const FREE_MOVES = [
   'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net',
   'lacrosse_give_and_go', 'lacrosse_4v3',
   'beachtennis_serve_middle', 'beachtennis_figure_eight',
-  'beachsoccer_keeper_throw', 'beachsoccer_flick_volley'];
+  'beachsoccer_keeper_throw', 'beachsoccer_flick_volley',
+  'beachhandball_in_flight', 'beachhandball_two_against_one'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3424,6 +3425,125 @@ const PLAY_PAGES = [
     easier: 'The ball may be caught once: B catches it and throws it up for C.',
     harder: 'The ball may not touch the sand from the flick to the goal. Who gets five in a row?',
     related: ['beachsoccer_keeper_throw', 'beachsoccer_overhead_kick', 'beachsoccer_corner_far_post'],
+  },
+  {
+    id: 'beachhandball_in_flight', sport: 'beach-handball', slug: 'in-flight-goal', name: 'In-Flight Goal', show: [430, 860],
+    title: 'Beach Handball In-Flight Goal: Diagram | CourtDraw',
+    description: 'The in-flight goal in beach handball: a moving diagram of the high ball over the goal area, the jump and the throw before landing, with points.',
+    h1: 'In-Flight Goal in Beach Handball, Step by Step',
+    when: 'Use it when the three defenders stand close to the goal-area line and nobody watches the far wing.',
+    key: 'Blue attacks with four: SP is the specialist who came on for the goalkeeper. All red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'SP passes to LW.' }] },
+      { steps: [{ do: [1], say: 'LW steps up to the goal-area line, and the defenders look there.' }] },
+      { steps: [{ do: [2], say: 'LW throws the ball high over the goal area.' }, { do: [3], say: 'RW jumps in from outside the line.' }] },
+      { steps: [{ do: [4], say: 'RW catches it in the air and throws before the feet touch the sand.' }] }],
+    points: [
+      'RW takes off in front of the line. The goal area belongs to the goalkeeper, only the air over it is free.',
+      'The pass is high and soft, so that RW can jump under it.',
+      'RW runs late: the first step comes when LW lifts the arm.',
+      'A goal like this counts double, so it is worth the risk of a lost ball.'],
+    mistakes: [
+      { wrong: 'RW catches the ball, lands and throws then.', fix: 'Bring both hands up early and throw from where you catch it, above the head.' },
+      { wrong: 'LW passes flat through the defenders.', fix: 'First step up to the line, then throw over the area, where nobody may stand.' }],
+    easier: 'Leave out the defenders, and let RW jump from a small hill of sand.',
+    harder: 'RW is free to pass once more in the air, to PV who jumps in as well.',
+    related: ['beachhandball_spin_shot', 'beachhandball_two_against_one', 'beachhandball_shoot_out'],
+  },
+  {
+    id: 'beachhandball_spin_shot', sport: 'beach-handball', slug: 'spin-shot', name: 'Spin Shot from the Free Wing', show: [420, 860],
+    title: 'Beach Handball Spin Shot: Free Wing | CourtDraw',
+    description: 'How to free a winger for the spin shot in beach handball: a diagram of four attackers against three, the last pass and the full turn in the air.',
+    h1: 'Beach Handball Spin Shot: How to Free the Wing',
+    when: 'Use it in every normal attack, because with the specialist on court you are one player more.',
+    key: 'Blue has four attackers, and SP is the specialist. Red defends with three. Red GK, RW and PV stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'SP runs at the gap between two defenders.' }, { do: [1], say: 'Red LW has to come in and help.' }] },
+      { steps: [{ do: [2], say: 'SP passes out to the free side.' }, { do: [3], say: 'RW runs up to the line.' }] },
+      { steps: [{ do: [4], say: 'RW jumps, makes one full turn in the air and shoots.' }] }],
+    points: [
+      'SP looks at the goal the whole time. A defender only comes when the shot is a real danger.',
+      'Pass at the moment the defender takes the first step, not when the gap is already closed.',
+      'RW jumps from both feet and turns the head first. The shoulders and the ball follow.',
+      'PV stays between two defenders, so that they cannot both move to the wing.'],
+    mistakes: [
+      { wrong: 'RW starts the turn on the sand and finishes it in the air.', fix: 'Jump straight up, then turn. The whole circle has to happen in the air.' },
+      { wrong: 'RW stands right next to PV and makes the court small.', fix: 'Wait near the sideline. The wider you stand, the longer the way for the defender.' }],
+    easier: 'Turn without a ball first, then with a ball but without a shot.',
+    harder: 'Red LW may decide: if the defender stays outside, SP goes through and shoots.',
+    related: ['beachhandball_in_flight', 'beachhandball_shift_defence', 'beachhandball_two_against_one'],
+  },
+  {
+    id: 'beachhandball_shift_defence', sport: 'beach-handball', slug: 'three-player-defence', name: 'Three-Player Defence Shift', show: [140, 580],
+    title: 'Beach Handball Defence: Three-Player Shift | CourtDraw',
+    description: 'Beach handball defence with three against four: a diagram of the shift to the ball, the way around the pivot and the shot you leave to the goalkeeper.',
+    h1: 'Beach Handball Defence: Three Against Four',
+    when: 'Use it when the other team attacks with a specialist and always has one player more.',
+    key: 'Blue defends with LW, PV and RW in front of the line. Red SP has the ball. Red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red SP passes out to LW.' }] },
+      { soon: true, steps: [{ do: [1], say: 'RW steps out and closes the way to the middle.' }] },
+      { soon: true, steps: [{ do: [2], say: 'PV goes around the red pivot and stands on the side of the ball.' }, { do: [3], say: 'LW fills the middle.' }] },
+      { steps: [{ do: [4], say: 'Red LW can only shoot from the corner.' }, { do: [5], say: 'GK is already at the near post.' }] }],
+    points: [
+      'All three go together. One player alone opens a hole for the pivot.',
+      'You cannot cover four with three, so leave free the one who is furthest from the ball.',
+      'Keep the arms high and wide. On sand a block is easier than a tackle.',
+      'GK and the defenders agree before: the corner belongs to GK, the middle belongs to the three.'],
+    mistakes: [
+      { wrong: 'PV runs behind the red pivot and is on the wrong side of the body.', fix: 'Go around in front, so that you could touch a pass to the pivot.' },
+      { wrong: 'RW jumps at the shooter with the whole body.', fix: 'Stand still with the arms up. A foul can give the other team a six-metre throw.' }],
+    easier: 'Red only passes and does not shoot. The three defenders move and count the passes aloud.',
+    harder: 'Red passes straight across to the other wing. Can LW be there before the shot?',
+    related: ['beachhandball_spin_shot', 'beachhandball_in_flight', 'beachhandball_two_against_one'],
+  },
+  {
+    id: 'beachhandball_shoot_out', sport: 'beach-handball', slug: 'shoot-out', name: 'Shoot-Out Long Pass',
+    title: 'Beach Handball Shoot-Out: Long Pass | CourtDraw',
+    description: 'The shoot-out in beach handball: a diagram of the pass back to the goalkeeper, the sprint, the long ball and the finish, with points for both players.',
+    h1: 'Beach Handball Shoot-Out: Pass Back, Sprint, Finish',
+    when: 'Use it in the last part of a training session, when everybody is tired like at the end of a match.',
+    key: 'A is the shooter and has the ball. Blue GK is the own goalkeeper. Red GK stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A passes the ball back to GK.' }] },
+      { steps: [{ do: [1], say: 'A sprints towards the other goal.' }] },
+      { soon: true, steps: [{ do: [2], say: 'GK throws the long ball, so that it comes down in front of A.' }] },
+      { steps: [{ do: [3], say: 'A jumps, turns once in the air and shoots.' }] }],
+    points: [
+      'The first pass is short and safe. A bad one costs more time than a slow one.',
+      'GK has only three seconds, so the eyes go to the runner at once.',
+      'Throw to the place where A will be, and a little higher than you think.',
+      'A looks back over the shoulder on the side where the ball comes from.'],
+    mistakes: [
+      { wrong: 'A runs in a straight line under the ball and has to catch it over the head.', fix: 'Run a small curve. Then ball and goal are both in front of you.' },
+      { wrong: 'A looks at the red goalkeeper before the ball is safe.', fix: 'Catch first, look second. There is time for both.' }],
+    easier: 'GK stands at the halfway line and throws a short ball.',
+    harder: 'Red GK may run out and attack the long ball. Then GK has to decide to shoot directly.',
+    related: ['beachhandball_in_flight', 'beachhandball_spin_shot', 'beachhandball_two_against_one'],
+  },
+  {
+    id: 'beachhandball_two_against_one', sport: 'beach-handball', slug: 'two-against-one-drill', name: 'Two Against One', show: [390, 860],
+    title: 'Beach Handball Drill: Two Against One | CourtDraw',
+    description: 'A beach handball drill for children and beginners: a moving diagram of two attackers, one defender and the pass at the right moment.',
+    h1: 'Two Against One: A Beach Handball Drill for Beginners',
+    when: 'Use it with new players, because almost every attack on sand ends with two against one.',
+    key: 'A and B attack, and A has the ball. Red D is the only defender. Red GK stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A runs forward with the ball and looks at the goal.' }, { do: [1], say: 'B runs along on the other side.' }] },
+      { steps: [{ do: [2], say: 'D comes out to A.' }] },
+      { steps: [{ do: [3], say: 'A passes across.' }, { do: [4], say: 'B runs onto the ball.' }] },
+      { steps: [{ do: [5], say: 'B shoots in front of the line.' }] }],
+    points: [
+      'A watches the feet of D. When they come closer, the ball goes to B.',
+      'If D stays with B, A shoots. Nobody has to pass only because it is a passing drill.',
+      'B stays wide and a little behind A, so that the ball can be caught while running.',
+      'Change places after every turn, and everybody defends as well.'],
+    mistakes: [
+      { wrong: 'A passes at once, and D simply goes along to B.', fix: 'Keep the ball until D has really decided.' },
+      { wrong: 'A and B run close together.', fix: 'Put two cones on the sand and let each child stay outside the own one.' }],
+    easier: 'D walks and keeps the hands on the back.',
+    harder: 'Start at the halfway line with a second defender who runs after you.',
+    related: ['beachhandball_spin_shot', 'beachhandball_shift_defence', 'beachhandball_in_flight'],
   },
 ];
 
