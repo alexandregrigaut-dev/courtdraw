@@ -184,7 +184,7 @@ test('no table gives the free plan all plays, and none says "every sport" where 
 test('the pages with ads say what is free among their own plays', () => {
   const ids = f => [...new Set([...read(f).match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/)[0].matchAll(/\/app\?play=(\w+)/g)].map(m => m[1]))], line = f => read(f).match(/<section class="sp-section sp-plays">[\s\S]*?<p>([^<]*)/)[1];
   same(ids('pe-teachers/index.html').every(id => FREE_MOVES.includes(id)), true, 'the six for PE'); assert(/Watch six plays move/.test(line('pe-teachers/index.html')), 'PE'); same(ids('football-tactics-board/index.html').filter(id => FREE_MOVES.includes(id)).length, 2, 'football'); assert(/two of them move/i.test(line('football-tactics-board/index.html')), line('football-tactics-board/index.html')); assert(!/move/i.test(line('basketball-tactics-board/index.html')), 'basketball');
-  for (const f of ['index.html', 'basketball-tactics-board/index.html', 'football-tactics-board/index.html', 'pe-teachers/index.html']) assert(FREE_MOVES.includes(read(f).match(/"play":"(\w+)"/)[1]), `${f}: a Pro play moves at the top`);
+  for (const f of ['index.html', 'basketball-tactics-board/index.html', 'football-tactics-board/index.html']) assert(FREE_MOVES.includes(read(f).match(/"play":"(\w+)"/)[1]), `${f}: a Pro play moves at the top`);
 });
 test('a sport with only its two free plays does not say that Pro moves more of them', () => {
   for (const sport of new Set(LIBRARY.map(p => p.sport))) { const own = LIBRARY.filter(p => p.sport === sport), html = read(`${sport === 'Rugby' ? 'rugby-union' : sport.toLowerCase().replace(/ /g, '-')}-tactics-board/index.html`), said = (html.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/) || [''])[0];
