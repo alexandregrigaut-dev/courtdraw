@@ -5,6 +5,8 @@
 // takes them from as well. In a text, [[id]] is the name of a play with a link to its page,
 // {n} and {n!} are the number of plays of the sport as a figure and as a word, {sports} is
 // the number of sports with plays. None of them is ever typed here.
+// Under the table of every training.
+const EARLY = 'Stop each part one minute early. You need it to change groups and move the cones.';
 const PRO = 'Every ready-made play moves, and all your own plays in up to 5 steps.';
 const PAGES = [
   {
@@ -69,20 +71,20 @@ const PAGES = [
     own: [
       { h2: 'Ten players, one hoop', facts: [
         ['Give and Go:', 'make two lines, one on each side of the top. The sides take turns, and after the layup you rebound and join the other line.'],
-        ['Backdoor Cut:', 'three players work, a passer, a cutter and a defender. The next three stand ready at half court, so nobody waits long.'],
+        ['Backdoor Cut:', 'two groups of three, one on each wing, take turns at the hoop. The other four throw bounce passes in pairs at half court. Every two minutes, change four players.'],
         ['5-Out Pass and Cut:', 'five play, five count the passes out loud. Change after one minute.'],
         ['More than ten?', 'Keep the groups small and change faster, before you make the lines longer.']] },
       { h2: 'Same hour, different goal', text: ['Keep the warm-up, the break, the game and the talk. Only change the three plays in the middle. They fill 32 minutes each time.'],
         table: [['Goal', 'Play 1', 'Play 2', 'Play 3'],
-          ['Beat a zone', '[[basketball_23_zone]], 10', '[[basketball_beat_zone]], 12', '[[basketball_pass_and_cut]], 10'],
-          ['Play fast', '[[basketball_press_break]], 12', '[[basketball_3_on_2]], 10', '[[basketball_give_and_go]], 10'],
+          ['Beat a zone (from age 12)', '[[basketball_23_zone]], 10', '[[basketball_beat_zone]], 12', '[[basketball_pass_and_cut]], 10'],
+          ['Play fast (needs the whole court)', '[[basketball_press_break]], 12', '[[basketball_3_on_2]], 10', '[[basketball_give_and_go]], 10'],
           ['The day before a game', '[[basketball_baseline_box]], 10', '[[basketball_sideline_line]], 10', '[[basketball_pick_and_roll]], 12']], minutes: true }],
     gives: ['One practice plan that you can change before every practice, all {n} basketball plays as drawings, and Give and Go and Pick and Roll in motion. The clock, the link and the print are included.',
       `A plan for every practice of the season, on all your devices. ${PRO} €6 a month (about $7) or €49 a year, after 7 days free with a card.`],
     faq: [
       ['How do I build a basketball practice plan?', 'Choose one goal. Give the scrimmage its minutes first. Then pick two or three plays for the goal, start with the easiest one, and add a warm-up and a break. If the minutes don’t fit, take out a play and not the scrimmage.'],
       ['Is there a template I can print?', 'Yes. Open the practice above, or make your own, and print it or save it as a PDF. It is one page, with the minutes, the notes and a small drawing of every play.'],
-      ['Does this practice work for young kids?', 'Take one play out and give the others more time. Each play page has an easier version. For Give and Go that means no defender, only a chair.'],
+      ['Does this practice work for young kids?', 'Take one play out and give the others more time. Each play page has an easier version. For Give and Go that means no defender, only a cone.'],
       ['Can my assistant coach see the plan?', 'Yes. Send the link by text or email. It opens in the browser without an account, and your assistant can run the clock too.']],
   },
   {
@@ -122,9 +124,9 @@ const PAGES = [
       { h2: '8, 12 or 18 players came?', text: ['You plan for twelve, and it rains, or everybody brings a friend. The minutes stay. Only the groups change.'],
         table: [['Part', '8 players', '12 players', '18 players'],
           ['4v2 Rondo', 'One square. Two players pass to each other beside it and come in after a minute', 'Two squares', 'Three squares'],
-          ['Overlapping Full-Back', 'One wing', 'Two groups: one on each wing, and they take turns', 'Two groups on the wings, and a third keeps the ball in a rondo. Change every four minutes'],
-          ['Cut-Back from the Byline', 'One winger, two runners, the others collect the balls and change', 'Left and right take turns', 'The same, with two defenders'],
-          ['Game', '4v4, a goal from wide counts double', '6v6 with wide lanes', 'Three teams of six. One rests, the winner stays on']] },
+          ['Overlapping Full-Back', 'One wing', 'Both wings play at the same time, each into its own small goal, with a line of cones down the middle', 'Two groups on the wings, and a third keeps the ball in a rondo. Change every four minutes'],
+          ['Cut-Back from the Byline', 'One winger, two runners, the others collect the balls and change', 'Six at the goal, the other six play 4v2. Change after five minutes', 'Three groups of six: one at the goal, two in the rondo. Change every three minutes'],
+          ['Game', '4v4, a goal from wide counts double', '6v6, one of the six in goal', 'Three teams of six. The third team stands in the wide lanes and plays with whoever has the ball. Change every five minutes']] },
       { h2: 'Easier or harder, without a new drill', facts: [
         ['4v2 Rondo.', 'Too hard: make the square larger. Too easy: one touch, or two points for a pass through the middle.'],
         ['Overlapping Full-Back.', 'Too hard: take the defender away. Too easy: the winger decides, pass or go inside.'],
@@ -188,4 +190,4 @@ const plannerLine = (sport, line) => { const p = PAGES.find(x => x.sport && x.sp
 // The day the words changed last, for the map of the site.
 const UPDATED = '2027-01-01';
 
-module.exports = { PAGES, ORDER, GUIDE, UPDATED, plannerLine };
+module.exports = { EARLY, PAGES, ORDER, GUIDE, UPDATED, plannerLine };

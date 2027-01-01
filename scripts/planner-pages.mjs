@@ -11,7 +11,7 @@ import { movingDevice } from './ad-pages.mjs';
 import { movingPicture, MOVING_SCRIPT, MOVING_STYLE } from './moving-picture.mjs';
 import { heading } from './play-pages.mjs';
 
-const require = createRequire(import.meta.url), { PAGES, ORDER, GUIDE, UPDATED } = require('./planner-pages-data.js'), { pageOf, FREE_MOVES } = require('./play-pages-data.js');
+const require = createRequire(import.meta.url), { EARLY, PAGES, ORDER, GUIDE, UPDATED } = require('./planner-pages-data.js'), { pageOf, FREE_MOVES } = require('./play-pages-data.js');
 const SITE = 'https://courtdraw.app', WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const nameOf = key => PAGES.find(p => p.key === key);
 const fileOf = address => `${address.slice(1)}index.html`;
@@ -93,6 +93,7 @@ ${t.plays.map(b => { const from = at; at += b.duration; const id = b.libraryId;
     return `        <tr role="row"><td role="cell" class="num at">${from}</td><td role="cell" class="num min">${b.duration}</td><td role="cell" class="part"><span>${id ? `<img src="/assets/plays/cards/${id}.svg" width="120" height="72" alt="" loading="lazy"><span>${link(id)}${FREE_MOVES.includes(id) ? ' <span class="moves">Moves free</span>' : ''}</span>` : `<span>${heading(b.name)}</span>`}</span></td><td role="cell" class="do">${b.note ? heading(b.note) : ''}</td></tr>`; }).join('\n')}
       </tbody>
     </table>
+    <p>${EARLY}</p>
 `; };
   const facts = list => `    <ul class="pp-facts">\n${list.map(([a, b]) => `      <li><strong>${heading(a)}</strong> ${esc(b)}</li>`).join('\n')}\n    </ul>\n`;
   const steps = (list, page) => `    <ol class="pp-steps">\n${list.map(t => `      <li><span>${words(t, page)}</span></li>`).join('\n')}\n    </ol>\n`;

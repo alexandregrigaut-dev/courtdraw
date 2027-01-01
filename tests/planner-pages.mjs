@@ -89,6 +89,14 @@ test('the table of every page is the training that the app opens, minute by minu
       if (play) { assert(part.includes(`href="${pageOf(play.id)}"`), `${play.name}: its page`); same(/Moves free/.test(part), FREE_MOVES.includes(play.id), `${play.name}: free or not`); const picture = part.match(/src="([^"]+)"/)[1]; assert(fs.existsSync(path.join(ROOT, picture)), picture); } });
     same(at, t.target, `${g.address} together`); assert(mainOf(g).includes(`href="/app?training=${g.training}"`), `${g.address}: the button`); }
 });
+test('nobody stands in a line: the groups, the cones and the minute to change them', () => {
+  for (const g of ALL) assert(/<\/table>\s*<p>Stop each part one minute early\. You need it to change groups and move the cones\.<\/p>/.test(mainOf(g)), `${g.address}: the minute for the change`);
+  const notes = name => TRAININGS[name].plays.map(b => `${b.name || b.libraryId}: ${b.note || ''}`).join('\n'), t = k => plain(mainOf(PAGES.find(p => p.key === k)));
+  assert(!/chair/i.test(t('basketball')) && /Two groups of three/.test(notes('basketball-layup')) && /two groups of three/.test(t('basketball')) && t('basketball').includes('Play fast (needs the whole court)') && t('basketball').includes('Beat a zone (from age 12)'), 'basketball');
+  assert(/Both wings play at the same time/.test(notes('football-wing')) && /wings, and they take turns|One rests|stops at the penalty spot/.test(t('football')) === false && /arrives at the penalty spot together with the ball/.test(notes('football-wing')), 'football');
+  assert(/3-on-3 on two small courts side by side/.test(notes('volleyball-attack')) && !/6-on-6/.test(t('volleyball')) && /No loose balls under the net/.test(notes('volleyball-attack')), 'volleyball'); assert(/Three games of five minutes, with half a minute of rest/.test(notes('futsal-pivot')) && TRAININGS['futsal-pivot'].plays.find(b => b.kind === 'game').duration === 16, 'futsal');
+  for (const [name, x] of Object.entries(TRAININGS)) for (const b of x.plays) assert((b.note || '').length <= 300 && (b.name || '').length <= 50, `${name}: longer than the planner allows`);
+});
 test('the tables with minutes add up', () => {
   const main = PAGES.find(p => p.key === 'main').before.find(x => x.numbers).numbers; main[0].slice(1).forEach((t, i) => same(main.slice(1).reduce((n, r) => n + r[i + 1], 0), parseInt(t, 10), t));
   const three = PAGES.find(p => p.key === 'basketball').own.find(x => x.minutes).table.slice(1), own = TRAININGS['basketball-layup'].plays.filter(b => b.libraryId).reduce((n, b) => n + b.duration, 0); for (const r of three) same(r.slice(1).reduce((n, c) => n + +c.split(', ')[1], 0), own, r[0]);
