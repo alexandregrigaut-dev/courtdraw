@@ -251,7 +251,7 @@ test('no page says that sessions are for Pro only, and every list of the free pl
   for (const f of files()) {
     const s = read(f).replace(/<!--[\s\S]*?-->/g, '');
     for (const m of s.matchAll(/(training )?sessions? (are|is) (a |part of )?(a )?Pro\b|Sessions: plan it, start it|Plan training sessions and/gi)) wrong.push(`${f}: ${m[0]}`);
-    for (const m of s.matchAll(/<li>3 saved plays<\/li>\s*<li>([^<]*)|3 saved plays(?:,| and) ([^.]{0,20})|three saved tactics, ([^.]{0,24})/g)) if (!/^(1|one) (training )?session/.test(m[1] || m[2] || m[3] || '')) without.push(`${f}: ${m[0]}`);
+    for (const m of s.matchAll(/<li>3 saved plays<\/li>\s*<li>([^<]*)|3 saved plays(?:,| and) ([^.]{0,20})|three saved tactics, ([^.]{0,24})/g)) if (!/^(1|one) training\b/.test(m[1] || m[2] || m[3] || '')) without.push(`${f}: ${m[0]}`);
   }
   same(wrong, [], 'Pro only'); same(without, [], 'without the free session');
 });

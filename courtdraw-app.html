@@ -952,7 +952,8 @@ body.portrait-mode .bs-words { flex: 1; }
 #modal-paywall .modal-header { padding: 0 14px 0 20px; }
 /* A short phone: the drawing goes up behind the X, so that the line about the card stays in view, also below the cookie question. */
 @media (max-width: 600px) and (max-height: 620px) {
-  .pw-back > svg { height: 92px; } .pw-hero.play .pw-step { margin: 3px 0 4px; } .pw-hero.play { padding-bottom: 10px; }
+  .pw-back > svg { height: 92px; } .pw-back.runs { height: 92px; padding: 6px 20px; } .pw-back.runs.on { flex-direction: row; align-items: center; gap: 12px; } .pw-back.runs > svg { flex: none; width: 133px; height: 80px; } .pw-back.runs > .fp-run { flex: 1; }
+  @media (max-width: 350px) { .pw-back.runs { padding: 6px 12px; } .pw-back.runs > svg { width: 110px; } } .pw-hero.play .pw-step { margin: 3px 0 4px; } .pw-hero.play { padding-bottom: 10px; }
   #modal-paywall:has(.pw-hero.play):not(:has(.signin-mode)) .modal-header { position: relative; z-index: 2; margin-bottom: -44px; pointer-events: none; }
   #modal-paywall:has(.pw-hero.play):not(:has(.signin-mode)) .modal-close { pointer-events: auto; border-radius: 22px; background: rgba(10,22,40,0.72); color: #f1f5f9; }
   #modal-paywall .modal-sheet { overflow: hidden; }
@@ -963,6 +964,7 @@ body.portrait-mode .bs-words { flex: 1; }
 /* Inline sign-in, shown inside the paywall instead of navigating away. */
 .pw-signin-head { text-align: center; margin: 4px 0 14px; }
 .pw-signin-title { font-size: 1.05rem; font-weight: 700; color: #f1f5f9; }
+.pw-then { margin: 4px 0 0; font-size: 14px; line-height: 1.35; font-weight: 600; color: #93c5fd; } .pw-then:empty { display: none; }
 .pw-signin-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
 .pw-signin-alt { text-align: center; font-size: 12px; margin-top: 12px; color: var(--muted); }
 .pw-signin-alt a { color: #60a5fa; text-decoration: none; }
@@ -3134,7 +3136,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="session">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Unlimited training sessions</div><div class="pw-feat-sub">the whole season, on all your devices</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Unlimited trainings</div><div class="pw-feat-sub">the whole season, on all your devices</div></div>
         </div>
         <div class="pw-cell" data-feature="saves">
           <span class="pw-check">✓</span>
@@ -3169,6 +3171,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div id="paywall-signin" hidden>
         <div class="pw-signin-head">
           <div class="pw-signin-title" role="heading" aria-level="2" tabindex="-1">Two short steps: <span style="display:inline-block">your account, then your card</span></div>
+          <p class="pw-then"></p>
           <div class="pw-signin-sub" id="paywall-signin-sub">
             €0 today. Your board stays as it is.
           </div>
@@ -6091,7 +6094,7 @@ document.getElementById('board-area').addEventListener('pointerdown', () => {
 }, true);
 
 // ── "Watch it move" ──
-// On a play of ours that stands still, for fingers: the button that lets it move,
+// On a play of ours that stands still: the button that lets it move,
 // where it hides no player and no line. The Play button under it does the same.
 let _cueTimer = null, _cuePlay = null;
 function watchCueSoon() {
@@ -6103,7 +6106,7 @@ function watchCueSoon() {
 function watchFromCourt() { if (_cuePlay) watchPlay(_cuePlay, 'board'); }
 function placeWatchCue() {
   if (_handDown) return watchCueSoon();
-  const el = document.getElementById('watch-cue'), play = window.matchMedia('(pointer: coarse)').matches && !playersSheetOpen() && isStartView() && _stepsOnBoard();
+  const el = document.getElementById('watch-cue'), play = !playersSheetOpen() && isStartView() && _stepsOnBoard();
   _cuePlay = play ? play.id : null;
   el.hidden = !play;
   if (!play) return;
@@ -7745,7 +7748,7 @@ const FEATURE_PREVIEWS = {
     why: 'Your play in steps, as a video clip to send to your team or to post. Pro also opens all 38 courts.' },
   export:    { icon: '🖼',  title: 'Clean Export — No Watermark', desc: 'Export your play as a high-resolution PNG or PDF with no watermark — ready for presentations, WhatsApp, or your club app.' },
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
-  tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
+  tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 training". Filter your library by tag to find plays instantly.' },
   rating:    { icon: '⭐', title: 'Play Ratings',               desc: 'Rate your plays 1–5 stars to flag your best work. Filter your library by rating to find your go-to plays in seconds.' },
 };
 let _fpPaywallReason = '';
@@ -7899,10 +7902,14 @@ function showPaywall([icon, title], reason, first) {
   const top = document.querySelector('.pw-back');
   stopIn(top);
   top.classList.toggle('runs', first === 'session');
+  sayThen('');
   listFeatures(first);
   paywallShowPlans();
   openModal('modal-paywall');
 }
+
+// What they came for, in the account step too: a play or a court by its name.
+function sayThen(what) { document.querySelector('.pw-then').textContent = what && `Then: ${what}`; }
 
 // The feature they came from first and large, then the courts, the plays that move
 // and the animation, then the others. The last tile only fills a row that would stay half empty.
@@ -7949,6 +7956,7 @@ function openCourtPaywall(freeName, wanted = state.courtId) {
   });
   const name = courtWords(wanted), low = t => (/^(American|Australian|Gaelic)/.test(t) ? t : t[0].toLowerCase() + t.slice(1));
   showPaywall(['🏟', `Draw on the ${name} Court`], `${freeName ? courtWords(freeName) : 'Your first court'} stays yours, free. Pro opens ${low(name)} and all other courts.`, 'courts');
+  sayThen(`the ${name} court`);
   // That court on top: the first step of a free play, or only its players.
   const top = document.querySelector('.pw-back'), play = _libraryPlays().find(p => p.courtId === wanted && stepsOf(p.id)?.inApp && stepsOf(p.id).free);
   if (play) return firstStepIn(top, document.createElement('p'), play);
@@ -8516,6 +8524,7 @@ function paywallClosed() {
   window.hidePasswords?.();
   forgetPendingCheckout();
   _paywallPlan = null;
+  sayThen('');
 }
 
 // Checkout and billing open at Stripe. On a bad connection the answer may never
@@ -12097,6 +12106,7 @@ function askToWatch(id, place) {
   if (place === 'community') document.getElementById('community-library-modal').classList.remove('open');
   openPaywall(`Pro moves all ${_libraryPlays().length} plays, step by step. You can open this one as a drawing for free.`, 'library_play');
   document.getElementById('paywall-hero-title').textContent = `Watch “${play.name}” Move`;
+  sayThen(play.name);
   document.querySelector('.pw-hero').classList.add('play');
   stopIn(document.querySelector('#modal-paywall .pw-play'));
   firstStepIn(document.querySelector('.pw-back'), document.querySelector('.pw-step'), play);

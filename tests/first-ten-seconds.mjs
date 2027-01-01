@@ -207,7 +207,7 @@ test('that line goes with the first touch, comes again on the next foreign court
 });
 
 test('a play of ours has one button on the court that lets it move; it covers no player, no line and no bar', async () => {
-  await Promise.all(['narrowest phone', 'small phone', 'phone', 'tablet', 'phone sideways'].map(async size => {
+  await Promise.all(['narrowest phone', 'small phone', 'phone', 'tablet', 'phone sideways', 'computer'].map(async size => {
     const { ctx, page } = await open(size, { court: 'basketball_half' }), all = await page.evaluate(() => _libraryPlays().filter(t => stepsOf(t.id)?.inApp).map(t => t.id)), without = [];
     for (const id of all) {
       await library(page, id); await page.waitForTimeout(420); await page.waitForFunction(() => !document.getElementById('watch-cue').hidden, null, { timeout: 500 }).catch(() => {}); const c = await cue(page); if (!c) { without.push(id); const r = await row(page); assert(r && !r.bad && r.buttons.join().startsWith('▶ Watch it move'), `${size}, ${id}: no button at all: ${JSON.stringify(r)}`); continue; }
@@ -226,15 +226,20 @@ test('a free play opens the window at once; a Pro play has the mark and opens th
   const p = await open('phone', { court: 'basketball_half', plan: 'pro' }); await library(p.page, 'basketball_horns'); c = await cueComes(p.page); assert(c?.words === '▶ Watch it move', `Pro: ${JSON.stringify(c)}`); await p.ctx.close();
 });
 
+test('a play opened by its link has the same button on a computer: the same words, the same window', async () => {
+  for (const [width, height] of [[1440, 900], [1366, 640], [1024, 700]]) { const size = `${width}x${height}`;
+    const { ctx, page } = await open('computer', { court: 'basketball_half', viewport: { width, height }, screen: { width, height } }); await page.goto(`${BASE}/app?play=basketball_pick_and_roll`); await page.waitForFunction(() => document.querySelector('.player-token')); let c = await cueComes(page); assert(c?.words === '▶ Watch it move', `${size}: ${JSON.stringify(c)}`); await page.locator('#watch-cue').click(); await page.locator('#watch-window.open').waitFor(); await page.evaluate(() => closeWatch());
+    await library(page, 'basketball_horns'); await page.waitForFunction(() => /Pro/.test(document.getElementById('watch-cue').innerText)); await page.locator('#watch-cue').click(); await page.locator('#modal-paywall.open').waitFor(); await page.evaluate(() => closeModal('modal-paywall')); await cueComes(page); await draw(page); await page.waitForTimeout(500); assert(!await cue(page), 'after a change'); fine(page); await ctx.close(); }
+});
+
 test('without a place on the court the button stands in the row under it, and does the same', async () => {
   const { ctx, page } = await open('narrowest phone', { court: 'tennis_singles' }); await library(page, 'tennis_i_formation'); const r = await rowSays(page, /^Step by step:$/, 'row'); assert(r.buttons.join() === '▶ Watch it move · Pro', r.buttons.join());
   await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); await page.evaluate(() => closeModal('modal-paywall')); await rowSays(page, /^Step by step/, 'after the window'); await draw(page); assert(!/step by step/i.test((await row(page))?.words || ''), 'after a change'); fine(page); await ctx.close();
 });
 
-test('the button goes with the first change, comes back with Undo, and is not there on their own play, on a computer or under a window', async () => {
-  const { ctx, page } = await open('phone', { court: 'basketball_half' }); assert(!await cue(page), 'on an empty board'); await library(page, 'basketball_pick_and_roll'); assert(await cueComes(page), 'it does not come'); await draw(page); assert(!await cue(page), 'after a change'); await page.evaluate(() => undo()); assert(await cueComes(page), 'Undo');
-  await page.evaluate(() => enterPresentation()); await settle(page); assert(!await cue(page), 'on the full screen'); await page.evaluate(() => exitPresentation()); await page.evaluate(() => togglePlayersSheet()); await settle(page); assert(!await cue(page), 'under the Players panel'); fine(page); await ctx.close();
-  const d = await open('computer', { court: 'basketball_half' }); await library(d.page, 'basketball_pick_and_roll'); await d.page.waitForTimeout(700); assert(!await cue(d.page), 'on a computer'); await d.ctx.close();
+test('the button goes with the first change, comes back with Undo, and is not there on their own play or under a window, on a phone and on a computer', async () => {
+  for (const size of ['phone', 'computer']) { const { ctx, page } = await open(size, { court: 'basketball_half' }); assert(!await cue(page), 'on an empty board'); await library(page, 'basketball_pick_and_roll'); assert(await cueComes(page), 'it does not come'); await draw(page); assert(!await cue(page), 'after a change'); await page.evaluate(() => undo()); assert(await cueComes(page), 'Undo');
+  await page.evaluate(() => enterPresentation()); await settle(page); assert(!await cue(page), 'on the full screen'); await page.evaluate(() => exitPresentation()); await page.evaluate(() => togglePlayersSheet()); await settle(page); assert(!await cue(page), 'under the Players panel'); fine(page); await ctx.close(); }
 });
 
 test('the reminder to save: when they come back with something drawn, once a visit, and not in the middle of drawing', async () => {
