@@ -451,6 +451,7 @@ export const AD = {
     last: 'Start Drawing Tennis Plays Free',
     // What stood here was not right on a tennis court, or a claim nobody has measured.
     words: [
+      [/<p>Tennis coaching is pattern-based — but whiteboards erase[\s\S]*?<\/p>/, '<p>Tennis coaching is pattern-based, and a pattern is easier to see than to hear. Draw the serve, the rally and the way to the net on a singles or a doubles court, and send it to your player before the match or the next lesson.</p>'],
       [/Modern tennis is won by recognising patterns and executing the right response under pressure\. A player who understands/, 'Good players know the next ball before they hit this one. Take'],
       [/hitting a wide serve in the deuce court and following it up with an inside-out forehand to the open court — will consistently wrong-foot opponents who are trained only to react\. Diagramming that pattern on an accurate court helps the player visualise both the geometry and the footwork required\./, 'a wide serve on the deuce side, and then a forehand into the side the returner has left. Drawn on a court, the player sees why it works: where the other one has to run, and where to stand for the second ball.'],
       [/CourtDraw's tennis board covers everything a coach needs:/, 'What you can draw:'],
@@ -561,6 +562,55 @@ export const AD = {
       [/<p>In mixed doubles, convention places[\s\S]*?<\/p>/, '<p>In mixed doubles the woman usually plays at the front and the man at the back when the pair attacks. Good pairs change that when the rally asks for it. Draw which shuttles belong to whom: the front player takes the net and the flat ones in the middle, the back player the lifts. Then draw the awkward case, when the other pair lifts over the front player or your pair has to defend, and decide who goes where.</p>'],
     ],
   },
+  Lacrosse: {
+    file: 'lacrosse-tactics-board/index.html', board: '/app?court=lacrosse', matchDay: ['lacrosse', 'lineup sheet for lacrosse'],
+    title: 'Lacrosse Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free lacrosse board for coaches. Draw the 2-3-1, fast breaks, slides, clears and man-up plays on the full field, and send them by link. No account.',
+    small: 'Free online lacrosse tactics board', h1: 'Lacrosse Tactics Board and Play Designer',
+    line: 'Draw your offense, slides and clears, and send the play to your team by link.',
+    button: 'Start Drawing Free', play: ['lacrosse_give_and_go', 'Open the Give and Go'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#lacrosse', alt: 'A give and go drawn on a lacrosse field in CourtDraw: the midfielder passes to the wing, cuts past the defender and gets the ball back for the shot.' },
+    benefits: [
+      ['Your team sees the play before practice', 'Send a link. It opens in the browser on their phone, with nothing to install.'],
+      ['Start from a play, not an empty field', 'Open the 4-on-3 fast break, the slide or the goalie clear, then change it for your team.'],
+      ['Both teams are on the field already', 'Ten players a side, each with a short label. Drag them and draw.']],
+    how: ['How to Draw a Lacrosse Play Online', [
+      ['Open the field', 'Attack, midfield, defense and goalies are already on it. Drag them where you want them.'],
+      ['Draw the play', 'A solid arrow for each pass, a dashed arrow for each cut. Or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
+    free: ['One court of your choice, for example lacrosse.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
+    faq: [
+      ['Is there a free lacrosse tactics board?', "Yes. CourtDraw is free on one court of your choice, for example lacrosse, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw lacrosse plays online?', 'Open the lacrosse field, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show cuts. Then save the play or share it by link.'],
+      ['Can I use it for man-up and man-down?', 'Yes. Tap Players to take a defender off the field, and draw the set with six against five. The player comes back with one more tap.'],
+      ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Lacrosse Plays Free',
+    // What stood here did not fit the game, or was a claim nobody has measured.
+    words: [
+      [/Lacrosse combines the field structure of football with the individual skill of hockey — fast breaks, man-up offenses, and clearing plays all require precise spatial understanding that verbal coaching can't easily convey\. CourtDraw's lacrosse board gives coaches an accurate field view for designing attack patterns, mapping defensive rotations, and diagramming the set plays that turn possession into goals\./, 'Lacrosse moves fast, and most of a play happens away from the ball. In a drawing your players see all of it: who cuts, who slides, and where the next pass goes. What follows is for the field game with ten players a side.'],
+      [/<p>The 2-3-1 is the standard lacrosse offensive formation[\s\S]*?(?=<h2>Pick-and-Roll)/, `<p>The 2-3-1 is one of the usual sets for the six players on offense. Counted from the top, two midfielders stand high, three players stand in a line across the crease and one attackman is behind the goal. Draw the set first, and then what keeps it open:</p>
+<ul>
+<li>The player behind the goal can pass or drive around either side. Draw both ways, and the defender who has to choose.</li>
+<li>The two players on the wings stay wide, so that a slide to the crease has a long way.</li>
+<li>The player in the middle moves with the ball, always outside the crease, and shows the stick where a pass can reach it.</li>
+</ul>
+`],
+      [/The key difference is that the pick is legal only if the picker is stationary at the point of contact\. Diagram the three types of picks commonly used:/, 'As there, the player who sets the pick has to stand still when the defender runs into it. Three picks to draw:'],
+      [/the ball carrier dodges off the screen; the picker rolls to the crease for a pass\./, 'the ball carrier dodges past it, and the picker rolls toward the goal for a pass.'],
+      [/diagram the screener's roll and the receiver's cut\./, 'draw the cut, and then the way the screener opens up.'],
+      [/<p>Lacrosse fast breaks are among[\s\S]*?<\/ul>/, `<p>A fast break starts with a save, a ground ball or a won face-off. For a few seconds the offense has one player more, so everybody has to know the first pass. Draw a 3-on-2 first, and then the 4-on-3:</p>
+<ul>
+<li>The ball carrier runs at the goal until a defender has to step out. Then the ball goes to the player that defender has left.</li>
+<li>If nobody steps out, the ball carrier keeps going and shoots from outside the crease.</li>
+<li>Draw both endings from the same start. Our play <a href="/plays/lacrosse/4-on-3-fast-break/">4-on-3 Fast Break</a> shows the pass across the top and the feed, step by step.</li>
+</ul>`],
+      [/<p>Clearing — moving the ball[\s\S]*?<\/p>/, '<p>Clearing means bringing the ball out of your own half after a save or a turnover. The goalie may hold it in the crease for only a few seconds, so the defenders run wide at once and give two targets. Draw where each of them goes, which midfielder comes back to the ball, and who stays behind: with too many players over the centerline you are offside. Then draw a second way out for the day the first one is covered. The <a href="/plays/lacrosse/goalie-clear/">goalie clear up the side</a> is a good start.</p>'],
+      [/<p>Like ice hockey, lacrosse's man-up situations[\s\S]*?<\/p>/, '<p>When the other team has a player in the penalty box, your six on offense play against five. The set is often a 3-3, with three players high and three low, or the 1-4-1. Draw how the ball goes around faster than five defenders can shift, which of them has two players to watch, and the skip pass to the far side when everybody has moved toward the ball. Turn the drawing around for your man-down: five defenders who stay close together in front of the goal.</p>'],
+    ],
+  },
 };
 
 const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
@@ -669,7 +719,7 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
   for (const [re, to] of ad.words) coaching = coaching.replace(re, to);
   // Below the other sports: the page of Match Day for this one, when there is one.
   const line = ad.matchDay && `\n    <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/${ad.matchDay[0]}/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">${ad.matchDay[1]}</a></p>`;
-  let related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].replace(/<section class="sp-section sp-plays"[\s\S]*?<\/section>/g, '').trim().replace(/\n *<p class="match-day-link"[\s\S]*?<\/p>/, '');
+  let related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].replace(/<section class="sp-section sp-plays"[\s\S]*?<\/section>/g, '').replace(/<section class="sp-section" style="background:linear-gradient[^>]*>(?:(?!<\/section>)[\s\S])*Browse ready-made plays[\s\S]*?<\/section>/, '').trim().replace(/\n *<p class="match-day-link"[\s\S]*?<\/p>/, '');
   if (line) related = put(related, /(?=\n {2}<\/div>\n<\/section>)/, line);
 
   const steps = `<section class="sp-section sp-benefits">
@@ -715,7 +765,7 @@ ${parts.join('\n\n')}
     <div class="three">
       <div class="box">
         <h3>Free</h3>
-        ${list(ad.free)}
+        ${list(ad.free.filter(l => l !== 'Formations' || (getFormations(ad.board.split('=')[1]) || []).length))}
       </div>
       <div class="box">
         <h3>Pro adds</h3>
