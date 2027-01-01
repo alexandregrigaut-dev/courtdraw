@@ -189,7 +189,7 @@ test('after "Refuse" nothing is sent, wherever a tool is opened', async () => {
 });
 test('the privacy page says what happens to the names in Match Day', () => {
   const [, after] = read('privacy.html').split(/<li><strong>Shared boards and training sessions<\/strong>.*?<\/li>\s*/);
-  assert(after.startsWith('<li><strong>Match Day</strong>: the names or numbers you type, the line-up and the plan stay in your browser. We do not receive them. If you share a sheet by link, it is contained in the link itself, and anyone who has the link can see it. The link shows names only if you choose that.</li>'), after.slice(0, 200));
+  assert(after.startsWith('<li><strong>Match Day</strong>: the names or numbers you type, the line-up, the plan and the minutes of matches you keep stay in your browser. We do not receive them. If you share a sheet by link, it is contained in the link itself, and anyone who has the link can see it. The link shows names only if you choose that.</li>'), after.slice(0, 200));
 });
 test('/match-day goes to /match-day/, as the other pages do', () => {
   assert(/\[\[redirects\]\]\s*from = "\/match-day"\s*to\s*= "\/match-day\/"\s*status = 301/.test(read('netlify.toml')), 'no rule');
