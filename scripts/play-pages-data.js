@@ -29,7 +29,8 @@ const FREE_MOVES = [
   'amfootball_double_slants', 'amfootball_inside_run', 'icehockey_umbrella', 'icehockey_breakout', 'rugby_draw_and_pass', 'rugby_line_speed',
   'netball_circle_feed', 'netball_centre_pass', 'handball_fast_break', 'handball_60_defence', 'futsal_give_and_go_line', 'futsal_pivot_lay_off',
   'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net',
-  'lacrosse_give_and_go', 'lacrosse_4v3'];
+  'lacrosse_give_and_go', 'lacrosse_4v3',
+  'beachtennis_serve_middle', 'beachtennis_figure_eight'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3182,6 +3183,127 @@ const PLAY_PAGES = [
     easier: 'Only 10 and 12 against one holder of a tackle bag, at half speed.',
     harder: 'Red defends with one player more, and 10 has to choose between 13 and a run of his own.',
     related: ['rugby_switch', 'rugby_hands_wide', 'rugby_draw_and_pass'],
+  },
+  {
+    id: 'beachtennis_serve_middle', sport: 'beach-tennis', slug: 'serve-down-the-middle', name: 'Serve Down the Middle',
+    title: 'Beach Tennis Serve: Down the Middle | CourtDraw',
+    description: 'The serve in beach tennis: a moving diagram of the ball between the two receivers, the way forward of the serving pair and the first volley.',
+    h1: 'Beach Tennis Serve: Down the Middle and Forward Together',
+    when: 'Use it as your normal serve. There is no second one, so the first ball has to be safe and still make them think.',
+    key: 'Blue serves: A1 stands behind the baseline, and A2 waits well back. Red receives with B1 and B2, more than three metres from the net. B1 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 serves between the two receivers.' }, { do: [1], say: 'B2 takes it and leaves the side open.' }] },
+      { soon: true, steps: [{ do: [2, 3], say: 'A1 and A2 come forward side by side.' }] },
+      { steps: [{ do: [4], say: 'The return comes back through the middle.' }, { do: [5], say: 'A2 steps in to meet it.' }] },
+      { steps: [{ do: [6], say: 'A2 volleys into the side that B2 has left.' }] }],
+    points: [
+      'The ball between two players asks a question: who takes it? Every short doubt helps you.',
+      'A serve that touches the net and goes over is good. Play on, there is no let.',
+      'No receiver may step into the three metres in front of the net before the serve is hit, and A2 may not either. In events for men and for boys under 18, A2 stays six metres away.',
+      'Agree before the point who of you takes the ball in the middle. Here it is A2.'],
+    mistakes: [
+      { wrong: 'A1 serves and stays behind the line to watch.', fix: 'The serve ends with the first step forward. The ball may not bounce, so every metre counts.' },
+      { wrong: 'A1 tries to hit an ace close to the sideline and loses the point.', fix: 'Two metres of space on each side and a lot of spin: that is a good first serve.' }],
+    easier: 'Serve from underneath, without opponents: ten balls between two rackets that lie in the sand.',
+    harder: 'The receivers may return anywhere. A1 and A2 call the ball before every first volley.',
+    related: ['beachtennis_figure_eight', 'beachtennis_lob_forward', 'beachtennis_drop_deep'],
+  },
+  {
+    id: 'beachtennis_figure_eight', sport: 'beach-tennis', slug: 'figure-eight-drill', name: 'Figure-Eight Volley Rally',
+    title: 'Beach Tennis Drill: Figure-Eight Rally | CourtDraw',
+    description: 'A beach tennis drill for beginners: a moving diagram of the volley rally in the shape of an eight, with points, mistakes and two versions.',
+    h1: 'Figure Eight: The First Volley Drill in Beach Tennis',
+    when: 'Use it in the first lesson, and later as a warm-up. All four players hit the same number of balls.',
+    key: 'Blue A1 and A2 always play diagonally, red B1 and B2 always straight ahead. Nobody has to run: all four players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 plays diagonally to B2.' }] },
+      { steps: [{ do: [1], say: 'B2 sends it straight back to A2.' }] },
+      { steps: [{ do: [2], say: 'A2 plays the other diagonal, to B1.' }] },
+      { steps: [{ do: [3], say: 'B1 plays straight to A1, and the eight begins again.' }] }],
+    points: [
+      'Point the racket where the ball should go and push, without a big swing.',
+      'Aim high over the net, at the chest of the partner on the other side.',
+      'Small steps all the time: in sand you are late if you wait with flat feet.',
+      'Count aloud together. Ten balls without a mistake are a good first goal.'],
+    mistakes: [
+      { wrong: 'The ball comes faster with every round.', fix: 'The group works together here. Who can slow the ball down is the best player.' },
+      { wrong: 'A child swings as in tennis and hits far too long.', fix: 'Keep the racket where you can see it, and stop it where it meets the ball.' }],
+    easier: 'Throw and catch the ball in the same order first. Then move everybody closer and use a softer ball.',
+    harder: 'After ten balls change the jobs: now red plays diagonally and blue straight.',
+    related: ['beachtennis_serve_middle', 'beachtennis_drop_deep', 'beachtennis_smash_defence'],
+  },
+  {
+    id: 'beachtennis_lob_forward', sport: 'beach-tennis', slug: 'lob-and-move-forward', name: 'Lob and Move Forward',
+    title: 'Beach Tennis Lob: From Back to Attack | CourtDraw',
+    description: 'The lob in beach tennis: a diagram of the high diagonal ball, the way forward of both partners and the smash between the opponents.',
+    h1: 'The Lob in Beach Tennis: Send Them Back, Then Attack',
+    when: 'Use it when both opponents stand close to the net and every low ball comes back fast.',
+    key: 'Blue A1 and A2 are far back, red B1 and B2 close to the net. A2 has the ball.',
+    beats: [
+      { steps: [{ do: [0], say: 'A2 lobs diagonally over B1.' }, { do: [1], say: 'B1 has to turn and run to the corner.' }] },
+      { soon: true, steps: [{ do: [2, 3], say: 'A1 and A2 use the time and move forward.' }, { do: [4], say: 'B2 drops back a little to help.' }] },
+      { steps: [{ do: [5], say: 'B1 only just gets the ball back, high and short.' }, { do: [6], say: 'A1 goes to it.' }] },
+      { steps: [{ do: [7], say: 'A1 smashes between B1 and B2.' }] }],
+    points: [
+      'Play the lob with a soft hand, from low to high. Height gives you time, speed does not.',
+      'Aim over the player who stands diagonally to you: on that line a long ball still lands inside.',
+      'Move while B1 runs, and stand still when B1 hits.',
+      'Look at the wind first. Against it the lob may be longer, with it the lob has to be shorter.'],
+    mistakes: [
+      { wrong: 'Only the player who hit the lob goes forward.', fix: 'You move as if a rope of four metres held you together.' },
+      { wrong: 'A1 smashes at B2, who is ready.', fix: 'The gap is between the two of them, because B1 is still on the way back.' }],
+    easier: 'The coach stands at the net with a racket held up, and the lob has to fly over it.',
+    harder: 'B1 may answer with a lob as well. Then blue has to drop back and start again.',
+    related: ['beachtennis_smash_defence', 'beachtennis_drop_deep', 'beachtennis_serve_middle'],
+  },
+  {
+    id: 'beachtennis_drop_deep', sport: 'beach-tennis', slug: 'drop-shot-then-deep', name: 'Drop Shot, Then Deep', beside: [22, -22],
+    title: 'Beach Tennis Drop Shot, Then Deep | CourtDraw',
+    description: 'A beach tennis tactic with two balls: a diagram of the short ball behind the net, the run of the opponent and the volley into the empty side.',
+    h1: 'Drop Shot and Deep Volley: A Beach Tennis Pattern',
+    when: 'Use it when the other pair stands far back and waits for your hard balls.',
+    key: 'Blue A1 and A2 stand in front, red B1 and B2 far back. A1 and B2 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'B2 plays a fast ball to A2.' }] },
+      { steps: [{ do: [1], say: 'A2 takes the speed out, and the ball falls short near the other sideline.' }, { do: [2], say: 'B1 sprints forward and reaches it just above the sand.' }] },
+      { steps: [{ do: [3], say: 'From so low B1 can only lift it.' }, { do: [4], say: 'A2 moves one step to the ball.' }] },
+      { steps: [{ do: [5], say: 'A2 volleys deep into the side that B1 has left.' }] }],
+    points: [
+      'Hold the racket loosely for the short ball: a soft hand makes it drop.',
+      'Play it near the sideline, as far as possible from B2, who just hit the ball.',
+      'Both balls start with the same movement. B1 should not see which one is coming.',
+      'The second ball is deep, not hard. That side stays open for a long time.'],
+    mistakes: [
+      { wrong: 'The short ball flies high and lands in the middle.', fix: 'It should cross the net low and already be on its way down.' },
+      { wrong: 'A2 admires the short ball and is late for the answer.', fix: 'Racket up at once: the answer comes within a second.' }],
+    easier: 'The coach throws the ball to A2, who plays only the short one, into a ring in the sand.',
+    harder: 'B2 may run across behind B1. Then A2 plays the second ball to the side that B2 has left.',
+    related: ['beachtennis_lob_forward', 'beachtennis_figure_eight', 'beachtennis_smash_defence'],
+  },
+  {
+    id: 'beachtennis_smash_defence', sport: 'beach-tennis', slug: 'smash-defence', name: 'Smash Defence: Both Back',
+    title: 'Beach Tennis Smash Defence: Diagram | CourtDraw',
+    description: 'How to defend a smash in beach tennis: a diagram of both partners running back, the high ball over the net and the way forward again.',
+    h1: 'How to Defend a Smash in Beach Tennis',
+    when: 'Use it every time your lob is too short and an opponent gets under it near the net.',
+    key: 'Blue A1 and A2 start in front. Red B2 will smash, and B1 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'The lob of A2 is too short.' }, { do: [1], say: 'B2 gets under it.' }] },
+      { soon: true, steps: [{ do: [2, 3], say: 'A1 and A2 run back at once, side by side.' }] },
+      { steps: [{ do: [4], say: 'B2 smashes diagonally at A1.' }] },
+      { steps: [{ do: [5], say: 'A1 only holds the racket against it and lifts the ball high and deep.' }, { do: [6], say: 'Now B2 has to go back.' }] },
+      { soon: true, steps: [{ do: [7, 8], say: 'A1 and A2 come forward again, a little wider than before.' }] }],
+    points: [
+      'Go at once when you see that the lob is short. Do not wait for the swing.',
+      'Stop before B2 hits, with the racket low and both knees bent.',
+      'Each of you covers one half. The ball in the middle belongs to the player who stands diagonally to the smash.',
+      'Use the speed of the smash: a short, quiet movement is enough to send it back.'],
+    mistakes: [
+      { wrong: 'One partner runs back and the other one stays in front.', fix: 'Call and go back together. A pair at two different depths has a hole in the middle.' },
+      { wrong: 'A1 hits the smash back hard and low.', fix: 'High and deep first: that gives both of you time to come forward.' }],
+    easier: 'The coach throws fast balls from the net instead of the smash, first to one player, then to the other.',
+    harder: 'B2 may smash or play a soft short ball. The pair has to stop early enough to reach both.',
+    related: ['beachtennis_lob_forward', 'beachtennis_serve_middle', 'beachtennis_drop_deep'],
   },
 ];
 
