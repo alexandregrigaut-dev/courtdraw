@@ -444,9 +444,10 @@ body.portrait-mode .bs-words { flex: 1; }
 .tb-btn .icon { font-size: 18px; line-height: 1; }
 /* The Duo, a small tablet on its side: all of the short bar has to fit. */
 @media (min-width: 901px) and (max-width: 1100px) { #toolbar { gap: 1px; } #toolbar .tb-btn { padding: 0 4px; } #toolbar .tool-sep { margin: 0 2px; } #toolbar :is(#color-dots, #team-colors) { gap: 3px !important; padding: 0 !important; } #toolbar #save-counter { padding: 4px 5px; margin: 0; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
-/* A narrow phone: Arrow and Dash stay in sight after Players and Formations, on the
-   narrowest at least Arrow. Save and Share lie over the rest. */
-@media (max-width: 411px) { #toolbar { gap: 1px; } #toolbar .tb-btn:not(#btn-save, #btn-share) { padding: 0 3px; } #toolbar #btn-formations + .tool-sep { width: 0; min-width: 0; margin: 0; } }
+/* A phone: Arrow, Dash and Erase stay in sight after Players and Formations, on a narrow one
+   Arrow and Erase, on the narrowest at least Arrow. Save and Share lie over the rest. */
+@media (max-width: 411px) { #toolbar [data-tool="dashed-arrow"], #toolbar [data-tool="eraser"] ~ * { order: 1; } #toolbar#toolbar { padding-left: 4px; gap: 0; } }
+@media (max-width: 459px) { #toolbar { gap: 1px; } #toolbar .tb-btn:not(#btn-save, #btn-share) { padding: 0 3px; } #toolbar #btn-formations + .tool-sep { width: 0; min-width: 0; margin: 0; } }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
 .tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tb-btn.pro-lock .icon { opacity: 0.6; }
@@ -10418,7 +10419,7 @@ function toggleFormationsPanel() {
   openFormationsPanel();
 }
 
-// "3-1 Defend" is "3-1" where there is little room.
+// "3-1 With Pivot" is "3-1" where there is little room.
 const shapeName = f => f.name.match(/^\d(-\d)+(?= |$)/)?.[0] || f.name;
 
 // From a link, /app?court=futsal&formation=3-1: the players stand in this shape from
