@@ -222,6 +222,6 @@ ${LAST}`,
     alt: 'A printed Match Day sheet for lacrosse: ten players on the field, who comes on and goes off in each of four quarters, and how many minutes every player gets',
     caption: '18 players: the goalie stays in, 17 share the other nine places.',
     board: ['lacrosse-tactics-board', 'Draw your clear and send it to your team'],
-    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico', 'Olga', 'Pia', 'Quinn', 'Rosa'] },
+    example: { names: ['Aiden', 'Ben', 'Caleb', 'Dylan', 'Ethan', 'Finn', 'Gabe', 'Henry', 'Isaac', 'Jake', 'Kyle', 'Liam', 'Mason', 'Noah', 'Owen', 'Parker', 'Ryan', 'Tyler'] },
   },
 };

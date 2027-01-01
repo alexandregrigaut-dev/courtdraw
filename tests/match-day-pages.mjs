@@ -59,12 +59,12 @@ test('below the picture one line leads to the board of the same sport, in words 
   const all = ALL.map(([sport, { slug, board }]) => { const [, href, said] = about(slug).match(/<\/figure>\s*<p class="to-draw"><a href="([^"]+)">([^<]+)<\/a><\/p>/); same([href, said], [`/${board[0]}/`, board[1]], slug); assert(fs.existsSync(path.join(ROOT, board[0], 'index.html')) && board[0].startsWith(sport.replace(/_/g, '-')), `${slug}: ${href}`); assert(/^Draw your .* and send (it|them) to your team$/.test(said), said); return said; });
   assert(new Set(all).size === ALL.length, 'the same words twice'); assert(!/to-draw"/.test(read('match-day/index.html').replace(/<style[\s\S]*?<\/style>/, '')), 'on the main page');
 });
-// The pages for basketball and football are ad pages: there the box of Match Day stays as it is.
-const AS_IT_WAS = ['basketball', 'football'], BACK = ALL.filter(([sport]) => !AS_IT_WAS.includes(sport));
+// The pages for basketball and football have a box for Match Day, and its button leads there.
+const BOXES = ['basketball', 'football'], BACK = ALL.filter(([sport]) => !BOXES.includes(sport));
 test('and the board of each of these sports leads back, also when its page is written again', () => {
   for (const [, { slug, board }] of BACK) { const back = f => [...read(f).matchAll(/<p class="match-day-link"[^>]*>Free with it: <a href="([^"]+)"/g)].map(m => m[1]); same(back(`${board[0]}/index.html`), [at(slug)], board[0]); }
   for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) for (const [, { slug, board }] of BACK) assert(new RegExp(`'${board[0].replace('-tactics-board', '')}': [\\[(]'${slug}', '[^']+'[\\])]`).test(read(f)), `${f}: ${slug}`);
-  for (const sport of AS_IT_WAS) { const page = read(`${sport}-tactics-board/index.html`); assert(!page.includes('match-day-link') && page.includes(`href="/match-day/?sport=${sport}"`), sport); }
+  for (const sport of BOXES) { const page = read(`${sport}-tactics-board/index.html`); assert(!page.includes('match-day-link') && page.split(`href="${at(SPORT_PAGES[sport].slug)}" class="related-link"`).length === 2 && !page.includes('/match-day/?sport='), sport); }
 });
 test('what the words promise is what the tool does', () => {
   const team = (sport, names = SPORT_PAGES[sport].example.names) => T.setText(T.setGame(T.fresh(), SPORTS[sport].first), names.join('\n')), partsOf = (s, part) => { const all = {}; for (const b of schedule(s).blocks) b.court.forEach((name, i) => { (all[name] ??= new Set()).add(part(i)); }); return Object.values(all).filter(x => x.size > 1).length; };
@@ -88,6 +88,7 @@ test('what the words promise is what the tool does', () => {
   same(minutes(plays('futsal', 9, [2, 20, 3])), { 20: 8, 'goal 40': 1 }, 'futsal: minutes'); same([3, 4].map(c => schedule(plays('futsal', 9, [2, 20, c])).blocks.length), [8, 10], 'futsal: every 5 or every 4 minutes'); for (const f of ['1-2-1', '3-1']) assert(GAMES.futsal.formations[f], f); same(GAMES.futsal.formations['1-2-1'].map(p => p[0]), ['GK', 'FX', 'AL', 'AR', 'PI'], 'futsal: the names of the places'); says('futsal', 'every 5 minutes, or every 4', 'the eight others play 20 minutes each', 'FX, AL, AR and PI');
   same([10, 14].map(n => minutes(plays('handball', n, [2, 30, 2]))), [{ 40: 9, 'goal 60': 1 }, { 20: 3, 30: 10, 'goal 60': 1 }], 'handball: minutes'); same([11, 12, 13, 14].map(n => sameLine(plays('handball', n, [2, 30, 2]))), [0, 0, 0, 0], 'handball: a back on the wing'); says('handball', 'two halves of 30 minutes', 'the nine others 40', 'ten play 30 minutes and three play 20', 'not the official form');
   same([14, 18].map(n => minutes(plays('lacrosse', n, [4, 10, 1]))), [{ 25: 6, 30: 7, 'goal 40': 1 }, { 20: 13, 25: 4, 'goal 40': 1 }], 'lacrosse: minutes'); same(sameLine(plays('lacrosse', 18, [4, 10, 1])), 0, 'lacrosse: a defender in attack'); same(GAMES.lacrosse.lines.join(''), 'GKDDDMMMAAA', 'lacrosse: the lines'); says('lacrosse', 'four quarters of 10 minutes', 'Roster of 14: 25 or 30 minutes each.', 'Roster of 18: 20 or 25.', 'men’s lacrosse', 'not for the women’s game');
+  { const men = SPORT_PAGES.lacrosse.example.names, others = Object.entries(SPORT_PAGES).filter(([sport]) => sport !== 'lacrosse').flatMap(([, { example }]) => example.names).filter(n => n !== 'Finn'); same([men.length, men.filter(n => others.includes(n))], [18, []], 'men’s lacrosse: the names of a mixed team'); }
   for (const sport of ['football', 'futsal', 'handball']) assert(T.canChangeKeeper(plays(SPORTS[sport].first, 14, [2, 20, 1])), `${sport}: no second goalkeeper`);
   const ice = readSheet(sheetOf(team('ice_hockey'))).blocks; same(ice.filter(b => b.unit.open.length).map(b => b.unit.open.map(o => o.pos).join()), ['RW'], 'ice hockey: one place by turns');
 });
