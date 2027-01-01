@@ -278,6 +278,10 @@
     .hero-say b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #1e3a8a; color: #fff; font-size: 0.8em; line-height: 20px; text-align: center; }
     #hero-again { min-height: 44px; padding: 0 16px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
     #hero-again.on { visibility: visible; }
+    .ad-hero .under { order: 0; margin-top: 6px; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero .small { margin-bottom: 4px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */
+    .says .under-play { flex-direction: column; justify-content: center; }
+    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }
     /* end of first screen, benefits and plans */
   </style>
 </head>
@@ -336,8 +340,8 @@
       <h1>Volleyball Tactics Board and Play Designer</h1>
       <p class="line">Draw serve receive and attack, and send the play to your team by link.</p>
       <a href="/app?court=volleyball" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <p class="under"><span class="whole">Free on one court.</span> <span class="whole">No download, no account, no card.</span></p>
       <div><a href="/app?play=volleyball_pass_set_hit" class="play">Open Pass, Set, Hit</a></div>
-      <p class="under">Free on one court. No download, no account, no card.</p>
     </div>
     <div class="picture">
       <div class="device" role="img" aria-label="Pass, set, hit drawn on a volleyball court in CourtDraw: the libero passes, the setter sets a high ball and the outside hitter attacks cross-court.">
@@ -425,7 +429,7 @@
           <a href="/plays/volleyball/quick-attack/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Quick Middle Attack, step by step">Step by step →</a>
         </div>
         <div class="play-card">
-          <a href="/app?play=volleyball_double_block" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Double Block and Cover, Volleyball" width="100%"><title>Double Block and Cover, Volleyball</title><rect width="1000" height="600" fill="#2a1a0e"/>
+          <a href="/app?play=volleyball_double_block" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Double Block, Volleyball" width="100%"><title>Double Block, Volleyball</title><rect width="1000" height="600" fill="#2a1a0e"/>
       <rect x="70" y="85" width="860" height="430" fill="#5a3a2e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
@@ -435,10 +439,10 @@
       <circle cx="490" cy="300" r="5" fill="white"/>
       <circle cx="510" cy="300" r="5" fill="white"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">VOLLEYBALL</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M545,295 L545,435" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M620,455 L545,435" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M455,300 L455,395" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M455,150 L350,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M545,435 L285,150" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p5-m5)" stroke-linecap="round"/><circle cx="455" cy="445.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="455" y="453.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">OPP</text><circle cx="455" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="455" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">MB</text><circle cx="455" cy="150" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="455" y="158" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">OH</text><circle cx="205" cy="469.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="205" y="477.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">S</text><circle cx="130" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="130" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">OH</text><circle cx="285" cy="150" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="285" y="158" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">L</text><circle cx="545" cy="295.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="545" y="303.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">S</text><circle cx="620" cy="454.97999999999996" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="620" y="462.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">OH</text></svg></a>
-          <div class="play-card-name"><a href="/plays/volleyball/double-block/" style="color:inherit;text-decoration:none;">Double Block and Cover</a></div>
+          <div class="play-card-name"><a href="/plays/volleyball/double-block/" style="color:inherit;text-decoration:none;">Double Block</a></div>
           <p class="play-card-desc">The middle joins the outside blocker while the others cover the cross-court ball and the tip; use it against a strong outside hitter.</p>
-          <a href="/app?play=volleyball_double_block" class="play-load-btn" aria-label="Open this play: Double Block and Cover">Open this play →</a>
-          <a href="/plays/volleyball/double-block/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Double Block and Cover, step by step">Step by step →</a>
+          <a href="/app?play=volleyball_double_block" class="play-load-btn" aria-label="Open this play: Double Block">Open this play →</a>
+          <a href="/plays/volleyball/double-block/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Double Block, step by step">Step by step →</a>
         </div>
         <div class="play-card">
           <a href="/app?play=volleyball_pipe" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipe Attack, Volleyball" width="100%"><title>Pipe Attack, Volleyball</title><rect width="1000" height="600" fill="#2a1a0e"/>

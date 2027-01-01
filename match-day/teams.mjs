@@ -10,6 +10,8 @@
 //            minutes from the start (to: null is the end), who must not sit twice
 //   edits    [{ block, court }]  blocks of the plan the coach has changed: a
 //            label or null for each spot; remade  the plan lost its edits
+//   before   true for a plan from the time before its sport kept two lines apart (see
+//            SPORTS): it stays as it is until the coach changes something
 //
 // An empty spot on the court means that nobody is left on the bench, or nobody who
 // is trained for it: see front.
@@ -42,13 +44,15 @@ export const MOST = 24, LONGEST = 30, MOST_PERIODS = 4, MOST_MINUTES = 60;
 //           the coach has ticked for it. The state has then trained: [names] when
 //           there are some, onlyProp and onlyHooker: [names] for those of them who
 //           are not both, and uncontested: true when anybody may stand there
+//   apart   two lines far from each other, by the letters of the game: who starts in one
+//           does not go to the other, as long as a plan as fair exists
 //   time    what is shared there, when it is not called time
 export const SPORTS = {
   basketball: { name: 'Basketball', court: 'basketball_half', view: null, keeper: false, down: true, step: 1, first: '5v5' },
   football: { name: 'Football / Soccer', court: 'football_full', view: { width: 496, height: 578, left: 52, top: 700, spread: [190, 440], rows: [91, 73, 11] }, keeper: true, down: false, step: 5, first: '9v9' },
   futsal: { name: 'Futsal', court: 'futsal', view: { width: 446, height: 520, left: 77, top: 582, spread: [180, 415], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'futsal' },
   handball: { name: 'Handball', court: 'handball', view: { width: 446, height: 520, left: 77, top: 582, spread: [200, 400], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'handball' },
-  netball: { name: 'Netball', court: 'netball', view: { width: 446, height: 876, left: 77, top: 938 }, keeper: false, down: true, step: 1, first: 'netball' },
+  netball: { name: 'Netball', court: 'netball', view: { width: 446, height: 876, left: 77, top: 938 }, keeper: false, down: true, step: 1, apart: ['D', 'A'], first: 'netball' },
   field_hockey: { name: 'Field hockey', court: 'field_hockey', view: { width: 496, height: 578, left: 52, top: 671, spread: [160, 430], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'hockey_11v11' },
   lacrosse: { name: 'Men’s lacrosse', court: 'lacrosse', view: { width: 480, height: 876, left: 60, top: 938 }, keeper: true, down: true, step: 1, first: 'lacrosse' },
   water_polo: { name: 'Water polo', court: 'water_polo', view: { width: 446, height: 520, left: 77, top: 652, spread: [200, 380], rows: [88.5, 71, 11] }, keeper: true, down: true, step: 1, first: 'water_polo' },
@@ -394,6 +398,7 @@ export function setNote(s, name, part) {
 // What comes back from the device: may be old, or not ours. What is new since
 // then is added first.
 export const complete = s => ({ second: null, notes: [], edits: [], remade: false, ...s });
+export const asBefore = s => (sportOf(s).apart ? { ...s, before: true } : s);
 export function isState(s) {
   const text = x => typeof x === 'string';
   if (!s || !GAMES[s.game]?.formations[s.formation] || !text(s.text) || ![s.names, s.court, s.bench].every(Array.isArray)) return false;
@@ -404,6 +409,7 @@ export function isState(s) {
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
   if (!areTurns(s)) return false;
+  if (s.before !== undefined && (s.before !== true || !sportOf(s).apart)) return false;
   // What the last matches say: quarters of a block, at most one block more or less.
   const owed = x => Array.isArray(x) && x.length === 2 && text(x[0]) && Number.isInteger(x[1] * 4) && x[1] !== 0 && Math.abs(x[1]) <= 1;
   if ((s.alone !== undefined && s.alone !== true) || (s.owed !== undefined && !(Array.isArray(s.owed) && s.owed.length > 0 && s.owed.every(owed) && new Set(s.owed.map(x => x[0])).size === s.owed.length))) return false;
