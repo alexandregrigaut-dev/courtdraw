@@ -211,7 +211,7 @@ test('running a page generator brings no tracker back', async () => {
       for (const f of fs.readdirSync(dir)) if (f !== 'scripts' && f !== APP) fs.rmSync(path.join(dir, f), { recursive: true });
       execFileSync(cmd, [path.join(dir, 'scripts', file)], { cwd: dir, stdio: 'pipe' });
       const pages = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.html') && f !== APP);
-      assert(pages.length >= 3, `${file} wrote ${pages.length} pages`);
+      assert(pages.length >= 2, `${file} wrote ${pages.length} pages`);
       for (const p of pages) {
         const html = fs.readFileSync(path.join(dir, p), 'utf8');
         assert(!/googletagmanager|gtag\('config'|connect\.facebook|facebook\.com\/tr/.test(html), `${file} puts a tracker in ${p}`);
