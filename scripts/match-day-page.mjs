@@ -98,7 +98,7 @@ ${own.about}
   <button type="button" id="undo" disabled>Undo</button>
 </header>
 ${own ? `<h1 class="own">${text(own.heading)}</h1>
-` : ''}<nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
+` : ''}${app ? '' : '<p class="free">Free, no account. Type names, get the plan.</p>\n'}<nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
 <main>
 ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-words" hidden>
     <p id="carried-words"></p>
