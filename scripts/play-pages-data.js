@@ -35,7 +35,8 @@ const FREE_MOVES = [
   'beachhandball_in_flight', 'beachhandball_two_against_one',
   'padbol_set_smash', 'padbol_two_touch_rally',
   'racquetball_drive_serve', 'racquetball_step_back',
-  'fistball_three_hits', 'fistball_bounce_rally'];
+  'fistball_three_hits', 'fistball_bounce_rally',
+  'rollerhockey_give_and_go', 'rollerhockey_board_pass'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3905,6 +3906,127 @@ const PLAY_PAGES = [
     easier: 'Use a light ball and a rope at the height of the chest, and allow two bounces.',
     harder: 'Now play for points, but a point only counts after three hits.',
     related: ['fistball_three_hits', 'fistball_short_ball', 'fistball_shift_defence'],
+  },
+  {
+    id: 'rollerhockey_give_and_go', sport: 'roller-hockey', slug: 'give-and-go', name: 'Give and Go to the Goal',
+    show: [60, 500],
+    beside: [22, -22],
+    title: 'Roller Hockey Tactics: The Give and Go | CourtDraw',
+    description: 'Roller hockey tactics for a first attack: pass to the side, skate behind the back of the defender and shoot after the return pass.',
+    h1: 'Roller Hockey Tactics: Pass, Skate Past, Shoot',
+    when: 'Use it when the other team marks player by player and watches only the ball.',
+    key: 'This is rink hockey, with a ball and quad skates. P1 has the ball, P2 is the second point player, W1 and W2 are on the wings. Red 1 to 4 mark them. Red 2, red 3 and GK stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'P1 plays the ball to the wing.' }] },
+      { soon: true, steps: [{ do: [1], say: 'P1 skates past red 1 on the outside and turns to the middle.' }, { do: [2], say: 'Red 1 has looked at the ball and is one step late.' }, { do: [3], say: 'P2 goes to the middle as the last player.' }] },
+      { steps: [{ do: [4], say: 'W1 gives it back flat and early.' }, { do: [5], say: 'Red 4 leaves the wing to help.' }] },
+      { steps: [{ do: [6], say: 'P1 shoots low to the far post.' }, { do: [7], say: 'W2 waits for the rebound.' }] }],
+    points: [
+      'P1 starts at the moment of the pass and not after it.',
+      'The stick of P1 is on the floor and shows where the ball should come.',
+      'W1 stops before the return pass: a pass on the move is often too hard.'],
+    mistakes: [
+      { wrong: 'P1 skates in a big circle.', fix: 'Go close to red 1, then the defender has no time to turn.' },
+      { wrong: 'P2 attacks as well.', fix: 'One player always stays back, because red counter-attacks with speed.' }],
+    easier: 'Take away red 3 and red 4, so that it becomes two against one.',
+    harder: 'Red 1 may drop back early: then P1 stops and W1 passes to P2 for a long shot.',
+    related: ['rollerhockey_power_play', 'rollerhockey_diamond', 'rollerhockey_free_hit'],
+  },
+  {
+    id: 'rollerhockey_power_play', sport: 'roller-hockey', slug: 'power-play-back-post', name: 'Power Play to the Back Post',
+    show: [60, 500],
+    title: 'Roller Hockey Power Play: The Back Post | CourtDraw',
+    description: 'A roller hockey power play for four against three: two players high, two low, three quick passes and a shot into the open side.',
+    h1: 'Roller Hockey Power Play: Three Passes to the Back Post',
+    when: 'Use it in the two minutes after a blue card for the other side.',
+    key: 'Rink hockey, four blue rink players against three. P1 has the ball, P2 is beside, W1 and W2 are low. Red 1 is the top of the triangle, red 2 and red 3 are its base, red GK is in the goal.',
+    beats: [
+      { steps: [{ do: [0], say: 'P1 passes across to P2.' }, { do: [1], say: 'Red 1 slides with the ball.' }] },
+      { steps: [{ do: [2], say: 'P2 finds the gap behind red 1 and passes down to W1.' }, { do: [3], say: 'Red 2 must go to W1.' }, { do: [4], say: 'GK closes the near post.' }] },
+      { steps: [{ do: [5], say: 'W1 plays it at once in front of the goal to the other side.' }, { do: [6], say: 'W2 comes in from behind red 3.' }, { do: [7], say: 'P1 comes closer and keeps the middle busy.' }, { do: [8], say: 'Red 3 has gone to P1.' }] },
+      { steps: [{ do: [9], say: 'W2 pushes the ball into the open corner.' }] }],
+    points: [
+      'The two high players stand wide, so that red 1 has a long way.',
+      'Nobody should notice W2 at the start: low, outside and quiet.',
+      'No shot before the goalkeeper has moved.'],
+    mistakes: [
+      { wrong: 'Everybody holds the ball for two seconds.', fix: 'One touch to stop and one to pass. The triangle must never rest.' },
+      { wrong: 'W2 stands in front of the goalkeeper from the start.', fix: 'Arrive together with the ball. Without it nobody may wait in the small half circle.' }],
+    easier: 'Red may move but not use the sticks.',
+    harder: 'Play against the clock: a goal within 45 seconds or the ball is lost.',
+    related: ['rollerhockey_diamond', 'rollerhockey_free_hit', 'rollerhockey_board_pass'],
+  },
+  {
+    id: 'rollerhockey_diamond', sport: 'roller-hockey', slug: 'diamond-zone', name: 'Diamond Zone',
+    show: [60, 560],
+    title: 'Roller Hockey Defence: The Diamond Zone | CourtDraw',
+    description: 'The diamond zone in roller hockey defence: who goes to the ball, who closes the middle and how a stolen pass becomes a counter-attack.',
+    h1: 'Roller Hockey Defence: How the Diamond Moves',
+    when: 'Use it when your players lose the duels one against one.',
+    key: 'A rink hockey match, and blue defends. T is the top, U and L are the sides, B is the last one in front of GK. Red 1 and 2 play high, red 3 and 4 are on the wings. Red 1 has the ball. Red 2, 3 and 4 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red passes from point to point.' }, { do: [1], say: 'T goes along and holds the stick in the lane.' }] },
+      { steps: [{ do: [2], say: 'Red 2 plays down to the wing.' }, { do: [3], say: 'L goes between red 4 and the goal.' }, { do: [4], say: 'B helps on the side of the ball.' }, { do: [5], say: 'U comes into the middle.' }, { do: [6], say: 'GK moves to the post on that side.' }] },
+      { steps: [{ do: [7], say: 'Red 1 skates into the slot.' }, { do: [8], say: 'Red 4 passes inside, but U is already there.' }, { do: [9], say: 'U takes the ball with one step forward.' }] },
+      { steps: [{ do: [10], say: 'U sends it forward at once.' }, { do: [11], say: 'T has started and is free.' }] }],
+    points: [
+      'The four move together, as if a rope held them.',
+      'The side without the ball is left open on purpose, the middle never.',
+      'Every stick is on the floor and closes a pass.'],
+    mistakes: [
+      { wrong: 'T chases the ball to the side board.', fix: 'T stays in the middle third, the wing belongs to U or L.' },
+      { wrong: 'U keeps watching red 3.', fix: 'The far wing is the last danger. The slot comes first.' }],
+    easier: 'Red passes slowly and does not shoot, and the coach stops after each pass.',
+    harder: 'Red puts a player behind the goal, and B has to call who takes the ball.',
+    related: ['rollerhockey_free_hit', 'rollerhockey_board_pass', 'rollerhockey_give_and_go'],
+  },
+  {
+    id: 'rollerhockey_free_hit', sport: 'roller-hockey', slug: 'free-hit-late-shooter', name: 'Free Hit for the Late Shooter',
+    show: [60, 500],
+    title: 'Roller Hockey Free Hit Play: The Late Shooter | CourtDraw',
+    description: 'A roller hockey set play for the indirect free hit: a decoy run opens the middle, a short pass, and the last player shoots on the move.',
+    h1: 'Roller Hockey Set Play: Indirect Free Hit with a Late Shooter',
+    when: 'Use it after a foul on the side of the penalty area, before red has sorted itself.',
+    key: 'Rink hockey: blue T takes the free hit from the side. D comes from behind, S makes the decoy run, K waits low. Red 1 to 4 stay 3 m away from the ball, GK watches T. Red 1, 2 and 3 and GK stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'S sprints to the far side and calls for the ball.' }, { do: [1], say: 'Red 4 goes with S.' }] },
+      { steps: [{ do: [2], say: 'D skates into the empty middle.' }, { do: [3], say: 'T passes flat in front of D.' }] },
+      { steps: [{ do: [4], say: 'D shoots without stopping the ball.' }, { do: [5], say: 'K goes to the post for the second ball.' }] }],
+    points: [
+      'Play it quickly: no whistle is needed when the ball lies still.',
+      'S must believe in the run, otherwise red 4 stays.',
+      'D starts far enough away to arrive with speed.'],
+    mistakes: [
+      { wrong: 'T shoots at the goal.', fix: 'A direct goal does not count, so a second player has to touch the ball.' },
+      { wrong: 'D waits in the middle.', fix: 'Then red 2 is there too. Come late.' }],
+    easier: 'Without red 1 and red 2, so that the pass is always open.',
+    harder: 'T decides: if red 4 does not follow, the ball goes to S.',
+    related: ['rollerhockey_board_pass', 'rollerhockey_give_and_go', 'rollerhockey_power_play'],
+  },
+  {
+    id: 'rollerhockey_board_pass', sport: 'roller-hockey', slug: 'board-pass-and-shot', name: 'Board Pass and Shot',
+    show: [60, 560],
+    title: 'Roller Hockey Drill for Beginners: Board Pass | CourtDraw',
+    description: 'A roller hockey drill for beginners and kids in pairs: pass off the side board, skate to the middle, take the return pass and shoot.',
+    h1: 'Roller Hockey Drill for Beginners: Use the Board, Then Shoot',
+    when: 'Use it after the warm-up, with two children for one ball, on both sides of the rink.',
+    key: 'Two blue players, no opponents, quad skates and a ball, so this is rink hockey. A starts near the halfway line with the ball, B stands beside the penalty area. The goal is empty.',
+    beats: [
+      { steps: [{ do: [0], say: 'A pushes the ball against the side board, and it comes off to B.' }] },
+      { steps: [{ do: [1], say: 'A skates in a curve to the front of the goal.' }] },
+      { steps: [{ do: [2], say: 'B stops the ball, looks and passes to A.' }] },
+      { steps: [{ do: [3], say: 'A shoots into the empty goal.' }] },
+      { steps: [{ do: [4], say: 'A takes the place of B.' }, { do: [5], say: 'B fetches the next ball and goes to the start.' }] }],
+    points: [
+      'The ball comes off the board in the same angle in which it arrives.',
+      'Bend the knees before you stop the ball.',
+      'Look at B while you skate, and not at your skates.'],
+    mistakes: [
+      { wrong: 'The ball jumps.', fix: 'Push it with a long stick movement, do not hit it.' },
+      { wrong: 'A arrives before B is ready.', fix: 'Skate slowly in the curve and fast in the last three metres.' }],
+    easier: 'A carries the ball to B and only the second pass is played.',
+    harder: 'Put a goalkeeper in the goal and shoot with the first touch.',
+    related: ['rollerhockey_give_and_go', 'rollerhockey_power_play', 'rollerhockey_diamond'],
   },
 ];
 

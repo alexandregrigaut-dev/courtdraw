@@ -1162,7 +1162,7 @@ const SPORTS = [
     primaryCourtId: 'roller_hockey',
     family: 'hockey',
     plays: false,
-    intro: `<p>Roller hockey's 4-a-side format (on a hard floor instead of ice) creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>`,
+    intro: `<p>Roller hockey here is rink hockey: quad skates, a ball, four players and a goalkeeper on each side, on a hard floor instead of ice. This format creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>`,
     body: `<h2>4v4 Tactical Principles</h2>
 <p>Roller hockey is typically played 4v4 (excluding goalkeepers), which makes spacing and positional responsibility even more critical than in ice hockey's 5v5 format. With fewer players, every positional error creates an immediate scoring chance. Diagram the standard positional alignment:</p>
 <ul>
@@ -1175,7 +1175,7 @@ const SPORTS = [
 <p>Because the boards in roller hockey don't always have the same rebound properties as ice, breakout plays must account for board work being less predictable. Diagram breakout options that minimise board reliance:</p>
 <ul>
 <li><strong>Short passing breakout</strong> — goalkeeper to the nearest defender, quick pass to the opposite winger, long outlet to the breaking forward.</li>
-<li><strong>Power skate (carry-out)</strong> — a defender carries the puck out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
+<li><strong>Power skate (carry-out)</strong> — a defender carries the ball out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
 </ul>
 <p>Show the support positions for each breakout option: where the non-primary receivers position to receive a secondary pass if the first option is covered.</p>
 
@@ -1183,7 +1183,7 @@ const SPORTS = [
 <p>A 4v3 power play in roller hockey creates significant scoring pressure. The most effective formation places one player at the top of the zone (point) and two players in the half-space flanking the goal, with the fourth player near the net:</p>
 <ul>
 <li>Diagram the rotation when the point player moves in — the half-wall player should rise to cover the vacated point position.</li>
-<li>Show the primary shooting option (point shot or half-wall one-timer) and the screening position in front of the goalkeeper.</li>
+<li>Show the primary shooting option (point shot or a shot from the half-wall with the first touch) and who goes for the rebound. Without the ball nobody may stop in the small half circle of the goalkeeper.</li>
 <li>Diagram the transition when possession is lost on the power play — who sprints back first and which player covers the goalkeeper on a potential breakaway.</li>
 </ul>
 
