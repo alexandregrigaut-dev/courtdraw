@@ -33,7 +33,8 @@ const FREE_MOVES = [
   'beachtennis_serve_middle', 'beachtennis_figure_eight',
   'beachsoccer_keeper_throw', 'beachsoccer_flick_volley',
   'beachhandball_in_flight', 'beachhandball_two_against_one',
-  'padbol_set_smash', 'padbol_two_touch_rally'];
+  'padbol_set_smash', 'padbol_two_touch_rally',
+  'racquetball_drive_serve', 'racquetball_step_back'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3665,6 +3666,122 @@ const PLAY_PAGES = [
     easier: 'After each control the partner may catch the ball and drop it on the foot.',
     harder: 'The bounce is no longer allowed, or every pair has to use three touches.',
     related: ['padbol_set_smash', 'padbol_empty_corner', 'padbol_back_wall'],
+  },
+  {
+    id: 'racquetball_drive_serve', sport: 'racquetball', slug: 'drive-serve', name: 'Drive Serve to the Back Corner',
+    title: 'Racquetball Drive Serve: Back Corner | CourtDraw',
+    description: 'The drive serve in racquetball: a moving diagram of the low serve into the back corner, the weak return and the winning shot, with points and mistakes.',
+    h1: 'Racquetball Drive Serve, Step by Step',
+    when: 'Use it as your first serve, above all when the other player does not like the backhand.',
+    key: 'A serves from the service zone. B receives at the back. The red line shows the front wall.',
+    beats: [
+      { steps: [{ do: [0], say: 'A serves low and hard. The ball goes to the front wall and from there to the back corner.' }, { do: [1], say: 'B has to run for it.' }] },
+      { steps: [{ do: [2], say: 'A moves back to the middle of the court.' }] },
+      { steps: [{ do: [3], say: 'B only just gets the ball back.' }, { do: [4], say: 'A takes a step towards it.' }] },
+      { steps: [{ do: [5], say: 'A plays it low against the front wall, far away from B.' }] }],
+    points: [
+      'Drop the ball, bend the knees and hit it when it is no higher than the knee.',
+      'The serve has to bounce behind the short line. Choose a spot on the front wall and hit that.',
+      'After the serve look over the shoulder, so that you know where B hits from.',
+      'Keep the same swing for both corners. Then B cannot guess the side.'],
+    mistakes: [
+      { wrong: 'A admires the serve and stays in the service zone.', fix: 'Two steps back belong to every serve. Practise them together.' },
+      { wrong: 'The serve comes off the back wall and is easy to hit.', fix: 'Aim lower at the front wall, until the second bounce is in front of the back wall.' }],
+    easier: 'Serve at half speed and put a ball can in the corner as a target.',
+    harder: 'B knows the corner before. Can A still win the point within three shots?',
+    related: ['racquetball_pinch', 'racquetball_down_the_line', 'racquetball_step_back'],
+  },
+  {
+    id: 'racquetball_ceiling_ball', sport: 'racquetball', slug: 'ceiling-ball', name: 'Ceiling Ball and Back to the Middle',
+    title: 'Racquetball Ceiling Ball: Diagram | CourtDraw',
+    description: 'The ceiling ball in racquetball: a diagram of the high defensive shot, the way of the ball behind the opponent and the run back to the middle.',
+    h1: 'Ceiling Ball in Racquetball: Out of Trouble',
+    when: 'Use it when you hit from deep in the court and have no time for an attack.',
+    key: 'B is in the middle and attacks. A defends at the back. Red marks the front wall, where every ball has to go.',
+    beats: [
+      { steps: [{ do: [0], say: 'B plays hard into the back corner.' }, { do: [1], say: 'A runs to the ball.' }] },
+      { steps: [{ do: [2], say: 'A lifts it to the ceiling. It touches the front wall, bounces high and drops in the other corner.' }, { do: [3], say: 'B has to leave the middle and run back.' }] },
+      { soon: true, steps: [{ do: [4], say: 'A takes the middle.' }] }],
+    points: [
+      'Hit up with an open racket, as if you throw a ball under the roof.',
+      'The ball should meet the ceiling a few steps in front of the front wall.',
+      'Nobody wins the point with it. It gives you time and takes the middle from B.',
+      'Move at once. The shot is only good when you are in the middle before B hits.'],
+    mistakes: [
+      { wrong: 'The ball touches the front wall first and comes back short.', fix: 'Aim at the ceiling first, and swing softer than you think.' },
+      { wrong: 'A tries to win the point from the last corner.', fix: 'First get out of trouble. The next ball is the one for the attack.' }],
+    easier: 'Throw the ball up yourself, and lift it ten times from the same place.',
+    harder: 'Both play only ceiling balls. Who is first to get one that is short enough to attack?',
+    related: ['racquetball_down_the_line', 'racquetball_drive_serve', 'racquetball_step_back'],
+  },
+  {
+    id: 'racquetball_down_the_line', sport: 'racquetball', slug: 'down-the-line-pass', name: 'Passing Shot Down the Line',
+    title: 'Racquetball Down-the-Line Pass | CourtDraw',
+    description: 'The down-the-line pass in racquetball: a diagram of the shot along the side wall, past the opponent in the middle, with coaching points and mistakes.',
+    h1: 'Racquetball Passing Shot: Down the Line',
+    when: 'Use it when B stands in front of you or exactly in the middle and waits for a short ball.',
+    key: 'B has the ball and stands in the middle. A is near the side wall. Both play towards the red front wall.',
+    beats: [
+      { steps: [{ do: [0], say: 'B plays towards the side wall.' }, { do: [1], say: 'A moves to the ball.' }] },
+      { steps: [{ do: [2], say: 'A hits it straight along the side wall, to the front and back again.' }] },
+      { soon: true, steps: [{ do: [3], say: 'B turns and runs, and comes too late.' }] }],
+    points: [
+      'Stand sideways, with the chest to the side wall.',
+      'The closer to the wall the ball flies, the harder it is to reach. It should not touch the wall.',
+      'Hit it at the height of the knee, so that it bounces twice before the back wall.',
+      'Look where B is before you swing, not while you swing.'],
+    mistakes: [
+      { wrong: 'The ball touches the side wall and jumps into the middle.', fix: 'Meet it a little later, next to the front foot.' },
+      { wrong: 'The ball is high and comes back off the back wall.', fix: 'Aim lower. A passing shot needs speed and not height.' }],
+    easier: 'Put a towel one step away from the side wall, and play between towel and wall.',
+    harder: 'A may also play across the court. B has to stay in the middle until the ball is hit.',
+    related: ['racquetball_pinch', 'racquetball_ceiling_ball', 'racquetball_drive_serve'],
+  },
+  {
+    id: 'racquetball_pinch', sport: 'racquetball', slug: 'pinch-shot', name: 'Pinch Shot to the Front Corner',
+    title: 'Racquetball Pinch Shot: Diagram | CourtDraw',
+    description: 'The pinch shot in racquetball: a diagram of the low ball to the side wall and the front wall, and why an opponent behind you cannot reach it.',
+    h1: 'Racquetball Pinch Shot: Side Wall, Front Wall, Point',
+    when: 'Use it when you hit in front of B and the ball is low.',
+    key: 'B hits from the back, and A is in front of B. The corner is where side wall and red front wall meet.',
+    beats: [
+      { steps: [{ do: [0], say: 'B plays a ball that is too short.' }, { do: [1], say: 'A steps across to it.' }] },
+      { steps: [{ do: [2], say: 'A hits low to the side wall, close to the corner. The ball touches the front wall and stays there.' }] },
+      { soon: true, steps: [{ do: [3], say: 'B runs forward, but the ball has bounced twice.' }] }],
+    points: [
+      'Wait for the ball. The lower you hit it, the lower it stays.',
+      'The ball meets the side wall about one step in front of the corner.',
+      'It takes speed off itself, because it touches two walls. You do not have to play softly.',
+      'Give B a free way to the ball. Who stands in the way has to play the point again or loses it.'],
+    mistakes: [
+      { wrong: 'A plays the pinch while B is standing in front.', fix: 'Then the ball comes right to B. Play it long past B in that case.' },
+      { wrong: 'The ball hits the side wall too early and comes to the middle.', fix: 'Turn the shoulder more and aim nearer to the corner.' }],
+    easier: 'Start from the short line, drop the ball and hit the corner from there.',
+    harder: 'B may start forward early. Then A plays long, and B has to stop and turn.',
+    related: ['racquetball_down_the_line', 'racquetball_drive_serve', 'racquetball_ceiling_ball'],
+  },
+  {
+    id: 'racquetball_step_back', sport: 'racquetball', slug: 'step-back-drill', name: 'Step-Back Rally',
+    title: 'Racquetball Drill for Beginners: Step Back | CourtDraw',
+    description: 'A racquetball drill for beginners and children: a moving diagram of the rally against the front wall, one step further back after every shot.',
+    h1: 'Step-Back Rally: A Racquetball Drill for Beginners',
+    when: 'Use it with new players, and as the first ten minutes for all the others.',
+    key: 'A plays alone against the front wall, the red one. The ball may bounce once before each shot.',
+    beats: [
+      { steps: [{ do: [0], say: 'A plays the ball gently to the front wall.' }, { do: [1], say: 'A goes to the place where it comes back.' }] },
+      { steps: [{ do: [2], say: 'The next shot is a little harder.' }, { do: [3], say: 'A moves back again.' }] },
+      { steps: [{ do: [4], say: 'From the last place the ball needs a full swing.' }, { do: [5], say: 'A ends at the back of the court.' }] }],
+    points: [
+      'Move the feet first, then swing. Stop before you hit.',
+      'Let the ball bounce and come down again. Beginners nearly always hit too early.',
+      'The racket starts behind the body on every shot, also on the short ones.',
+      'Everybody wears eye protection, also in a drill without an opponent.'],
+    mistakes: [
+      { wrong: 'A runs under the ball and hits it in front of the face.', fix: 'Stay one arm and one racket away from it, to the side.' },
+      { wrong: 'A hits every ball with full power.', fix: 'Power grows with the distance. Near the wall a small push is enough.' }],
+    easier: 'Catch the ball after every shot, and start again from there.',
+    harder: 'Go all the way back and then forward again, without a mistake and only with the backhand.',
+    related: ['racquetball_drive_serve', 'racquetball_ceiling_ball', 'racquetball_pinch'],
   },
 ];
 
