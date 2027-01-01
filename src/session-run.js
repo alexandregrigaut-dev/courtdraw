@@ -60,6 +60,7 @@
    session go under the clock, over the whole width, and that in every block: nothing jumps. */
 .sr-text .sr-note.own { font-size: 14px; line-height: 1.3; }
 @media (min-width: 700px) and (min-height: 701px) { .sr-text .sr-note.own { font-size: 17px; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 350px) { .sr-text .sr-note.own { font-size: 13px; line-height: 1.25; } }   /* also with wider letters than ours */
 @media (max-width: 359px), (max-height: 330px) { .sr-text .sr-note.own { font-size: 13px; line-height: 1.2; } .sr-say { gap: 0; } }
 @media (max-width: 699px) and (max-aspect-ratio: 5/4) {
   #session-run.says .sr-text { height: 130px; gap: 2px 10px; grid-template: "name clock" auto "note note" minmax(0, 1fr) / minmax(0, 1fr) auto; }
