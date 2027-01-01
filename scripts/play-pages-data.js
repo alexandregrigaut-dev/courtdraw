@@ -36,7 +36,8 @@ const FREE_MOVES = [
   'padbol_set_smash', 'padbol_two_touch_rally',
   'racquetball_drive_serve', 'racquetball_step_back',
   'fistball_three_hits', 'fistball_bounce_rally',
-  'rollerhockey_give_and_go', 'rollerhockey_board_pass'];
+  'rollerhockey_give_and_go', 'rollerhockey_board_pass',
+  'ausrules_lead', 'ausrules_kick_in'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -4027,6 +4028,126 @@ const PLAY_PAGES = [
     easier: 'A carries the ball to B and only the second pass is played.',
     harder: 'Put a goalkeeper in the goal and shoot with the first touch.',
     related: ['rollerhockey_give_and_go', 'rollerhockey_power_play', 'rollerhockey_diamond'],
+  },
+  {
+    id: 'ausrules_lead', sport: 'australian-rules', slug: 'lead-into-open-space', name: 'Lead into Open Space',
+    show: [50, 560],
+    title: 'Australian Rules Forward Line: Lead into Space | CourtDraw',
+    description: 'Australian Rules forward line structure made simple: two forwards clear the middle, the third one leads, marks and kicks for goal.',
+    h1: 'Australian Rules Forward Line: How to Make Space for the Lead',
+    when: 'Use it for each slow attack in which everybody stands in front of the goal.',
+    key: 'M is the midfielder with the ball, FF the full-forward, CHF the centre half-forward, S the small forward. Red 1 to 4 defend. Red 1 is on the picture to show who M has to kick past. All the other players are left out. Red 1 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'CHF runs up and out to the right.' }, { do: [1], say: 'Red 2 goes along.' }, { do: [2], say: 'S runs to the boundary on the left.' }, { do: [3], say: 'Red 4 stays close to S.' }] },
+      { steps: [{ do: [4], say: 'FF leads straight towards M.' }, { do: [5], say: 'Red 3 reacts late.' }, { do: [6], say: 'M kicks low in front of FF.' }] },
+      { steps: [{ do: [7], say: 'FF has the mark, walks back and kicks for goal.' }] }],
+    points: [
+      'The order is the secret: first the two sides, then the middle.',
+      'FF leads only when M can see it.',
+      'M kicks to the place where FF will be in two seconds.',
+      'If red 3 is there first, M keeps the ball and looks for the next lead.'],
+    mistakes: [
+      { wrong: 'All three forwards lead at the same time.', fix: 'Count aloud in training: one and two go, three waits.' },
+      { wrong: 'M kicks a high ball.', fix: 'A high kick gives red the time to come and punch it away.' }],
+    easier: 'No red players: only the three runs and the kick, from both sides.',
+    harder: 'Add a spare defender in front of the goal, and M must choose the right lead.',
+    related: ['ausrules_handball_overlap', 'ausrules_kick_in_zone', 'ausrules_kick_in'],
+  },
+  {
+    id: 'ausrules_handball_overlap', sport: 'australian-rules', slug: 'handball-overlap', name: 'Handball Overlap',
+    show: [50, 580],
+    title: 'Australian Rules Handball: The Overlap Run | CourtDraw',
+    description: 'An Australian Rules handball play: the player on the mark must stand still, so a runner comes past, takes the ball and gains fifteen metres.',
+    h1: 'Australian Rules Handball Play: Run Past the Mark',
+    when: 'Use it about sixty metres from the goal, when nobody is free in front of it.',
+    key: 'H has just marked the ball. R is the runner, FF and C are forwards. Red 1 stands on the mark, red 2 belongs to R, red 3 to FF, red 4 to C. Nobody else is drawn. Red 4 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'R sprints past on the left.' }, { do: [1], say: 'H gives the handball in front of R.' }, { do: [2], say: 'Red 2 follows but does not catch up.' }] },
+      { steps: [{ do: [3], say: 'R runs on and bounces the ball once.' }, { do: [4], say: 'FF leads away to the right pocket.' }, { do: [5], say: 'Red 3 goes with FF.' }, { do: [6], say: 'Red 1 may move now and gives chase.' }] },
+      { steps: [{ do: [7], say: 'R kicks through the open middle.' }] }],
+    points: [
+      'R calls once and comes from behind, so that red 1 cannot see the run.',
+      'H waits until R is level, then the ball goes.',
+      'FF takes the last defender out of the line of the kick.'],
+    mistakes: [
+      { wrong: 'H throws the ball up first.', fix: 'Hold it in one hand and hit it with the fist of the other.' },
+      { wrong: 'R takes the ball standing.', fix: 'Without speed red 1 is there at once.' }],
+    easier: 'Walk through it with two players and a cone for red 1.',
+    harder: 'Red 2 starts beside R, and H can also kick to C.',
+    related: ['ausrules_kick_in_zone', 'ausrules_kick_in', 'ausrules_lead_mark_drill'],
+  },
+  {
+    id: 'ausrules_kick_in_zone', sport: 'australian-rules', slug: 'zone-against-the-kick-in', name: 'Zone Against the Kick-In',
+    show: [50, 500],
+    beside: [22, -22],
+    title: 'Australian Rules Zone Defence at the Kick-In | CourtDraw',
+    description: 'Australian Rules zone defence explained with a diagram: five places after a behind, one open corner as bait and the mark that follows.',
+    h1: 'Australian Rules Zone Defence: Trap the Kick-In',
+    when: 'Use it each time your team has scored a behind and red must bring the ball back.',
+    key: 'Red has the kick-in, and blue wants the ball back. B1 stands on the mark, B2 and B3 are the first line, B4 is in the middle, B5 is the tall player behind them. Red K kicks, red 1, 2 and 3 want to receive. Red 1 and 2 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'K takes the short kick that blue allows.' }, { do: [1], say: 'B2 closes the way inside.' }, { do: [2], say: 'B4 slides over.' }, { do: [3], say: 'B5 moves to the same side.' }] },
+      { steps: [{ do: [4], say: 'Red 3 runs to the boundary.' }, { do: [5], say: 'Red 1 has only the long kick down the line, and B5 takes the mark.' }, { do: [6], say: 'B5 attacks the ball.' }, { do: [7], say: 'K comes out to help.' }] },
+      { steps: [{ do: [8], say: 'B5 plays on at once and kicks inside.' }, { do: [9], say: 'B4 is alone in the middle.' }] },
+      { steps: [{ do: [10], say: 'B4 kicks from 48 m while red is still out of place.' }] }],
+    points: [
+      'The corner is open because blue wants it so.',
+      'Each player guards a place, and looks at the ball and not at a person.',
+      'B5 starts behind the kick and runs forward to it.'],
+    mistakes: [
+      { wrong: 'B2 runs at red 1 with full speed.', fix: 'Stay ten metres away. The long kick is what you wait for.' },
+      { wrong: 'The net stands still.', fix: 'With each kick all five move to the side of the ball.' }],
+    easier: 'The coach kicks in and tells everybody the side before.',
+    harder: 'Red may play on from the goal square and choose any target.',
+    related: ['ausrules_kick_in', 'ausrules_lead_mark_drill', 'ausrules_lead'],
+  },
+  {
+    id: 'ausrules_kick_in', sport: 'australian-rules', slug: 'kick-in-open-side', name: 'Kick-In to the Open Side',
+    show: [50, 540],
+    title: 'Australian Rules Kick-In: The Open Side | CourtDraw',
+    description: 'An Australian Rules kick-in strategy step by step: who leads first, where the short kick goes and how three passes reach the centre.',
+    h1: 'Australian Rules Kick-In Strategy: Show Left, Kick Right',
+    when: 'Use it when red stands in a zone and waits for a long kick down the middle.',
+    key: 'Blue brings the ball back into play. K has the kick-in. P1 and P2 are in the back pockets, HB is the half-back, W the wing. Red 1 is on the mark, red 2, 3 and 4 form the zone. Red 1 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'P1 leads to the left boundary and waves for the ball.' }, { do: [1], say: 'Red 2 follows the run.' }] },
+      { steps: [{ do: [2], say: 'K looks left and kicks right, flat to P2.' }, { do: [3], say: 'HB begins a long run to the other side.' }] },
+      { steps: [{ do: [4], say: 'Red 3 comes to stand on the mark.' }, { do: [5], say: 'W comes back along the line.' }, { do: [6], say: 'P2 kicks along the boundary to W.' }] },
+      { steps: [{ do: [7], say: 'HB arrives in the middle with speed.' }, { do: [8], say: 'Red 4 is behind.' }, { do: [9], say: 'W kicks inside to HB, and the attack is on.' }] }],
+    points: [
+      'P1 makes the first lead for the team and does not expect the ball.',
+      'Each kick is longer than 15 m, so that it counts as a mark.',
+      'After the kick-in K goes back and guards the goal.'],
+    mistakes: [
+      { wrong: 'K kicks across the front of the goal.', fix: 'A lost ball there is a goal for red. Kick to the pocket or long.' },
+      { wrong: 'P2 waits with the second kick.', fix: 'Red needs four seconds to turn the zone. Be faster.' }],
+    easier: 'Only red 1 and red 3 defend.',
+    harder: 'Red may guess the side, and K must find P1 when P2 is covered.',
+    related: ['ausrules_lead_mark_drill', 'ausrules_lead', 'ausrules_handball_overlap'],
+  },
+  {
+    id: 'ausrules_lead_mark_drill', sport: 'australian-rules', slug: 'lead-mark-handball-drill', name: 'Lead, Mark and Handball',
+    show: [50, 480],
+    title: 'Australian Rules Drill for Kids: Lead and Mark | CourtDraw',
+    description: 'An Australian Rules drill for kids and groups of three: lead to the kicker, mark the ball, handball to a runner and start again.',
+    h1: 'Australian Rules Drill for Kids: Lead, Mark, Handball, Kick',
+    when: 'Use it in the first part of the training, three children and one ball for each group.',
+    key: 'Three blue players, nobody defends. K has the ball, L leads, F follows and runs past.',
+    beats: [
+      { steps: [{ do: [0], say: 'L runs towards K with open hands.' }, { do: [1], say: 'K kicks the ball to the chest of L.' }] },
+      { steps: [{ do: [2], say: 'F runs past on the side.' }, { do: [3], say: 'L turns and gives a handball to F.' }] },
+      { steps: [{ do: [4], say: 'F kicks back to K.' }] },
+      { steps: [{ do: [5], say: 'L goes behind F.' }, { do: [6], say: 'F is the next to lead.' }] }],
+    points: [
+      'Watch the ball until it is in the hands.',
+      'The fingers are wide, and the thumbs are close together.',
+      'Drop the ball straight onto the foot, do not throw it up.'],
+    mistakes: [
+      { wrong: 'L stops to catch.', fix: 'Run through the ball, otherwise a defender will be faster.' },
+      { wrong: 'The handball is an open-hand throw.', fix: 'Make a fist and hit the ball from the other palm.' }],
+    easier: 'K throws the ball, and the distance is only ten metres.',
+    harder: 'L jumps and marks above the head, and F uses the weaker foot.',
+    related: ['ausrules_lead', 'ausrules_handball_overlap', 'ausrules_kick_in_zone'],
   },
 ];
 

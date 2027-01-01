@@ -1024,13 +1024,13 @@ const SPORTS = [
     metaDesc: 'Free online Australian rules football tactics board for coaches. Draw zone defence, stoppage patterns, forward structure, and kick-in plays.',
     h1: 'Australian Rules Football Tactics Board',
     emoji: '🏈',
-    courtIds: [['australian_rules', 'AFL Oval']],
+    courtIds: [['australian_rules', 'Australian Rules Oval']],
     primaryCourtId: 'australian_rules',
     family: 'football',
     plays: false,
-    intro: `<p>Australian rules football's giant oval and 18-player teams make it hard to see the whole ground from the boundary. CourtDraw's AFL board gives coaches an accurate oval view for drawing the setup at the centre, forward structure, and zone-defence patterns before training — so that everybody knows their place in the structure.</p>`,
+    intro: `<p>Australian rules football's giant oval and 18-player teams make it hard to see the whole ground from the boundary. CourtDraw's Australian rules board gives coaches an accurate oval view for drawing the setup at the centre, forward structure, and zone-defence patterns before training — so that everybody knows their place in the structure.</p><p>Many people call the game footy or AFL, after its biggest league. CourtDraw has no connection with the league.</p>`,
     body: `<h2>Setup at the Centre</h2>
-<p>Every quarter starts in the centre, and so does the play after every goal. In the AFL the umpire now throws the ball up instead of bouncing it; the setup stays the same. Each team has four players in the centre square, and the others wait outside it. Draw yours:</p>
+<p>Every quarter starts in the centre, and so does the play after every goal. At the top level the umpire now throws the ball up instead of bouncing it; the setup stays the same. Each team has four players in the centre square, and the others wait outside it. Draw yours:</p>
 <ul>
 <li>Where the ruck wants to tap the ball</li>
 <li>Where the rover, the ruck-rover and the centre start, and who goes to the ball first</li>
@@ -1044,7 +1044,7 @@ const SPORTS = [
 <li><strong>Goal-square position</strong> — the designated player who positions for a snap or a loose ball in the goal square during a pack contest.</li>
 </ul>
 <h2>Zone Defence</h2>
-<p>Zone defence in AFL — players covering areas of the ground rather than man-marking opponents — asks for one picture that all 18 know:</p>
+<p>Zone defence in this game — players covering areas of the ground rather than man-marking opponents — asks for one picture that all 18 know:</p>
 <ul>
 <li><strong>Spread zone</strong> — half-back line and midfielders form a curtain across the centre of the ground; diagram the individual zone responsibilities and the triggers for breaking the zone to chase the ball.</li>
 <li><strong>Forward press</strong> — applying zone pressure in the forward fifty to stop the opposition running the ball out of defence; show the triggering moments (when to press vs when to recover).</li>

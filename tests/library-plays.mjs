@@ -51,9 +51,11 @@ test('the file is the one its data gives', async () => {
   assert(build(read('scripts/library-plays.txt')) === read('tactics-library.js'), 'run node scripts/build-library.mjs');
 });
 
-// The largest unfilled rectangle of the drawing.
+// The oval, or the largest unfilled rectangle of the drawing.
 function outline(id) {
   const n = (tag, k) => Number((tag.match(new RegExp(`\\b${k}="([\\d.]+)"`)) || [])[1]);
+  const oval = (COURTS[id].match(/<ellipse[^>]*>/) || [])[0];   // Australian rules
+  if (oval) { const [cx, cy, rx, ry] = ['cx', 'cy', 'rx', 'ry'].map(k => n(oval, k)); return t => ((t.x - cx) / rx) ** 2 + ((t.y - cy) / ry) ** 2 <= 1; }
   const r = [...COURTS[id].matchAll(/<rect[^>]*>/g)].map(m => m[0]).filter(m => n(m, 'width') < 1000)
     .map(m => ({ x: n(m, 'x'), y: n(m, 'y'), w: n(m, 'width'), h: n(m, 'height') })).sort((a, b) => b.w * b.h - a.w * a.h)[0];
   return t => t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h;

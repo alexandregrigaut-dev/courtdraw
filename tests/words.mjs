@@ -204,6 +204,12 @@ test('no touchline where the sport has none', () => {
   assert(none_.length >= 18, String(none_.length));
   none(found([...none_, 'guides/tennis-drill-diagrams-for-coaches/index.html', 'guides/how-to-plan-a-junior-tennis-lesson/index.html', 'guides/padel-positioning-drills-for-beginners/index.html'], /touchlines?/gi));
 });
+test('the league of Australian rules is named in one sentence on its own page, and nowhere else', () => {
+  const SAID = '<p>Many people call the game footy or AFL, after its biggest league. CourtDraw has no connection with the league.</p>', own = 'australian-rules-tactics-board/index.html';
+  assert(read(own).split(SAID).length === 2, 'the sentence is not there once');
+  const plays = fs.readdirSync(path.join(ROOT, 'plays/australian-rules')).map(d => `plays/australian-rules/${d}/index.html`).filter(f => fs.existsSync(path.join(ROOT, f)));
+  for (const f of [...new Set([...PAGES, own, ...plays, 'courtdraw-app.html', 'tactics-library.js', 'llms.txt'])]) assert(!/\bAFL\b|\bfooty\b/i.test(f === own ? read(f).replace(SAID, '') : read(f)), f);
+});
 test('netball in the words of netball', () => {
   none(found(['netball-tactics-board/index.html'], /no-run rule|\bcenter (third|pass|circle)|man-to-man|on the new ball-holder within three seconds/gi));
   assert(/footwork rule/.test(words('netball-tactics-board/index.html')), 'footwork rule');
