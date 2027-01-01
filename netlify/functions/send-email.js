@@ -263,7 +263,7 @@ const yourSubscription = (plan, f) => box('YOUR SUBSCRIPTION', [
   f.amount && f.every ? `Price: ${f.amount} every ${f.every}` : 'Price: the one you saw on the payment page',
   f.nextDate && `Next payment: ${f.nextDate}`,
   [`To cancel: in the app, account menu, Manage billing. You keep ${plan === 'club' ? 'Club' : 'Pro'} until the end of the time you paid for.`, ...BILLING],
-  f.withdrawDate && [`Until ${f.withdrawDate} you can also withdraw from the contract, without giving a reason, and get a full refund:`, ...WITHDRAW],
+  f.withdrawDate && [`Until ${f.withdrawDate} you can also withdraw from the contract, without giving a reason, and get ${f.back || 'a full refund'}:`, ...WITHDRAW],
 ]);
 const trialRuns = f => f.date ? box('', [`Your trial runs until ${f.date}. Until then you pay nothing.`]) : {};
 const inApp = query => `${APP_URL}/courtdraw-app.html${query}`;
@@ -613,6 +613,19 @@ const templates = {
     ],
     button: 'Open the app', url: inApp(''), ...yourSubscription('pro', facts), always: true,
     footerNote: "You're receiving this because your CourtDraw Pro trial converted to a paid subscription.",
+  }),
+
+  // Sent when a coach has changed from monthly to yearly, and the payment is in
+  yearlyStarted: (email, facts = {}) => letter(email, {
+    subject: 'Your CourtDraw Pro plan is now yearly',
+    title: 'You are on the yearly plan',
+    parts: [
+      facts.paid ? `Thank you. Your payment of ${facts.paid} is in, and your year starts today.${facts.rest ? ` That is ${facts.amount} for the year, less ${facts.rest} for what was left of your month.` : ''}`
+        : 'Thank you. Your year starts today.',
+      'Everything you saved is still there, and nothing changes in the app.',
+    ],
+    button: 'Open the app', url: inApp(''), ...yourSubscription('pro', { ...facts, back: 'your yearly payment back in full' }), always: true,
+    footerNote: "You're receiving this because you changed your CourtDraw Pro plan to yearly.",
   }),
 
   // Sent when a Club trial checkout completes (no charge yet)

@@ -190,7 +190,8 @@ test('the emails about the start of a trial and of the subscription end with the
   const names = [...read(ON, 'netlify/functions/send-email.js').split('const templates = {')[1].split('// ─── Handler')[0].matchAll(/^  (\w+): \(/gm)].map(m => m[1]);
   const LINE = 'You can also withdraw from the contract within 14 days of today, without giving a reason:';
   const LATER = 'Until 25 January 2027 you can also withdraw from the contract, without giving a reason, and get a full refund:';
-  const lines = { proTrialStarted: LINE, clubTrialStarted: LINE, proTrialConverted: LATER, clubTrialConverted: LATER };
+  const YEAR = 'Until 25 January 2027 you can also withdraw from the contract, without giving a reason, and get your yearly payment back in full:';
+  const lines = { proTrialStarted: LINE, clubTrialStarted: LINE, proTrialConverted: LATER, clubTrialConverted: LATER, yearlyStarted: YEAR };
   assert(names.length > 20, `${names.length} emails`);
   for (const template of names) {
     reset();
@@ -283,6 +284,30 @@ test('a new subscription later can be withdrawn from too', async () => {
   assert(json(await call('GET')).request === null);
   await call('POST', YES);
   assert(requests().length === 2);
+});
+
+// Who changes from monthly to yearly (webhook.js writes down when) has 14 days from there.
+const YEARLY = { yearlySince: '2027-03-10T09:00:00.000Z' }, BACK = 'we cancel your subscription and refund your yearly payment in full', ALL = 'we cancel your subscription and refund everything you paid for it';
+test('after the change to yearly: a request of its own, and both emails name the change and the yearly payment', async () => {
+  reset(); await call('POST', YES); sent = [];
+  const RealDate = Date; globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [RealDate.parse('2027-03-12T10:00:00Z')])); } static now() { return RealDate.parse('2027-03-12T10:00:00Z'); } };
+  try {
+    Object.assign(docs.get('users/u1'), YEARLY);
+    const r = json(await call('GET')); assert(r.request === null && r.yearlySince === YEARLY.yearlySince, JSON.stringify(r));
+    await call('POST', YES); assert(requests().length === 2 && requests()[1].yearlySince === YEARLY.yearlySince, 'the request');
+    const [a, o] = [sent.find(ACK), sent.find(OWNER)];
+    for (const body of [a.html, a.text]) assert(body.includes('CourtDraw Pro, started on 20 December 2026, yearly since 10 March 2027') && body.includes(BACK) && !body.includes('everything you paid'), body);
+    for (const body of [o.html, o.text]) for (const w of ['yearly since 10 March 2027', 'Days since the change to yearly', 'The yearly payment of 10 March 2027']) assert(body.includes(w), w);
+    assert(/Days since the change to yearly: 2\n/.test(o.text), o.text);
+  } finally { globalThis.Date = RealDate; }
+});
+test('a change to yearly within the first 14 days: everything that was paid, as before', async () => {
+  reset(); const at = Date.now(); Object.assign(docs.get('users/u1'), { subscribedAt: new Date(at - 9 * 864e5).toISOString(), yearlySince: new Date(at - 864e5).toISOString() });
+  assert(json(await call('POST', YES)).request.yearOnly === false, 'page'); assert(sent.find(ACK).text.includes(ALL) && sent.find(OWNER).text.includes('Everything'), sent.find(OWNER).text);
+});
+test('a new subscription after a yearly one: the old change says nothing any more', async () => {
+  reset(); Object.assign(docs.get('users/u1'), { ...YEARLY, subscribedAt: '2027-06-01T09:00:00.000Z' }); const r = json(await call('GET')); assert(r.yearlySince === null, JSON.stringify(r));
+  await call('POST', YES); assert(!/yearly/i.test(sent.map(m => m.text).join()), 'the emails');
 });
 
 test('Club owners and former subscribers can ask; coaches and free accounts are told why not', async () => {
@@ -451,6 +476,21 @@ test('after that: a neutral text, no form, and the address for help', async () =
   await shot(page, 'withdraw-4-late-390x760');
   assert(json(await call('POST', YES)).request.id, 'the server takes a request as before');
   await ctx.close();
+});
+
+test('after the change to yearly the form is there again, for 14 days and three more', async () => {
+  const main = async page => (await page.innerText('main')).replace(/\s+/g, ' ');
+  for (const [want, day] of [['step-late', '2027-03-09'], ['step-form', '2027-03-10'], ['step-form', '2027-03-24'], ['step-form', '2027-03-27'], ['step-late', '2027-03-28T00:01:00Z']]) {
+    reset(); docs.get('users/u1').subscribedAt = '2026-10-01T09:00:00.000Z'; const { ctx, page, step } = await stepOn(day, 'UTC', day < '2027-03-10' ? {} : YEARLY); assert(step === want, `${day}: ${step}`);
+    const said = await main(page);
+    if (want === 'step-form') {
+      assert(said.includes('You changed to yearly on 10 March 2027. You can withdraw within 14 days of that day, without giving a reason. You then get your yearly payment back in full.') && !said.includes('You then get a full refund'), said);
+      assert(await page.textContent('#contract') === 'CourtDraw Pro, started on 1 October 2026, yearly since 10 March 2027', 'the contract');
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling');
+      if (day === '2027-03-10') { await shot(page, 'withdraw-5-yearly-390x760'); await page.fill('#name', 'Test Coach'); await page.click('#ask'); await page.click('#confirm'); await page.waitForSelector('#step-done:not([hidden])'); const end = await main(page); assert(end.includes(BACK) && !end.includes('everything you paid'), end); await shot(page, 'withdraw-6-yearly-done-390x760'); }
+    } else if (day > '2027-03-10') assert(said.includes('This form is for the first 14 days after a change to yearly. Yours was on 10 March 2027.'), said);
+    await ctx.close();
+  }
 });
 
 test('without a start date the form is there; a request already made shows its confirmation at any time', async () => {
