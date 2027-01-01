@@ -7794,10 +7794,10 @@ function runIn(box, mine, name) {
   mine.ticks = setInterval(() => { if (left && (mine.motion?.playing() || mine.again)) { left--; clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; } }, 1000);
 }
 function stopIn(box) {
-  const { motion, again, ticks } = _moving.get(box) || {};
+  const mine = _moving.get(box) || {};
   _moving.delete(box);
-  motion?.stop();
-  clearTimeout(again); clearInterval(ticks);
+  mine.motion?.stop();   // may plan one more run, so the clock stops after it
+  clearTimeout(mine.again); clearInterval(mine.ticks);
   box.textContent = '';
   box.classList.remove('on');
 }
@@ -12261,7 +12261,11 @@ async function firstStepIn(box, line, play) {
     const { moves, says, beats, drawings } = stepsFrom(page), svg = drawings.find(s => s.classList.contains('lying'));
     box.replaceChildren(svg);
     box.style.background = svg.style.background;
-    mine.motion = window.playMotion({ moves, svgs: [svg], show() {} });
+    const run = () => {
+      if (box.getClientRects().length) mine.motion.back();   // before the second step this is the first one
+      else mine.again = setTimeout(run, 2000);
+    };
+    mine.motion = window.playMotion({ moves, svgs: [svg], show: s => { if (s.ended) mine.again = setTimeout(run, 2000); } });
     if (mine.motion.still || beats.length < 2) return;
     // A pass and a run at the same time are two sentences. Of a whole team that moves at
     // once, the ones that leave the button on the screen of a small phone.
@@ -12269,10 +12273,6 @@ async function firstStepIn(box, line, play) {
     while (all.length > 1 && all.join(' ').length > 165) all.pop();
     const now = all.length;
     line.textContent = `Step${now > 1 ? `s 1 ${now > 2 ? 'to' : 'and'} ${now}` : ' 1'} of ${says.length}: ${all.join(' ')}`;
-    const run = () => {
-      if (box.getClientRects().length) mine.motion.back();   // before the second step this is the first one
-      mine.again = setTimeout(run, moves.beats[0].ms + 2000);
-    };
     mine.again = setTimeout(run, 700);
   } catch { /* the drawing stays */ }
 }
