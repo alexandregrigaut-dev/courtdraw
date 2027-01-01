@@ -2134,7 +2134,7 @@ ${sportUrls}
 let generated = 0;
 
 // These two are written by scripts/ad-pages.mjs.
-const AD_PAGES = ['basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football', 'field-hockey', 'padel', 'tennis'];
+const AD_PAGES = ['basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football', 'field-hockey', 'padel', 'tennis', 'pickleball', 'badminton'];
 for (const sport of SPORTS) {
   if (AD_PAGES.includes(sport.slug)) continue;
   const dir = path.join(BASE, `${sport.slug}-tactics-board`);

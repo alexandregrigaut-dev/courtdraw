@@ -1,5 +1,5 @@
 // The pages of the sports that scripts/ad-pages.mjs writes as a whole: basketball
-// and football, where our ads lead to, futsal, volleyball, handball, ice hockey, netball, rugby union, American football, field hockey, padel and tennis. What they promise is
+// and football, where our ads lead to, futsal, volleyball, handball, ice hockey, netball, rugby union, American football, field hockey, padel, tennis, pickleball and badminton. What they promise is
 // compared with the app's own lists, and the first screen is measured on a phone.
 //
 // Run: node tests/ad-pages.mjs [part of a test name]
@@ -80,6 +80,12 @@ const PAGE = {
   tennis: { name: 'Tennis', court: 'tennis_singles', play: 'tennis_serve_wide', players: 2, n: 14, h1: 'Tennis Tactics Board for Singles and Doubles', title: 'Tennis Tactics Board — Draw & Share Plays | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Tennis Plays Free', price: '(about £5 or £45)',
     kept: ['Why Coaches Need a Tennis Tactics Board', 'Singles Tactics', 'Doubles Tactics', 'Animate Your Own Plays with Pro', 'Also from CourtDraw: Match Chart'], intro: 'Tennis coaching is pattern-based', never: /\bdefense|\bcenter\b|customize|\bpitch\b|touchline/i,
     links: ['/app?court=tennis_singles', '/app?court=tennis_doubles', '/match-chart', '/padel-tactics-board/', '/pickleball-tactics-board/', '/badminton-tactics-board/', '/squash-tactics-board/', '/guides/tennis-drill-diagrams-for-coaches/', '/guides/how-to-plan-a-junior-tennis-lesson/'] },
+  pickleball: { name: 'Pickleball', court: 'pickleball', play: 'pickleball_third_shot_drop', players: 4, h1: 'Pickleball Tactics Board and Play Designer', title: 'Pickleball Tactics Board — Draw & Share Plays | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Pickleball Plays Free', price: '(about $7 or $59)', n: 13,
+    kept: ['The Kitchen Is the Game', 'Third-Shot Strategy', 'Kitchen Line Battle and Dinking', 'Stacking and Formation Play', 'Speed-Up and Transition', 'Also from CourtDraw: Match Chart'], intro: 'Pickleball coaching used to mean', never: /defence|centre|customise|\bpitch\b|touchline|practise/i,
+    links: ['/app?court=pickleball', '/match-chart', '/tennis-tactics-board/', '/padel-tactics-board/', '/badminton-tactics-board/', '/squash-tactics-board/', '/football-tactics-board/'] },
+  badminton: { name: 'Badminton', court: 'badminton_singles', play: 'badminton_clear_drop', players: 2, h1: 'Badminton Tactics Board for Singles and Doubles', title: 'Badminton Tactics Board — Draw & Share Plays | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Badminton Plays Free', price: '(about £5 or £45)',
+    kept: ['Singles Tactics: The Four Corners', 'Doubles Tactics: Rotation Systems', 'Serve and Return Strategy', 'Mixed Doubles Positioning'], intro: 'Badminton is fast', never: /\bdefense|\bcenter\b|customize|\bpitch\b|touchline|\bball\b/i,
+    links: ['/app?court=badminton_singles', '/app?court=badminton_doubles', '/tennis-tactics-board/', '/padel-tactics-board/', '/pickleball-tactics-board/', '/squash-tactics-board/', '/football-tactics-board/'] },
 };
 const GUIDES = ['how-to-build-a-training-session-plan/', 'how-to-build-a-reusable-coaching-play-library/', 'digital-vs-whiteboard-coaching/', ''].map(g => `/guides/${g}`);
 for (const [sport, want] of Object.entries(PAGE)) {
@@ -103,7 +109,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
     const seen = [...main().matchAll(/<div class="faq-item">\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [text(m[1]), text(m[2])]); assert(seen.length === 5 && JSON.stringify(faq) === JSON.stringify(seen), JSON.stringify([faq, seen]));
   });
   test(`${sport}: every promise is what the app does`, () => {
-    const s0 = main(), s = text(s0), list = h => [...s0.match(new RegExp(`<h3>${h}</h3>\\s*<ul>([\\s\\S]*?)</ul>`))[1].matchAll(/<li>([^<]*)/g)].map(m => m[1]); none([...s.matchAll(/38\+|60 seconds|single tap|Free forever|Covers:|Browse All Sports|(?<!go forward )side by side|solid arrows? for passes and runs/gi)].map(m => m[0])); none([...text(page()).matchAll(new RegExp(want.never, 'gi'))].map(m => m[0]));
+    const s0 = main(), s = text(s0), list = h => [...s0.match(new RegExp(`<h3>${h}</h3>\\s*<ul>([\\s\\S]*?)</ul>`))[1].matchAll(/<li>([^<]*)/g)].map(m => m[1]); none([...(sport === 'badminton' ? s.replace(/side by side/g, 'beside each other') : s).matchAll(/38\+|60 seconds|single tap|Free forever|Covers:|Browse All Sports|(?<!go forward )side by side|solid arrows? for passes and runs/gi)].map(m => m[0])); none([...text(page()).matchAll(new RegExp(want.never, 'gi'))].map(m => m[0]));
     assert(s.includes(`All ${COURTS} courts${sport === 'football' ? ' and pitches' : ''}`), 'the number of courts'); assert(s.includes(want.price) && /€6 a month or €49 a year/.test(s), 'the price');
     const six = [...main().matchAll(/class="play-card-name"><a href="([^"]+)"/g)].map(m => (PLAY_PAGES.find(p => addressOf(p) === m[1]) || { id: m[1].replace(/^\/play\//, '') }).id); const all = want.order ? want.order.map(p => `${sport}_${p}`) : PLAYS.filter(p => p.sport === want.name).map(p => p.id); assert(six.join() === all.join() && six.length > 3, six.join());
     if (sport === 'basketball') assert(PLAYS.filter(p => p.sport === 'Basketball' && want.order.includes(p.id.replace('basketball_', ''))).every(p => p.courtId === 'basketball_half'), 'not all on the half court');
@@ -130,7 +136,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
 // 390 x 664 is what Safari leaves of the page on an iPhone. The question about cookies takes 64 px
 // of it on the first visit; the font of the test computers is wider and breaks the heading once more.
 test('on a phone the play starts by itself, without scrolling, on every page our ads lead to as well', async b => {
-  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1]]) for (const at of ['futsal-tactics-board', 'volleyball-tactics-board', 'handball-tactics-board', 'ice-hockey-tactics-board', 'netball-tactics-board', 'rugby-union-tactics-board', 'american-football-tactics-board', 'field-hockey-tactics-board', 'padel-tactics-board', 'tennis-tactics-board', 'basketball-tactics-board', 'football-tactics-board', 'pe-teachers']) {
+  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1]]) for (const at of ['futsal-tactics-board', 'volleyball-tactics-board', 'handball-tactics-board', 'ice-hockey-tactics-board', 'netball-tactics-board', 'rugby-union-tactics-board', 'american-football-tactics-board', 'field-hockey-tactics-board', 'padel-tactics-board', 'tennis-tactics-board', 'pickleball-tactics-board', 'badminton-tactics-board', 'basketball-tactics-board', 'football-tactics-board', 'pe-teachers']) {
     const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.origin !== BASE, r => r.abort()); if (!asks) await p.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }))); await p.goto(`${BASE}/${at}/`);
     await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
   }
@@ -141,11 +147,11 @@ test('the line to Match Day stands once, below the other sports', () => {
     const s = read(`${sport}-tactics-board/index.html`), related = s.match(/<section class="sp-section sp-related"[\s\S]*?<\/section>/)[0];
     assert((s.match(/class="match-day-link"/g) || []).length === 1 && related.match(/<\/div>\n    <p class="match-day-link"[^>]*>Free with it: <a href="([^"]*)"[^>]*>([^<]*)<\/a><\/p>\n  <\/div>/)?.slice(1).join() === `/match-day/${at}/,${words}`, sport);
   }
-  for (const sport of ['basketball', 'football', 'american-football', 'padel', 'tennis']) assert(!read(`${sport}-tactics-board/index.html`).includes('match-day-link'), sport);
+  for (const sport of ['basketball', 'football', 'american-football', 'padel', 'tennis', 'pickleball', 'badminton']) assert(!read(`${sport}-tactics-board/index.html`).includes('match-day-link'), sport);
 });
-test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football', 'field-hockey', 'padel', 'tennis'[\])]/.test(read(f)), f); });
+test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football', 'field-hockey', 'padel', 'tennis', 'pickleball', 'badminton'[\])]/.test(read(f)), f); });
 // What stood in the coaching parts and was not right. The places of the plays are the ones of our own library.
-test('handball, ice hockey, netball, rugby union, American football, field hockey, padel, tennis: the coaching part holds to the rules and to our own plays', () => {
+test('handball, ice hockey, netball, rugby union, American football, field hockey, padel, tennis, pickleball, badminton: the coaching part holds to the rules and to our own plays', () => {
   const part = sport => text(read(`${sport}-tactics-board/index.html`).match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), wrong = (sport, list) => none(list.filter(w => part(sport).includes(w)).map(w => `${sport}: ${w}`)), right = (sport, list) => none(list.filter(w => !part(sport).includes(w)).map(w => `${sport} does not say: ${w}`));
   wrong('handball', ['inside the 6-metre line', 'inside or near the 6-metre line', 'half-second', 'highest-percentage', 'guaranteed', '70%', '2–3 metres', 'approach angle', 'behind the defence']);
   right('handball', ['just outside the 6-metre line', 'at the 6-metre line', 'outside the 9-metre line']);
@@ -162,6 +168,10 @@ test('handball, ice hockey, netball, rugby union, American football, field hocke
   right('padel', ['below the waist after a bounce', 'at the same distance', 'With Pro you can show it in two steps', 'too short , nobody goes forward']);
   wrong('tennis', ['roughly a foot', 'physical centre', 'hit a forehand cross-court', 'crosscourt forehand', 'consistently wrong-foot', 'three-dimensional', 'same side of the centre mark', 'covers everything', 'high-percentage']);
   right('tennis', ['the middle of all the balls the other player can hit', 'a little to your own side of the centre mark', 'diagonally into the other backhand corner', 'crouches at the centre line', 'up to 5 steps']);
+  wrong('pickleball', ['camp at the baseline lose', 'is called a "reset"', 'out of sync', 'most important and difficult', 'separates intermediate', 'split-second', 'NVZ', 'immediately more effective', 'after each return']);
+  right('pickleball', ['Nobody may volley while standing in it or on its line', 'The serve and the return both have to bounce', 'The score still decides who serves, who receives and from which side', 'above the net']);
+  wrong('badminton', ['T-position', 'triggered when opponents lift high', 'net player\'s forward stance', 'always reply', 'never master', 'always play smashes', 'just inside the rear service line', 'female']);
+  right('badminton', ['when your own pair has lifted or cleared', 'when the other pair has to lift', 'If the shuttle goes up, go side by side', 'in front of the inner back line, the long service line for doubles', 'the partner behind in the middle']);
   right('netball', ['three thirds', 'goal circle', 'After every goal', 'The pass has to be received in the centre third', 'GK stays in the goal third']);
 });
 test('volleyball: the coaching part says the same as our page about the rotations', () => {

@@ -466,6 +466,101 @@ export const AD = {
       [/With Pro, CourtDraw's phase system lets you build a play step by step — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board\. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams\./, 'With Pro you build your own play in up to 5 steps: the serve, the return, the run, the volley. Then you press Play and it moves. That helps most with the approach to the net, where your player has to see that the split-step comes at the moment the other player hits.'],
     ],
   },
+  Pickleball: {
+    file: 'pickleball-tactics-board/index.html', board: '/app?court=pickleball', slim: true,
+    title: 'Pickleball Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free pickleball board for coaches. Draw the third-shot drop, stacking, dinks and the Erne with all four players, and send it by link. No account.',
+    small: 'Free online pickleball tactics board', h1: 'Pickleball Tactics Board and Play Designer',
+    line: 'Draw the third shot, stacking and the kitchen line, and send the play to your players by link.',
+    button: 'Start Drawing Free', play: ['pickleball_third_shot_drop', 'Open the Third-Shot Drop'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#pickleball', alt: 'A third-shot drop drawn in CourtDraw: the ball lands softly in the kitchen, and both partners move up to the kitchen line.' },
+    benefits: [
+      ['Everybody sees where to stand', 'All four players are on the court already, and the kitchen is marked. Drag them and draw the ball.'],
+      ['Explain it once, before you play', 'Send the drawing by link. It opens in the browser on a phone, with nothing to install.'],
+      ['Start from a pickleball play', 'Open stacking, the cross-court dink drill or the Erne, then change it for your group.']],
+    how: ['How to Draw a Pickleball Play Online', [
+      ['Open the court', 'The four players are already on it. Drag them to where the rally is.'],
+      ['Draw the ball and the way', 'A solid arrow for each shot, a dashed arrow for each run. Or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your players, or save the play for later.']]],
+    free: ['One court of your choice, for example pickleball.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
+    faq: [
+      ['Is there a free pickleball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example pickleball, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw pickleball plays online?', 'Open the pickleball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the ball, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Can I show stacking on the board?', 'Yes. Put both partners on the same side and draw where each one slides after the serve. Stacking on the serve is also in the library, and it moves step by step for free.'],
+      ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Pickleball Plays Free',
+    // What stood here did not hold to the rules, or was a claim nobody has measured.
+    words: [
+      [/Now you can diagram the entire third-shot sequence, explain stacking geometry, and show exactly why the kitchen line wins rallies — all before practice starts\. CourtDraw's pickleball board gives you an accurate court with the non-volley zone highlighted so your players see, not just hear, every tactical principle you teach\./, 'On a board you can show it: where the third shot should land, how partners stack, and why everybody wants to be at the kitchen line. The court in CourtDraw has the non-volley zone marked, so your players see what you mean before practice starts.'],
+      [/<p>In pickleball, almost every tactical decision[\s\S]*?(?=<h2>Third-Shot)/, `<p>Most tactics in pickleball have to do with the <strong>non-volley zone — the kitchen</strong>. Nobody may volley while standing in it or on its line, so the best place is right behind that line: from there you can take the ball early and hit down on anything high. Third-shot drops, dinks and resets all serve the same purpose. They bring your pair to the line, or keep the other pair from attacking.</p>
+<p>The serving team starts with a disadvantage. The serve and the return both have to bounce, so the servers wait at the baseline while the returner already runs forward to a partner at the kitchen line. Draw that picture first: two players up, two players back. Then draw a soft third shot into the kitchen, and both servers moving up behind it.</p>
+`],
+      [/<p>The <strong>third shot<\/strong>[\s\S]*?<ul>/, `<p>The <strong>third shot</strong> is the serving team's first ball after the return. The other pair is usually at the kitchen line by then, so a high or short ball gets attacked. Coaches teach three answers:</p>
+<ul>`],
+      [/(<li><strong>Third-shot drop<\/strong>)[^<]*/, '$1 — a soft ball that is highest on your own side of the net and falls into the kitchen. The other pair has to hit it up, and you get time to move forward.'],
+      [/(<li><strong>Third-shot drive<\/strong>)[^<]*/, '$1 — a hard, low ball, best after a short return. Often the next ball is then the drop.'],
+      [/(<li><strong>Lob<\/strong>)[^<]*/, '$1 — over the heads of a pair that leans in at the line. It has to be deep: a short lob is an easy overhead.'],
+      [/<p>On CourtDraw, draw arrows showing the intended arc[\s\S]*?<\/p>/, '<p>Draw each of them on the same court: the ball, the place where it lands, and how far your pair can move up before the next ball comes. After a good drop both go to the line. After a high one both stay back.</p>'],
+      [/<p>Once both teams are at the kitchen line[\s\S]*?(?=<h2>Stacking)/, `<p>With all four players at the kitchen line, the <strong>dink rally</strong> begins. A dink is a soft ball that lands in the other kitchen, too low to be hit down. You seldom win the point with the dink itself. You use it to <strong>set up an attack</strong>: move the other pair from side to side until one ball comes up too high.</p>
+<p>Draw it as a pattern. Two dinks go cross-court, where the net is lower in the middle and the way is longer, and the pair on the other side moves over. The third one goes between the two players. Show who takes the ball in the middle, and how the partner moves along, so that no gap opens.</p>
+`],
+      [/<p>Stacking is a positioning strategy[\s\S]*?<\/p>/, '<p>When partners stack, both start on the same side of the court and slide to their places after the serve or the return. So each one plays on the side that suits them best, for example with both forehands in the middle. The score still decides who serves, who receives and from which side: stacking does not change that. Draw the places before the serve, the way each player slides, and the moment when one side is still empty. Our play <a href="/plays/pickleball/stacking/">Stacking on the Serve</a> shows it step by step.</p>'],
+      [/<p>Knowing when to speed up a dink rally[\s\S]*?<\/p>/, '<p>A speed-up is a sudden fast ball out of a dink rally. It works with a ball that sits up, above the net. With a low ball you have to hit up, and the answer comes back down at you. A good target is the body, at the hip or the shoulder on the paddle side, because there the other player has little room to swing. Draw the ball and the two places it is likely to come back to, and get the paddle up: the next ball is fast too. If your pair is the one under attack, draw the other answer as well: a soft <strong>reset</strong> into the kitchen, and the rally starts again.</p>'],
+    ],
+  },
+  Badminton: {
+    file: 'badminton-tactics-board/index.html', board: '/app?court=badminton_singles', slim: true,
+    title: 'Badminton Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free badminton board for singles and doubles. Draw the four corners, smashes, attack and defence in doubles, and send it by link. No account.',
+    small: 'Free online badminton tactics board', h1: 'Badminton Tactics Board for Singles and Doubles',
+    line: 'Draw the shuttle and the footwork, and send it to your players by link.',
+    button: 'Start Drawing Free', play: ['badminton_clear_drop', 'Open Clear, Then Drop'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#badminton', alt: 'Clear and drop drawn on a badminton singles court in CourtDraw: a deep clear sends the opponent back, and the drop goes to the opposite front corner.' },
+    benefits: [
+      ['A singles court and a doubles court', 'The players are on it already. Drag them, and draw the shuttle and the footwork.'],
+      ['Stop the rally and look at it', 'Show where the shuttle goes, who moves, and where both stand for the next stroke.'],
+      ['Start from a badminton play', 'Open smash and follow in, or attack and defence in doubles, then change it for your players.']],
+    how: ['How to Draw a Badminton Tactic Online', [
+      ['Open the court', 'Choose singles or doubles and drag the players to where the rally is.'],
+      ['Draw the rally', 'A solid arrow for each stroke, a dashed arrow for each run. Or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your players, or save the play for later.']]],
+    free: ['One court of your choice, for example badminton singles.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
+    faq: [
+      ['Is there a free badminton tactics board?', "Yes. CourtDraw is free on one court of your choice, for example badminton singles, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw badminton plays online?', 'Open the singles or the doubles court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the shuttle, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Is there a doubles court?', 'Yes, with four players on it, for doubles and mixed. Singles and doubles are two courts: Free covers one of your choice, Pro opens them all.'],
+      ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Badminton Plays Free',
+    // What stood here was not right on a badminton court, or a claim nobody has measured.
+    words: [
+      [/Badminton's explosive speed means tactical patterns get lost in the blur of a rally\. CourtDraw lets you freeze the action — show where the smash should land, where both players need to position after it, and why the net-kill trigger matters — so players build pattern recognition before they step on court\. Separate singles and doubles courts let you cover both formats without confusion\./, 'Badminton is fast, and a tactic is hard to see in the middle of a rally. On a board you can stop it: show where the smash should land, where everybody stands after it, and which reply you wait for. Singles and doubles have a court each.'],
+      [/<p>Singles badminton is fundamentally[\s\S]*?<\/p>/, '<p>In singles you move the other player around the <strong>four corners</strong> of the court until a short or late shuttle comes back. The longest way is the diagonal, from one back corner to the opposite front corner. But the diagonal is not always the right stroke: the shuttle is also longer on its way, and the other player has more time. So teach both, the diagonal and the straight one, and draw how far each player has to run.</p>'],
+      [/<p>Key singles patterns to diagram:<\/p>/, '<p>What you can draw:</p>'],
+      [/(<li><strong>Net lift to rear court<\/strong>)[^<]*/, '$1 — under pressure at the net, lift high and deep to a back corner. The height gives you the time to get back to the middle.'],
+      [/(<li><strong>Smash to body<\/strong>)[^<]*/, '$1 — a smash at the hip on the racket side leaves little room to swing. Draw where the block will probably land, and your way to it.'],
+      [/(<li><strong>Deceptive drop shot<\/strong>)[^<]*/, '$1 — the same swing as for a clear, slowed down only at the end. Draw both strokes from the same place: the other player has to wait for the shuttle before running.'],
+      [/<li><strong>T-position recovery<\/strong>[^<]*<\/li>/, '<li><strong>Base position</strong> — where you wait for the next stroke: near the middle of the court, and a little towards the side from which the straight reply will come. Show the small split-step just as the other player hits.</li>'],
+      [/<p>In doubles, the most important tactical concept[\s\S]*?(?=<h2>Serve and Return)/, `<p>A doubles pair changes between two shapes all the time. In <strong>attack</strong> the partners stand front and back, in <strong>defence</strong> side by side. Changing from one to the other is called <strong>rotation</strong>, and it is much easier to follow in a drawing than in a rally.</p>
+<p>Draw the two shapes, and what makes the pair change:</p>
+<ul>
+<li><strong>Attack formation</strong> — when the other pair has to lift. One player smashes from the back, the partner waits around the short service line for the weak reply.</li>
+<li><strong>Defence formation</strong> — when your own pair has lifted or cleared. Both partners go side by side, and each covers half of the court against the smash.</li>
+<li><strong>Rotation trigger</strong> — look at your own stroke. If the shuttle goes up, go side by side. If it goes down, go front and back.</li>
+</ul>
+<p>Two plays in the library show it: <a href="/plays/badminton/front-and-back-attack/">the front-and-back attack</a> and <a href="/plays/badminton/side-by-side-defence/">side-by-side defence</a>.</p>
+`],
+      [/<p>In doubles, the <strong>low serve to the T<\/strong>[\s\S]*?(?=<h2>Mixed Doubles)/, `<p>In doubles most serves are low: just over the net and close to the short service line. A serve near the <strong>T</strong>, where that line meets the centre line, leaves the receiver the smallest angle. Draw the server close to the front, the partner behind in the middle, and who takes what: the server follows the serve to the net, the partner takes everything that goes over the server.</p>
+<p>If the receiver leans forward and rushes the low serve, use the <strong>flick serve</strong>: the same start, and then a quick push high over the receiver. In doubles it has to land in front of the inner back line, the long service line for doubles. Draw where it lands, and how your pair goes side by side afterwards, because a smash may follow.</p>
+`],
+      [/<p>In mixed doubles, convention places[\s\S]*?<\/p>/, '<p>In mixed doubles the woman usually plays at the front and the man at the back when the pair attacks. Good pairs change that when the rally asks for it. Draw which shuttles belong to whom: the front player takes the net and the flat ones in the middle, the back player the lifts. Then draw the awkward case, when the other pair lifts over the front player or your pair has to defend, and decide who goes where.</p>'],
+    ],
+  },
 };
 
 const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
