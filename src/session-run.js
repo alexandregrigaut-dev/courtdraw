@@ -112,11 +112,13 @@
   // for the whole session, because on a court the internet comes and goes.
   function readyMade(id) {
     const steps = window.stepsOf?.(id);
-    if (!steps?.inApp || run.shared && !mayWatch(id)) return null;   // by link, a play of Pro is its drawing
+    if (!steps?.inApp || !mayWatch(id)) return null;   // without Pro, a play of Pro is its drawing
     return pages[id] ||= _stepsPage(steps.href).then(stepsFrom).catch(() => null);
   }
-  // By link: why it stands still, once it is known who is looking.
-  const forPro = p => !!(run.shared && p.libraryId && window.stepsOf?.(p.libraryId)?.inApp && !mayWatch(p.libraryId) && window.__signInKnown && !planUnknown());
+  // Without Pro a play of Pro stands still, and so does an own one in steps. One that a
+  // coach sent by link moves. Why it stands is said once it is known who is looking.
+  const stands = p => (p.libraryId ? !!window.stepsOf?.(p.libraryId)?.inApp && !mayWatch(p.libraryId) : !run.shared && blockPlay(p)?.phases?.length > 1 && !state.isPro && !state.isClub);
+  const forPro = p => !!(window.__signInKnown && !planUnknown() && stands(p));
   function moving(steps) {
     const me = { ...steps, drawing: null };
     me.drawings = steps.drawings.map(s => s.cloneNode(true));
@@ -214,7 +216,7 @@
     const steps = page && await Promise.race([page, new Promise(r => setTimeout(r, 1500, null))]);
     if (!still()) return;
     let next = null;
-    try { next = steps ? moving(steps) : await painted(play); } catch (err) { console.warn('[CourtDraw] session:', err); }
+    try { next = steps ? moving(steps) : await painted(stands(p) && play.phases?.length ? { ...play, phases: play.phases.slice(0, 1) } : play); } catch (err) { console.warn('[CourtDraw] session:', err); }
     if (!still()) { next?.stop(); return; }
     mover = next;
     if (page && !steps) page.then(s => { if (s && still() && mover === next) { next?.stop(); mover = moving(s); begin(at); } });
@@ -285,6 +287,7 @@
       try { Promise.resolve(ask?.call(el)).then(() => { whole = !!screenOf(); }, () => {}); } catch {}
     }
     setPageColor('#0a1628');
+    if (!shared) countSession('session_started', session);
     ticks = setInterval(clock, 250);
     stayAwake(); show();
   }

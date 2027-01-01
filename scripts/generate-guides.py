@@ -432,7 +432,7 @@ GUIDES = [
         "eyebrow": "📅 Session Planning",
         "h1": "How to Build a Training Session Plan",
         "hero_sub": "A session plan is more than a list of drills: it has an order and minutes for every part, so that an assistant coach could run it without you standing next to them. Here's how to build one from ready-made plays, your own plays, a warm-up, breaks and games, and how to run it on court.",
-        "hero_fine": "Training Sessions are a Pro feature · 7-day free trial",
+        "hero_fine": "One training session is free · No account needed",
         "cta_primary": "Start a Session Free →",
         "steps_heading": "Building a Session, Step by Step",
         "steps": [
@@ -476,7 +476,7 @@ GUIDES = [
             ),
             (
                 "Are Training Sessions part of the free plan?",
-                "No, Training Sessions are a Pro feature. Whoever you send a session to can open and start it without Pro. The free plan covers drawing, saving up to 3 tactics, and PNG export on one court.",
+                "Yes, one. Without Pro you plan one training session and change it as often as you like, start it on court, print it and send it by link. Pro adds as many sessions as you like, on all your devices, with every ready-made play moving.",
             ),
         ],
         "related": [
@@ -487,7 +487,7 @@ GUIDES = [
             ("/guides/", "← All Guides"),
         ],
         "cta_heading": 'Build Your First <span class="gradient-text">Session Plan</span>',
-        "cta_sub": "Plays, a warm-up and breaks with their minutes, ready to start on court. Pro feature, 7-day free trial.",
+        "cta_sub": "Plays, a warm-up and breaks with their minutes, ready to start on court. One session is free.",
     },
     {
         "slug": "digital-vs-whiteboard-coaching",

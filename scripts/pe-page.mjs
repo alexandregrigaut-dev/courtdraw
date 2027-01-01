@@ -18,8 +18,10 @@ export const PE_COURTS = [['basketball_half', 'Basketball'], ['volleyball', 'Vol
 const PLAYS = ['basketball_give_and_go', 'volleyball_pass_set_hit', 'football_give_and_go', 'netball_circle_feed', 'badminton_clear_drop', 'rugby_draw_and_pass'];
 // The play at the top, in words for somebody who never played basketball.
 const TOP = 'basketball_give_and_go', TOP_WORDS = ['PG passes to SF, a teammate at the side.', 'PG walks away, as if there were nothing left to do.', 'PG runs past the defender to the basket.', 'SF passes the ball back.', 'PG shoots from close to the basket.'];
+// A teacher plans a lesson, not a training.
+const SESSION = '1 session: plan your lesson, start it on court, send it by link';
 // What Pro adds, for a teacher.
-const PRO = ['All %%COURTS%% courts', WATCH, 'Sessions: plan your lesson, start it on court, send it by link', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
+const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
   ['In class', 'Hold up the tablet or put the board on the big screen, and move the players while you explain.'],
@@ -86,7 +88,7 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
   };
 
   // The price block, its styles and its script, as they stand on the homepage.
-  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login')
+  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login').replace('<li>1 training session</li>', `<li>${SESSION}</li>`)
     .replace(/<li>All \d+ courts<\/li>[\s\S]*?(?=\s*<\/ul>)/, () => PRO.map(l => `<li>${fill(l)}</li>`).join('\n          '));
   const planStyle = get(home, / {4}\.switch \{[\s\S]*?\.plan li::before[^\n]*\n/, 'the style of the price block') + get(home, / {4}@media \(min-width: 860px\) \{ \.plans[^\n]*\n/, 'the style of the plans');
   // Only the homepage may ask GeoJS for the country: the privacy page says so.

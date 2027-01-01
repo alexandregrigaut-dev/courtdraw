@@ -178,7 +178,7 @@ test('the emails say how many courts, sports and ready-made plays there really a
   const wrong = [], seen = { courts: 0, sports: 0, plays: 0 };
   for (const [name, text] of await allEmails()) for (const m of text.matchAll(/(\d+)(\+?) (?:ready-made )?(courts|sports|plays)\b(?: across (\d+) sports)?/g)) {
     if (+m[1] < 10) continue;                     // "save 3 plays"
-    const across = text.slice(0, m.index).endsWith('across ');
+    const across = /(across|plays in|in each of) $/.test(text.slice(0, m.index));
     seen[m[3]]++;
     if (m[2] || +m[1] !== (across ? real.librarySports : real[m[3]]) || (m[4] && +m[4] !== real.librarySports)) wrong.push(`${name}: ${m[0]}`);
   }
@@ -192,26 +192,16 @@ test('ten more plays in the library, and every email that names the number says 
   const now = await words(); let more;
   try { library.push(...library.slice(0, 10)); more = await words(); } finally { library.length = before; }
   const changed = [...now].filter(([k, text]) => more.get(k) !== text).map(([k]) => k);
-  assert(changed.length === 6 && ['dripDay10', 'weeklyDigestFree', 'communityLibraryAnnouncement'].every(n => changed.includes(`${n} free`) && changed.includes(`${n} paid`)), changed.join());
+  assert(changed.length === 10 && ['dripDay10', 'reengageZeroPlays', 'weeklyDigestLapsed', 'weeklyDigestFree', 'communityLibraryAnnouncement'].every(n => changed.includes(`${n} free`) && changed.includes(`${n} paid`)), changed.join());
   for (const k of changed) assert(more.get(k).replace(new RegExp(`\\b${before + 10}\\b(?= (ready-made )?plays)`, 'g'), before) === now.get(k), `${k}: more than the number changed`);
 });
 
-// Some of these go to coaches who never saved a play, and the monthly one goes
-// out in the first days of a month and looks back at the last 30 days.
+// The ten automatic emails have tests of their own: email-texts.mjs.
 test('an email does not speak of plays that may not exist, and names the right plan', async () => {
   const mail = async (template, data) => { sent = []; const r = await server({ template, templateData: data }); assert(r.statusCode === 200, template);
     return { subject: sent[0].subject, words: `${sent[0].subject}\n${sent[0].html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')}`, text: sent[0].text }; };
-  const saved = { _opts: { count: 4, spotlightName: 'Corner', spotlightSport: 'Football' } }, paid = { isPaid: true };
+  const paid = { isPaid: true };
   const cases = [
-    ['weeklyDigestFree', undefined, 'Your CourtDraw board is ready', ['Your free plan', 'You have 3 free saves', `Draw a play for your next session and save it, or open one of the ${PLAYS} ready-made plays.`], ['waiting', 'saved plays']],
-    ['weeklyDigestActive', saved, 'You saved 4 plays in the last 30 days — keep it up', ['because you have CourtDraw Pro or Club.'], ['plays this month', 'active CourtDraw Pro']],
-    ['weeklyDigestActive', { _opts: { count: 1 } }, 'You saved 1 play in the last 30 days — keep it up', [], ['play this month']],
-    ['weeklyDigestLapsed', { _opts: {} }, "What's on this month? Your CourtDraw board is ready", ['No new plays saved in the last 30 days.', "Jump back in whenever you're ready — your board is waiting.", 'because you have CourtDraw Pro or Club.'], ['plays are waiting', 'library', 'active CourtDraw Pro']],
-    ['reengageEmptySessionsPaid', paid, 'Chain your plays into a session plan', ['Put your plays to work in a session.', 'Save 3 plays, tap Sessions , add them, set drill durations, and you', 'Present a session'], ["You've been saving", 'your library', 'Present mode']],
-    ['reengageEmptySessionsFree', undefined, 'Chain your plays into a session plan — Pro feature', ['Present a session'], ['Present mode']],
-    ['reengageZeroPlays', undefined, 'Your CourtDraw board is waiting', ['Your board is ready', 'Draw a play →', 'save up to 3'], ['in a while', 'left off']],
-    ['reengageZeroPlays', paid, 'Your CourtDraw board is waiting', ['Your board is ready', 'Draw a play →'], ['in a while', 'left off', 'saved plays', 'save up to 3']],
-    ['dripDay10', undefined, 'Your 7-day CourtDraw Pro trial is waiting', [`video overlay, and clean PNG and PDF exports. You can draw on and change all ${PLAYS} ready-made plays.`], []],
     ['proTrialStarted', undefined, 'Your 7-day CourtDraw Pro trial has started', ['clean PNG exports, and video overlay. You can draw on and change every ready-made play.'], ['tactics library']],
     ['communityLibraryAnnouncement', undefined, `New: Browse ${PLAYS} plays in the Community Library 🌐`, ['Open any play. On your own free court you can change it too.'], ['make it yours']],
     ['communityLibraryAnnouncement', paid, `New: Browse ${PLAYS} plays in the Community Library 🌐`, ['Find a play you like, load it, and make it yours.'], ['free court']],
@@ -231,7 +221,7 @@ test('an email that invites to the trial says how it works, as the site does', a
   const wrong = [];
   for (const [name, text] of await allEmails()) {
     if (/day (7|8)\b/i.test(text)) wrong.push(`${name}: counts days`);
-    if (/first 7 days are free|free for 7 days|completely free:/i.test(text) && name !== 'weeklyDigestFree' && !(/need a card to start/i.test(text) && /Cancel before the trial ends and you pay nothing\./.test(text))) wrong.push(`${name}: not all of it`);
+    if (/first 7 days are free|free for 7 days|completely free:/i.test(text) && !(/need a card to start/i.test(text) && /Cancel before the trial ends and you pay nothing\./.test(text))) wrong.push(`${name}: not all of it`);
   }
   assert(!wrong.length, [...new Set(wrong)].join(' | '));
 });

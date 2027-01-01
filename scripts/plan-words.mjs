@@ -1,4 +1,4 @@
-// What the plans say about plays that move, for every table of the website:
+// What the plans say about training sessions and plays that move, for every table of the website:
 // index.html, ad-pages.mjs and pe-page.mjs. The numbers are counted by
 // sync-plays.mjs. tests/tell-moving-plays.mjs and tests/two-free-plays.mjs compare
 // the pages with these words.
@@ -6,4 +6,5 @@ export const WATCH_FREE = 'Watch 2 plays in each of 14 sports move, step by step
 export const WATCH = 'Watch all 66 plays move, step by step';
 export const OWN = 'Animate your own plays';
 export const ANIMATE = `${OWN}, up to 5 steps`;
-export const SESSIONS = 'Training Sessions: plan it, start it on court, send it by link';
+export const SESSION_FREE = '1 training session: plan it, start it on court, send it by link';
+export const SESSIONS = 'Unlimited training sessions';

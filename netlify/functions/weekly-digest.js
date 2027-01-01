@@ -13,18 +13,20 @@
  * first place. A welcome side effect of monthly: for most of the month this
  * job spends nothing, leaving the full bulk allowance for everything else.
  *
- * For each user with an email address:
- *   Pro/Club  → personalised digest (plays saved last month, spotlight, stale-sport nudge)
- *   Free      → static "you have 3 free saves" re-engagement
+ * For each user with an email address and an account older than 30 days:
+ *   Pro/Club  → what they saved in the last 30 days, or an idea when there is nothing
+ *               (a coach who joined a club counts as paid, as in the app)
+ *   Free      → one ready-made play for the next training
+ * Never on the day after another automatic email (mustRest).
  *
  * Firestore fields read/written on users/<uid>:
  *   recentActivity[]  — { name, sport, savedAt } — written by the app on each save
- *   lastSaved_<Sport> — ms timestamp, flat fields written by the app
  *   digestSentMonth   — "YYYY-MM", prevents more than one send per month.
  *                       Replaces weeklyDigestSentWeek, which is now ignored and
  *                       left in place; the first run after this ships therefore
  *                       treats everyone as unsent, which is correct — it is the
  *                       month's one send, not an extra one.
+ *   lastAutoEmailAt   — ms timestamp of the last automatic email
  */
 
 const admin = require('firebase-admin');
@@ -42,6 +44,7 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 
 const { remainingBulkBudget, recordBulkSend, DIGEST_PER_RUN } = require('./_email-budget');
+const { hasPaidPlan, mustRest, LAST_SENT } = require('./_email-people');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -49,11 +52,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // that recapped only the last seven days would call a productive month quiet.
 const LOOKBACK_MS = 30 * DAY_MS;
 
-// How long a sport must go untouched before the digest mentions it. Raised
-// from three weeks when the cadence changed: against a monthly send, a
-// three-week threshold fires for nearly everyone and the nudge stops meaning
-// anything.
-const STALE_MS = 56 * DAY_MS;
+// The first weeks have emails of their own (drip-emails.js, reengagement-emails.js).
+const MIN_AGE = 30 * DAY_MS;
 
 // Calendar month, e.g. "2026-12" — deduplicates sends within the same month.
 function monthKey(date = new Date()) {
@@ -85,7 +85,6 @@ exports.handler = async () => {
   // send in flight is how people get two different emails about one thing.
   const showMatchChart = thisMonth === '2027-01';
   const lookback   = now - LOOKBACK_MS;
-  const staleBefore = now - STALE_MS;
 
   let processed = 0, sent = 0, skipped = 0;
 
@@ -107,6 +106,7 @@ exports.handler = async () => {
       for (const user of result.users) {
         if (sent >= allowance) { skipped++; continue; }
         if (!user.email) { skipped++; continue; }
+        if (now - new Date(user.metadata.creationTime).getTime() <= MIN_AGE) { skipped++; continue; }
         processed++;
 
         let userData = {};
@@ -121,9 +121,9 @@ exports.handler = async () => {
         // Skip if unsubscribed or already sent this month
         if (userData.unsubscribed) { skipped++; continue; }
         if (userData.digestSentMonth === thisMonth) { skipped++; continue; }
+        if (mustRest(userData, now)) { skipped++; continue; }
 
-        const plan   = userData.plan || 'free';
-        const isPro  = plan === 'pro' || plan === 'club';
+        const isPro  = hasPaidPlan(userData);
         const recent = Array.isArray(userData.recentActivity) ? userData.recentActivity : [];
 
         let template, opts;
@@ -134,15 +134,6 @@ exports.handler = async () => {
             .filter(p => p.savedAt && p.savedAt >= lookback)
             .sort((a, b) => b.savedAt - a.savedAt);
 
-          // Find a sport the user hasn't drawn in a long while
-          let suggestionSport = null;
-          const lastSavedEntries = Object.entries(userData)
-            .filter(([k]) => k.startsWith('lastSaved_'))
-            .map(([k, v]) => ({ sport: k.slice('lastSaved_'.length), ts: v }))
-            .filter(x => x.ts < staleBefore)
-            .sort((a, b) => a.ts - b.ts);
-          if (lastSavedEntries.length) suggestionSport = lastSavedEntries[0].sport;
-
           if (recentPlays.length > 0) {
             const spotlight = recentPlays[0];
             template = 'weeklyDigestActive';
@@ -150,22 +141,17 @@ exports.handler = async () => {
               showMatchChart,
               count:         recentPlays.length,
               spotlightName: spotlight.name,
-              spotlightSport: spotlight.sport,
-              suggestionSport
+              spotlightSport: spotlight.sport
             };
           } else {
             // Find the most recent play overall for the recap line
             const allSorted = [...recent].sort((a, b) => b.savedAt - a.savedAt);
             const last = allSorted[0] || null;
-            let daysSince = null;
-            if (last) daysSince = Math.round((now - last.savedAt) / DAY_MS);
             template = 'weeklyDigestLapsed';
             opts = {
               showMatchChart,
               lastPlayName:  last ? last.name : null,
-              lastPlaySport: last ? last.sport : '',
-              daysSince,
-              suggestionSport
+              lastPlaySport: last ? last.sport : ''
             };
           }
         } else {
@@ -177,7 +163,7 @@ exports.handler = async () => {
         try {
           await sendDigest(user.email, template, opts);
           await db.collection('users').doc(user.uid).set(
-            { digestSentMonth: thisMonth },
+            { digestSentMonth: thisMonth, [LAST_SENT]: now },
             { merge: true }
           );
           sent++;
