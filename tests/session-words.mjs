@@ -81,7 +81,8 @@ test('no page and no window still speaks of the first version', () => {
 // The button says Training. "Training session" and "session plan" stay, people look for them; so do the everyday words of the other guides.
 test('where the website, the e-mails and the app mean our Training, they do not say "session"', () => {
   const bare = s => [...s.replace(/training[ -]sessions?|session plan(ning|s)?/gi, '').matchAll(/.{0,40}\bsessions?\b.{0,20}/gi)].map(m => m[0].trim()), words = html => html.replace(/<style[\s\S]*?<\/style>|<script(?! type="application\/ld)[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
-  for (const f of [GUIDE, 'index.html', 'pe-teachers/index.html', 'clubs/index.html', 'compare/index.html', ...['football', 'basketball', 'futsal', 'volleyball', 'tennis'].map(s => `${s}-tactics-board/index.html`)]) same(bare(words(read(f))), [], f);
+  for (const f of [GUIDE, 'index.html', 'pe-teachers/index.html', 'what-would-you-play/index.html', 'clubs/index.html', 'compare/index.html', ...['football', 'basketball', 'futsal', 'volleyball', 'tennis'].map(s => `${s}-tactics-board/index.html`)]) same(bare(words(read(f))), [], f);
+  assert(/3 plays, 1 training</.test(read('guides/best-tactics-board-apps/index.html')), 'the table of boards');
   // A printed play carries the club's name and logo, a printed training does not.
   assert(/The plays you print go out with your club's logo/.test(read('clubs/index.html')) && !/(training|session)[^.<]*logo/i.test(words(read('clubs/index.html'))), 'the page for clubs');
   same(bare(read('guides/index.html').match(/<p>Ready-made plays, your own plays.*?<\/p>/)[0]), [], 'the list of guides'); same(bare(read('llms.txt').match(/^.*how-to-build-a-training-session-plan\/.*$/m)[0].replace(/\(http.*?\)/, '')), [], 'llms.txt');

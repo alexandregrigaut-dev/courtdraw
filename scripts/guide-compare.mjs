@@ -38,7 +38,7 @@ export function textsOf(root) {
     short: [['One sport, basketball, and your own plays should move for free', 'The Hoops Geek'], ['Only football (soccer), free and without an account', 'Tactics Board (tacticsboard.com)'], ['American football with playbooks and wristbands', 'Playmaker X'],
       ['3D pictures and a program on your computer', 'TacticalPad'], ['A basketball staff that already works with Hudl video', 'FastDraw'], ['Ready-made plays with steps, more than one sport, a PE class or a whole club, with nothing to install', 'CourtDraw']],
     table: [
-      ['CourtDraw', `${SPORTS} sports`, '1 court, 3 plays, 1 session', `${euro.proMonthly} a month or ${euro.proYearly} a year`, 'With Pro', 'Browser'],
+      ['CourtDraw', `${SPORTS} sports`, '1 court, 3 plays, 1 training', `${euro.proMonthly} a month or ${euro.proYearly} a year`, 'With Pro', 'Browser'],
       ['TacticalPad', 'Many', 'App free to download', '$24 a year', 'Yes, 2D and 3D', 'Windows, Mac, iOS, Android'],
       ['The Hoops Geek', 'Basketball', '5 plays', '$120 a year', 'Yes, also free', 'Browser, iOS, Android'],
       ['FastDraw', 'Basketball, hockey, soccer', 'Not shown', 'Not shown', 'Yes', 'Browser, iPad'],
