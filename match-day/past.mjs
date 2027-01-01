@@ -4,7 +4,7 @@
 import { markOf, packTeam } from './carry.mjs';
 import { lengthOf, schedule } from './schedule.mjs';
 import { fairStart } from './next.mjs';
-import { GAMES, MOST, SPORTS, oldStart, ownStart, sportOf, spotsOf } from './teams.mjs';
+import { GAMES, MOST, SPORTS, coachStart, newStart, oldStart, ownStart, sportOf, spotsOf } from './teams.mjs';
 
 export const PAST_KEPT = 40, PAST_SHOWN = 5, PAST_LONGEST = 240, PAST_ALONG = 10;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -109,20 +109,30 @@ const owedIn = (past, s) => behind(past, s).map(([name, n]) => [name, Math.round
 export const farBehind = (past, s, today) => (s.alone ? [] : behind(earlier(past, s, today), s).filter(([who, n]) => n > 0.5 - 1e-9 && s.owed?.some(([name, q]) => name === who && q > 0)).map(([name]) => name));
 function owing({ owed, ...s }, past) { const now = s.alone ? [] : owedIn(past, s); return now.length ? { ...s, owed: now } : s; }
 // A team with what the last matches say. The plan of a match that is kept stays as it was
-// played, whatever the coach corrects or deletes later.
+// played, whatever the coach corrects or deletes later. Before every match who starts is
+// found again, from the coach's own line-up; in one he has changed for this match nobody is moved.
 export function withLast(past, s, today) {
   if (pastOf(past, s, today) !== 'new') return s;
-  let next = owing(oldStart(s), past); if (next.starts) next = fairStart(next, knows(past, next)).state;
+  const again = s.starts && !s.starts.own; let next = owing(again ? oldStart(s) : s, past); if (again) next = fairStart(next, knows(past, next)).state;
   const all = x => JSON.stringify([x.owed, x.alone, x.court, x.bench, x.starts]); return all(next) === all(s) ? s : next;
 }
-// The next match begins: from here the start may change, until the coach makes it his own.
-export const nextStart = s => (hasPast(s) ? { ...ownStart(s), starts: { moved: [], ok: [] } } : ownStart(s));
+export const nextStart = s => (hasPast(s) ? newStart(s) : ownStart(s));
 // A start that would be fairer, but where nobody knows if the player can play there:
-// { on, off, place }, or nothing. And what it is when the coach says yes.
-export const proposal = (past, s, today) => (s.starts && !s.alone && pastOf(past, s, today) === 'new' ? fairStart(s, knows(past, s)).ask : null);
+// { on, off, place }, or nothing. And what it is when the coach says yes, or no.
+export function proposal(past, s, today) {
+  if (!s.starts || s.starts.own || s.alone || pastOf(past, s, today) !== 'new') return null;
+  const { state, ask } = fairStart(oldStart(s), knows(past, s)); return state.court.join('\n') === s.court.join('\n') ? ask : null;
+}
 export const agree = (s, { on, place }) => ({ ...s, starts: { ...s.starts, ok: [...s.starts.ok, [on, place]] } });
-// Who starts and who sits because of the last matches, in the order of the places.
-export function newInStart(s) { const was = oldStart(s).court; return s.starts?.moved.length ? { on: s.court.filter(n => n && !was.includes(n)), off: was.filter(n => n && !s.court.includes(n)) } : { on: [], off: [] }; }
+export const refuse = (s, { on, place }) => ({ ...s, starts: { ...s.starts, no: [...s.starts.no, [on, place]], quiet: [...s.starts.quiet, on] } });
+// Another start than in the coach's own line-up: who starts and did not, who moves to another
+// place, and who sits. Nothing for another team.
+export function newInStart(s) {
+  const none = { on: [], moves: [], off: [] }; if (!s.starts) return none;
+  const was = coachStart(s), spots = spotsOf(s), here = was.filter(n => s.names.includes(n)); if (here.length * 2 < was.length) return none;
+  const now = s.court.flatMap((name, i) => (name === null ? [] : [{ name, place: spots[i][0], from: was.indexOf(name) }]));
+  return { on: now.filter(x => x.from < 0).map(({ name, place }) => [name, place]), moves: now.filter(x => x.from >= 0 && spots[x.from][0] !== x.place).map(({ name, place }) => [name, place]), off: here.filter(n => !s.court.includes(n)) };
+}
 // Of those who are far behind: who gets more than a fair share in this plan, and so comes
 // nearer to the others, who gets about that, and who less. A quarter of a turn is nothing.
 export function whoGetsMore(s, names) {
