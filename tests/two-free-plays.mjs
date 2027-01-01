@@ -169,7 +169,7 @@ test('a play page counts a free play once, after consent only', async () => {
 // ── The words ──
 const N = String(LIBRARY.length), FREE = 'Watch 2 plays in each of 15 sports move, step by step', PRO = `Watch all ${N} plays move, step by step`;
 test('no text says that all plays move for free', () => {
-  const wrong = [/every play move[^.]*free/i, /\b(all \d+|\d+)( ready-made)? plays?\b(?! in each of)[^.]*(move|watch)[^.]*\bfree\b(?! (to open|plan))/i, /free to open and to watch/i, /watch them move[^.]*free/i, /six moves, step by step, free/i, /plays to watch, step by step/i, /watch all \d+ plays move[^.]*free/i];
+  const wrong = [/every play move[^.]*free/i, /\b(all \d+|\d+)( ready-made)? plays?\b(?! in each of)[^.]*(move|watch)[^.]*\bfree\b(?! (to open|plan))/i, /free to open and to watch/i, /watch them move[^.]*free/i, /six moves, step by step, free/i, /plays to watch, step by step/i, /watch all \d+ plays move[^.]*free/i, /\bfree plan\b[^.;]*\ball \d+ plays move/i];
   for (const f of files()) { const t = words(read(f)); for (const re of wrong) for (const s of t.split(/(?<=[.!?])\s/)) { const m = s.match(re); assert(!m, `${f}: ${m?.[0].slice(0, 160)}`); } }
 });
 test('Free says two in every sport, Pro says all, in every table, right after the courts', () => {
