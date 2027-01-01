@@ -11,14 +11,16 @@
 //   drawing.cones     [x, y], or [x, y, "cone 1"] with its name; labels: words on the floor
 //   drawing.players   name and place. The name is the label, without its number: X1 and
 //                     X2 are both "X". Every X is red, everybody else is blue.
-//   drawing.ball      who has it
+//   drawing.ball      who has it; ["A", "C"] when there are two balls
 //   steps             text: the whole sentence; say: the short one of the film (or text)
 //     moves           one after another; what is in one pair of { } happens together
-//       pass          to whom, from whoever has the ball
+//       pass          to whom, from whoever has the ball; with two balls
+//                     { "A": "B", "C": "D" }, who passes to whom
 //       run           who runs where: a point, or several on the way
 //       shift         the same, without an arrow
 //       arrow: false  no arrow for this pass
-//   class             what the children read in the class view (or `words`)
+//   class             what the children read in the class view (or `words`); what does
+//                     not fit there on a phone is refused
 //   sheet             two or three sentences for the printed page (or `text`)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,10 +39,11 @@ const SPORTS = { basketball: ['Basketball', 'basketball_full'], football: ['Foot
 // Units in a metre, and half a player with the white edge, in metres. In a picture of a
 // large place the players are drawn larger, so that a phone shows their letters.
 const sizeOf = d => { const grow = Math.max(1, Math.max(...d.size) / 11); return { M: 50 / grow, DISC: 0.48 * grow, grow }; };
+const BESIDE = [28, 17];   // the ball, from the middle of who has it
 const RUN = 2.7, PASS = 5.5, GAP = 350;   // metres in a second; GAP as in src/play-motion.js
 const r1 = v => Math.round(v * 10) / 10, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const list = v => (Array.isArray(v[0]) ? v : [v]);
-const isX = name => name[0] === 'X', long = pts => pts.slice(1).reduce((n, p, i) => n + far(pts[i], p), 0);
+const balls = d => [d.ball].flat(), isX = name => name[0] === 'X', long = pts => pts.slice(1).reduce((n, p, i) => n + far(pts[i], p), 0);
 // How near a point is to the way from a to b.
 const near = (p, a, b) => { const [x, y] = [b[0] - a[0], b[1] - a[1]], q = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); return far(p, [a[0] + x * q, a[1] + y * q]); };
 
@@ -58,30 +61,34 @@ function curve(pts) {
 // ── What moves ── for src/play-motion.js, and the arrows that belong to it.
 export function movesOf(part) {
   const { M, DISC } = sizeOf(part.drawing), names = Object.keys(part.drawing.players), at = { ...part.drawing.players }, beats = [], lines = [], says = [], units = pts => pts.map(p => p.map(v => r1(v * M)));
-  let holder = part.drawing.ball; const bad = text => { throw new Error(`${part.name}: ${text}`); };
+  const holders = balls(part.drawing); const bad = text => { throw new Error(`${part.name}: ${text}`); };
   const known = name => names.includes(name) || bad(`nobody is called ${name}`), inside = p => Array.isArray(p) && p.length === 2 && p.every((v, i) => v >= DISC && v <= part.drawing.size[i] - DISC);
   for (const [name, p] of Object.entries(at)) if (!inside(p)) bad(`${name} stands outside the picture`);
-  known(holder);
+  holders.forEach(known);
   part.steps.forEach((step, n) => {
     const say = step.say || step.text, first = beats.length; let badge = true;
     for (const m of step.moves) {
       const from = { ...at }, run = [], beat = { ms: 0, run, lines: [] }, mark = (kind, points) => { beat.lines.push(lines.length); lines.push({ kind, points, no: badge ? n + 1 : 0 }); badge = false; };
-      const carrier = holder; let ball = null;
-      if (m.pass) { known(m.pass); if (m.pass === holder) bad(`step ${n + 1}: ${holder} passes to ${holder}`); }
+      // Who passes, with which ball, to whom; the passes of one moment have one number.
+      const carriers = [...holders], passes = !m.pass ? [] : typeof m.pass === 'string' ? (holders.length > 1 && bad(`step ${n + 1}: two balls: say who passes to whom`), [[0, m.pass]]) : Object.entries(m.pass).map(([name, to]) => [holders.indexOf(known(name) && name), to, name]);
+      for (const [k, to, name] of passes) { known(to); if (k < 0) bad(`step ${n + 1}: ${name} has no ball`); if (to === holders[k]) bad(`step ${n + 1}: ${to} passes to ${to}`); }
       const runs = ['run', 'shift'].flatMap(kind => Object.entries(m[kind] || {}).map(([name, to]) => {
         known(name); for (const p of list(to)) if (!inside(p)) bad(`step ${n + 1}: ${name} leaves the picture`);
-        const points = curve([from[name] || [0, 0], ...list(to)]); at[name] = points.at(-1);
+        const points = curve([from[name], ...list(to)]); at[name] = points.at(-1);
         run.push([names.indexOf(name), units(points)]);
         return [kind, name, points];
       }));
-      if (m.pass && at[m.pass]) {
-        ball = [from[carrier], at[m.pass]]; holder = m.pass;
-        for (const name of names) if (isX(name) && !isX(carrier) && near(from[name], ...ball) < DISC + 0.1) bad(`step ${n + 1}: the pass goes through ${name}`);
-        if (m.arrow !== false) mark('pass', ball);
-      } else ball = runs.find(([, name]) => name === carrier)?.[2];
+      const ways = carriers.map(carrier => runs.find(([, name]) => name === carrier)?.[2]), first = badge;
+      for (const [k, to] of passes) {
+        ways[k] = [from[carriers[k]], at[to]]; holders[k] = to;
+        for (const name of names) if (isX(name) && !isX(carriers[k]) && near(from[name], ...ways[k]) < DISC + 0.1) bad(`step ${n + 1}: the pass goes through ${name}`);
+        if (m.arrow !== false) { badge = first; mark('pass', ways[k]); }
+      }
+      if (new Set(holders).size < holders.length) bad(`step ${n + 1}: one child has two balls`);
       for (const [kind, name, points] of runs) if (kind === 'run') mark(isX(name) ? 'runx' : 'run', points);
-      if (ball) { beat.ball = units(ball); beat.held = [1, 1]; }
-      beat.ms = Math.round(Math.min(2600, Math.max(800, ...runs.map(([, , p]) => long(p) / RUN * 1000), m.pass ? long(ball) / PASS * 1000 : 0)));
+      // src/play-motion.js knows one ball; a second one moves like a player.
+      ways.forEach((way, k) => { if (way && k) run.push([names.length + k - 1, units(way)]); else if (way) { beat.ball = units(way); beat.held = [1, 1]; } });
+      beat.ms = Math.round(Math.min(2600, Math.max(800, ...runs.map(([, , p]) => long(p) / RUN * 1000), ...passes.map(([k]) => long(ways[k]) / PASS * 1000))));
       names.forEach((a, i) => { for (const b of names.slice(i + 1)) if (far(at[a], at[b]) < DISC * 1.9) bad(`step ${n + 1}: ${a} and ${b} stand on each other`); });
       beats.push(beat);
     }
@@ -90,7 +97,7 @@ export function movesOf(part) {
   // As long as it takes to read the sentence: what the moves leave over, the last one waits.
   const read = beats.map(b => b.ms + GAP);
   for (const s of says) { const all = read.slice(s.beat, s.last + 1).reduce((a, b) => a + b, 0); read[s.last] += Math.max(0, 1400 + s.say.length * 52 - all); }
-  return { moves: { ball: units([part.drawing.players[part.drawing.ball]])[0], beside: [28, 17], beats }, lines, says, read };
+  return { moves: { ball: units([part.drawing.players[balls(part.drawing)[0]]])[0], beside: BESIDE, beats }, lines, says, read };
 }
 
 // ── The drawing ── upright as in the data, and lying, a quarter turn.
@@ -119,10 +126,20 @@ function drawing(part, { lines, moves }, court, turned, title) {
     ...(d.labels || []).map(l => stand(...l.at, `<text class="label" y="5" text-anchor="middle">${esc(l.text)}</text>`)),
     ...(d.cones || []).map(c => stand(c[0], c[1], '<path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/>' + (c[2] ? beside(c) : ''))),
     ...lines.map(arrow),
-    `<g data-ball="" data-size="1" transform="translate(${r1(moves.ball[0] + moves.beside[0])} ${r1(moves.ball[1] + moves.beside[1])})">${tokenToSvg({ team: 'ball', pct: [0, 0] }, court, turned ? 1 : 0)}</g>`,
+    ...balls(d).map((name, k) => {
+      const place = `transform="translate(${d.players[name].map((v, n) => r1(r1(v * M) + BESIDE[n])).join(' ')})"`, ball = tokenToSvg({ team: 'ball', pct: [0, 0] }, court, turned ? 1 : 0);
+      return k ? `<g data-t="${Object.keys(d.players).length + k - 1}"><g ${place}>${ball}</g></g>` : `<g data-ball="" data-size="1" ${place}>${ball}</g>`;
+    }),
     ...Object.entries(d.players).map(([name, p], i) => `<g data-t="${i}">${stand(...p, tokenToSvg({ team: isX(name) ? 'red' : 'blue', label: name.replace(/\d+$/, ''), pct: [0, 0] }, court))}</g>`)].join('');
   return `<svg class="${turned ? 'lying' : 'upright'}" viewBox="0 0 ${turned ? `${H} ${W}` : `${W} ${H}`}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}"><rect class="floor" width="100%" height="100%"/>${turned ? `<g transform="translate(${H} 0) rotate(90)">${inner}</g>` : inner}</svg>`;
 }
+
+// ── The words in the class view ── src/session-run.js, on a phone 390 wide: beside the
+// clock, under a name of one or two lines; without a drawing there is more room. There is
+// no browser here, so the letters are counted a little wider than they are.
+const LETTER = c => (/[iIjl.,:;'|!’ ]/.test(c) ? 0.3 : /[frt()“”-]/.test(c) ? 0.4 : /[mwMW—]/.test(c) ? 0.9 : /[A-Z]/.test(c) ? 0.7 : 0.57);
+const linesOf = (text, size, width) => text.split(/\s+/).reduce(([n, x], word) => { const w = [...word].reduce((a, c) => a + LETTER(c), 0) * size, space = x ? 0.3 * size : 0; return x + space + w > width && x ? [n + 1, w] : [n, x + space + w]; }, [1, 0])[0];
+export const classFits = p => (p.drawing ? linesOf(p.class, 16, 250) <= (98 - 2 - Math.min(2, linesOf(p.title, 21 * 1.08, 250)) * 25.2) / 21.6 : linesOf(p.class, 19, 350) <= 4);
 
 // ── A lesson with everything that is made from it ──
 const KINDS = { warmup: 'Warm-up', drill: 'Drill', game: 'Small game', finish: 'Finish' };
@@ -135,15 +152,16 @@ export function build(lesson) {
   let drills = 0;
   const parts = lesson.parts.map(p => {
     if (!KINDS[p.kind]) wrong.push(`${p.name}: no such kind: ${p.kind}`);
-    const what = p.kind === 'drill' ? `Drill ${++drills}` : KINDS[p.kind], title = what === p.name ? what : `${what}: ${p.name}`, out = { ...p, what, title, id: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+    const what = p.kind === 'drill' ? `Drill ${++drills}` : KINDS[p.kind], title = what === p.name ? what : `${what}: ${p.name}`, out = { ...p, what, title, class: p.class || p.words || p.text, id: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
     if (p.drawing) { Object.assign(out, movesOf(p)); out.svgs = [false, true].map(turned => drawing(p, out, court, turned, `Drawing of ${title}`)); }
+    if (!classFits(out)) wrong.push(`${p.name}: too long for the class view on a phone: “${out.class}”`);
     return out;
   });
   if (wrong.length) throw new Error(`${lesson.name}: ${wrong.join('\n')}`);
   return { ...lesson, sportName: sport, parts };
 }
 // As it will stand in Training Sessions: the blocks of src/sessions.js.
-export const sessionOf = lesson => ({ name: lesson.name, target: lesson.minutes, plays: lesson.parts.map(p => ({ name: p.title, duration: p.minutes, note: p.class || p.words || p.text })) });
+export const sessionOf = lesson => ({ name: lesson.name, target: lesson.minutes, plays: lesson.parts.map(p => ({ name: p.title, duration: p.minutes, note: p.class })) });
 
 // ── The page ──
 const quoted = text => `“${esc(text)}”`;
@@ -161,7 +179,7 @@ ${p.steps ? `    <ol class="steps">${p.steps.map((s, i) => `<li data-from="${p.s
 }
 function sheet(l) {
   const line = (k, n, p) => (p[k] ? `<b>${n}:</b> ${esc(p[k])} ` : ''), short = p => `<p>${esc(p.sheet || p.text)}</p>${p.easier ? `<p class="eh">${line('easier', 'Easier', p)}${line('harder', 'Harder', p)}</p>` : ''}`;
-  const head = p => `<h2>${esc(p.title)} <span>${p.minutes} min</span></h2>`, plain = p => `<section class="s-plain">${head(p)}${short(p)}</section>`, drawn = l.parts.filter(p => p.svgs), at = l.parts.indexOf(drawn[0]);
+  const head = p => `<h2>${esc(p.title)} <span>${p.minutes} min</span></h2>`, plain = p => `<section class="s-plain${p.svgs ? ' s-small' : ''}">${p.svgs ? p.svgs[0] : ''}<div>${head(p)}${short(p)}</div></section>`, drawn = l.parts.filter(p => p.svgs && p.kind !== 'warmup'), at = l.parts.indexOf(drawn[0]);
   return `<div class="sheet" aria-hidden="true">
   <header><div><h1>${esc(l.name)}</h1><p>${l.sportName} · age ${esc(l.age)} · ${esc(l.group)} · ${l.minutes} minutes</p></div><p class="s-brand">courtdraw.app</p></header>
   <p class="s-goal"><b>Goal:</b> ${quoted(l.goal)}</p>
@@ -176,7 +194,7 @@ function sheet(l) {
 export function page(l, slug) {
   const address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `A ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
   const film = l.parts.filter(p => p.svgs).reduce((n, p) => n + p.read.reduce((a, b) => a + b, 0) + FILM_TITLE + FILM_END, 0), cover = l.parts.filter(p => p.svgs).at(-1);
-  const data = { name: l.name, minutes: l.minutes, titleMs: FILM_TITLE, endMs: FILM_END, filmMs: film, session: sessionOf(l), parts: l.parts.map(p => ({ kind: p.kind, title: p.title, minutes: p.minutes, class: p.class || p.words || p.text, ...(p.svgs && { moves: p.moves, read: p.read, says: p.says }) })) };
+  const data = { name: l.name, minutes: l.minutes, titleMs: FILM_TITLE, endMs: FILM_END, filmMs: film, session: sessionOf(l), parts: l.parts.map(p => ({ kind: p.kind, title: p.title, minutes: p.minutes, class: p.class, ...(p.svgs && { moves: p.moves, read: p.read, says: p.says }) })) };
   const total = l.minutes;
   return `<!DOCTYPE html>
 <!-- Made by scripts/lesson-pages.mjs from lessons/data/${l.sport}/${slug}.json: change it there. -->
@@ -251,7 +269,7 @@ ${sheet(l)}
 </html>
 `;
 }
-const FILM_TITLE = 1100, FILM_END = 900;   // how long the first picture of a drill stands, and the last one
+const FILM_TITLE = 900, FILM_END = 900;   // how long the first picture of a drill stands, and the last one
 
 export function files(root = ROOT) {
   const at = path.join(root, 'lessons/data');

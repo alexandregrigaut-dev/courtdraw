@@ -59,8 +59,12 @@ once('a mistake in the data is named, and no page is made', () => {
     ['an unknown name', l => { part(l).steps[0].moves[0].pass = 'Z'; }, /nobody is called Z/],
     ['a pass to oneself', l => { part(l).steps[0].moves[0].pass = 'A'; }, /A passes to A/],
     ['outside', l => { part(l).steps[1].moves[0].run.A = [9, 3]; }, /A leaves the picture/],
-    ['through the defender', l => { part(l).drawing.players.X = [2, 6.6]; }, /pass goes through X/],
-    ['two on one spot', l => { part(l).steps[1].moves[0].run.A = [1.2, 4.8]; }, /A and B stand on each other/],
+    ['through the defender', l => { part(l).drawing.players.X = [1.7, 6.6]; }, /pass goes through X/],
+    ['two on one spot', l => { part(l).steps[1].moves[0].run.A = [1.2, 4.9]; }, /A and B stand on each other/],
+    ['two balls and one name', l => { l.parts[0].steps[0].moves[0].pass = 'B'; }, /two balls: say who passes to whom/],
+    ['a pass without the ball', l => { l.parts[0].steps[0].moves[0].pass = { B: 'A' }; }, /B has no ball/],
+    ['two balls for one child', l => { l.parts[0].steps[0].moves[0].pass = { A: 'B', C: 'B' }; }, /one child has two balls/],
+    ['too much to read in the class view', l => { l.parts[4].class = "Catch a pass inside the other team's end zone: one point. No dribbling."; }, /End Zone Ball: too long for the class view/],
     ['a sport we do not have', l => { l.sport = 'chess'; }, /no such sport/],
     ['tested', l => { l.parts[0].text += ' Tested on court.'; }, /tested on court/]]) {
     let error = ''; try { build(copy(change)); } catch (e) { error = e.message; }
@@ -95,7 +99,7 @@ for (const size of Object.keys(SCREENS)) test(`${size}: everything fits, buttons
   const o = await open(size), { page } = o;
   same(await wide(page), 0, 'too wide');
   const small = await page.evaluate(() => [...document.querySelectorAll('.screen button, .screen summary, .order a')].filter(b => b.getBoundingClientRect().height < 44).map(b => b.textContent)); same(small, [], 'small buttons');
-  const letters = await page.evaluate(() => [...document.querySelectorAll('.board > .upright')].map(s => s.getBoundingClientRect().width / s.viewBox.baseVal.width * 18)); same(letters.length, 4, 'drawings'); for (const px of letters) assert(px >= 9.5, `letters of ${px}px`);
+  const letters = await page.evaluate(() => [...document.querySelectorAll('.board > .upright')].map(s => s.getBoundingClientRect().width / s.viewBox.baseVal.width * 18)); same(letters.length, 5, 'drawings'); for (const px of letters) assert(px >= 9.5, `letters of ${px}px`);
   if (size === 'iPhone') assert(await page.evaluate(() => document.querySelector('#print').getBoundingClientRect().bottom < innerHeight), 'the four buttons are not on the first screen');
   await close(o);
 });
@@ -107,6 +111,12 @@ test('a drawing starts when it is seen, one at a time, and its sentence is marke
   assert(await places() !== before, 'nobody moves'); same(await page.locator('#pass-and-follow .steps li.now').count(), 1, 'sentences');
   await page.evaluate(() => document.querySelector('[data-board="3"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForFunction(() => document.querySelector('[data-play="3"]').textContent.includes('Pause') && !document.querySelector('[data-play="1"]').textContent.includes('Pause'));
+  await close(o);
+});
+test('with two balls each one goes its own way, and comes back to who started', async () => {
+  const o = await open('computer', { still: true }), { page } = o, balls = () => page.evaluate(() => { const b = document.querySelector('[data-board="0"] .upright').getBoundingClientRect(); return [...document.querySelectorAll('[data-board="0"] .upright [data-ball], [data-board="0"] .upright [data-t="4"] > g')].map(g => { const r = g.getBoundingClientRect(); return [Math.round(r.x - b.x), Math.round(r.y - b.y)]; }); });
+  const start = await balls(); same(start.length, 2, 'balls'); await page.click('[data-step="0"]'); await page.waitForTimeout(200);
+  const then = await balls(); for (const k of [0, 1]) assert(Math.hypot(then[k][0] - start[k][0], then[k][1] - start[k][1]) > 50, `ball ${k + 1} does not move`); assert(then[0][0] > start[0][0] && then[1][0] < start[1][0], 'both go the same way');
   await close(o);
 });
 test('"Next step" shows one whole sentence: the pass and the run after it', async () => {
@@ -124,14 +134,14 @@ test('easier, harder and group of five are folded away and open with a tap', asy
 });
 
 // ── The film ──
-once('the film takes about one minute', () => { for (const [f, text] of made) { const ms = JSON.parse(text.match(/id="lesson">(.*?)<\/script>/)[1]).filmMs; assert(ms > 45e3 && ms < 75e3, `${f}: ${ms / 1000} s`); } });
+once('the film takes about one minute', () => { for (const [f, text] of made) { const ms = JSON.parse(text.match(/id="lesson">(.*?)<\/script>/)[1]).filmMs; assert(ms > 45e3 && ms <= 65e3, `${f}: ${ms / 1000} s`); } });
 for (const size of Object.keys(SCREENS)) test(`${size}: the film shows one drill after another, and stops, goes on and goes back`, async () => {
   const o = await open(size), { page } = o, title = () => page.locator('.f-title').textContent(), places = () => page.evaluate(() => [...document.querySelectorAll('.f-stage [data-t], .f-stage [data-ball]')].map(g => g.getAttribute('transform')).join());
-  await page.click('#watch'); same(await title(), 'Drill 1: Pass and Follow', 'first');
+  await page.click('#watch'); same(await title(), 'Warm-up: Find a Space', 'first');
   const first = await places(); await page.waitForFunction(was => [...document.querySelectorAll('.f-stage [data-t], .f-stage [data-ball]')].map(g => g.getAttribute('transform')).join() !== was, first);
   await page.click('.f-play'); const here = await places(); await page.waitForTimeout(500); same(await places(), here, 'it goes on after Pause');
   await page.click('.f-play'); await page.waitForTimeout(700); assert(await places() !== here, 'it does not go on');
-  for (const want of ['Drill 2: Give and Go', 'Drill 3: Three Against One', 'Small game: End Zone Ball']) {
+  for (const want of ['Drill 1: Pass and Follow', 'Drill 2: Give and Go', 'Drill 3: Three Against One', 'Small game: End Zone Ball']) {
     await page.click('.f-next'); same(await title(), want, 'next');
     const fits = await page.evaluate(() => { const s = document.querySelector('.f-stage > svg').getBoundingClientRect(), b = document.querySelector('.f-stage').getBoundingClientRect(), say = document.querySelector('.f-say'), bar = document.querySelector('.f-bar').getBoundingClientRect(); return s.width > 100 && s.left >= b.left - 1 && s.right <= b.right + 1 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1 && say.scrollHeight <= say.clientHeight + 1 && bar.bottom <= innerHeight; }); assert(fits, `${want} does not fit`);
   }
@@ -145,8 +155,8 @@ test('the film goes from drill to drill by itself and offers to watch it again',
   await page.evaluate(() => { const real = performance.now.bind(performance), t0 = real(), set = window.setTimeout, raf = window.requestAnimationFrame; window.setTimeout = (f, ms, ...a) => set(f, ms / 20, ...a); performance.now = () => t0 + (real() - t0) * 20; window.requestAnimationFrame = f => raf(() => f(performance.now())); });
   await page.evaluate(() => { window.seen = []; new MutationObserver(() => seen.push(document.querySelector('.f-title').textContent)).observe(document.querySelector('.f-title'), { childList: true }); });
   await page.click('#watch'); await page.waitForFunction(() => document.querySelector('.f-play').textContent.includes('Watch again'), null, { timeout: 30000 });
-  same(await page.evaluate(() => seen), ['Drill 1: Pass and Follow', 'Drill 2: Give and Go', 'Drill 3: Three Against One', 'Small game: End Zone Ball'], 'the order');
-  await page.click('.f-play'); same(await page.locator('.f-title').textContent(), 'Drill 1: Pass and Follow', 'again'); await close(o);
+  same(await page.evaluate(() => seen), ['Warm-up: Find a Space', 'Drill 1: Pass and Follow', 'Drill 2: Give and Go', 'Drill 3: Three Against One', 'Small game: End Zone Ball'], 'the order');
+  await page.click('.f-play'); same(await page.locator('.f-title').textContent(), 'Warm-up: Find a Space', 'again'); await close(o);
 });
 
 // ── The class view ──
@@ -157,6 +167,7 @@ for (const size of Object.keys(SCREENS)) test(`${size}: the class sees every par
     same(await page.locator('.sr-at').textContent(), `${i + 1} of 6`, 'where'); assert((await page.locator('.sr-name').textContent()).includes(p.name), p.name);
     assert(new RegExp(`^(${p.minutes}:00|${p.minutes - 1}:5\\d)$`).test(await page.locator('.sr-clock').textContent()), `clock of ${p.name}`);
     same(await page.locator('.sr-note').textContent(), p.class || p.words, 'what the children read');
+    if (size !== 'smallest phone') assert(await page.evaluate(() => { const n = document.querySelector('.sr-note'); return n.scrollHeight <= n.clientHeight + 1; }), `${p.name}: the words for the class are cut`);
     if (p.drawing) { await page.waitForSelector('.sr-stage > svg'); const part = await page.evaluate(() => { const s = document.querySelector('.sr-stage > svg').getBoundingClientRect(), b = document.querySelector('.sr-stage').getBoundingClientRect(); return [Math.max(s.width / b.width, s.height / b.height), s.width <= b.width + 1 && s.height <= b.height + 1]; }); assert(part[0] > 0.98 && part[1], `${p.name}: ${part}`); }
     await page.click('.sr-next');
   }
@@ -177,7 +188,7 @@ test('"Use this lesson" shows the blocks and says that nothing is saved', async 
 test('"Print" gives one page, on A4 and on Letter, with every drawing', async () => {
   const o = await open('iPhone'), { page } = o;
   await page.evaluate(() => { window.print = () => { window.printed = true; }; }); await page.click('#print'); assert(await page.evaluate(() => window.printed), 'nothing is printed');
-  await page.emulateMedia({ media: 'print' }); same(await page.locator('.sheet svg[role="img"]').count(), 4, 'drawings'); assert(!await page.locator('.screen').isVisible(), 'the page is printed too');
+  await page.emulateMedia({ media: 'print' }); same(await page.locator('.sheet svg[role="img"]').count(), 5, 'drawings'); assert(!await page.locator('.screen').isVisible(), 'the page is printed too');
   // The sheet on the paper, with room left for a browser that has wider margins.
   for (const [paper, w, h] of [['A4', 210, 297], ['Letter', 215.9, 279.4]]) { await page.setViewportSize({ width: Math.floor((w - 22) * 96 / 25.4), height: 900 }); const high = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height * 25.4 / 96); assert(high < h - 20 - 12, `${paper}: ${Math.round(high)} mm of ${h - 20}`); }
   if (browser.browserType().name() === 'chromium') for (const format of ['A4', 'Letter']) { const pdf = (await page.pdf({ format })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `pages on ${format}`); }
