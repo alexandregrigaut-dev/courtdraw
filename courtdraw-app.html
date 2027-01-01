@@ -644,7 +644,13 @@ body.portrait-mode .bs-words { flex: 1; }
 @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
 #return-visitor-banner p { color: #fff; font-size: 13px; font-weight: 600; margin: 0; }
 #return-visitor-banner .rv-cta { background: #fff; color: #1d4ed8; border: none; border-radius: 8px; padding: 5px 14px; font-size: 12px; font-weight: 800; cursor: pointer; pointer-events: auto; }
-#return-visitor-banner .rv-dismiss { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1; pointer-events: auto; }
+#return-visitor-banner .rv-cta[hidden] { display: none; }
+#return-visitor-banner .rv-dismiss { position: relative; background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1; pointer-events: auto; }
+#return-visitor-banner .rv-dismiss::after { content: ''; position: absolute; inset: -13px -10px; }   /* 44px for a finger */
+.session-inside { display: flex; gap: 8px; margin: 0 0 12px; }
+.toast-cta + .toast-cta.plain { background: none; border: 1px solid currentColor; color: inherit; margin-left: 8px; }
+[data-theme="dark"] .toast-cta:has(+ .plain) { background: #fff; color: #1e3a8a; }
+.session-inside .toast-cta { flex: 1; min-height: 44px; margin: 0; font-size: 14px; }
 
 /* Point 7: feature preview modal */
 #modal-feature-preview .modal-sheet { max-width: 400px; }
@@ -6962,6 +6968,14 @@ function setLibFilter(tag) {
 
 // `update`: the play that is open takes what is on the board now. It keeps its
 // id and its name, and costs no free save.
+// Facebook and Instagram open links in a browser of their own, with a storage of its own.
+const INSIDE_APP = 'Saved, but only inside this app. Send yourself the link, or make a free account.';
+function addSignIn(share) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = share.className + ' plain'; b.textContent = 'Sign in';
+  b.onclick = () => { window.location.href = signInPage(); };
+  share.after(b);
+}
 function saveTactic(update = false) {
   stopAnimation();
   const old = update ? openPlay() : null;
@@ -7014,14 +7028,19 @@ function saveTactic(update = false) {
   boardIsKept();
   claimFreeCourt();
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-  const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
+  const insideApp = !old && !_saveUid && paywallInAppBrowser();   // said after every new play: the browser of the phone never sees it
+  const guestNote = !old && !_saveUid && (insideApp || firstTime('cd_guest_note'));
   if (!old) gtag('event', 'play_saved', {
     event_category: 'engagement',
     save_number: nonTutorialCount,
     court_id: state.courtId,
     signed_in: !!window.__currentUser,
   });
-  if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
+  if (insideApp) setTimeout(() => {
+    showUpgradeToast(INSIDE_APP, 'Share', () => shareBoard(), 20000);
+    addSignIn(document.getElementById('toast-cta-btn'));
+  }, 1200);
+  else if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
     window.location.href = signInPage();
   }, 12000), 1200);
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
@@ -7319,7 +7338,16 @@ function renderSessionList() {
     return;
   }
   body.innerHTML = '';
-  if (sessions.length === 1 && !state.isPro && !state.isClub && !planUnknown()) body.innerHTML = '<p class="session-free">Your free training. Change it as often as you like. It is kept on this device.</p>';
+  if (sessions.length === 1 && !state.isPro && !state.isClub && !planUnknown()) {
+    const inside = !window.__currentUser && paywallInAppBrowser();
+    body.innerHTML = `<p class="session-free">Your free training. Change it as often as you like. ${inside ? INSIDE_APP : 'It is kept on this device.'}</p>`;
+    if (inside) {
+      body.insertAdjacentHTML('beforeend', '<div class="session-inside"><button type="button" class="toast-cta">Share</button></div>');
+      const share = body.querySelector('.session-inside button');
+      share.onclick = () => body.querySelector('.session-row [title="Share by link"]')?.click();
+      addSignIn(share);
+    }
+  }
   if (fromCoach) body.append(coachRow(fromCoach));
   for (let i = sessions.length - 1; i >= 0; i--) {
     const s = sessions[i];
@@ -7638,9 +7666,15 @@ let _returnNote = '', _returnTimer = null;   // in this visit: 'no', 'due' or 's
 const _afterReturnNote = [];
 function checkReturnVisitor() {
   if (_returnNote || state.isPro || state.isClub || localStorage.getItem('cd_return_prompt_shown')) return;
-  const count = parseInt(localStorage.getItem('cd_visit_count') || '0', 10) + 1;
-  localStorage.setItem('cd_visit_count', count);
   _returnNote = 'no';                        // counted: once a visit
+  // The same visit goes on for half an hour after the last page: a reload, or the way from
+  // a page of ours to the board and back, is not a coach who came back.
+  const last = Number(localStorage.getItem('cd_visit_at')) || 0, again = Math.abs(Date.now() - last) < 30 * 60000;
+  localStorage.setItem('cd_visit_at', Date.now());
+  const before = parseInt(localStorage.getItem('cd_visit_count') || '0', 10);
+  if (again && before) return;
+  const count = before + 1;
+  localStorage.setItem('cd_visit_count', count);
   if (count < 2 || count > 3) return;
   _returnNote = 'due';
   setTimeout(() => { if (!hasBegun) returnNoteSoon(count, () => !hasBegun); }, 5000);
@@ -7668,13 +7702,16 @@ function showReturnNote(visit) {
   const limit = FREE_SAVES;
   let msg;
   if (saved === 0) {
-    msg = 'You have ' + limit + ' free saves waiting — start building your playbook.';
+    msg = 'Your first ' + limit + ' plays are free to save.';
   } else if (saved >= limit) {
     msg = 'You\'ve hit your ' + limit + '-play limit. Go unlimited with a 7-day free trial.';
   } else {
     msg = 'You\'ve saved ' + saved + ' of your ' + limit + ' free plays — unlock unlimited with a 7-day free trial.';
   }
   document.getElementById('rv-message').textContent = msg;
+  const note = document.getElementById('return-visitor-banner');
+  note.querySelector('.rv-cta').hidden = saved === 0;   // nothing to sell to somebody who has saved nothing
+  note.style.top = Math.max(0, document.getElementById('app-header').getBoundingClientRect().bottom) + 'px';   // the sport and Plays stay free
   document.getElementById('return-visitor-banner').classList.add('visible');
   gtag('event', 'return_visitor_prompt_shown', { event_category: 'engagement', visit, saves: saved });
 }
