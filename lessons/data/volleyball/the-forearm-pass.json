@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "My arms make a flat table. My legs do the work.",
-  "space": "One sports hall, about 15 x 28 m. A net or a rope along the whole hall, 2 metres high.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). A net or a rope along the whole hall, 2 metres high.",
   "equipment": ["15 light volleyballs or soft balls (12 are enough)", "24 cones", "Net or rope, with ribbons so that everybody sees it"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
@@ -44,12 +44,12 @@
       "kind": "drill",
       "name": "The Table",
       "minutes": 8,
-      "text": "Two pairs, one ball for each pair, 3 metres apart. One throws softly from below. The partner puts the hands together, makes both arms long and flat, and plays the ball with the forearms.",
+      "text": "Two pairs, one ball for each pair, 3 metres apart. One throws softly underarm (US: underhand). The partner puts the hands together, makes both arms long and flat, and plays the ball with the forearms.",
       "drawing": { "size": [7, 5.6], "players": { "A": [1.7, 4.5], "B": [1.7, 1.1], "C": [5.3, 4.5], "D": [5.3, 1.1] }, "ball": ["A", "C"] },
       "steps": [
         {
-          "text": "A and C throw softly from below.",
-          "say": "Throw softly from below.",
+          "text": "A and C throw softly underarm.",
+          "say": "Throw softly underarm.",
           "moves": [{ "pass": { "A": "B", "C": "D" } }]
         },
         {
@@ -69,7 +69,7 @@
       "harder": "Play it twice: first up for yourself, then back.",
       "five": "Three in one group: two throw in turn.",
       "safety": "2 metres between the pairs. Thumbs side by side, fingers never crossed.",
-      "sheet": "Partners 3 metres apart. One throws softly from below, the other plays the ball back with both forearms, arms long and flat, legs push. Change after five balls."
+      "sheet": "Partners 3 metres apart. One throws softly underarm, the other plays the ball back with both forearms, arms long and flat, legs push. Change after five balls."
     },
     {
       "kind": "drill",
@@ -167,22 +167,22 @@
           "moves": [{ "pass": "D" }]
         },
         {
-          "text": "D catches it and throws into a free place.",
+          "text": "D catches it and throws into a space.",
           "say": "D catches and throws over.",
           "moves": [{ "pass": "X3", "run": { "X3": [4.1, 4.4] } }]
         }
       ],
       "rules": [
         "First touch with the forearms. Then catch, no steps, throw over the net or to a partner.",
-        "Ball on the floor of the other side: one point. Ball outside or in the net: one point for the others.",
+        "Ball on the floor on the other side: one point. Ball outside or in the net: one point for the others.",
         "The winners throw first. Then the team moves one place on, like a clock.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "The ball may bounce once before the first touch.",
       "harder": "The forearm pass must fly higher than the net.",
       "safety": "Call “Mine!” Nobody touches the net or runs under it.",
       "class": "First touch: forearms. Then catch and throw over.",
-      "sheet": "Three courts of 7 x 12 metres, group against group. The first touch is with the forearms, then catch and throw over the net. Ball on the other floor: one point."
+      "sheet": "Three courts of 7 x 12 metres, group against group. The first touch is with the forearms, then catch and throw over the net. Ball on the floor on the other side: one point."
     },
     {
       "kind": "finish",

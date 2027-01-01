@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "I play the ball softly into the kitchen, and I know when I may step in.",
-  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
   "equipment": ["One paddle for each child", "30 pickleballs (15 are enough)", "Rope of 28 m with ribbons, 86 to 90 cm high, or six small nets", "Tape or chalk for the kitchen lines", "24 cones for the corners"],
   "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
   "times": "Each time includes explaining and changing over.",
@@ -69,7 +69,7 @@
       },
       "steps": [
         {
-          "text": "A and D throw softly from below. The ball bounces in the kitchen.",
+          "text": "A and D throw softly underarm (US: underhand). The ball bounces in the kitchen.",
           "say": "Throw softly. It bounces in the kitchen.",
           "moves": [{"pass": {"A": "B", "D": "C"}}]
         },
@@ -209,7 +209,7 @@
       "easier": "Two bounces are allowed.",
       "harder": "Left and right partner hit in turns.",
       "five": "The fifth child counts and comes in after every third point.",
-      "safety": "Call “Mine!”. Step out again after every ball.",
+      "safety": "Call “Mine!” Step out again after every ball.",
       "class": "Softly into the kitchen. One bounce.",
       "sheet": "Two against two, only the kitchens count. Every ball bounces once in the kitchen. Two bounces, into the rope or outside: one point for the others."
     },

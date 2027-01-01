@@ -138,11 +138,19 @@
     fitDrawing, showToast: () => {}, screenOf: () => document.fullscreenElement || document.webkitFullscreenElement, sessionBuilder: { iconOf: kind => ICONS[kind] || '' },
     setPageColor: () => {},   // this page has the color of the class view
   };
+  // On a large screen the sentence of the step that moves stands beside the drawing, as in the film.
   let view = null;
+  const sayStep = o => {
+    const i = parts.findIndex(p => p.moves === o.moves), step = $('#session-run .sr-step');
+    return { ...o, show: s => { o.show(s); step.textContent = sayAt(parts[i], Math.max(0, s.at)).say; } };
+  };
   const classView = () => view ||= new Promise((done, failed) => {
     for (const [name, fn] of Object.entries(board)) window[name] ??= fn;
     const s = document.createElement('script');
-    s.src = '/src/session-run.js'; s.onload = done; s.onerror = () => { view = null; s.remove(); failed(); };
+    s.src = '/src/session-run.js'; s.onload = () => {
+      const move = window.playMotion; window.playMotion = o => move(o.svgs[0].closest('.sr-stage') ? sayStep(o) : o);
+      $('#session-run .sr-name').insertAdjacentHTML('afterend', '<p class="sr-step"></p>'); done();
+    }; s.onerror = () => { view = null; s.remove(); failed(); };
     document.body.append(s);
   });
   $('#show').onclick = async () => {

@@ -68,12 +68,15 @@ const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]
 const crosses = (a, b, net) => { const p = net.slice(0, 2), q = net.slice(2); return side(a, b, p) !== side(a, b, q) && side(p, q, a) !== side(p, q, b); };
 
 const TEST = 'test';   // lessons/data/test: pages to look at while we build; they never open
-const SPORTS = { [TEST]: ['Test', 'whiteboard'], basketball: ['Basketball', 'basketball_full'], football: ['Football', 'football_full'], pickleball: ['Pickleball', 'pickleball'], tennis: ['Tennis', 'tennis_singles'], volleyball: ['Volleyball', 'volleyball'] };
+const SPORTS = { [TEST]: ['Test', 'whiteboard'], basketball: ['Basketball', 'basketball_full'], football: ['Football (soccer)', 'football_full'], pickleball: ['Pickleball', 'pickleball'], tennis: ['Tennis', 'tennis_singles'], volleyball: ['Volleyball', 'volleyball'] };
 // Units in a metre, and half a player with the white edge, in metres. In a picture of a
 // large place the players are drawn larger, so that a phone shows their letters.
 // What the yellow arrow is: nobody passes in a rally.
 const ballWord = sport => (['pickleball', 'tennis', 'volleyball'].includes(sport) ? 'ball' : 'pass');
 const sizeOf = d => { const grow = Math.max(1, Math.max(...d.size) / 11); return { M: 50 / grow, DISC: 0.48 * grow, grow }; };
+// The balls are the ones of the app; only the pickleball is drawn here: yellow, with holes.
+const PICKLEBALL = '<circle cx="12" cy="12" r="11" fill="#F7E32C" stroke="#333" stroke-width="1.5"/>' + [[12, 12], [12, 5.6], [17.6, 8.8], [17.6, 15.2], [12, 18.4], [6.4, 15.2], [6.4, 8.8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.55" fill="#333"/>`).join('');
+const ballOf = (court, turned) => { const svg = tokenToSvg({ team: 'ball', pct: [0, 0] }, court, turned ? 1 : 0); return court === 'pickleball' ? svg.replace(/(<svg [^>]*>)[\s\S]*(?=<\/svg>)/, `$1${PICKLEBALL}`) : svg; };
 const BESIDE = [28, 17];   // the ball, from the middle of who has it
 const RUN = 2.7, PASS = 5.5, GAP = 350;   // metres in a second; GAP as in src/play-motion.js
 const r1 = v => Math.round(v * 10) / 10, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -178,7 +181,7 @@ function drawing(part, { lines, moves }, court, turned, title) {
     ...(d.cones || []).map(c => stand(c[0], c[1], '<path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/>' + (c[2] ? beside(c) : ''))),
     ...lines.map(arrow),
     ...balls(d).map((name, k) => {
-      const place = `transform="translate(${d.players[name].map((v, n) => r1(r1(v * M) + BESIDE[n])).join(' ')})"`, ball = tokenToSvg({ team: 'ball', pct: [0, 0] }, court, turned ? 1 : 0);
+      const place = `transform="translate(${d.players[name].map((v, n) => r1(r1(v * M) + BESIDE[n])).join(' ')})"`, ball = ballOf(court, turned);
       return k ? `<g data-t="${Object.keys(d.players).length + k - 1}"><g ${place}>${ball}</g></g>` : `<g data-ball="" data-size="1" ${place}>${ball}</g>`;
     }),
     ...Object.entries(d.players).map(([name, p], i) => `<g data-t="${i}">${stand(...p, tokenToSvg({ team: isX(name) ? 'red' : 'blue', label: name.replace(/\d+$/, ''), pct: [0, 0] }, court))}</g>`)].join('');
@@ -201,13 +204,16 @@ export function build(lesson) {
   const sum = lesson.parts.reduce((n, p) => n + p.minutes, 0); if (sum !== lesson.minutes) wrong.push(`the parts take ${sum} minutes, not ${lesson.minutes}`);
   if (/tested on (the )?court/i.test(JSON.stringify(lesson))) wrong.push('says that it was tested on court');
   // Six groups do a drill at the same time, a game is on three courts; the drawing of a
-  // warm-up is a piece of the hall. The corners of a court are only a note: a hall may have lines.
-  const [cones] = lesson.equipment?.map(e => Number(e.match(/^(\d+) cones/)?.[1])).filter(Boolean) || [], notes = [];
+  // warm-up is a piece of the hall. A hall may have lines for the corners and the end zones,
+  // so the list may say "36 cones (24 are enough if the hall has lines)". Where there is tape
+  // or chalk, that marks the zones; a zone with a cone in it needs no more, a narrow one is a line.
+  const list = lesson.equipment?.find(e => /^\d+ cones/.test(e)) || '', cones = Number(list.match(/^\d+/)?.[0]), enough = Number(list.match(/\((\d+) are enough if the hall has lines\)/)?.[1]) || cones, notes = [], tape = /tape|chalk/i.test(lesson.equipment?.join());
   for (const { name, kind, drawing: d } of lesson.parts) {
-    if (!d?.cones?.length) continue;
-    const times = { drill: 6, game: 3 }[kind] || 1, [x, y, w, h] = d.court || [], corners = d.court ? [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].filter(c => !d.cones.some(o => far(o, c) < 0.5)).length : 0;
-    const say = n => `${name}: ${times} × ${n} = ${times * n} cones, the list has ${cones || 'none'}`;
-    if (!(times * d.cones.length <= cones) && lesson.sport !== TEST) wrong.push(say(d.cones.length)); else if (times * (d.cones.length + corners) > cones) notes.push(`with the corners of the court, ${say(d.cones.length + corners)}`);
+    if (!d || kind === 'warmup') continue;
+    const times = { drill: 6, game: 3 }[kind] || 1, own = d.cones || [], spots = [];
+    for (const [x, y, w, h] of [...(d.court ? [d.court] : []), ...(tape ? [] : d.zones || []).filter(([x, y, w, h]) => !own.some(([a, b]) => a > x - 0.1 && a < x + w + 0.1 && b > y - 0.1 && b < y + h + 0.1))]) for (const c of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) if (![...own, ...spots].some(o => far(o, c) < 0.7)) spots.push(c);
+    const say = (n, has) => `${name}: ${times} × ${n} = ${times * n} cones, the list has ${has || 'none'}`;
+    if (own.length && !(times * own.length <= enough) && lesson.sport !== TEST) wrong.push(say(own.length, enough)); else if (own.length + spots.length && !(times * (own.length + spots.length) <= cones)) notes.push(`with every corner, ${say(own.length + spots.length, cones)}`);
   }
   let drills = 0;
   const parts = lesson.parts.map(p => {
@@ -225,32 +231,32 @@ export function build(lesson) {
 export const sessionOf = lesson => ({ name: lesson.name, target: lesson.minutes, plays: lesson.parts.map(p => ({ kind: { warmup: 'warmup', game: 'game', finish: 'talk' }[p.kind] || 'own', name: p.title, duration: p.minutes, note: p.class })) });
 
 // ── The page ──
-const METRE = '1 metre = one big step';
+const METRE = '1 metre = one big step (about 3 feet)';
 const quoted = text => `“${esc(text)}”`;
-function partHtml(p, no, ball) {
+function partHtml(p, no, ball, key) {
   const more = MORE.filter(([k]) => p[k]);
   return `<section class="part" id="${p.id}" data-part="${no}">
   <header>${p.what === p.name ? '' : `<p class="what">${p.what}</p>`}<h2>${esc(p.name)}</h2><span class="min">${p.minutes} min</span></header>
 ${p.svgs ? `  <div class="board" data-board="${no}">${p.svgs.join('')}</div>
   <div class="bar"><button type="button" class="btn play" data-play="${no}">▶ Play</button><button type="button" class="btn" data-step="${no}" aria-label="Next step of ${esc(p.name)}">Next step</button>
-    <p class="legend" aria-hidden="true"><span class="l-pass">${ball}</span><span class="l-run">run</span></p></div>` : ''}
+    <p class="legend" aria-hidden="true"><span class="l-pass">${ball}</span><span class="l-run">run</span></p></div>${key ? `\n  <p class="key">${key}</p>` : ''}` : ''}
   <div class="say">
     <p>${esc(p.text)}</p>
 ${p.steps ? `    <ol class="steps">${p.steps.map((s, i) => `<li data-from="${p.says[i].beat}" data-to="${p.says[i].last}"><span>${esc(s.text)}</span></li>`).join('')}</ol>\n` : ''}${p.rules ? `    <ul class="rules">${p.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>\n` : ''}${p.words ? `    <p class="words"><b>Words for the children</b>${quoted(p.words)}</p>\n` : ''}${more.length ? `    <details><summary>${more.map(([, n], i) => (i ? n.toLowerCase() : n)).join(', ')}</summary><dl>${more.map(([k, n]) => `<div><dt>${n}</dt><dd>${esc(p[k])}</dd></div>`).join('')}</dl></details>\n` : ''}${p.safety ? `    <p class="safety"><b>Safety</b> ${esc(p.safety)}</p>\n` : ''}  </div>
 </section>`;
 }
 function sheet(l) {
-  const line = (k, n, p) => (p[k] ? `<b>${n}:</b> ${esc(p[k])} ` : ''), short = p => `<p>${esc(p.sheet || p.text)}</p>${p.easier ? `<p class="eh">${line('easier', 'Easier', p)}${line('harder', 'Harder', p)}</p>` : ''}`;
+  const line = (k, n, p) => (p[k] ? `<b>${n}:</b> ${esc(p[k])} ` : ''), short = p => `<p>${esc(p.sheet || p.text)}</p>${p.easier ? `<p class="eh">${line('easier', 'Easier', p)}${line('harder', 'Harder', p)}${line('five', 'Group of five', p)}</p>` : ''}`;
   const head = p => `<h2>${esc(p.title)} <span>${p.minutes} min</span></h2>`, plain = p => `<section class="s-plain${p.svgs ? ' s-small' : ''}">${p.svgs ? p.svgs[0] : ''}<div>${head(p)}${short(p)}</div></section>`, drawn = l.parts.filter(p => p.svgs && p.kind !== 'warmup'), at = l.parts.indexOf(drawn[0]);
   return `<div class="sheet" aria-hidden="true">
   <header><div><h1>${esc(l.name)}</h1><p>${l.sportName} · age ${esc(l.age)} · ${esc(l.group)} · ${l.minutes} minutes</p></div><p class="s-brand">courtdraw.app</p></header>
   <p class="s-goal"><b>Goal:</b> ${quoted(l.goal)}</p>
-  <p><b>Space:</b> ${esc(l.space)} <b>Equipment:</b> ${esc(l.equipment.map((e, i) => (i ? e[0].toLowerCase() + e.slice(1) : e)).join(', '))}. <b>${METRE}.</b></p>
+  <p><b>Space:</b> ${esc(l.space)} <b>Equipment:</b> ${esc(l.equipment.map((e, i) => (i ? e[0].toLowerCase() + e.slice(1) : e)).join(', '))}. <b>${METRE}.</b>${l.groups ? ` <b>Groups:</b> ${esc(l.groups)}` : ''}</p>
   ${l.parts.slice(0, at).map(plain).join('')}
   <div class="s-drills">${drawn.map(p => `<section>${p.svgs[p.drawing.size[1] > p.drawing.size[0] * 1.2 ? 1 : 0]}<div>${head(p)}${short(p)}${p.words ? `<p class="eh">${quoted(p.words)}</p>` : ''}</div></section>`).join('')}</div>
   ${l.parts.slice(at).filter(p => !p.svgs).map(plain).join('')}
   <p class="s-safety"><b>Safety.</b> ${l.parts.filter(p => p.safety).map(p => `<b>${p.what}:</b> ${esc(p.safety)}`).join(' ')}</p>
-  <p class="s-key"><span class="l-pass">${ballWord(l.sport)}</span> <span class="l-run">run</span> The numbers on the arrows are the order.</p>
+  <p class="s-key"><span class="l-pass">${ballWord(l.sport)}</span> <span class="l-run">run</span> The numbers on the arrows are the order. ${key(l)}</p>
 </div>`;
 }
 // The same for every page here: the switch, the cookie choice, name and picture.
@@ -290,7 +296,14 @@ function proBox(l, at, free) {
     ${free ? `<p>Free and complete: <a class="free" href="/lessons/${l.sport}/${free.slug}/">${esc(free.l.name)}</a></p>` : ''}
   </section>`;
 }
-export function page(l, slug, kind = 'open', free = null) {
+// Where the page leads after the last block: the next lesson of the sport, then the next sport.
+function nextLink({ to, of, pro }, l) {
+  const at = to && `/lessons/${to.l.sport}/${to.slug}/`, words = !to ? 'All lessons' : `Next: ${to.l.sport === l.sport ? '' : `${to.l.sport}, `}lesson ${to.l.no}, ${to.l.name}`;
+  return `<nav class="next" aria-label="Next lesson"><a class="btn" href="${at || '/lessons/'}">${esc(words)}</a>${pro && isFree(l) ? `<p class="small">This lesson is free. Lessons 2 to ${of} of every sport come with <a href="/#pricing">Pro</a>.</p>` : ''}</nav>`;
+}
+// Who the letters are, said once under the first drawing and on the sheet.
+const key = l => `A, B, C, D = one group. X = the other team or the defender.${l.groups ? ' All six groups play at the same time.' : ''}`;
+export function page(l, slug, kind = 'open', free = null, more = {}) {
   const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `${l.name}: a ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
   const film = l.parts.filter(p => p.svgs).reduce((n, p) => n + p.read.reduce((a, b) => a + b, 0) + FILM_TITLE + FILM_END, 0), cover = l.parts.filter(p => p.svgs).at(-1);
   const data = { name: l.name, minutes: l.minutes, titleMs: FILM_TITLE, endMs: FILM_END, filmMs: film, session: sessionOf(l), parts: l.parts.map(p => ({ kind: p.kind, title: p.title, minutes: p.minutes, class: p.class, ...(p.svgs && { moves: p.moves, read: p.read, says: p.says }) })) };
@@ -303,7 +316,7 @@ ${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
 <main>
   <div class="intro">
     <div class="intro-words">
-      <p class="kicker">${l.sportName} lesson</p>
+      <p class="kicker">${l.sportName}${more.of ? `, lesson ${l.no} of ${more.of}` : ' lesson'}</p>
       <h1>${esc(l.name)}</h1>
       <p class="goal">${quoted(l.goal)}</p>
       <ul class="facts"><li><b>${l.minutes}</b> minutes</li><li>Age <b>${esc(l.age)}</b></li><li><b>${esc(l.group.replace(/ \D+$/, ''))}</b>${esc(l.group.match(/ \D+$/)?.[0] || '')}</li></ul>
@@ -325,7 +338,7 @@ ${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
       <dl class="need"><div><dt>Space</dt><dd>${esc(l.space)}</dd></div><div><dt>Equipment</dt><dd><ul>${l.equipment.map(e => `<li>${esc(e)}</li>`).join('')}</ul></dd></div>${l.groups ? `<div><dt>Groups</dt><dd>${esc(l.groups)}</dd></div>` : ''}<div><dt>Measuring</dt><dd>${METRE}</dd></div></dl>
     </div>
   </section>
-  ${shown.map((p, i) => partHtml(p, i, ballWord(p.sport || l.sport))).join('\n  ')}${locked ? `\n  ${proBox(l, `/lessons/${l.sport}/${slug}/`, free)}` : ''}
+  ${shown.map((p, i) => partHtml(p, i, ballWord(p.sport || l.sport), p === l.parts.find(p => p.svgs) && key(l))).join('\n  ')}${locked ? `\n  ${proBox(l, `/lessons/${l.sport}/${slug}/`, free)}` : ''}${more.of ? `\n  ${nextLink(more, l)}` : ''}
 </main>
 ${FOOT}
 </div>
@@ -356,7 +369,7 @@ const first = text => text.split(/\. (?=[A-Z])/)[0].replace(/\.$/, ''), and = al
 function card({ l, slug }, pro) {
   const p = l.parts.find(p => p.svgs && p.kind === 'drill');
   return `<li><a class="card" href="/lessons/${l.sport}/${slug}/"><span class="c-pic">${p.svgs.map(s => s.replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '')).join('')}</span>
-      <div><p class="what">Lesson ${l.no}${pro ? (isFree(l) ? ' <span class="pro free-tag">Free</span>' : ' <span class="pro">Pro</span>') : ''}</p><h3>${esc(l.name)}</h3><p class="c-goal">${quoted(l.goal)}</p><p class="c-facts"><span>Age ${esc(l.age)}</span><span>${l.minutes} minutes</span><span>${esc(first(l.space))}</span></p></div></a></li>`;
+      <div><p class="what">Lesson ${l.no}${pro ? (isFree(l) ? ' <span class="pro free-tag">Free</span>' : ' <span class="pro">Pro</span>') : ''}</p><h3>${esc(l.name)}</h3><p class="c-goal">${quoted(l.goal)}</p><p class="c-facts"><span>Age ${esc(l.age)}</span><span>${l.minutes} minutes</span><span>${esc(first(l.space).replace(/ \([^)]*\)/g, ''))}</span></p></div></a></li>`;
 }
 const isFree = l => l.no === 1 || l.sport === TEST;
 export function listPage(all, pro = PRO) {
@@ -404,9 +417,11 @@ export function files(root = ROOT, note = () => {}, pro = PRO) {
     const no = listed.filter(({ l }) => l.sport === sport).map(({ l }) => l.no).sort();
     if (no.some((n, i) => n !== i + 1)) throw new Error(`the lessons of ${sport} are not numbered 1 to ${no.length}: ${no}`);
   }
+  const row = ORDER.flatMap(s => listed.filter(x => x.l.sport === s).sort((a, b) => a.l.no - b.l.no));
   return [['lessons/index.html', listPage(listed, pro)], ...all.flatMap(({ l, slug }) => {
-    const at = `lessons/${l.sport}/${slug}/`; if (!pro || isFree(l)) return [[`${at}index.html`, page(l, slug)]];
-    return [[`${at}index.html`, page(l, slug, 'locked', listed.find(x => x.l.sport === l.sport && isFree(x.l)))], [`${at}rest.html`, page(l, slug, 'rest')]];
+    const at = `lessons/${l.sport}/${slug}/`, more = l.sport === TEST ? {} : { to: row[row.findIndex(x => x.l === l) + 1], of: row.filter(x => x.l.sport === l.sport).length, pro };
+    if (!pro || isFree(l)) return [[`${at}index.html`, page(l, slug, 'open', null, more)]];
+    return [[`${at}index.html`, page(l, slug, 'locked', listed.find(x => x.l.sport === l.sport && isFree(x.l)), more)], [`${at}rest.html`, page(l, slug, 'rest', null, more)]];
   })];
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) for (const [f, text] of files(ROOT, n => console.log(`note: ${n}`))) {

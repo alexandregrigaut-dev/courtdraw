@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "We play the ball three times, then over the net.",
-  "space": "One sports hall, about 15 x 28 m. A net or a rope along the whole hall, 2 metres high.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). A net or a rope along the whole hall, 2 metres high.",
   "equipment": ["15 light volleyballs or soft balls (12 are enough)", "24 cones", "Net or rope, with ribbons so that everybody sees it"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
@@ -19,8 +19,8 @@
       "drawing": { "size": [9, 6.6], "players": { "A": [1.5, 5.5], "B": [2.7, 1.5], "C": [7.5, 1.1], "D": [6.3, 5.1] }, "ball": ["A", "C"] },
       "steps": [
         {
-          "text": "A and C hit the ball from below to the partner.",
-          "say": "Swing and hit from below.",
+          "text": "A and C hit the ball underarm (US: underhand) to the partner.",
+          "say": "Swing and hit underarm.",
           "moves": [{ "pass": { "A": "B", "C": "D" } }]
         },
         {
@@ -35,7 +35,7 @@
         }
       ],
       "rules": ["One foot in front: the foot on the side of the hand that holds the ball."],
-      "easier": "Throw the ball from below with one hand.",
+      "easier": "Throw the ball underarm with one hand.",
       "harder": "One step further apart after each catch.",
       "fewerBalls": "Groups of four share one.",
       "safety": "Hit only when your partner looks at you.",
@@ -55,8 +55,8 @@
       },
       "steps": [
         {
-          "text": "A and C serve from below over the net.",
-          "say": "Serve from below.",
+          "text": "A and C serve underarm over the net.",
+          "say": "Serve underarm.",
           "moves": [{ "pass": { "A": "D", "C": "B" } }]
         },
         {
@@ -76,13 +76,13 @@
       "harder": "Serve to the left or right of your partner.",
       "five": "Three on one side. They take turns.",
       "safety": "Serve only when the other side looks. Six lanes side by side along the net, 4 metres wide.",
-      "sheet": "A lane of 4 x 10 metres, two children on each side, two balls. Serve from below over the net, the partner catches and serves back. Two good serves: one step back."
+      "sheet": "A lane of 4 x 10 metres, two children on each side, two balls. Serve underarm over the net, the partner catches and serves back. Two good serves: one step back."
     },
     {
       "kind": "drill",
       "name": "Serve, Table, Window",
       "minutes": 9,
-      "text": "The same lane. A serves from below. B stands at the back, C and D stand at the net.",
+      "text": "The same lane. A serves underarm. B stands at the back, C and D stand at the net.",
       "drawing": {
         "size": [5, 11],
         "court": [0.5, 0.5, 4, 10],
@@ -91,7 +91,7 @@
         "ball": "A"
       },
       "steps": [
-        { "text": "A serves from below to B.", "moves": [{ "pass": "B" }] },
+        { "text": "A serves underarm to B.", "moves": [{ "pass": "B" }] },
         {
           "text": "One: B plays with the forearms to C.",
           "say": "One: forearms, to C.",
@@ -118,7 +118,7 @@
       "harder": "A serves to the left or right of B.",
       "five": "Two children serve in turn.",
       "safety": "One arm's length from the net. Nobody touches it.",
-      "sheet": "The same lane. A serves from below. B plays with the forearms to C, C plays high with the fingertips to D, D plays over the net. Then move one place on."
+      "sheet": "The same lane. A serves underarm. B plays with the forearms to C, C plays high with the fingertips to D, D plays over the net. Then move one place on."
     },
     {
       "kind": "drill",
@@ -166,7 +166,7 @@
         "ball": "X1"
       },
       "steps": [
-        { "text": "X serves from below to A.", "moves": [{ "pass": "A" }] },
+        { "text": "X serves underarm to A.", "moves": [{ "pass": "A" }] },
         {
           "text": "One: A plays with the forearms to D at the net.",
           "say": "One: forearms, to D.",
@@ -184,18 +184,18 @@
         }
       ],
       "rules": [
-        "Serve from below, from the back line. It does not reach? Come closer.",
+        "Serve underarm, from the back line. It does not reach? Come closer.",
         "Up to three touches, never two in a row by the same child. In the first round one catch is allowed.",
         "Every mistake is one point for the other team, whoever served.",
         "You win the ball back: everybody moves one place on, like a clock, and a new child serves. Three serves in a row at most.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "Throw the ball in instead of the serve.",
       "harder": "Three touches: two points.",
       "five": "The fifth child waits behind the back line and comes in when the team moves on.",
       "safety": "Call “Mine!” Nobody touches the net or runs under it.",
       "class": "One, two, three, and over the net.",
-      "sheet": "Three courts of 7 x 12 metres, four against four. Serve from below, up to three touches, never two in a row by the same child. Win the ball back: everybody moves one place on."
+      "sheet": "Three courts of 7 x 12 metres, four against four. Serve underarm, up to three touches, never two in a row by the same child. Win the ball back: everybody moves one place on."
     },
     {
       "kind": "finish",

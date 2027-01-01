@@ -1,13 +1,13 @@
 {
   "name": "Dribble into Space",
   "sport": "football",
-  "no": 1,
+  "no": 2,
   "age": "8 to 12",
   "group": "24 to 30 children",
   "minutes": 45,
-  "goal": "I see the free space and take the ball there.",
-  "space": "Half a football pitch, or a sports hall of about 15 x 28 m. Outside, make every field 2 metres longer.",
-  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "24 cones", "Bibs for three groups"],
+  "goal": "I see the space and take the ball there.",
+  "space": "Half a football pitch, or a sports hall (gym) of about 15 x 28 m (50 x 92 ft). Outside, make every field 2 metres longer.",
+  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "24 cones", "Bibs (pinnies) for three groups"],
   "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
   "times": "Each time includes explaining and changing over.",
   "parts": [
@@ -88,7 +88,7 @@
       "kind": "drill",
       "name": "Two Gates",
       "minutes": 8,
-      "text": "Two gates of 1.5 metres on a line, 2 metres apart. X guards both gates and stays behind the line. A has the ball, B waits behind A, D waits on the other side.",
+      "text": "Two gates of 1.5 metres on a line, 2 metres apart. X defends both gates and stays behind the line. A has the ball, B waits behind A, D waits on the other side.",
       "drawing": {
         "size": [7, 9],
         "cones": [[0.9, 4.8], [2.4, 4.8], [4.6, 4.8], [6.1, 4.8]],
@@ -108,7 +108,7 @@
         },
         { "text": "A passes to D.", "moves": [{ "pass": "D" }] },
         {
-          "text": "D comes back the other way, and A waits there. X guards again.",
+          "text": "D comes back the other way, and A waits there. X defends again.",
           "say": "Now D comes back.",
           "moves": [{ "shift": { "X": [3.5, 4.6], "A": [[5.4, 2], [5, 1]] } }, { "run": { "D": [3.5, 2.9] } }]
         }
@@ -117,17 +117,18 @@
       "easier": "X walks.",
       "harder": "Turn to one gate, go to the other.",
       "five": "Two wait on each side.",
-      "safety": "Three fields along the hall, two across, 1.5 metres apart. A new guard after four runs.",
-      "sheet": "Two gates on a line, X guards both. Dribble slowly, look, and go fast through the free gate. Pass to the next child on the other side. A new guard after four runs."
+      "safety": "Three fields along the hall, two across, 1.5 metres apart. A new defender after four runs.",
+      "sheet": "Two gates on a line, X defends both. Dribble slowly, look, and go fast through the free gate. Pass to the next child on the other side. A new defender after four runs."
     },
     {
       "kind": "drill",
       "name": "Free Corners",
       "minutes": 9,
-      "text": "A square of 6 by 6 metres with four corners of 1.5 metres. A and B each have a ball and collect corners. Two X close corners by standing in them.",
+      "text": "A square of 6 by 6 metres with a cone in each corner. The corner is the space up to 1.5 metres from its cone. A and B each have a ball and collect corners. Two X close corners by standing in them.",
       "drawing": {
         "size": [7.4, 7.4],
         "court": [0.7, 0.7, 6, 6],
+        "cones": [[0.7, 0.7], [6.7, 0.7], [0.7, 6.7], [6.7, 6.7]],
         "zones": [[0.7, 0.7, 1.6, 1.6], [5.1, 0.7, 1.6, 1.6], [0.7, 5.1, 1.6, 1.6], [5.1, 5.1, 1.6, 1.6]],
         "players": { "A": [3.3, 5.3], "B": [4, 2.2], "X1": [1.5, 5.9], "X2": [5.9, 1.5] },
         "ball": ["A", "B"]
@@ -149,7 +150,7 @@
         {
           "text": "Now that corner is free, and A dribbles there.",
           "say": "Now A goes where X was.",
-          "moves": [{ "run": { "A": [[3.9, 6.4], [1.6, 5.9]] } }]
+          "moves": [{ "run": { "A": [[4.2, 6.5], [2.25, 6.25]] } }]
         }
       ],
       "rules": ["Never twice in a row the same corner. X may not take the ball.", "After 45 seconds A and B change with the two X."],
@@ -158,7 +159,7 @@
       "harder": "X may take the ball outside the corners.",
       "five": "Three with a ball, two X.",
       "safety": "At least 1 metre between the squares and to the walls. Two balls in one corner: the second one turns away.",
-      "sheet": "A square of 6 by 6 metres with four corners. A and B dribble into free corners, one point each. A corner with X in it is closed. Change after 45 seconds."
+      "sheet": "A square of 6 by 6 metres, a cone in each corner. A and B dribble into free corners, one point each. A corner with X in it is closed. Change after 45 seconds."
     },
     {
       "kind": "game",
@@ -175,8 +176,8 @@
       },
       "steps": [
         {
-          "text": "A sees free space on one side and dribbles there.",
-          "say": "A dribbles into the free space.",
+          "text": "A sees space on one side and dribbles there.",
+          "say": "A dribbles into the space.",
           "moves": [{ "run": { "A": [[3.34, 9], [2.81, 7.9]] }, "shift": { "X1": [3.88, 6.9] } }]
         },
         {
@@ -194,7 +195,7 @@
         "Score by dribbling into the end zone and stopping the ball there with your foot.",
         "After a point the other team starts from its own end zone.",
         "Ball over the line: the other team dribbles or passes it in. No heading.",
-        "Two rounds of 4 minutes, in between a change of opponents: one group of each court moves one court on."
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
       ],
       "easier": "X must stay one step away until the first touch.",
       "harder": "Everybody in the team scores once before anybody scores twice.",

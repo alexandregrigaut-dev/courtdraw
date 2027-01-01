@@ -57,6 +57,25 @@ const close = async ({ ctx, page }) => { same(page.wrong, [], 'errors on the pag
 once('every page is the one that the script makes from its data', () => {
   assert(made.length > 0, 'no lesson');
   for (const [f, text] of made) assert(fs.existsSync(path.join(ROOT, f)) && read(f) === text, `${f} is old: node scripts/lesson-pages.mjs`);
+  const there = fs.readdirSync(path.join(ROOT, 'lessons'), { recursive: true }).filter(f => f.endsWith('.html')).map(f => `lessons/${f}`).sort(); same(there, made.map(([f]) => f).sort(), 'a page that the script no longer makes');
+});
+const data = f => JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json')));
+once('the words are the same in every lesson, each one works alone, and American readers find theirs once', () => {
+  const need = text => text.match(/<dl class="need">[\s\S]*?<\/dl>/)[0];
+  for (const [f, text] of LESSONS) {
+    const d = data(f), all = JSON.stringify(d), page = text.split('<div class="sheet"')[0], drills = JSON.stringify(d.parts);
+    for (const no of [/free (place|space)/i, /\bguard/i, /from below/i, /from lesson|lessons before/i, /“Mine!”\./, /change of opponents/, /floor of the other/]) assert(!no.test(all), `${f}: ${all.match(no)?.[0]}`);
+    for (const yes of ['(gym)', '(50 x 92 ft)', '(about 3 feet)']) assert(need(page).split(yes).length === 2, `${f}: ${yes} once under what you need`);
+    assert(!/\b(gym|ft|feet\)|pinnies|soccer)\b/.test(drills), `${f}: repeated in the drills`); if (/Bibs/.test(all)) assert(need(page).includes('Bibs (pinnies)'), `${f}: pinnies`);
+    if (/underarm/.test(drills)) { const u = page.slice(page.indexOf('<section class="part"')); assert(u.indexOf('underarm') === u.indexOf('underarm (US: underhand)') && u.split('underhand').length === 2, `${f}: underhand, the first time and once`); }
+    assert(text.includes('<title>') && (d.sport !== 'football' || /<title>[^<]*Football \(soccer\)/.test(text)), `${f}: soccer in the title`);
+  }
+});
+once('the paper has the groups, and what to do with five', () => {
+  for (const [f, text] of LESSONS) { const d = data(f), sheet = text.split('<div class="sheet"')[1]; assert(sheet.includes(`<b>Groups:</b> ${d.groups}`), `${f}: groups`); same(sheet.split('<b>Group of five:</b>').length - 1, d.parts.filter(p => p.five && p.easier).length, `${f}: five`); assert(d.parts.every(p => !p.five || p.easier), `${f}: five without easier`); }
+});
+once('there are cones enough for every drill, and the pickleball has holes', () => {
+  for (const [f, text] of LESSONS) { const d = data(f), notes = build(d).notes; same(notes, [], f); const own = text.includes('fill="#F7E32C"'); same(own, d.sport === 'pickleball', `${f}: its ball`); }
 });
 once('a mistake in the data is named, and no page is made', () => {
   const part = l => l.parts[2];   // Give and Go
@@ -272,6 +291,32 @@ once('every card leads to a lesson, and the test page is not in the list', () =>
   const text = PRO_ON.get(LIST), to = [...text.matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`).sort(); same(to, LESSONS.map(([f]) => f).sort(), 'links'); assert(!text.includes('lessons/test'), 'the test page'); assert(/<title>PE Lesson Plans with Moving Drills/.test(text), 'title');
 });
 
+// ── From one lesson to the next, and who the letters are ──
+once('every lesson says its number and leads to the next one, the last one to the list', () => {
+  const at = f => `/${f.replace('index.html', '')}`, go = text => text.match(/<nav class="next"[^>]*><a class="btn" href="([^"]*)">([^<]*)/).slice(1);
+  const order = [...new Map(ALL_OPEN).get(LIST).matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`); same(order.length, 20, 'lessons');
+  for (const [i, f] of order.entries()) for (const [set, name] of [[new Map(ALL_OPEN), 'open'], [PRO_ON, 'Pro']]) {
+    const text = set.get(f), d = data(f), to = order[i + 1]; assert(new RegExp(`class="kicker">[A-Z][a-z]+(?: .soccer.)?, lesson ${d.no} of 4<`).test(text), `${f}: its number`);
+    const [href, words] = go(text); same(href, to ? at(to) : '/lessons/', `${f}, ${name}: the next one`); assert(to ? words.includes(`lesson ${data(to).no}, ${esc(data(to).name)}`) : words === 'All lessons', `${f}: ${words}`);
+    same(/of every sport come with <a href="\/#pricing">Pro/.test(text), name === 'Pro' && d.no === 1, `${f}, ${name}: the line about Pro`);
+  }
+  same(order.filter(f => data(f).no === 1).map(f => f.split('/')[2]), ['pass-and-move', 'stop-look-pass', 'catch-throw-move', 'racket-and-ball', 'paddle-and-kitchen'], 'the first ones');
+});
+once('the letters are explained once on the page, under the first drawing, and once on the sheet', () => {
+  const words = 'A, B, C, D = one group. X = the other team or the defender. All six groups play at the same time.';
+  for (const [f, text] of LESSONS) { const [page, sheet] = text.split('<div class="sheet"'); same([page.split(words).length, sheet.split(words).length], [2, 2], f); assert(page.indexOf(words) > page.indexOf('data-board="0"') && page.indexOf(words) < page.indexOf('data-part="1"'), `${f}: not under the first drawing`); }
+});
+test('the class view on a large screen: words of 48 pixels and more, and the sentence of the step that moves', async () => {
+  for (const [width, height, large] of [[1920, 1080, 48], [1366, 768, 34]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' }), page = await ctx.newPage(); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message)); await page.route(u => u.origin !== BASE, r => r.abort());
+    await page.goto(BASE + AT); await page.click('#show'); await page.waitForSelector('#session-run.open .sr-stage svg'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => document.querySelector('.sr-at').textContent.startsWith('2'));
+    const sizes = await page.evaluate(() => ['.sr-note', '.sr-step', '.sr-name'].map(q => parseFloat(getComputedStyle(document.querySelector(q)).fontSize))); assert(sizes.every(s => s >= large) && sizes[2] > sizes[0], `${width}: ${sizes}`);
+    const says = JSON.parse(await page.locator('#lesson').textContent()).parts[1].says.map(s => s.say), seen = new Set(); for (let i = 0; i < 60 && seen.size < 2; i++) { seen.add(await page.locator('.sr-step').textContent()); await page.waitForTimeout(150); }
+    assert(seen.size > 1 && [...seen].every(s => says.includes(s)), [...seen].join(' | ')); await close({ ctx, page });
+  }
+  for (const size of ['iPhone', 'iPad']) { const o = await open(size); await o.page.click('#show'); await o.page.waitForSelector('#session-run.open .sr-stage svg'); assert(!await o.page.locator('.sr-step').isVisible(), `${size}: it was to stay as it is`); await close(o); }
+});
+
 // ── Free and Pro ── with the setting on.
 // Firebase as the page sees it: who is signed in, and what is in their document; null: it cannot be read.
 const LOCKED = '/lessons/basketball/stop-and-shoot/', BUTTONS = ['#watch', '#show', '#print'];
@@ -286,7 +331,7 @@ const locked = (user, more = {}) => open(more.size || 'iPhone', { at: LOCKED, ba
 once('with the setting for Pro on, the first lesson of a sport is complete and the others keep the rest out of the page', () => {
   for (const [f, text] of LESSONS) {
     const lesson = JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json'))), now = PRO_ON.get(f), rest = PRO_ON.get(f.replace('index.html', 'rest.html'));
-    if (lesson.no === 1) { same(now, text, `${f} is another one`); assert(!rest, `${f} has a rest`); continue; }
+    if (lesson.no === 1) { same(now.replace(/<p class="small">This lesson is free\..*?<\/p>/, '') === text, true, `${f} without the line about Pro is the same`); assert(!rest, `${f} has a rest`); continue; }
     for (const p of lesson.parts) { assert(now.includes(esc(p.name)), `${f}: ${p.name} is not in the order`); for (const s of p.steps || []) { const there = esc(s.text); same(now.includes(there), p.kind === 'warmup', `${f}, ${p.name}: ${there}`); assert(rest.includes(there), `${f}: not in the rest: ${there}`); } }
     assert(/noindex/.test(rest) && rest.includes("location.replace('./')"), `${f}: the rest opens by itself`);
   }

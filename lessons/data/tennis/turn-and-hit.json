@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "Before I hit, I turn my side to the rope.",
-  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. Or two tennis courts, with three small courts on each.",
   "equipment": ["One racket for each child, 58 to 66 cm long", "15 soft balls, foam or red (12 are enough)", "Rope of 28 m with ribbons, 80 cm high, or six small nets", "24 cones for the corners"],
   "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
   "times": "Each time includes explaining and changing over.",
@@ -70,7 +70,7 @@
       },
       "steps": [
         {
-          "text": "A and D throw from below to the strong hand of the partner.",
+          "text": "A and D throw underarm (US: underhand) to the strong hand of the partner.",
           "say": "Throw to the strong hand.",
           "moves": [{"pass": {"A": "B", "D": "C"}, "shift": {"B": [1.5, 1.6], "C": [4.5, 8.4]}}]
         },
@@ -91,7 +91,7 @@
       "harder": "Throw to the other side too.",
       "five": "Two children take turns to catch.",
       "safety": "Throw only when your partner looks at you.",
-      "sheet": "Pairs across the rope, no rackets. Throw from below to the strong hand. Turn the side to the rope, catch beside the hip after one bounce, throw back."
+      "sheet": "Pairs across the rope, no rackets. Throw underarm to the strong hand. Turn the side to the rope, catch beside the hip after one bounce, throw back."
     },
     {
       "kind": "drill",
@@ -169,7 +169,7 @@
       "kind": "game",
       "name": "Catch or Hit",
       "minutes": 11,
-      "text": "Catch Tennis from lesson 1, two against two on 4 by 11 metres. New: whoever hits the ball at once, without a catch, plays for two points.",
+      "text": "Two against two on 4 by 11 metres, one ball. Catch the ball after one bounce and hit it back from that place. Or hit it at once, without a catch: then you play for two points.",
       "drawing": {
         "size": [6, 14.4],
         "court": [1, 1.7, 4, 11],
@@ -194,11 +194,11 @@
           "moves": [{"pass": "X1", "shift": {"X1": [1.8, 1.7]}}]
         }
       ],
-      "rules": ["Every ball: first one bounce, then catch or hit.", "One point after a catch, two points after a hit at once.", "The team that lost the point starts.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
+      "rules": ["Into the rope, outside the court, or two bounces: the others win the point.", "One point after a catch, two points after a hit at once.", "The team that lost the point starts.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
       "easier": "A ball that was hit at once may bounce twice.",
       "harder": "No catching with the strong hand.",
       "five": "The fifth child counts and comes in after every third point.",
-      "safety": "Call “Mine!”. Only one child goes to the ball.",
+      "safety": "Call “Mine!” Only one child goes to the ball.",
       "class": "Catch: one point. Hit at once: two points.",
       "sheet": "Two against two on 4 x 11 metres. After one bounce catch the ball and hit it, or hit it at once. Point after a catch: one. Point after a hit at once: two."
     },

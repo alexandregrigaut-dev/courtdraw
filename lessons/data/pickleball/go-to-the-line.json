@@ -6,7 +6,7 @@
   "group": "24 to 30 children",
   "minutes": 45,
   "goal": "After I hit the ball back, I run to the kitchen line and stop there.",
-  "space": "One sports hall, about 15 x 28 m, with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
   "equipment": ["One paddle for each child", "15 pickleballs (12 are enough)", "Rope of 28 m with ribbons, 86 to 90 cm high, or six small nets", "Tape or chalk for the kitchen lines", "24 cones for the corners"],
   "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
   "times": "Each time includes explaining and changing over.",
@@ -167,7 +167,7 @@
       "kind": "game",
       "name": "Race to the Line",
       "minutes": 11,
-      "text": "The game from lesson 2. New: if both partners stand at the kitchen line when they win the point, it counts two.",
+      "text": "Two against two on 4 by 11 metres with a real serve. Every ball gives a point. If both partners stand at the kitchen line when they win it, it counts two.",
       "drawing": {
         "size": [6, 14.4],
         "court": [1, 1.7, 4, 11],
@@ -194,7 +194,8 @@
           "moves": [{"pass": "B", "arrow": false}, {"pass": "X1", "arrow": false}]
         }
       ],
-      "rules": ["Serve, bounce, bounce: then the ball is free.", "A ball in the air: never with a foot in the kitchen or on its line.", "The team that wins the point serves. Partners take turns.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
+      "rules": ["One try for the serve. It must land across, behind the kitchen.",
+        "After the serve the ball bounces once on each side. Then you may hit it in the air, but never with a foot in the kitchen or on its line.", "Into the rope, outside the court, or two bounces: a point for the others.", "The team that wins the point serves. Partners take turns.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
       "easier": "Everybody starts at the kitchen line, and A throws the first ball.",
       "harder": "Only points at the line count.",
       "five": "The fifth child counts and comes in after every third point.",

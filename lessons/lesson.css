@@ -127,6 +127,17 @@ dialog { color: var(--text); border: 0; } dialog::backdrop { background: rgba(3,
 
 /* ── Use this lesson ── */
 
+.key { color: var(--soft); font-size: 15px; }
+.next { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line); } .next .btn { width: 100%; min-height: 56px; text-align: center; } .next p { margin-top: 10px; text-align: center; } .next p a { text-decoration: underline; text-underline-offset: 3px; }
+/* The class view on a projector or a computer: read from the other end of the hall. Phones and iPads keep theirs. */
+.sr-step { display: none; }
+@media (min-width: 1200px) and (min-aspect-ratio: 3/2) {
+  #session-run.open { --say: clamp(28px, min(3vw, 5.3vh), 84px); column-gap: 28px; grid-template-columns: minmax(0, 1fr) 41vw; }
+  #session-run .sr-at { font-size: calc(var(--say) * .5); } #session-run .sr-text { gap: 14px; } #session-run .sr-say { gap: calc(var(--say) * .4); }
+  #session-run .sr-name { font-size: calc(var(--say) * 1.15); } #session-run .sr-note, #session-run .sr-words .sr-note { font-size: var(--say); line-height: 1.28; }
+  #session-run .sr-step { display: block; flex-shrink: 0; order: 1; margin: 0; padding: .3em .5em; border-left: 6px solid #60a5fa; border-radius: 0 12px 12px 0; background: #13294b; font-size: var(--say); line-height: 1.25; font-weight: 700; min-height: 3.1em; } #session-run:has(.sr-words) .sr-step { display: none; }
+  #session-run .sr-side .sr-clock { font-size: calc(var(--say) * 1.3); } #session-run .sr-side .sr-clock::before, #session-run .sr-words .sr-clock::before { font-size: 18px; }
+}
 /* On a phone the picture takes the room that is left, also below the question about cookies: the buttons are on the first screen. */
 @media (max-width: 699px) { .cover { aspect-ratio: auto; height: clamp(140px, 100vh - 414px, 62.5vw); height: clamp(140px, 100svh - 414px, 62.5vw); } }
 @media (max-width: 359px) { .do { grid-template-columns: minmax(0, 1fr); } .bar .btn { padding: 8px 12px; } .play { min-width: 128px; } .f-say { font-size: 18px; } }
@@ -154,16 +165,16 @@ dialog { color: var(--text); border: 0; } dialog::backdrop { background: rgba(3,
   @page { margin: 10mm 11mm; }
   html, body { background: #fff; color: #111; }
   body > :not(.sheet) { display: none !important; }
-  .sheet { display: block; font: 9.2pt/1.3 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { display: block; font: 9.1pt/1.26 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sheet header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5pt solid #111; padding-bottom: 4pt; margin-bottom: 5pt; }
   .sheet h1 { font-size: 20pt; } .sheet h2 { font-size: 11pt; letter-spacing: 0; } .sheet h2 span { font-weight: 600; color: #444; } .s-brand { font-weight: 700; color: #444; }
-  .sheet .eh, .s-key { font-size: 8.8pt; color: #333; } .s-goal { font-size: 10.5pt; }
+  .sheet .eh, .s-key { font-size: 8.7pt; color: #333; } .s-goal { font-size: 10.5pt; }
   .s-plain, .s-safety { margin-top: 5pt; }
-  .s-small { display: grid; grid-template-columns: 38mm minmax(0, 1fr); gap: 12pt; align-items: center; } .s-small > svg { width: 100%; height: 25mm; }
+  .s-small { display: grid; grid-template-columns: 38mm minmax(0, 1fr); gap: 12pt; align-items: center; } .s-small > svg { width: 100%; height: 24mm; }
   .s-drills { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 14pt; margin-top: 6pt; }
   .s-drills section { break-inside: avoid; display: grid; gap: 3pt; align-content: start; }
-  .s-drills section > svg { width: 100%; height: 38mm; }
-  .s-safety { border-top: 0.75pt solid #999; padding-top: 5pt; font-size: 8.8pt; } .s-key { margin-top: 4pt; } .s-key span { margin-right: 12pt; }
+  .s-drills section > svg { width: 100%; height: 37mm; }
+  .s-safety { border-top: 0.75pt solid #999; padding-top: 4pt; font-size: 8.7pt; } .s-key { margin-top: 4pt; } .s-key span { margin-right: 12pt; }
   .sheet .floor { fill: #fff; } .sheet .court { fill: #f3f4f6; stroke: #333; stroke-width: 2; } .sheet .zone { fill: #e2e5ea; stroke: #333; } .sheet .label { fill: #111; }
   .sheet .line { stroke: #333; stroke-width: 2; } .sheet .net { stroke: #111; }
   .sheet .pass .way { stroke: #b45309; } .sheet .pass .head { fill: #b45309; } .sheet .run .way { stroke: #1d4ed8; } .sheet .run .head { fill: #1d4ed8; } .sheet .runx .way { stroke: #b91c1c; } .sheet .runx .head { fill: #b91c1c; }
