@@ -227,13 +227,13 @@ export const sessionOf = lesson => ({ name: lesson.name, target: lesson.minutes,
 // ── The page ──
 const METRE = '1 metre = one big step';
 const quoted = text => `“${esc(text)}”`;
-function partHtml(p, no, ball) {
+function partHtml(p, no, ball, key) {
   const more = MORE.filter(([k]) => p[k]);
   return `<section class="part" id="${p.id}" data-part="${no}">
   <header>${p.what === p.name ? '' : `<p class="what">${p.what}</p>`}<h2>${esc(p.name)}</h2><span class="min">${p.minutes} min</span></header>
 ${p.svgs ? `  <div class="board" data-board="${no}">${p.svgs.join('')}</div>
   <div class="bar"><button type="button" class="btn play" data-play="${no}">▶ Play</button><button type="button" class="btn" data-step="${no}" aria-label="Next step of ${esc(p.name)}">Next step</button>
-    <p class="legend" aria-hidden="true"><span class="l-pass">${ball}</span><span class="l-run">run</span></p></div>` : ''}
+    <p class="legend" aria-hidden="true"><span class="l-pass">${ball}</span><span class="l-run">run</span></p></div>${key ? `\n  <p class="key">${key}</p>` : ''}` : ''}
   <div class="say">
     <p>${esc(p.text)}</p>
 ${p.steps ? `    <ol class="steps">${p.steps.map((s, i) => `<li data-from="${p.says[i].beat}" data-to="${p.says[i].last}"><span>${esc(s.text)}</span></li>`).join('')}</ol>\n` : ''}${p.rules ? `    <ul class="rules">${p.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>\n` : ''}${p.words ? `    <p class="words"><b>Words for the children</b>${quoted(p.words)}</p>\n` : ''}${more.length ? `    <details><summary>${more.map(([, n], i) => (i ? n.toLowerCase() : n)).join(', ')}</summary><dl>${more.map(([k, n]) => `<div><dt>${n}</dt><dd>${esc(p[k])}</dd></div>`).join('')}</dl></details>\n` : ''}${p.safety ? `    <p class="safety"><b>Safety</b> ${esc(p.safety)}</p>\n` : ''}  </div>
@@ -250,7 +250,7 @@ function sheet(l) {
   <div class="s-drills">${drawn.map(p => `<section>${p.svgs[p.drawing.size[1] > p.drawing.size[0] * 1.2 ? 1 : 0]}<div>${head(p)}${short(p)}${p.words ? `<p class="eh">${quoted(p.words)}</p>` : ''}</div></section>`).join('')}</div>
   ${l.parts.slice(at).filter(p => !p.svgs).map(plain).join('')}
   <p class="s-safety"><b>Safety.</b> ${l.parts.filter(p => p.safety).map(p => `<b>${p.what}:</b> ${esc(p.safety)}`).join(' ')}</p>
-  <p class="s-key"><span class="l-pass">${ballWord(l.sport)}</span> <span class="l-run">run</span> The numbers on the arrows are the order.</p>
+  <p class="s-key"><span class="l-pass">${ballWord(l.sport)}</span> <span class="l-run">run</span> The numbers on the arrows are the order. ${key(l)}</p>
 </div>`;
 }
 // The same for every page here: the switch, the cookie choice, name and picture.
@@ -290,8 +290,15 @@ function proBox(l, at, free) {
     ${free ? `<p>Free and complete: <a class="free" href="/lessons/${l.sport}/${free.slug}/">${esc(free.l.name)}</a></p>` : ''}
   </section>`;
 }
-export function page(l, slug, kind = 'open', free = null) {
-  const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `A ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
+// Where the page leads after the last block: the next lesson of the sport, then the next sport.
+function nextLink({ to, of, pro }, l) {
+  const at = to && `/lessons/${to.l.sport}/${to.slug}/`, words = !to ? 'All lessons' : `Next: ${to.l.sport === l.sport ? '' : `${to.l.sportName.toLowerCase()}, `}lesson ${to.l.no}, ${to.l.name}`;
+  return `<nav class="next" aria-label="Next lesson"><a class="btn" href="${at || '/lessons/'}">${esc(words)}</a>${pro && isFree(l) ? `<p class="small">This lesson is free. Lessons 2 to ${of} of every sport come with <a href="/#pricing">Pro</a>.</p>` : ''}</nav>`;
+}
+// Who the letters are, said once under the first drawing and on the sheet.
+const key = l => `A, B, C, D = one group. X = the other team or the defender.${l.groups ? ' All six groups play at the same time.' : ''}`;
+export function page(l, slug, kind = 'open', free = null, more = {}) {
+  const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `${l.name}: a ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
   const film = l.parts.filter(p => p.svgs).reduce((n, p) => n + p.read.reduce((a, b) => a + b, 0) + FILM_TITLE + FILM_END, 0), cover = l.parts.filter(p => p.svgs).at(-1);
   const data = { name: l.name, minutes: l.minutes, titleMs: FILM_TITLE, endMs: FILM_END, filmMs: film, session: sessionOf(l), parts: l.parts.map(p => ({ kind: p.kind, title: p.title, minutes: p.minutes, class: p.class, ...(p.svgs && { moves: p.moves, read: p.read, says: p.says }) })) };
   const total = l.minutes;
@@ -303,7 +310,7 @@ ${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
 <main>
   <div class="intro">
     <div class="intro-words">
-      <p class="kicker">${l.sportName} lesson</p>
+      <p class="kicker">${l.sportName}${more.of ? `, lesson ${l.no} of ${more.of}` : ' lesson'}</p>
       <h1>${esc(l.name)}</h1>
       <p class="goal">${quoted(l.goal)}</p>
       <ul class="facts"><li><b>${l.minutes}</b> minutes</li><li>Age <b>${esc(l.age)}</b></li><li><b>${esc(l.group.replace(/ \D+$/, ''))}</b>${esc(l.group.match(/ \D+$/)?.[0] || '')}</li></ul>
@@ -311,7 +318,6 @@ ${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
     <button type="button" class="cover" id="watch" aria-label="Watch the lesson, ${film < 75e3 ? 'about one minute' : `about ${Math.round(film / 6e4)} minutes`}">${cover.svgs[1].replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '').replace('<svg ', '<svg preserveAspectRatio="xMidYMin meet" ')}<span class="cover-go"><i></i><span>Watch the lesson<small>about ${film < 75e3 ? 'one minute' : `${Math.round(film / 6e4)} minutes`}</small></span>${pro}</span></button>
     <div class="do">
       <button type="button" class="btn main" id="show">Show to the class${pro}</button>
-      <button type="button" class="btn" id="use">Use this lesson <span class="pro">Pro</span></button>
       <button type="button" class="btn" id="print">Print${pro}</button>
     </div>${locked ? '\n    <p class="plan-says" role="status"></p>' : ''}
   </div>
@@ -326,7 +332,7 @@ ${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
       <dl class="need"><div><dt>Space</dt><dd>${esc(l.space)}</dd></div><div><dt>Equipment</dt><dd><ul>${l.equipment.map(e => `<li>${esc(e)}</li>`).join('')}</ul></dd></div>${l.groups ? `<div><dt>Groups</dt><dd>${esc(l.groups)}</dd></div>` : ''}<div><dt>Measuring</dt><dd>${METRE}</dd></div></dl>
     </div>
   </section>
-  ${shown.map((p, i) => partHtml(p, i, ballWord(p.sport || l.sport))).join('\n  ')}${locked ? `\n  ${proBox(l, `/lessons/${l.sport}/${slug}/`, free)}` : ''}
+  ${shown.map((p, i) => partHtml(p, i, ballWord(p.sport || l.sport), p === l.parts.find(p => p.svgs) && key(l))).join('\n  ')}${locked ? `\n  ${proBox(l, `/lessons/${l.sport}/${slug}/`, free)}` : ''}${more.of ? `\n  ${nextLink(more, l)}` : ''}
 </main>
 ${FOOT}
 </div>
@@ -335,13 +341,6 @@ ${locked ? `<div class="sheet"><h1>${esc(l.name)}</h1><p>The page to print comes
   <div class="f-stage"></div>
   <p class="f-say"></p>
   <div class="f-bar"><button type="button" class="btn f-back">Back</button><button type="button" class="btn main f-play">❚❚ Pause</button><button type="button" class="btn f-next">Next</button></div>
-</dialog>
-<dialog id="use-box" aria-labelledby="use-h">
-  <h2 id="use-h" tabindex="-1" autofocus>This lesson as a Training Session</h2>
-  <p>With Pro, these ${l.parts.length} blocks go into your Training Sessions. There you change the minutes, move or remove blocks, write your own notes and start the session on court.</p>
-  <ol>${sessionOf(l).plays.map(p => `<li><span>${esc(p.name)}</span><b>${p.duration} min</b></li>`).join('')}<li class="sum"><span>Together</span><b>${l.minutes} min</b></li></ol>
-  <p class="small">This is a sample: nothing is saved yet.</p>
-  <button type="button" class="btn main">Close</button>
 </dialog>
 ${sheet(l)}`}
 <script type="application/json" id="lesson">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
@@ -412,9 +411,11 @@ export function files(root = ROOT, note = () => {}, pro = PRO) {
     const no = listed.filter(({ l }) => l.sport === sport).map(({ l }) => l.no).sort();
     if (no.some((n, i) => n !== i + 1)) throw new Error(`the lessons of ${sport} are not numbered 1 to ${no.length}: ${no}`);
   }
+  const row = ORDER.flatMap(s => listed.filter(x => x.l.sport === s).sort((a, b) => a.l.no - b.l.no));
   return [['lessons/index.html', listPage(listed, pro)], ...all.flatMap(({ l, slug }) => {
-    const at = `lessons/${l.sport}/${slug}/`; if (!pro || isFree(l)) return [[`${at}index.html`, page(l, slug)]];
-    return [[`${at}index.html`, page(l, slug, 'locked', listed.find(x => x.l.sport === l.sport && isFree(x.l)))], [`${at}rest.html`, page(l, slug, 'rest')]];
+    const at = `lessons/${l.sport}/${slug}/`, more = l.sport === TEST ? {} : { to: row[row.findIndex(x => x.l === l) + 1], of: row.filter(x => x.l.sport === l.sport).length, pro };
+    if (!pro || isFree(l)) return [[`${at}index.html`, page(l, slug, 'open', null, more)]];
+    return [[`${at}index.html`, page(l, slug, 'locked', listed.find(x => x.l.sport === l.sport && isFree(x.l)), more)], [`${at}rest.html`, page(l, slug, 'rest', null, more)]];
   })];
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) for (const [f, text] of files(ROOT, n => console.log(`note: ${n}`))) {

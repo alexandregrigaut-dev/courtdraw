@@ -35,8 +35,8 @@ h1 { font-size: clamp(30px, 6vw, 52px); font-weight: 800; line-height: 1.1; lett
 .cover-go i { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--blue); display: grid; place-items: center; }
 .cover-go i::before { content: ''; margin-left: 4px; border: solid transparent; border-width: 9px 0 9px 15px; border-left-color: #fff; }
 .cover-go small { display: block; font-size: 14px; font-weight: 600; color: #475569; }
-.do { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; }
-.do .main { grid-column: 1 / -1; min-height: 56px; font-size: 18px; }
+.do { display: grid; grid-template-columns: 1fr auto; gap: 10px; } .do .btn { padding-left: 16px; padding-right: 16px; white-space: nowrap; }
+.do .btn { min-height: 56px; } .do .main { font-size: 18px; }
 
 h2 { font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
 .plan { display: grid; gap: 32px; margin-top: 36px; }
@@ -126,23 +126,29 @@ dialog { color: var(--text); border: 0; } dialog::backdrop { background: rgba(3,
 .f-bar { display: grid; grid-template-columns: 1fr 1.8fr 1fr; gap: 10px; width: 100%; max-width: 620px; margin: 0 auto; } .f-bar .btn { min-height: 56px; padding: 8px; }
 
 /* ── Use this lesson ── */
-#use-box { margin: auto; width: calc(100% - 24px); max-width: 480px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 22px 20px; border-radius: 18px; background: var(--bg2); border: 1px solid var(--line); }
-#use-box h2 { font-size: 22px; } #use-box p { margin-top: 8px; } #use-box ol { margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
-#use-box li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; } #use-box li + li { border-top: 1px solid var(--line); } #use-box li b { white-space: nowrap; } #use-box .sum { font-weight: 800; }
-#use-box .btn { width: 100%; margin-top: 14px; }
 
-/* On a phone the picture takes the room that is left, also below the question about cookies: the four buttons are on the first screen. */
-@media (max-width: 699px) { .cover { aspect-ratio: auto; height: clamp(140px, 100vh - 470px, 62.5vw); height: clamp(140px, 100svh - 470px, 62.5vw); } }
+.key { color: var(--soft); font-size: 15px; }
+.next { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line); } .next .btn { width: 100%; min-height: 56px; text-align: center; } .next p { margin-top: 10px; text-align: center; } .next p a { text-decoration: underline; text-underline-offset: 3px; }
+/* The class view on a projector or a computer: read from the other end of the hall. Phones and iPads keep theirs. */
+.sr-step { display: none; }
+@media (min-width: 1200px) and (min-aspect-ratio: 3/2) {
+  #session-run.open { --say: clamp(28px, min(3vw, 5.3vh), 84px); column-gap: 28px; grid-template-columns: minmax(0, 1fr) 41vw; }
+  #session-run .sr-at { font-size: calc(var(--say) * .5); } #session-run .sr-text { gap: 14px; } #session-run .sr-say { gap: calc(var(--say) * .4); }
+  #session-run .sr-name { font-size: calc(var(--say) * 1.15); } #session-run .sr-note, #session-run .sr-words .sr-note { font-size: var(--say); line-height: 1.28; }
+  #session-run .sr-step { display: block; flex-shrink: 0; order: 1; margin: 0; padding: .3em .5em; border-left: 6px solid #60a5fa; border-radius: 0 12px 12px 0; background: #13294b; font-size: var(--say); line-height: 1.25; font-weight: 700; min-height: 3.1em; } #session-run:has(.sr-words) .sr-step { display: none; }
+  #session-run .sr-side .sr-clock { font-size: calc(var(--say) * 1.3); } #session-run .sr-side .sr-clock::before, #session-run .sr-words .sr-clock::before { font-size: 18px; }
+}
+/* On a phone the picture takes the room that is left, also below the question about cookies: the buttons are on the first screen. */
+@media (max-width: 699px) { .cover { aspect-ratio: auto; height: clamp(140px, 100vh - 414px, 62.5vw); height: clamp(140px, 100svh - 414px, 62.5vw); } }
 @media (max-width: 359px) { .do { grid-template-columns: minmax(0, 1fr); } .bar .btn { padding: 8px 12px; } .play { min-width: 128px; } .f-say { font-size: 18px; } }
 @media (min-width: 700px) {
   main { padding-left: 28px; padding-right: 28px; } .top { padding-left: 28px; padding-right: 28px; }
-  .do { grid-template-columns: 1.4fr 1.2fr 0.8fr; } .do .main { grid-column: auto; min-height: 52px; font-size: 16px; }
   .plan { grid-template-columns: 1fr 1fr; gap: 48px; }
   .f-title { font-size: 24px; } .f-say { font-size: 26px; min-height: 1.3em; } .board > svg { max-height: 64vh; }
 }
 @media (min-width: 900px) {
   .intro { grid-template: "words cover" auto "do cover" auto / minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px 48px; align-items: start; padding-top: 20px; }
-  .intro-words { grid-area: words; align-self: end; } .cover { grid-area: cover; } .do { grid-area: do; grid-template-columns: 1.5fr 1fr; } .do .main { grid-column: 1 / -1; min-height: 56px; font-size: 18px; }
+  .intro-words { grid-area: words; align-self: end; } .cover { grid-area: cover; } .do { grid-area: do; }
   .part:has(.board) { grid-template: "head head" auto "board say" auto "bar say" 1fr / minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 40px; }
   .part:has(.board) header { grid-area: head; } .board { grid-area: board; } .bar { grid-area: bar; align-self: start; } .board ~ .say { grid-area: say; }
   .part:not(:has(.board)) .say { max-width: 720px; }

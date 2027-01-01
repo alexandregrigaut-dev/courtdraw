@@ -26,17 +26,18 @@ const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-// The same folder with the setting for Pro on: those pages are made here and are in no file.
-const PRO_ON = new Map(files(ROOT, () => {}, true));
+// Once as it is for everybody, and once with every lesson complete: the drawings, the film and
+// the class view of all lessons are looked at there. Those pages are in no file.
+const PRO_ON = new Map(files(ROOT, () => {}, true)), ALL_OPEN = files(ROOT, () => {}, false);
 const serve = made => http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')), text = made?.get(path.relative(ROOT, f));
   if (text) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(text); }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('not found'); }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r);
 });
-const srv = serve(), pro = serve(PRO_ON);
+const srv = serve(new Map(ALL_OPEN)), pro = serve(PRO_ON);
 await Promise.all([srv, pro].map(s => new Promise(r => s.listen(0, '127.0.0.1', r))));
-const BASE = `http://127.0.0.1:${srv.address().port}`, PRO_BASE = `http://127.0.0.1:${pro.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files(), LIST = 'lessons/index.html', LESSONS = made.filter(([f]) => f !== LIST && !f.startsWith('lessons/test/'));
+const BASE = `http://127.0.0.1:${srv.address().port}`, PRO_BASE = `http://127.0.0.1:${pro.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files(), LIST = 'lessons/index.html', LESSONS = ALL_OPEN.filter(([f]) => f !== LIST && !f.startsWith('lessons/test/'));
 const SAMPLE = JSON.parse(read('lessons/data/basketball/pass-and-move.json')), copy = change => { const l = structuredClone(SAMPLE); change(l); return l; };
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
 
@@ -264,12 +265,38 @@ for (const size of Object.keys(SCREENS)) test(`${size}: the list shows every les
   await page.click('.sports a[href="#all"]'); same((await seen()).length, LESSONS.length, 'all again'); await close(o);
 });
 once('every card leads to a lesson, and the test page is not in the list', () => {
-  const text = made.find(([f]) => f === LIST)[1], to = [...text.matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`).sort(); same(to, LESSONS.map(([f]) => f).sort(), 'links'); assert(!text.includes('lessons/test'), 'the test page'); assert(/<title>PE Lesson Plans with Moving Drills/.test(text), 'title');
+  const text = PRO_ON.get(LIST), to = [...text.matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`).sort(); same(to, LESSONS.map(([f]) => f).sort(), 'links'); assert(!text.includes('lessons/test'), 'the test page'); assert(/<title>PE Lesson Plans with Moving Drills/.test(text), 'title');
+});
+
+// ── From one lesson to the next, and who the letters are ──
+once('every lesson says its number and leads to the next one, the last one to the list', () => {
+  const at = f => `/${f.replace('index.html', '')}`, go = text => text.match(/<nav class="next"[^>]*><a class="btn" href="([^"]*)">([^<]*)/).slice(1), data = f => JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json')));
+  const order = [...new Map(ALL_OPEN).get(LIST).matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`); same(order.length, 20, 'lessons');
+  for (const [i, f] of order.entries()) for (const [set, name] of [[new Map(ALL_OPEN), 'open'], [PRO_ON, 'Pro']]) {
+    const text = set.get(f), d = data(f), to = order[i + 1]; assert(new RegExp(`class="kicker">[A-Z][a-z]+, lesson ${d.no} of 4<`).test(text), `${f}: its number`);
+    const [href, words] = go(text); same(href, to ? at(to) : '/lessons/', `${f}, ${name}: the next one`); assert(to ? words.includes(`lesson ${data(to).no}, ${esc(data(to).name)}`) : words === 'All lessons', `${f}: ${words}`);
+    same(/of every sport come with <a href="\/#pricing">Pro/.test(text), name === 'Pro' && d.no === 1, `${f}, ${name}: the line about Pro`);
+  }
+  same(order.filter(f => data(f).no === 1).map(f => f.split('/')[2]), ['pass-and-move', 'stop-look-pass', 'catch-throw-move', 'racket-and-ball', 'paddle-and-kitchen'], 'the first ones');
+});
+once('the letters are explained once on the page, under the first drawing, and once on the sheet', () => {
+  const words = 'A, B, C, D = one group. X = the other team or the defender. All six groups play at the same time.';
+  for (const [f, text] of LESSONS) { const [page, sheet] = text.split('<div class="sheet"'); same([page.split(words).length, sheet.split(words).length], [2, 2], f); assert(page.indexOf(words) > page.indexOf('data-board="0"') && page.indexOf(words) < page.indexOf('data-part="1"'), `${f}: not under the first drawing`); }
+});
+test('the class view on a large screen: words of 48 pixels and more, and the sentence of the step that moves', async () => {
+  for (const [width, height, large] of [[1920, 1080, 48], [1366, 768, 34]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' }), page = await ctx.newPage(); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message)); await page.route(u => u.origin !== BASE, r => r.abort());
+    await page.goto(BASE + AT); await page.click('#show'); await page.waitForSelector('#session-run.open .sr-stage svg'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => document.querySelector('.sr-at').textContent.startsWith('2'));
+    const sizes = await page.evaluate(() => ['.sr-note', '.sr-step', '.sr-name'].map(q => parseFloat(getComputedStyle(document.querySelector(q)).fontSize))); assert(sizes.every(s => s >= large) && sizes[2] > sizes[0], `${width}: ${sizes}`);
+    const says = JSON.parse(await page.locator('#lesson').textContent()).parts[1].says.map(s => s.say), seen = new Set(); for (let i = 0; i < 60 && seen.size < 2; i++) { seen.add(await page.locator('.sr-step').textContent()); await page.waitForTimeout(150); }
+    assert(seen.size > 1 && [...seen].every(s => says.includes(s)), [...seen].join(' | ')); await close({ ctx, page });
+  }
+  for (const size of ['iPhone', 'iPad']) { const o = await open(size); await o.page.click('#show'); await o.page.waitForSelector('#session-run.open .sr-stage svg'); assert(!await o.page.locator('.sr-step').isVisible(), `${size}: it was to stay as it is`); await close(o); }
 });
 
 // ── Free and Pro ── with the setting on.
 // Firebase as the page sees it: who is signed in, and what is in their document; null: it cannot be read.
-const LOCKED = '/lessons/basketball/stop-and-shoot/', BUTTONS = ['#watch', '#show', '#use', '#print'];
+const LOCKED = '/lessons/basketball/stop-and-shoot/', BUTTONS = ['#watch', '#show', '#print'];
 const visitor = (user, { kept = user, storage = {} } = {}) => async ctx => {
   ctx.asked = []; ctx.user = user;
   await ctx.addInitScript(([kept, storage]) => { if (kept) localStorage.setItem('firebase:authUser:x:[DEFAULT]', JSON.stringify({ uid: 'coach' })); for (const [k, v] of Object.entries(storage)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); window.print = () => { window.printed = true; }; }, [kept !== undefined, storage]);
@@ -281,7 +308,7 @@ const locked = (user, more = {}) => open(more.size || 'iPhone', { at: LOCKED, ba
 once('with the setting for Pro on, the first lesson of a sport is complete and the others keep the rest out of the page', () => {
   for (const [f, text] of LESSONS) {
     const lesson = JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json'))), now = PRO_ON.get(f), rest = PRO_ON.get(f.replace('index.html', 'rest.html'));
-    if (lesson.no === 1) { same(now, text, `${f} is another one`); assert(!rest, `${f} has a rest`); continue; }
+    if (lesson.no === 1) { same(now.replace(/<p class="small">This lesson is free\..*?<\/p>/, '') === text, true, `${f} without the line about Pro is the same`); assert(!rest, `${f} has a rest`); continue; }
     for (const p of lesson.parts) { assert(now.includes(esc(p.name)), `${f}: ${p.name} is not in the order`); for (const s of p.steps || []) { const there = esc(s.text); same(now.includes(there), p.kind === 'warmup', `${f}, ${p.name}: ${there}`); assert(rest.includes(there), `${f}: not in the rest: ${there}`); } }
     assert(/noindex/.test(rest) && rest.includes("location.replace('./')"), `${f}: the rest opens by itself`);
   }
@@ -317,11 +344,6 @@ test('Pro: in a hall without internet the plan of last time counts, and one that
 });
 
 // ── Use and print ──
-test('"Use this lesson" shows the blocks and says that nothing is saved', async () => {
-  const o = await open('smallest phone'), { page } = o; await page.click('#use');
-  same(await page.locator('#use-box li').count(), 7, 'lines'); same(await page.evaluate(() => document.querySelector('#use-box').scrollTop), 0, 'it opens at its end'); assert(/nothing is saved/.test(await page.locator('#use-box').textContent()), 'it does not say so'); assert(await page.evaluate(() => { const b = document.querySelector('#use-box').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }), 'it does not fit');
-  await page.locator('#use-box .btn').click(); assert(!await page.evaluate(() => document.querySelector('#use-box').open), 'still open'); await close(o);
-});
 test('"Print" gives one page, on A4 and on Letter, with every drawing', async () => {
   const o = await open('iPhone'), { page } = o;
   await page.evaluate(() => { window.print = () => { window.printed = true; }; }); await page.click('#print'); assert(await page.evaluate(() => window.printed), 'nothing is printed');
