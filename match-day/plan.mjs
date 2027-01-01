@@ -18,6 +18,7 @@ const TRIES = 4000;                       // small teams get many, large ones a 
 // The work is counted, not timed: the same team gets the same plan on every
 // device. Only large teams with many blocks reach these.
 const FILLS = 4e6, EXCHANGES = 5e6;
+const PLANS = 10;                          // to keep two lines apart
 
 // players  [{ from, to, noDouble, not }]  there from block `from` until before block
 //          `to`; not: lines this player must never be in, also when a place stays empty
@@ -25,8 +26,37 @@ const FILLS = 4e6, EXCHANGES = 5e6;
 // start    [player, ...]             who starts, one for each spot
 // goal     [player, ...]             who is in goal, for each block; or nothing
 //
+// apart    [line, line]   nobody plays in both of them, first of all who starts in one,
+//          as long as the minutes are just as fair without it
+//
 // court[block][spot] is a player, or null when there are too few.
-export function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
+export function fairPlan(input) {
+  const { players, spots, start = [], apart } = input, first = makePlan(input); if (!apart) return first;
+  const P = range(players.length), starts = p => apart.indexOf(spots[start.indexOf(p)]?.line);
+  const plays = (x, p, line) => x.court.some(row => row.some((who, s) => who === p && spots[s].line === line));
+  const inBoth = x => P.filter(p => apart.every(line => plays(x, p, line))).sort((p, q) => (starts(q) >= 0) - (starts(p) >= 0) || p - q);
+  const bad = all => all.reduce((a, p) => a + (starts(p) >= 0 ? 100 : 1), 0);
+  // How far all are from their targets, how many places stay empty, and who sits twice and must not.
+  const unfair = x => x.players.reduce((a, p) => a + (p.target === null ? 0 : (p.total - p.target) ** 2), 0), empty = x => x.missing.reduce((a, k) => a + k, 0);
+  const off = (x, p, b) => b >= (players[p].from ?? 0) && b < (players[p].to ?? input.blocks) && !x.court[b].includes(p) && x.goal[b] !== p;
+  const twice = x => P.reduce((a, p) => a + (players[p].noDouble ? x.court.filter((_, b) => b && off(x, p, b) && off(x, p, b - 1)).length : 0), 0);
+  const asGood = x => unfair(x) <= unfair(first) + 1e-9 && empty(x) <= empty(first) && twice(x) <= twice(first);
+  let best = first, least = bad(inBoth(first)), made = 0; const next = [];
+  // A plan in which these players, [player, line], are kept out of these lines.
+  const without = out => {
+    const x = makePlan({ ...input, players: players.map((one, q) => ({ ...one, not: [...(one.not ?? []), ...out.filter(([who]) => who === q).map(([, l]) => l)] })) }); made++;
+    if (!asGood(x)) return;
+    const all = bad(inBoth(x)); next.push({ plan: x, not: out }); if (all < least) { best = x; least = all; }
+  };
+  // All who start in one of them at once, then one after the other.
+  if (least) without(P.filter(p => starts(p) >= 0).map(p => [p, apart[1 - starts(p)]]));
+  for (next.push({ plan: first, not: [] }); least && next.length && made < PLANS;) {
+    const { plan, not } = next.shift(), p = inBoth(plan)[0], at = starts(p);
+    for (const line of at < 0 ? [...apart].reverse() : [apart[1 - at]]) if (least) without([...not, [p, line]]);
+  }
+  return best;
+}
+function makePlan({ players, blocks, spots, start = [], goal = [] }) {
   const n = players.length, P = range(n), B = range(blocks);
   let work = 0;
   const there = P.map(p => B.map(b => b >= (players[p].from ?? 0) && b < (players[p].to ?? blocks)));

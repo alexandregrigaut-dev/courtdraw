@@ -36,7 +36,7 @@ export function inputOf(s) {
       const two = [s.court[0], second], order = change && b >= blocks / 2 ? two.reverse() : two;
       return index([...order, ...s.names].find(name => there(name, b)) ?? null);
     }) : [],
-    ...(sportOf(s).sets ? { all: blocksOf(s) } : {}),
+    ...(sportOf(s).sets ? { all: blocksOf(s) } : {}), ...(sportOf(s).apart && !s.before ? { apart: sportOf(s).apart } : {}),
   };
 }
 
@@ -74,7 +74,9 @@ function inPlace(s, courts) {
 // An edit is for one plan. When another one is made, it is gone.
 export function settle(before, after) {
   if (after.units) return after.units.own.length && (!before.units || linesKey(before) !== linesKey(after)) ? { ...after, edits: [], remade: true, units: { ...after.units, own: [] } } : after.edits.length ? { ...after, edits: [] } : after;
-  return after.edits.length && JSON.stringify(inputOf(before)) !== JSON.stringify(inputOf(after)) ? { ...after, edits: [], remade: true } : after;
+  if ((!after.edits.length && !after.before) || JSON.stringify(inputOf(before)) === JSON.stringify(inputOf(after))) return after;
+  const { before: old, ...rest } = after;
+  return after.edits.length ? { ...rest, edits: [], remade: true } : rest;
 }
 
 // { blocks: [{ court, bench, time, edited, in, out, moves }], players, words }
