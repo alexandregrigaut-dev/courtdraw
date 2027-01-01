@@ -3,23 +3,33 @@
 // price block from the homepage, so that they stay the same. The texts are here.
 //
 // Written by: node scripts/sync-plays.mjs
+import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { movingDevice, picture } from './ad-pages.mjs';
+import { LIVE } from './lesson-pages.mjs';
 import { ANIMATE, WATCH } from './plan-words.mjs';
 import { movingPicture } from './moving-picture.mjs';
 
 export const PE_FILE = 'pe-teachers/index.html';
-const BOARD = '/app?courts=1', ADDRESS = 'https://courtdraw.app/pe-teachers/', GUIDE = '/guides/coaching-a-sport-you-have-never-played/';
+// courts=pe: the list of courts asks "What do you teach?", with the sports of a school first.
+const BOARD = '/app?courts=pe', ADDRESS = 'https://courtdraw.app/pe-teachers/', GUIDE = '/guides/coaching-a-sport-you-have-never-played/';
 const TITLE = 'Tactics Board for PE Teachers | CourtDraw';
 const ABOUT = 'One board for the sports you teach: %%COURTS%% courts and pitches for %%SPORTS%% sports. Show the class where to stand and where to move. Free on one court, no account needed.';
-const UNDER = 'Free on one court. No account, no card.';
-export const PE_COURTS = [['basketball_half', 'Basketball'], ['volleyball', 'Volleyball'], ['football_full', 'Football / Soccer'], ['netball', 'Netball'], ['handball', 'Handball'], ['badminton_singles', 'Badminton']];
+const UNDER = LIVE ? 'Five lessons and one court are free. No account, no card.' : 'Free on one court. No account, no card.';
+export const PE_COURTS = [['basketball_half', 'Basketball'], ['volleyball', 'Volleyball'], ['football_full', 'Football / Soccer'], ['netball', 'Netball'], ['rugby_union', 'Rugby'], ['badminton_singles', 'Badminton']];
+// The same six places in the United States.
+export const US_COURTS = [['basketball_half', 'Basketball'], ['football_full', 'Soccer'], ['volleyball', 'Volleyball'], ['pickleball', 'Pickleball'], ['american_football', 'American Football'], ['badminton_singles', 'Badminton']];
+// The first lesson of every sport is the free one. The name of the sport, and the court on its card.
+const FREE_LESSONS = [['basketball', 'Basketball', 'basketball_half'], ['football', 'Football (soccer)', 'football_full'], ['volleyball', 'Volleyball', 'volleyball'], ['tennis', 'Tennis', 'tennis_singles'], ['pickleball', 'Pickleball', 'pickleball']];
 const PLAYS = ['basketball_give_and_go', 'volleyball_pass_set_hit', 'football_give_and_go', 'netball_circle_feed', 'badminton_clear_drop', 'rugby_draw_and_pass'];
 // The play at the top, in words for somebody who never played basketball.
-const TOP = 'basketball_give_and_go', TOP_WORDS = ['PG passes to SF, a teammate at the side.', 'PG walks away, as if there were nothing left to do.', 'PG runs past the defender to the basket.', 'SF passes the ball back.', 'PG shoots from close to the basket.'];
+const TOP = 'basketball_give_and_go', TOP_WORDS = ['A passes to B, a teammate at the side.', 'A walks away, as if there were nothing left to do.', 'A runs past X, the defender, to the basket.', 'B passes the ball back.', 'A shoots from close to the basket.'];
+// And its letters, on this page only: A and B play together, X defends.
+const lettered = play => { let n = 0; return { ...play, tokens: play.tokens.map(t => ({ ...t, label: t.team === 'red' ? 'X' : 'AB'[n++] })) }; };
 // What Pro adds, for a teacher.
 const PRO = ['All %%COURTS%% courts', WATCH, 'Sessions: plan your lesson, start it on court, send it by link', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
+const LESSONS_LINE = 'All 20 ready-made PE lessons';
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
   ['In class', 'Hold up the tablet or put the board on the big screen, and move the players while you explain.'],
@@ -39,6 +49,19 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
     .sport { display: block; overflow: hidden; background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; }
     .sport img { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #122440; }
     .sport span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 6px; text-align: center; font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+    /* Two buttons, what is free, and the link for the computer: all on the first screen of a phone. */
+    .pe-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .pe-go .btn { justify-content: center; } .pe-go .btn-ghost { min-height: 48px; padding: 11px 24px; border-color: #64748b; }
+    .pe-send { min-height: 44px; padding: 0 12px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .pe-send[hidden] { display: none; }
+    .ad-hero .under { color: #cbd5e1; font-size: 0.9rem; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 24px; } .ad-hero .under { order: 0; } .ad-hero .device { margin-top: 12px; } }
+    @media (min-width: 681px) { .pe-send { display: none; } }
+    @media (min-width: 1000px) { .pe-go { justify-content: flex-start; } }
+    /* Five lessons: two rows on a phone, the last one wide; one row from a tablet on. */
+    #lessons { padding-top: 32px; scroll-margin-top: 64px; } .ad-hero:has(+ .pe-lessons) { padding-bottom: 16px; } .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2, .pe-lessons p { text-wrap: balance; } .pe-lessons h2 { margin-bottom: 10px; line-height: 1.2; } .pe-lessons .section-header p { color: #cbd5e1; line-height: 1.5; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 2; } .pe-lessons .sport:nth-child(n + 4) { grid-column: span 3; }
+    .pe-lessons .sport span { flex-direction: column; justify-content: flex-start; min-height: 58px; padding: 8px 6px; font-size: 0.875rem; } .pe-lessons .sport b { color: #93c5fd; font-size: 0.8rem; }
+    .pe-all { margin-top: 20px; text-align: center; }
     .pe-two { display: grid; gap: 28px; }
     .pe-two .device { margin: 0 auto; }
     .pe-two h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 16px; }
@@ -50,7 +73,7 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
     .play-card-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
     .plan .btn { justify-content: center; min-height: 48px; padding: 12px 26px; font-size: 1rem; }
     .middle { margin-top: 24px; text-align: center; color: #cbd5e1; }
-    @media (min-width: 700px) { .sports { grid-template-columns: repeat(6, 1fr); gap: 12px; } }
+    @media (min-width: 700px) { .sports { grid-template-columns: repeat(6, 1fr); gap: 12px; } .pe-lessons .sports { grid-template-columns: repeat(5, 1fr); } .pe-lessons .sport:nth-child(n) { grid-column: auto; } }
     @media (min-width: 1000px) {
       .plays-grid { grid-template-columns: repeat(3, 1fr); }
       .pe-two { grid-template-columns: 1fr 1fr; align-items: center; gap: 56px; }
@@ -69,8 +92,50 @@ const ZONES = `  // The time zone of the device tells the country well enough fo
       ['CA', /^(Canada\\/.+|America\\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
       ['AU', /^Australia\\//], ['NZ', /^(NZ|Pacific\\/(Auckland|Chatham))$/]].find(c => c[1].test(zone));
     if (country) { currentCurrency = COUNTRY_TO_CURRENCY[country[0]]; renderPricing(); }
+    // The courts of American schools. Without this script the other six stay.
+    if (country && country[0] === 'US') document.querySelectorAll('.pe-courts .sport').forEach(a => {
+      const [id, name] = a.dataset.us.split('|'); a.href = '/app?court=' + id; a.querySelector('img').src = '/assets/courts/' + id + '.svg'; a.querySelector('span').textContent = name;
+    });
   })();
 `;
+
+// From the phone to the computer at school: the share window of the phone, else the
+// link is copied. No address is asked. It is there only while scripts run.
+const SEND = `<button type="button" class="pe-send" hidden><span aria-live="polite">Send this page to my school computer</span></button>
+      <script>
+      (function () {
+        var button = document.querySelector('.pe-send'), url = '${ADDRESS}', say = function (t) { button.firstChild.textContent = t; };
+        var copied = function () { say('Link copied. Paste it into a message to yourself.'); };
+        var oldWay = function () {
+          var box = document.createElement('textarea'), ok = false; box.value = url; box.readOnly = true; box.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.appendChild(box); box.select();
+          try { ok = document.execCommand('copy'); } catch (e) { /* said below */ }
+          box.remove(); if (ok) copied(); else say('On your computer, open courtdraw.app/pe-teachers');
+        };
+        var copy = function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, oldWay); else oldWay(); };
+        button.hidden = false;
+        button.onclick = function () { if (navigator.share) navigator.share({ title: '${TITLE}', url: url }).catch(function (e) { if (e.name !== 'AbortError') copy(); }); else copy(); };
+      })();
+      </script>`;
+
+// The block of the lessons, and the button that leads to it.
+function lessons(root, esc) {
+  const all = FREE_LESSONS.flatMap(([dir]) => fs.readdirSync(path.join(root, 'lessons/data', dir)).map(f => ({ dir, slug: f.replace('.json', ''), ...JSON.parse(fs.readFileSync(path.join(root, 'lessons/data', dir, f), 'utf8')) })));
+  const one = key => { const [v, ...more] = new Set(all.map(l => l[key])); if (more.length) throw new Error(`pe-page: the lessons differ in ${key}`); return v; };
+  return `<section class="sp-section pe-lessons" id="lessons">
+  <div class="container">
+    <div class="section-header">
+      <h2>${all.length} PE Lessons, Ready to Teach</h2>
+      <p>${one('minutes')} minutes, age ${one('age')} (UK Years 4 to 7, US Grades 3 to 6). A <span class="whole">warm-up</span>, drills that move and a small game, with words for the children and a page to print. These ${FREE_LESSONS.length} are free:</p>
+    </div>
+    <div class="sports">
+${FREE_LESSONS.map(([dir, sport, court]) => { const l = all.find(x => x.dir === dir && x.no === 1); return `      <a class="sport" href="/lessons/${dir}/${l.slug}/"><img src="/assets/courts/${court}.svg" width="150" height="90" alt="" loading="lazy"><span><b>${sport}:</b> ${esc(l.name)}</span></a>`; }).join('\n')}
+    </div>
+    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All ${all.length} Lessons</a></p>
+  </div>
+</section>
+
+`;
+}
 
 export function pePage(root, basketball, home, plays, list, { esc, playToSvg, courtBox, COURT_SVGS }) {
   const { fill } = createRequire(path.join(root, 'x.js'))('./scripts/court-count.js'), about = fill(ABOUT);
@@ -86,8 +151,8 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
   };
 
   // The price block, its styles and its script, as they stand on the homepage.
-  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login')
-    .replace(/<li>All \d+ courts<\/li>[\s\S]*?(?=\s*<\/ul>)/, () => PRO.map(l => `<li>${fill(l)}</li>`).join('\n          '));
+  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login').replace('href="/app?courts=1"', `href="${BOARD}"`)
+    .replace(/<li>All \d+ courts<\/li>[\s\S]*?(?=\s*<\/ul>)/, () => [...PRO, ...(LIVE ? [LESSONS_LINE] : [])].map(l => `<li>${fill(l)}</li>`).join('\n          '));
   const planStyle = get(home, / {4}\.switch \{[\s\S]*?\.plan li::before[^\n]*\n/, 'the style of the price block') + get(home, / {4}@media \(min-width: 860px\) \{ \.plans[^\n]*\n/, 'the style of the plans');
   // Only the homepage may ask GeoJS for the country: the privacy page says so.
   const planScript = put(get(home, /<script>\s*\/\/ Localized display pricing[\s\S]*?<\/script>/, 'the script of the prices').replace(/'login\.html/g, "'/login.html"),
@@ -99,18 +164,19 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
     <div>
       <h1>The Sports You Teach in PE, on One Board</h1>
       <p class="line">Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.</p>
-      ${button('Draw a play, free')}
+      ${LIVE ? `<div class="pe-go"><a href="#lessons" class="btn btn-primary btn-lg">Open a free lesson</a> <a href="${BOARD}" class="btn btn-ghost">Draw a play, free</a></div>` : button('Draw a play, free')}
       <p class="under" style="margin-top:12px;">${UNDER}</p>
+      ${SEND}
     </div>
-    ${movingDevice(movingPicture(plays, TOP, esc, TOP_WORDS), { alt: 'A give-and-go drawn on a basketball half court in CourtDraw: a player passes, runs past the defender and gets the ball back.', more: '/plays/' })}
+    ${movingDevice(movingPicture(plays.map(p => (p.id === TOP ? lettered(p) : p)), TOP, esc, TOP_WORDS), { alt: 'A give-and-go drawn on a basketball half court in CourtDraw: a player passes, runs past the defender and gets the ball back.', more: '/plays/' })}
   </div>
 </section>
 
-<section class="sp-section pe-courts">
+${LIVE ? lessons(root, esc) : ''}<section class="sp-section pe-courts">
   <div class="container">
-    <p>Or open one of these courts now:</p>
+    <p>Look at every court. The first one you use stays free.</p>
     <div class="sports">
-${PE_COURTS.map(([id, name]) => `      <a class="sport" href="/app?court=${id}"><img src="/assets/courts/${id}.svg" width="150" height="90" alt=""><span>${name}</span></a>`).join('\n')}
+${PE_COURTS.map(([id, name], i) => `      <a class="sport" href="/app?court=${id}" data-us="${US_COURTS[i].join('|')}"><img src="/assets/courts/${id}.svg" width="150" height="90" alt="" loading="lazy"><span>${name}</span></a>`).join('\n')}
     </div>
     <p><a href="/sports/">${fill('See all %%SPORTS%% sports')}</a></p>
   </div>

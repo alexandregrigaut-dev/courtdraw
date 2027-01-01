@@ -6474,29 +6474,37 @@ function openCourtPicker() {
   openModal('modal-court-picker');
 }
 
+// From the page for PE teachers (/app?courts=pe), before the first court is used:
+// the question in their words, and the sports of a school first.
+const FOR_SCHOOL = new URLSearchParams(location.search).get('courts') === 'pe';
+const SCHOOL_COURTS = ['basketball_half', 'basketball_full', 'football_full', 'football_half', 'volleyball', 'netball', 'badminton_singles', 'badminton_doubles', 'tennis_singles', 'tennis_doubles'];
+
 function renderCourtGrid(filter) {
   const container = document.getElementById('court-grid-container');
   container.innerHTML = '';
-  if (!state.isPro && !state.isClub && !state.freeCourt) {
+  const choosing = !state.isPro && !state.isClub && !state.freeCourt, school = choosing && FOR_SCHOOL;
+  if (choosing) {
     const banner = document.createElement('div');
     banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
-    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.';
+    banner.innerHTML = `<strong>${school ? 'What do you teach?' : 'What sport do you coach?'}</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.`;
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
   const grouped = {};
   for (const c of COURTS) {
     if (q && !c.name.toLowerCase().includes(q)) continue;
-    if (!grouped[c.category]) grouped[c.category] = [];
-    grouped[c.category].push(c);
+    const cat = school && SCHOOL_COURTS.includes(c.id) ? 'school' : c.category;
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push(c);
   }
-  const catOrder = ['field','racket','indoor','beach','ice','other'];
+  grouped.school?.sort((a, b) => SCHOOL_COURTS.indexOf(a.id) - SCHOOL_COURTS.indexOf(b.id));
+  const catOrder = ['school','field','racket','indoor','beach','ice','other'];
   let total = 0;
   for (const cat of catOrder) {
     if (!grouped[cat] || !grouped[cat].length) continue;
     const section = document.createElement('div');
     section.className = 'court-category';
-    section.innerHTML = `<div class="cat-label">${CATEGORIES[cat]}</div>`;
+    section.innerHTML = `<div class="cat-label">${CATEGORIES[cat] || 'At School'}</div>`;
     const grid = document.createElement('div');
     grid.className = 'court-grid';
     for (const c of grouped[cat]) {

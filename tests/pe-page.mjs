@@ -6,7 +6,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -39,7 +39,8 @@ const PLAYS = require(path.join(ROOT, 'tactics-library.js')), { COURTS, SPORTS }
 const page = () => read('pe-teachers/index.html'), main = () => page().match(/<main>[\s\S]*<\/main>/)[0], app = () => read('courtdraw-app.html');
 const text = s => s.replace(/<(style|svg|script)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 const heads = tag => [...main().matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map(m => text(m[1]));
-const SIX = ['basketball_half', 'volleyball', 'football_full', 'netball', 'handball', 'badminton_singles'];
+const SIX = ['basketball_half', 'volleyball', 'football_full', 'netball', 'rugby_union', 'badminton_singles'], US = ['basketball_half', 'football_full', 'volleyball', 'pickleball', 'american_football', 'badminton_singles'];
+const { LIVE } = await import(pathToFileURL(path.join(ROOT, 'scripts/lesson-pages.mjs')));
 
 test('title, description and headings, the same for Google and for a shared link', () => {
   const s = page(), all = re => [...s.match(/<head>[\s\S]*?<\/head>/)[0].matchAll(re)].map(m => text(m[1]));
@@ -77,7 +78,7 @@ test('six plays from at least five sports, each with its sport', () => {
 
 test('the price block is the one of the homepage, apart from the list under Pro', () => {
   // The list under Pro is shorter here: the page stays as it is while the ads run.
-  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '');
+  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace('/app?courts=pe"', '/app?courts=1"').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '');
   assert(block(page()) === block(read('index.html')), 'they differ: run node scripts/sync-plays.mjs'); assert(!/["']login\.html/.test(page()), 'an address that is wrong in this folder');
   assert(page().match(/const PRICING = \{[\s\S]*?\};/)[0] === read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0], 'the amounts');
 });
@@ -93,10 +94,11 @@ test('the page is linked: sitemap, homepage, guide, and its address without a sl
 });
 
 const NO = { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }) };
-async function open(b, [width, height], { storage = NO, zone = 'Europe/Budapest' } = {}) {
-  const phone = width < 600, ctx = await b.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: 'block', timezoneId: zone }), asked = [];
+async function open(b, [width, height], { storage = NO, zone = 'Europe/Budapest', more = {}, before } = {}) {
+  const phone = width < 600, ctx = await b.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: 'block', timezoneId: zone, ...more }), asked = [];
   await ctx.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, storage);
   await ctx.route(u => u.origin !== BASE, r => { asked.push(new URL(r.request().url()).hostname); return r.abort(); });
+  if (before) await ctx.addInitScript(before);
   const p = await ctx.newPage(); p.errors = []; p.asked = asked; p.on('pageerror', e => p.errors.push(e.message)); p.setDefaultTimeout(10000);
   await p.goto(`${BASE}/pe-teachers/`); await p.waitForTimeout(300); return { ctx, p };
 }
@@ -117,9 +119,9 @@ test('from a small phone to a computer: button and board on the first screen, no
 
 test('every button opens what it says', async b => {
   const { ctx, p } = await open(b, [390, 844]);
-  const to = await p.evaluate(() => ({ board: [...document.querySelectorAll('nav .btn-primary, .sp-hero .btn-primary, .sp-cta .btn-primary')].map(a => a.getAttribute('href')), courts: [...document.querySelectorAll('.pe-courts .sport')].map(a => a.getAttribute('href')) }));
-  assert(to.board.length === 3 && to.board.every(h => h === '/app?courts=1'), to.board.join()); assert(to.courts.join() === SIX.map(c => `/app?court=${c}`).join(), to.courts.join());
-  await p.click('.sp-hero .btn-primary'); await p.waitForFunction(() => document.querySelector('#modal-court-picker.open'));
+  const to = await p.evaluate(() => ({ board: [...document.querySelectorAll('nav .btn-primary, .sp-hero a[href^="/app"], .sp-cta .btn-primary')].map(a => a.getAttribute('href')), courts: [...document.querySelectorAll('.pe-courts .sport')].map(a => a.getAttribute('href')) }));
+  assert(to.board.length === 3 && to.board.every(h => h === '/app?courts=pe'), to.board.join()); assert(to.courts.join() === SIX.map(c => `/app?court=${c}`).join(), to.courts.join());
+  await p.click('.sp-hero a[href^="/app"]'); await p.waitForFunction(() => document.querySelector('#modal-court-picker.open'));
   for (const court of SIX) {
     await p.goto(`${BASE}/pe-teachers/`); await p.click(`.sport[href$="=${court}"]`); await p.waitForFunction(c => typeof state !== 'undefined' && state.courtId === c && document.querySelector('.player-token'), court);
     await p.waitForTimeout(700); assert(!await p.locator('.modal-backdrop.open').count(), `${court}: a window lies over the court`);
@@ -131,9 +133,63 @@ test('the prices follow the time zone, without asking another site, and each pla
   for (const [zone, want] of [['Europe/London', 'about £5 a month or about £45 a year'], ['America/New_York', 'about $7 a month or about $59 a year'], ['America/Indiana/Knox', 'about $7 '], ['America/Toronto', 'about C$9 '], ['Australia/Perth', 'about A$10 '], ['Europe/Budapest', 'then €6 a month or €49 a year'], ['America/Mexico_City', 'then €6 a month']]) {
     const { ctx, p } = await open(b, [1280, 760], { zone }), words = await p.textContent('#price-lines');
     assert(words.includes(want), `${zone}: ${words}`); assert(!p.asked.filter(h => !/^fonts\./.test(h)).length, `asked: ${p.asked}`);
-    if (zone === 'Europe/London') { await p.click('#toggle-annual'); const to = await p.evaluate(() => [...document.querySelectorAll('.plans a.btn')].map(a => new URL(a.href).pathname + new URL(a.href).search).join(' ')); assert(to === '/app?courts=1 /login.html?checkout=proYearly /login.html?checkout=club', to); }
+    if (zone === 'Europe/London') { await p.click('#toggle-annual'); const to = await p.evaluate(() => [...document.querySelectorAll('.plans a.btn')].map(a => new URL(a.href).pathname + new URL(a.href).search).join(' ')); assert(to === '/app?courts=pe /login.html?checkout=proYearly /login.html?checkout=club', to); }
     assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
+}, 'browser');
+
+if (LIVE) test('the free lessons: first button, directly under the picture, each with its sport and its page', async b => {
+  const s = text(main()), at = w => main().indexOf(w), order = ['hero-moves', 'id="lessons"', 'pe-courts">'].map(at); assert(order.every((a, i) => a > (order[i - 1] ?? 0)), order.join());
+  assert(s.includes('45 minutes, age 8 to 12 (UK Years 4 to 7, US Grades 3 to 6)'), 'the age'); assert((s.match(/Five lessons and one court are free\. No account, no card\./g) || []).length === 2, 'what is free');
+  for (const size of [[360, 640], [390, 660], [1366, 768]]) {
+    const { ctx, p } = await open(b, size), names = (await p.locator('.pe-lessons .sport').allTextContents()).map(t => t.replace(/\s+/g, ' ').trim());
+    assert(names.join(' | ') === 'Basketball: Pass and Move | Football (soccer): Stop, Look, Pass | Volleyball: Catch, Throw, Move | Tennis: Racket and Ball | Pickleball: Paddle and Kitchen', names.join(' | '));
+    await p.click('.sp-hero .btn-primary'); await p.waitForFunction(() => { const a = document.querySelector('.pe-lessons .sport').getBoundingClientRect(); return a.top > 60 && a.bottom <= innerHeight; }, null, { timeout: 4000 });
+    for (const [href, name] of await p.$$eval('.pe-lessons .sport', all => all.map(a => [a.getAttribute('href'), a.textContent.split(':')[1].trim()]))) { await p.goto(BASE + href); assert((await p.textContent('h1')).includes(name), href); }
+    await ctx.close();
+  }
+}, 'browser');
+
+test('what is free stands on the first screen of a small phone, also under the cookie question and without JavaScript', async b => {
+  for (const size of [[360, 640], [390, 660]]) for (const more of [{}, { javaScriptEnabled: false }]) {
+    const { ctx, p } = await open(b, size, { storage: {}, more }), box = q => p.locator(q).first().boundingBox(), free = await box('.sp-hero .under'), last = await box('.sp-hero a[href^="/app"]');
+    assert(free.y + free.height <= size[1] && free.y > last.y && free.y - last.y - last.height < 20, `${size}: ${JSON.stringify(free)}`); assert(await p.locator('.pe-send').isVisible() === !('javaScriptEnabled' in more), 'the link for the computer'); await ctx.close();
+  }
+}, 'browser');
+
+test('the letters of the first picture: A and B play, X defends, and the steps say the same', () => {
+  const hero = main().match(/<div class="picture">[\s\S]*?<\/section>/)[0]; for (const svg of hero.match(/<svg class="(?:upright|wide)"[\s\S]*?<\/g><\/svg>/g)) { const names = [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(m => m[1]).sort().join(); assert(names === 'A,B,X,X', names); }
+  assert(!/\b(PG|SF)\b/.test(text(hero)) && /A passes to B, a teammate at the side\./.test(text(hero)), text(hero)); assert(/>PG</.test(read('basketball-tactics-board/index.html')), 'the basketball page keeps its letters');
+});
+
+test('the courts of American schools for the time zones of the United States, for everybody else the six of the page', async b => {
+  for (const [zone, want] of [['America/Chicago', US], ['America/Indiana/Knox', US], ['Europe/London', SIX], ['America/Toronto', SIX], ['Europe/Budapest', SIX]]) {
+    const { ctx, p } = await open(b, [390, 844], { zone }), got = await p.$$eval('.pe-courts .sport', all => all.map(a => [a.getAttribute('href').split('=')[1], a.querySelector('img').getAttribute('src').match(/(\w+)\.svg/)[1], a.textContent.trim()]));
+    assert(got.map(g => g[0]).join() === want.join() && got.every(g => g[0] === g[1]), `${zone}: ${got.join(' | ')}`); assert(got[want.indexOf('football_full')][2] === (want === US ? 'Soccer' : 'Football / Soccer'), zone); await ctx.close();
+  }
+  for (const id of [...SIX, ...US]) assert(fs.existsSync(path.join(ROOT, `assets/courts/${id}.svg`)) && app().includes(`id:'${id}'`), id);
+}, 'browser');
+
+test('the page for the school computer: the share window, else the link is copied, else its address is said', async b => {
+  const send = async (before, said) => {
+    const { ctx, p } = await open(b, [390, 844], { before }); await p.click('.pe-send'); await p.waitForFunction(t => document.querySelector('.pe-send').textContent.includes(t), said); const got = await p.evaluate(() => window.got); assert(!p.errors.length && !p.asked.some(h => !/^fonts\./.test(h)), `${p.errors} ${p.asked}`); await ctx.close(); return got; };
+  const share = how => `window.got = []; Object.defineProperty(navigator, 'share', { value: d => { got.push(d.url); return ${how}; } });`, clip = how => `Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { got.push('copy ' + t); return ${how}; } } });`, AT = 'https://courtdraw.app/pe-teachers/';
+  const no = name => `Promise.reject(new DOMException('no', '${name}'))`, quiet = 'Send this page to my school computer';
+  assert((await send(share('Promise.resolve()') + clip('Promise.resolve()'), quiet)).join() === AT, 'the share window');
+  assert((await send(share(no('AbortError')) + clip('Promise.resolve()'), quiet)).join() === AT, 'closed by the teacher: nothing more');
+  assert((await send(share(no('NotAllowedError')) + clip('Promise.resolve()'), 'Link copied')).join() === `${AT},copy ${AT}`, 'refused: copied');
+  await send(`window.got = []; Object.defineProperty(navigator, 'share', { value: undefined });${clip('Promise.resolve()')}`, 'Link copied');
+  await send(`window.got = []; Object.defineProperty(navigator, 'share', { value: undefined }); Object.defineProperty(navigator, 'clipboard', { value: undefined }); Document.prototype.execCommand = () => false;`, 'open courtdraw.app/pe-teachers');
+  for (const size of [[820, 1180], [1366, 768]]) { const { ctx, p } = await open(b, size); assert(!await p.locator('.pe-send').isVisible(), `${size}: only on a phone`); await ctx.close(); }
+}, 'browser');
+
+test('from this page the app asks "What do you teach?", with the sports of a school first; for everybody else nothing changes', async b => {
+  const list = async (query, free) => { const { ctx, p } = await open(b, [390, 844]); if (free) await p.evaluate(() => localStorage.setItem('cd_free_sport', 'netball')); await p.goto(`${BASE}/app?courts=${query}`); await p.waitForSelector('#modal-court-picker.open .court-card');
+    const got = await p.evaluate(() => ({ asks: document.querySelector('#court-grid-container strong')?.textContent, heads: [...document.querySelectorAll('.cat-label')].map(e => e.textContent), names: [...document.querySelectorAll('.court-card-name')].map(e => e.textContent) }));
+    await p.fill('#court-search', 'netball'); got.found = await p.locator('.court-card-name').allTextContents(); await ctx.close(); return got; };
+  const pe = await list('pe'), others = await list('1'), sports = [...new Set(pe.names.map(n => n.replace(/ \(.*/, '')))];
+  assert(pe.asks === 'What do you teach?' && pe.heads[0] === 'At School' && sports.slice(0, 6).join() === 'Basketball,Football / Soccer,Volleyball,Netball,Badminton,Tennis', JSON.stringify(pe)); assert(pe.found.join() === 'Netball', pe.found.join());
+  assert(others.asks === 'What sport do you coach?' && others.heads[0] === 'Field Sports' && !others.heads.includes('At School'), JSON.stringify(others)); assert([...pe.names].sort().join() === [...others.names].sort().join(), 'a court is missing, or there twice');
 }, 'browser');
 
 const only = process.argv[2];

@@ -280,8 +280,18 @@
     .sport { display: block; overflow: hidden; background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; }
     .sport img { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #122440; }
     .sport span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 6px; text-align: center; font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+    /* Two buttons, what is free, and the link for the computer: all on the first screen of a phone. */
+    .pe-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .pe-go .btn { justify-content: center; } .pe-go .btn-ghost { min-height: 48px; padding: 11px 24px; border-color: #64748b; }
+    .pe-send { min-height: 44px; padding: 0 12px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .pe-send[hidden] { display: none; }
+    .ad-hero .under { color: #cbd5e1; font-size: 0.9rem; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 24px; } .ad-hero .under { order: 0; } .ad-hero .device { margin-top: 12px; } }
+    @media (min-width: 681px) { .pe-send { display: none; } }
+    @media (min-width: 1000px) { .pe-go { justify-content: flex-start; } }
     /* Five lessons: two rows on a phone, the last one wide; one row from a tablet on. */
-    .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2 { text-wrap: balance; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 2; } .pe-lessons .sport:nth-child(n + 4) { grid-column: span 3; } .pe-lessons .sport span { font-size: 0.875rem; }
+    #lessons { padding-top: 32px; scroll-margin-top: 64px; } .ad-hero:has(+ .pe-lessons) { padding-bottom: 16px; } .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2, .pe-lessons p { text-wrap: balance; } .pe-lessons h2 { margin-bottom: 10px; line-height: 1.2; } .pe-lessons .section-header p { color: #cbd5e1; line-height: 1.5; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 2; } .pe-lessons .sport:nth-child(n + 4) { grid-column: span 3; }
+    .pe-lessons .sport span { flex-direction: column; justify-content: flex-start; min-height: 58px; padding: 8px 6px; font-size: 0.875rem; } .pe-lessons .sport b { color: #93c5fd; font-size: 0.8rem; }
     .pe-all { margin-top: 20px; text-align: center; }
     .pe-two { display: grid; gap: 28px; }
     .pe-two .device { margin: 0 auto; }
@@ -310,7 +320,7 @@
     .plan .price { font-size: 1.05rem; color: #cbd5e1; margin: 2px 0 10px; }
     .plan .price b { font-size: 1.9rem; color: var(--text); }
     .plan ul { list-style: none; margin: 14px 0 0; }
-    .plan li { position: relative; padding: 2px 0 2px 24px; font-size: 0.97rem; line-height: 1.4; }
+    .plan li { position: relative; padding: 1px 0 1px 24px; font-size: 0.97rem; line-height: 1.4; }
     .plan li::before { content: '✓'; position: absolute; left: 0; color: #86efac; font-weight: 800; }
     @media (min-width: 860px) { .plans { grid-template-columns: repeat(3, 1fr); gap: 20px; } .plan { padding: 26px; } }
   </style>
@@ -345,7 +355,7 @@
     </div>
     <div class="nav-cta">
       <a href="/login.html" class="btn btn-ghost" style="padding:9px 18px;font-size:.875rem;">Sign in</a>
-      <a href="/app?courts=1" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
+      <a href="/app?courts=pe" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
     </div>
   </div>
 </nav>
@@ -367,32 +377,64 @@
     <div>
       <h1>The Sports You Teach in PE, on One Board</h1>
       <p class="line">Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.</p>
-      <a href="/app?courts=1" class="btn btn-primary btn-lg">Draw a play, free</a>
-      <p class="under" style="margin-top:12px;">Free on one court. No account, no card.</p>
+      <div class="pe-go"><a href="#lessons" class="btn btn-primary btn-lg">Open a free lesson</a> <a href="/app?courts=pe" class="btn btn-ghost">Draw a play, free</a></div>
+      <p class="under" style="margin-top:12px;">Five lessons and one court are free. No account, no card.</p>
+      <button type="button" class="pe-send" hidden><span aria-live="polite">Send this page to my school computer</span></button>
+      <script>
+      (function () {
+        var button = document.querySelector('.pe-send'), url = 'https://courtdraw.app/pe-teachers/', say = function (t) { button.firstChild.textContent = t; };
+        var copied = function () { say('Link copied. Paste it into a message to yourself.'); };
+        var oldWay = function () {
+          var box = document.createElement('textarea'), ok = false; box.value = url; box.readOnly = true; box.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.appendChild(box); box.select();
+          try { ok = document.execCommand('copy'); } catch (e) { /* said below */ }
+          box.remove(); if (ok) copied(); else say('On your computer, open courtdraw.app/pe-teachers');
+        };
+        var copy = function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, oldWay); else oldWay(); };
+        button.hidden = false;
+        button.onclick = function () { if (navigator.share) navigator.share({ title: 'Tactics Board for PE Teachers | CourtDraw', url: url }).catch(function (e) { if (e.name !== 'AbortError') copy(); }); else copy(); };
+      })();
+      </script>
     </div>
     <div class="picture">
       <div class="device" role="img" aria-label="A give-and-go drawn on a basketball half court in CourtDraw: a player passes, runs past the defender and gets the ball back.">
-      <svg class="upright" aria-hidden="true" data-moves="" viewBox="40 246 520 508" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="up-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M595,300 L495,440" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="up-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M595,300 L540,235 L380,295" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="up-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M495,440 L380,295" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="up-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M380,295 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#up-u4)" stroke-linecap="round"/></g><g data-ball="" data-size="1.13" transform="translate(619.9 324.9)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.13)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="2"><g class="player" transform="translate(542 312) rotate(-90) scale(1.13)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="3"><g class="player" transform="translate(440 448.02000000000004) rotate(-90) scale(1.13)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="1"><g class="player" transform="translate(495 439.97999999999996) rotate(-90) scale(1.13)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="0"><g class="player" transform="translate(595 300) rotate(-90) scale(1.13)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g></g></svg>
-      <svg class="wide" aria-hidden="true" data-moves="" viewBox="246 40 508 520" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="wide-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M595,300 L495,440" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="wide-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M595,300 L540,235 L380,295" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="wide-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M495,440 L380,295" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="wide-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M380,295 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#wide-c4)" stroke-linecap="round"/></g><g data-ball="" data-size="1.13" transform="translate(619.9 324.9)"><g class="ball" transform="translate(0 0) scale(1.13)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="2"><g transform="translate(542 312) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="3"><g transform="translate(440 448.02000000000004) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="1"><g transform="translate(495 439.97999999999996) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="0"><g transform="translate(595 300) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g></svg>
+      <svg class="upright" aria-hidden="true" data-moves="" viewBox="40 246 520 508" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="up-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M595,300 L495,440" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="up-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M595,300 L540,235 L380,295" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="up-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M495,440 L380,295" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="up-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M380,295 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#up-u4)" stroke-linecap="round"/></g><g data-ball="" data-size="1.13" transform="translate(619.9 324.9)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.13)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="2"><g class="player" transform="translate(542 312) rotate(-90) scale(1.13)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">X</text></g></g><g data-t="3"><g class="player" transform="translate(440 448.02000000000004) rotate(-90) scale(1.13)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">X</text></g></g><g data-t="1"><g class="player" transform="translate(495 439.97999999999996) rotate(-90) scale(1.13)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="0"><g class="player" transform="translate(595 300) rotate(-90) scale(1.13)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A</text></g></g></g></svg>
+      <svg class="wide" aria-hidden="true" data-moves="" viewBox="246 40 508 520" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="wide-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M595,300 L495,440" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="wide-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M595,300 L540,235 L380,295" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="wide-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M495,440 L380,295" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="wide-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M380,295 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#wide-c4)" stroke-linecap="round"/></g><g data-ball="" data-size="1.13" transform="translate(619.9 324.9)"><g class="ball" transform="translate(0 0) scale(1.13)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="2"><g transform="translate(542 312) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">X</text></g></g><g data-t="3"><g transform="translate(440 448.02000000000004) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">X</text></g></g><g data-t="1"><g transform="translate(495 439.97999999999996) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="0"><g transform="translate(595 300) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text></g></g></svg>
       </div>
       <div class="says">
-      <div class="hero-say"><p><b>1</b> PG passes to SF, a teammate at the side.</p><p><b>2</b> PG walks away, as if there were nothing left to do.</p><p><b>3</b> PG runs past the defender to the basket. <b>4</b> SF passes the ball back.</p><p><b>5</b> PG shoots from close to the basket.</p></div>
+      <div class="hero-say"><p><b>1</b> A passes to B, a teammate at the side.</p><p><b>2</b> A walks away, as if there were nothing left to do.</p><p><b>3</b> A runs past X, the defender, to the basket. <b>4</b> B passes the ball back.</p><p><b>5</b> A shoots from close to the basket.</p></div>
       <div class="under-play"><a href="/plays/">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
       </div>
-      <script type="application/json" id="hero-moves">{"play":"basketball_give_and_go","ball":[595,300],"beside":[22,22],"beats":[{"ms":900,"run":[],"lines":[0],"ball":[[595,300],[495,440]],"held":[1,1]},{"ms":900,"run":[[0,[[595,300],[540,235]]]],"lines":[1]},{"ms":1314,"run":[[0,[[540,235],[380,295]]]],"lines":[1,2],"ball":[[495,440],[380,295]],"held":[1,1]},{"ms":900,"run":[],"lines":[3],"ball":[[380,295],[333,300]],"held":[1,0]}],"read":[2580,3042,3630,2370]}</script>
+      <script type="application/json" id="hero-moves">{"play":"basketball_give_and_go","ball":[595,300],"beside":[22,22],"beats":[{"ms":900,"run":[],"lines":[0],"ball":[[595,300],[495,440]],"held":[1,1]},{"ms":900,"run":[[0,[[595,300],[540,235]]]],"lines":[1]},{"ms":1314,"run":[[0,[[540,235],[380,295]]]],"lines":[1,2],"ball":[[495,440],[380,295]],"held":[1,1]},{"ms":900,"run":[],"lines":[3],"ball":[[380,295],[333,300]],"held":[1,0]}],"read":[2496,3000,3714,2328]}</script>
+  </div>
+</section>
+
+<section class="sp-section pe-lessons" id="lessons">
+  <div class="container">
+    <div class="section-header">
+      <h2>20 PE Lessons, Ready to Teach</h2>
+      <p>45 minutes, age 8 to 12 (UK Years 4 to 7, US Grades 3 to 6). A <span class="whole">warm-up</span>, drills that move and a small game, with words for the children and a page to print. These 5 are free:</p>
+    </div>
+    <div class="sports">
+      <a class="sport" href="/lessons/basketball/pass-and-move/"><img src="/assets/courts/basketball_half.svg" width="150" height="90" alt="" loading="lazy"><span><b>Basketball:</b> Pass and Move</span></a>
+      <a class="sport" href="/lessons/football/stop-look-pass/"><img src="/assets/courts/football_full.svg" width="150" height="90" alt="" loading="lazy"><span><b>Football (soccer):</b> Stop, Look, Pass</span></a>
+      <a class="sport" href="/lessons/volleyball/catch-throw-move/"><img src="/assets/courts/volleyball.svg" width="150" height="90" alt="" loading="lazy"><span><b>Volleyball:</b> Catch, Throw, Move</span></a>
+      <a class="sport" href="/lessons/tennis/racket-and-ball/"><img src="/assets/courts/tennis_singles.svg" width="150" height="90" alt="" loading="lazy"><span><b>Tennis:</b> Racket and Ball</span></a>
+      <a class="sport" href="/lessons/pickleball/paddle-and-kitchen/"><img src="/assets/courts/pickleball.svg" width="150" height="90" alt="" loading="lazy"><span><b>Pickleball:</b> Paddle and Kitchen</span></a>
+    </div>
+    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All 20 Lessons</a></p>
   </div>
 </section>
 
 <section class="sp-section pe-courts">
   <div class="container">
-    <p>Or open one of these courts now:</p>
+    <p>Look at every court. The first one you use stays free.</p>
     <div class="sports">
-      <a class="sport" href="/app?court=basketball_half"><img src="/assets/courts/basketball_half.svg" width="150" height="90" alt=""><span>Basketball</span></a>
-      <a class="sport" href="/app?court=volleyball"><img src="/assets/courts/volleyball.svg" width="150" height="90" alt=""><span>Volleyball</span></a>
-      <a class="sport" href="/app?court=football_full"><img src="/assets/courts/football_full.svg" width="150" height="90" alt=""><span>Football / Soccer</span></a>
-      <a class="sport" href="/app?court=netball"><img src="/assets/courts/netball.svg" width="150" height="90" alt=""><span>Netball</span></a>
-      <a class="sport" href="/app?court=handball"><img src="/assets/courts/handball.svg" width="150" height="90" alt=""><span>Handball</span></a>
-      <a class="sport" href="/app?court=badminton_singles"><img src="/assets/courts/badminton_singles.svg" width="150" height="90" alt=""><span>Badminton</span></a>
+      <a class="sport" href="/app?court=basketball_half" data-us="basketball_half|Basketball"><img src="/assets/courts/basketball_half.svg" width="150" height="90" alt="" loading="lazy"><span>Basketball</span></a>
+      <a class="sport" href="/app?court=volleyball" data-us="football_full|Soccer"><img src="/assets/courts/volleyball.svg" width="150" height="90" alt="" loading="lazy"><span>Volleyball</span></a>
+      <a class="sport" href="/app?court=football_full" data-us="volleyball|Volleyball"><img src="/assets/courts/football_full.svg" width="150" height="90" alt="" loading="lazy"><span>Football / Soccer</span></a>
+      <a class="sport" href="/app?court=netball" data-us="pickleball|Pickleball"><img src="/assets/courts/netball.svg" width="150" height="90" alt="" loading="lazy"><span>Netball</span></a>
+      <a class="sport" href="/app?court=rugby_union" data-us="american_football|American Football"><img src="/assets/courts/rugby_union.svg" width="150" height="90" alt="" loading="lazy"><span>Rugby</span></a>
+      <a class="sport" href="/app?court=badminton_singles" data-us="badminton_singles|Badminton"><img src="/assets/courts/badminton_singles.svg" width="150" height="90" alt="" loading="lazy"><span>Badminton</span></a>
     </div>
     <p><a href="/sports/">See all 33 sports</a></p>
   </div>
@@ -438,23 +480,6 @@
       <circle cx="779" cy="300" r="5" fill="white"/>
       <defs><marker id="bwide-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M290,125 L690,140" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#bwide-m1)" stroke-linecap="round"/><defs><marker id="bwide-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M92,300 L690,140" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#bwide-m2)" stroke-linecap="round"/><defs><marker id="bwide-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M690,140 L785,215" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#bwide-m3)" stroke-linecap="round"/><defs><marker id="bwide-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M785,215 L932,272" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#bwide-m4)" stroke-linecap="round"/><defs><marker id="bwide-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M500,260 L700,255" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#bwide-m5)" stroke-linecap="round"/><defs><marker id="bwide-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M300,300 L620,330" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#bwide-m6)" stroke-linecap="round"/><g transform="translate(92 300) scale(1.25) translate(-92 -300)"><circle cx="92" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="92" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g><g transform="translate(290 124.98) scale(1.25) translate(-290 -124.98)"><circle cx="290" cy="124.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="290" y="132.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text></g><g transform="translate(300 300) scale(1.25) translate(-300 -300)"><circle cx="300" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="300" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g><g transform="translate(500 259.98) scale(1.25) translate(-500 -259.98)"><circle cx="500" cy="259.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="500" y="267.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g><g transform="translate(908 300) scale(1.25) translate(-908 -300)"><circle cx="908" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="908" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></svg>
     </div>
-  </div>
-</section>
-
-<section class="sp-section pe-lessons">
-  <div class="container">
-    <div class="section-header">
-      <h2>20 PE Lessons, Ready to Teach</h2>
-      <p>A warm-up, drills that move and a small game, with words for the children and a page to print. These 5 are free:</p>
-    </div>
-    <div class="sports">
-      <a class="sport" href="/lessons/basketball/pass-and-move/"><img src="/assets/courts/basketball_half.svg" width="150" height="90" alt="" loading="lazy"><span>Pass and Move</span></a>
-      <a class="sport" href="/lessons/football/stop-look-pass/"><img src="/assets/courts/football_full.svg" width="150" height="90" alt="" loading="lazy"><span>Stop, Look, Pass</span></a>
-      <a class="sport" href="/lessons/volleyball/catch-throw-move/"><img src="/assets/courts/volleyball.svg" width="150" height="90" alt="" loading="lazy"><span>Catch, Throw, Move</span></a>
-      <a class="sport" href="/lessons/tennis/racket-and-ball/"><img src="/assets/courts/tennis_singles.svg" width="150" height="90" alt="" loading="lazy"><span>Racket and Ball</span></a>
-      <a class="sport" href="/lessons/pickleball/paddle-and-kitchen/"><img src="/assets/courts/pickleball.svg" width="150" height="90" alt="" loading="lazy"><span>Paddle and Kitchen</span></a>
-    </div>
-    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All 20 Lessons</a></p>
   </div>
 </section>
 
@@ -609,7 +634,7 @@
       <div class="plan">
         <h3 class="plan-name">Free</h3>
         <p class="price"><b id="free-price">€0</b></p>
-        <a href="/app?courts=1" class="btn btn-ghost">Start Drawing Free</a>
+        <a href="/app?courts=pe" class="btn btn-ghost">Start Drawing Free</a>
         <ul>
           <li>One court of your choice. Basketball and football: half and full court.</li>
           <li>3 saved plays</li>
@@ -629,11 +654,11 @@
           <li>All 38 courts</li>
           <li>Watch all 106 plays move, step by step</li>
           <li>Sessions: plan your lesson, start it on court, send it by link</li>
-          <li>All 20 ready-made PE lessons</li>
           <li>Unlimited saved plays</li>
           <li>Change every ready-made play</li>
           <li>Animate your own plays, up to 5 steps</li>
           <li>Pictures without the mark, and PDF</li>
+          <li>All 20 ready-made PE lessons</li>
         </ul>
       </div>
       <div class="plan">
@@ -685,8 +710,8 @@
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Ready for Your Next Class?</h2>
-    <p>Free on one court. No account, no card.</p>
-    <a href="/app?courts=1" class="btn btn-primary btn-lg">Draw Your First Play</a>
+    <p>Five lessons and one court are free. No account, no card.</p>
+    <a href="/app?courts=pe" class="btn btn-primary btn-lg">Draw Your First Play</a>
   </div>
 </section>
 
@@ -827,6 +852,10 @@ addEventListener('load', function () {
       ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
       ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone));
     if (country) { currentCurrency = COUNTRY_TO_CURRENCY[country[0]]; renderPricing(); }
+    // The courts of American schools. Without this script the other six stay.
+    if (country && country[0] === 'US') document.querySelectorAll('.pe-courts .sport').forEach(a => {
+      const [id, name] = a.dataset.us.split('|'); a.href = '/app?court=' + id; a.querySelector('img').src = '/assets/courts/' + id + '.svg'; a.querySelector('span').textContent = name;
+    });
   })();
 </script>
 
