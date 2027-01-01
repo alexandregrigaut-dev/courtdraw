@@ -118,13 +118,13 @@ test('on a phone the play starts by itself, without scrolling, on every page our
     await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
   }
 }, 'browser');
-const MATCH_DAY = [['volleyball', 'line-up sheet for volleyball'], ['ice-hockey', 'line sheet for ice hockey'], ['netball', 'rotation planner for netball']];
+const MATCH_DAY = [['volleyball', 'line-up sheet for volleyball'], ['ice-hockey', 'line sheet for ice hockey'], ['netball', 'rotation planner for netball'], ['futsal', 'sub rotation planner for futsal'], ['handball', 'lineup sheet for handball']];
 test('the line to Match Day stands once, below the other sports', () => {
   for (const [sport, words] of MATCH_DAY) {
     const s = read(`${sport}-tactics-board/index.html`), related = s.match(/<section class="sp-section sp-related"[\s\S]*?<\/section>/)[0];
     assert((s.match(/class="match-day-link"/g) || []).length === 1 && related.match(/<\/div>\n    <p class="match-day-link"[^>]*>Free with it: <a href="([^"]*)"[^>]*>([^<]*)<\/a><\/p>\n  <\/div>/)?.slice(1).join() === `/match-day/${sport}/,${words}`, sport);
   }
-  for (const sport of ['basketball', 'football', 'futsal', 'handball']) assert(!read(`${sport}-tactics-board/index.html`).includes('match-day-link'), sport);
+  for (const sport of ['basketball', 'football']) assert(!read(`${sport}-tactics-board/index.html`).includes('match-day-link'), sport);
 });
 test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball'[\])]/.test(read(f)), f); });
 // What stood in the coaching parts and was not right. The places of the plays are the ones of our own library.

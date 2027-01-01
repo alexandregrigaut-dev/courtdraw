@@ -1,7 +1,6 @@
 // The pages of Match Day for one sport: https://courtdraw.app/match-day/volleyball/ and so
 // on. Here are their words; match-day-page.mjs writes them around the same tool. A sport
-// gets a page only when there is something of its own to say. Football and basketball have
-// none: they would compete with the main page.
+// gets a page only when there is something of its own to say.
 //
 // With a setter in the example the picture shows the rotations of the first set.
 // example: the team on the picture of the sheet, match-day/<slug>/sheet.webp, which
@@ -11,6 +10,50 @@
 const LAST = '<p class="last">Print the sheet for the bench, save it as a picture or send a link. Free, no account. Names stay on your device unless you share them.</p>';
 
 export const SPORT_PAGES = {
+  basketball: {
+    slug: 'basketball',
+    title: 'Basketball Substitution Planner: Equal Minutes | CourtDraw',
+    description: 'Free basketball substitution chart and rotation sheet. Type your roster, set the lineup, get equal playing time by quarters. Print it. No account.',
+    heading: 'Basketball Substitution Planner',
+    about: `<h2 id="h-about">Who has sat too long?</h2>
+<p>Ten players, five on the court. After the second quarter nobody knows who has sat too long, and you have a game to coach.</p>
+<p>Match Day makes the substitution chart before tip-off. Type your roster, choose your starting lineup and get a rotation sheet: who starts each quarter, who comes in with how much time left, and the minutes of every player.</p>
+<p>With four quarters of 8 minutes and one change in each:</p>
+<ul>
+<li>Eight players: everybody plays 20 minutes.</li>
+<li>Nine players: 16 or 20 minutes.</li>
+<li>Ten players: everybody plays 16.</li>
+<li>Twelve players: 12 or 16.</li>
+</ul>
+<p>Should nobody sit out two turns in a row? Tick that for each player. With up to ten players it works for the whole team. Guards come in for guards and forwards for forwards, as far as equal playing time allows. Two halves are possible too.</p>
+${LAST}`,
+    alt: 'A printed Match Day sheet for basketball: the starting five on the court, who comes in and goes out in each of four quarters, and how many minutes every player gets',
+    caption: 'Ten players, four quarters, and everybody plays 16 minutes.',
+    board: ['basketball-tactics-board', 'Draw your fast break and send it to your team'],
+    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo'] },
+  },
+  // One page for both words: soccer in the US, football in the UK.
+  football: {
+    slug: 'football',
+    title: 'Soccer Substitution Planner: Equal Playing Time | CourtDraw',
+    description: 'Soccer and football sub rota for 7v7, 9v9 and 11v11: equal game time, every change, and a lineup sheet to print. Free, no account.',
+    heading: 'Football and Soccer Substitution Planner',
+    about: `<h2 id="h-about">Who still has to come on?</h2>
+<p>In youth football everybody wants to be on the pitch. You change often, and after the match you hear who hardly played.</p>
+<p>Plan it before kick-off. Choose 7v7 or 9v9 and a formation, and type your squad. You get a lineup sheet with each change, its minute and the time of every player.</p>
+<p>With two halves of 30 minutes and two changes in each:</p>
+<ul>
+<li>7v7 with 10 players: the goalkeeper stays in, and the nine others play 40 minutes each.</li>
+<li>9v9 with 13 players: one is in goal, and twelve play 40 minutes each.</li>
+</ul>
+<p>11v11 and 5v5 work the same way. Another player can go in goal after half-time. Players may go back on in the plan, so look at the rules of your league.</p>
+<p>In the US you may call this equal playing time, in the UK equal game time or a sub rota. It is the same sheet.</p>
+${LAST}`,
+    alt: 'A printed Match Day sheet for football, or soccer: nine players on the pitch in a 3-2-3, who comes on and goes off in each half, and how many minutes every player gets',
+    caption: '9v9 with 13 players: all but the goalkeeper play 40 minutes.',
+    board: ['football-tactics-board', 'Draw your corner kick and send it to your team'],
+    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia'] },
+  },
   volleyball: {
     slug: 'volleyball',
     title: 'Volleyball Rotation Sheet & Line-up, Free | CourtDraw',
@@ -117,5 +160,68 @@ ${LAST}`,
     caption: 'Ten players, and who comes on in which position in every quarter.',
     board: ['netball-tactics-board', 'Draw your centre pass and send it to your team'],
     example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo'] },
+  },
+  futsal: {
+    slug: 'futsal',
+    title: 'Futsal Sub Rotation Planner & 5v5 Lineup | CourtDraw',
+    description: 'Free futsal sub rotation: set your 5v5 lineup, change every few minutes and see how long everybody plays. Print the sheet or send a link. No account.',
+    heading: 'Futsal Sub Rotation and Lineup Planner',
+    about: `<h2 id="h-about">Who goes on next?</h2>
+<p>Futsal is fast and the shifts are short. The next change comes before you have thought about the last one, and somebody stays on the bench too long.</p>
+<p>Match Day makes a sub rotation for the whole match. Type your squad, choose a shape such as 1-2-1 or 3-1 and set your 5v5 lineup. You see who goes on, who comes off and when.</p>
+<ul>
+<li>Two halves of 20: change every 5 minutes, or every 4.</li>
+<li>9 players, one of them in goal: the eight others play 20 minutes each.</li>
+<li>Two goalkeepers? Each can take one half.</li>
+<li>FX, AL, AR and PI on the sheet are your fixo, your two alas and your pivot.</li>
+</ul>
+<p>In the match you may change sooner than planned. Then the sheet still tells you whose turn it is; it does not measure the time.</p>
+${LAST}`,
+    alt: 'A printed Match Day sheet for futsal: a goalkeeper and four players on the court in a 1-2-1, a change every five minutes, and how many minutes every player gets',
+    caption: 'Nine players: one in goal, and eight who play 20 minutes each.',
+    board: ['futsal-tactics-board', 'Draw your kick-in and send it to your team'],
+    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy'] },
+  },
+  handball: {
+    slug: 'handball',
+    title: 'Handball Lineup & Team Sheet with Fair Minutes | CourtDraw',
+    description: 'Handball lineup and team sheet with all changes: who plays in which place, when they come on, and fair minutes for everybody. Free, no account.',
+    heading: 'Handball Lineup and Team Sheet',
+    about: `<h2 id="h-about">Who comes on, and in which place?</h2>
+<p>A wing is not a pivot. So it is not enough to know that somebody must come on: you need the right place for them, and quickly.</p>
+<p>Type your team and put the first seven in their places, from goalkeeper to right wing. Match Day plans all changes: the minute, who goes off, who comes on and where.</p>
+<p>Say you play two halves of 30 minutes, with two changes in each:</p>
+<ul>
+<li>A team of 10: the goalkeeper plays 60 minutes, the nine others 40.</li>
+<li>A team of 14: one is in goal, ten play 30 minutes and three play 20.</li>
+</ul>
+<p>Backs change with backs and wings with wings, unless that would be unfair to somebody. A second goalkeeper can play the second half.</p>
+<p>Do you change players between attack and defence? That stays with you: the plan has one lineup for both. It is a team sheet for your bench, not the official form.</p>
+${LAST}`,
+    alt: 'A printed Match Day sheet for handball: a goalkeeper, three backs, two wings and a pivot on the court, who comes on in which place, and how many minutes every player gets',
+    caption: '14 players, and who comes on in which place.',
+    board: ['handball-tactics-board', 'Draw your 6-0 defence and send it to your team'],
+    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico'], time: { periods: 2, minutes: 30, changes: 2 } },
+  },
+  lacrosse: {
+    slug: 'lacrosse',
+    title: 'Lacrosse Lineup Sheet & Substitution Planner | CourtDraw',
+    description: 'Men’s lacrosse lineup sheet, ten a side: every substitution with the time on the clock, and fair minutes for the whole roster. Free, no account.',
+    heading: 'Lacrosse Lineup Sheet and Substitution Planner',
+    about: `<h2 id="h-about">Who needs a rest, and who needs a run?</h2>
+<p>Midfielders run the most, so a coach looks at them first. Meanwhile a defender waits at the end of the bench, and nobody notices.</p>
+<p>This lineup sheet is for men’s lacrosse, ten a side: a goalie, three defenders, three midfielders and three attackers. Type your roster, and every position gets its substitutions, with the time left in the quarter and the minutes of each player.</p>
+<p>With four quarters of 10 minutes and one change in each, the goalie plays all 40. The others:</p>
+<ul>
+<li>Roster of 14: 25 or 30 minutes each.</li>
+<li>Roster of 18: 20 or 25.</li>
+</ul>
+<p>Defenders mostly stay on defense and attackers on attack. You can also change three times in a quarter.</p>
+<p>Substitutions on the fly, face-offs and man-up are yours to decide. The sheet is not for the women’s game, for sixes or for box lacrosse.</p>
+${LAST}`,
+    alt: 'A printed Match Day sheet for lacrosse: ten players on the field, who comes on and goes off in each of four quarters, and how many minutes every player gets',
+    caption: '18 players: the goalie stays in, 17 share the other nine places.',
+    board: ['lacrosse-tactics-board', 'Draw your clear and send it to your team'],
+    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo', 'Kai', 'Leo', 'Mia', 'Nico', 'Olga', 'Pia', 'Quinn', 'Rosa'] },
   },
 };
