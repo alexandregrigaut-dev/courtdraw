@@ -2128,7 +2128,7 @@ function showPast() {
     const row = el('tr', r.here ? '' : 'not-here', first, ...r.cells.map(c => el('td', c?.goal ? 'goal' : '', !c || c.away ? '–' : minutes(c.minutes))), el('td', ahead < 0 ? 'less' : '', r.fair ? signed(ahead) : '–'));
     return open ? [row, el('tr', 'fix', Object.assign(el('td', '', ...matches.flatMap((m, i) => (r.cells[i] ? [pastFix(m, r.name, r.cells[i])] : [])).reverse()), { colSpan: matches.length + 2 }))] : [row];
   })));
-  $('about-past').textContent = `${count > matches.length ? `The last ${matches.length} of ${count} matches; the total and +\u2060/\u2060− count all of them. ` : ''}+ is more than a fair share, − is less. Tap a player to correct the minutes.${rows.some(r => r.cells.some(c => c?.goal)) ? ' In goal for the whole match is not counted.' : ''}`;
+  $('about-past').textContent = `${count > matches.length ? `The last ${matches.length} of ${count} matches; the total and +\u2060/\u2060− count all of them. ` : ''}+ is more than a fair share, − is less. Tap a player to correct the minutes. Another spelling is another player.${rows.some(r => r.cells.some(c => c?.goal)) ? ' In goal for the whole match is not counted.' : ''}`;
   $('past-list').replaceChildren(...[...matches].reverse().map(m => { const b = el('button', '', 'Delete'); b.type = 'button'; b.dataset.key = `drop ${m.id}`; b.dataset.drop = m.id; b.setAttribute('aria-label', `Delete the match of ${dayWords(m.day)}`); return el('li', '', el('span', '', `${dayWords(m.day)}, ${count1(m.players.length, 'player')}`), b); }));
   if (focus) [...box.querySelectorAll('[data-key]')].find(e => e.dataset.key === focus && !e.disabled)?.focus({ preventScroll: true });
 }
