@@ -131,7 +131,7 @@ test('every play on the page of its sport has its board, drawn in the page itsel
     const file = `${{ Rugby: 'rugby-union' }[sport] || sport.toLowerCase().replace(/ /g, '-')}-tactics-board/index.html`, page = read(file);
     const part = page.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/)[0];
     const cards = part.split('<div class="play-card">').slice(1), ids = [...page.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
-    if (cards.length !== PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id)).length || cards.some(c => !/<svg [^>]*viewBox="0 0 1000 600"[^>]*role="img"/.test(c.split('play-card-name')[0]))) wrong.push(`${file}: a card without a board`);
+    if (cards.length !== PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id)).length || cards.some(c => !/<svg [^>]*viewBox="(0 0 1000 600|[\d.]+ -?[\d.]+ [\d.]+ [\d.]+)"[^>]*role="img"/.test(c.split('play-card-name')[0]))) wrong.push(`${file}: a card without a board`);
     if (new Set(ids).size !== ids.length) wrong.push(`${file}: an id twice`);
     for (const [, id] of part.matchAll(/url\(#([^)]+)\)/g)) if (!ids.includes(id)) wrong.push(`${file}: no ${id}`);
     if (/<script/.test(part)) wrong.push(`${file}: a script`);

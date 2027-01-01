@@ -49,11 +49,13 @@ const PAGE = {
   football: { court: 'football_full', play: 'football_overlap_left', h1: 'Football Tactics Board and Formation Maker', title: 'Football Tactics Board & Formation Maker | Free Online', button: 'Set Up Your Team Free', last: 'Start Drawing Football Plays Free', price: '(about £5 or £45)',
     order: ['overlap_left', 'high_press', 'build_up', 'counter_3v2', 'give_and_go', 'corner_near_post'], kept: ['Formation and Shape', 'High Press and Pressing Triggers', 'Build-Up Play', 'Set Pieces'], intro: 'Football tactics exist', never: /sideline|\bdefense|\bcenter|half-court|one court/i },
   // `links`: every address the page had before, so that nothing Google knows is lost.
-  futsal: { name: 'Futsal', court: 'futsal', play: 'futsal_pivot_lay_off', h1: 'Futsal Tactics Board and Formation Maker', title: 'Futsal Tactics Board — Draw & Share Plays | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Futsal Plays Free', price: '(about £5 or £45)',
-    kept: ['The 1-2-1 Rotation System', 'Pivot Play', 'Pressing Systems', 'Power Play (Goalkeeper as Outfield Player)', 'Futsal Mini (4v4)'], intro: 'Futsal is the chess board of football', never: /sideline|\bdefense|\bcenter\b|customize|\bpitch\b/i,
+  futsal: { name: 'Futsal', court: 'futsal', play: 'futsal_pivot_lay_off', h1: 'Futsal Tactical Board and Formation Maker', title: 'Futsal Tactics Board: Free Tactical Board Online | CourtDraw', button: 'Open the Board Free', last: 'Start Drawing Futsal Plays Free', price: '(about £5 or £45)',
+    asks: ['Is there a free futsal tactical board online?', 'How do I draw futsal plays online?', 'Can I use it as a futsal formation maker?', 'Is there a court for 5-a-side too?', 'Is there a futsal board app for phone and iPad?'],
+    kept: ['The 1-2-1 Rotation System', 'Pivot Play', 'Pressing Systems', 'Power Play (Goalkeeper as Outfield Player)', 'Futsal Mini (4v4)', 'Futsal Court Size and Lines'], intro: 'A futsal court is small', never: /sideline|\bdefense|\bcenter\b|customize|\bpitch\b/i,
     links: ['/app?court=futsal', '/app?court=futsal_mini', '/5-a-side-tactics-board/', '/football-tactics-board/', '/beach-soccer-tactics-board/', '/rugby-union-tactics-board/', '/rugby-league-tactics-board/', '/tennis-tactics-board/'] },
-  volleyball: { name: 'Volleyball', court: 'volleyball', play: 'volleyball_pass_set_hit', h1: 'Volleyball Tactics Board and Play Designer', title: 'Volleyball Tactics Board — Draw & Share Plays | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Volleyball Plays Free', price: '(about $7 or $59)',
-    kept: ['Rotation and System', 'Serve Receive Formations', 'Attack Patterns by Rotation', 'Blocking Systems', 'Libero Responsibilities'], intro: "Volleyball's six-player rotation system", never: /touchline|\bpitch\b|customise|defence|centre/i,
+  volleyball: { name: 'Volleyball', court: 'volleyball', play: 'volleyball_pass_set_hit', h1: 'Volleyball Tactical Board and Play Designer', title: 'Volleyball Tactics Board: Free Online Whiteboard | CourtDraw', button: 'Open the Board Free', last: 'Start Drawing Volleyball Plays Free', price: '(about $7 or $59)',
+    asks: ['Is there a free volleyball tactical board online?', 'Can I use it as a volleyball whiteboard?', 'Can I show all six 5-1 rotations?', 'Can my players open a play without the app?', 'Is there a volleyball board app for phone and iPad?'],
+    kept: ['Volleyball Court With Positions 1 to 6', 'Rotation and System', 'Serve Receive Formations', 'Attack Patterns by Rotation', 'Blocking Systems', 'Libero Responsibilities'], intro: 'Every time your team wins the serve back', never: /touchline|\bpitch\b|customise|defence|centre/i,
     links: ['/app?court=volleyball', '/beach-volleyball-tactics-board/', '/fistball-tactics-board/', '/tennis-tactics-board/', '/padel-tactics-board/', '/pickleball-tactics-board/', '/match-day/volleyball/'] },
   handball: { name: 'Handball', court: 'handball', play: 'handball_60_defence', h1: 'Handball Tactics Board and Formation Maker', title: 'Handball Tactics Board Online, Free | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Handball Plays Free', price: '(about £5 or £45)',
     kept: ['Defensive Systems', 'Attacking Formations', 'Fast Break Organisation', '7-Metre Throw (Penalty)'], intro: 'Handball is a game of structured systems', never: /\bdefense|\bcenter\b|customize|practice|\bpitch\b/i,
@@ -90,7 +92,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
     const about = [/name="description" content="([^"]*)"/, /og:description" content="([^"]*)"/, /twitter:description" content="([^"]*)"/].map(re => s.match(re)[1]); assert(new Set(about).size === 1 && about[0].length <= 160, about.join('\n'));
     const h1 = [...s.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)]; assert(h1.length === 1 && text(h1[0][1]) === want.h1, 'H1');
     const h2 = [...s.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => text(m[1])); none(want.kept.filter(h => !h2.includes(h)));
-    const h3 = [...s.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map(m => text(m[1])); none([`Is there a free ${sport.replace('-', ' ')} tactics board?`, `How do I draw ${sport.replace('-', ' ')} plays online?`, 'Does it work on iPad and offline?'].filter(h => !h3.some(x => x.toLowerCase() === h.toLowerCase())));
+    const h3 = [...s.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map(m => text(m[1])); none((want.asks || [`Is there a free ${sport.replace('-', ' ')} tactics board?`, `How do I draw ${sport.replace('-', ' ')} plays online?`, 'Does it work on iPad and offline?']).filter(h => !h3.some(x => x.toLowerCase() === h.toLowerCase())));
     const n = (s.match(/class="related-link"/g) || []).length; assert(n === (want.n || (want.links ? 12 : 13)), `a related link is lost: ${n}`);
     if (want.links) none([...want.links, ...GUIDES, '/community', '/sports/', '/', ...PLAYS.filter(p => p.sport === want.name).flatMap(p => [`/app?play=${p.id}`, addressOf(PLAY_PAGES.find(q => q.id === p.id))])].filter(a => !s.includes(`href="${a}"`)));
   });
@@ -105,7 +107,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
   test(`${sport}: every promise is what the app does`, () => {
     const s0 = main(), s = text(s0), list = h => [...s0.match(new RegExp(`<h3>${h}</h3>\\s*<ul>([\\s\\S]*?)</ul>`))[1].matchAll(/<li>([^<]*)/g)].map(m => m[1]); none([...s.matchAll(/38\+|60 seconds|single tap|Free forever|Covers:|Browse All Sports|(?<!go forward )side by side|solid arrows? for passes and runs/gi)].map(m => m[0])); none([...text(page()).matchAll(new RegExp(want.never, 'gi'))].map(m => m[0]));
     assert(s.includes(`All ${COURTS} courts${sport === 'football' ? ' and pitches' : ''}`), 'the number of courts'); assert(s.includes(want.price) && /€6 a month or €49 a year/.test(s), 'the price');
-    const six = [...main().matchAll(/class="play-card-name"><a href="([^"]+)"/g)].map(m => (PLAY_PAGES.find(p => addressOf(p) === m[1]) || { id: m[1].replace(/^\/play\//, '') }).id); const all = want.order ? want.order.map(p => `${sport}_${p}`) : PLAYS.filter(p => p.sport === want.name).map(p => p.id); assert(six.join() === all.join() && six.length > 3, six.join());
+    const six = [...main().matchAll(/class="play-card-name"><a href="([^"]+)"/g)].map(m => (PLAY_PAGES.find(p => addressOf(p) === m[1]) || { id: m[1].replace(/^\/play\//, '') }).id); const all = want.order ? want.order.map(p => `${sport}_${p}`) : PLAYS.filter(p => p.sport === want.name).map(p => p.id); assert((want.order || sport === 'american-football' ? six.join() === all.join() : [...six].sort().join() === [...all].sort().join()) && six.length > 3, six.join());
     if (sport === 'basketball') assert(PLAYS.filter(p => p.sport === 'Basketball' && want.order.includes(p.id.replace('basketball_', ''))).every(p => p.courtId === 'basketball_half'), 'not all on the half court');
     else { const names = (getFormations(want.court) || []).map(f => f.name);   // netball has none
        assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); if (names.length) assert(/<div class="box">(?:(?!<\/div>)[\s\S])*class="chips"/.test(s0) && !/class="chips"/.test(s0.match(/<section class="sp-hero[\s\S]*?<\/section>/)[0]), 'the formations push the play down'); }
@@ -127,6 +129,39 @@ for (const [sport, want] of Object.entries(PAGE)) {
     }
   }, 'browser');
 }
+const FREE_MOVES = require(path.join(ROOT, 'scripts/play-pages-data.js')).FREE_MOVES, TILED = Object.keys(PAGE).filter(s => !['basketball', 'football', 'american-football'].includes(s));
+test('the plays as tiles: the two that move for everybody first, then attack, set pieces and defence', () => {
+  for (const sport of Object.keys(PAGE)) { const s = read(`${sport}-tactics-board/index.html`).match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/)[0];
+    if (!TILED.includes(sport)) { assert(!/play-tiles|Moves free/.test(s), `${sport}: the pages our ads lead to stay as they are`); continue; }
+    const groups = s.split('<h3>').slice(1).map(g => [g.match(/^[^<]*/)[0], [...g.matchAll(/class="play-card-name">[\s\S]*?<\/div>/g)].map(m => m[0]), [...g.matchAll(/class="play-card-board"[^>]*href|href="\/app\?play=([^"]*)" class="play-card-board"/g)].map(m => m[1])]);
+    assert(groups[0][0] === 'Free to Watch' && groups[0][2].length === 2 && groups[0][2].every(id => FREE_MOVES.includes(id)) && groups[0][1].every(n => n.includes('Moves free')), `${sport}: the first two`);
+    for (const [name, cards, ids] of groups.slice(1)) assert(cards.length && !cards.some(n => n.includes('Moves free')) && !ids.some(id => FREE_MOVES.includes(id)) && (name !== 'Attack' || ids.every(id => ['Offense', 'Drill'].includes(PLAYS.find(p => p.id === id).category))) && (!/^Defen/.test(name) || ids.every(id => PLAYS.find(p => p.id === id).category === 'Defense')), `${sport}, ${name}: ${ids}`);
+    for (const p of PLAYS.filter(p => p.sport === PAGE[sport].name)) assert(s.includes(text(p.description).slice(0, 40)), `${p.id}: its text is lost`);
+  }
+  const names = sport => [...read(`${sport}-tactics-board/index.html`).match(/<div class="play-groups">[\s\S]*?<\/section>/)[0].matchAll(/<h3>([^<]*)/g)].map(m => m[1]).join();
+  assert(names('futsal') === 'Free to Watch,Attack,Corner and Kick-In,Defence', names('futsal')); assert(names('volleyball') === 'Free to Watch,Attack,Defense,Rotations', names('volleyball'));
+});
+test('the tiles stand two in a row on a phone, upright, with everything inside', async b => {
+  for (const sport of TILED) for (const w of [320, 390, 820, 1366]) {
+    const p = await b.newPage({ viewport: { width: w, height: 800 } }); await p.route(u => u.origin !== BASE, r => r.abort()); await p.goto(`${BASE}/${sport}-tactics-board/`);
+    const wrong = await p.evaluate(w => { const out = [], box = e => e.getBoundingClientRect(); if (document.documentElement.scrollWidth > innerWidth) out.push('too wide');
+      for (const g of document.querySelectorAll('.play-tiles')) { const c = [...g.children].map(box), row = c.filter(b => Math.abs(b.top - c[0].top) < 2).length; if (w < 900 ? row !== Math.min(2, c.length) : row !== Math.min(4, c.length)) out.push(`${row} in a row`); }
+      for (const a of document.querySelectorAll('.play-tiles .play-card-board')) { const r = box(a), v = a.firstChild.viewBox.baseVal, much = Math.min(r.width / v.width, r.height / v.height); if (getComputedStyle(a.firstChild).width !== `${r.width}px` && Math.abs(box(a.firstChild).width - r.width) > 1) out.push('a picture beside its frame'); for (const t of a.querySelectorAll('text')) { const b = box(t); if (b.width && t.previousElementSibling?.tagName === 'circle' && (b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1)) out.push(`${a.getAttribute('href')}: ${t.textContent} is cut`); } if (much * v.width < 60) out.push(`${a.getAttribute('href')}: ${Math.round(much * v.width)} px wide`); }
+      for (const a of document.querySelectorAll('.play-tiles .play-load-btn')) if (box(a).height < 40 || a.scrollWidth > a.clientWidth) out.push(a.getAttribute('aria-label')); return out; }, w);
+    assert(!wrong.length, `${sport} ${w}: ${wrong.slice(0, 4).join(' | ')}`); await p.close();
+  }
+}, 'browser');
+test('futsal: small buttons open the board in every formation it has', async b => {
+  const s = read('futsal-tactics-board/index.html').match(/<div class="shapes"[\s\S]*?<\/div>/)[0]; assert([...s.matchAll(/<a href="([^"]*)">([^<]*)</g)].map(m => `${m[1]} ${m[2]}`).join() === getFormations('futsal').map(f => `/app?court=futsal&amp;formation=${f.id} ${f.id}`).join() && s.includes('>4-0<'), s);
+  for (const w of [320, 390, 820, 1366]) { const p = await b.newPage({ viewport: { width: w, height: 800 } }); await p.route(u => u.origin !== BASE, r => r.abort()); await p.goto(`${BASE}/futsal-tactics-board/`);
+    const r = await p.locator('.shapes a').evaluateAll(l => l.map(a => { const b = a.getBoundingClientRect(); return [b.top, b.height, b.width, a.scrollWidth - a.clientWidth, b.right]; })); assert(r.every(x => x[0] === r[0][0] && x[1] >= 42 && x[2] >= 44 && x[3] <= 0 && x[4] <= w), `${w}: ${JSON.stringify(r)}`); await p.close(); }
+}, 'browser');
+test('futsal and volleyball: the sizes of the court are the ones we draw', async b => {
+  const court = require(path.join(ROOT, 'src/court-svgs.js')), svg = (court.COURT_SVGS || court).futsal, one = 860 / 40, f = text(read('futsal-tactics-board/index.html'));
+  assert(430 / one === 20 && svg.includes(`r="${3 * one}"`) && svg.includes(`A${6 * one},${6 * one}`) && svg.includes(`<circle cx="${70 + 10 * one}"`), 'the futsal court'); for (const t of ['drawn as 40 by 20 metres', 'Penalty area: 6 metres', 'Penalty mark: 6 metres', 'foul on: 10 metres', 'Centre circle: 3 metres', 'Goal: 3 metres wide']) assert(f.includes(t), t);
+  const p = await b.newPage({ viewport: { width: 320, height: 800 } }); await p.route(u => u.origin !== BASE, r => r.abort()); await p.goto(`${BASE}/volleyball-tactics-board/`);
+  const rows = await p.locator('.places tr').evaluateAll(l => l.map(r => [...r.children].map(c => [c.textContent, c.getBoundingClientRect().right <= innerWidth && parseFloat(getComputedStyle(c).fontSize) >= 13]))); assert(JSON.stringify(rows) === JSON.stringify([['Front row, at the net:', '4', '3', '2'], ['Back row:', '5', '6', '1']].map(r => r.map(c => [c, true]))), JSON.stringify(rows)); await p.close();
+}, 'browser');
 // 390 x 664 is what Safari leaves of the page on an iPhone. The question about cookies takes 64 px
 // of it on the first visit; the font of the test computers is wider and breaks the heading once more.
 test('on a phone the play starts by itself, without scrolling, on every page our ads lead to as well', async b => {

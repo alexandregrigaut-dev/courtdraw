@@ -63,11 +63,11 @@ const textsOf = (root, dir = '.') => fs.readdirSync(path.join(root, dir), { with
 
 export async function files(root) {
   const require = createRequire(path.join(root, 'x.js'));
-  const plays = require('./tactics-library.js'), { playToSvg, esc } = require('./netlify/functions/_play-render.js');
+  const plays = require('./tactics-library.js'), { playToSvg, uprightSvg, esc } = require('./netlify/functions/_play-render.js');
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const out = await Promise.all(Object.entries(PAGES).map(async ([sport, page]) => {
     const file = `${page}-tactics-board/index.html`;
-    if (AD[sport]) return [file, await adPage(root, sport, read(file), plays, (own, line) => list(sport, own, esc, playToSvg, line), { esc, playToSvg })];
+    if (AD[sport]) return [file, await adPage(root, sport, read(file), plays, (own, line) => list(sport, own, esc, playToSvg, line), { esc, uprightSvg })];
     return [file, read(file).replace(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/, () => list(sport, plays.filter(p => p.sport === sport), esc, playToSvg))];
   }));
   const home = homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'));
