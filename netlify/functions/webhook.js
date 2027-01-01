@@ -7,6 +7,7 @@ const { recordEmailFailure } = require('./_email-budget');
 const { highestLivePlan, isEnding } = require('./_subscription-state');
 const { linkCustomer, reportSecondSubscription } = require('./_two-subscriptions');
 const { formatMoney, formatDate, trialFacts } = require('./_trial-facts');
+const { trainingFor } = require('./_example-trainings');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -416,7 +417,7 @@ exports.handler = async (event) => {
             // (the plan that is paid for now: it may have changed in this same event)
             const paid = sub.items && sub.items.data && sub.items.data[0] && sub.items.data[0].price;
             const template = ((paid && PLAN_BY_PRICE[paid.id]) || userPlan) === 'club' ? 'clubTrialConverted' : 'proTrialConverted';
-            await sendEmail(template, userEmail, { facts: trialFacts(sub) });
+            await sendEmail(template, userEmail, { facts: { ...trialFacts(sub), training: trainingFor(userData) } });
           }
 
           // Report the sale to GA4. Read the real figure off the subscription

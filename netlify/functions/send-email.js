@@ -610,8 +610,9 @@ const templates = {
     parts: [
       'Thank you for staying with CourtDraw.',
       `Your trial is over, and your first payment ${facts.amount ? `of ${facts.amount} ` : ''}is due today. Everything you saved is still there, and nothing changes in the app.`,
+      `Do one thing this week: open ${facts.training ? `the ${facts.training.sport}` : 'a'} training, change the minutes and take it to your players.`,
     ],
-    button: 'Open the app', url: inApp(''), ...yourSubscription('pro', facts), always: true,
+    button: 'Open the training', url: inApp(facts.training ? `?training=${facts.training.id}` : '?sessions=1'), ...yourSubscription('pro', facts), always: true,
     footerNote: "You're receiving this because your CourtDraw Pro trial converted to a paid subscription.",
   }),
 

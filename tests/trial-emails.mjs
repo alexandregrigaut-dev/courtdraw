@@ -4,6 +4,7 @@
 // stand-ins: nothing is asked, nothing is sent.
 //
 // Run: node tests/trial-emails.mjs
+import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
@@ -98,8 +99,8 @@ const clubStarts = (amount, zero = '€0', { d = '18 January 2027', again = [AGA
   parts: [`You pay nothing today. Your first payment is ${amount} on ${d}, unless you cancel before.`, "Your first step: invite one coach. Open Club Admin, copy the invite link and send it to a colleague. They don't need a plan of their own.", 'From then on, every new play one of you saves is there for the other. Your logo and your colours can wait until tomorrow.'],
   box: ['YOUR TRIAL', 'Plan: CourtDraw Club, up to 10 coaches', `Today: ${zero}`, `First payment: ${amount} on ${d}, then ${amount} every year until you cancel`, CANCEL(d), ...again, law] });
 const went = (plan, amount, every, next, until = '25 January 2027') => ({
-  subject: `Your CourtDraw ${plan} subscription has started`, title: `Your ${plan} subscription has started`, button: plan === 'Club' ? 'Open Club Admin' : 'Open the app', to: plan === 'Club' ? '/club-admin.html' : '/courtdraw-app.html', stop: false,
-  parts: ['Thank you for staying with CourtDraw.', `Your trial is over, and your first payment of ${amount} is due today. ${plan === 'Club' ? 'Your coaches, your shared plays and your colours stay as they are.' : 'Everything you saved is still there, and nothing changes in the app.'}`],
+  subject: `Your CourtDraw ${plan} subscription has started`, title: `Your ${plan} subscription has started`, button: plan === 'Club' ? 'Open Club Admin' : 'Open the training', to: plan === 'Club' ? '/club-admin.html' : '/courtdraw-app.html?sessions=1', stop: false,
+  parts: ['Thank you for staying with CourtDraw.', `Your trial is over, and your first payment of ${amount} is due today. ${plan === 'Club' ? 'Your coaches, your shared plays and your colours stay as they are.' : 'Everything you saved is still there, and nothing changes in the app.'}`, ...(plan === 'Club' ? [] : ['Do one thing this week: open a training, change the minutes and take it to your players.'])],
   box: ['YOUR SUBSCRIPTION', `Plan: CourtDraw ${plan === 'Club' ? 'Club, up to 10 coaches' : 'Pro'}`, `Price: ${amount} every ${every}`, `Next payment: ${next}`, `To cancel: in the app, account menu, Manage billing. You keep ${plan} until the end of the time you paid for. [Manage billing]`, `Until ${until} you can also withdraw from the contract, without giving a reason, and get a full refund: [Withdraw from contract]`] });
 const proDay2 = { subject: 'Take a play to your next training', title: 'Plan your next training', button: 'Plan my training', to: '/courtdraw-app.html?sessions=1', stop: true,
   parts: ['You have watched the plays move? Now take one to the court.', 'Open Training Sessions and choose a play, yours or a ready-made one. Add a warm-up and a game, and give each block its minutes.', 'On court you press Start. The phone shows what you do now, how much time is left and what comes next.'], box: ['Your trial runs until 18 January 2027. Until then you pay nothing.'] };
@@ -149,6 +150,27 @@ test('after the trial: Pro monthly, yearly and Club, word for word', async () =>
   for (const [plan, want] of [['month', went('Pro', '€6', 'month', '18 February 2027')], ['year', went('Pro', '€49', 'year', '18 January 2028')], ['club', went('Club', '€99', 'year', '18 January 2028')]]) {
     world(); await begins(plan); reads(await goesOn(plan), want, plan); same(mails.length, 2, plan);
   }
+});
+
+const settings = require(path.join(ROOT, 'netlify/functions/_email-settings.js')), { TRAININGS } = require(path.join(ROOT, 'netlify/functions/_example-trainings.js'));
+const last = (...sports) => ({ recentActivity: sports.map((sport, i) => ({ name: 'x', sport, savedAt: RealDate.parse(START) - i * DAY })) });
+test('after the trial, Pro: the example training of the sport of their last play, once those are open', async () => {
+  const before = settings.trainings; settings.trainings = true;
+  try {
+    for (const [user, sport, id] of [[last('Football / Soccer', 'Tennis'), 'football', 'football-wing'], [last('Tennis'), 'tennis', 'tennis-doubles'], [last('Handball', 'Football / Soccer')], [last('')], [{}]]) {
+      world(user); await begins('month'); const want = went('Pro', '€6', 'month', '18 February 2027');
+      if (id) { want.parts[2] = `Do one thing this week: open the ${sport} training, change the minutes and take it to your players.`; want.to = `/courtdraw-app.html?training=${id}`; }
+      reads(await goesOn('month'), want, JSON.stringify(user));
+    }
+    settings.trainings = false; world(last('Football / Soccer')); await begins('month'); reads(await goesOn('month'), went('Pro', '€6', 'month', '18 February 2027'), 'not open yet');
+  } finally { settings.trainings = before; }
+});
+test('the example trainings: the setting is on when their pages are there, and every name is one of the app', () => {
+  const pages = fs.existsSync(path.join(ROOT, 'football-session-planner/index.html')), file = path.join(ROOT, 'src/example-trainings.json');
+  assert(settings.trainings === pages, pages ? 'The planner pages are here: set trainings to true in netlify/functions/_email-settings.js' : 'The setting is on without the pages');
+  const app = fs.readFileSync(path.join(ROOT, 'courtdraw-app.html'), 'utf8'), courts = [...app.matchAll(/id:'\w+', *name:'([^']+)'/g)].map(m => m[1].replace(/ \(.*\)/, '')); assert(courts.length > 30, courts.length);
+  same(Object.keys(TRAININGS).filter(sport => !courts.includes(sport)), [], 'no court of this name');
+  if (pages) { const known = JSON.parse(fs.readFileSync(file, 'utf8')); same(Object.values(TRAININGS).filter(([, id]) => !known[id]), [], 'no such training'); }
 });
 
 test('once for each trial: told twice by Stripe it is one email, a second trial gets its own', async () => {
