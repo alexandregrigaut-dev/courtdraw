@@ -35,7 +35,7 @@ export function files(root) {
   const scriptOf = (...names) => names.map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
   const stepper = (id, words) => `<div class="part"><label for="${id}">${words}</label><div class="stepper"><button type="button" data-more="${id}" data-by="-1" aria-label="Fewer ${id}">−</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="${id}" data-by="1" aria-label="More ${id}">+</button></div></div>`;
   const choice = (name, all) => `<div class="choice"${name === 'size' ? ' id="sizes"' : ''}>${all.map(([value, words]) => `<label><input type="radio" name="${name}" value="${value}"><span>${words}</span></label>`).join('')}</div>`;
-  const script = scriptOf('plan', 'teams', 'lines', 'schedule', 'rotations', 'sheet', 'carry', 'past', 'install', 'page');
+  const script = scriptOf('plan', 'teams', 'lines', 'schedule', 'rotations', 'sheet', 'carry', 'next', 'past', 'install', 'page');
   const icons = `<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -179,6 +179,8 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
   </section>
   <section id="line-up" data-board aria-labelledby="h-line-up">
     <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
+    <div id="start-box" hidden><p class="note" id="start-words"></p><button type="button" class="btn ghost" id="start-old">Back to my line-up</button>
+      <p class="note" id="can-words"></p><button type="button" class="btn ghost" id="can-yes" aria-describedby="can-words">Yes</button> <button type="button" class="btn ghost" id="can-no" aria-describedby="can-words">No</button></div>
     <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
     <div class="court">${COURTS.map(court).join('')}<div id="men" class="men" role="group" aria-label="On the court"></div></div>
     <p class="libero-line" hidden></p>

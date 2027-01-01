@@ -29,11 +29,12 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 - [Free vs. Pro Tactics Board: What Actually Matters](https://courtdraw.app/guides/free-vs-pro-tactics-board-comparison/): What's actually different on the free plan, feature by feature.
 - [CourtDraw for Clubs](https://courtdraw.app/clubs/): One tactics board for a whole coaching staff — 33 sports, shared play library, club branding. 99 euros a year for up to ten coaches.
 - [Tactics Board for PE Teachers](https://courtdraw.app/pe-teachers/): One board for a whole PE class, with beginner plays from six sports. Free on one court, no account needed.
+- [What Would You Play?](https://courtdraw.app/what-would-you-play/): A quiz for coaches with five moments from five sports. The play stops, the coach chooses, and the play goes on. Free, no account needed.
 - [Tactics Board Apps Compared](https://courtdraw.app/compare/): What to check before choosing a tactics board, what CourtDraw answers, and links to other tools.
 - [Coaching a Sport You've Never Played](https://courtdraw.app/guides/coaching-a-sport-you-have-never-played/): A four-block first practice plan for PE teachers and volunteer coaches assigned a sport outside their own background.
 - [Padel Positioning Drills for Beginners](https://courtdraw.app/guides/padel-positioning-drills-for-beginners/): The positioning habits that separate beginner padel players from intermediate ones.
 - [Build a Reusable Coaching Play Library](https://courtdraw.app/guides/how-to-build-a-reusable-coaching-play-library/): A naming and organizing system for saved plays that scales across a season.
-- [Best Tactics Board Apps: How to Actually Choose](https://courtdraw.app/guides/best-tactics-board-apps/): A framework comparing whiteboards, generic drawing apps, video analysis tools, and dedicated tactics boards.
+- [Best Tactics Board Apps for Coaches, Compared](https://courtdraw.app/guides/best-tactics-board-apps/): Six tactics boards and CourtDraw side by side: sports, free plan, price, and whether a play moves. Read on the makers' own pages on 1 January 2027.
 
 ## Sport tactics boards
 
