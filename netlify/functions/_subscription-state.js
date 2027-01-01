@@ -91,6 +91,16 @@ function findLiveSubscription(subscriptions, planByPrice, plan) {
   return null;
 }
 
+/**
+ * Whether a subscription is going to end. Stripe says it in two ways: the older
+ * ones carry the flag, those in the "flexible" billing mode (all new ones) only
+ * get a date in `cancel_at`, and their flag stays false.
+ */
+function isEnding(sub) {
+  return !!sub && (sub.cancel_at_period_end === true || !!sub.cancel_at);
+}
+
 module.exports = {
+  isEnding,
   highestLivePlan, coversRequested, findLiveSubscription, PLAN_RANK, LIVE_STATUSES,
 };
