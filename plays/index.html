@@ -207,7 +207,8 @@
     .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
     .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
-    .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-links a, .to-plan { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .to-plan { display: inline-block; padding: 12px 0; font-weight: 700; }
     @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
     @media (max-width: 600px) {
       /* The picture, its buttons and the running step on the first screen, as often as they can be. */
@@ -287,6 +288,7 @@
       var asked = location.hash.slice(1); if ([].some.call(pick.options, function (o) { return o.value && o.value === asked; })) pick.value = asked;   // /plays/#football
       addEventListener('pageshow', show);
     })();</script>
+    <p class="pl-links" style="margin-top:12px"><a class="to-plan" href="/training-session-planner/">Put these plays into a training</a></p>
     <div class="plays-grid pl-next pl-list" style="padding:12px 0 0;">
         <div class="play-card" data-sport="basketball">
           <a href="/plays/basketball/pick-and-roll/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_pick_and_roll.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
@@ -860,6 +862,7 @@
         <ul>
           <li><a href="/courtdraw-app.html">Open App</a></li>
           <li><a href="/plays/">Plays, step by step</a></li>
+          <li><a href="/training-session-planner/">Session planner</a></li>
           <li><a href="/#features">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#faq">FAQ</a></li>

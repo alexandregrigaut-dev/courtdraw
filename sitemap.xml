@@ -1039,4 +1039,36 @@
     <priority>0.8</priority>
   </url>
   <!-- /plays -->
+  <!-- planners: scripts/planner-pages.mjs -->
+  <url>
+    <loc>https://courtdraw.app/training-session-planner/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/basketball-practice-planner/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/football-session-planner/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/volleyball-practice-planner/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/futsal-session-planner/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- /planners -->
 </urlset>

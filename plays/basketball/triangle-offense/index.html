@@ -213,7 +213,8 @@
     .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
     .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
-    .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-links a, .to-plan { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .to-plan { display: inline-block; padding: 12px 0; font-weight: 700; }
     @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
     @media (max-width: 600px) {
       /* The picture, its buttons and the running step on the first screen, as often as they can be. */
@@ -364,6 +365,7 @@
       <h2>Easier and Harder</h2>
       <p><strong>Easier:</strong> Play it three against nobody on one side: pass, cut, pass to the post, change places.</p>
       <p><strong>Harder:</strong> Add defenders who deny the pass to C, so that SF has to find SG and start the triangle on the other side.</p>
+      <p><a class="to-plan" href="/basketball-practice-planner/">Put this play into a practice</a></p>
     </div>
   </div>
 </section>
@@ -428,6 +430,7 @@
         <ul>
           <li><a href="/courtdraw-app.html">Open App</a></li>
           <li><a href="/plays/">Plays, step by step</a></li>
+          <li><a href="/training-session-planner/">Session planner</a></li>
           <li><a href="/#features">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#faq">FAQ</a></li>

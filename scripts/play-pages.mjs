@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { UPDATED, PLAY_PAGES, FREE_MOVES, addressOf, pageOf } = require('./play-pages-data.js');
 const { SYSTEMS } = require('./volleyball-rotation.js');
+const { plannerLine } = require('./planner-pages-data.js');
 const { closeSvg, uprightSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
 // The others keep their drawing, their steps and all their words, and move in the app
@@ -135,7 +136,8 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
     .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
     .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
-    .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-links a, .to-plan { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .to-plan { display: inline-block; padding: 12px 0; font-weight: 700; }
     @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
     @media (max-width: 600px) {
       /* The picture, its buttons and the running step on the first screen, as often as they can be. */
@@ -319,7 +321,7 @@ ${page.mistakes.map(m => `      <p><strong>${esc(m.wrong)}</strong> ${esc(m.fix)
     <div>
       <h2>Easier and Harder</h2>
       <p><strong>Easier:</strong> ${esc(page.easier)}</p>
-      <p><strong>Harder:</strong> ${esc(page.harder)}</p>
+      <p><strong>Harder:</strong> ${esc(page.harder)}</p>${plannerLine(page.sport, (to, word) => `\n      <p><a class="to-plan" href="${to}">Put this play into a ${word}</a></p>`)}
     </div>
   </div>
 </section>`;
@@ -401,6 +403,7 @@ const listMain = byId => `<main>
       var asked = location.hash.slice(1); if ([].some.call(pick.options, function (o) { return o.value && o.value === asked; })) pick.value = asked;   // /plays/#football
       addEventListener('pageshow', show);
     })();</script>
+    <p class="pl-links" style="margin-top:12px"><a class="to-plan" href="/training-session-planner/">Put these plays into a training</a></p>
     <div class="plays-grid pl-next pl-list" style="padding:12px 0 0;">
 ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s).sort((a, b) => moves4all(b) - moves4all(a))).map(p => card(addressOf(p), byId(p.id), p.name, p.when, p.sport, moves4all(p))).join('\n')}
     </div>
