@@ -39,7 +39,8 @@ const FREE_MOVES = [
   'rollerhockey_give_and_go', 'rollerhockey_board_pass',
   'ausrules_lead', 'ausrules_kick_in',
   'korfball_running_in', 'korfball_shooting_drill',
-  'floorball_corner_slot', 'floorball_hit_in'];
+  'floorball_corner_slot', 'floorball_hit_in',
+  'indoorhockey_board_pass', 'indoorhockey_penalty_corner'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -4396,6 +4397,132 @@ const PLAY_PAGES = [
     easier: 'Put the three places closer together and let each child take as many touches as it likes.',
     harder: 'Only one touch for B and C, and a second ball starts as soon as the shot is taken.',
     related: ['floorball_corner_slot', 'floorball_power_play', 'floorball_zone_defence'],
+  },
+  {
+    id: 'indoorhockey_board_pass', sport: 'indoor-hockey', slug: 'board-pass', name: 'Board Pass Around the Presser',
+    show: [40, 540],
+    beside: [22, -22],
+    title: 'Indoor Hockey Tactics: The Board Pass | CourtDraw',
+    description: 'An indoor hockey attack with the side-board: the angle of the ball, the run past the presser and the shot from the edge of the circle.',
+    h1: 'Indoor Hockey: Attack With the Side-Board',
+    when: 'Use it against every team that sends one player forward while the rest wait.',
+    key: 'Blue attacks the near goal. D has the ball at the side-board, W plays in front of D on the same side, and F is the striker on the other side. Red 1 presses D, red 2 marks W, red 3 marks F, GK is in the goal. Two outfield players of each team would only hide the idea, so they are missing.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red 1 closes D down.' }] },
+      { steps: [{ do: [1], say: 'D pushes the ball against the board, and it comes off at the same angle.' }, { do: [2], say: 'W breaks away from red 2 to meet it.' }, { do: [3], say: 'Red 2 follows one step later.' }] },
+      { steps: [{ do: [4], say: 'D has gone past red 1 on the inside.' }, { do: [5], say: 'W lays the ball into the run.' }] },
+      { steps: [{ do: [6], say: 'D dribbles over the circle line.' }, { do: [7], say: 'Red 2 turns back.' }, { do: [8], say: 'F goes to the far post.' }, { do: [9], say: 'Red 3 goes too.' }, { do: [10], say: 'GK takes one step towards D.' }] },
+      { steps: [{ do: [11], say: 'D shoots low into the open side.' }] }],
+    points: [
+      'Push the ball flat: on a smooth floor it loses hardly any speed at the board.',
+      'The pass and the run belong together, so D starts before the ball touches the wood.',
+      'W plays with one touch and then clears the way.'],
+    mistakes: [
+      { wrong: 'D aims at the board too close to red 1.', fix: 'Choose a point halfway to W, then the stick of red 1 cannot reach it.' },
+      { wrong: 'D shoots from outside the circle.', fix: 'Such a goal does not count: take one more touch over the line.' }],
+    easier: 'Two players and one cone: the cone is red 1, and nobody defends at the circle.',
+    harder: 'Red 1 may cover the board: then D goes past on the inside alone.',
+    related: ['indoorhockey_cut_back', 'indoorhockey_board_trap', 'indoorhockey_penalty_corner'],
+  },
+  {
+    id: 'indoorhockey_cut_back', sport: 'indoor-hockey', slug: 'cut-back', name: 'Cut-Back from the Back-Line',
+    show: [40, 530],
+    beside: [28, 8],
+    title: 'Indoor Hockey Cut-Back: A Play for Forwards | CourtDraw',
+    description: 'The cut-back in indoor hockey: how far to go along the back-line, where the late runner should be and why the far post must be filled.',
+    h1: 'Indoor Hockey: Score With the Cut-Back',
+    when: 'Use it each time a blue player gets behind the defence on one side.',
+    key: 'The blue attack plays to the near goal. R has the ball beside the board, C comes late through the middle, L runs to the far post. B stays behind as the safety player. Red 1 chases R, red 2 guards the goal mouth, red 3 is with L, and GK is between the posts. One more red player has lost the race and is not in the picture. B stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'R takes the ball down the board.' }, { do: [1], say: 'Red 1 runs beside R but cannot tackle.' }] },
+      { steps: [{ do: [2], say: 'R turns in and carries it along the back-line.' }, { do: [3], say: 'Red 1 is still behind.' }, { do: [4], say: 'Red 2 comes to the near post.' }, { do: [5], say: 'GK covers that post as well.' }] },
+      { steps: [{ do: [6], say: 'R plays the ball back, away from the goal.' }, { do: [7], say: 'C arrives at the circle at this moment.' }, { do: [8], say: 'L pulls red 3 to the far post.' }, { do: [9], say: 'Red 3 stays close to L.' }] },
+      { steps: [{ do: [10], say: 'C shoots first time past red 2.' }] }],
+    points: [
+      'R keeps the head up: the ball is on the stick side and the eyes are on C.',
+      'C waits outside until R has reached the back-line, and then sprints.',
+      'L is there for the ball that GK pushes away.',
+      'B never joins in, because a lost ball in the hall comes back in three seconds.'],
+    mistakes: [
+      { wrong: 'R passes straight across the face of the goal.', fix: 'Play it back at an angle, away from the legs of the goalkeeper.' },
+      { wrong: 'C runs in with R and gets too close to the goal.', fix: 'Stay seven metres out: there is more time and more room.' }],
+    easier: 'Take red 1 and 3 out and let R walk the first part.',
+    harder: 'GK may leave the post early: then R shoots from the tight angle.',
+    related: ['indoorhockey_board_trap', 'indoorhockey_penalty_corner', 'indoorhockey_passing_square'],
+  },
+  {
+    id: 'indoorhockey_board_trap', sport: 'indoor-hockey', slug: 'trap-at-the-side-board', name: 'Trap at the Side-Board',
+    show: [40, 540],
+    beside: [-8, 28],
+    title: 'Indoor Hockey Press: Trap at the Board | CourtDraw',
+    description: 'An indoor hockey press in five steps: lead the ball to the side-board, leave one door open and win it there, then shoot at once.',
+    h1: 'Indoor Hockey Defence: The Trap at the Side-Board',
+    when: 'Use it after a red goalkeeper save or a free push deep in the red half.',
+    key: 'Blue presses high, close to the red goal, which is the near one. P and Q are the front two, M is behind them, and Z covers red 4. Red 1 has the ball, red 3 waits at the board, red 2 is on the other side, GK is in the goal. The blue goalkeeper and one blue defender guard the other end, far away. Red 1, 2, 3 and 4 and blue Z stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red 1 takes the offer and plays to the board.' }] },
+      { steps: [{ do: [1], say: 'P cuts the way back to red 1.' }, { do: [2], say: 'M comes from the front and slows red 3 down.' }, { do: [3], say: 'Q moves up behind the open door.' }] },
+      { steps: [{ do: [4], say: 'Red 3 sees only one gap and plays through it.' }, { do: [5], say: 'Q has waited for this and is first at the ball.' }] },
+      { steps: [{ do: [6], say: 'P leaves the board and runs at the goal.' }, { do: [7], say: 'Q finds P with a quick push.' }, { do: [8], say: 'GK comes out a little.' }] },
+      { steps: [{ do: [9], say: 'P shoots before red is in order again.' }] }],
+    points: [
+      'P runs in a curve, so that the pass back to red 1 is closed from the start.',
+      'M keeps the stick flat in front, but one clear gap stays open.',
+      'Q does not show the plan: stand a little too far away, then run.'],
+    mistakes: [
+      { wrong: 'P and M push the ball against the board and hold it there.', fix: 'The rules want a way out for the ball: leave it and wait behind it.' },
+      { wrong: 'All the front players go to the ball.', fix: 'One of them always guards the middle, where the next pass goes.' }],
+    easier: 'Play three against two in a lane of eight metres along the board.',
+    harder: 'Red 3 may turn and play back over the goalkeeper: then all shift across and begin again.',
+    related: ['indoorhockey_penalty_corner', 'indoorhockey_passing_square', 'indoorhockey_board_pass'],
+  },
+  {
+    id: 'indoorhockey_penalty_corner', sport: 'indoor-hockey', slug: 'penalty-corner-slip', name: 'Penalty Corner: The Slip',
+    show: [40, 440],
+    title: 'Indoor Hockey Penalty Corner: The Slip | CourtDraw',
+    description: 'An indoor hockey penalty corner with a slip pass: push in, stop, slip and shoot, with the places of attackers and defenders.',
+    h1: 'Indoor Hockey Penalty Corner: Stop, Slip, Shoot',
+    when: 'Use it as the second variation, after you have shot straight from the stop once or twice.',
+    key: 'Blue has a penalty corner at the near goal. I pushes the ball in, S stops it at the edge of the circle, X is the shooter beside S. Red 1, 2 and 3 start behind the back-line on the far side of the goal, and GK is in the goal. Three blue and two red players have no part in it. From start to finish S stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'I pushes the ball flat and hard to S.' }, { do: [1], say: 'Red 1 sprints out as the first runner.' }, { do: [2], say: 'Red 2 runs to the side of X.' }, { do: [3], say: 'Red 3 goes to the far post.' }] },
+      { steps: [{ do: [4], say: 'S stops it dead and slips it sideways.' }, { do: [5], say: 'X comes in to take it.' }, { do: [6], say: 'Red 1 has gone for S.' }] },
+      { steps: [{ do: [7], say: 'X pulls the ball over the circle line.' }, { do: [8], say: 'I moves in front of the post for the rebound.' }, { do: [9], say: 'GK shifts across to X.' }] },
+      { steps: [{ do: [10], say: 'X shoots into the side that GK has opened.' }] }],
+    points: [
+      'I looks up before the push: the ball comes off the stick with a long, smooth movement.',
+      'S holds the stick flat on the floor, and the ball lies still before the slip.',
+      'X is on the move when the slip comes, never on the heels.'],
+    mistakes: [
+      { wrong: 'S slips the ball behind X.', fix: 'Aim one stick length in front of X, towards the goal.' },
+      { wrong: 'The ball is stopped inside the circle and shot at once.', fix: 'First it must go outside, otherwise the goal is not given.' }],
+    easier: 'Do it in slow motion without red: push, stop, slip, and count ten clean ones.',
+    harder: 'S may keep the ball and shoot if red 1 runs to X.',
+    related: ['indoorhockey_passing_square', 'indoorhockey_board_pass', 'indoorhockey_cut_back'],
+  },
+  {
+    id: 'indoorhockey_passing_square', sport: 'indoor-hockey', slug: 'passing-square', name: 'Square Passing With a Fifth Player',
+    show: [40, 560],
+    title: 'Indoor Hockey Drill: Square Passing | CourtDraw',
+    description: 'An indoor hockey drill for kids and beginners: five players pass around a square and follow the ball, with a slower and a faster version.',
+    h1: 'Indoor Hockey Drill for Kids: The Passing Square',
+    when: 'Use it at the beginning of training, ten minutes, and change the direction after five.',
+    key: 'Five blue children and no red ones. A, B, C and D stand at the corners of a square of eight metres. E is behind A, and A starts with the ball.',
+    beats: [
+      { steps: [{ do: [0], say: 'A pushes the ball to B.' }] },
+      { steps: [{ do: [1], say: 'B opens the body and plays on to C.' }, { do: [2], say: 'A runs to the corner of B.' }, { do: [3], say: 'B moves off towards C.' }, { do: [4], say: 'E takes the first corner.' }] },
+      { steps: [{ do: [5], say: 'C does the same to D.' }, { do: [6], say: 'B gets to the third corner.' }, { do: [7], say: 'C is on the way to D.' }] },
+      { steps: [{ do: [8], say: 'D closes the square with the ball to E.' }, { do: [9], say: 'C stops in the fourth corner.' }, { do: [10], say: 'D goes behind E and waits.' }] }],
+    points: [
+      'Bend the knees and keep the stick on the floor from start to finish.',
+      'The first touch goes a little forward, into the direction of the next pass.',
+      'Say the name of the receiver before the ball leaves the stick.'],
+    mistakes: [
+      { wrong: 'The children swing at the ball.', fix: 'Lay the stick on the ball first and then push: there is no hit in the hall.' },
+      { wrong: 'They follow the pass with the eyes only.', fix: 'The feet start together with the ball.' }],
+    easier: 'Stand still at the corners and let only the ball travel.',
+    harder: 'Play with two balls at opposite corners, or allow one touch only.',
+    related: ['indoorhockey_board_pass', 'indoorhockey_cut_back', 'indoorhockey_board_trap'],
   },
 ];
 
