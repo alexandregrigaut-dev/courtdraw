@@ -289,7 +289,7 @@ span.sb-name { padding: 0 4px; }
     old.replaceWith(start, link, pdf);
     if (window.sessionShare) sessionShare.prepare(link, s); else waiting.push([link, s]);
   }
-  for (const part of ['run', 'share']) {
+  for (const part of ['run', 'share', 'print']) {
     const more = document.createElement('script');
     more.src = `/src/session-${part}.js`;
     if (part === 'share') more.onload = () => { for (const [b, s] of waiting.splice(0)) sessionShare.prepare(b, s); };
