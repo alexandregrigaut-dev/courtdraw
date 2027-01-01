@@ -3203,7 +3203,7 @@ const PLAY_PAGES = [
       { steps: [{ do: [6], say: 'A2 volleys into the side that B2 has left.' }] }],
     points: [
       'The ball between two players asks a question: who takes it? Every short doubt helps you.',
-      'A serve that touches the net and goes over is good. Play on, there is no let.',
+      'A serve that touches the net and goes over is good. Play on, there is no let. In mixed doubles the man serves underarm.',
       'No receiver may step into the three metres in front of the net before the serve is hit, and A2 may not either. In events for men and for boys under 18, A2 stays six metres away.',
       'Agree before the point who of you takes the ball in the middle. Here it is A2.'],
     mistakes: [
@@ -3374,7 +3374,7 @@ const PLAY_PAGES = [
       'Move while the ball travels, not when it has arrived.',
       'LW runs in a curve, so that only the way to the inside stays open. That is where the others wait.',
       'The player who is furthest from the ball comes in the most. The far winger of red may be free.',
-      'DF watches the eyes of the passer and keeps one hand on the pivot.'],
+      'DF watches the eyes of the passer and stays close enough to touch the pivot.'],
     mistakes: [
       { wrong: 'Two players run to the ball at the same time.', fix: 'The nearest one goes and says so. Everybody else looks for the middle.' },
       { wrong: 'DF stays behind the pivot and has to fight for every ball.', fix: 'Stand half in front, on the side where the ball is.' }],
@@ -3513,7 +3513,7 @@ const PLAY_PAGES = [
       { soon: true, steps: [{ do: [2], say: 'GK throws the long ball, so that it comes down in front of A.' }] },
       { steps: [{ do: [3], say: 'A jumps, turns once in the air and shoots.' }] }],
     points: [
-      'The first pass is short and safe. A bad one costs more time than a slow one.',
+      'The first pass is short and safe. A bad one costs more time than a slow one. The ball may not touch the sand in either pass.',
       'GK has only three seconds, so the eyes go to the runner at once.',
       'Throw to the place where A will be, and a little higher than you think.',
       'A looks back over the shoulder on the side where the ball comes from.'],
@@ -3587,7 +3587,7 @@ const PLAY_PAGES = [
       'Nobody may touch the ball twice in a row, so A2 moves on right after the first touch.',
       'The second touch is soft. It only has to lie well for the third.',
       'A2 watches B2 during the second touch, because then there is time to look.',
-      'Low into the corner: the ball meets two walls and hardly comes up again.'],
+      'Low into the corner: the ball meets two walls and hardly comes up again. The ball has to bounce on the floor before it touches a wall.'],
     mistakes: [
       { wrong: 'A2 controls the ball and stops to watch.', fix: 'Count aloud: one is my touch, two is yours, three is mine again.' },
       { wrong: 'The last ball is so hard that it comes far back from the wall.', fix: 'Play it with the inside of the foot. The place wins the point, not the speed.' }],
@@ -3624,7 +3624,7 @@ const PLAY_PAGES = [
     title: 'Padbol Serve: Deep Ball and Volley | CourtDraw',
     description: 'A plan for your serve in padbol: a diagram of the deep diagonal serve, the return of the opponents and the volley of the partner in the red zone.',
     h1: 'Padbol Serve: Deep First, Then Volley at the Net',
-    when: 'Use it when your serve is safe enough to land near the back of the court.',
+    when: 'Use it when your serve is safe enough to land deep in the service box, near its back line.',
     key: 'A1 serves from behind the service line, and A2 waits near the net. Red B1 receives, and the partner B2 stands still here.',
     beats: [
       { steps: [{ do: [0], say: 'A1 serves deep and diagonally, and the ball bounces.' }, { do: [1], say: 'B1 goes back to the corner.' }] },
@@ -3633,7 +3633,7 @@ const PLAY_PAGES = [
       { steps: [{ do: [4], say: 'B2 plays it over the net.' }, { do: [5], say: 'A2 comes up to the net.' }] },
       { steps: [{ do: [6], say: 'A2 volleys it into the middle.' }] }],
     points: [
-      'Let the ball bounce first, and kick it below the hip. Anything higher is a fault.',
+      'Let the ball bounce first in your own service zone. If the bounce goes higher than your hip, you have to serve again.',
       'Depth matters more than speed, because B1 has to let the serve bounce.',
       'A2 reads the foot of B2 and moves before the ball crosses the net.',
       'One foot in the red zone is enough for a volley.'],
@@ -3681,7 +3681,7 @@ const PLAY_PAGES = [
       { steps: [{ do: [3], say: 'B only just gets the ball back.' }, { do: [4], say: 'A takes a step towards it.' }] },
       { steps: [{ do: [5], say: 'A plays it low against the front wall, far away from B.' }] }],
     points: [
-      'Drop the ball, bend the knees and hit it when it is no higher than the knee.',
+      'Let the ball bounce once in the service zone, bend the knees and hit it when it is no higher than the knee.',
       'The serve has to bounce behind the short line. Choose a spot on the front wall and hit that.',
       'After the serve look over the shoulder, so that you know where B hits from.',
       'Keep the same swing for both corners. Then B cannot guess the side.'],
@@ -3821,15 +3821,15 @@ const PLAY_PAGES = [
       { steps: [{ do: [2], say: 'Red DR gets it to M, but too low for a set.' }] },
       { steps: [{ do: [3], say: 'Red M can only play it over, and blue M waits for an easy ball.' }] }],
     points: [
-      'Let the ball fall from the open hand, and hit it with the fist or the arm.',
+      'Throw the ball up so that everybody can see it, and hit it with the fist or the arm.',
       'Serve between the sideline and the body of DR, not at the body.',
       'The bounce in the corner carries the ball out of the court. That is the real difficulty for red.',
       'The team that lost the last point serves. Take the time you need for a calm one.'],
     mistakes: [
-      { wrong: 'AR steps over the line before the ball is hit.', fix: 'Start one shoe length further back. Then the last step is safe.' },
+      { wrong: 'AR steps on or over the line.', fix: 'Start one shoe length further back. Also the first step after the hit must land behind the line.' },
       { wrong: 'Every serve goes to the same corner.', fix: 'Show one corner with the eyes and serve to the other one from time to time.' }],
     easier: 'Serve from nearer the middle of the net, and only ask for a ball that lands behind M.',
-    harder: 'Put a towel in both corners. The coach calls the corner while the ball falls.',
+    harder: 'Put a towel in both corners. The coach calls the corner while the ball is in the air.',
     related: ['fistball_three_hits', 'fistball_shift_defence', 'fistball_short_ball'],
   },
   {
@@ -3846,7 +3846,7 @@ const PLAY_PAGES = [
       { soon: true, steps: [{ do: [4], say: 'Red M sprints forward, but the second bounce is there first.' }] }],
     points: [
       'The run-up looks the same as always. Only the last part of the swing is different.',
-      'Touch the ball from below with the flat inside of the fist.',
+      'Touch the ball from below with the flat inside of the fist. It is a short hit, a push is a fault.',
       'Play it into the space between two red players, not in front of one.',
       'The partner AL goes along to the net, because the answer is often short as well.'],
     mistakes: [
