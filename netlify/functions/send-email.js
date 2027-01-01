@@ -512,7 +512,7 @@ const templates = {
       body: `We have received your cancellation request. Your ${planName} access will remain active until <strong>${endDate}</strong>, after which your account will move to the Free plan.<br><br>
              Changed your mind? You can reactivate your subscription at any time before that date.`,
       ctaText: 'Manage subscription',
-      ctaUrl: `${APP_URL}/courtdraw-app.html`,
+      ctaUrl: `${APP_URL}/courtdraw-app.html?billing=1`,
       footerNote: `You're receiving this because you cancelled your CourtDraw ${planName} subscription.`
     };
     return buildEmail(email, `Your CourtDraw ${planName} subscription will end soon`, data);

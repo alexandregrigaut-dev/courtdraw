@@ -220,6 +220,54 @@ test('templateData key order matches the template signature', async () => {
     `key order must match trialEndingSoon(email, endDate, amountText, planName), got ${JSON.stringify(keys)}`);
 });
 
+// ── A plan that is ending ─────────────────────────────────────────────────────
+// Stripe says it in two ways. Older subscriptions: cancel_at_period_end goes to
+// true, and cancel_at gets the date. Subscriptions in the "flexible" billing mode,
+// all new ones: cancel_at gets the date and the flag stays false.
+const ENDS = THREE_DAYS, ASKED = ENDS - 5 * 86400;
+const flexible = (over = {}) => ({ id: 'sub_1', customer: 'cus_1', status: 'trialing', billing_mode: { type: 'flexible' }, trial_end: ENDS, cancel_at: null, cancel_at_period_end: false, canceled_at: null, cancellation_details: { reason: null }, items: { data: [{ id: 'si_1', current_period_end: ENDS, price: { unit_amount: 600, currency: 'eur' } }] }, ...over });
+const classic = (over = {}) => ({ ...flexible(), billing_mode: { type: 'classic' }, current_period_end: ENDS, ...over });
+const updated = (object, previous_attributes) => ({ type: 'customer.subscription.updated', data: { object, previous_attributes } });
+const GONE = { cancel_at: ENDS, canceled_at: ASKED, cancellation_details: { reason: 'cancellation_requested' } }, BEFORE = { cancel_at: null, canceled_at: null, cancellation_details: { reason: null } };
+const confirmed = () => sentEmails.filter(m => m.template === 'cancellationScheduled'), day = t => new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+test('cancelled, in the older and in the new billing mode, in the trial and later: one confirmation with the date', async () => {
+  for (const [name, event] of [
+    ['new mode, trial', updated(flexible(GONE), BEFORE)],
+    ['new mode, paid', updated(flexible({ ...GONE, status: 'active', trial_end: null }), BEFORE)],
+    ['older mode, trial', updated(classic({ ...GONE, cancel_at_period_end: true }), { ...BEFORE, cancel_at_period_end: false })],
+    ['older mode, paid', updated(classic({ ...GONE, cancel_at_period_end: true, status: 'active', trial_end: null }), { ...BEFORE, cancel_at_period_end: false })],
+    ['older mode, only the flag', updated(classic({ cancel_at_period_end: true }), { cancel_at_period_end: false })],
+  ]) { resetWorld({ plan: 'pro' }); await fire(event); const m = confirmed(); assert(sentEmails.length === 1 && m.length === 1 && m[0].templateData.endDate === day(ENDS) && m[0].templateData.plan === 'pro', `${name}: ${JSON.stringify(sentEmails)}`); }
+});
+test('ended on a fixed date: the confirmation names that date', async () => {
+  const on = ENDS + 40 * 86400; resetWorld({ plan: 'club' }); await fire(updated(flexible({ ...GONE, status: 'active', cancel_at: on }), BEFORE)); assert(confirmed().length === 1 && confirmed()[0].templateData.endDate === day(on), JSON.stringify(sentEmails));
+});
+test('one cancellation is confirmed once: in two events, when the event comes again, and when something else changes', async () => {
+  const both = flexible({ ...GONE, cancel_at_period_end: true });
+  for (const events of [
+    [updated(flexible(GONE), BEFORE), updated(both, { cancel_at_period_end: false })],
+    [updated(both, { ...BEFORE, cancel_at_period_end: false }), updated(both, { ...BEFORE, cancel_at_period_end: false })],
+    [updated(flexible(GONE), BEFORE), updated(flexible(GONE), BEFORE)],
+    [updated(flexible(GONE), BEFORE), updated(flexible({ ...GONE, cancellation_details: { reason: 'cancellation_requested', feedback: 'unused' } }), { cancellation_details: { reason: 'cancellation_requested', feedback: null } })],
+  ]) { resetWorld({ plan: 'pro' }); for (const e of events) await fire(e); assert(confirmed().length === 1, `${confirmed().length} for ${JSON.stringify(events.map(e => e.data.previous_attributes))}`); }
+});
+test('nothing was cancelled: no confirmation', async () => {
+  for (const e of [updated(flexible({ status: 'active' }), { default_payment_method: 'pm_1' }), updated(flexible(), GONE), updated(classic(), { ...GONE, cancel_at_period_end: true })]) { resetWorld({ plan: 'pro' }); await fire(e); assert(!sentEmails.length, JSON.stringify(sentEmails)); }
+});
+test('the reminder of the payment does not go to somebody whose plan is ending, whichever way Stripe says it', async () => {
+  for (const sub of [flexible(GONE), classic({ ...GONE, cancel_at_period_end: true }), flexible({ cancel_at: ENDS + 86400 })]) { resetWorld({ plan: 'pro' }); await fire({ type: 'customer.subscription.trial_will_end', data: { object: sub } }); assert(!sentEmails.length, JSON.stringify(sentEmails)); assert(userDocs.u1.planEndsAt, 'the line in the app is not told'); }
+});
+test('taken back: the reminder goes out again, and a second cancellation is confirmed again', async () => {
+  resetWorld({ plan: 'pro' }); await fire(updated(flexible(GONE), BEFORE)); assert(userDocs.u1.planEndsAt === new Date(ENDS * 1000).toISOString(), `${userDocs.u1.planEndsAt}`);
+  await fire(updated(flexible(), GONE)); assert(userDocs.u1.planEndsAt === null, 'still marked as ending'); await fire({ type: 'customer.subscription.trial_will_end', data: { object: flexible() } }); assert(sentEmails.map(m => m.template).join() === 'cancellationScheduled,trialEndingSoon', JSON.stringify(sentEmails));
+  await fire(updated(flexible({ ...GONE, canceled_at: ASKED + 3600 }), BEFORE)); assert(confirmed().length === 2, 'the second one');
+});
+test('without an address nothing is sent, and the app still knows', async () => { resetWorld({ plan: 'pro', email: undefined }); await fire(updated(flexible(GONE), BEFORE)); assert(!sentEmails.length && userDocs.u1.planEndsAt, JSON.stringify(userDocs)); });
+test('the button of the confirmation opens the billing page', async () => {
+  const s = (await import('node:fs')).readFileSync(path.join(ROOT, 'netlify/functions/send-email.js'), 'utf8'), one = s.match(/cancellationScheduled: [\s\S]*?\n {2}\},/)[0]; assert(one.includes("ctaText: 'Manage subscription'") && one.includes('/courtdraw-app.html?billing=1`'), one.match(/ctaUrl.*/)[0]);
+});
+
 // ── Runner ────────────────────────────────────────────────────────────────────
 let passed = 0; const failures = [];
 for (const t of tests) {
