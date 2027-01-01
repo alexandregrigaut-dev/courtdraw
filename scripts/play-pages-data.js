@@ -37,7 +37,8 @@ const FREE_MOVES = [
   'racquetball_drive_serve', 'racquetball_step_back',
   'fistball_three_hits', 'fistball_bounce_rally',
   'rollerhockey_give_and_go', 'rollerhockey_board_pass',
-  'ausrules_lead', 'ausrules_kick_in'];
+  'ausrules_lead', 'ausrules_kick_in',
+  'korfball_running_in', 'korfball_shooting_drill'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -4148,6 +4149,127 @@ const PLAY_PAGES = [
     easier: 'K throws the ball, and the distance is only ten metres.',
     harder: 'L jumps and marks above the head, and F uses the weaker foot.',
     related: ['ausrules_lead', 'ausrules_handball_overlap', 'ausrules_kick_in_zone'],
+  },
+  {
+    id: 'korfball_running_in', sport: 'korfball', slug: 'running-in-shot', name: 'Running-In Shot',
+    show: [60, 500],
+    title: 'Korfball Attack for Beginners: Running-In Shot | CourtDraw',
+    description: 'The korfball running-in shot for beginners: pass to the post, sprint past the defender, take the ball with two hands and score.',
+    h1: 'Korfball Attack for Beginners: Pass, Run In, Score',
+    when: 'Use it when your defender stands close and looks at the ball.',
+    key: 'A1 and A2 are women, A3 and A4 are men, and red 1 to 4 each guard the blue player with the same number. A2 has the ball. Only this half is shown. Red 1, 3 and 4 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A2 passes to A1 at the post.' }] },
+      { soon: true, steps: [{ do: [1], say: 'A2 sprints straight at the post.' }, { do: [2], say: 'Red 2 turns and is one step behind.' }] },
+      { steps: [{ do: [3], say: 'A1 hands the ball over with a short soft pass.' }] },
+      { steps: [{ do: [4], say: 'A2 lifts it with both hands from below into the korf.' }] }],
+    points: [
+      'The run starts when the ball leaves the hands.',
+      'A1 holds the ball out to the side, where A2 can see it.',
+      'Catch, one step, jump: then it is never running with the ball.',
+      'A3 and A4 stay wide and keep the middle free.'],
+    mistakes: [
+      { wrong: 'A2 takes the ball too early.', fix: 'Take it beside the post and not three metres before.' },
+      { wrong: 'A2 throws at the korf with power.', fix: 'The ball goes up gently, the speed of the run is enough.' }],
+    easier: 'Without defenders, in a line of four players who take turns.',
+    harder: 'Red 2 may leave early: then A2 stops and shoots from a distance.',
+    related: ['korfball_long_shot', 'korfball_front_defence', 'korfball_free_pass'],
+  },
+  {
+    id: 'korfball_long_shot', sport: 'korfball', slug: 'long-shot-and-rebound', name: 'Long Shot with a Rebounder',
+    show: [60, 500],
+    title: 'Korfball Tactics: Long Shot and Rebound | CourtDraw',
+    description: 'Korfball tactics for the 3-1 attack: three players pass outside, one wins the place at the post, and every miss becomes a second chance.',
+    h1: 'Korfball Tactics: The 3-1 Attack with a Rebounder',
+    when: 'Use it when your shooters are good but red is strong near the post.',
+    key: 'Only four against four are in the picture. A3 is the rebounder. A1, A2 and A4 play outside. Two are women (A1, A2) and two are men, and each red player marks the same number. Red 1, 2 and 3 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 passes to the front.' }, { do: [1], say: 'Red 4 takes a step to the middle to help.' }] },
+      { steps: [{ do: [2], say: 'A4 steps back at once.' }, { do: [3], say: 'A2 sees it and passes out.' }] },
+      { steps: [{ do: [4], say: 'A4 is free and shoots from nine metres.' }] },
+      { steps: [{ do: [5], say: 'The shot misses, and the ball comes off the korf.' }, { do: [6], say: 'A3 goes around the post and catches it.' }, { do: [7], say: 'A2 runs in for the second shot.' }] }],
+    points: [
+      'A3 wins the place before the shot and not after it.',
+      'The pass goes to the hand that is far from the defender.',
+      'If nobody is free, start again: the ball can go around three times.'],
+    mistakes: [
+      { wrong: 'A4 shoots with red 4 in front.', fix: 'Arm\'s length is too near. Pass again and wait.' },
+      { wrong: 'A3 stands directly under the korf.', fix: 'Most misses fall one or two metres away, so leave a little room.' }],
+    easier: 'Red may not use the arms, and A3 has no opponent.',
+    harder: 'A goal counts only if A3 touches the post before the shot.',
+    related: ['korfball_front_defence', 'korfball_free_pass', 'korfball_shooting_drill'],
+  },
+  {
+    id: 'korfball_front_defence', sport: 'korfball', slug: 'front-defence', name: 'Front Defence',
+    show: [60, 640],
+    title: 'Korfball Defence: Front Defence Explained | CourtDraw',
+    description: 'Front defence in korfball: where to stand at the post, how to turn with the ball, who helps behind and how the ball leaves the zone.',
+    h1: 'Korfball Defence: How Front Defence Works',
+    when: 'Use it when one opponent catches every rebound or gives all the close passes.',
+    key: 'Blue defends the post. D1 plays in front of red 1, D2, D3 and D4 guard red 2, 3 and 4. Blue A waits in the other half, because defenders may not leave their zone. Red 2 has the ball. All four red players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red 2 passes to red 4 on the side.' }, { do: [1], say: 'D1 moves around red 1 and stays in the line of the ball.' }, { do: [2], say: 'D2 shifts a step with the ball.' }] },
+      { steps: [{ do: [3], say: 'Red 4 tries the pass to red 1 at the post.' }, { do: [4], say: 'D1 jumps in front and catches it.' }] },
+      { steps: [{ do: [5], say: 'D3 runs away from red 3 and shows.' }, { do: [6], say: 'D1 passes out to D3.' }] },
+      { steps: [{ do: [7], say: 'A comes to the centre line.' }, { do: [8], say: 'D3 throws it over the line to A, and the blue attack begins.' }] }],
+    points: [
+      'D1 sees the ball and feels red 1 with the back.',
+      'The feet move with every pass.',
+      'D2 and D4 make the long ball over D1 difficult.'],
+    mistakes: [
+      { wrong: 'D1 holds red 1 with the arms.', fix: 'Use only your position, the arms go up and never around a person.' },
+      { wrong: 'The others also play in front.', fix: 'Only one does it, three stay between their player and the post.' }],
+    easier: 'Red passes outside five times before the ball may go to the post.',
+    harder: 'Red 1 changes the side of the post, and D1 must follow.',
+    related: ['korfball_free_pass', 'korfball_shooting_drill', 'korfball_running_in'],
+  },
+  {
+    id: 'korfball_free_pass', sport: 'korfball', slug: 'free-pass-with-return', name: 'Free Pass with Return',
+    show: [60, 500],
+    title: 'Korfball Free Pass: Short, Back and Shoot | CourtDraw',
+    description: 'A korfball free pass step by step: where everyone must stand, the decoy run, the short pass and the shot after the return.',
+    h1: 'Korfball Free Pass: One Pass Out, One Pass Back',
+    when: 'Use it when red crowds around the circle and waits for a pass to the post.',
+    key: 'T, a woman, takes the free pass from behind the penalty spot. N is near, R runs, P waits behind the post. Red 1 belongs to T, red 2 to N, red 3 to R and red 4 to P. At the start all others are outside the circle of 2.50 m. Red 2 and red 4 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'R runs out to the side and calls.' }, { do: [1], say: 'Red 3 has to follow.' }] },
+      { steps: [{ do: [2], say: 'T throws to N outside the circle.' }] },
+      { steps: [{ do: [3], say: 'T takes two steps back.' }, { do: [4], say: 'N returns the ball at once.' }] },
+      { steps: [{ do: [5], say: 'T shoots before red 1 arrives.' }, { do: [6], say: 'Red 1 comes too late.' }] }],
+    points: [
+      'At the whistle the three blue helpers are at least 2.50 m away from each other.',
+      'N catches with both feet outside the circle.',
+      'P takes the rebound on the far side.'],
+    mistakes: [
+      { wrong: 'T shoots from the spot.', fix: 'That goal does not count, somebody else must have the ball first.' },
+      { wrong: 'T steps back before the pass.', fix: 'Pass first, otherwise red gets the ball.' }],
+    easier: 'Red may only walk.',
+    harder: 'Red 1 guesses the return, and T passes on to R.',
+    related: ['korfball_shooting_drill', 'korfball_running_in', 'korfball_long_shot'],
+  },
+  {
+    id: 'korfball_shooting_drill', sport: 'korfball', slug: 'shooting-drill-in-threes', name: 'Shooting Drill in Threes',
+    show: [60, 500],
+    title: 'Korfball Shooting Drill for Beginners | CourtDraw',
+    description: 'A korfball shooting drill for beginners in groups of three: pass, shot from a good distance, rebound and change, with simple tips.',
+    h1: 'Korfball Shooting Drill: Pass, Shoot, Rebound, Change',
+    when: 'Use it for ten minutes in each training, three players and one ball at a post.',
+    key: 'Three blue players and no defenders, at one post. F feeds and has the ball, S shoots, C catches.',
+    beats: [
+      { steps: [{ do: [0], say: 'F passes to the chest of S.' }] },
+      { steps: [{ do: [1], say: 'S bends the knees and shoots with two hands.' }] },
+      { steps: [{ do: [2], say: 'The ball comes off the korf, or falls through it.' }, { do: [3], say: 'C jumps and takes the ball.' }] },
+      { steps: [{ do: [4], say: 'C walks with the ball to the place of F and is the next to feed.' }, { do: [5], say: 'F becomes the shooter.' }, { do: [6], say: 'S goes behind the post.' }] }],
+    points: [
+      'The ball starts in front of the face, and both arms end long.',
+      'The power comes from the legs.',
+      'C moves while the ball is in the air and does not wait.'],
+    mistakes: [
+      { wrong: 'The ball flies flat.', fix: 'Aim one metre above the korf, it must fall in from above.' },
+      { wrong: 'Everybody shoots from too far.', fix: 'Go one step nearer until six of ten go in.' }],
+    easier: 'Use a lower post for young children and start from two metres.',
+    harder: 'S moves a step to the side before the pass and shoots at once.',
+    related: ['korfball_running_in', 'korfball_long_shot', 'korfball_front_defence'],
   },
 ];
 

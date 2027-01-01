@@ -98,7 +98,7 @@ test('every arrow starts at a player, or where an earlier run or pass ended', ()
   const wrong = [];
   for (const p of PLAYS) p.objects.forEach((o, i) => {
     const from = pt(o.points[0]), team = o.color === '#ef4444' ? 'red' : o.color === '#60a5fa' ? 'blue' : null;
-    const players = p.tokens.map(px).filter(t => !team || t.team === team), ends = p.objects.slice(0, i).filter(e => kind(e) !== 'shot').map(e => pt(e.points.at(-1)));
+    const players = p.tokens.map(px).filter(t => !team || t.team === team), ends = p.objects.slice(0, i).filter(e => kind(e) !== 'shot' || kind(o) === 'pass').map(e => pt(e.points.at(-1)));   // a rebound comes from where the shot ended
     if (![...players, ...ends].some(s => gap(s, from) < 1)) wrong.push(`${p.id}: ${kind(o)} from ${o.points[0]}`);
   });
   all(wrong);
