@@ -215,9 +215,9 @@ test('the link: an own play in steps goes out with its first step only, with Pro
   for (const plan of ['free', 'pro']) { const o = await open({ who: somebody(MIX), plan }); const link = await linkFrom(o.page); await o.ctx.close(); const { ctx, page } = await open({ plays: [], address: link }); await page.locator('#session-cover.open').waitFor();
     same(await page.evaluate(() => sharedSessionData.plays.filter(p => p.play).map(p => [p.play.name, p.play.phases?.length || 1])), [['Give and move', plan === 'pro' ? 3 : 1], ['Thumbs up', 1]], plan); same(page.wrong, [], 'errors'); await ctx.close(); }
 });
-test('the print carries the mark of the free picture, with Pro it does not', async () => {
-  for (const plan of ['free', 'pro']) { const { ctx, page } = await open({ size: 'computer', who: somebody(MIX), plan }); await sessionsButton(page); await page.evaluate(() => { window.marked = 0; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { if (t === 'courtdraw.app') marked++; return f.call(this, t, ...a); }; });
-    const [paper] = await Promise.all([ctx.waitForEvent('page'), press(page, '[title="Print or PDF"]')]); await paper.waitForSelector('figure img'); const pictures = await paper.locator('figure img').count(); same([pictures, await page.evaluate(() => marked)], [6, plan === 'free' ? 6 : 0], plan); await ctx.close(); }
+test('the print carries the line of CourtDraw at its foot, with Pro it does not', async () => {
+  for (const plan of ['free', 'pro']) { const { ctx, page } = await open({ size: 'computer', who: somebody(MIX), plan }); await sessionsButton(page);
+    const [paper] = await Promise.all([ctx.waitForEvent('page'), press(page, '[title="Print or PDF"]')]); await paper.waitForSelector('main li svg'); same([await paper.locator('main li').count(), /Made with CourtDraw/.test(await paper.locator('body').innerText())], [MIX.plays.length, plan === 'free'], plan); await ctx.close(); }
 });
 
 // ── The account ──
