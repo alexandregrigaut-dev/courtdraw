@@ -178,8 +178,8 @@ test('the moving picture is a link: a tap opens the same play on the board and l
     await p.locator('.device').tap(); await p.waitForURL(u => u.pathname === '/app' && u.search === `?play=${PAGE[sport].play}&watch=1`, { waitUntil: 'commit' }); await c.close(); }
 }, 'browser');
 test('the links under a play say what they open, and who can watch it', () => {
-  for (const sport of TILED) for (const card of mainOf(sport).match(/<div class="play-groups">[\s\S]*?<\/section>/)[0].replace(/<p style=[\s\S]*/, '').split('class="play-card"').slice(1)) { const id = card.match(/href="\/app\?play=([^"&]*)"/)[1], links = [...card.matchAll(/<a href="([^"]*)" class="play-load-btn"[^>]*>([^<]*)</g)].map(m => `${m[2]} ${m[1]}`), page = PLAY_PAGES.find(p => p.id === id);
-    assert(links.join() === [...(FREE_MOVES.includes(id) ? [`Watch it move → /app?play=${id}&amp;watch=1`] : []), `Open on the board → /app?play=${id}`, `Read the steps → ${addressOf(page)}`].join(), `${id}: ${links}`); }
+  for (const sport of TILED) for (const card of mainOf(sport).match(/<div class="play-groups">[\s\S]*?<\/section>/)[0].replace(/<p style=[\s\S]*/, '').split('class="play-card"').slice(1)) { const id = card.match(/href="\/app\?play=([^"&]*)"/)[1], links = [...card.matchAll(/<a href="([^"]*)" class="play-load-btn"[^>]*>([^<]*)</g)].map(m => `${m[2].replace('&nbsp;', ' ')} ${m[1]}`), page = PLAY_PAGES.find(p => p.id === id);
+    assert(links.join() === [...(FREE_MOVES.includes(id) ? [`Watch it move → ${page.rotation ? addressOf(page) : `/app?play=${id}&amp;watch=1`}`] : []), `Open on the board → /app?play=${id}`, ...(page.rotation && FREE_MOVES.includes(id) ? [] : [`Read the steps → ${addressOf(page)}`])].join(), `${id}: ${links}`); }
 });
 test('futsal and volleyball: the sizes of the court are the ones we draw', async b => {
   const court = require(path.join(ROOT, 'src/court-svgs.js')), svg = (court.COURT_SVGS || court).futsal, one = 860 / 40, f = text(read('futsal-tactics-board/index.html'));
