@@ -1,6 +1,6 @@
 // The pages of sports with a play that moves at the top: basketball and football,
-// where our ads lead to, futsal, volleyball, handball, ice hockey, netball, rugby union and
-// American football. The texts are here; the pictures come from the library and the
+// where our ads lead to, futsal, volleyball, handball, ice hockey, netball, rugby union,
+// American football, field hockey, padel and tennis. The texts are here; the pictures come from the library and the
 // formations of the app; the coaching sections, the menu and the footer are kept as
 // they stand in the page.
 //
@@ -340,6 +340,132 @@ export const AD = {
       [/each defender covers a specific receiver regardless of their route; show the leverage position for each defensive assignment\./, 'each defender has one receiver and stays with that player on every route. Show who has whom, and on which side of the receiver each defender lines up.'],
     ],
   },
+  'Field Hockey': {
+    file: 'field-hockey-tactics-board/index.html', matchDay: ['field-hockey', 'team sheet for field hockey'], board: '/app?court=field_hockey',
+    title: 'Field Hockey Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free online field hockey tactics board for coaches. Draw penalty corner routines, high press, 3-5-2 formations, and circle attack patterns. Works on iPad.',
+    small: 'Free online field hockey tactics board', h1: 'Field Hockey Tactics Board and Formation Maker',
+    line: 'Draw penalty corners, your press and your attack, and send them to your team by link.',
+    button: 'Start Drawing Free', play: ['fieldhockey_penalty_corner', 'Open the Penalty Corner'],
+    under: 'Free on one pitch. No download, no account, no card.',
+    formations: 'field_hockey', picture: { more: '/plays/#field-hockey', alt: 'A penalty corner drawn on a hockey pitch in CourtDraw: the ball is pushed out and stopped, one player shoots and another runs in for the rebound.' },
+    benefits: [
+      ['Eleven a side, already in shape', 'Pick one of four formations for both teams and drag each player from there.'],
+      ['A job for everybody at the corner', 'Who pushes, who stops, who shoots: your players look it up on their phone before the match.'],
+      ['Start from a hockey play', 'Open the give-and-go into the circle, the switch around the back or the press, then change it for your team.']],
+    how: ['How to Draw a Hockey Corner or Play Online', [
+      ['Open the pitch', 'Both teams are on it. For a corner, keep the players who take part and leave the others off.'],
+      ['Draw the play', 'The ball travels along solid arrows, players along dashed arrows. Or change a ready-made play.'],
+      ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
+    free: ['One court of your choice, for example the field hockey pitch.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
+    faq: [
+      ['Is there a free field hockey tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the field hockey pitch, with 3 saved plays and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw field hockey plays online?', 'Open the field hockey pitch, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Which field hockey formations are ready to use?', '4-3-3, 4-4-2, 3-4-3 and 3-3-3-1, each with a goalkeeper. For a 3-5-2, start from the 3-4-3 and move one forward back.'],
+      ['Is there an indoor hockey court too?', 'Yes, indoor hockey has a court and a team of its own. Free covers one court of your choice, Pro opens them all.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Field Hockey Plays Free',
+    // What stood here did not hold to the rules, or was a number nobody has measured.
+    words: [
+      [/Field hockey is a high-tempo, highly structured sport where[\s\S]*?under pressure\. CourtDraw's field hockey board gives you an accurate pitch view with the shooting circles marked so you can diagram every set piece and tactical system precisely\./, "Field hockey is fast, and much of it can be prepared: the penalty corner, the moment to press and the way into the circle. Players who have seen it drawn know where to run. CourtDraw's field hockey pitch has the circles, the 23-metre lines and the penalty spots."],
+      [/The penalty corner is field hockey's most structured and rehearsed moment — [\s\S]*?Two to diagram immediately:/, 'At a penalty corner every player has a place and a job, and it all happens in a few seconds. Two ways to play it:'],
+      [/the most common and most dangerous corner option; injector pushes hard to the top of the circle, [\s\S]*?blocking defensive outlets\./, 'the injector pushes the ball to the top of the circle, the stopper stops it just outside, and the flicker drags it in and flicks at goal. A flick may go high. If the first shot is a hit, it has to cross the line no higher than the backboard.'],
+      [/<strong>Short corner<\/strong> — a pass variation; instead of a direct shot, the stopper passes sideways/, '<strong>Slip to the side</strong> — instead of a direct shot, the ball goes sideways'],
+      [/Also diagram the defensive corner structure — five players defending at the goal line before the injection, their sprint paths to pressure the shot, and the goalkeeper's angle positioning for each shot type\./, 'Also draw your own defence: at most five players, the goalkeeper among them, wait behind the back line until the ball is pushed out. Show who runs at the shooter, who covers the slip and who stays at the post.'],
+      [/The standard 3-5-2 \(three defenders, five midfielders, two forwards\) creates defensive compactness while giving the midfield freedom to both support attack and press defensively\. Diagram the 3-5-2's key spatial relationships:/, 'A 3-5-2 has three defenders, five midfielders and two forwards: many players in the middle, and a lot of running for the two on the outside. Three things to draw:'],
+      [/The high press in field hockey is most effective from corner presses after a sideline deflection or when the ball is played back to the goalkeeper\. The key principles to diagram:/, 'The high press works best when the other team has little space: near the sideline in its own half, or when the ball goes back towards its goal. Three things to draw:'],
+      [/back pass to goalkeeper, goalkeeper receiving, defender under pressure on the sideline/, 'a pass back, a bad first touch, a defender with the ball near the sideline'],
+      [/Creating circle entries is the central challenge of field hockey attacking play\. Three common entry patterns:/, 'A goal counts only when an attacker has touched the ball inside the circle, so an attack has to get it in there first. Three ways:'],
+      [/<strong>Diagonal injection<\/strong> — winger runs at the defender diagonally and injects the ball into the circle/, '<strong>Diagonal pass</strong> — the winger runs at the defender and passes diagonally into the circle'],
+      [/<strong>Reverse stick switch<\/strong> — [\s\S]*?from a sharp angle\./, '<strong>Along the back line</strong> — the winger carries the ball along the back line and pulls it back towards the penalty spot. From the left this needs the reverse stick or a turn.'],
+    ],
+  },
+  Padel: {
+    file: 'padel-tactics-board/index.html', board: '/app?court=padel', slim: true,
+    title: 'Padel Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free online padel tactics board for coaches. Draw bandeja patterns, wall play, lob-and-recover, and net domination plays for 2v2. Works on iPad offline.',
+    small: 'Free online padel tactics board', h1: 'Padel Tactics Board and Play Designer',
+    line: 'Draw the lob, the bandeja and the way to the net, and send them to your players by link.',
+    button: 'Start Drawing Free', play: ['padel_lob_take_net', 'Open Lob and Take the Net'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#padel', alt: 'Lob and take the net drawn on a padel court in CourtDraw: one player lobs diagonally, the net pair turns back and both partners move forward together.' },
+    benefits: [
+      ['All four players, glass included', 'Move each pair together and show where the ball bounces and where it comes off the wall.'],
+      ['Partners learn the same plan', 'One link for both. They open it on their phone before they step on court, without an account.'],
+      ['Start from a padel play', 'Open the bandeja, the chiquita or the Australian formation, then change it for your players.']],
+    how: ['How to Draw a Padel Play Online', [
+      ['Open the court', 'Two against two are already on it. Drag them to the net or to the back glass.'],
+      ['Draw the point', 'Use a solid arrow for each ball and a dashed arrow for each run, or change a ready-made play.'],
+      ['Send it', 'Tap Share and send the link to your players, or save the play for later.']]],
+    free: ['One court of your choice, for example padel.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
+    faq: [
+      ['Is there a free padel tactics board?', "Yes. CourtDraw is free on one court of your choice, for example padel, with 3 saved plays and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw padel plays online?', 'Open the padel court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the ball, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Can I draw a ball off the glass?', 'Yes. Draw one arrow to the glass and a second one from there. The back glass play in the library shows how it looks.'],
+      ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Padel Plays Free',
+    // What stood here was a number nobody has measured, or a term no padel coach uses.
+    words: [
+      [/transforms every rally into a chess match of angles, glass rebounds, and positioning\. Most coaching mistakes happen because players don't understand the geometry — where the bandeja should land, which glass angle to exploit, when to lob and when to attack\. CourtDraw's padel board lets you diagram all of it, show real 2v2 positioning, and share plays before players step on court\./, 'makes every rally a question of angles and places: where the bandeja should land, which glass the ball will reach, when to lob and when to attack. On the padel board in CourtDraw you draw it with all four players and share it before they step on court.'],
+      [/Padel coaching revolves around three tactical principles:/, 'Most padel tactics come back to three ideas:'],
+      [/Every tactical concept you teach traces back to one or more of these pillars, and a visual board makes it dramatically easier for players to understand how they connect\./, 'A drawing shows your players how they belong together.'],
+      [/Winning padel pairs spend the majority of each point at or near the net\. The goal is to move forward after every opportunity and force the opponents to lob or play defensively from the back glass\. [\s\S]*?a lob that lands short\./, 'The pair at the net has the better place: it can volley down, while the other pair has to defend from the back glass. So move forward together whenever you get the chance. Draw both partners at the same distance, close enough to the net to volley and far enough from it to reach a lob. Then show how they move sideways together when the ball goes wide, so that no gap opens in the middle.'],
+      [/When you diagram the <strong>4-2 net squeeze<\/strong> on CourtDraw, you can show how both players press forward as the opponent plays a defensive ball, closing the available angle to just the lob or the chiquita\. Show this in two steps, or as an animation with Pro: first the opponents' ball, then the net pair's advance\./, 'Draw also how both players step closer when the others have to play a low or late ball, so that only the lob or the chiquita is left. With Pro you can show it in two steps: first the ball of the other pair, then your way forward.'],
+      [/are fundamentally tactical rather than just technical\. The bandeja is a controlled overhead hit with sidespin that lands deep in the opponent's court and bounces into the side glass; it maintains net position while neutralising a lob\. The víbora is a more aggressive version hit with more wrist snap and a sharper angle toward the side glass\./, 'are played to keep the net, not to finish the point. The bandeja is a controlled overhead with slice that lands deep and stays low after the glass. The víbora is hit faster and with more sidespin, towards the side glass, and puts the other pair under more pressure.'],
+      [/Coaches often struggle to explain when to choose one over the other\. On CourtDraw you can draw the intended ball path, the anticipated glass rebound angle, and the net position the hitting player recovers to after each shot — making the decision tree concrete\./, 'Which one to play depends on the lob. Draw the path of the ball, where it comes off the glass, and the place at the net the player goes back to after the shot.'],
+      [/When caught at the back glass, a team's escape route is almost always the <strong>deep central lob<\/strong>\. The key is not just the shot itself but what both players do immediately after: they must sprint forward together as a unit and attempt to regain net position before the opponents can put away the smash\. [\s\S]*?rarely fills\./, 'From the back glass the usual way out is a <strong>high, deep lob</strong>. What both players do after it matters as much as the shot: when the net pair has to turn and run back, both go forward together and take the net. Draw both paths, the place where the lob should land and where the two stop.'],
+      [/The <strong>lob-to-net recovery triangle<\/strong>[\s\S]*?short reply\./, 'Show the other case too: if the lob is <strong>too short</strong>, nobody goes forward. Both stay back and get ready for the smash and for the ball that comes off the glass.'],
+      [/The <strong>diagonal cross<\/strong> — [\s\S]*?in match conditions\./, 'A <strong>cross-court ball</strong> that bounces near the side wall and then touches the glass is hard to take: the other player has to hit it early or wait for it to come off the wall. Draw the bounce, the way off the glass, and how your pair moves in behind the ball.'],
+      [/Wall rebounding is also central to defence: [\s\S]*?in training\./, 'In defence the back glass gives you time. Let a deep ball bounce and come off the glass, and play it when it is in front of you. Draw the place where the player waits, with enough room behind the ball.'],
+      [/The key tactical question is: where does the serving pair position themselves after the serve to maximise net pressure\? [\s\S]*?with the chiquita\./, 'It is hit below the waist after a bounce, and its main use is to let the server join the partner at the net. Draw the path of the server, where the partner at the net stands, and who takes a return through the middle.'],
+    ],
+  },
+  Tennis: {
+    file: 'tennis-tactics-board/index.html', board: '/app?court=tennis_singles', slim: true,
+    title: 'Tennis Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free online tennis tactics board for singles and doubles. Draw serve patterns, rally drills, and net-play sequences. Works on iPad offline. No install needed.',
+    small: 'Free online tennis tactics board', h1: 'Tennis Tactics Board for Singles and Doubles',
+    line: 'Draw serve patterns, rallies and net play, and send them to your players by link.',
+    button: 'Start Drawing Free', play: ['tennis_serve_wide', 'Open Wide Serve and Open Court'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#tennis', alt: 'A wide serve drawn on a singles court in CourtDraw: the returner is pulled off the court, and the server plays the next ball into the open side.' },
+    benefits: [
+      ['A singles court and a doubles court', 'The players are on it already. Drag them, and draw the ball and the footwork.'],
+      ['The pattern stays after the lesson', 'Send the drawing by link. Your player looks at it again before the match, with nothing to install.'],
+      ['Start from a tennis play', 'Open serve and volley, the inside-out forehand or the I-formation, then change it for your player.']],
+    how: ['How to Draw a Tennis Pattern Online', [
+      ['Open the court', 'Choose singles or doubles and drag the players to where the point begins.'],
+      ['Draw the point', 'A solid arrow for each shot, a dashed arrow for each run. Or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your player, or save the play for later.']]],
+    free: ['One court of your choice, for example tennis singles.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
+    faq: [
+      ['Is there a free tennis tactics board?', "Yes. CourtDraw is free on one court of your choice, for example tennis singles, with 3 saved plays and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw tennis plays online?', 'Open the singles or the doubles court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the ball, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Is there a doubles court?', 'Yes, with four players on it. Singles and doubles are two courts: Free covers one of your choice, Pro opens them all.'],
+      ['Can I use it for group lessons with children?', 'Yes. Tap Players to add as many as you need, and draw who feeds, who hits and where everybody runs next.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Tennis Plays Free',
+    // What stood here was not right on a tennis court, or a claim nobody has measured.
+    words: [
+      [/Modern tennis is won by recognising patterns and executing the right response under pressure\. A player who understands/, 'Good players know the next ball before they hit this one. Take'],
+      [/hitting a wide serve in the deuce court and following it up with an inside-out forehand to the open court — will consistently wrong-foot opponents who are trained only to react\. Diagramming that pattern on an accurate court helps the player visualise both the geometry and the footwork required\./, 'a wide serve on the deuce side, and then a forehand into the side the returner has left. Drawn on a court, the player sees why it works: where the other one has to run, and where to stand for the second ball.'],
+      [/CourtDraw's tennis board covers everything a coach needs:/, 'What you can draw:'],
+      [/In singles, court geometry is everything\. The <strong>geometric centre of the baseline<\/strong>[\s\S]*?verbal instruction alone\./, 'In singles the right place to wait is <strong>not always the middle of the baseline</strong>. It is the middle of all the balls the other player can hit from there. After a cross-court ball that place is a little to your own side of the centre mark. After a ball down the line it is on the other side, so you have further to run. Draw both, and your player sees why cross-court is the safer choice.'],
+      [/running around a backhand to hit a forehand cross-court, then closing to the net or staying back depending on the reply\./, 'the player runs around the backhand and hits the forehand diagonally into the other backhand corner (with two right-handers). Show where the next ball goes if the reply is short.'],
+      [/<strong>Serve wide \+ crosscourt forehand<\/strong> — the deuce-side combination that opens the court\./, '<strong>Serve wide, then the open court</strong> — the serve pulls the returner off the court, and the next ball goes to the other side.'],
+      [/Doubles introduces three-dimensional positioning that many players never fully grasp\. The/, 'In doubles every step of one player changes the job of the partner. The'],
+      [/can be complex to explain verbally\. On CourtDraw's doubles court you can show all four players simultaneously, draw the net player's poach path, and illustrate the server's recovery angle after the serve\./, 'is easier to show than to tell. On the <a href="/app?court=tennis_doubles">doubles court</a> you see all four players: draw the way of the net player, and where the server goes to cover the other side.'],
+      [/both players start on the same side of the centre mark, with the net player crouching; the server signals which direction the net player will poach\./, 'the server stands near the centre mark and the net player crouches at the centre line in front. Before the point the two agree which side the net player takes; the server covers the other one.'],
+      [/server and net player on the same side to neutralise a strong cross-court return\./, 'server and net player start on the same side, so that the cross-court return goes to the net player. The server runs to the empty side after the serve.'],
+      [/which return patterns make a poach high-percentage, and how the serving partner covers the open court\./, 'which returns are worth a poach, and how the server covers the side that is left open.'],
+      [/positioning and recovery when the opponents attack with a lob\./, 'who runs back, who changes sides, and where both stand afterwards.'],
+      [/With Pro, CourtDraw's phase system lets you build a play step by step — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board\. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams\./, 'With Pro you build your own play in up to 5 steps: the serve, the return, the run, the volley. Then you press Play and it moves. That helps most with the approach to the net, where your player has to see that the split-step comes at the moment the other player hits.'],
+    ],
+  },
 };
 
 const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
@@ -428,6 +554,9 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
   // A play close to the goal is wider than it is high, also on an upright phone.
   const [, , across, high] = top.upright('', '').match(/viewBox="([^"]*)"/)[1].split(' ').map(Number), shape = across / high;
   const broad = shape > 1.1 ? `    .device .upright { height: min(420px, 74vw, calc((100vw - 70px) / ${shape.toFixed(3)})); }\n    @media (min-width: 1000px) { .device .wide { height: 420px; } }\n` : '';
+  // A long, slim court (`slim`) gets more height on a phone, and leaves room for the heading beside it on a computer.
+  const flat = top.flat('', '', pic.wide).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number), long = flat[2] / flat[3];
+  const slim = ad.slim ? `    @media (max-width: 680px) { .device .upright { height: min(420px, 92vw); } }\n    @media (min-width: 1000px) { .device .wide { height: ${Math.round(540 / long)}px; } }\n` : '';
   // The formations of the app stand in the first box: under the picture they push the play down on a phone.
   const chipsOf = court => `\n      <ul class="chips">${getFormations(court).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>`;
   const item = ([h, p], tag) => `<${tag}>${heading(h)}</${tag}>\n        <p>${esc(p)}</p>`;
@@ -547,7 +676,7 @@ ${related}
     return a + JSON.stringify(data, null, 2).replace(/</g, '\\u003c') + z;
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
-  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
+  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
   page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${START}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=/g, 'href="/app?court=');
 }

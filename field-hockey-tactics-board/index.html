@@ -7,7 +7,7 @@
   <meta charset="UTF-8" />
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Field Hockey Tactics Board — Draw & Share Plays | CourtDraw</title>
+  <title>Field Hockey Tactics Board — Draw &amp; Share Plays | CourtDraw</title>
   <meta name="description" content="Free online field hockey tactics board for coaches. Draw penalty corner routines, high press, 3-5-2 formations, and circle attack patterns. Works on iPad." />
   <link rel="canonical" href="https://courtdraw.app/field-hockey-tactics-board/" />
   <meta property="og:type" content="website" />
@@ -30,14 +30,14 @@
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet"></noscript>
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "CourtDraw \u2014 Field Hockey Tactics Board",
+      "name": "CourtDraw — Field Hockey Tactics Board",
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Web",
       "url": "https://courtdraw.app/courtdraw-app.html",
@@ -79,7 +79,7 @@
           "name": "Is there a free field hockey tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Field Hockey tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, for example the field hockey pitch, with 3 saved plays and sharing by link. You don't need an account or a card to start."
           }
         },
         {
@@ -87,15 +87,31 @@
           "name": "How do I draw field hockey plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Field Hockey court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open the field hockey pitch, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link."
           }
         },
         {
           "@type": "Question",
-          "name": "Does the field hockey tactics board work on iPad and offline?",
+          "name": "Which field hockey formations are ready to use?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "4-3-3, 4-4-2, 3-4-3 and 3-3-3-1, each with a goalkeeper. For a 3-5-2, start from the 3-4-3 and move one forward back."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there an indoor hockey court too?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, indoor hockey has a court and a team of its own. Free covers one court of your choice, Pro opens them all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on iPad and offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -204,6 +220,67 @@
     .sp-cta { text-align: center; padding: 80px 0; }
     .sp-cta h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
     .sp-cta p { color: var(--muted); max-width: 480px; margin: 0 auto 36px; }
+    /* first screen, benefits and plans: scripts/ad-pages.mjs */
+    .ad-hero { padding: 28px 0 48px; text-align: center; }
+    .ad-hero .small { color: #93c5fd; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+    .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
+    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
+    .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
+    .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .breadcrumb nav { background: none; border: 0; }
+    .sp-benefits { padding-top: 16px; }
+    .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+    .device svg { display: block; border-radius: 16px; }
+    .device .wide { display: none; }
+    .device .upright { width: auto; height: min(420px, 74vw); }
+    .chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    .chip { padding: 5px 12px; border: 1px solid var(--border2); border-radius: 100px; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; }
+    .ad-hero .says { width: 0; min-width: min(100%, 290px); margin: 0 auto; }
+    .ad-hero .says .hero-say { max-width: none; }
+    .says .under-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 2px; }
+    .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .says #hero-again { padding: 0; }
+    @media (max-width: 680px) {   /* the play as high as possible: the line about the free court under it, as on the homepage */
+      .ad-hero .container { display: flex; flex-direction: column; }
+      .ad-hero .container > :first-child { display: contents; }
+      .ad-hero .btn-primary { align-self: center; }
+      .ad-hero .under { order: 1; margin-top: 10px; }
+    }
+    @media (min-width: 681px) {
+      .device .upright { display: none; }
+      .device .wide { display: block; width: auto; height: min(400px, 46vw); max-width: 100%; }
+    }
+    @media (min-width: 1000px) {
+      .ad-hero { padding: 56px 0 64px; }
+      .ad-hero .container { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px 48px; text-align: left; }
+      .ad-hero .line { margin-left: 0; }
+      .ad-hero .play { display: block; padding-left: 0; }
+      .device { margin-top: 0; }
+      .ad-hero .container > :first-child { margin-bottom: 107px; }   /* beside the picture, not beside its sentence */
+      .device .wide { height: 340px; }
+    }
+    .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+    .box { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; }
+    .box h2, .box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+    .box p, .box li { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; }
+    .box ul { padding-left: 20px; }
+    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }
+    .whole { white-space: nowrap; }
+    .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
+    .plans-line { text-align: center; color: #cbd5e1; margin-top: 24px; }
+    .picture [data-ball], .picture:not(.ready) .hero-say, #hero-again { visibility: hidden; }
+    .picture.ready [data-ball] { visibility: visible; }
+    .hero-say { display: grid; max-width: 330px; margin: 14px auto 0; color: #e2e8f0; font-size: 0.95rem; line-height: 1.4; }
+    .hero-say p { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
+    .hero-say p.now { visibility: visible; }
+    .hero-say b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #1e3a8a; color: #fff; font-size: 0.8em; line-height: 20px; text-align: center; }
+    #hero-again { min-height: 44px; padding: 0 16px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    #hero-again.on { visibility: visible; }
+    .device .upright { height: min(420px, 74vw, calc((100vw - 70px) / 1.227)); }
+    @media (min-width: 1000px) { .device .wide { height: 420px; } }
+    /* end of first screen, benefits and plans */
   </style>
 </head>
 <body>
@@ -236,7 +313,7 @@
     </div>
     <div class="nav-cta">
       <a href="/login.html" class="btn btn-ghost" style="padding:9px 18px;font-size:.875rem;">Sign in</a>
-      <a href="/courtdraw-app.html?court=field_hockey" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
+      <a href="/app?court=field_hockey" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
     </div>
   </div>
 </nav>
@@ -254,62 +331,30 @@
 </div>
 
 <main>
-<section class="sp-hero">
+<section class="sp-hero ad-hero">
   <div class="container">
-    <div class="sp-hero-badge">
-      <span class="badge"><span class="badge-dot"></span>🏑 Field Hockey</span>
+    <div>
+      <p class="small">Free online field hockey tactics board</p>
+      <h1>Field Hockey Tactics Board and Formation Maker</h1>
+      <p class="line">Draw penalty corners, your press and your attack, and send them to your team by link.</p>
+      <a href="/app?court=field_hockey" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <div><a href="/app?play=fieldhockey_penalty_corner" class="play">Open the Penalty Corner</a></div>
+      <p class="under">Free on one pitch. No download, no account, no card.</p>
     </div>
-    <h1>Field Hockey Tactics Board</h1>
-    <div class="sp-hero-sub">
-      <p>Field hockey is a high-tempo, highly structured sport where tactical preparation directly translates to on-pitch execution. The penalty corner routine, the high-press trigger, and the circle entry combination all require visual rehearsal before players can execute them reliably under pressure. CourtDraw's field hockey board gives you an accurate pitch view with the shooting circles marked so you can diagram every set piece and tactical system precisely.</p>
-    </div>
-    
-    
-    <div class="sp-hero-actions" style="margin-top:28px;">
-      <a href="/courtdraw-app.html?court=field_hockey" class="btn btn-primary btn-lg">Start Drawing Field Hockey Free →</a>
-      <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
-    </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <div class="picture">
+      <div class="device" role="img" aria-label="A penalty corner drawn on a hockey pitch in CourtDraw: the ball is pushed out and stopped, one player shoots and another runs in for the rebound.">
+      <svg class="upright" aria-hidden="true" data-moves="" viewBox="130 669 340 277" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="101" y="60" width="798" height="480" fill="#2d6a4f"/><rect x="101" y="60" width="798" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="145" y1="54" x2="145" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="145" y1="540" x2="145" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="54" x2="188" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="540" x2="188" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="54" x2="232" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="540" x2="232" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="54" x2="276" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="540" x2="276" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="54" x2="319" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="540" x2="319" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="54" x2="363" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="540" x2="363" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="54" x2="407" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="540" x2="407" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="54" x2="450" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="540" x2="450" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="54" x2="494" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="540" x2="494" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="54" x2="538" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="540" x2="538" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="54" x2="581" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="540" x2="581" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="54" x2="625" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="540" x2="625" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="54" x2="669" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="540" x2="669" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="54" x2="712" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="540" x2="712" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="54" x2="756" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="540" x2="756" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="54" x2="800" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="540" x2="800" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="54" x2="843" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="540" x2="843" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="54" x2="887" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="540" x2="887" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="104" x2="101" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="104" x2="905" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="147" x2="101" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="147" x2="905" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="191" x2="101" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="191" x2="905" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="235" x2="101" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="235" x2="905" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="278" x2="101" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="278" x2="905" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="322" x2="101" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="322" x2="905" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="365" x2="101" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="365" x2="905" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="409" x2="101" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="409" x2="905" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="453" x2="101" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="453" x2="905" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="496" x2="101" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="496" x2="905" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><line x1="301" y1="60" x2="301" y2="540" stroke="white" stroke-width="1.5"/><line x1="699" y1="60" x2="699" y2="540" stroke="white" stroke-width="1.5"/><circle cx="500" cy="300" r="3" fill="white"/><path d="M101,156 A128,128 0 0,1 229,284 L229,316 A128,128 0 0,1 101,444" fill="none" stroke="white" stroke-width="2"/><path d="M101,121 A163,163 0 0,1 264,284 L264,316 A163,163 0 0,1 101,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><path d="M899,156 A128,128 0 0,0 771,284 L771,316 A128,128 0 0,0 899,444" fill="none" stroke="white" stroke-width="2"/><path d="M899,121 A163,163 0 0,0 736,284 L736,316 A163,163 0 0,0 899,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><rect x="101" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="883" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><circle cx="157" cy="300" r="4" fill="white"/><circle cx="843" cy="300" r="4" fill="white"/><g data-a="0"><defs><marker id="up-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M899,197 L760,335" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="up-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M760,335 L785,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="up-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M705,290 L785,300" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="up-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M785,300 L899,308" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#up-u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="up-u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M755,215 L855,270" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u5)" stroke-linecap="round"/></g><g data-a="5"><defs><marker id="up-u6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M910,350 L810,335" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u6)" stroke-linecap="round"/></g><g data-ball="" data-size="0.89" transform="translate(918.6 177.4)"><g class="ball" transform="translate(0 0) rotate(-90) scale(0.89)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" fill="white" stroke="#CCC" stroke-width="1.5"/><circle cx="9.5" cy="9.5" r="2" fill="rgba(255,255,255,0.7)"/></svg></g></g><g data-t="4"><g class="player" transform="translate(910 300) rotate(-90) scale(0.89)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="6"><g class="player" transform="translate(910 400.02) rotate(-90) scale(0.89)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">D2</text></g></g><g data-t="7"><g class="player" transform="translate(910 250.02) rotate(-90) scale(0.89)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">D3</text></g></g><g data-t="0"><g class="player" transform="translate(899 196.98) rotate(-90) scale(0.89)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="system-ui">INJ</text></g></g><g data-t="1"><g class="player" transform="translate(760 334.98) rotate(-90) scale(0.89)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="system-ui">STP</text></g></g><g data-t="5"><g class="player" transform="translate(910 349.98) rotate(-90) scale(0.89)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">D1</text></g></g><g data-t="2"><g class="player" transform="translate(705 289.98) rotate(-90) scale(0.89)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="system-ui">HIT</text></g></g><g data-t="3"><g class="player" transform="translate(755 214.98000000000002) rotate(-90) scale(0.89)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="system-ui">FWD</text></g></g></g></svg>
+      <svg class="wide" aria-hidden="true" data-moves="" viewBox="560 110 386.4 380" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="101" y="60" width="798" height="480" fill="#2d6a4f"/><rect x="101" y="60" width="798" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="145" y1="54" x2="145" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="145" y1="540" x2="145" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="54" x2="188" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="540" x2="188" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="54" x2="232" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="540" x2="232" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="54" x2="276" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="540" x2="276" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="54" x2="319" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="540" x2="319" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="54" x2="363" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="540" x2="363" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="54" x2="407" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="540" x2="407" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="54" x2="450" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="540" x2="450" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="54" x2="494" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="540" x2="494" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="54" x2="538" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="540" x2="538" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="54" x2="581" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="540" x2="581" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="54" x2="625" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="540" x2="625" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="54" x2="669" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="540" x2="669" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="54" x2="712" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="540" x2="712" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="54" x2="756" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="540" x2="756" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="54" x2="800" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="540" x2="800" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="54" x2="843" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="540" x2="843" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="54" x2="887" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="540" x2="887" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="104" x2="101" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="104" x2="905" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="147" x2="101" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="147" x2="905" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="191" x2="101" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="191" x2="905" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="235" x2="101" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="235" x2="905" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="278" x2="101" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="278" x2="905" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="322" x2="101" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="322" x2="905" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="365" x2="101" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="365" x2="905" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="409" x2="101" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="409" x2="905" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="453" x2="101" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="453" x2="905" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="496" x2="101" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="496" x2="905" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><line x1="301" y1="60" x2="301" y2="540" stroke="white" stroke-width="1.5"/><line x1="699" y1="60" x2="699" y2="540" stroke="white" stroke-width="1.5"/><circle cx="500" cy="300" r="3" fill="white"/><path d="M101,156 A128,128 0 0,1 229,284 L229,316 A128,128 0 0,1 101,444" fill="none" stroke="white" stroke-width="2"/><path d="M101,121 A163,163 0 0,1 264,284 L264,316 A163,163 0 0,1 101,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><path d="M899,156 A128,128 0 0,0 771,284 L771,316 A128,128 0 0,0 899,444" fill="none" stroke="white" stroke-width="2"/><path d="M899,121 A163,163 0 0,0 736,284 L736,316 A163,163 0 0,0 899,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><rect x="101" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="883" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><circle cx="157" cy="300" r="4" fill="white"/><circle cx="843" cy="300" r="4" fill="white"/><g data-a="0"><defs><marker id="wide-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M899,197 L760,335" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="wide-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M760,335 L785,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="wide-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M705,290 L785,300" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="wide-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M785,300 L899,308" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#wide-c4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="wide-c5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M755,215 L855,270" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c5)" stroke-linecap="round"/></g><g data-a="5"><defs><marker id="wide-c6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M910,350 L810,335" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c6)" stroke-linecap="round"/></g><g data-ball="" data-size="0.89" transform="translate(918.6 177.4)"><g class="ball" transform="translate(0 0) scale(0.89)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" fill="white" stroke="#CCC" stroke-width="1.5"/><circle cx="9.5" cy="9.5" r="2" fill="rgba(255,255,255,0.7)"/></svg></g></g><g data-t="4"><g transform="translate(910 300) scale(0.89)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="6"><g transform="translate(910 400.02) scale(0.89)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D2</text></g></g><g data-t="7"><g transform="translate(910 250.02) scale(0.89)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D3</text></g></g><g data-t="0"><g transform="translate(899 196.98) scale(0.89)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui">INJ</text></g></g><g data-t="1"><g transform="translate(760 334.98) scale(0.89)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui">STP</text></g></g><g data-t="5"><g transform="translate(910 349.98) scale(0.89)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D1</text></g></g><g data-t="2"><g transform="translate(705 289.98) scale(0.89)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui">HIT</text></g></g><g data-t="3"><g transform="translate(755 214.98000000000002) scale(0.89)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui">FWD</text></g></g></svg>
+      </div>
+      <div class="says">
+      <div class="hero-say"><p><b>1</b> INJ pushes the ball from the back line to STP outside the circle.</p><p><b>2</b> STP stops the ball and moves it just inside the circle. <b>3</b> HIT steps in and meets the ball. <b>4</b> D1 runs out towards the ball.</p><p><b>5</b> HIT shoots straight at goal. <b>6</b> FWD runs in for the rebound.</p></div>
+      <div class="under-play"><a href="/plays/#field-hockey">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
+      </div>
+      <script type="application/json" id="hero-moves">{"play":"fieldhockey_penalty_corner","ball":[899,196.98],"beside":[22,-22],"beats":[{"ms":900,"run":[],"lines":[0],"ball":[[899,196.98],[760,335]],"held":[1,1]},{"ms":900,"run":[[2,[[705,289.98],[785,300]]],[5,[[910,349.98],[810,335]]]],"lines":[1,2,5],"ball":[[760,335],[785,300]],"held":[1,1]},{"ms":900,"run":[[3,[[755,214.98],[855,270]]]],"lines":[3,4],"ball":[[785,300],[873.1,306.2]],"held":[1,0]}],"read":[3630,5856,3294]}</script>
   </div>
 </section>
 
-<section class="sp-section sp-content">
-  <div class="container">
-    <div class="sp-body">
-      <h2>Penalty Corner Routines</h2>
-<p>The penalty corner is field hockey's most structured and rehearsed moment — every player has an exact position and role, and the execution window from injection to shot is typically under three seconds. At elite level, teams rehearse five or six corner variations. Two to diagram immediately:</p>
-<ul>
-<li><strong>Drag flick</strong> — the most common and most dangerous corner option; injector pushes hard to the top of the circle, the "stopper" traps the ball, and the "flicker" executes a drag flick aimed at the post or corner of the goal. Show the stopper's position relative to the top of the D, the flicker's run, and the runners blocking defensive outlets.</li>
-<li><strong>Short corner</strong> — a pass variation; instead of a direct shot, the stopper passes sideways to a second player who shoots first-time from a different angle. Show the second shooter's starting position and run path.</li>
-</ul>
-<p>Also diagram the defensive corner structure — five players defending at the goal line before the injection, their sprint paths to pressure the shot, and the goalkeeper's angle positioning for each shot type.</p>
-<h2>Formation Play</h2>
-<p>The standard 3-5-2 (three defenders, five midfielders, two forwards) creates defensive compactness while giving the midfield freedom to both support attack and press defensively. Diagram the 3-5-2's key spatial relationships:</p>
-<ul>
-<li>The three defenders' line spacing relative to the shooting circle</li>
-<li>The midfield five's press triggers when the opponent has the ball in their defensive third</li>
-<li>The two forwards' role in the press (first and second presser) and their position when the team is in defensive shape</li>
-</ul>
-<h2>High Press System</h2>
-<p>The high press in field hockey is most effective from corner presses after a sideline deflection or when the ball is played back to the goalkeeper. The key principles to diagram:</p>
-<ul>
-<li><strong>Press trigger</strong> — the exact moment to press (back pass to goalkeeper, goalkeeper receiving, defender under pressure on the sideline).</li>
-<li><strong>First presser</strong> — forward or midfielder who attacks the ball carrier immediately; position should cut off the easiest lateral pass option.</li>
-<li><strong>Second presser</strong> — covers the primary pass option; forces the ball backward or toward the sideline.</li>
-</ul>
-<h2>Circle Attack</h2>
-<p>Creating circle entries is the central challenge of field hockey attacking play. Three common entry patterns:</p>
-<ul>
-<li><strong>Diagonal injection</strong> — winger runs at the defender diagonally and injects the ball into the circle for a forward running from depth.</li>
-<li><strong>Overload and switch</strong> — three players overload one side of the circle, forcing the defence to shift; a quick switch to the opposite side creates a shooting position from the opposite post.</li>
-<li><strong>Reverse stick switch</strong> — a pass to the left channel where a right-footed attacker runs onto the ball and reverse-stick injects into the circle from a sharp angle.</li>
-</ul>
-    </div>
-  </div>
-</section>
-
-
-  <section class="sp-section sp-plays">
+<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
         <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
@@ -418,33 +463,100 @@
     </div>
   </section>
 
-<section class="sp-section sp-how">
+<section class="sp-section sp-benefits">
+  <div class="container three">
+      <div class="box">
+        <h2>Eleven a side, already in shape</h2>
+        <p>Pick one of four formations for both teams and drag each player from there.</p>
+      <ul class="chips"><li class="chip">4-3-3</li><li class="chip">4-4-2</li><li class="chip">3-4-3</li><li class="chip">3-3-3-1</li></ul>
+      </div>
+      <div class="box">
+        <h2>A job for everybody at the corner</h2>
+        <p>Who pushes, who stops, who shoots: your players look it up on their phone before the match.</p>
+      </div>
+      <div class="box">
+        <h2>Start from a hockey play</h2>
+        <p>Open the give-and-go into the circle, the switch around the back or the press, then change it for your team.</p>
+      </div>
+  </div>
+</section>
+
+<section class="sp-section sp-how steps">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>How to Draw a Hockey Corner or Play Online</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
-        <h3>Choose Field Hockey</h3>
-        <p>Open CourtDraw and select the Field Hockey court. The board loads instantly in your browser — no install, no account required.</p>
+        <h3>Open the pitch</h3>
+        <p>Both teams are on it. For a corner, keep the players who take part and leave the others off.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
-        <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
+        <h3>Draw the play</h3>
+        <p>The ball travels along solid arrows, players along dashed arrows. Or change a ready-made play.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
-        <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <h3>Send it</h3>
+        <p>Tap Share and send the link to your team, or save the play for later.</p>
       </div>
-      <div class="how-step">
-        <div class="how-num">4</div>
-        <h3>Share</h3>
-        <p>Share a play by link or export it as a PNG, free on every plan. Players open it on their phone, with nothing to download. PDF is part of Pro.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sp-section sp-plans">
+  <div class="container">
+    <div class="section-header">
+      <h2>What Is Free, and What Pro Adds</h2>
+    </div>
+    <div class="three">
+      <div class="box">
+        <h3>Free</h3>
+        <ul><li>One court of your choice, for example the field hockey pitch.</li><li>3 saved plays</li><li>Watch 2 plays in each of 15 sports move, step by step</li><li>Every ready-made play to open</li><li>Formations</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
       </div>
+      <div class="box">
+        <h3>Pro adds</h3>
+        <ul><li>All 38 courts</li><li>Watch all 106 plays move, step by step</li><li>Training Sessions: plan it, start it on court, send it by link</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
+      </div>
+    </div>
+    <p class="plans-line">Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.</p>
+  </div>
+</section>
+
+<section class="sp-section sp-content">
+  <div class="container">
+    <div class="sp-body">
+<p>Field hockey is fast, and much of it can be prepared: the penalty corner, the moment to press and the way into the circle. Players who have seen it drawn know where to run. CourtDraw's field hockey pitch has the circles, the 23-metre lines and the penalty spots.</p>
+<h2>Penalty Corner Routines</h2>
+<p>At a penalty corner every player has a place and a job, and it all happens in a few seconds. Two ways to play it:</p>
+<ul>
+<li><strong>Drag flick</strong> — the injector pushes the ball to the top of the circle, the stopper stops it just outside, and the flicker drags it in and flicks at goal. A flick may go high. If the first shot is a hit, it has to cross the line no higher than the backboard.</li>
+<li><strong>Slip to the side</strong> — instead of a direct shot, the ball goes sideways to a second player who shoots first-time from a different angle. Show the second shooter's starting position and run path.</li>
+</ul>
+<p>Also draw your own defence: at most five players, the goalkeeper among them, wait behind the back line until the ball is pushed out. Show who runs at the shooter, who covers the slip and who stays at the post.</p>
+<h2>Formation Play</h2>
+<p>A 3-5-2 has three defenders, five midfielders and two forwards: many players in the middle, and a lot of running for the two on the outside. Three things to draw:</p>
+<ul>
+<li>The three defenders' line spacing relative to the shooting circle</li>
+<li>The midfield five's press triggers when the opponent has the ball in their defensive third</li>
+<li>The two forwards' role in the press (first and second presser) and their position when the team is in defensive shape</li>
+</ul>
+<h2>High Press System</h2>
+<p>The high press works best when the other team has little space: near the sideline in its own half, or when the ball goes back towards its goal. Three things to draw:</p>
+<ul>
+<li><strong>Press trigger</strong> — the exact moment to press (a pass back, a bad first touch, a defender with the ball near the sideline).</li>
+<li><strong>First presser</strong> — forward or midfielder who attacks the ball carrier immediately; position should cut off the easiest lateral pass option.</li>
+<li><strong>Second presser</strong> — covers the primary pass option; forces the ball backward or toward the sideline.</li>
+</ul>
+<h2>Circle Attack</h2>
+<p>A goal counts only when an attacker has touched the ball inside the circle, so an attack has to get it in there first. Three ways:</p>
+<ul>
+<li><strong>Diagonal pass</strong> — the winger runs at the defender and passes diagonally into the circle for a forward running from depth.</li>
+<li><strong>Overload and switch</strong> — three players overload one side of the circle, forcing the defence to shift; a quick switch to the opposite side creates a shooting position from the opposite post.</li>
+<li><strong>Along the back line</strong> — the winger carries the ball along the back line and pulls it back towards the penalty spot. From the left this needs the reverse stick or a turn.</li>
+</ul>
     </div>
   </div>
 </section>
@@ -452,21 +564,28 @@
 <section class="sp-section sp-faq">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>FAQ</span>
       <h2>Field Hockey Tactics Board — Questions</h2>
     </div>
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free field hockey tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Field Hockey board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, for example the field hockey pitch, with 3 saved plays and sharing by link. You don&#39;t need an account or a card to start.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw field hockey plays online?</h3>
-        <p>Open CourtDraw, select the Field Hockey court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open the field hockey pitch, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Which field hockey formations are ready to use?</h3>
+        <p>4-3-3, 4-4-2, 3-4-3 and 3-3-3-1, each with a goalkeeper. For a 3-5-2, start from the 3-4-3 and move one forward back.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is there an indoor hockey court too?</h3>
+        <p>Yes, indoor hockey has a court and a team of its own. Free covers one court of your choice, Pro opens them all.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -505,14 +624,11 @@
   </div>
 </section>
 
-
-
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
-    <h2>Start Drawing <span class="gradient-text">Field Hockey Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
-    <a href="/courtdraw-app.html?court=field_hockey" class="btn btn-primary btn-lg">Open Field Hockey Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <h2>Start Drawing Field Hockey Plays Free</h2>
+    <p>Free on one pitch. No download, no account, no card.</p>
+    <a href="/app?court=field_hockey" class="btn btn-primary btn-lg">Start Drawing Free</a>
   </div>
 </section>
 
@@ -582,6 +698,31 @@
     </div>
   </div>
 </footer>
+
+<!-- moving -->
+<script>
+// The play at the top runs once, when the page is there and somebody can see it.
+addEventListener('load', function () {
+  var picture = document.querySelector('.picture'), again = document.getElementById('hero-again'), says = [].slice.call(document.querySelectorAll('.hero-say p')), moves = JSON.parse(document.getElementById('hero-moves').textContent), s = document.createElement('script');
+  s.src = '/src/play-motion.js';
+  s.onload = function () {
+    var motion = playMotion({ moves: moves, read: moves.read, svgs: [].slice.call(picture.querySelectorAll('[data-moves]')), show: function (now) {
+      says.forEach(function (p, i) { p.classList.toggle('now', i === now.at); });
+      again.classList.toggle('on', now.over && !now.playing);
+    } });
+    picture.classList.add('ready');
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
+    if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
+    // It rests while it is out of sight.
+    new IntersectionObserver(function (seen) {
+      var inView = seen[seen.length - 1].isIntersecting;
+      if (inView && !motion.playing() && !motion.over()) motion.play(); else if (!inView && motion.playing()) motion.stop();
+    }, { threshold: 0.35 }).observe(picture.querySelector('.device'));
+  };
+  document.head.appendChild(s);
+});
+</script>
+<!-- /moving -->
 
 </body>
 </html>

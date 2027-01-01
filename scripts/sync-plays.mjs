@@ -72,7 +72,9 @@ export async function files(root) {
   }));
   const home = homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'));
   const pe = pePage(root, out.find(([f]) => f === AD.Basketball.file)[1], home[0][1], plays, (title, own, line) => list('', own, esc, playToSvg, line, title), require('./netlify/functions/_play-render.js'));
-  const pages = playPages(root, out.find(([f]) => f.startsWith('field-hockey'))[1]);
+  // Head, menu and footer come from a sport page that is not in AD: those have a first screen of their own.
+  const plain = out.find(([f]) => f.startsWith('badminton')); if (Object.values(AD).some(a => a.file === plain[0])) throw new Error('sync-plays: take the frame of the play pages from another sport');
+  const pages = playPages(root, plain[1]);
   const made = [...out, ...home, [PE_FILE, pe], ...pages].map(([f, text]) => [f, counted(text, plays)]), known = new Set(made.map(([f]) => path.normalize(f)));
   return [...made, ...textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).filter(([, text]) => counted(text, plays) !== text).map(([f, text]) => [f, counted(text, plays)])];
 }

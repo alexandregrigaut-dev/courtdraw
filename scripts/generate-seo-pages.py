@@ -1854,7 +1854,7 @@ def build_sitemap():
 # ─── GENERATE ────────────────────────────────────────────────────────────────
 
 # These two are written by scripts/ad-pages.mjs.
-AD_PAGES = ('basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football')
+AD_PAGES = ('basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football', 'field-hockey', 'padel', 'tennis')
 for sport in SPORTS:
   if sport['slug'] in AD_PAGES:
     continue
