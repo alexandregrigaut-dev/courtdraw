@@ -34,7 +34,7 @@ const SECONDS = {
   'smoke.mjs': 435, 'watch-window.mjs': 310, 'paywall-recovery.mjs': 285, 'match-day-app.mjs': 220, 'phone-bars.mjs': 190, 'plays.mjs': 185,
   'who-is-on.mjs': 175, 'toolbar-tidy.mjs': 150, 'cookie-choice.mjs': 130, 'phone-board.mjs': 120, 'play-shared.mjs': 240, 'first-use.mjs': 110,
   'follow-links.mjs': 100, 'website-order.mjs': 90, 'install-banner.mjs': 80, 'keep-drawings.mjs': 70, 'player-menu.mjs': 70, 'windows.mjs': 70,
-  'double-purchase.mjs': 60, 'session-builder.mjs': 60, 'plays-button.mjs': 55, 'session-words.mjs': 45, 'tell-moving-plays.mjs': 55, 'account-plays.mjs': 50,
+  'double-purchase.mjs': 60, 'empty-sports.mjs': 40, 'session-builder.mjs': 60, 'plays-button.mjs': 55, 'session-words.mjs': 45, 'tell-moving-plays.mjs': 55, 'account-plays.mjs': 50,
   'one-position.mjs': 50, 'pending-checkout.mjs': 50, 'free-share.mjs': 45, 'google-first-tap.mjs': 45, 'large-courts.mjs': 45, 'open-court.mjs': 45,
   'paywall-signin.mjs': 45, 'session-run.mjs': 45, 'two-free-plays.mjs': 45, 'club-look.mjs': 40, 'first-visit.mjs': 40, 'first-ten-seconds.mjs': 100, 'session-example.mjs': 45, 'free-session.mjs': 80, 'free-tools.mjs': 40,
   'match-day-board.mjs': 90, 'phase-bar.mjs': 35, 'session-share.mjs': 60, 'undo.mjs': 35, 'fast-start.mjs': 30, 'match-day.mjs': 30,
