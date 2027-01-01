@@ -332,7 +332,7 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   padding: 7px 14px; border-radius: 100px; background: rgba(15,23,42,0.88); color: #fff; font-size: 13px; font-weight: 600;
 }
 body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hint, #zoom-hint, #players-hint) { display: none; }
-/* One line in the row under the court, over "Phase 1 / 1" and beside "Hide": it
+/* One line in the row under the court, over "Step 1 / 1" and beside "Hide": it
    covers no court, and nothing moves for it. See sayInRow(). */
 #board-strip {
   position: absolute; z-index: 2; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -1139,6 +1139,7 @@ body.shared-steps:not(.may-animate) #share-footer-pro { display: block; }
 .confirm-body { text-align: center; padding: 8px 0 16px; }
 .confirm-body p { color: var(--text2); font-size: 14px; line-height: 1.5; margin-top: 8px; }
 .confirm-actions { display: flex; gap: 10px; }
+#modal-free-play .confirm-actions button { min-height: 44px; }
 .btn-danger { flex: 1; padding: 12px; border-radius: 10px; background: rgba(239,68,68,0.15); color: var(--danger-text); border: 1px solid rgba(239,68,68,0.6); font-weight: 700; font-size: 14px; cursor: pointer; }
 .btn-cancel { flex: 1; padding: 12px; border-radius: 10px; background: var(--surface2); color: var(--text); border: 1px solid var(--border); font-weight: 600; font-size: 14px; cursor: pointer; }
 /* ── PWA Install Banner ─────────────────────────────────────────────────── */
@@ -1922,7 +1923,7 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
   }
   body.ls-chrome-visible #phase-bar { padding-right: 128px; }
 }
-/* Phones and tablets: previous, 2 / 7, next, Play, the menu and + Phase, whole and
+/* Phones and tablets: previous, 2 / 7, next, Play, the menu and + Step, whole and
    40px high beside "Hide" however many phases there are. */
 @media (max-width: 900px) {
   #phase-bar > button { min-width: 40px; height: 40px; flex-shrink: 0; }
@@ -1956,7 +1957,7 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
 /* ── A shared play in steps: the bar with the steps and Play stays ─────────────
    On phones and upright tablets the bars of a shared play hide themselves. This
    one stays above "Draw your own", on the side in the same row, where the height
-   is needed for the court. "+ Phase" keeps its place, so that Play never moves
+   is needed for the court. "+ Step" keeps its place, so that Play never moves
    sideways under a finger. */
 body.steps-stay { --rest: var(--sf-h, env(safe-area-inset-bottom)); }
 body.steps-stay #phase-bar > button { min-width: 40px; height: 40px; flex-shrink: 0; }
@@ -2583,12 +2584,12 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
 <!-- Phase bar -->
 <div id="phase-bar">
-  <button class="phase-nav" id="btn-phase-prev" title="Previous phase" aria-label="Previous phase" onclick="prevPhase()" disabled>◀</button>
-  <div class="phase-dots" id="phase-dots" role="tablist" aria-label="Phases"></div>
-  <span id="phase-label" aria-live="polite"><span>Phase </span>1 / 1</span>
-  <button class="phase-nav" id="btn-phase-next" title="Next phase" aria-label="Next phase" onclick="nextPhase()" disabled>▶</button>
+  <button class="phase-nav" id="btn-phase-prev" title="Previous step" aria-label="Previous step" onclick="prevPhase()" disabled>◀</button>
+  <div class="phase-dots" id="phase-dots" role="tablist" aria-label="Steps"></div>
+  <span id="phase-label" aria-live="polite"><span>Step </span>1 / 1</span>
+  <button class="phase-nav" id="btn-phase-next" title="Next step" aria-label="Next step" onclick="nextPhase()" disabled>▶</button>
   <button id="btn-play-anim" title="Play animation" aria-label="Play animation" onclick="toggleAnimation()">▶</button>
-  <button id="btn-phase-more" title="Speed, all phases, loop" aria-label="Speed, all phases, loop" aria-expanded="false" aria-controls="phase-options" onclick="togglePhaseMenu()">⋯</button>
+  <button id="btn-phase-more" title="Speed, all steps, loop" aria-label="Speed, all steps, loop" aria-expanded="false" aria-controls="phase-options" onclick="togglePhaseMenu()">⋯</button>
   <div id="phase-options">
   <select id="anim-speed-select" title="Auto-play speed" aria-label="Auto-play speed" onchange="setAnimSpeed(this.value)">
     <option value="1000">1s</option>
@@ -2596,10 +2597,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <option value="3000">3s</option>
     <option value="5000">5s</option>
   </select>
-  <button id="btn-cumulative" title="Toggle cumulative phase display" aria-label="Toggle cumulative phase display" onclick="toggleCumulative()">👁 All</button>
+  <button id="btn-cumulative" title="Show all steps together" aria-label="Show all steps together" onclick="toggleCumulative()">👁 All</button>
   <button id="btn-loop" title="Loop animation" aria-label="Loop animation" onclick="toggleLoop()">↺ Loop</button>
   </div>
-  <button id="btn-add-phase" title="Add new phase" aria-label="Add new phase" onclick="addPhase()">+ Phase</button>
+  <button id="btn-add-phase" title="Add a step" aria-label="Add a step" onclick="addPhase()">+ Step</button>
   <div id="board-strip" role="status" hidden></div>
 </div>
 
@@ -3222,6 +3223,23 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="confirm-actions">
         <button class="btn-cancel" onclick="closeModal('modal-confirm')">Cancel</button>
         <button class="btn-danger" onclick="clearBoard(); closeModal('modal-confirm')">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: the free moving play is about to be deleted -->
+<div class="modal-backdrop" id="modal-free-play">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title">Delete this play?</span>
+      <button class="modal-close" aria-label="Close" onclick="closeModal('modal-free-play')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-body"><p>This is your free moving play. If you delete it, the next one needs Pro.</p></div>
+      <div class="confirm-actions">
+        <button class="btn-cancel" onclick="closeModal('modal-free-play')">Keep it</button>
+        <button class="btn-danger" id="free-play-delete">Delete</button>
       </div>
     </div>
   </div>
@@ -4165,6 +4183,7 @@ const state = {
   savedTactics: [],
   readyPlay: null,  // { name, phases } of the ready-made play that was opened
   openPlay: null,   // { id, name } of the saved play that is on the board
+  freeBoard: null,  // the free moving play, shared but not saved yet: see freeOne()
   keptAs: null,     // the board as it was when it was last saved or opened: see boardIsUnsaved()
   credit: null,     // the coach whose play is on the board
   playsKey: null,   // the list on the device that savedTactics was read from
@@ -5573,15 +5592,15 @@ function forgetSteps() {
   deselectObject(false);   // what was chosen is not on this board
   state.steps = [];
   state.beforeGesture = null;
-  state.openPlay = state.readyPlay = null;
+  state.openPlay = state.readyPlay = state.freeBoard = null;
   updateUndoButtons();
 }
 // `all` is for what takes every phase: clearing the board, and another play or
 // another court in its place.
 function wholeBoard() {
   saveCurrentPhase();
-  const { courtId, courtChosen, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs } = state;
-  return { courtId, courtChosen, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs };
+  const { courtId, courtChosen, phases, currentPhase, steps, openPlay, freeBoard, readyPlay, credit, keptAs } = state;
+  return { courtId, courtChosen, phases, currentPhase, steps, openPlay, freeBoard, readyPlay, credit, keptAs };
 }
 // A drawing that is saved nowhere does not disappear without a word. Take it
 // before something else comes on the board, and offer it when that is there.
@@ -5678,7 +5697,7 @@ function confirmClear() {
       msgEl.textContent = `Clear this play? You'll be returned to your free ${freeCourtName} court.`;
     } else {
       const phases = (state.phases || []).length;
-      msgEl.textContent = phases > 1 ? `Clear all ${phases} phases? The players stay where they are now. Undo brings everything back.`
+      msgEl.textContent = phases > 1 ? `Clear all ${phases} steps? The players stay where they are now. Undo brings everything back.`
         : 'Clear all drawings? The players stay in place.';
     }
   }
@@ -5693,7 +5712,7 @@ function clearBoard() {
   state.phases = [phaseNow([])];
   state.currentPhase = 0;
   state.steps = [];
-  state.openPlay = state.readyPlay = null;
+  state.openPlay = state.readyPlay = state.freeBoard = null;
   if ((all.phases || []).length > 1 || before !== boardNow()) remember(before, all);
   clearAuthorCredit();
   updatePhaseUI();
@@ -5962,7 +5981,7 @@ const FIRST_WORDS = '<b>Pull a player</b> to move it. <span style="display:inlin
 function hintWasSeen() { try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ } }
 
 // ── The row under the court ──
-// Says one thing over "Phase 1 / 1", the first of `words` that fits, with a button
+// Says one thing over "Step 1 / 1", the first of `words` that fits, with a button
 // for each of `buttons` ([word, what it does]). Only on a board with one step, where
 // Play has nothing to play. `ms` 0: until the first touch of the board. False: no
 // room for it there now.
@@ -6934,7 +6953,6 @@ function saveTactic(update = false) {
     return;
   }
   saveCurrentPhase();
-  const movedBefore = isPaid() ? null : freeMovingPlay();
   const notesEl = document.getElementById('tactic-notes-input');
   const tagsEl  = document.getElementById('tactic-tags-input');
   const isPro = state.isPro || state.isClub;
@@ -6958,6 +6976,7 @@ function saveTactic(update = false) {
     // Always later than the version before, also when this device's clock is slow.
     ts: Math.max(Date.now(), (old ? playTime(old) : 0) + 1)
   };
+  const free = freeOne(), isFreeOne = markFreePlay(tactic, old, free);
   if (old) state.savedTactics[state.savedTactics.indexOf(old)] = tactic; else state.savedTactics.push(tactic);
   const kept = saveToStorage(), _saveUid = window.__currentUser && window.__currentUser.uid;
   const inAccount = _saveUid ? sendToAccount(_saveUid, String(tactic.id)) : Promise.resolve(false);
@@ -6968,7 +6987,9 @@ function saveTactic(update = false) {
     showToast(`"${name}" is not saved: this device has no room left, or your browser blocks storage. Free some space and save again.`, 9000);
     return;
   }
+  noteFreePlay(tactic, free);
   state.openPlay = { id: tactic.id, name };
+  state.freeBoard = null;
   boardIsKept();
   claimFreeCourt();
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
@@ -7033,8 +7054,11 @@ function saveTactic(update = false) {
     Promise.race([inAccount, new Promise(done => setTimeout(done, 8000, false))]).then(ok => showToast(ok
       ? `"${name}" is saved in your account. This device has no room left, so it is not kept here.`
       : `"${name}" is not saved yet: this device has no room left and your account cannot be reached. Keep this page open.`, 9000));
-  } else if (movedBefore && tactic.phases?.length === FREE_STEPS && String(movedBefore.id) !== String(tactic.id)) {
-    showToast(`"${name}" is saved. It is your free moving play now, instead of "${movedBefore.name}".`, 7000);
+  } else if (!isPaid() && isFreeOne && !free) {
+    showToast(`"${name}" is saved. It is your free moving play.`, 7000);
+  } else if (!isPaid() && !isFreeOne && free && tactic.phases.length === FREE_STEPS) {
+    const first = playOf(free);
+    showToast(`"${name}" is saved, with both steps. ${first ? `"${first.name}" is your free moving play` : 'You have used your free moving play'}, this one moves with Pro.`, 8000);
   } else if (old) {
     showToast(`"${name}" updated!`);
   } else if (state.isClub) {
@@ -7088,14 +7112,23 @@ function renderTokensFromState() {
   drawPlayersSheet();
 }
 
-function deleteTactic(i) {
-  if (!confirm('Delete this play? This cannot be undone.')) return;
-  const _deleted = state.savedTactics[i]; // capture before splice
-  state.savedTactics.splice(i, 1);
-  if (_deleted) _deletedPlays.add(playKey(_deleted));
+async function deleteTactic(i) {
+  const play = state.savedTactics[i];
+  if (!isPaid() && isTheFreePlay(play) && planUnknown()) await planKnown();
+  if (!isPaid() && isTheFreePlay(play)) {   // the next one is not free: asked in our own words
+    document.getElementById('free-play-delete').onclick = () => { closeModal('modal-free-play'); removePlay(play); };
+    return openModal('modal-free-play');
+  }
+  if (confirm('Delete this play? This cannot be undone.')) removePlay(play);
+}
+function removePlay(play) {
+  const free = freeOne();
+  state.savedTactics = state.savedTactics.filter(t => t !== play && (!play || playKey(t) !== playKey(play)));
+  if (play) _deletedPlays.add(playKey(play));
+  if (play && free && String(free.id) === String(play.id)) writeNote(freeKey(), isPaid() ? null : { ...free, gone: true });
   saveToStorage();
   const _delUid = window.__currentUser && window.__currentUser.uid;
-  if (_delUid && _deleted) sendToAccount(_delUid, String(_deleted.id), true);
+  if (_delUid && play) sendToAccount(_delUid, String(play.id), true);
   renderLibrary();
   updateSaveCounter(); // Point 1
   showToast('Play deleted.');
@@ -8904,7 +8937,7 @@ async function printPlays(title, plays) {
     for (let i = 0; i < p.pictures.length; i += 4) {
       const head = i ? '' : (p.name ? `<h1>${e(p.name)}</h1>` : '') + (p.notes ? `<p>${e(p.notes)}</p>` : '');
       list.push(`<section class="${many ? 'many' : 'one'}">${head}<div>${p.pictures.slice(i, i + 4).map((src, j) =>
-        `<figure>${many ? `<figcaption>Phase ${i + j + 1}</figcaption>` : ''}<img src="${src}" alt="${e(p.name || title)}${many ? `, phase ${i + j + 1}` : ''}"></figure>`).join('')}</div></section>`);
+        `<figure>${many ? `<figcaption>Step ${i + j + 1}</figcaption>` : ''}<img src="${src}" alt="${e(p.name || title)}${many ? `, step ${i + j + 1}` : ''}"></figure>`).join('')}</div></section>`);
     }
     return list;
   });
@@ -9093,6 +9126,7 @@ async function sendShareLink(url, encoded) {
   const told = (method) => {
     gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId,
       plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
+    sharedFreePlay();
     if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
     claimFreeCourt();
     followLineSoon('after_share');
@@ -9160,7 +9194,7 @@ function loadFromHash() {
     if (payload.tokens) state.tokenPositions = payload.tokens;
     if (payload.phases) { state.phases = payload.phases; state.currentPhase = payload.currentPhase || 0; }
     readOff(payload.phases ? payload.phases[state.currentPhase] : payload);
-    if (payload.unchanged === false) state.keptAs = '';   // this visitor drew on it before a reload
+    if (payload.unchanged === false) { state.keptAs = ''; state.freeBoard = payload.freeBoard || null; }   // this visitor drew on it before a reload
     return true;
   } catch { return false; }
 }
@@ -9685,25 +9719,68 @@ function showPhase(idx) {
 }
 
 // ── The own play that moves for free ──
-// Without Pro or Club one own play with two steps moves: the one on the board, as long
-// as no such play is saved, else the saved one. It is worked out from the plays, so
-// deleting it makes room for another. Of several (after Pro, or from another tab or
-// device) it is the one that was saved last.
+// Without Pro or Club one own play with two steps moves, once for each coach. Trying is
+// free as long as it is only on the board. Saved or shared it is the one: it may be
+// changed for ever, and deleted it does not make room for another.
+//
+// Which one it is stands on the device, { id, at }, and in the play itself (`free`), so
+// that it comes along with the plays of an account. After Pro it is the one that was
+// saved last (`pro`); `free: false` is another play with two steps.
 const FREE_STEPS = 2;
 const isPaid = () => state.isPro || state.isClub;
-function freeMovingPlay() {
-  const all = withPlays(state.savedTactics, state.playsKey ? storedPlays(state.playsKey) : []);
-  return all.filter(t => t && !t._tutorial && t.phases?.length === FREE_STEPS).reduce((a, b) => (a && playTime(a) > playTime(b) ? a : b), null);
+const freeKey = (who = (state.playsKey || tacticsKey()).slice('courtdraw_tactics_'.length)) => 'courtdraw_free_play_' + who;
+const allPlays = () => withPlays(state.savedTactics, state.playsKey ? storedPlays(state.playsKey) : []);
+const playOf = (note, plays = allPlays()) => (note && !note.gone && plays.find(t => t && String(t.id) === String(note.id))) || null;
+function freeOne() {
+  const plays = allPlays(), steps = t => t.phases?.length || 1, note = readNote(freeKey(), null), its = playOf(note, plays);
+  const all = plays.filter(t => t && !t._tutorial && steps(t) <= FREE_STEPS && (t.free || (t.free === undefined && steps(t) === FREE_STEPS)))
+    .map(t => ({ id: t.id, ...(t.free || { at: playTime(t), pro: true }) }));
+  // A note from the time with Pro whose play has more steps by now, or is not there any more, says nothing.
+  if (note && !(its && steps(its) > FREE_STEPS) && !(note.pro && !its && !note.gone)) all.push(note);
+  const pro = all.filter(n => n.pro);
+  return (pro.length ? pro : all).reduce((a, b) => (!a || (pro.length ? b.at > a.at : b.at < a.at) ? b : a), null);
 }
-const movesForFree = id => { const play = freeMovingPlay(); return !!play && String(play.id) === String(id); };
-const boardIsTheFreeOne = () => !freeMovingPlay() || (!!state.openPlay && movesForFree(state.openPlay.id));
+const isTheFreePlay = t => { const play = playOf(freeOne()); return !!play && !!t && String(play.id) === String(t.id); };
+const movesForFree = id => isTheFreePlay({ id });
+function boardIsTheFreeOne() {
+  const free = freeOne();
+  return !free || (!!state.freeBoard && state.freeBoard === free.id) || (!!state.openPlay && movesForFree(state.openPlay.id));
+}
 const ownPlayMoves = () => state.phases?.length === FREE_STEPS && boardIsTheFreeOne();
 const mayAddStep = () => isPaid() || ((state.phases?.length || 1) < FREE_STEPS && boardIsTheFreeOne());
+// Somebody else's play, exactly as it came, is not his own.
+const isNotHis = () => asItCame() || (!!state.readyPlay && !boardIsUnsaved());
+// A play that is being saved: says in it if it is the free one. True when it is.
+function markFreePlay(tactic, old, free) {
+  const two = tactic.phases?.length === FREE_STEPS;
+  delete tactic.free;
+  if (isPaid()) { if (two) tactic.free = { at: tactic.ts, pro: true }; return false; }
+  const his = free ? (old ? isTheFreePlay(old) : !!state.freeBoard && state.freeBoard === free.id) : two && !isNotHis();
+  if (his) tactic.free = { at: free?.at ?? tactic.ts, ...(free?.pro && { pro: true }) }; else if (two) tactic.free = false;
+  return his;
+}
+function noteFreePlay(tactic, free) {
+  if (tactic.free) writeNote(freeKey(), { id: tactic.id, ...tactic.free });
+  else if (isPaid() && free && String(free.id) === String(tactic.id)) writeNote(freeKey(), null);
+}
+// The link went out: now it is used, also when the play is not saved yet.
+function sharedFreePlay() {
+  if (isPaid() || state.phases?.length !== FREE_STEPS || isNotHis() || freeOne()) return;
+  const at = Date.now(), id = openPlay()?.id ?? (state.freeBoard = 'board-' + at);
+  writeNote(freeKey(), { id, at }); keepBoardSoon();
+}
+// A guest who signs in takes it along. Who signs in later on this device does not.
+function carryFreePlay(uid) {
+  const { of, ...note } = readNote(freeKey('guest'), null) || {};
+  if (!note.id || (of && of !== uid)) return;
+  writeNote(freeKey('guest'), { ...note, of: uid });
+  if (!readNote(freeKey(uid), null)) writeNote(freeKey(uid), note);
+}
 // The Pro window, for a play of `steps` steps: too many, or a second one that moves.
 function askForSteps(steps) {
-  const first = steps > FREE_STEPS ? null : freeMovingPlay();
-  openPaywall('Your free play has two steps. With Pro all your plays move, in up to 5 steps.', first ? 'second_moving_play' : 'step_3');
-  document.getElementById('paywall-hero-title').textContent = first ? `${first.name} is your free moving play` : 'Step 3 comes with Pro';
+  const third = steps > FREE_STEPS, first = third ? null : playOf(freeOne()), ALL = 'With Pro all your plays move, in up to 5 steps.';
+  openPaywall(third ? `Your free play has two steps. ${ALL}` : ALL, third ? 'step_3' : 'second_moving_play');
+  document.getElementById('paywall-hero-title').textContent = third ? 'Step 3 comes with Pro' : first ? `${first.name} is your free moving play` : 'You have used your free moving play';
   if (!first) return;
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = `Open ${first.name}`;
@@ -9714,9 +9791,10 @@ function askForSteps(steps) {
     if (i >= 0) loadTactic(i);
   };
   document.getElementById('pw-free').replaceChildren(b);
-  sayFree('Free, as often as you like');
+  sayFree('Or change your first play: that stays free.');
 }
-const MOVE_THEM = 'Step 2. Move your players, then press Play.';
+// Two steps are one movement: from where they start to where they finish.
+const MOVE_THEM = 'Now draw where they finish, then press Play.';
 
 async function addPhase() {
   if (!isPaid() && notTheirs()) return;
@@ -9729,7 +9807,7 @@ async function addPhase() {
   keepBoardSoon();
   gtag('event', 'phase_added', { event_category: 'engagement', phase_count: state.phases.length, court_id: state.courtId });
   if (state.phases.length >= 2 && typeof window.__trackActivation === 'function') window.__trackActivation('builtPhase2');
-  if (state.phases.length === 2) showToast(MOVE_THEM, 6000); else showToast(`Phase ${state.phases.length} added.`);
+  if (state.phases.length === 2) showToast(MOVE_THEM, 6000); else showToast(`Step ${state.phases.length} added.`);
 }
 
 function prevPhase() { if (state.currentPhase > 0) loadPhase(state.currentPhase - 1); }
@@ -9748,7 +9826,7 @@ function updatePhaseUI() {
   if (!state.phases) return;
   const total = state.phases.length;
   const cur = state.currentPhase;
-  document.getElementById('phase-label').innerHTML = `<span>Phase </span>${cur + 1} / ${total}`;
+  document.getElementById('phase-label').innerHTML = `<span>Step </span>${cur + 1} / ${total}`;
   document.getElementById('btn-phase-prev').disabled = cur === 0;
   document.getElementById('btn-phase-next').disabled = cur === total - 1;
   const dotsEl = document.getElementById('phase-dots');
@@ -9756,9 +9834,9 @@ function updatePhaseUI() {
   for (let i = 0; i < total; i++) {
     const d = document.createElement('div');
     d.className = 'phase-dot' + (i === cur ? ' active' : '');
-    d.title = `Phase ${i + 1}`;
+    d.title = `Step ${i + 1}`;
     d.setAttribute('role', 'tab');
-    d.setAttribute('aria-label', `Phase ${i + 1}`);
+    d.setAttribute('aria-label', `Step ${i + 1}`);
     d.setAttribute('aria-selected', String(i === cur));
     d.setAttribute('tabindex', i === cur ? '0' : '-1');
     d.onclick = () => loadPhase(i);
@@ -9766,7 +9844,7 @@ function updatePhaseUI() {
   }
   markStepsStay();
   if (total > 1) closeRow();
-  document.getElementById('btn-add-phase').textContent = mayAddStep() ? '+ Phase' : '+ Phase 🔒';
+  document.getElementById('btn-add-phase').textContent = mayAddStep() ? '+ Step' : '+ Step 🔒';
   // Show speed selector + cumulative/loop toggles only when multi-phase, for an own play that moves
   const hasMulti = total > 1 && (isPaid() || (!document.body.classList.contains('share-view') && ownPlayMoves()));
   document.getElementById('phase-bar').classList.toggle('has-phases', hasMulti);
@@ -9774,7 +9852,7 @@ function updatePhaseUI() {
   const loopBtn  = document.getElementById('btn-loop');
   if (cumBtn) {
     cumBtn.classList.toggle('active', !!state.cumulativePhases);
-    cumBtn.title = state.cumulativePhases ? 'Show current phase only' : 'Show all phases (cumulative)';
+    cumBtn.title = state.cumulativePhases ? 'Show this step only' : 'Show all steps together';
     cumBtn.textContent = state.cumulativePhases ? '👁 Layers' : '👁 All';
   }
   if (loopBtn) {
@@ -9783,7 +9861,7 @@ function updatePhaseUI() {
   // Keep presentation overlay in sync
   document.getElementById('pres-bottom-bar').style.display = total > 1 ? '' : 'none';
   const presLabel = document.getElementById('pres-phase-label');
-  if (presLabel) presLabel.textContent = `Phase ${cur + 1} / ${total}`;
+  if (presLabel) presLabel.textContent = `Step ${cur + 1} / ${total}`;
   const presPlayBtn = document.getElementById('pres-play-btn');
   if (presPlayBtn) presPlayBtn.textContent = animInterval ? '⏹ Stop' : '▶ Play';
 }
@@ -9856,7 +9934,7 @@ async function toggleAnimation() {
   if (!mayAnimate() && planUnknown()) await planKnown();
   if (!mayAnimate()) return askForSteps(state.phases.length);
   if (!state.phases || state.phases.length < 2) {
-    showToast('Add at least 2 phases to animate (tap + Phase).');
+    showToast('Add a second step to see it move: tap + Step.');
     return;
   }
   if (!isPaid() && standsStill()) { if (state.currentPhase === 0) showPhase(1); showToast(MOVE_THEM, 6000); return; }
@@ -10110,7 +10188,7 @@ async function exportClip() {
     return;
   }
   if (!state.phases || state.phases.length < 2) {
-    showToast('Add at least 2 phases to export a clip — use + Phase to add phases.');
+    showToast('A video needs at least two steps: tap + Step.');
     return;
   }
 
@@ -10814,6 +10892,7 @@ function firstTime(key) {
 function loadAccountPlays() {
   const carried = migrateGuestTactics();   // first: it writes into the list read below
   migrateGuestSessions();
+  if (window.__currentUser?.uid) carryFreePlay(window.__currentUser.uid);
   const key = tacticsKey();
   const stored = storedPlays(key);
   state.savedTactics = state.playsKey === key ? withPlays(state.savedTactics, stored) : stored;
@@ -10929,6 +11008,7 @@ function boardDraftPayload() {
     phases: state.phases,
     currentPhase: state.currentPhase,
     openPlay: state.openPlay,
+    freeBoard: state.freeBoard,
     courtChosen: state.courtChosen,
     unchanged: !boardIsUnsaved(),   // a play that was only looked at
     ts: Date.now(),
@@ -11019,6 +11099,7 @@ function applyBoardDraft(found, toastMsg, offerOther) {
       name: 'your board',
     }, toastMsg || 'Your board is back — nothing was lost.');
     state.openPlay = d.openPlay || null;
+    state.freeBoard = d.freeBoard || null;
     state.courtChosen = named || !!d.courtChosen;
   } catch (e) {
     clearBoardDraft(found.key);
@@ -12930,10 +13011,10 @@ atStart(init);
   <button class="pres-btn pres-exit" title="Exit full screen" aria-label="Exit full screen" onclick="exitPresentation()">✕</button>
   <div id="pres-club" hidden><img id="pres-logo" alt="" hidden onload="syncCanvas()" onerror="this.hidden = true; this.parentElement.hidden = !this.nextElementSibling.textContent; syncCanvas()"><span id="pres-club-name"></span></div>
   <div id="pres-bottom-bar">
-    <button class="pres-btn" id="pres-prev" aria-label="Previous phase" onclick="prevPhase()">◀</button>
+    <button class="pres-btn" id="pres-prev" aria-label="Previous step" onclick="prevPhase()">◀</button>
     <button class="pres-btn" id="pres-play-btn" onclick="toggleAnimation()">▶ Play</button>
-    <span id="pres-phase-label">Phase 1 / 1</span>
-    <button class="pres-btn" id="pres-next" aria-label="Next phase" onclick="nextPhase()">▶</button>
+    <span id="pres-phase-label">Step 1 / 1</span>
+    <button class="pres-btn" id="pres-next" aria-label="Next step" onclick="nextPhase()">▶</button>
   </div>
 </div>
 

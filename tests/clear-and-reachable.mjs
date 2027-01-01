@@ -220,12 +220,12 @@ test('the billing page gives no answer: they are told after a while, and Try aga
   await ctx.close();
 });
 
-test('clearing several phases says that the phases go too', async () => {
+test('clearing several steps says that the steps go too', async () => {
   const { ctx, page, go } = await open(); await go(); await user(page);
   const asks = () => page.evaluate(() => { confirmClear(); const t = document.querySelector('#modal-confirm .confirm-body p').textContent; closeModal('modal-confirm'); return t; });
   assert(/players stay/i.test(await asks()) && !/phase/i.test(await asks()), await asks());
   await page.evaluate(() => { addPhase(); addPhase(); });
-  assert(/all 3 phases/i.test(await asks()), await asks());
+  assert(/all 3 steps/i.test(await asks()), await asks());
   await ctx.close();
 });
 
