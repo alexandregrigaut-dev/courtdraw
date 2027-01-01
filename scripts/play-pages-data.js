@@ -3215,7 +3215,7 @@ const PLAY_PAGES = [
     related: ['waterpolo_counter', 'waterpolo_m_drop', 'waterpolo_after_goal'],
   },
   {
-    id: 'waterpolo_counter', sport: 'water-polo', upright: [112, 906, 78, 522], slug: 'counter-attack', name: 'Counter-Attack', beside: [30, 8],
+    id: 'waterpolo_counter', sport: 'water-polo', upright: [118, 892, 78, 522], slug: 'counter-attack', name: 'Counter-Attack', beside: [30, 8],
     title: 'Water Polo Counter-Attack: Two Against One | CourtDraw',
     description: 'A water polo counter-attack from the save to the goal: when the first swimmer leaves, where the long pass goes and how two players beat one.',
     h1: 'Water Polo Counter-Attack: From the Save to the Goal',
@@ -3475,7 +3475,7 @@ const PLAY_PAGES = [
     related: ['fiveaside_diamond', 'fiveaside_line_press', 'fiveaside_corner'],
   },
   {
-    id: 'fiveaside_line_press', sport: '5-a-side', show: [110, 690, 100, 500], slug: 'side-line-press', name: 'Press on the Side Line', beside: [27, 15],
+    id: 'fiveaside_line_press', sport: '5-a-side', show: [110, 706, 100, 500], slug: 'side-line-press', name: 'Press on the Side Line', beside: [27, 15],
     title: '5-a-side Defending: Press on the Side Line | CourtDraw',
     description: 'Defending tactics for 5-a-side: wait in the diamond, press when the ball goes wide and win it on the line, with each player explained.',
     h1: '5-a-side Defending: When to Wait and When to Press',
