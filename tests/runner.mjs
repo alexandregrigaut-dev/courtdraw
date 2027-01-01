@@ -71,7 +71,7 @@ test('npm test starts it, for every file in tests/', () => {
 });
 
 // ── In parts ──
-const PARTS = 5;
+const PARTS = 7;
 const NAMES = ['a.mjs', 'b.mjs', 'c.mjs', 'd.mjs', 'paywall-recovery.mjs', 'smoke.mjs'];
 /** Runs the parts in a folder of their own, then the check. `change` gets the folder with the reports. */
 function inParts({ files = NAMES, body = {}, parts = PARTS, change = () => {} } = {}) {
@@ -104,7 +104,7 @@ test('a failed file fails its part and the check', () => {
 
 test('a part with nothing to run fails', () => {
   const { codes, code } = inParts({ files: ['a.mjs', 'b.mjs'] });
-  assert(codes.filter(c => c !== 0).length === 3 && code === 1, `${codes} ${code}`);
+  assert(codes.filter(c => c !== 0).length === PARTS - 2 && code === 1, `${codes} ${code}`);
 });
 
 test('the check notices a part that is missing, empty, or did something twice', () => {
@@ -131,6 +131,13 @@ test('a file that is much slower than its part was planned for is named, and not
   for (const [name, seconds] of [['b.mjs', 20], ['smoke.mjs', 150]]) { const { code, out } = slow(name, seconds); assert(code === 0 && !/slower than planned/i.test(out), `${name}: ${out}`); }
 });
 
+test('the check says how long each part took, and when one comes near its limit', () => {
+  for (const [seconds, near] of [[19 * 60, false], [20 * 60, true]]) {
+    const { code, out } = inParts({ change: d => rewrite(d, 2, j => { j.ran.forEach((x, i) => { x.seconds = i ? 0 : seconds; }); }) });
+    assert(code === 0 && new RegExp(`^Minutes of each part: 0, ${seconds / 60}(, 0){${PARTS - 2}}$`, 'm').test(out) && /near its limit/.test(out) === near, `${seconds}: ${out}`);
+  }
+});
+
 test('the pieces of smoke.mjs together have each of its tests once', () => {
   const list = PART => spawnSync(process.execPath, [path.join(HERE, 'smoke.mjs')], { encoding: 'utf8', env: { ...process.env, LIST_TESTS: '1', PART } });
   const lines = r => r.stdout.trim().split('\n').filter(Boolean);
@@ -144,7 +151,7 @@ test('GitHub starts each part once, and the job "smoke" needs them all', () => {
   const yml = fs.readFileSync(path.join(HERE, '..', '.github/workflows/smoke.yml'), 'utf8');
   const parts = JSON.parse(yml.match(/^ +part: (\[.*\])$/m)[1]);
   assert(parts.join() === Array.from({ length: PARTS }, (_, i) => i + 1).join(), parts.join());
-  assert(yml.includes(`--part=\${{ matrix.part }}/${PARTS} `) && yml.includes(`--parts=${PARTS}`), 'the number of parts');
+  assert(yml.includes(`--part=\${{ matrix.part }}/${PARTS} `) && yml.includes(`--parts=${PARTS}`) && yml.includes(`of ${PARTS})`), 'the number of parts');
   const last = yml.slice(yml.indexOf('\n  smoke:'));
   assert(/needs: tests\n/.test(last) && /if: \$\{\{ !cancelled\(\) \}\}/.test(last) && /needs\.tests\.result/.test(last), 'the last job');
   assert(/install --with-deps chromium webkit/.test(yml), 'both browsers');
