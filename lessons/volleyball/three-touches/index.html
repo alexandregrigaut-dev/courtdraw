@@ -96,20 +96,23 @@
   <section class="pro-box" id="pro">
     <h2 tabindex="-1">The rest of this lesson comes with Pro</h2>
     <ul class="rules"><li>The whole lesson as a film of one minute</li><li>3 drills and the small game, step by step, with words for the children</li><li>The class view: large drawings with a clock</li><li>One page to print</li></ul>
-    <p class="pro-price"><span>Pro: 7 days free, then €6 a month or €49 a year.</span> The trial starts with a card. Cancel anytime.</p>
+    <div><a class="btn main" href="/login.html?checkout=proMonthly">Start 7 Days Free</a>
+    <p class="pro-price">You need a card. <span>€0 today, then €6 every month after 7 days.</span> Cancel anytime. We e-mail you 3 days before.</p></div>
     <script>
-    // In the currency of the visitor: the time zone tells it well enough for "about £5".
+    // In the currency of the visitor: the time zone tells it well enough for "about £5". The
+    // day is the one of the page that follows: seven days from now.
     (() => {
       let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
       const country = [
       ['GB', /^(GB|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
       ['US', /^(US\/.+|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/],
       ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
-      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), says = {"US":"Pro: 7 days free, then about $7 a month or about $59 a year.","GB":"Pro: 7 days free, then about £5 a month or about £45 a year.","AU":"Pro: 7 days free, then about A$10 a month or about A$89 a year.","CA":"Pro: 7 days free, then about C$9 a month or about C$79 a year.","NZ":"Pro: 7 days free, then about A$10 a month or about A$89 a year."};
-      if (country) document.querySelector('.pro-price span').textContent = says[country[0]];
+      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), prices = {"US":["$0","about $7"],"GB":["£0","about £5"],"AU":["A$0","about A$10"],"CA":["C$0","about C$9"],"NZ":["A$0","about A$10"]}, [today, month] = country ? prices[country[0]] : ["€0","€6"];
+      const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.querySelector('.pro-price span').textContent = `${today} today, then ${month} every month ${when}.`;
     })();
     </script>
-    <div class="pro-do"><a class="btn main" href="/pe-teachers/#pro-plan">See Pro</a><a class="btn" href="/login.html?next=%2Flessons%2Fvolleyball%2Fthree-touches%2F">I have Pro: sign in</a></div>
+    <p class="pro-more"><a href="/pe-teachers/#pro-plan">See everything in Pro</a><a href="/login.html?next=%2Flessons%2Fvolleyball%2Fthree-touches%2F">I have Pro: sign in</a></p>
     <p>Free and complete: <a class="free" href="/lessons/volleyball/catch-throw-move/">Catch, Throw, Move</a></p>
   </section>
   <nav class="next" aria-label="Next lesson"><a class="btn" href="/lessons/tennis/racket-and-ball/">Next: tennis, lesson 1, Racket and Ball</a></nav>
@@ -119,6 +122,7 @@
 <div class="sheet"><h1>Three Touches</h1><p>The page to print comes with Pro: courtdraw.app</p></div>
 <script type="application/json" id="lesson">{"name":"Three Touches","minutes":45,"titleMs":900,"endMs":900,"filmMs":57312,"parts":[{"kind":"warmup","title":"Warm-up: Swing and Hit","minutes":6,"class":"Hold it low. Swing straight. Hit it.","moves":{"ball":[75,275],"beside":[28,17],"beats":[{"ms":800,"run":[[4,[[375,55],[315,255]]]],"lines":[0,1],"ball":[[75,275],[135,75]],"held":[1,1]},{"ms":801,"run":[[1,[[135,75],[138.2,76.7],[142.5,78.8],[147.7,81.2],[153.4,84.1],[159.3,87.3],[165.1,91.1],[170.4,95.3],[175,100],[179,105.8],[182.9,112.9],[186.6,120.8],[190,129.1],[193.1,137.1],[195.9,144.4],[198.2,150.6],[200,155]]],[3,[[315,255],[312.2,252.8],[308.5,250],[304,246.6],[299.1,242.8],[293.9,238.7],[288.9,234.3],[284.1,229.7],[280,225],[276.2,219.8],[272.5,213.8],[268.8,207.2],[265.3,200.6],[262.1,194.2],[259.3,188.4],[256.9,183.6],[255,180]]],[0,[[75,275],[73.4,271.1],[71.1,266],[68.3,259.9],[65.3,253.1],[62.3,245.9],[59.4,238.7],[56.9,231.6],[55,225],[53.6,218.4],[52.6,211.3],[51.8,204.1],[51.3,196.9],[50.8,190.1],[50.5,184],[50.3,178.9],[50,175]]],[2,[[375,55],[377.1,58.9],[380,64],[383.4,70.1],[387.2,76.9],[391,84.1],[394.6,91.3],[397.7,98.4],[400,105],[401.6,111.6],[402.8,118.7],[403.6,125.9],[404.1,133.1],[404.4,139.9],[404.6,146],[404.8,151.1],[405,155]]],[4,[[315,255],[312.2,252.8],[308.5,250],[304,246.6],[299.1,242.8],[293.9,238.7],[288.9,234.3],[284.1,229.7],[280,225],[276.2,219.8],[272.5,213.8],[268.8,207.2],[265.3,200.6],[262.1,194.2],[259.3,188.4],[256.9,183.6],[255,180]]]],"lines":[2,3,4,5],"ball":[[135,75],[138.2,76.7],[142.5,78.8],[147.7,81.2],[153.4,84.1],[159.3,87.3],[165.1,91.1],[170.4,95.3],[175,100],[179,105.8],[182.9,112.9],[186.6,120.8],[190,129.1],[193.1,137.1],[195.9,144.4],[198.2,150.6],[200,155]],"held":[1,1]},{"ms":800,"run":[[4,[[255,180],[405,155]]]],"lines":[6,7],"ball":[[200,155],[50,175]],"held":[1,1]}]},"read":[2596,2804,2232],"says":[{"beat":0,"last":0,"say":"Swing and hit underarm."},{"beat":1,"last":1,"say":"Catch it. Find a new place."},{"beat":2,"last":2,"say":"Now B and D hit."}]}],"locked":true}</script>
 <script src="/src/play-motion.js"></script>
+<script src="/src/send-link.js"></script>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
 <script src="/src/kept-session.js"></script>
 <script src="/lessons/plan.js"></script>

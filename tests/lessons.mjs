@@ -42,9 +42,9 @@ const SAMPLE = JSON.parse(read('lessons/data/basketball/pass-and-move.json')), c
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
 
 let browser;
-async function open(size, { still = false, at = AT, base = BASE, before = async () => {}, until = 'load' } = {}) {
-  const [width, height] = SCREENS[size], touch = size !== 'computer';
-  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: still ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
+async function open(size, { still = false, at = AT, base = BASE, before = async () => {}, until = 'load', more = {} } = {}) {
+  const [width, height] = Array.isArray(size) ? size : SCREENS[size], touch = size !== 'computer';
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: still ? 'reduce' : 'no-preference', serviceWorkers: 'block', ...more });
   await ctx.route(u => u.origin !== BASE && u.origin !== base, r => r.abort());
   await before(ctx); const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
   await page.goto(base + at, { waitUntil: until });
@@ -373,7 +373,7 @@ once('with the setting for Pro on, the first lesson of a sport is complete and t
 for (const size of Object.keys(SCREENS)) test(`Pro, ${size}: who is not signed in sees the warm-up and what Pro gives, and nothing more is loaded`, async () => {
   const o = await locked(undefined, { size }), { page, ctx } = o; same(await drawings(page), 1, 'drawings'); same(await wide(page), 0, 'too wide');
   for (const q of BUTTONS) { await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await page.click(q); await page.waitForFunction(() => document.activeElement.closest('#pro')); }
-  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/pe-teachers/#pro-plan', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
+  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/login.html?checkout=proMonthly', '/pe-teachers/#pro-plan', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
   same(await page.evaluate(() => [...document.querySelectorAll('.order a, .screen .btn')].filter(a => a.getBoundingClientRect().height < 44 || a.hash && !document.querySelector(a.hash) && a.pathname === location.pathname).length), 0, 'small buttons or links to nowhere');
   same(ctx.asked, [], 'Firebase was loaded'); await close(o);
 });
@@ -382,8 +382,8 @@ test('Pro: what the lesson says about the price is what the price block says, in
   for (const [zone, money] of [['Europe/Budapest', 'EUR'], ['Europe/London', 'GBP'], ['America/Chicago', 'USD'], ['America/Toronto', 'CAD'], ['Australia/Sydney', 'AUD'], ['Pacific/Auckland', 'AUD'], ['Asia/Tokyo', 'EUR']]) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, timezoneId: zone, serviceWorkers: 'block' }), page = await ctx.newPage(); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message)); await ctx.route(u => u.origin !== PRO_BASE, r => r.abort());
     const [, sign, month, year] = home.match(new RegExp(`${money}: \\{ symbol: '([^']+)', proMonthly: (\\d+), proYearly: (\\d+)`)), about = money === 'EUR' ? '' : 'about ';
-    await page.goto(PRO_BASE + LOCKED); const line = page.locator('.pro-price'), says = `Pro: 7 days free, then ${about}${sign}${month} a month or ${about}${sign}${year} a year.`; same(await line.textContent(), `${says} The trial starts with a card. Cancel anytime.`, zone);
-    assert((await line.boundingBox()).y < (await page.locator('.pro-do').boundingBox()).y, 'it stands above the buttons'); same(await wide(page), 0, 'too wide');
+    await page.goto(PRO_BASE + LOCKED); const line = page.locator('.pro-price'), says = `Pro: 7 days free, then ${about}${sign}${month} a month or ${about}${sign}${year} a year.`, day = new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone }); same(await line.textContent(), `You need a card. ${sign}0 today, then ${about}${sign}${month} every month from ${day}. Cancel anytime. We e-mail you 3 days before.`, zone);
+    const y = async q => (await page.locator(q).boundingBox()).y; assert(await y('#pro .main') < await y('.pro-price') && await y('.pro-price') < await y('.pro-more'), 'button, line, and the quiet links under it'); same(await wide(page), 0, 'too wide');
     await page.goto(`${PRO_BASE}/pe-teachers/`); assert((await page.textContent('#price-lines')).startsWith(says), `${zone}: the price block says ${await page.textContent('#price-lines')}`); await close({ ctx, page });
   }
   for (const size of Object.keys(SCREENS)) {
@@ -430,6 +430,31 @@ test('"Print" gives one page, on A4 and on Letter, with every drawing', async ()
   for (const [paper, w, h] of [['A4', 210, 297], ['Letter', 215.9, 279.4]]) { await page.setViewportSize({ width: Math.floor((w - 22) * 96 / 25.4), height: 900 }); const high = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height * 25.4 / 96); assert(high < h - 20 - 12, `${paper}: ${Math.round(high)} mm of ${h - 20}`); }
   if (browser.browserType().name() === 'chromium') for (const format of ['A4', 'Letter']) { const pdf = (await page.pdf({ format })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `pages on ${format}`); }
   await close(o);
+});
+
+// The browsers inside Facebook and Instagram, as large as our visitors see them.
+const IN_APP = ['[FBAN/FBIOS;FBAV/490.0.0.0]', 'Instagram 360.0.0.0'].map(app => `Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 ${app}`);
+test('the free lessons inside Facebook and Instagram: on the first screen the words, a drill that moves and the way in', async () => {
+  const A = page => page.locator('.drill [data-t="0"]').getAttribute('transform'), answered = ctx => ctx.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() })));
+  for (const userAgent of IN_APP) for (const size of [[390, 560], [320, 568]]) for (const before of [undefined, answered]) {
+    if (size[0] === 320 && !before) continue;   // the question takes five lines there
+    const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, before, more: { userAgent } }), { page } = o, was = await A(page), at = `${size}, ${before ? 'answered' : 'asked'}`;
+    const low = await page.evaluate(() => Math.max(...[...document.querySelectorAll('h1, .goal.for-free, .drill, .do.for-free a')].map(e => e.getBoundingClientRect().bottom))); assert(low <= size[1], `${at}: the last one ends at ${low}`); same(await wide(page), 0, `${at}: too wide`); same(await page.locator('.goal:visible').count(), 1, 'one line');
+    await page.waitForFunction(was => document.querySelector('.drill [data-t="0"]').getAttribute('transform') !== was, was); same(await page.locator('.hero-say .now').count(), 1, 'sentences');
+    await page.click('text="All 20 lessons"'); same(await page.locator('.card:visible').count(), 20, 'all'); assert(!await page.locator('.drill').isVisible(), 'the drill belongs to the free ones'); await page.click('.sports >> text="Free"'); await page.click('text="Open a free lesson"'); await page.waitForURL(u => u.pathname === AT); await close(o);
+  }
+  const o = await open([390, 560], { at: '/lessons/#free', base: PRO_BASE, still: true }), was = await A(o.page); await o.page.waitForTimeout(1200); same(await A(o.page), was, 'reduced motion'); await close(o);
+  for (const size of Object.keys(SCREENS)) { const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, still: true }); same(await o.page.evaluate(() => { const r = e => e.getBoundingClientRect(), g = r(document.getElementById('hero-again')); return [...document.querySelectorAll('.drill [data-t]')].filter(t => { const q = r(t); return g.left < q.right - 2 && g.right > q.left + 2 && g.top < q.bottom - 2 && g.bottom > q.top + 2; }).length; }), 0, `${size}: players under the button`); same(await wide(o.page), 0, `${size}: too wide`); await close(o); }
+});
+test('inside Facebook and Instagram "Print" sends the lesson to the computer: the share window, else the link is copied', async () => {
+  const no = name => `Promise.reject(new DOMException('no', '${name}'))`, fake = (share, copy) => `window.got = []; Object.defineProperty(navigator, 'share', { value: ${share && `d => { got.push(d.url); return ${share}; }`} }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { got.push('copy ' + t); return ${copy || 'Promise.resolve()'}; } } }); window.print = () => got.push('print');`, URL_OF = at => `https://courtdraw.app${at}`;
+  for (const userAgent of IN_APP) for (const [share, got, says] of [['Promise.resolve()', [URL_OF(AT)], ''], [no('AbortError'), [URL_OF(AT)], ''], [no('NotAllowedError'), [URL_OF(AT), `copy ${URL_OF(AT)}`], 'Link copied. Paste it into a message to yourself.'], [undefined, [`copy ${URL_OF(AT)}`], 'Link copied. Paste it into a message to yourself.']]) {
+    const o = await open([390, 560], { base: PRO_BASE, more: { userAgent }, before: ctx => ctx.addInitScript(fake(share)) }), { page } = o; same(await page.locator('#print').textContent(), 'Send to my computer to print', 'the button'); same(await wide(page), 0, 'too wide');
+    await page.click('#print'); await page.waitForFunction(n => got.length === n, got.length); if (says) await page.waitForFunction(t => document.querySelector('.plan-says')?.textContent === t, says); same(await page.evaluate(() => got), got, String(share)); await close(o);
+  }
+  // A lesson of Pro: who has no Pro is led to what Pro gives, who has it sends the lesson.
+  const more = { userAgent: IN_APP[1] }; let o = await open([390, 560], { at: LOCKED, base: PRO_BASE, more, before: visitor() }); same(await o.page.locator('#print').textContent(), 'Send to my computer to print Pro', 'the button'); await o.page.click('#print'); await o.page.waitForFunction(() => document.activeElement.closest('#pro')); await close(o);
+  o = await open([390, 560], { at: LOCKED, base: PRO_BASE, more, before: async ctx => { await visitor({ plan: 'pro' })(ctx); await ctx.addInitScript(fake('Promise.resolve()')); } }); await o.page.waitForFunction(() => document.querySelectorAll('.board').length === 5); await o.page.click('#print'); same(await o.page.evaluate(() => got), [URL_OF(LOCKED)], 'with Pro'); await close(o);
 });
 
 let passed = 0, failed = 0;

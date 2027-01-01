@@ -11,12 +11,12 @@ export const COUNTRIES = `[
       ['CA', /^(Canada\\/.+|America\\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
       ['AU', /^Australia\\//], ['NZ', /^(NZ|Pacific\\/(Auckland|Chatham))$/]]`;
 
-// One sentence about Pro for each country, in the words of the price block.
+// What Pro costs today and every month, for each country.
 export function proPrices(root) {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), get = (re, what) => { const m = home.match(re); if (!m) throw new Error(`visitor-price: ${what} is not on the homepage`); return m[1]; };
   const amounts = Object.fromEntries([...get(/const PRICING = \{([\s\S]*?)\n\s*\};/, 'the amounts').matchAll(/(\w{3}): \{ symbol: '([^']+)', proMonthly: (\d+), proYearly: (\d+)/g)].map(([, c, ...of]) => [c, of]));
   const currency = Object.fromEntries([...get(/const COUNTRY_TO_CURRENCY = \{([\s\S]*?)\};/, 'the list of countries').matchAll(/(\w\w): '(\w{3})'/g)].map(([, land, c]) => [land, c]));
   if (!amounts.EUR || !home.includes('Pro: 7 days free, then')) throw new Error('visitor-price: the price block of the homepage is not as it was');
-  const line = c => { const [symbol, month, year] = amounts[c], about = c === 'EUR' ? '' : 'about '; return `Pro: 7 days free, then ${about}${symbol}${month} a month or ${about}${symbol}${year} a year.`; };
-  return { euro: line('EUR'), of: Object.fromEntries(Object.entries(currency).map(([land, c]) => [land, line(c)])) };
+  const money = c => { const [symbol, month] = amounts[c]; return [`${symbol}0`, `${c === 'EUR' ? '' : 'about '}${symbol}${month}`]; };
+  return { euro: money('EUR'), of: Object.fromEntries(Object.entries(currency).map(([land, c]) => [land, money(c)])) };
 }

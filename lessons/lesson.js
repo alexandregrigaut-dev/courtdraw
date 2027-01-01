@@ -40,6 +40,9 @@
     for (const i of moving) seen.observe(boardOf(i));
   }
 
+  // In the browser inside Facebook or Instagram "Print" may do nothing: there the lesson goes
+  // to the computer first.
+  if (window.sendLink?.inApp) { const word = $('#print').firstChild; word.data = word.data.replace('Print', 'Send to my computer to print'); }
   if (lesson.locked) return locked();
   // For who has no Pro the buttons lead to what Pro gives. Nobody is told to pay before it
   // is known what they have, or when it could not be found out.
@@ -164,5 +167,10 @@
   if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
 
   // ── Print ──
-  $('#print').onclick = () => { rest(); window.print(); };
+  const print = $('#print');
+  print.onclick = () => { rest(); window.print(); };
+  if (window.sendLink?.inApp) sendLink({ button: print, url: `https://courtdraw.app${location.pathname}`, title: lesson.name, say: text => {
+    if (!$('.plan-says')) $('.do').insertAdjacentHTML('afterend', '<p class="plan-says" role="status"></p>');
+    $('.plan-says').textContent = text;
+  } });
 })();

@@ -88,6 +88,21 @@ dl > div { min-width: 0; } details dl { display: grid; gap: 10px; padding: 2px 1
 .card h3 { font-size: 19px; font-weight: 800; line-height: 1.2; }
 .c-goal { margin-top: 4px; font-size: 15px; line-height: 1.4; }
 .c-facts { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 8px; font-size: 14px; color: var(--soft); }
+/* Who comes for the free lessons sees one move at once, also on a small phone under the
+   question about cookies: the words, the drill, and the way in. */
+.all:not(.only-free) .for-free, .all:not(.only-free) .picture, .only-free .goal:not(.for-free) { display: none; }
+.hello .goal { max-width: 640px; }
+.stage { position: relative; } .drill { display: flex; justify-content: center; border-radius: 16px; overflow: hidden; background: #2f4b57; } .drill svg { width: 100%; max-height: 380px; }
+.hero-say { display: grid; margin-top: 6px; font-size: 15px; line-height: 1.4; text-align: center; color: var(--soft); } .hero-say p { grid-area: 1 / 1; visibility: hidden; } .hero-say .now { visibility: visible; }
+#hero-again { position: absolute; bottom: 8px; right: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--bg); font-size: 14px; font-weight: 700; visibility: hidden; } #hero-again.on { visibility: visible; }
+@media (max-width: 699px) {
+  .only-free .hello { display: flex; flex-direction: column; } .only-free .hello > :first-child { display: contents; }
+  .only-free h1 { font-size: 28px; } .only-free .goal { font-size: 16px; text-wrap: balance; } .only-free .picture { order: 1; margin-top: 10px; } .only-free .do { order: 2; margin-top: 10px; flex-wrap: nowrap; }
+  .only-free .do .btn { min-height: 48px; padding: 8px 12px; font-size: 16px; }
+  .all { --rest: 302px; } #pc-bar ~ .screen .all { --rest: 366px; } .drill svg { height: clamp(150px, 100vh - var(--rest), 320px); height: clamp(150px, 100svh - var(--rest), 320px); }
+}
+@media (max-width: 359px) { .only-free .do { gap: 8px; } .only-free .do .btn { padding: 8px 6px; font-size: 15px; } }
+@media (min-width: 700px) { .only-free .hello { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; } .only-free .do { margin-top: 20px; } .only-free .do .btn { flex-grow: 0; } }
 /* Only the free lessons: one of every sport, so the sports stand beside each other. */
 .only-free li:not([data-free]) { display: none; }
 @media (min-width: 700px) { .only-free { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; } .only-free > :not(section) { grid-column: 1 / -1; } .only-free section { display: grid; grid-template-rows: auto 1fr; } .only-free .cards { grid-template-columns: minmax(0, 1fr); } }
@@ -100,7 +115,7 @@ dl > div { min-width: 0; } details dl { display: grid; gap: 10px; padding: 2px 1
 .plan-says { color: var(--soft); } .plan-says:empty { display: none; }
 .cover-go .pro { background: #1e3a8a; color: #fff; }
 .pro-box { display: grid; gap: 16px; margin-top: 44px; padding: 20px; border: 1.5px solid var(--blue); border-radius: 16px; background: var(--bg2); }
-.pro-do { display: flex; flex-wrap: wrap; gap: 10px; } .pro-do .btn { flex: 1 1 200px; } .pro-box .free { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pro-box .main { width: 100%; max-width: 420px; min-height: 56px; font-size: 18px; } .pro-price { margin-top: 10px; } .pro-more { display: flex; flex-wrap: wrap; gap: 0 24px; } .pro-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); text-decoration: underline; text-underline-offset: 3px; } .pro-box .free { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .what .pro { display: inline-block; margin-left: 4px; } .free-tag { background: #bbf7d0; color: #14532d; }
 
 .foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); } .foot a { display: inline-flex; align-items: center; min-height: 44px; }

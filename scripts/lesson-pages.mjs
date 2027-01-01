@@ -35,6 +35,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FOLLOW_ROW } from './follow-links.mjs';
+import { MOVING_SCRIPT } from './moving-picture.mjs';
 import { COUNTRIES, proPrices } from './visitor-price.mjs';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -288,22 +289,25 @@ ${live ? `  <link rel="canonical" href="${address}" />\n` : ''}  <meta property=
 </head>
 `;
 // What stands on a page of Pro after the warm-up. The plan itself is on the page for PE teachers.
-const PRO_PLAN = '/pe-teachers/#pro-plan';
+const PRO_PLAN = '/pe-teachers/#pro-plan', trialLine = (today, month, when) => `${today} today, then ${month} every month ${when}.`;
 function proBox(l, at, free) {
   const price = proPrices(ROOT), rest = l.parts.filter(p => p.svgs && p.kind !== 'warmup'), drills = rest.filter(p => p.kind === 'drill').length;
   return `<section class="pro-box" id="pro">
     <h2 tabindex="-1">The rest of this lesson comes with Pro</h2>
     <ul class="rules"><li>The whole lesson as a film of one minute</li><li>${drills} drills and the small game, step by step, with words for the children</li><li>The class view: large drawings with a clock</li><li>One page to print</li></ul>
-    <p class="pro-price"><span>${price.euro}</span> The trial starts with a card. Cancel anytime.</p>
+    <div><a class="btn main" href="/login.html?checkout=proMonthly">Start 7 Days Free</a>
+    <p class="pro-price">You need a card. <span>${trialLine(...price.euro, 'after 7 days')}</span> Cancel anytime. We e-mail you 3 days before.</p></div>
     <script>
-    // In the currency of the visitor: the time zone tells it well enough for "about £5".
+    // In the currency of the visitor: the time zone tells it well enough for "about £5". The
+    // day is the one of the page that follows: seven days from now.
     (() => {
       let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
-      const country = ${COUNTRIES}.find(c => c[1].test(zone)), says = ${JSON.stringify(price.of)};
-      if (country) document.querySelector('.pro-price span').textContent = says[country[0]];
+      const country = ${COUNTRIES}.find(c => c[1].test(zone)), prices = ${JSON.stringify(price.of)}, [today, month] = country ? prices[country[0]] : ${JSON.stringify(price.euro)};
+      const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.querySelector('.pro-price span').textContent = \`${trialLine('${today}', '${month}', '${when}')}\`;
     })();
     </script>
-    <div class="pro-do"><a class="btn main" href="${PRO_PLAN}">See Pro</a><a class="btn" href="/login.html?next=${encodeURIComponent(at)}">I have Pro: sign in</a></div>
+    <p class="pro-more"><a href="${PRO_PLAN}">See everything in Pro</a><a href="/login.html?next=${encodeURIComponent(at)}">I have Pro: sign in</a></p>
     ${free ? `<p>Free and complete: <a class="free" href="/lessons/${l.sport}/${free.slug}/">${esc(free.l.name)}</a></p>` : ''}
   </section>`;
 }
@@ -362,6 +366,7 @@ ${locked ? `<div class="sheet"><h1>${esc(l.name)}</h1><p>The page to print comes
 ${sheet(l)}`}
 <script type="application/json" id="lesson">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
 <script src="/src/play-motion.js"></script>
+<script src="/src/send-link.js"></script>
 ${locked ? `<script type="importmap">{"imports":{"firebase/app":"${FIREBASE}-app.js","firebase/auth":"${FIREBASE}-auth.js","firebase/firestore":"${FIREBASE}-firestore.js"}}</script>
 <script src="/src/kept-session.js"></script>
 <script src="/lessons/plan.js"></script>
@@ -379,19 +384,24 @@ const ORDER = ['basketball', 'football', 'volleyball', 'tennis', 'pickleball'];
 const first = text => text.split(/\. (?=[A-Z])/)[0].replace(/\.$/, ''), and = all => `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
 function card({ l, slug }, pro) {
   const p = l.parts.find(p => p.svgs && p.kind === 'drill');
-  return `<li${pro && isFree(l) ? ' data-free' : ''}><a class="card" href="/lessons/${l.sport}/${slug}/"><span class="c-pic">${p.svgs.map(s => s.replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '')).join('')}</span>
+  return `<li${pro && isFree(l) ? ' data-free' : ''}><a class="card" href="/lessons/${l.sport}/${slug}/"><span class="c-pic">${p.svgs.map(plainSvg).join('')}</span>
       <div><p class="what">Lesson ${l.no}${pro ? (isFree(l) ? ' <span class="pro free-tag">Free</span>' : ' <span class="pro">Pro</span>') : ''}</p><h3>${esc(l.name)}</h3><p class="c-goal">${quoted(l.goal)}</p><p class="c-facts"><span>Age ${esc(l.age)}</span><span>${l.minutes} minutes</span><span>${esc(first(l.space).replace(/ \([^)]*\)/g, ''))}</span></p></div></a></li>`;
 }
 const isFree = l => l.no === 1 || l.sport === TEST;
 export function listPage(all, pro = PRO) {
-  const sports = ORDER.map(s => [s, all.filter(x => x.l.sport === s).sort((a, b) => a.l.no - b.l.no)]).filter(([, x]) => x.length), n = sports.reduce((n, [, x]) => n + x.length, 0);
+  const first = pro && movingDrill(all.find(x => isFree(x.l))), sports = ORDER.map(s => [s, all.filter(x => x.l.sport === s).sort((a, b) => a.l.no - b.l.no)]).filter(([, x]) => x.length), n = sports.reduce((n, [, x]) => n + x.length, 0);
   const words = and(sports.map(([s]) => SPORTS[s][0].toLowerCase())), title = 'PE Lesson Plans with Moving Drills | CourtDraw', about = `${n} ready-made PE lesson plans for ${words}. Every drill moves, with words for the children, a class view and a page to print.`;
   return `${head({ live: LIVE, address: 'https://courtdraw.app/lessons/', title, about, from: 'the files in lessons/data' })}<body>
 <div class="screen">
 ${top('')}
 <main class="all">
-  <h1>PE lesson plans with moving drills</h1>
-  <p class="goal">${n} ready-made lessons for ${words}. Watch one in a minute, then show it to your class.${pro ? ' The first lesson of every sport is free.' : ''}</p>
+  <div class="hello"><div>
+    <h1>PE lesson plans with moving drills</h1>
+    <p class="goal">${n} ready-made lessons for ${words}. Watch one in a minute, then show it to your class.${pro ? ' The first lesson of every sport is free.' : ''}</p>${pro ? `
+    <p class="goal for-free">${PROMISE}</p>
+    <div class="do for-free"><a class="btn main" href="${first.at}">Open a free lesson</a><a class="btn" href="#all">All ${n} lessons</a></div>
+  </div>
+  ${first.html}` : '\n  </div>'}</div>
   <nav class="sports" aria-label="Sport"><a href="#all" aria-current="true">All</a>${pro ? '<a href="#free">Free</a>' : ''}${sports.map(([s]) => `<a href="#${s}">${SPORTS[s][0]}</a>`).join('')}</nav>
 ${sports.map(([s, x]) => `  <section id="${s}"><h2>${SPORTS[s][0]}</h2>
     <ol class="cards">${x.map(c => card(c, pro)).join('\n    ')}</ol></section>`).join('\n')}
@@ -400,7 +410,7 @@ ${FOOT}
 </div>
 <script>
 (() => {
-  const links = [...document.querySelectorAll('.sports a')], parts = [...document.querySelectorAll('main > section')];
+  const links = [...document.querySelectorAll('.sports a, .hello a[href^="#"]')], parts = [...document.querySelectorAll('main > section')];
   const show = () => {
     const free = location.hash === '#free' && !!document.querySelector('[data-free]'), want = free ? 'free' : parts.find(p => '#' + p.id === location.hash)?.id || 'all';
     for (const p of parts) p.hidden = !free && want !== 'all' && p.id !== want;
@@ -411,20 +421,46 @@ ${FOOT}
   addEventListener('hashchange', show);
   show(); if (location.hash) scrollTo(0, 0);
 })();
-</script>
+</script>${pro ? `
+${DRILL_SCRIPT}` : ''}
 </body>
 </html>
 `;
 }
 
-export function files(root = ROOT, note = () => {}, pro = PRO) {
+// ── The drill that moves at the top ── of the free lessons here, and of the page for PE
+// teachers: for who comes from an ad and has not seen a lesson yet. A tap opens the lesson.
+export const PROMISE = 'Every drill moves. Watch a lesson in one minute, show it to your class, print it. Five are free.';
+export function movingDrill({ l, slug }) {
+  const p = l.parts.find(p => p.svgs && p.kind === 'drill'), at = `/lessons/${l.sport}/${slug}/`;
+  const html = `<div class="picture">
+    <div class="stage"><a class="device drill" href="${at}" aria-label="Open the lesson ${esc(l.name)}">${plainSvg(p.svgs[0]).replace('<svg class="upright" ', '<svg data-moves="" ')}</a><button type="button" id="hero-again">▶ Play again</button></div>
+    <div class="says"><div class="hero-say">${p.says.map(s => `<p data-from="${s.beat}" data-to="${s.last}">${esc(s.say)}</p>`).join('')}</div></div>
+    <script type="application/json" id="hero-moves">${JSON.stringify({ play: `${l.sport}/${slug}`, ...p.moves, read: p.read })}</script>
+  </div>`;
+  return { at, html };
+}
+const plainSvg = s => s.replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '');
+// As on the homepage, but one sentence here is a pass and the run after it; what is watched
+// is the drawing alone.
+export const DRILL_SCRIPT = [["i === now.at", "now.at >= p.dataset.from && now.at <= p.dataset.to"], ['{ threshold: 0.5 }).observe(picture)', "{ threshold: 0.35 }).observe(picture.querySelector('.device'))"]].reduce((s, [a, b]) => { if (!s.includes(a)) throw new Error('lesson-pages: the script of the moving play has changed'); return s.replace(a, () => b); }, MOVING_SCRIPT);
+// The free lesson of every sport, for the page for PE teachers: its sport, where it stands,
+// its name, and its first drill as a picture, the flatter one of the two.
+export const freeLessons = root => { const all = lessonsOf(root); return ORDER.map(s => { const x = all.find(({ l }) => l.sport === s && l.no === 1), p = x.l.parts.find(p => p.svgs && p.kind === 'drill'), box = s => s.match(/viewBox="0 0 (\S+) (\S+)"/), flat = s => box(s)[1] / box(s)[2]; return { ...x, at: `/lessons/${s}/${x.slug}/`, svg: plainSvg(p.svgs.reduce((a, b) => (flat(b) > flat(a) ? b : a))) }; }); };
+// How the drawings look, for a page that has not lesson.css.
+export const drawingStyle = (root, under) => { const css = fs.readFileSync(path.join(root, 'lessons/lesson.css'), 'utf8').match(/\/\* ── The drawing[^\n]*\n([\s\S]*?)\n\/\* ── /)[1]; return css.replace(/\/\*[\s\S]*?\*\/\n?/g, '').replace(/([^{}]+)(\{[^}]*\})/g, (_, names, rule) => `${names.split(',').map(n => `${under} ${n.trim()}`).join(', ')} ${rule}\n`).trim(); };
+
+function lessonsOf(root, note = () => {}) {
   const at = path.join(root, 'lessons/data');
-  const all = fs.readdirSync(at).sort().flatMap(sport => fs.readdirSync(path.join(at, sport)).filter(f => f.endsWith('.json')).sort().map(f => {
+  return fs.readdirSync(at).sort().flatMap(sport => fs.readdirSync(path.join(at, sport)).filter(f => f.endsWith('.json')).sort().map(f => {
     const slug = f.slice(0, -5), lesson = JSON.parse(fs.readFileSync(path.join(at, sport, f), 'utf8'));
     if (lesson.sport !== sport) throw new Error(`${sport}/${f} says it is ${lesson.sport}`);
     const l = build(lesson); l.notes.forEach(n => note(`${sport}/${slug}: ${n}`));
     return { l, slug };
-  })), listed = all.filter(({ l }) => l.sport !== TEST);
+  }));
+}
+export function files(root = ROOT, note = () => {}, pro = PRO) {
+  const all = lessonsOf(root, note), listed = all.filter(({ l }) => l.sport !== TEST);
   for (const sport of new Set(listed.map(({ l }) => l.sport))) {
     const no = listed.filter(({ l }) => l.sport === sport).map(({ l }) => l.no).sort();
     if (no.some((n, i) => n !== i + 1)) throw new Error(`the lessons of ${sport} are not numbered 1 to ${no.length}: ${no}`);

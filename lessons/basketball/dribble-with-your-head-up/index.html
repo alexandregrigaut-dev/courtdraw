@@ -96,20 +96,23 @@
   <section class="pro-box" id="pro">
     <h2 tabindex="-1">The rest of this lesson comes with Pro</h2>
     <ul class="rules"><li>The whole lesson as a film of one minute</li><li>3 drills and the small game, step by step, with words for the children</li><li>The class view: large drawings with a clock</li><li>One page to print</li></ul>
-    <p class="pro-price"><span>Pro: 7 days free, then €6 a month or €49 a year.</span> The trial starts with a card. Cancel anytime.</p>
+    <div><a class="btn main" href="/login.html?checkout=proMonthly">Start 7 Days Free</a>
+    <p class="pro-price">You need a card. <span>€0 today, then €6 every month after 7 days.</span> Cancel anytime. We e-mail you 3 days before.</p></div>
     <script>
-    // In the currency of the visitor: the time zone tells it well enough for "about £5".
+    // In the currency of the visitor: the time zone tells it well enough for "about £5". The
+    // day is the one of the page that follows: seven days from now.
     (() => {
       let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
       const country = [
       ['GB', /^(GB|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
       ['US', /^(US\/.+|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/],
       ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
-      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), says = {"US":"Pro: 7 days free, then about $7 a month or about $59 a year.","GB":"Pro: 7 days free, then about £5 a month or about £45 a year.","AU":"Pro: 7 days free, then about A$10 a month or about A$89 a year.","CA":"Pro: 7 days free, then about C$9 a month or about C$79 a year.","NZ":"Pro: 7 days free, then about A$10 a month or about A$89 a year."};
-      if (country) document.querySelector('.pro-price span').textContent = says[country[0]];
+      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), prices = {"US":["$0","about $7"],"GB":["£0","about £5"],"AU":["A$0","about A$10"],"CA":["C$0","about C$9"],"NZ":["A$0","about A$10"]}, [today, month] = country ? prices[country[0]] : ["€0","€6"];
+      const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.querySelector('.pro-price span').textContent = `${today} today, then ${month} every month ${when}.`;
     })();
     </script>
-    <div class="pro-do"><a class="btn main" href="/pe-teachers/#pro-plan">See Pro</a><a class="btn" href="/login.html?next=%2Flessons%2Fbasketball%2Fdribble-with-your-head-up%2F">I have Pro: sign in</a></div>
+    <p class="pro-more"><a href="/pe-teachers/#pro-plan">See everything in Pro</a><a href="/login.html?next=%2Flessons%2Fbasketball%2Fdribble-with-your-head-up%2F">I have Pro: sign in</a></p>
     <p>Free and complete: <a class="free" href="/lessons/basketball/pass-and-move/">Pass and Move</a></p>
   </section>
   <nav class="next" aria-label="Next lesson"><a class="btn" href="/lessons/basketball/stop-and-shoot/">Next: lesson 3, Stop and Shoot <span class="pro">Pro</span></a></nav>
@@ -119,6 +122,7 @@
 <div class="sheet"><h1>Dribble with Your Head Up</h1><p>The page to print comes with Pro: courtdraw.app</p></div>
 <script type="application/json" id="lesson">{"name":"Dribble with Your Head Up","minutes":45,"titleMs":900,"endMs":900,"filmMs":52616,"parts":[{"kind":"warmup","title":"Warm-up: How Many Fingers?","minutes":6,"class":"Dribble, look up, say the number.","moves":{"ball":[60,265],"beside":[28,17],"beats":[{"ms":1053,"run":[[0,[[60,265],[61.8,259.4],[63.9,251.8],[66.4,242.8],[69.4,232.8],[72.7,222.5],[76.4,212.4],[80.5,203],[85,195],[90.4,187.9],[96.9,180.9],[104.1,174.3],[111.6,168.1],[118.8,162.5],[125.4,157.5],[131,153.3],[135,150]]],[2,[[395,65],[394.5,70.1],[394,76.9],[393.5,85.1],[392.8,94.1],[391.8,103.5],[390.2,112.9],[388,121.9],[385,130],[380.7,137.7],[375.2,145.7],[368.7,153.8],[361.9,161.6],[355.1,168.8],[348.9,175.4],[343.7,180.8],[340,185]]],[4,[[395,65],[394.5,70.1],[394,76.9],[393.5,85.1],[392.8,94.1],[391.8,103.5],[390.2,112.9],[388,121.9],[385,130],[380.7,137.7],[375.2,145.7],[368.7,153.8],[361.9,161.6],[355.1,168.8],[348.9,175.4],[343.7,180.8],[340,185]]]],"lines":[0,1],"ball":[[60,265],[61.8,259.4],[63.9,251.8],[66.4,242.8],[69.4,232.8],[72.7,222.5],[76.4,212.4],[80.5,203],[85,195],[90.4,187.9],[96.9,180.9],[104.1,174.3],[111.6,168.1],[118.8,162.5],[125.4,157.5],[131,153.3],[135,150]],"held":[1,1]},{"ms":1105,"run":[[0,[[135,150],[138.3,154.8],[142.6,161.4],[147.7,169.2],[153.4,177.8],[159.7,186.7],[166.3,195.4],[173.1,203.3],[180,210],[187.6,215.8],[196.4,221.3],[205.8,226.5],[215.3,231.3],[224.5,235.5],[232.9,239.3],[239.8,242.5],[245,245]]],[2,[[340,185],[336.6,180.7],[332.3,174.8],[327.1,167.7],[321.3,160],[315,151.9],[308.4,144],[301.7,136.5],[295,130],[287.8,124],[279.6,118],[271,112.1],[262.2,106.6],[253.8,101.4],[246.1,96.8],[239.7,93],[235,90]]],[4,[[340,185],[336.6,180.7],[332.3,174.8],[327.1,167.7],[321.3,160],[315,151.9],[308.4,144],[301.7,136.5],[295,130],[287.8,124],[279.6,118],[271,112.1],[262.2,106.6],[253.8,101.4],[246.1,96.8],[239.7,93],[235,90]]]],"lines":[2,3],"ball":[[135,150],[138.3,154.8],[142.6,161.4],[147.7,169.2],[153.4,177.8],[159.7,186.7],[166.3,195.4],[173.1,203.3],[180,210],[187.6,215.8],[196.4,221.3],[205.8,226.5],[215.3,231.3],[224.5,235.5],[232.9,239.3],[239.8,242.5],[245,245]],"held":[1,1]},{"ms":800,"run":[[4,[[235,90],[160,75]]]],"lines":[4,5],"ball":[[245,245],[315,260]],"held":[1,1]}]},"read":[2804,2492,3064],"says":[{"beat":0,"last":0,"say":"Dribble and say the number."},{"beat":1,"last":1,"say":"On to the next child."},{"beat":2,"last":2,"say":"On the call, give the ball away."}]}],"locked":true}</script>
 <script src="/src/play-motion.js"></script>
+<script src="/src/send-link.js"></script>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
 <script src="/src/kept-session.js"></script>
 <script src="/lessons/plan.js"></script>

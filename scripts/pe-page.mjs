@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { movingDevice, picture } from './ad-pages.mjs';
-import { LIVE } from './lesson-pages.mjs';
+import { DRILL_SCRIPT, drawingStyle, freeLessons, LIVE, movingDrill, PROMISE } from './lesson-pages.mjs';
 import { ANIMATE, WATCH } from './plan-words.mjs';
 import { movingPicture } from './moving-picture.mjs';
 import { COUNTRIES } from './visitor-price.mjs';
@@ -17,13 +17,11 @@ export const PE_FILE = 'pe-teachers/index.html';
 const BOARD = '/app?courts=pe', ADDRESS = 'https://courtdraw.app/pe-teachers/', GUIDE = '/guides/coaching-a-sport-you-have-never-played/';
 const TITLE = 'Tactics Board for PE Teachers | CourtDraw';
 const ABOUT = 'One board for the sports you teach: %%COURTS%% courts and pitches for %%SPORTS%% sports. Show the class where to stand and where to move. Free on one court, no account needed.';
-const LINE = LIVE ? 'Open a ready-made lesson or draw your own play. Show it to the class on your tablet or the big screen.' : 'Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.';
+const LINE = LIVE ? PROMISE : 'Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.';
 const UNDER = LIVE ? 'Five lessons and one court are free. No account, no card.' : 'Free on one court. No account, no card.';
 export const PE_COURTS = [['basketball_half', 'Basketball'], ['volleyball', 'Volleyball'], ['football_full', 'Football / Soccer'], ['netball', 'Netball'], ['rugby_union', 'Rugby'], ['badminton_singles', 'Badminton']];
 // The same six places in the United States.
 export const US_COURTS = [['basketball_half', 'Basketball'], ['football_full', 'Soccer'], ['volleyball', 'Volleyball'], ['pickleball', 'Pickleball'], ['american_football', 'American Football'], ['badminton_singles', 'Badminton']];
-// The first lesson of every sport is the free one. The name of the sport, and the court on its card.
-const FREE_LESSONS = [['basketball', 'Basketball', 'basketball_half'], ['football', 'Football (soccer)', 'football_full'], ['volleyball', 'Volleyball', 'volleyball'], ['tennis', 'Tennis', 'tennis_singles'], ['pickleball', 'Pickleball', 'pickleball']];
 const PLAYS = ['basketball_give_and_go', 'volleyball_pass_set_hit', 'football_give_and_go', 'netball_circle_feed', 'badminton_clear_drop', 'rugby_draw_and_pass'];
 // The play at the top, in words for somebody who never played basketball.
 const TOP = 'basketball_give_and_go', TOP_WORDS = ['A passes to B, a teammate at the side.', 'A walks away, as if there were nothing left to do.', 'A runs past X, the defender, to the basket.', 'B passes the ball back.', 'A shoots from close to the basket.'];
@@ -89,6 +87,21 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
       .pe-two .device .wide { height: auto; width: 480px; }
     }
 `;
+// The first drill of a lesson moves at the top; on a phone the words, the drill and the two
+// buttons stand on the first screen, also inside Instagram and under the cookie question.
+const DRILL_STYLE = `    .picture .drill [data-ball] { visibility: visible; } .stage { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; } .ad-hero .drill { display: block; overflow: hidden; background: #2f4b57; } .ad-hero h1 { text-wrap: balance; } .drill.device svg { width: 370px; max-width: none; height: auto; }
+    .ad-hero .says { width: auto; min-width: 0; } .ad-hero .hero-say { margin-top: 10px; } .hero-say p { text-align: center; } #hero-again { position: absolute; bottom: 12px; right: 12px; padding: 0 10px; border-radius: 10px; background: var(--bg); }
+    .sport.drill svg { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #2f4b57; }
+    @media (max-width: 680px) {
+      .breadcrumb { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* room for the drill; it stays in the page */
+      .ad-hero { padding-top: 12px; } .ad-hero h1 { margin-bottom: 6px; } .ad-hero .line { font-size: 1rem; line-height: 1.4; margin-bottom: 0; }
+      .ad-hero .picture { order: 1; } .ad-hero .drill { margin-top: 10px; padding: 4px; border-radius: 18px; } .ad-hero .hero-say { margin-top: 6px; }
+      .ad-hero .pe-go { order: 2; margin-top: 10px; } .pe-go .btn.btn { min-height: 48px; padding: 8px 14px; font-size: 1rem; white-space: nowrap; } .ad-hero .under { order: 3; } .ad-hero .pe-send { order: 4; }
+      .ad-hero { --rest: 20.2rem; } #pc-bar ~ main .ad-hero { --rest: 24.2rem; } .drill.device svg { height: clamp(150px, 100vh - var(--rest), 320px); height: clamp(150px, 100svh - var(--rest), 320px); width: auto; max-width: 100%; }
+      @media (max-width: 380px) { .ad-hero .pe-go { gap: 8px; } .pe-go .btn.btn { padding: 8px 9px; font-size: 0.95rem; } }
+    }
+    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 0; } }
+`;
 
 // Which currency: from the time zone of the device. Nothing is sent anywhere.
 const ZONES = `  // The time zone of the device tells the country well enough for "about £5".
@@ -107,35 +120,30 @@ const ZONES = `  // The time zone of the device tells the country well enough fo
 // From the phone to the computer at school: the share window of the phone, else the
 // link is copied. No address is asked. It is there only while scripts run.
 const SEND = `<button type="button" class="pe-send" hidden><span aria-live="polite">Send this page to my school computer</span></button>
+      <script src="/src/send-link.js"></script>
       <script>
       (function () {
-        var button = document.querySelector('.pe-send'), url = '${ADDRESS}', say = function (t) { button.firstChild.textContent = t; };
-        var copied = function () { say('Link copied. Paste it into a message to yourself.'); };
-        var oldWay = function () {
-          var box = document.createElement('textarea'), ok = false; box.value = url; box.readOnly = true; box.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.appendChild(box); box.select();
-          try { ok = document.execCommand('copy'); } catch (e) { /* said below */ }
-          box.remove(); if (ok) copied(); else say('On your computer, open courtdraw.app/pe-teachers');
-        };
-        var copy = function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, oldWay); else oldWay(); };
-        button.hidden = false;
-        button.onclick = function () { if (navigator.share) navigator.share({ title: '${TITLE}', url: url }).catch(function (e) { if (e.name !== 'AbortError') copy(); }); else copy(); };
+        var button = document.querySelector('.pe-send'); button.hidden = false;
+        sendLink({ button: button, url: '${ADDRESS}', title: '${TITLE}', say: function (t) { button.firstChild.textContent = t; } });
       })();
       </script>`;
 
-// The block of the lessons, and the button that leads to it.
-function lessons(root, esc) {
-  const all = FREE_LESSONS.flatMap(([dir]) => fs.readdirSync(path.join(root, 'lessons/data', dir)).map(f => ({ dir, slug: f.replace('.json', ''), ...JSON.parse(fs.readFileSync(path.join(root, 'lessons/data', dir, f), 'utf8')) })));
+// The block of the free lessons, each with a picture of its first drill. The names of the sports.
+const SPORT = { basketball: 'Basketball', football: 'Football (soccer)', volleyball: 'Volleyball', tennis: 'Tennis', pickleball: 'Pickleball' };
+function lessons(root, free, esc) {
+  const all = Object.keys(SPORT).flatMap(dir => fs.readdirSync(path.join(root, 'lessons/data', dir)).map(f => JSON.parse(fs.readFileSync(path.join(root, 'lessons/data', dir, f), 'utf8'))));
   const one = key => { const [v, ...more] = new Set(all.map(l => l[key])); if (more.length) throw new Error(`pe-page: the lessons differ in ${key}`); return v; };
+  if (all.length !== 20 || free.length !== 5) throw new Error('pe-page: the headline says 20 lessons, five of them free');
   return `<section class="sp-section pe-lessons" id="lessons">
   <div class="container">
     <div class="section-header">
-      <h2>${all.length} PE Lessons, Ready to Teach</h2>
-      <p>${one('minutes')} minutes, age ${one('age')} (UK Years 4 to 7, US Grades 3 to 6). A <span class="whole">warm-up</span>, drills that move and a small game, with words for the children and a page to print. These ${FREE_LESSONS.length} are free:</p>
+      <h2>Five Free Lessons</h2>
+      <p>One for each sport, ${one('minutes')} minutes, age ${one('age')} (UK Years 4 to 7, US Grades 3 to 6). A <span class="whole">warm-up</span>, drills that move and a small game, with words for the children and a page to print.</p>
     </div>
     <div class="sports">
-${FREE_LESSONS.map(([dir, sport, court]) => { const l = all.find(x => x.dir === dir && x.no === 1); return `      <a class="sport" href="/lessons/${dir}/${l.slug}/"><img src="/assets/courts/${court}.svg" width="150" height="90" alt="" loading="lazy"><span><b>${sport}:</b> ${esc(l.name)}</span></a>`; }).join('\n')}
+${free.map(({ l, at, svg }) => `      <a class="sport drill" href="${at}">${svg}<span><b>${SPORT[l.sport]}:</b> ${esc(l.name)}</span></a>`).join('\n')}
     </div>
-    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All ${all.length} Lessons</a> <span>The other ${all.length - FREE_LESSONS.length} come with Pro.</span></p>
+    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All ${all.length} Lessons</a> <span>The other ${all.length - free.length} come with Pro.</span></p>
   </div>
 </section>
 
@@ -163,21 +171,22 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
   const planScript = put(get(home, /<script>\s*\/\/ Localized display pricing[\s\S]*?<\/script>/, 'the script of the prices').replace(/'login\.html/g, "'/login.html"),
     / {2}\/\/ Best-effort geo-IP[\s\S]*?\n {2}\}\)\(\);\n/, ZONES);
 
+  const free = LIVE && freeLessons(root), drill = LIVE && movingDrill(free[0]);
   const main = `<main>
 <section class="sp-hero ad-hero">
   <div class="container">
     <div>
-      <h1>The Sports You Teach in PE, on One Board</h1>
+      <h1>${LIVE ? '20 PE Lessons, Ready to Teach' : 'The Sports You Teach in PE, on One Board'}</h1>
       <p class="line">${LINE}</p>
-      ${LIVE ? `<div class="pe-go"><a href="#lessons" class="btn btn-primary btn-lg">Open a free lesson</a> <a href="${BOARD}" class="btn btn-ghost">Draw a play, free</a></div>` : button('Draw a play, free')}
+      ${LIVE ? `<div class="pe-go"><a href="${drill.at}" class="btn btn-primary">Open a free lesson</a> <a href="/lessons/" class="btn btn-ghost">All 20 lessons</a></div>` : button('Draw a play, free')}
       <p class="under" style="margin-top:12px;">${UNDER}</p>
       ${SEND}
     </div>
-    ${movingDevice(movingPicture(plays.map(p => (p.id === TOP ? lettered(p) : p)), TOP, esc, TOP_WORDS), { alt: 'A give-and-go drawn on a basketball half court in CourtDraw: a player passes, runs past the defender and gets the ball back.', more: '/plays/' })}
+    ${LIVE ? drill.html : movingDevice(movingPicture(plays.map(p => (p.id === TOP ? lettered(p) : p)), TOP, esc, TOP_WORDS), { alt: 'A give-and-go drawn on a basketball half court in CourtDraw: a player passes, runs past the defender and gets the ball back.', more: '/plays/' })}
   </div>
 </section>
 
-${LIVE ? lessons(root, esc) : ''}<section class="sp-section pe-courts">
+${LIVE ? lessons(root, free, esc) : ''}<section class="sp-section pe-courts">
   <div class="container">
     <p>Look at every court. The first one you use stays free.</p>
     <div class="sports">
@@ -256,6 +265,7 @@ ${FAQ.map(([q, a]) => `      <div class="faq-item">\n        <h3>${esc(q)}</h3>\
   });
   page = put(page, /(<ol class="bc-list">)[\s\S]*?(\n *<\/ol>)/, (_, a, z) => `${a}\n        <li><a href="/">Home</a></li>\n        <li>PE Teachers</li>${z}`);
   page = page.replace(/href="\/app\?court=basketball_half" class="btn btn-primary" style/, `href="${BOARD}" class="btn btn-primary" style`);
-  page = put(page, /( *<\/style>)/, (_, a) => STYLE + planStyle + a);
+  page = put(page, /( *<\/style>)/, (_, a) => STYLE + (LIVE ? DRILL_STYLE + drawingStyle(root, '.drill').replace(/^/gm, '    ') + '\n' : '') + planStyle + a);
+  if (LIVE) page = put(page, /(?<=<!-- moving -->\n)[\s\S]*?(?=\n<!-- \/moving -->)/, DRILL_SCRIPT);
   return put(page, /\n<\/body>/, () => `\n${planScript}\n\n</body>`);
 }

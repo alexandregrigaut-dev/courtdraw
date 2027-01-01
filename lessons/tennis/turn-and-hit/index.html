@@ -86,20 +86,23 @@
   <section class="pro-box" id="pro">
     <h2 tabindex="-1">The rest of this lesson comes with Pro</h2>
     <ul class="rules"><li>The whole lesson as a film of one minute</li><li>3 drills and the small game, step by step, with words for the children</li><li>The class view: large drawings with a clock</li><li>One page to print</li></ul>
-    <p class="pro-price"><span>Pro: 7 days free, then €6 a month or €49 a year.</span> The trial starts with a card. Cancel anytime.</p>
+    <div><a class="btn main" href="/login.html?checkout=proMonthly">Start 7 Days Free</a>
+    <p class="pro-price">You need a card. <span>€0 today, then €6 every month after 7 days.</span> Cancel anytime. We e-mail you 3 days before.</p></div>
     <script>
-    // In the currency of the visitor: the time zone tells it well enough for "about £5".
+    // In the currency of the visitor: the time zone tells it well enough for "about £5". The
+    // day is the one of the page that follows: seven days from now.
     (() => {
       let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
       const country = [
       ['GB', /^(GB|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
       ['US', /^(US\/.+|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/],
       ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
-      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), says = {"US":"Pro: 7 days free, then about $7 a month or about $59 a year.","GB":"Pro: 7 days free, then about £5 a month or about £45 a year.","AU":"Pro: 7 days free, then about A$10 a month or about A$89 a year.","CA":"Pro: 7 days free, then about C$9 a month or about C$79 a year.","NZ":"Pro: 7 days free, then about A$10 a month or about A$89 a year."};
-      if (country) document.querySelector('.pro-price span').textContent = says[country[0]];
+      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), prices = {"US":["$0","about $7"],"GB":["£0","about £5"],"AU":["A$0","about A$10"],"CA":["C$0","about C$9"],"NZ":["A$0","about A$10"]}, [today, month] = country ? prices[country[0]] : ["€0","€6"];
+      const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.querySelector('.pro-price span').textContent = `${today} today, then ${month} every month ${when}.`;
     })();
     </script>
-    <div class="pro-do"><a class="btn main" href="/pe-teachers/#pro-plan">See Pro</a><a class="btn" href="/login.html?next=%2Flessons%2Ftennis%2Fturn-and-hit%2F">I have Pro: sign in</a></div>
+    <p class="pro-more"><a href="/pe-teachers/#pro-plan">See everything in Pro</a><a href="/login.html?next=%2Flessons%2Ftennis%2Fturn-and-hit%2F">I have Pro: sign in</a></p>
     <p>Free and complete: <a class="free" href="/lessons/tennis/racket-and-ball/">Racket and Ball</a></p>
   </section>
   <nav class="next" aria-label="Next lesson"><a class="btn" href="/lessons/tennis/rally-together/">Next: lesson 3, Rally Together <span class="pro">Pro</span></a></nav>
@@ -109,6 +112,7 @@
 <div class="sheet"><h1>Turn and Hit</h1><p>The page to print comes with Pro: courtdraw.app</p></div>
 <script type="application/json" id="lesson">{"name":"Turn and Hit","minutes":45,"titleMs":900,"endMs":900,"filmMs":53150,"parts":[{"kind":"warmup","title":"Warm-up: Follow Me","minutes":6,"class":"Do what the leader does. “Turn!”: show your side.","moves":{"ball":[60,180],"beside":[28,17],"beats":[{"ms":1146,"run":[[0,[[60,180],[61.2,174.4],[62.4,166.7],[63.8,157.6],[65.6,147.5],[68,137.1],[71,127],[75,117.8],[80,110],[86.8,103.3],[95.6,97],[105.7,91],[116.3,85.6],[126.7,80.8],[136.3,76.5],[144.3,72.9],[150,70]]],[1,[[60,280],[59.4,273.7],[58.5,265.3],[57.4,255.2],[56.3,244.1],[55.3,232.4],[54.6,220.8],[54.5,209.8],[55,200],[56.4,190.7],[58.7,181.2],[61.5,171.7],[64.7,162.5],[67.9,154],[70.8,146.3],[73.3,139.9],[75,135]]],[2,[[390,150],[388.8,155.6],[387.6,163.3],[386.2,172.4],[384.4,182.5],[382,192.9],[379,203],[375,212.2],[370,220],[363.2,226.7],[354.4,233],[344.3,239],[333.8,244.4],[323.3,249.2],[313.8,253.5],[305.7,257.1],[300,260]]],[3,[[390,50],[390.6,56.3],[391.5,64.7],[392.6,74.8],[393.8,85.9],[394.7,97.6],[395.4,109.2],[395.5,120.2],[395,130],[393.6,139.3],[391.3,148.8],[388.5,158.3],[385.3,167.5],[382.1,176],[379.2,183.7],[376.7,190.1],[375,195]]],[4,[[390,150],[388.8,155.6],[387.6,163.3],[386.2,172.4],[384.4,182.5],[382,192.9],[379,203],[375,212.2],[370,220],[363.2,226.7],[354.4,233],[344.3,239],[333.8,244.4],[323.3,249.2],[313.8,253.5],[305.7,257.1],[300,260]]]],"lines":[0,1,2,3],"ball":[[60,180],[61.2,174.4],[62.4,166.7],[63.8,157.6],[65.6,147.5],[68,137.1],[71,127],[75,117.8],[80,110],[86.8,103.3],[95.6,97],[105.7,91],[116.3,85.6],[126.7,80.8],[136.3,76.5],[144.3,72.9],[150,70]],"held":[1,1]},{"ms":822,"run":[[0,[[150,70],[250,65]]],[1,[[75,135],[165,70]]],[2,[[300,260],[200,265]]],[3,[[375,195],[285,260]]],[4,[[300,260],[200,265]]]],"lines":[4,5,6,7],"ball":[[150,70],[250,65]],"held":[1,1]},{"ms":800,"run":[[4,[[200,265],[285,260]]]],"lines":[],"ball":[[250,65],[165,70]],"held":[1,1]},{"ms":1360,"run":[[1,[[165,70],[169,75.2],[173.9,82.9],[179.8,92.1],[186.6,101.9],[194,111.5],[202.1,119.9],[210.8,126.4],[220,130],[230.6,130.4],[243.2,128.1],[256.9,124],[270.9,118.8],[284.6,113],[297,107.5],[307.4,102.9],[315,100]]],[3,[[285,260],[281,254.8],[276.1,247.1],[270.2,237.9],[263.4,228.1],[256,218.5],[247.9,210.1],[239.2,203.6],[230,200],[219.4,199.6],[206.8,201.9],[193.1,206],[179.1,211.2],[165.4,217],[153,222.5],[142.6,227.1],[135,230]]],[4,[[285,260],[281,254.8],[276.1,247.1],[270.2,237.9],[263.4,228.1],[256,218.5],[247.9,210.1],[239.2,203.6],[230,200],[219.4,199.6],[206.8,201.9],[193.1,206],[179.1,211.2],[165.4,217],[153,222.5],[142.6,227.1],[135,230]]]],"lines":[8,9],"ball":[[165,70],[169,75.2],[173.9,82.9],[179.8,92.1],[186.6,101.9],[194,111.5],[202.1,119.9],[210.8,126.4],[220,130],[230.6,130.4],[243.2,128.1],[256.9,124],[270.9,118.8],[284.6,113],[297,107.5],[307.4,102.9],[315,100]],"held":[1,1]}]},"read":[2856,2180,1150,2122],"says":[{"beat":0,"last":0,"say":"A and C jog, B and D follow."},{"beat":1,"last":1,"say":"Now side steps."},{"beat":2,"last":3,"say":"“Turn!” Show your side. Then change."}]}],"locked":true}</script>
 <script src="/src/play-motion.js"></script>
+<script src="/src/send-link.js"></script>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
 <script src="/src/kept-session.js"></script>
 <script src="/lessons/plan.js"></script>
