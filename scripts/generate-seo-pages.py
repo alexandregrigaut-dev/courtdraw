@@ -1539,6 +1539,7 @@ def build_page(sport):
     .sp-hero-actions {{ display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }}
     .sp-hero-fine {{ font-size: 0.82rem; color: var(--muted); margin-top: 12px; }}
     .breadcrumb {{ padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }}
+    .breadcrumb nav {{ position: static; background: none; border: 0; backdrop-filter: none; }}
     .breadcrumb-nav {{ display: none; }}
     .bc-list {{ list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }}
     .bc-list li + li::before {{ content: '/'; color: var(--border2); }}

@@ -146,6 +146,18 @@ test('on a phone the play starts by itself, without scrolling, on every page our
   }
 }, 'browser');
 const MATCH_DAY = [['volleyball', 'line-up sheet for volleyball'], ['ice-hockey', 'line sheet for ice hockey'], ['netball', 'rotation planner for netball'], ['rugby-union', 'team sheet for rugby', 'rugby'], ['field-hockey', 'team sheet for field hockey'], ['futsal', 'sub rotation planner for futsal'], ['handball', 'lineup sheet for handball'], ['lacrosse', 'lineup sheet for lacrosse']];
+test('"More plays, step by step" stands in the middle under the picture, "Play again" below it; the ad pages stay as they are', async b => {
+  for (const [w, h] of [[320, 568], [390, 664], [820, 1106], [1366, 768]]) { const ctx = await b.newContext({ viewport: { width: w, height: h } }); await ctx.route(u => u.origin !== BASE, r => r.abort()); const page = await ctx.newPage();
+    for (const sport of Object.keys(PAGE)) { await page.goto(`${BASE}/${sport}-tactics-board/`); const o = await page.evaluate(() => { const r = q => { const x = document.querySelector(q).getBoundingClientRect(); return { mid: x.left + x.width / 2, top: x.top, bottom: x.bottom }; }; return { dir: getComputedStyle(document.querySelector('.under-play')).flexDirection, link: r('.under-play a'), again: r('#hero-again'), pic: r('.picture .device'), wide: document.documentElement.scrollWidth - innerWidth }; });
+      const middle = Math.abs(o.link.mid - o.pic.mid) < 2 && Math.abs(o.again.mid - o.pic.mid) < 2 && o.again.top >= o.link.bottom - 1;
+      assert((/^(basketball|football)$/.test(sport) ? o.dir === 'row' : middle) && o.wide <= 0, `${sport} ${w}: ${JSON.stringify(o)}`); }
+    await ctx.close(); }
+}, 'browser');
+test('the strip with the way back to Home and Sports has one colour on every page', async b => {
+  const pages = fs.readdirSync(ROOT, { recursive: true }).map(String).filter(f => f.endsWith('index.html') && !/node_modules|^\.git/.test(f) && /<nav[^>]*class="breadcrumb-nav"|class="breadcrumb"[^<]*<[^<]*<nav/.test(read(f))); assert(pages.length > 100, `${pages.length} pages`);
+  const wrong = pages.filter(f => !/\.breadcrumb nav \{[^}]*background: none; border: 0;/.test(read(f))); none(wrong);
+  const page = await b.newPage(); await page.route(u => u.origin !== BASE, r => r.abort()); for (const at of ['/table-tennis-tactics-board/', '/squash-tactics-board/', '/futsal-tactics-board/']) { await page.goto(BASE + at); const s = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.breadcrumb nav')); return [c.backgroundColor, c.borderBottomWidth].join(' '); }); assert(s === 'rgba(0, 0, 0, 0) 0px', `${at}: ${s}`); } await page.close();
+}, 'browser');
 test('the line to Match Day stands once, below the other sports', () => {
   for (const [sport, words, at = sport] of MATCH_DAY) {
     const s = read(`${sport}-tactics-board/index.html`), related = s.match(/<section class="sp-section sp-related"[\s\S]*?<\/section>/)[0];

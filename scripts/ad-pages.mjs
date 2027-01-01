@@ -23,7 +23,7 @@ const FREE = ['3 saved plays', SESSION_FREE, WATCH_FREE, 'Every ready-made play 
 const PRO = ['All %%COURTS%% courts', WATCH, SESSIONS, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'];
 export const AD = {
   Basketball: {
-    file: 'basketball-tactics-board/index.html', board: '/app?court=basketball_half',
+    file: 'basketball-tactics-board/index.html', board: '/app?court=basketball_half', ads: true,
     title: 'Basketball Tactics Board | Free Online Coaching Board',
     about: 'Free online basketball coaching board and play designer. Drag players, draw cuts, passes and screens, and share the play by link. No download needed.',
     small: 'Free online basketball coaching board', h1: 'Basketball Tactics Board and Play Designer',
@@ -53,7 +53,7 @@ export const AD = {
     words: [[/touchline/g, 'sideline'], [/ustomise/g, 'ustomize'], [/separate phases(?! (?:with|\(part of) Pro)/g, 'separate phases with Pro']],
   },
   Football: {
-    file: 'football-tactics-board/index.html', board: '/app?court=football_full',
+    file: 'football-tactics-board/index.html', board: '/app?court=football_full', ads: true,
     title: 'Football Tactics Board & Formation Maker | Free Online',
     about: 'Free online football tactics board and formation maker. Pick 4-3-3, 4-4-2 or 3-5-2, drag your players, draw runs and passes, and share by link.',
     small: 'Free online football tactics board', h1: 'Football Tactics Board and Formation Maker',
@@ -702,6 +702,9 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
   // A long, slim court (`slim`) gets more height on a phone, and leaves room for the heading beside it on a computer.
   const flat = top.flat('', '', pic.wide).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number), long = flat[2] / flat[3];
   const slim = ad.slim ? `    @media (max-width: 680px) { .device .upright { height: min(420px, 92vw); } }\n    @media (min-width: 1000px) { .device .wide { height: ${Math.round(540 / long)}px; } }\n` : '';
+  // The link to the other plays stands in the middle under the picture, "Play again" below it. The pages
+  // the ads lead to (`ads`) keep both on one line.
+  const middle = ad.ads ? '' : `    .says .under-play { flex-direction: column; justify-content: center; }\n    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }\n`;
   // The formations of the app stand in the first box: under the picture they push the play down on a phone.
   const chipsOf = court => `\n      <ul class="chips">${getFormations(court).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>`;
   const item = ([h, p], tag) => `<${tag}>${heading(h)}</${tag}>\n        <p>${esc(p)}</p>`;
@@ -821,7 +824,7 @@ ${related}
     return a + JSON.stringify(data, null, 2).replace(/</g, '\\u003c') + z;
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
-  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
+  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim + middle) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
   page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${START}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=/g, 'href="/app?court=');
 }
