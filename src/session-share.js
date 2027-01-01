@@ -154,7 +154,7 @@
     catch (err) {
       if (own) { window.sharedSession = null; history.replaceState(null, '', adKept(location.pathname)); return showToast('This training did not open. Check your connection and try again.', 6000); }
       window.sharedSession = null; try { sessionStorage.removeItem('courtdraw_shared'); } catch {}
-      showToast(err?.message === 'old' ? 'This browser is too old for the link of a session. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
+      showTrouble(err?.message === 'old' ? 'This browser is too old for the link of a session. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
     }
   }
 

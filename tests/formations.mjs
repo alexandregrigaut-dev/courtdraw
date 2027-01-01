@@ -134,18 +134,25 @@ test('Formations stands directly after Players, in sight without moving the bar'
     const ctx = await visitor(size), page = await at(ctx, '?court=futsal'), b = await page.locator('#btn-formations').boundingBox(), scrolled = await page.evaluate(() => [document.getElementById('toolbar').scrollLeft, document.getElementById('btn-formations').previousElementSibling.id]);
     same(scrolled, [0, 'btn-players'], `${size}`); assert(b.x > 0 && b.x + b.width <= size[0] && b.height >= 44 && b.width >= 44, `${size}: ${JSON.stringify(b)}`);
     const edge = id => page.locator(id).evaluate(e => { const b = e.getBoundingClientRect(); return [b.left, b.right]; }), save = (await edge('#btn-save'))[0];
-    for (const tool of ['arrow', ...(size[0] < 360 ? [] : ['dashed-arrow'])]) assert((await edge(`[data-tool="${tool}"]`))[1] <= save + 5 || size[0] > 900, `${size}: Save lies over ${tool}`);
-    await page.click('#btn-formations'); const chips = page.locator('#formations-panel.open .fp-chip'); same(await chips.count(), 5, `${size}: shapes`); await chips.last().click(); same((await board(page)).shape, '4-0', `${size}`);
+    for (const tool of ['arrow', ...(size[0] < 360 ? [] : ['eraser'])]) assert((await edge(`[data-tool="${tool}"]`))[1] <= save || size[0] > 900, `${size}: Save lies over ${tool}`);
+    await page.click('#btn-formations'); const chips = page.locator('#formations-panel.open .fp-chip'); same(await chips.count(), 5, `${size}: shapes`); await chips.last().click(); same((await board(page)).shape, '1-3', `${size}`);
     await page.evaluate(() => switchCourt('tennis_singles')); await page.waitForTimeout(400); assert(!await page.locator('#btn-formations').isVisible(), 'on a tennis court'); await done(ctx);
+  }
+});
+test('on a phone everything for a first drawing is in sight: Select, Players, Arrow, Erase, Save and Share', async () => {
+  for (const width of [360, 375, 390, 412, 430]) for (const court of ['futsal', 'volleyball', 'football_full', 'basketball_half', 'tennis_singles']) {
+    const ctx = await visitor([width, 640]), page = await at(ctx, `?court=${court}`), got = await page.evaluate(() => ['[data-tool="select"]', '#btn-players', '[data-tool="arrow"]', '[data-tool="eraser"]', '#btn-save', '#btn-share'].filter(q => { const e = document.querySelector('#toolbar ' + q), b = e.getBoundingClientRect(); return !(b.width >= 40 && b.left >= 0 && b.right <= innerWidth && [b.left + 2, b.right - 2].every(x => e.contains(document.elementFromPoint(x, b.top + b.height / 2)))); }));
+    same(got, [], `${width}, ${court}: covered or cut`);
+    const order = await page.evaluate(() => ['eraser', 'dashed-arrow'].map(t => document.querySelector(`#toolbar [data-tool="${t}"]`).getBoundingClientRect().left)); same(order[0] < order[1], width < 412, `${width}: Erase before Dash`); await done(ctx);
   }
 });
 test('the window of Players begins with the shapes of this court', async () => {
   for (const size of SIZES) {
     const ctx = await visitor(size), page = await at(ctx, '?court=futsal'); await page.evaluate(() => openPlayersSheet()); await page.waitForTimeout(250);
     const row = page.locator('#ps-body > :first-child'), chips = row.locator('button'), on = () => chips.evaluateAll(l => l.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent));
-    same([await row.getAttribute('aria-label'), await chips.allTextContents(), await on()], ['Formations', ['1-2-1', '2-2', '1-3', '3-1', '4-0'], []], `${size}`);
+    same([await row.getAttribute('aria-label'), await chips.allTextContents(), await on()], ['Formations', ['3-1', '4-0', '2-2', '1-2-1', '1-3'], []], `${size}`);
     for (const c of await chips.all()) { const b = await c.boundingBox(); assert(b.x >= 0 && b.x + b.width <= size[0] && b.y + b.height <= size[1] && b.height >= 34, `${size}: ${JSON.stringify(b)}`); }
-    await chips.nth(3).click(); await page.waitForTimeout(150); let b = await board(page); same([b.places, await on(), b.free], [shapeOf('futsal', '3-1'), ['3-1'], 'futsal'], `${size}: after the tap`); assert(await page.evaluate(() => playersSheetOpen()), 'the window is gone');
+    await chips.first().click(); await page.waitForTimeout(150); let b = await board(page); same([b.places, await on(), b.free], [shapeOf('futsal', '3-1'), ['3-1'], 'futsal'], `${size}: after the tap`); assert(await page.evaluate(() => playersSheetOpen()), 'the window is gone');
     await pull(page); same(await on(), [], `${size}: after a player moved`); await page.evaluate(() => undo()); await page.waitForTimeout(100); same(await on(), ['3-1'], `${size}: Undo`);
     await page.evaluate(() => { closePlayersSheet(); switchCourt('padel'); }); await page.waitForTimeout(400); await page.evaluate(() => openPlayersSheet()); same(await page.locator('#ps-body [data-shape]').count(), 0, 'on a court without shapes'); await done(ctx);
   }

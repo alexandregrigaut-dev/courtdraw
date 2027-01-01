@@ -216,7 +216,7 @@ const pages = async sheet => ((await sheet.pdf({ preferCSSPageSize: true })).toS
 for (const [n, sheets] of [[1, 1], [2, 1], [4, 1], [5, 2], [10, 3]]) test(`${n} phases: numbered, on ${sheets} page${sheets > 1 ? 's' : ''}`, async () => {
   const { ctx, page } = await open('computer', { phases: n > 1 ? n : 0 }); const sheet = await print(page);
   assert(await sheet.locator('img').count() === n, `${await sheet.locator('img').count()} pictures`);
-  const says = await sheet.locator('figcaption').allTextContents(); assert(says.join() === (n > 1 ? Array.from({ length: n }, (_, i) => `Phase ${i + 1}`).join() : ''), says.join());
+  const says = await sheet.locator('figcaption').allTextContents(); assert(says.join() === (n > 1 ? Array.from({ length: n }, (_, i) => `Step ${i + 1}`).join() : ''), says.join());
   assert(new Set(await sheet.locator('img').evaluateAll(l => l.map(i => i.src))).size === n, 'the same phase twice');
   assert(await pages(sheet) === sheets, `${await pages(sheet)} pages`); await ctx.close();
 }, 'chromium');

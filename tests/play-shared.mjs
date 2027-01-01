@@ -141,7 +141,7 @@ test('an own board in three steps plays for nobody without Pro, also when a link
   const { ctx, page } = await open('computer', '/app?court=basketball_half'); await steps(page, 3); await page.click('#btn-play-anim'); await opens(page, 'modal-paywall'); same(await runs(page), false, 'no link'); await ctx.close();
 });
 test('with one step the button makes the second, and says what to do', async () => {
-  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); await page.waitForFunction(() => state.phases.length === 2); same([await runs(page), await asked(page), await page.textContent('#toast')], [false, false, 'Step 2. Move your players, then press Play.'], 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
+  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); await page.waitForFunction(() => state.phases.length === 2); same([await runs(page), await asked(page), await page.textContent('#toast')], [false, false, 'Now draw where they finish, then press Play.'], 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
 });
 
 // ── The quiet line ──
