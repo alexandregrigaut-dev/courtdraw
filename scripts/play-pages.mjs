@@ -392,6 +392,7 @@ const listMain = byId => `<main>
   <div class="container">
     <h1>${LIST.h1}</h1>
     <p class="pl-when">${LIST.line}</p>
+    <p class="pl-links" style="margin-top:0">Quiz: <a style="display:inline-block;padding:12px 0" href="/what-would-you-play/">What would you play?</a></p>
     <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (${PLAY_PAGES.length})</option>${sportsOf().map(s => `<option value="${s}">${SPORTS[s]} (${PLAY_PAGES.filter(p => p.sport === s).length})</option>`).join('')}</select></p>
     <script>(function () {
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
