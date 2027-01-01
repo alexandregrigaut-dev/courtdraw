@@ -91,14 +91,21 @@ const COURT_SVGS = {
       <line x1="393" y1="74" x2="393" y2="526" stroke="white" stroke-width="2.5"/>
       <line x1="500" y1="74" x2="500" y2="526" stroke="white" stroke-width="2.5"/>
       <line x1="608" y1="74" x2="608" y2="526" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="70" y1="74" x2="70" y2="526" stroke="#ef4444" stroke-width="8"/>
+      <line x1="393" y1="108" x2="500" y2="108" stroke="white" stroke-width="1.5"/>
+      <line x1="393" y1="142" x2="500" y2="142" stroke="white" stroke-width="1.5"/>
+      <line x1="393" y1="458" x2="500" y2="458" stroke="white" stroke-width="1.5"/>
+      <line x1="393" y1="492" x2="500" y2="492" stroke="white" stroke-width="1.5"/>
       <text x="446" y="545" text-anchor="middle" font-family="system-ui" font-size="11" fill="rgba(255,255,255,0.7)">SERVICE ZONE</text>
       <text x="500" y="58" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">RACQUETBALL</text>`,
-  beach_tennis: `<rect width="1000" height="600" fill="#7a5c2e"/>
-      <rect x="70" y="85" width="860" height="430" fill="#c2a05a"/>
+  beach_tennis: `<rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
-      <circle cx="490" cy="300" r="5" fill="white"/>
-      <circle cx="510" cy="300" r="5" fill="white"/>
+      <line x1="339" y1="71" x2="339" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="339" y1="515" x2="339" y2="529" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="71" x2="661" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="515" x2="661" y2="529" stroke="white" stroke-width="3"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH TENNIS</text>`,
   handball: `<rect width="1000" height="600" fill="#2a1a0e"/>
       <rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/>
@@ -166,20 +173,32 @@ const COURT_SVGS = {
       <rect x="70" y="85" width="860" height="430" fill="#1e2a3e" rx="20"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3" rx="20"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/>
       <rect x="131" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/>
       <rect x="783" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/>
       <rect x="131" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
       <rect x="855" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="145" y="273" width="22" height="54" fill="none" stroke="white" stroke-width="1.5"/>
+      <rect x="833" y="273" width="22" height="54" fill="none" stroke="white" stroke-width="1.5"/>
+      <circle cx="500" cy="300" r="4" fill="white"/>
+      <circle cx="145" cy="117" r="4" fill="white"/>
+      <circle cx="145" cy="483" r="4" fill="white"/>
+      <circle cx="500" cy="117" r="4" fill="white"/>
+      <circle cx="500" cy="483" r="4" fill="white"/>
+      <circle cx="855" cy="117" r="4" fill="white"/>
+      <circle cx="855" cy="483" r="4" fill="white"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FLOORBALL</text>`,
   korfball: `<rect width="1000" height="600" fill="#1a3a2a"/>
       <rect x="70" y="85" width="860" height="430" fill="#2d5a3e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2.5"/>
-      <circle cx="285" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
-      <line x1="285" y1="265" x2="285" y2="225" stroke="white" stroke-width="4"/>
-      <circle cx="715" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
-      <line x1="715" y1="265" x2="715" y2="225" stroke="white" stroke-width="4"/>
+      <circle cx="213" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="213" cy="300" r="5" fill="white"/>
+      <circle cx="267" cy="300" r="54" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="267" cy="300" r="4" fill="white"/>
+      <circle cx="787" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="787" cy="300" r="5" fill="white"/>
+      <circle cx="733" cy="300" r="54" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="733" cy="300" r="4" fill="white"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">KORFBALL</text>`,
   netball: `<rect width="1000" height="600" fill="#0d2233"/>
       <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
@@ -250,10 +269,17 @@ const COURT_SVGS = {
       <line x1="130" y1="76" x2="130" y2="524" stroke="white" stroke-width="2.5"/>
       <line x1="870" y1="76" x2="870" y2="524" stroke="white" stroke-width="2.5"/>
       <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2"/>
+      <line x1="204" y1="76" x2="204" y2="524" stroke="white" stroke-width="1.5"/>
       <line x1="278" y1="76" x2="278" y2="524" stroke="white" stroke-width="1.5"/>
+      <line x1="352" y1="76" x2="352" y2="524" stroke="white" stroke-width="1.5"/>
+      <line x1="426" y1="76" x2="426" y2="524" stroke="white" stroke-width="1.5"/>
+      <line x1="574" y1="76" x2="574" y2="524" stroke="white" stroke-width="1.5"/>
+      <line x1="648" y1="76" x2="648" y2="524" stroke="white" stroke-width="1.5"/>
       <line x1="722" y1="76" x2="722" y2="524" stroke="white" stroke-width="1.5"/>
-      <line x1="426" y1="76" x2="426" y2="524" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <line x1="574" y1="76" x2="574" y2="524" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="796" y1="76" x2="796" y2="524" stroke="white" stroke-width="1.5"/>
+      <path d="M198,142h12 M198,208h12 M198,392h12 M198,458h12 M272,142h12 M272,208h12 M272,392h12 M272,458h12 M346,142h12 M346,208h12 M346,392h12 M346,458h12 M420,142h12 M420,208h12 M420,392h12 M420,458h12 M494,142h12 M494,208h12 M494,392h12 M494,458h12 M568,142h12 M568,208h12 M568,392h12 M568,458h12 M642,142h12 M642,208h12 M642,392h12 M642,458h12 M716,142h12 M716,208h12 M716,392h12 M716,458h12 M790,142h12 M790,208h12 M790,392h12 M790,458h12" fill="none" stroke="white" stroke-width="1.5"/>
+      <line x1="130" y1="282" x2="130" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="870" y1="282" x2="870" y2="318" stroke="white" stroke-width="8"/>
       <text x="500" y="572" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">RUGBY LEAGUE</text>`,
   field_hockey: `<rect width="1000" height="600" fill="#1a3a2a"/>
       <rect x="101" y="60" width="798" height="480" fill="#2d6a4f"/>
@@ -329,17 +355,21 @@ const COURT_SVGS = {
       <ellipse cx="500" cy="300" rx="430" ry="240" fill="#2d6a4f"/>
       <ellipse cx="500" cy="300" rx="430" ry="240" fill="none" stroke="white" stroke-width="3"/>
       <rect x="370" y="170" width="260" height="260" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M194,132 A260,260 0 0,1 194,468" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M806,132 A260,260 0 0,0 806,468" fill="none" stroke="white" stroke-width="2"/>
-      <line x1="70" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/>
-      <line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="25" fill="none" stroke="white" stroke-width="2"/>
       <rect x="72" y="283" width="46" height="34" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="2"/>
       <rect x="882" y="283" width="46" height="34" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="2"/>
-      <line x1="72" y1="283" x2="50" y2="283" stroke="white" stroke-width="2"/>
-      <line x1="72" y1="317" x2="50" y2="317" stroke="white" stroke-width="2"/>
-      <line x1="928" y1="283" x2="950" y2="283" stroke="white" stroke-width="2"/>
-      <line x1="928" y1="317" x2="950" y2="317" stroke="white" stroke-width="2"/>
+      <path d="M244,107 A260,260 0 0,1 244,493" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M756,107 A260,260 0 0,0 756,493" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="26" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="8" fill="none" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="274" x2="500" y2="326" stroke="white" stroke-width="2"/>
+      <line x1="70" y1="283" x2="46" y2="283" stroke="white" stroke-width="3"/>
+      <line x1="930" y1="283" x2="954" y2="283" stroke="white" stroke-width="3"/>
+      <line x1="70" y1="317" x2="46" y2="317" stroke="white" stroke-width="3"/>
+      <line x1="930" y1="317" x2="954" y2="317" stroke="white" stroke-width="3"/>
+      <line x1="79" y1="250" x2="62" y2="250" stroke="white" stroke-width="3"/>
+      <line x1="921" y1="250" x2="938" y2="250" stroke="white" stroke-width="3"/>
+      <line x1="79" y1="350" x2="62" y2="350" stroke="white" stroke-width="3"/>
+      <line x1="921" y1="350" x2="938" y2="350" stroke="white" stroke-width="3"/>
       <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">AUSTRALIAN RULES FOOTBALL</text>`,
   ice_hockey: `<rect width="1000" height="600" fill="#0a1525"/>
       <rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/>
@@ -370,49 +400,53 @@ const COURT_SVGS = {
   roller_hockey: `<rect width="1000" height="600" fill="#0a1525"/>
       <rect x="70" y="85" width="860" height="430" fill="#d8eeff" rx="50"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="50"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/>
-      <circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <path d="M70,217 A83,83 0 0,1 153,300 A83,83 0 0,1 70,383" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <path d="M930,217 A83,83 0 0,0 847,300 A83,83 0 0,0 930,383" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <rect x="70" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <rect x="890" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="#1a4a6e" stroke-width="3"/>
+      <circle cx="500" cy="300" r="64.5" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <rect x="134.5" y="203.25" width="116" height="193.5" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <rect x="749.5" y="203.25" width="116" height="193.5" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <path d="M134.5,281.75 A18.25,18.25 0 0,1 134.5,318.25" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <path d="M865.5,281.75 A18.25,18.25 0 0,0 865.5,318.25" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <rect x="114.5" y="281.75" width="20" height="36.5" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
+      <rect x="865.5" y="281.75" width="20" height="36.5" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
+      <circle cx="250.5" cy="300" r="4" fill="#1a4a6e"/>
+      <circle cx="293.5" cy="300" r="4" fill="#1a4a6e"/>
+      <circle cx="706.5" cy="300" r="4" fill="#1a4a6e"/>
+      <circle cx="749.5" cy="300" r="4" fill="#1a4a6e"/>
       <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">ROLLER HOCKEY</text>`,
-  beach_volleyball: `<rect width="1000" height="600" fill="#7a5c2e"/>
-      <rect x="70" y="85" width="860" height="430" fill="#c2a05a"/>
+  beach_volleyball: `<rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH VOLLEYBALL</text>`,
-  beach_handball: `<rect width="1000" height="600" fill="#7a5c2e"/>
-      <rect x="176" y="85" width="648" height="430" fill="#c2a05a"/>
+  beach_handball: `<rect width="1000" height="600" fill="#644b26"/>
+      <rect x="176" y="85" width="648" height="430" fill="#a1824a"/>
       <rect x="176" y="85" width="648" height="430" fill="none" stroke="white" stroke-width="3"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/>
-      <path d="M176,156 A144,144 0 0,1 176,444" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,4"/>
-      <path d="M824,156 A144,144 0 0,0 824,444" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,4"/>
-      <rect x="176" y="246" width="20" height="108" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
-      <rect x="804" y="246" width="20" height="108" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="320" y1="85" x2="320" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="680" y1="85" x2="680" y2="515" stroke="white" stroke-width="2"/>
+      <rect x="152" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="824" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH HANDBALL</text>`,
-  beach_soccer: `<rect width="1000" height="600" fill="#7a5c2e"/>
-      <rect x="130" y="76" width="740" height="448" fill="#c2a05a"/>
+  beach_soccer: `<rect width="1000" height="600" fill="#644b26"/>
+      <rect x="130" y="76" width="740" height="448" fill="#a1824a"/>
       <rect x="130" y="76" width="740" height="448" fill="none" stroke="white" stroke-width="3"/>
-      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="63" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M130,110 A190,190 0 0,1 130,490" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M870,110 A190,190 0 0,0 870,490" fill="none" stroke="white" stroke-width="2"/>
-      <rect x="130" y="253" width="35" height="94" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <rect x="835" y="253" width="35" height="94" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <circle cx="320" cy="300" r="4" fill="white"/>
-      <circle cx="550" cy="300" r="4" fill="white"/>
+      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="315" y1="76" x2="315" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="685" y1="76" x2="685" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <circle cx="315" cy="300" r="4" fill="white"/>
+      <circle cx="685" cy="300" r="4" fill="white"/>
+      <rect x="99" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <rect x="870" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH SOCCER</text>`,
   padbol: `<rect width="1000" height="600" fill="#0d2233"/>
       <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+      <rect x="414" y="85" width="172" height="430" fill="rgba(239,68,68,0.28)"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
-      <line x1="371" y1="85" x2="371" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="629" y1="85" x2="629" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="70" y1="300" x2="371" y2="300" stroke="white" stroke-width="2"/>
-      <line x1="629" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/>
-      <circle cx="212" cy="300" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <circle cx="788" cy="300" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="220.5" y1="85" x2="220.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="779.5" y1="85" x2="779.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="220.5" y1="300" x2="500" y2="300" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="300" x2="779.5" y2="300" stroke="white" stroke-width="2"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADBOL</text>`,
   indoor_hockey: `<rect width="1000" height="600" fill="#1a3a2a"/>
       <clipPath id="ih_clip"><rect x="70" y="85" width="860" height="430"/></clipPath>
@@ -423,8 +457,8 @@ const COURT_SVGS = {
       <path d="M930,74 A194,194 0 0,0 736,268 L736,333 A194,194 0 0,0 930,527" fill="none" stroke="white" stroke-width="2" clip-path="url(#ih_clip)"/>
       <rect x="70" y="268" width="20" height="65" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <rect x="910" y="268" width="20" height="65" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <circle cx="208" cy="300" r="4" fill="white"/>
-      <circle cx="792" cy="300" r="4" fill="white"/>
+      <circle cx="220.5" cy="300" r="4" fill="white"/>
+      <circle cx="779.5" cy="300" r="4" fill="white"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">INDOOR HOCKEY</text>`,
   lacrosse: `<rect width="1000" height="600" fill="#1a3a2a"/>
       <rect x="70" y="68" width="860" height="464" fill="#2d6a4f"/>
@@ -466,6 +500,8 @@ const COURT_SVGS = {
       <circle cx="500" cy="476" r="5" fill="white"/>
       <line x1="500" y1="112" x2="500" y2="124" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
       <line x1="500" y1="476" x2="500" y2="488" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="448.5" y1="124" x2="448.5" y2="476" stroke="white" stroke-width="2"/>
+      <line x1="551.5" y1="124" x2="551.5" y2="476" stroke="white" stroke-width="2"/>
       <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">FISTBALL</text>
       <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>
       <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>`,
