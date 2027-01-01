@@ -3,6 +3,7 @@
 // gets a page only when there is something of its own to say. Football and basketball have
 // none: they would compete with the main page.
 //
+// With a setter in the example the picture shows the rotations of the first set.
 // example: the team on the picture of the sheet, match-day/<slug>/sheet.webp, which
 // match-day-examples.mjs takes. Its width and height stand in match-day-page.mjs.
 // board: the page of the tactics board for this sport, and the words of the link to it.
@@ -12,24 +13,24 @@ const LAST = '<p class="last">Print the sheet for the bench, save it as a pictur
 export const SPORT_PAGES = {
   volleyball: {
     slug: 'volleyball',
-    title: 'Volleyball Line-up Sheet: Who Starts Which Set | CourtDraw',
-    description: 'Volleyball line-up sheet for best of 3 or 5: six starters in serving order, libero, and who sits out which set. Fair playing time. Free, no account.',
-    heading: 'Volleyball Line-up Sheet for Every Set',
+    title: 'Volleyball Rotation Sheet & Line-up, Free | CourtDraw',
+    description: 'Free volleyball rotation and line-up sheet. Enter your six, setter and libero, see all six rotations for every set, then print or send a link.',
+    heading: 'Volleyball Rotation and Line-up Sheet for Every Set',
     about: `<h2 id="h-about">Who starts which set?</h2>
-<p>In volleyball, playing time is mostly decided before each set, when you write down your six. And you never know if there will be a third set to make up for the first two.</p>
+<p>In volleyball, playing time is mostly decided before each set, when you write down your six. And you never know if there will be a third set.</p>
 <p>Match Day plans the whole match at once. Type your players and you get a line-up sheet: six starters for every set, in serving order from P1 to P6, and the bench. The sets that are certain are shared fairly. A set that may not be played goes first to those who have played least.</p>
 <ul>
 <li>Best of 3, best of 5, or all sets are played.</li>
 <li>One or two liberos, kept out of the changes.</li>
 <li>If your rules allow it, players change in pairs in the middle of a set.</li>
-<li>You know who sets and who hits: swap any two, and the page tells you when it is no longer fair.</li>
+<li>Swap any two, and the page tells you when it is no longer fair.</li>
 </ul>
-<p>Where your six stand after each rotation is not on the sheet.</p>
+<p>Open a set to see its six rotations at the serve. Choose who sets, and for whom the libero comes in, in the back row only.</p>
 ${LAST}`,
-    alt: 'A printed Match Day sheet for volleyball: the six starters on the court, who plays in each of three sets, and how many sets every player gets',
-    caption: 'One sheet for the whole match: 10 players, best of 3.',
+    alt: 'A printed Match Day rotation sheet for volleyball: the six rotations of set 1, with the server, the setter and the libero marked',
+    caption: 'The six rotations of one set, with setter and libero.',
     board: ['volleyball-tactics-board', 'Draw your volleyball plays and send them to your team'],
-    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo'], libero: 'Jo' },
+    example: { names: ['Ana', 'Bea', 'Cleo', 'Dana', 'Ella', 'Finn', 'Gus', 'Hana', 'Ivy', 'Jo'], libero: 'Jo', setter: 'Dana', relieved: ['Cleo', 'Finn'] },
   },
   ice_hockey: {
     slug: 'ice-hockey',

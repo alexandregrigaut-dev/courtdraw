@@ -33,7 +33,7 @@ export function files(root) {
   const scriptOf = (...names) => names.map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
   const stepper = (id, words) => `<div class="part"><label for="${id}">${words}</label><div class="stepper"><button type="button" data-more="${id}" data-by="-1" aria-label="Fewer ${id}">−</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="${id}" data-by="1" aria-label="More ${id}">+</button></div></div>`;
   const choice = (name, all) => `<div class="choice"${name === 'size' ? ' id="sizes"' : ''}>${all.map(([value, words]) => `<label><input type="radio" name="${name}" value="${value}"><span>${words}</span></label>`).join('')}</div>`;
-  const script = scriptOf('plan', 'teams', 'lines', 'schedule', 'sheet', 'carry', 'install', 'page');
+  const script = scriptOf('plan', 'teams', 'lines', 'schedule', 'rotations', 'sheet', 'carry', 'install', 'page');
   const icons = `<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -210,6 +210,17 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
         <div id="plan-bench" class="bench" role="group" aria-label="On the bench in this block"></div>
         <p class="note" id="plan-nobody">Nobody.</p>
       </div>
+      <div id="turns-panel" role="group" aria-label="Rotations of this set">
+        <label class="sub" for="setter">Setter in this set</label><select id="setter"></select>
+        <div id="begin" role="radiogroup" aria-label="Which rotation comes first">${choice('begin', [['start', 'Rotation 1 first'], ['setter', 'Setter in P1 first']])}</div>
+        <div id="relieved-box"><p class="sub" id="relieved-words"></p><div class="choice" id="relieved" role="group" aria-labelledby="relieved-words"></div>
+          <div id="served-box"><label class="sub" for="served" id="served-words">The libero serves</label><select id="served" aria-describedby="about-served"></select><p class="note" id="about-served">Some rules let the libero serve for one player. Your competition’s rules come first.</p></div></div>
+        <p class="note" id="no-libero">With a libero? Choose the libero in step 1, then say here for whom.</p>
+        <p class="note" id="turn-marks"></p>
+        <div id="turns" class="turns"></div>
+        <div id="turn-words"></div>
+        <label class="check"><input type="checkbox" id="rotations"> Add the rotations to the print, picture and link</label>
+      </div>
       <div id="player-panel">
         <label for="comes">Comes</label><select id="comes"></select>
         <label for="leaves">Leaves</label><select id="leaves"></select>
@@ -225,6 +236,7 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
         <div><h3 id="h-shared-changes">Changes</h3><ol id="shared-changes"></ol><p class="note" id="shared-still">Nobody changes.</p></div>
         <div><h3 id="h-shared-minutes">Minutes</h3><ul id="shared-minutes"></ul></div>
       </div>
+      <div id="shared-turns"></div>
     </div>
     <p id="broken" class="told">This link is not complete. Ask the coach to send it again.</p>
     <a class="btn main" id="own" href="${app ? '/' : '/match-day/'}">Make your own</a>

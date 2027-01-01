@@ -2,7 +2,7 @@
 // changes the coach makes in it. Who plays when comes from plan.mjs.
 import { changesBetween, fairPlan } from './plan.mjs';
 import { changePlaces, lineBlocks, linePlayers, lineSheet, linesKey } from './lines.mjs';
-import { arranged, canChangeKeeper, frontOf, liberosOf, linesOf, noteOf, refusal, rolesOf, seated, sportOf, spotsOf } from './teams.mjs';
+import { arranged, canChangeKeeper, frontOf, liberosOf, linesOf, noteOf, refusal, rolesOf, seated, sportOf, spotsOf, ticksFirst } from './teams.mjs';
 
 export const blocksOf = s => s.periods * (s.changes + 1), lengthOf = s => s.minutes / (s.changes + 1);
 // In sets, only those that are certain are shared: 2 in best of 3, or all of them.
@@ -82,6 +82,7 @@ export function schedule(s) {
   if (s.units) return byLines(s);
   const plan = fair(s), length = lengthOf(s), goal = sportOf(s).keeper, name = p => (p === null ? null : s.names[p]);
   const base = plan.court.map((row, b) => [...(goal ? [plan.goal[b]] : []), ...row].map(name)).map((court, b) => (frontOf(s) ? arranged(s, court, s.names.filter(n => !court.includes(n) && isThere(s, n, b))).court : court));
+  if (s.uncontested) for (let b = 0; b < base.length; b++) base[b] = ticksFirst(s, base[b], base[b - 1] ?? s.court);
   const courts = inPlace(s, base.map((court, b) => s.edits.find(e => e.block === b)?.court ?? court)), sure = courts.slice(0, sureOf(s));
   const blocks = blocksFrom(s, courts).map((x, b) => ({ ...x, edited: s.edits.some(e => e.block === b) }));
   const players = s.names.map((who, p) => {
