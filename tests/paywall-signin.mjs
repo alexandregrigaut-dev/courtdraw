@@ -268,8 +268,8 @@ for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a
     const [under, over] = [await note.boundingBox(), await page.locator('#modal-paywall .pw-sec-btn').first().boundingBox()];
     assert(under.y >= over.y + over.height, 'the note stands under the plan buttons');
     for (const plan of Object.keys(PAID)) {
+      if (plan !== 'club') { await page.locator(`.pw-pick [value="${plan}"]`).check(); const line = (await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '); assert(line.startsWith(`You need a card. €0 today, then ${PAID[plan]} from ${firstPayment(plan)}.`), line); continue; }
       const said = (await page.locator(`#modal-paywall button[onclick="startCheckout('${plan}')"]`).innerText()).replace(/\s+/g, ' ');
-      if (plan === 'proMonthly') { const line = (await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '); assert(line.startsWith(`You need a card. €0 today, then ${PAID[plan]} from ${firstPayment(plan)}.`), line); continue; }
       assert(said.toLowerCase().includes(`free until ${firstPayment(plan)}, then ${PAID[plan]}`.toLowerCase()), `${plan}: ${said}`);
     }
     await ctx.close();
@@ -295,7 +295,7 @@ test('on a 390x760 phone the main button needs no scrolling', async () => {
   await inView('#paywall-google-btn'); await inView('#paywall-email-btn');
   await page.evaluate(() => { closeModal('modal-paywall'); openCourtPaywall('Tennis'); });
   await page.waitForTimeout(500);
-  await inView(`#modal-paywall button[onclick="startCheckout('proMonthly')"]`);
+  await inView('#modal-paywall .modal-body > .pw-cta-primary');
   await page.goto(`${base}/login.html?checkout=proYearly`, { waitUntil: 'load' });
   await page.waitForTimeout(500);
   await inView('#signup-btn');

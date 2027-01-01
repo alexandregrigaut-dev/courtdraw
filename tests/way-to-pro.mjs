@@ -93,15 +93,14 @@ for (const size of PHONES) test(`${size}: from every reason, Google, both fields
 });
 test('the account step says the price, the day and the e-mail in few words, for every plan', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half');
-  for (const [button, pays] of [['.modal-body > .pw-cta-primary', '€6 every month'], ['.pw-sec-btn:nth-child(1)', '€49 every year'], ['.pw-sec-btn:nth-child(2)', '€99 every year']]) {
-    await ask(page, REASONS.export); await start(page, button); same([(await page.locator('.pw-signin-title').innerText()).replace(/\s+/g, ' '), (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' ').trim()], ['Two short steps: your account, then your card', `€0 today. ${pays} from ${FROM}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`], button); await page.evaluate(() => closeModal('modal-paywall')); }
+  for (const [button, pays, plan] of [['.modal-body > .pw-cta-primary', '€49 every year'], ['.modal-body > .pw-cta-primary', '€6 every month', 'Monthly'], ['.pw-sec-btn', '€99 every year']]) {
+    await ask(page, REASONS.export); if (plan) await page.locator('.pw-pick', { hasText: plan }).tap(); await start(page, button); same([(await page.locator('.pw-signin-title').innerText()).replace(/\s+/g, ' '), (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' ').trim()], ['Two short steps: your account, then your card', `€0 today. ${pays} from ${FROM}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`], button); await page.evaluate(() => closeModal('modal-paywall')); }
   await ctx.close();
 });
 for (const size of PHONES) test(`${size}: under the trial button it says that a card is needed, on the first screen and only once`, async () => {
   const { ctx, page } = await open(size, '/app?court=basketball_half'), wrong = [];
   for (const [name, why] of Object.entries(REASONS)) { await ask(page, why); if (name === 'a play that moves') await page.waitForFunction(() => document.querySelector('.pw-step').textContent);
-    same((await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '), `You need a card. €0 today, then €6 every month from ${FROM}. Cancel anytime. We e-mail you 3 days before.`, name); wrong.push(...(await seen(page, ['.modal-body > .pw-cta-primary', '.pw-card-line'])).map(w => `${name}: ${w}`));
-    same(await page.locator('#modal-paywall .modal-body > .pw-cta-primary .pw-cta-sub').innerText(), 'Pro Monthly', `${name}: the button`);
+    same((await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '), `You need a card. €0 today, then €49 every year from ${FROM}. Cancel anytime. We e-mail you 3 days before.`, name); wrong.push(...(await seen(page, ['.modal-body > .pw-cta-primary', '.pw-card-line'])).map(w => `${name}: ${w}`));
     const at = await page.evaluate(() => [document.querySelector('.modal-body > .pw-cta-primary'), document.querySelector('.pw-card-line'), document.querySelector('.pw-free-box')].map(e => Math.round(e.getBoundingClientRect().top))); if (name === 'a play that moves') assert(at[0] < at[1] && at[1] < at[2], `the order: ${at}`);
     await page.evaluate(() => closeModal('modal-paywall')); }
   same(wrong, [], 'not seen'); await ctx.close();
