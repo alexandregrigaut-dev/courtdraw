@@ -127,7 +127,7 @@ ${list.map(([q, a]) => `      <div class="faq-item">\n        <h3>${heading(q)}<
 
   const page = g => {
     const builder = `/app?${g.court ? `court=${g.court}&amp;` : ''}sessions=1`, faq = g.faq, t = trainings[g.training];
-    const part = o => section(o.h2, p(o.text, g) + (o.steps ? steps(o.steps, g) : '') + (o.facts ? facts(o.facts) : '') + (o.numbers ? table(o.numbers, g, 'pp-numbers') : '') + (o.table ? table(o.minutes ? o.table.map((r, i) => (i ? r.map((c, k) => (k ? `${c} min` : c)) : r)) : o.table, g) : '') + (o.planners ? names(g.key) : '') + p(o.after, g), o.id);
+    const part = o => section(o.h2, p(o.text, g) + (o.steps ? steps(o.steps, g) : '') + (o.facts ? facts(o.facts) : '') + (o.numbers ? table(o.numbers, g, 'pp-numbers') : '') + (o.table ? table(o.minutes ? o.table.map((r, i) => (i ? r.map((c, k) => (k ? `${c}\u00a0min` : c)) : r)) : o.table, g) : '') + (o.planners ? names(g.key) : '') + p(o.after, g), o.id);
     const gives = (x, i) => `      <div class="box"><h3>${esc((g.givesWords || ['Free', 'Pro'])[i])}</h3>${Array.isArray(x) ? `<ul>${x.map(l => `<li>${words(l, g)}</li>`).join('')}</ul>` : `<p>${words(x, g)}</p>`}</div>`;
     const main = `<main>
 <section class="sp-hero ad-hero">
