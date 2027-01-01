@@ -842,7 +842,7 @@ export const FORMATIONS = {
   futsal: [
     // As in our play "3-1 Rotation": the wingers a little in front of the last player, one up front.
     { id:'3-1',   name:'3-1 With Pivot', desc:'Attack', tokens: _m([
-      ['GK',90,300], ['FX',195,300], ['AL',240,140], ['AR',240,460], ['PI',405,300]]) },
+      ['GK',90,300], ['AL',240,140], ['FX',195,300], ['AR',240,460], ['PI',405,300]]) },
     // Nobody in front: four across the court, 11 metres from their own goal line.
     { id:'4-0',   name:'4-0 Line',      desc:'No Pivot', tokens: _m([
       ['GK',90,300], ['AL',306,145], ['FL',306,248], ['FR',306,352], ['AR',306,455]]) },
