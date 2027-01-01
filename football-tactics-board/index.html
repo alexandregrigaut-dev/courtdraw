@@ -265,6 +265,7 @@
     .box h2, .box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
     .box p, .box li { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; }
     .box ul { padding-left: 20px; }
+    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }
     .whole { white-space: nowrap; }
     .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
     @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
@@ -347,7 +348,6 @@
       <div class="hero-say"><p><b>1</b> LB runs forward on the outside of LW.</p><p><b>2</b> LB keeps running past LW. <b>3</b> LW passes into the space in front of LB.</p><p><b>4</b> LB crosses in front of the goal. <b>5</b> ST runs in to meet the cross.</p></div>
       <div class="under-play"><a href="/plays/#football">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
       </div>
-      <ul class="chips"><li class="chip">4-3-3</li><li class="chip">4-4-2</li><li class="chip">4-2-3-1</li><li class="chip">3-5-2</li><li class="chip">4-1-4-1</li><li class="chip">5-3-2</li></ul>
       <script type="application/json" id="hero-moves">{"play":"football_overlap_left","ball":[640,165],"beside":[22,-22],"beats":[{"ms":957,"run":[[0,[[530,115.02],[650,82]]]],"lines":[0]},{"ms":1043,"run":[[0,[[650,82],[785,95]]]],"lines":[0,1],"ball":[[640,165],[785,95]],"held":[1,1]},{"ms":981,"run":[[2,[[690,310.02],[815,285]]]],"lines":[3,2],"ball":[[785,95],[815,285]],"held":[1,1]}],"read":[2454,3672,3504]}</script>
   </div>
 </section>
@@ -357,6 +357,7 @@
       <div class="box">
         <h2>Your line-up in a few taps</h2>
         <p>Choose from six formations, including <span class="whole">4-3-3</span>, <span class="whole">4-4-2</span> and <span class="whole">3-5-2</span>, then drag any player.</p>
+      <ul class="chips"><li class="chip">4-3-3</li><li class="chip">4-4-2</li><li class="chip">4-2-3-1</li><li class="chip">3-5-2</li><li class="chip">4-1-4-1</li><li class="chip">5-3-2</li></ul>
       </div>
       <div class="box">
         <h2>The team sees it before training</h2>
@@ -555,7 +556,7 @@
       </div>
       <div class="box">
         <h3>Pro adds</h3>
-        <ul><li>All 38 courts and pitches</li><li>Watch all 80 plays move, step by step</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
+        <ul><li>All 38 courts and pitches</li><li>Watch all 80 plays move, step by step</li><li>Training Sessions: plan it, start it on court, send it by link</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
       </div>
     </div>
     <p class="plans-line">Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.</p>
@@ -741,7 +742,7 @@
     </div>
     <!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow -->
     <div class="footer-bottom">
-      <p>© 2026 CourtDraw. All rights reserved.</p>
+      <p>© 2027 CourtDraw. All rights reserved.</p>
       <div class="footer-legal">
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
@@ -771,7 +772,7 @@ addEventListener('load', function () {
     new IntersectionObserver(function (seen) {
       var inView = seen[seen.length - 1].isIntersecting;
       if (inView && !motion.playing() && !motion.over()) motion.play(); else if (!inView && motion.playing()) motion.stop();
-    }, { threshold: 0.5 }).observe(picture);
+    }, { threshold: 0.35 }).observe(picture.querySelector('.device'));
   };
   document.head.appendChild(s);
 });

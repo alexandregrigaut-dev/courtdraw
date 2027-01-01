@@ -94,7 +94,8 @@ test('no page says any more that animation as such is Pro', () => {
 });
 test('every page of a sport uses the short words', () => {
   const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d) && !/^(basketball|football|5-a-side)-/.test(d)); assert(pages.length > 28, `${pages.length} pages`);
-  for (const p of pages) assert(read(`${p}/index.html`).includes(`With Pro you ${ANIMATE[0].toLowerCase()}${ANIMATE.slice(1)}.`), p);
+  // The pages with a table of the plans have it there.
+  for (const p of pages) assert(read(`${p}/index.html`).includes(/^(futsal|volleyball)-/.test(p) ? `<li>${ANIMATE}</li>` : `With Pro you ${ANIMATE[0].toLowerCase()}${ANIMATE.slice(1)}.`), p);
 });
 test('the number in the new words is counted too', async () => {
   const { counted } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs'))), few = Array.from({ length: 7 }, (_, i) => ({ sport: `s${i % 3}` }));

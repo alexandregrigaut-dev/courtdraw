@@ -1,6 +1,6 @@
-// The two pages our ads lead to: /basketball-tactics-board/ and
-// /football-tactics-board/. What they promise is compared with the app's own
-// lists, and the first screen is measured on a phone.
+// The pages of the sports that scripts/ad-pages.mjs writes as a whole: basketball
+// and football, where our ads lead to, futsal and volleyball. What they promise is
+// compared with the app's own lists, and the first screen is measured on a phone.
 //
 // Run: node tests/ad-pages.mjs [part of a test name]
 
@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+
+const SESSIONS = 'Training Sessions: plan it, start it on court, send it by link';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -46,7 +48,15 @@ const PAGE = {
     order: ['pick_and_roll', 'give_and_go', 'horns', 'pass_and_cut', '23_zone', 'baseline_box'], kept: ['Half-Court Offense', 'Zone Defense', 'Transition and Fast Break', 'Set Plays: BLOB and SLOB'], intro: "Basketball's pace", never: /touchline|\bpitch|customise|defence|centre/i },
   football: { court: 'football_full', play: 'football_overlap_left', h1: 'Football Tactics Board and Formation Maker', title: 'Football Tactics Board & Formation Maker | Free Online', button: 'Set Up Your Team Free', last: 'Start Drawing Football Plays Free', price: '(about £5 or £45)',
     order: ['overlap_left', 'high_press', 'build_up', 'counter_3v2', 'give_and_go', 'corner_near_post'], kept: ['Formation and Shape', 'High Press and Pressing Triggers', 'Build-Up Play', 'Set Pieces'], intro: 'Football tactics exist', never: /sideline|\bdefense|\bcenter|half-court|one court/i },
+  // `links`: every address the page had before, so that nothing Google knows is lost.
+  futsal: { name: 'Futsal', court: 'futsal', play: 'futsal_pivot_lay_off', h1: 'Futsal Tactics Board and Formation Maker', title: 'Futsal Tactics Board — Draw & Share Plays | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Futsal Plays Free', price: '(about £5 or £45)',
+    kept: ['The 1-2-1 Rotation System', 'Pivot Play', 'Pressing Systems', 'Power Play (Goalkeeper as Outfield Player)', 'Futsal Mini (4v4)'], intro: 'Futsal is the chess board of football', never: /sideline|\bdefense|\bcenter\b|customize|\bpitch\b/i,
+    links: ['/app?court=futsal', '/app?court=futsal_mini', '/5-a-side-tactics-board/', '/football-tactics-board/', '/beach-soccer-tactics-board/', '/rugby-union-tactics-board/', '/rugby-league-tactics-board/', '/tennis-tactics-board/'] },
+  volleyball: { name: 'Volleyball', court: 'volleyball', play: 'volleyball_pass_set_hit', h1: 'Volleyball Tactics Board and Play Designer', title: 'Volleyball Tactics Board — Draw & Share Plays | CourtDraw', button: 'Start Drawing Free', last: 'Start Drawing Volleyball Plays Free', price: '(about $7 or $59)',
+    kept: ['Rotation and System', 'Serve Receive Formations', 'Attack Patterns by Rotation', 'Blocking Systems', 'Libero Responsibilities'], intro: "Volleyball's six-player rotation system", never: /touchline|\bpitch\b|customise|defence|centre/i,
+    links: ['/app?court=volleyball', '/beach-volleyball-tactics-board/', '/fistball-tactics-board/', '/tennis-tactics-board/', '/padel-tactics-board/', '/pickleball-tactics-board/'] },
 };
+const GUIDES = ['how-to-build-a-training-session-plan/', 'how-to-build-a-reusable-coaching-play-library/', 'digital-vs-whiteboard-coaching/', ''].map(g => `/guides/${g}`);
 for (const [sport, want] of Object.entries(PAGE)) {
   const file = `${sport}-tactics-board/index.html`, page = () => read(file), main = () => page().match(/<main>[\s\S]*<\/main>/)[0];
   test(`${sport}: what Google knows stays, and the new title and words are there`, () => {
@@ -56,10 +66,11 @@ for (const [sport, want] of Object.entries(PAGE)) {
     const h1 = [...s.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)]; assert(h1.length === 1 && text(h1[0][1]) === want.h1, 'H1');
     const h2 = [...s.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => text(m[1])); none(want.kept.filter(h => !h2.includes(h)));
     const h3 = [...s.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map(m => text(m[1])); none([`Is there a free ${sport} tactics board?`, `How do I draw ${sport} plays online?`, 'Does it work on iPad and offline?'].filter(h => !h3.includes(h)));
-    assert((s.match(/class="related-link"/g) || []).length === 13, 'a related link is lost');
+    const n = (s.match(/class="related-link"/g) || []).length; assert(n === (want.links ? 12 : 13), `a related link is lost: ${n}`);
+    if (want.links) none([...want.links, ...GUIDES, '/community', '/sports/', '/', ...PLAYS.filter(p => p.sport === want.name).flatMap(p => [`/app?play=${p.id}`, addressOf(PLAY_PAGES.find(q => q.id === p.id))])].filter(a => !s.includes(`href="${a}"`)));
   });
   test(`${sport}: the parts come in the agreed order`, () => {
-    const s = main(), at = ['sp-hero', 'sp-benefits', 'sp-how', 'sp-plays', 'sp-plans', 'sp-content', 'sp-faq', 'sp-related', 'sp-cta'].map(c => s.search(new RegExp(`<section class="[^"]*${c}`))); assert(at.every((a, i) => a > (at[i - 1] ?? -1)), at.join());
+    const s = main(), at = ['sp-hero', ...(want.links ? ['sp-plays', 'sp-benefits', 'sp-how'] : ['sp-benefits', 'sp-how', 'sp-plays']), 'sp-plans', 'sp-content', 'sp-faq', 'sp-related', 'sp-cta'].map(c => s.search(new RegExp(`<section class="[^"]*${c}`))); assert(at.every((a, i) => a > (at[i - 1] ?? -1)), at.join());
     assert(text(s.match(/sp-body">([\s\S]*?)<\/p>/)[1]).startsWith(want.intro), 'the intro is not on top of the coaching part'); assert(!text(s.match(/<section class="sp-hero[\s\S]*?<\/section>/)[0]).includes(want.intro), 'the intro is still on the first screen');
   });
   test(`${sport}: the questions a search engine reads are the ones on the page`, () => {
@@ -67,12 +78,13 @@ for (const [sport, want] of Object.entries(PAGE)) {
     const seen = [...main().matchAll(/<div class="faq-item">\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [text(m[1]), text(m[2])]); assert(seen.length === 5 && JSON.stringify(faq) === JSON.stringify(seen), JSON.stringify([faq, seen]));
   });
   test(`${sport}: every promise is what the app does`, () => {
-    const s = text(main()); none([...s.matchAll(/38\+|60 seconds|single tap|Free forever|Covers:|Browse All Sports|side by side|solid arrows? for passes and runs/gi)].map(m => m[0])); none([...text(page()).matchAll(new RegExp(want.never, 'gi'))].map(m => m[0]));
+    const s0 = main(), s = text(s0), list = h => [...s0.match(new RegExp(`<h3>${h}</h3>\\s*<ul>([\\s\\S]*?)</ul>`))[1].matchAll(/<li>([^<]*)/g)].map(m => m[1]); none([...s.matchAll(/38\+|60 seconds|single tap|Free forever|Covers:|Browse All Sports|side by side|solid arrows? for passes and runs/gi)].map(m => m[0])); none([...text(page()).matchAll(new RegExp(want.never, 'gi'))].map(m => m[0]));
     assert(s.includes(`All ${COURTS} courts${sport === 'football' ? ' and pitches' : ''}`), 'the number of courts'); assert(s.includes(want.price) && /€6 a month or €49 a year/.test(s), 'the price');
-    const six = [...main().matchAll(/class="play-card-name"><a href="([^"]+)"/g)].map(m => (PLAY_PAGES.find(p => addressOf(p) === m[1]) || { id: m[1].replace(/^\/play\//, '') }).id); assert(six.join() === want.order.map(p => `${sport}_${p}`).join() && six.length === 6, six.join());
+    const six = [...main().matchAll(/class="play-card-name"><a href="([^"]+)"/g)].map(m => (PLAY_PAGES.find(p => addressOf(p) === m[1]) || { id: m[1].replace(/^\/play\//, '') }).id); const all = want.order ? want.order.map(p => `${sport}_${p}`) : PLAYS.filter(p => p.sport === want.name).map(p => p.id); assert(six.join() === all.join() && six.length > 3, six.join());
     if (sport === 'basketball') assert(PLAYS.filter(p => p.sport === 'Basketball' && want.order.includes(p.id.replace('basketball_', ''))).every(p => p.courtId === 'basketball_half'), 'not all on the half court');
-    else { const names = getFormations('football_full').map(f => f.name); assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); }
-    const prices = read('index.html'), of = c => prices.match(new RegExp(`${c}: \\{[^}]*proMonthly: (\\d+)[^}]*proYearly: (\\d+)`)).slice(1).join(); assert(of('EUR') === '6,49' && of(sport === 'football' ? 'GBP' : 'USD') === want.price.match(/\d+/g).join(), 'the price in the app is another');
+    else { const names = getFormations(want.court).map(f => f.name); assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); assert(/<div class="box">(?:(?!<\/div>)[\s\S])*class="chips"/.test(s0) && !/class="chips"/.test(s0.match(/<section class="sp-hero[\s\S]*?<\/section>/)[0]), 'the formations push the play down'); }
+    assert(list('Pro adds').indexOf(SESSIONS) === 2, `sessions: ${list('Pro adds')}`);
+    const prices = read('index.html'), of = c => prices.match(new RegExp(`${c}: \\{[^}]*proMonthly: (\\d+)[^}]*proYearly: (\\d+)`)).slice(1).join(); assert(of('EUR') === '6,49' && of(/£/.test(want.price) ? 'GBP' : 'USD') === want.price.match(/\d+/g).join(), 'the price in the app is another');
   });
   test(`${sport}: the buttons open the right board`, () => {
     const s = main(), to = [...s.matchAll(/<a href="([^"]+)" class="btn btn-primary[^>]*>([\s\S]*?)<\/a>/g)].map(m => `${m[1]} ${text(m[2])}`); assert(to.length === 2 && to.every(t => t === `/app?court=${want.court} ${want.button}`), to.join(' | '));
@@ -88,7 +100,27 @@ for (const [sport, want] of Object.entries(PAGE)) {
     }
   }, 'browser');
 }
-test('the old generators leave these two pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football'/.test(read(f)), f); });
+// 390 x 664 is what Safari leaves of the page on an iPhone. The question about cookies takes 64 px
+// of it on the first visit; the font of the test computers is wider and breaks the heading once more.
+test('on a phone the play starts by itself, without scrolling, on every page our ads lead to as well', async b => {
+  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1]]) for (const at of ['futsal-tactics-board', 'volleyball-tactics-board', 'basketball-tactics-board', 'football-tactics-board', 'pe-teachers']) {
+    const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.origin !== BASE, r => r.abort()); if (!asks) await p.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }))); await p.goto(`${BASE}/${at}/`);
+    await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
+  }
+}, 'browser');
+test('volleyball: the line to Match Day stands once, below the other sports', () => {
+  const all = [...read('volleyball-tactics-board/index.html').matchAll(/class="match-day-link"/g)], related = read('volleyball-tactics-board/index.html').match(/<section class="sp-section sp-related"[\s\S]*?<\/section>/)[0];
+  assert(all.length === 1 && /<\/div>\n    <p class="match-day-link"[^>]*>Free with it: <a href="\/match-day\/volleyball\/"[^>]*>line-up sheet for volleyball<\/a><\/p>\n  <\/div>/.test(related), related.slice(-400));
+});
+test('the old generators leave these pages alone', () => { for (const f of ['scripts/generate-seo-pages.js', 'scripts/generate-seo-pages.py']) assert(/AD_PAGES = [\[(]'basketball', 'football', 'futsal', 'volleyball'[\])]/.test(read(f)), f); });
+test('volleyball: the coaching part says the same as our page about the rotations', () => {
+  const s = text(read('volleyball-tactics-board/index.html').match(/<div class="sp-body">([\s\S]*?)\n {4}<\/div>/)[1]), { ROTATIONS } = require(path.join(ROOT, 'scripts/volleyball-rotation.js'));
+  none(['three active hitters', 'right-back position when serving', 'three passers in a diagonal row', 'three are free at the net', 'outside hitter is in the front left', 'mid-rotation without a whistle', 'Reading blocking', 'focus entirely on attacking', 'most common undefended'].filter(w => s.includes(w)));
+  assert(/Front row: OPP, MB1 and OH1\. The setter has three/.test(ROTATIONS[0].line) && s.includes('In rotation 1 (setter in right back), three attackers stand in the front row: the opposite on the left, a middle blocker in the center and an outside hitter on the right.'), 'rotation 1');
+});
+test('a second run of the script changes nothing', async () => {
+  const { files } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs'))); none((await files(ROOT)).filter(([f, s]) => s !== read(f)).map(([f]) => f));
+});
 
 const only = process.argv[2];
 let bad = 0, ran = 0;

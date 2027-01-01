@@ -52,7 +52,9 @@ ${plays.map((p, i) => `        <div class="play-card">
 // counted here and written into every one of them. The emails to customers count
 // the plays themselves when they are sent: see send-email.js.
 // The plays that move for everybody are counted as well: as many in every sport.
-export const counted = (text, plays, free = FREE_MOVES) => text.replace(/\b\d+( plays in each of )\d+(?= sports\b)/g, (all, mid) => {
+// The year at the end of every page. Next January: change it here and run this script.
+export const YEAR = 2027;
+export const counted = (text, plays, free = FREE_MOVES) => text.replace(/((?:©|&copy;) *)\d{4}(?= CourtDraw)/g, (_, c) => c + YEAR).replace(/\b\d+( plays in each of )\d+(?= sports\b)/g, (all, mid) => {
   const each = new Map(plays.map(p => [p.sport, 0])); for (const p of plays) if (free.includes(p.id)) each.set(p.sport, each.get(p.sport) + 1);
   const [n, ...others] = new Set(each.values()); if (others.length || !n) throw new Error(`Not the same number of free moving plays in every sport: ${JSON.stringify([...each])}`);
   return n + mid + each.size;
