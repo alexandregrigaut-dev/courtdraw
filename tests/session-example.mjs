@@ -120,7 +120,7 @@ test('the example: a warm-up, two plays that move for free, a game, with minutes
   await next(page); s = await says(page); same([s.at, s.name], ['4 of 4', 'Game'], 'last'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('it shows the sport of the court, and only plays that move for free', async () => {
-  const courts = [['basketball_full', 'Basketball'], ['football_full', 'Football'], ['tennis_singles', 'Tennis'], ['futsal', 'Futsal'], ['volleyball', 'Volleyball'], ['ice_hockey', 'Ice Hockey'], ['whiteboard', 'Basketball'], ['squash', 'Basketball']];
+  const courts = [['basketball_full', 'Basketball'], ['football_full', 'Football'], ['tennis_singles', 'Tennis'], ['futsal', 'Futsal'], ['volleyball', 'Volleyball'], ['ice_hockey', 'Ice Hockey'], ['whiteboard', 'Basketball'], ['squash', 'Squash']];
   const { ctx, page } = await open('computer', HERE('basketball_half')); await empty(page); await page.waitForFunction(() => window.sessionRun);
   for (const [court, sport] of courts) { const x = await page.evaluate(c => { state.courtId = c; const s = sessionExample(); return { name: s.name, plays: s.plays.filter(p => p.libraryId).map(p => [_libraryPlays().find(l => l.id === p.libraryId).sport, stepsOf(p.libraryId).free, !!stepsOf(p.libraryId).inApp, p.libraryId]), kinds: s.plays.filter(p => p.kind).map(p => p.kind) }; }, court);
     assert(x.plays.length === 2, `${court}: ${JSON.stringify(x.plays)}`); assert(x.plays.every(p => p[0].startsWith(sport) && p[1] && (p[2] || p[3] === 'volleyball_51_rotation')), `${court}: ${JSON.stringify(x.plays)}`); same(x.kinds, ['warmup', 'game'], court); assert(x.name.includes(x.plays[0][0]), `${court}: ${x.name}`); }
