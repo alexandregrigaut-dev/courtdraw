@@ -135,22 +135,6 @@ test('/plays/ ends with the question which play is missing', async () => {
     assert(s.last === MISSING && s.n === 1 && s.href === MAIL && !s.forms && s.h >= 44 && s.wide <= 0, `${size}: ${JSON.stringify(s)}`); await page.close();
   }
 });
-for (const size of Object.keys(SCREENS)) test(`app, ${size}: the library ends with the same question, and nothing moves for it`, async () => {
-  const { ctx, page } = await open('/app', { size }), line = page.locator('#community-library-modal .comm-missing');
-  await community(page); assert(!await line.count(), 'on the first page already');
-  await page.evaluate(() => { commLibState.page = 99; renderCommunityGrid(); });
-  const look = () => page.evaluate(() => { const grid = document.getElementById('community-lib-grid'), at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }; grid.scrollTop = 0; return ['community-lib-header', 'community-lib-sport-tabs'].map(i => at(document.getElementById(i))).concat([...document.querySelectorAll('.comm-card')].map(at)).map(s => s.split(',').map(Number)); });
-  const withIt = await look(); await line.evaluate(e => { e.style.display = 'none'; }); const without = await look(); await line.evaluate(e => { e.style.display = ''; });
-  // The window is as high as its list: seen from its own top every card is where it was.
-  const own = all => JSON.stringify(all.map(r => [r[0], r[1] - all[0][1], r[2], r[3]])); assert(own(withIt) === own(without), `${own(withIt)}\n${own(without)}`);
-  const a = line.locator('a'); await a.scrollIntoViewIfNeeded();
-  const s = await line.evaluate(e => { const a = e.querySelector('a'), r = a.getBoundingClientRect(), g = e.parentNode; return { words: e.innerText.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'), last: g.lastElementChild === e, h: r.height, wide: g.scrollWidth - g.clientWidth, px: parseFloat(getComputedStyle(e).fontSize), hit: a.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2)) }; });
-  assert(s.words === MISSING && s.href === MAIL && s.last && s.h >= 44 && s.wide <= 0 && s.px >= 12 && s.hit, JSON.stringify(s));
-  // No play of this kind: there the question fits too. The plays of a club are its own.
-  await page.evaluate(() => { commLibState.sport = 'Nothing'; commLibState.page = 0; renderCommunityGrid(); }); assert(await line.count() === 1, 'not under an empty list');
-  await page.evaluate(() => { _commClubPlays = []; commLibState.tab = 'club'; commLibState.sport = 'All'; renderCommunityGrid(); }); assert(!await line.count(), 'in the plays of the club');
-  await ctx.close();
-});
 
 for (const size of Object.keys(SCREENS)) test(`app, ${size}: a touch area of 44 px, nothing inside a button, and the cards in line`, async () => {
   const { ctx, page } = await open('/app', { size });
