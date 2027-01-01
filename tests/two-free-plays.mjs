@@ -160,7 +160,7 @@ test('the longest first sentences leave the trial button and its card line on th
 test('inside Instagram, with the cookie question open, the trial button and the whole line about the card are on the first screen', async () => {
   SCREENS.Instagram = [390, 560]; const { ctx, page } = await open('Instagram', '/app?court=basketball_half', { storage: { courtdraw_privacy_choice: '' } }), low = []; await page.locator('#pc-bar').waitFor();
   for (const p of paid.filter(p => p.id !== ROTATION)) { await page.evaluate(id => askToWatch(id, 'board'), p.id); await page.waitForFunction(() => document.querySelector('.pw-step').textContent); const at = await page.locator('.pw-card-line').evaluate(e => e.getBoundingClientRect().bottom); if (at > 556) low.push(`${p.id} ${Math.round(at)}`); await page.evaluate(() => closeModal('modal-paywall')); }
-  same(low, [], 'too low'); await ctx.close();
+  same(low, [], 'too low'); await page.evaluate(id => askToWatch(id, 'board'), PRO_PLAY); await page.locator('#modal-paywall .modal-body').evaluate(b => { b.scrollTop = 200; }); await page.locator('#modal-paywall .modal-close').tap(); same(await isOpen(page, 'modal-paywall'), false, 'the X'); await ctx.close();
 });
 test('without movement, and when the page of the play does not load, the Pro window shows the still drawing and says nothing of steps', async () => {
   for (const how of ['still', 'no connection']) { const { ctx, page } = await open('iPhone', '/app?court=basketball_half', { still: how === 'still' }); if (how !== 'still') await ctx.route('**/plays/basketball/**', r => r.abort()); await page.evaluate(id => askToWatch(id, 'board'), PRO_PLAY); await page.waitForTimeout(1200);
