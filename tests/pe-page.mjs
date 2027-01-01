@@ -157,6 +157,14 @@ test('what is free stands on the first screen of a small phone, also under the c
   }
 }, 'browser');
 
+test('with large text nothing leaves the screen, and the first button begins on it', async b => {
+  for (const size of [[360, 640], [390, 660], [430, 860]]) {
+    const { ctx, p } = await open(b, size, { storage: {} }); await p.addStyleTag({ content: 'html { font-size: 150%; }' }); await p.waitForTimeout(200);
+    const out = await p.evaluate(wide => [...document.querySelectorAll('nav .btn, nav .nav-logo, main h1, main h2, main p, main .btn, main .sport, .pe-send')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > wide + 1 || r.left < -1); }).map(e => e.textContent.trim().slice(0, 30)), size[0]);
+    assert(!out.length, `${size}: ${out.join(' | ')}`); const first = await p.locator('.sp-hero .btn-primary').boundingBox(); assert(first.y < size[1], `${size}: ${JSON.stringify(first)}`); await ctx.close();
+  }
+}, 'browser');
+
 test('the letters of the first picture: A and B play, X defends, and the steps say the same', () => {
   const hero = main().match(/<div class="picture">[\s\S]*?<\/section>/)[0]; for (const svg of hero.match(/<svg class="(?:upright|wide)"[\s\S]*?<\/g><\/svg>/g)) { const names = [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(m => m[1]).sort().join(); assert(names === 'A,B,X,X', names); }
   assert(!/\b(PG|SF)\b/.test(text(hero)) && /A passes to B, a teammate at the side\./.test(text(hero)), text(hero)); assert(/>PG</.test(read('basketball-tactics-board/index.html')), 'the basketball page keeps its letters');

@@ -54,6 +54,9 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
     .pe-go .btn { justify-content: center; } .pe-go .btn-ghost { min-height: 48px; padding: 11px 24px; border-color: #64748b; }
     .pe-send { min-height: 44px; padding: 0 12px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .pe-send[hidden] { display: none; }
+    /* With large text the two buttons of the menu stay on the screen. */
+    @media (min-width: 361px) and (max-width: 480px) { nav .nav-logo { font-size: min(1.1rem, 5vw); } nav .nav-cta .btn { font-size: min(0.875rem, 4vw) !important; } }
+    @media (max-width: 360px) { nav .nav-logo { font-size: min(0.9rem, 4vw); } nav .nav-cta .btn { font-size: min(0.8rem, 3.6vw) !important; } }
     .ad-hero .under { color: #cbd5e1; font-size: 0.9rem; }
     @media (max-width: 680px) { .ad-hero { padding-top: 24px; } .ad-hero .under { order: 0; } .ad-hero .device { margin-top: 12px; } }
     @media (min-width: 681px) { .pe-send { display: none; } }
