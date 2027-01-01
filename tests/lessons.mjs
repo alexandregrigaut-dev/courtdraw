@@ -61,6 +61,8 @@ once('a mistake in the data is named, and no page is made', () => {
     ['outside', l => { part(l).steps[1].moves[0].run.A = [9, 3]; }, /A leaves the picture/],
     ['through the defender', l => { part(l).drawing.players.X = [1.7, 6.6]; }, /pass goes through X/],
     ['two on one spot', l => { part(l).steps[1].moves[0].run.A = [1.2, 4.9]; }, /A and B stand on each other/],
+    ['a run through a net', l => { part(l).drawing.net = [0.8, 4, 4.2, 4]; }, /A runs through the net/],
+    ['a court without lines', l => { part(l).drawing.lines = { of: 'padel', at: [0, 0] }; }, /no lines for padel/],
     ['two balls and one name', l => { l.parts[0].steps[0].moves[0].pass = 'B'; }, /two balls: say who passes to whom/],
     ['a pass without the ball', l => { l.parts[0].steps[0].moves[0].pass = { B: 'A' }; }, /B has no ball/],
     ['two balls for one child', l => { l.parts[0].steps[0].moves[0].pass = { A: 'B', C: 'B' }; }, /one child has two balls/],
@@ -77,8 +79,27 @@ once('the blocks for Training Sessions are the parts of the lesson, with their m
   for (const p of s.plays) assert(p.name.length <= 50 && p.note.length <= 300, `too long for a block: ${p.name}`);
 });
 
+once('the real courts have their measurements, and the net in the middle', () => {
+  // Width, length and the lines across, from the net, in metres.
+  const real = { volleyball: [9, 18, [3, 3]], tennis: [10.97, 23.77, [6.4, 6.4]], pickleball: [6.1, 13.41, [2.13, 2.13]] };
+  for (const p of build(JSON.parse(read('lessons/data/test/three-courts.json'))).parts) {
+    const svg = p.svgs[0], M = Number(svg.match(/viewBox="0 0 ([\d.]+)/)[1]) / p.drawing.size[0], [w, h, across] = real[p.sport], box = svg.match(/class="court" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/).slice(1).map(v => v / M);
+    const near = (a, b, what) => assert(Math.abs(a - b) < 0.02, `${p.sport}, ${what}: ${a}, not ${b}`), net = svg.match(/class="net" d="M([\d.]+),([\d.]+) L([\d.]+),([\d.]+)"/).slice(1).map(v => v / M);
+    near(box[2], w, 'width'); near(box[3], h, 'length'); near(net[1], box[1] + h / 2, 'net'); near(net[3], net[1], 'net'); assert(net[0] < box[0] && net[2] > box[0] + w, 'posts');
+    const lines = [...svg.match(/class="line" d="([^"]+)"/)[1].matchAll(/M([\d.]+),([\d.]+) L([\d.]+),([\d.]+)/g)].map(m => m.slice(1).map(v => v / M)).filter(l => l[1] === l[3] && l[2] - l[0] > 1); same(lines.length, 2, 'lines across');
+    lines.forEach((l, i) => near(Math.abs(l[1] - net[1]), across[i], 'line'));
+  }
+});
+once('numbers on the arrows do not cover each other', () => {
+  for (const f of fs.readdirSync(path.join(ROOT, 'lessons/data'), { recursive: true }).filter(f => f.endsWith('.json'))) for (const p of build(JSON.parse(read(path.join('lessons/data', f)))).parts) {
+    const at = [...(p.svgs?.[0] || '').matchAll(/translate\(([\d.]+) ([\d.]+)\)"><circle class="no"/g)].map(m => [+m[1], +m[2]]);
+    at.forEach((a, i) => { for (const b of at.slice(i + 1)) assert(Math.hypot(a[0] - b[0], a[1] - b[1]) > 20, `${f}, ${p.name}`); });
+  }
+});
+
 // ── Not open yet ──
 once('while the switch is off nothing leads to a lesson, and search engines stay away', () => {
+  for (const [f, text] of made) if (f.startsWith('lessons/test/')) assert(/content="noindex/.test(text) && text.includes('/404.html'), `${f} is open`);
   if (LIVE) return;
   for (const [f, text] of made) assert(/<meta name="robots" content="noindex/.test(text) && !/rel="canonical"/.test(text), f);
   const all = (dir = '.') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|lessons|\.)/.test(f.name) ? [] : f.isDirectory() ? all(path.join(dir, f.name)) : /\.(html|xml|txt|js|toml|json)$/.test(f.name) ? [path.join(dir, f.name)] : []));
@@ -102,6 +123,11 @@ for (const size of Object.keys(SCREENS)) test(`${size}: everything fits, buttons
   const letters = await page.evaluate(() => [...document.querySelectorAll('.board > .upright')].map(s => s.getBoundingClientRect().width / s.viewBox.baseVal.width * 18)); same(letters.length, 5, 'drawings'); for (const px of letters) assert(px >= 9.5, `letters of ${px}px`);
   if (size === 'iPhone') assert(await page.evaluate(() => document.querySelector('#print').getBoundingClientRect().bottom < innerHeight), 'the four buttons are not on the first screen');
   await close(o);
+});
+for (const size of ['smallest phone', 'iPhone', 'iPad']) test(`${size}: the courts with a net fit, and their letters can be read`, async () => {
+  const o = await open(size, { at: '/lessons/test/three-courts/' }), { page } = o; same(await wide(page), 0, 'too wide');
+  const all = await page.evaluate(() => [...document.querySelectorAll('.board > .upright')].map(s => { const b = s.getBoundingClientRect(), n = s.querySelector('.net').getBoundingClientRect(); return [b.width / s.viewBox.baseVal.width * 18, n.left > b.left && n.right < b.right]; }));
+  same(all.length, 3, 'courts'); for (const [px, inside] of all) assert(px >= 9.5 && inside, `letters of ${px}px, net inside: ${inside}`); await close(o);
 });
 test('a drawing starts when it is seen, one at a time, and its sentence is marked', async () => {
   const o = await open('iPhone'), { page } = o, board = page.locator('[data-board="1"]');
@@ -134,7 +160,7 @@ test('easier, harder and group of five are folded away and open with a tap', asy
 });
 
 // ── The film ──
-once('the film takes about one minute', () => { for (const [f, text] of made) { const ms = JSON.parse(text.match(/id="lesson">(.*?)<\/script>/)[1]).filmMs; assert(ms > 45e3 && ms <= 65e3, `${f}: ${ms / 1000} s`); } });
+once('the film takes about one minute', () => { for (const [f, text] of made.filter(([f]) => !f.startsWith('lessons/test/'))) { const ms = JSON.parse(text.match(/id="lesson">(.*?)<\/script>/)[1]).filmMs; assert(ms > 45e3 && ms <= 65e3, `${f}: ${ms / 1000} s`); } });
 for (const size of Object.keys(SCREENS)) test(`${size}: the film shows one drill after another, and stops, goes on and goes back`, async () => {
   const o = await open(size), { page } = o, title = () => page.locator('.f-title').textContent(), places = () => page.evaluate(() => [...document.querySelectorAll('.f-stage [data-t], .f-stage [data-ball]')].map(g => g.getAttribute('transform')).join());
   await page.click('#watch'); same(await title(), 'Warm-up: Find a Space', 'first');

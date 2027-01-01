@@ -8,6 +8,11 @@
 // A part of a lesson with a drawing:
 //   drawing.size      width and height of the picture, in metres; [0, 0] is the top left
 //   drawing.court     [x, y, width, height] of the lines; zones: the same, filled
+//   drawing.lines     { "of": "volleyball", "at": [x, y] }, a real court with its net, upright,
+//                     from its top left corner; also "tennis" and "pickleball". What lies
+//                     outside the picture is cut off: that makes half a court.
+//   drawing.net       [x1, y1, x2, y2], a net of our own, for a small court. Nobody runs
+//                     through a net; the ball goes over it.
 //   drawing.cones     [x, y], or [x, y, "cone 1"] with its name; labels: words on the floor
 //   drawing.players   name and place. The name is the label, without its number: X1 and
 //                     X2 are both "X". Every X is red, everybody else is blue.
@@ -35,7 +40,27 @@ const { tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 // request, and search engines are told to stay away.
 export const LIVE = false;
 
-const SPORTS = { basketball: ['Basketball', 'basketball_full'], football: ['Football', 'football_full'], pickleball: ['Pickleball', 'pickleball'], tennis: ['Tennis', 'tennis_singles'], volleyball: ['Volleyball', 'volleyball'] };
+// Real courts, in metres: width and length, how far the posts stand outside, and the lines
+// as [x1, y1, x2, y2] from the top left corner. The net is in the middle.
+const tennis = { W: 10.97, L: 23.77, posts: 0.91, lines: (W, L, n) => [[1.37, 0, 1.37, L], [W - 1.37, 0, W - 1.37, L], [1.37, n - 6.4, W - 1.37, n - 6.4], [1.37, n + 6.4, W - 1.37, n + 6.4], [W / 2, n - 6.4, W / 2, n + 6.4], [W / 2, 0, W / 2, 0.3], [W / 2, L - 0.3, W / 2, L]] };
+const COURTS = {
+  tennis,
+  volleyball: { W: 9, L: 18, posts: 0.5, lines: (W, L, n) => [[0, n - 3, W, n - 3], [0, n + 3, W, n + 3]] },
+  pickleball: { W: 6.1, L: 13.41, posts: 0.3, lines: (W, L, n) => [[0, n - 2.13, W, n - 2.13], [0, n + 2.13, W, n + 2.13], [W / 2, 0, W / 2, n - 2.13], [W / 2, n + 2.13, W / 2, L]] },
+};
+// The rectangle, the lines in it and the net of a drawing, where they stand in the picture.
+function courtOf(d) {
+  if (!d.lines) return { box: d.court, lines: [], net: d.net };
+  const c = COURTS[d.lines.of], [x, y] = d.lines.at; if (!c) throw new Error(`no lines for ${d.lines.of}`);
+  const n = c.L / 2;
+  return { box: [x, y, c.W, c.L], lines: c.lines(c.W, c.L, n).map(([a, b, e, f]) => [x + a, y + b, x + e, y + f]), net: [x - c.posts, y + n, x + c.W + c.posts, y + n] };
+}
+// Whether the way from a to b crosses the net.
+const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+const crosses = (a, b, net) => { const p = net.slice(0, 2), q = net.slice(2); return side(a, b, p) !== side(a, b, q) && side(p, q, a) !== side(p, q, b); };
+
+const TEST = 'test';   // lessons/data/test: pages to look at while we build; they never open
+const SPORTS = { [TEST]: ['Test', 'whiteboard'], basketball: ['Basketball', 'basketball_full'], football: ['Football', 'football_full'], pickleball: ['Pickleball', 'pickleball'], tennis: ['Tennis', 'tennis_singles'], volleyball: ['Volleyball', 'volleyball'] };
 // Units in a metre, and half a player with the white edge, in metres. In a picture of a
 // large place the players are drawn larger, so that a phone shows their letters.
 const sizeOf = d => { const grow = Math.max(1, Math.max(...d.size) / 11); return { M: 50 / grow, DISC: 0.48 * grow, grow }; };
@@ -61,7 +86,7 @@ function curve(pts) {
 // ── What moves ── for src/play-motion.js, and the arrows that belong to it.
 export function movesOf(part) {
   const { M, DISC } = sizeOf(part.drawing), names = Object.keys(part.drawing.players), at = { ...part.drawing.players }, beats = [], lines = [], says = [], units = pts => pts.map(p => p.map(v => r1(v * M)));
-  const holders = balls(part.drawing); const bad = text => { throw new Error(`${part.name}: ${text}`); };
+  const holders = balls(part.drawing), { net } = courtOf(part.drawing); const bad = text => { throw new Error(`${part.name}: ${text}`); };
   const known = name => names.includes(name) || bad(`nobody is called ${name}`), inside = p => Array.isArray(p) && p.length === 2 && p.every((v, i) => v >= DISC && v <= part.drawing.size[i] - DISC);
   for (const [name, p] of Object.entries(at)) if (!inside(p)) bad(`${name} stands outside the picture`);
   holders.forEach(known);
@@ -75,13 +100,14 @@ export function movesOf(part) {
       const runs = ['run', 'shift'].flatMap(kind => Object.entries(m[kind] || {}).map(([name, to]) => {
         known(name); for (const p of list(to)) if (!inside(p)) bad(`step ${n + 1}: ${name} leaves the picture`);
         const points = curve([from[name], ...list(to)]); at[name] = points.at(-1);
+        if (net && points.slice(1).some((p, i) => crosses(points[i], p, net))) bad(`step ${n + 1}: ${name} runs through the net`);
         run.push([names.indexOf(name), units(points)]);
         return [kind, name, points];
       }));
       const ways = carriers.map(carrier => runs.find(([, name]) => name === carrier)?.[2]), first = badge;
       for (const [k, to] of passes) {
         ways[k] = [from[carriers[k]], at[to]]; holders[k] = to;
-        for (const name of names) if (isX(name) && !isX(carriers[k]) && near(from[name], ...ways[k]) < DISC + 0.1) bad(`step ${n + 1}: the pass goes through ${name}`);
+        for (const name of names) if (isX(name) && name !== to && !isX(carriers[k]) && near(from[name], ...ways[k]) < DISC + 0.1) bad(`step ${n + 1}: the pass goes through ${name}`);
         if (m.arrow !== false) { badge = first; mark('pass', ways[k]); }
       }
       if (new Set(holders).size < holders.length) bad(`step ${n + 1}: one child has two balls`);
@@ -102,14 +128,16 @@ export function movesOf(part) {
 
 // ── The drawing ── upright as in the data, and lying, a quarter turn.
 function drawing(part, { lines, moves }, court, turned, title) {
-  const d = part.drawing, { M, DISC, grow } = sizeOf(d), [W, H] = d.size.map(v => r1(v * M)), stand = (x, y, svg, own = '') => `<g${own} transform="translate(${r1(x * M)} ${r1(y * M)})${turned ? ' rotate(-90)' : ''}">${svg}</g>`;
+  const d = part.drawing, real = courtOf(d), { M, DISC, grow } = sizeOf(d), [W, H] = d.size.map(v => r1(v * M)), stand = (x, y, svg, own = '') => `<g${own} transform="translate(${r1(x * M)} ${r1(y * M)})${turned ? ' rotate(-90)' : ''}">${svg}</g>`;
   const box = (b, name) => `<rect class="${name}" x="${r1(b[0] * M)}" y="${r1(b[1] * M)}" width="${r1(b[2] * M)}" height="${r1(b[3] * M)}"/>`;
+  const numbers = [];   // where the numbers stand: none on top of another one, as in a rally
   const arrow = ({ kind, points, no }, i) => {
     // From the edge of whoever starts, a pass also to the edge of whoever catches.
     const cut = (pts, by) => { let left = by; for (let k = 1; k < pts.length; k++) { const l = far(pts[k - 1], pts[k]); if (l > left) { const q = left / l; return [[pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * q, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * q], ...pts.slice(k)]; } left -= l; } return pts.slice(-2); };
     let way = cut(points, DISC + 0.06); if (kind === 'pass') way = cut([...way].reverse(), DISC + 0.08).reverse();
     const [tip, before] = [way.at(-1), cut([...way].reverse(), 0.3 * grow)[0]], l = far(tip, before), [x, y] = [(tip[0] - before[0]) / l, (tip[1] - before[1]) / l], p = v => v.map(n => r1(n * M)).join(',');
-    const stem = [...cut([...way].reverse(), 0.24 * grow).reverse()], head = [tip, [before[0] - y * 0.15 * grow, before[1] + x * 0.15 * grow], [before[0] + y * 0.15 * grow, before[1] - x * 0.15 * grow]], middle = cut(way, long(way) * 0.48)[0];
+    const stem = [...cut([...way].reverse(), 0.24 * grow).reverse()], head = [tip, [before[0] - y * 0.15 * grow, before[1] + x * 0.15 * grow], [before[0] + y * 0.15 * grow, before[1] - x * 0.15 * grow]], spots = [0.48, 0.3, 0.66, 0.2, 0.8].map(q => cut(way, long(way) * q)[0]), middle = spots.find(p => numbers.every(o => far(o, p) > 0.5 * grow)) || spots[0];
+    if (no) numbers.push(middle);
     return `<g data-a="${i}" class="${kind}"><path class="way" d="M${stem.map(p).join(' L')}"/><path class="head" d="M${head.map(p).join(' L')}z"/>${no ? stand(...middle, `<circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">${no}</text>`) : ''}</g>`;
   };
   // The name of a cone stands on the side where it is furthest from everybody and every arrow.
@@ -122,7 +150,9 @@ function drawing(part, { lines, moves }, court, turned, title) {
     return `<text class="label" x="${r1(a * M)}" y="${r1(b * M + 5)}" text-anchor="middle">${esc(name)}</text>`;
   };
   const inner = [
-    d.court ? box(d.court, 'court') : '', ...(d.zones || []).map(b => box(b, 'zone')),
+    real.box ? box(real.box, 'court') : '', ...(d.zones || []).map(b => box(b, 'zone')),
+    real.lines.length ? `<path class="line" d="${real.lines.map(l => { const [a, b, e, f] = l.map(v => r1(v * M)); return `M${a},${b} L${e},${f}`; }).join(' ')}"/>` : '',
+    real.net ? (([a, b, e, f]) => `<path class="net" d="M${a},${b} L${e},${f}"/><path class="net-b" d="M${a},${b} L${e},${f}"/><circle class="post" cx="${a}" cy="${b}" r="6"/><circle class="post" cx="${e}" cy="${f}" r="6"/>`)(real.net.map(v => r1(v * M))) : '',
     ...(d.labels || []).map(l => stand(...l.at, `<text class="label" y="5" text-anchor="middle">${esc(l.text)}</text>`)),
     ...(d.cones || []).map(c => stand(c[0], c[1], '<path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/>' + (c[2] ? beside(c) : ''))),
     ...lines.map(arrow),
@@ -152,8 +182,9 @@ export function build(lesson) {
   let drills = 0;
   const parts = lesson.parts.map(p => {
     if (!KINDS[p.kind]) wrong.push(`${p.name}: no such kind: ${p.kind}`);
+    const look = p.sport ? SPORTS[p.sport]?.[1] || (wrong.push(`no such sport: ${p.sport}`), '') : court;
     const what = p.kind === 'drill' ? `Drill ${++drills}` : KINDS[p.kind], title = what === p.name ? what : `${what}: ${p.name}`, out = { ...p, what, title, class: p.class || p.words || p.text, id: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
-    if (p.drawing) { Object.assign(out, movesOf(p)); out.svgs = [false, true].map(turned => drawing(p, out, court, turned, `Drawing of ${title}`)); }
+    if (p.drawing) { Object.assign(out, movesOf(p)); out.svgs = [false, true].map(turned => drawing(p, out, look, turned, `Drawing of ${title}`)); }
     if (!classFits(out)) wrong.push(`${p.name}: too long for the class view on a phone: “${out.class}”`);
     return out;
   });
@@ -192,7 +223,7 @@ function sheet(l) {
 </div>`;
 }
 export function page(l, slug) {
-  const address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `A ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
+  const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `A ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
   const film = l.parts.filter(p => p.svgs).reduce((n, p) => n + p.read.reduce((a, b) => a + b, 0) + FILM_TITLE + FILM_END, 0), cover = l.parts.filter(p => p.svgs).at(-1);
   const data = { name: l.name, minutes: l.minutes, titleMs: FILM_TITLE, endMs: FILM_END, filmMs: film, session: sessionOf(l), parts: l.parts.map(p => ({ kind: p.kind, title: p.title, minutes: p.minutes, class: p.class, ...(p.svgs && { moves: p.moves, read: p.read, says: p.says }) })) };
   const total = l.minutes;
@@ -202,14 +233,14 @@ export function page(l, slug) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-${LIVE ? '' : `  <meta name="robots" content="noindex, nofollow" />
+${live ? '' : `  <meta name="robots" content="noindex, nofollow" />
   <script>if (/(^|\\.)courtdraw\\.app$/.test(location.hostname)) { document.documentElement.style.display = 'none'; location.replace('/404.html'); }</script>
 `}  <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <script src="/src/privacy-choice.js"></script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(about)}" />
-${LIVE ? `  <link rel="canonical" href="${address}" />\n` : ''}  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml" />
+${live ? `  <link rel="canonical" href="${address}" />\n` : ''}  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#0a1628" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />

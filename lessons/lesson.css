@@ -78,6 +78,8 @@ dl > div { min-width: 0; } details dl { display: grid; gap: 10px; padding: 2px 1
 /* ── The drawing: a hall floor, our players ── */
 .floor { fill: #2f4b57; }
 .court { fill: #3a5b69; stroke: #fff; stroke-width: 3; }
+/* A net from above: a dark band with white meshes, between two posts. */
+.line { fill: none; stroke: #fff; stroke-width: 2.5; } .net { stroke: #0a1628; stroke-width: 9; } .net-b { stroke: #fff; stroke-width: 5; stroke-dasharray: 3 3; } .post { fill: #fff; stroke: #0a1628; stroke-width: 2; }
 .zone { fill: rgba(255, 255, 255, 0.16); stroke: #fff; stroke-width: 2; stroke-dasharray: 9 7; }
 .cone { fill: #fb923c; stroke: #431407; stroke-width: 1.2; } .cone-b { fill: #fff; }
 .label { fill: #fff; font: 600 15px system-ui, sans-serif; }
@@ -143,6 +145,7 @@ dialog { color: var(--text); border: 0; } dialog::backdrop { background: rgba(3,
   .s-drills section > svg { width: 100%; height: 38mm; }
   .s-safety { border-top: 0.75pt solid #999; padding-top: 5pt; font-size: 8.8pt; } .s-key { margin-top: 4pt; } .s-key span { margin-right: 12pt; }
   .sheet .floor { fill: #fff; } .sheet .court { fill: #f3f4f6; stroke: #333; stroke-width: 2; } .sheet .zone { fill: #e2e5ea; stroke: #333; } .sheet .label { fill: #111; }
+  .sheet .line { stroke: #333; stroke-width: 2; } .sheet .net { stroke: #111; }
   .sheet .pass .way { stroke: #b45309; } .sheet .pass .head { fill: #b45309; } .sheet .run .way { stroke: #1d4ed8; } .sheet .run .head { fill: #1d4ed8; } .sheet .runx .way { stroke: #b91c1c; } .sheet .runx .head { fill: #b91c1c; }
   .sheet circle[fill="#60a5fa"] { fill: #1d4ed8; stroke: #1e3a8a; }
   .s-key span::before { border-top-color: #b45309; } .s-key .l-run::before { border-top: 3px dashed #1d4ed8; }
