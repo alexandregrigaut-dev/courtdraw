@@ -101,21 +101,28 @@
     const box = document.getElementById('session-cover');
     box.querySelector('.sc-close').onclick = () => {
       const byLink = window.sharedSession;
-      box.classList.remove('open'); window.sharedSession = null; setPageColor('#1d4ed8');
+      leave(session);
       if (byLink && coachSession()?.id === session.id) showToast('You find this session again under Sessions, on this device.', 5000);
-      try { sessionStorage.removeItem('courtdraw_shared'); } catch {}   // a reload shows the board
     };
     box.querySelector('.sc-start').onclick = () => (window.sessionRun ? sessionRun.start(session, true) : showToast('One moment, still loading.'));
     box.classList.add('open'); setPageColor('#0a1628'); box.focus({ preventScroll: true });
+  }
+  // To the board, and from a link to the court of its sport: not when there is a drawing, a
+  // court of their own or one they asked for.
+  function leave(session) {
+    const byLink = window.sharedSession, court = courtOfSession(session);
+    document.getElementById('session-cover')?.classList.remove('open'); window.sharedSession = null; setPageColor('#1d4ed8');
+    try { sessionStorage.removeItem('courtdraw_shared'); } catch {}   // a reload shows the board
+    if (byLink && court && court !== state.courtId && !state.courtChosen && !state.freeCourt && boardIsUntouched()) switchCourt(court);
   }
   async function open(hash) {
     try { const s = window.sharedSessionData = await read(hash); if (window.sharedSession) keepIt(hash, s); cover(s); }
     catch (err) {
       window.sharedSession = null; try { sessionStorage.removeItem('courtdraw_shared'); } catch {}
-      showToast(err?.message === 'old' ? 'This browser is too old for the link of a session. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
+      showTrouble(err?.message === 'old' ? 'This browser is too old for the link of a session. Update it, or open the link on another phone.' : 'This link did not open. Chats sometimes cut long links: ask for it again.', 8000);
     }
   }
 
-  window.sessionShare = { prepare, open };
+  window.sessionShare = { prepare, open, leave };
   if (window.sharedSession) open(window.sharedSession);
 })();

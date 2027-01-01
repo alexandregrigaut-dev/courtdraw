@@ -3,7 +3,8 @@
 // An entry keeps what the plan said; the coach can correct it.
 import { markOf, packTeam } from './carry.mjs';
 import { lengthOf, schedule } from './schedule.mjs';
-import { GAMES, MOST, SPORTS, sportOf } from './teams.mjs';
+import { fairStart } from './next.mjs';
+import { GAMES, MOST, SPORTS, coachStart, newStart, oldStart, ownStart, sportOf, spotsOf } from './teams.mjs';
 
 export const PAST_KEPT = 40, PAST_SHOWN = 5, PAST_LONGEST = 240, PAST_ALONG = 10;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -11,6 +12,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 // open: the entry that belongs to the plan on the page, or null.
 // A player is [name, minutes, share], and [name, minutes, share, 1] who was not there.
 // Who is in goal for the whole match has no share (null) and is not counted.
+// places: for each player the places he had in the plan. What is not there is not known.
 export const noPast = () => ({ matches: [], open: null });
 export const dayOf = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 export function dayWords(day, short = false) { const [, month, date] = day.split('-').map(Number); return short ? [String(date), MONTHS[month - 1].slice(0, 3)] : `${date} ${MONTHS[month - 1]}`; }
@@ -26,6 +28,7 @@ export function readPast(text) {
   try {
     const { v, matches, open } = JSON.parse(text); if (v !== 1 || !Array.isArray(matches)) return noPast();
     const good = matches.filter((m, i) => isMatch(m) && matches.findIndex(x => x?.id === m.id) === i);
+    for (const m of good) if (m.places !== undefined && !(Array.isArray(m.places) && m.places.length === m.players.length && m.places.every(list => Array.isArray(list) && list.every(x => typeof x === 'string')))) delete m.places;
     return { matches: good, open: good.some(m => m.id === open) ? open : null };
   } catch { return noPast(); }
 }
@@ -34,7 +37,7 @@ export const writePast = past => JSON.stringify({ v: 1, ...past });
 // Only sports with minutes: not in sets and not by lines.
 export const hasPast = s => !s.units && !sportOf(s).sets;
 // The switch alone makes no other plan; what is owed does.
-const teamMark = ({ alone, ...s }) => markOf(packTeam(s));
+const teamMark = ({ alone, starts, ...s }) => markOf(packTeam(s));
 // Does the plan on the page belong to a match that is kept already?
 //   'kept'     yes, and it is still the same plan
 //   'changed'  the plan is another one, on the same day: the coach corrects it
@@ -48,7 +51,8 @@ export function pastOf(past, s, today) {
 export function keepPast(past, s, today) {
   const is = pastOf(past, s, today); if (!hasPast(s) || !s.names.length || is === 'kept') return past;
   const old = is === 'changed' ? past.matches.find(m => m.id === past.open) : null, { sport } = GAMES[s.game];
-  const match = { id: old?.id ?? Math.max(0, ...past.matches.map(m => m.id)) + 1, day: old?.day ?? today, sport, mark: teamMark(s), players: schedule(s).players.map(p => [p.name, p.total, p.share ?? p.target]) };
+  const { blocks, players } = schedule(s), places = players.map(p => [...new Set(blocks.flatMap(b => b.court.flatMap((name, i) => (name === p.name ? [spotsOf(s)[i][0]] : []))))]);
+  const match = { id: old?.id ?? Math.max(0, ...past.matches.map(m => m.id)) + 1, day: old?.day ?? today, sport, mark: teamMark(s), players: players.map(p => [p.name, p.total, p.share ?? p.target]), places };
   const matches = old ? past.matches.map(m => (m === old ? match : m)) : [...past.matches, match], many = matches.filter(m => m.sport === sport);
   return { matches: many.length > PAST_KEPT ? matches.filter(m => m !== many[0]) : matches, open: match.id };
 }
@@ -90,6 +94,8 @@ export function pastTable(past, sport, names) {
 // The matches the plan on the page can look back at: never at itself.
 const earlier = (past, s, today) => (pastOf(past, s, today) === 'new' ? past : dropPast(past, past.open));
 export const canShare = (past, s, today) => hasPast(s) && s.bench.length > 0 && pastTable(earlier(past, s, today), GAMES[s.game].sport, s.names).rows.some(r => r.here && r.fair);
+// Has the player had this place, in a plan the coach has kept, or has he agreed to it?
+const knows = (past, s) => { const all = past.matches.filter(m => m.sport === GAMES[s.game].sport); return (name, place) => !!s.starts?.ok.some(x => x[0] === name && x[1] === place) || all.some(m => { const list = m.places?.[m.players.findIndex(p => p[0] === name)]; return Array.isArray(list) && list.includes(place); }); };
 // In blocks: how far each player is behind the others.
 function behind(past, s) {
   if (!hasPast(s) || !s.bench.length) return [];
@@ -101,12 +107,39 @@ function behind(past, s) {
 const owedIn = (past, s) => behind(past, s).map(([name, n]) => [name, Math.round(Math.max(-1, Math.min(1, n)) * 4) / 4]).filter(([, n]) => n);
 // Whom the page names: at least half a block behind, and the plan looks after them.
 export const farBehind = (past, s, today) => (s.alone ? [] : behind(earlier(past, s, today), s).filter(([who, n]) => n > 0.5 - 1e-9 && s.owed?.some(([name, q]) => name === who && q > 0)).map(([name]) => name));
+// And who is more than two turns behind: that is too much for one match.
+export const wayBehind = (past, s, today) => { const far = farBehind(past, s, today); return behind(earlier(past, s, today), s).filter(([who, n]) => n > 2 + 1e-9 && far.includes(who)).map(([name]) => name); };
 function owing({ owed, ...s }, past) { const now = s.alone ? [] : owedIn(past, s); return now.length ? { ...s, owed: now } : s; }
 // A team with what the last matches say. The plan of a match that is kept stays as it was
-// played, whatever the coach corrects or deletes later.
+// played, whatever the coach corrects or deletes later. Before every match who starts is
+// found again, from the coach's own line-up; in one he has changed for this match nobody is moved.
 export function withLast(past, s, today) {
   if (pastOf(past, s, today) !== 'new') return s;
-  const next = owing(s, past); return JSON.stringify(next.owed) === JSON.stringify(s.owed) ? s : next;
+  const again = s.starts && !s.starts.own; let next = owing(again ? oldStart(s) : s, past); if (again) next = fairStart(next, knows(past, next)).state;
+  const all = x => JSON.stringify([x.owed, x.alone, x.court, x.bench, x.starts]); return all(next) === all(s) ? s : next;
+}
+export const nextStart = s => (hasPast(s) ? newStart(s) : ownStart(s));
+// A start that would be fairer, but where nobody knows if the player can play there:
+// { on, off, place }, or nothing. And what it is when the coach says yes, or no.
+export function proposal(past, s, today) {
+  if (!s.starts || s.starts.own || s.alone || pastOf(past, s, today) !== 'new') return null;
+  const { state, ask } = fairStart(oldStart(s), knows(past, s)); return state.court.join('\n') === s.court.join('\n') ? ask : null;
+}
+export const agree = (s, { on, place }) => ({ ...s, starts: { ...s.starts, ok: [...s.starts.ok, [on, place]] } });
+export const refuse = (s, { on, place }) => ({ ...s, starts: { ...s.starts, no: [...s.starts.no, [on, place]], quiet: [...s.starts.quiet, on] } });
+// Another start than in the coach's own line-up: who starts and did not, who moves to another
+// place, and who sits. Nothing for another team.
+export function newInStart(s) {
+  const none = { on: [], moves: [], off: [] }; if (!s.starts) return none;
+  const was = coachStart(s), spots = spotsOf(s), here = was.filter(n => s.names.includes(n)); if (here.length * 2 < was.length) return none;
+  const now = s.court.flatMap((name, i) => (name === null ? [] : [{ name, place: spots[i][0], from: was.indexOf(name) }]));
+  return { on: now.filter(x => x.from < 0).map(({ name, place }) => [name, place]), moves: now.filter(x => x.from >= 0 && spots[x.from][0] !== x.place).map(({ name, place }) => [name, place]), off: here.filter(n => !s.court.includes(n)) };
+}
+// Of those who are far behind: who gets more than a fair share in this plan, and so comes
+// nearer to the others, who gets about that, and who less. A quarter of a turn is nothing.
+export function whoGetsMore(s, names) {
+  const { players } = schedule(s), over = name => { const p = players.find(x => x.name === name); return p && p.target !== null ? (p.total - (p.share ?? p.target)) / lengthOf(s) : 0; };
+  return { more: names.filter(n => over(n) >= 0.25), same: names.filter(n => Math.abs(over(n)) < 0.25), less: names.filter(n => over(n) <= -0.25) };
 }
 // The switch: also for a plan that is kept, which then is another one.
 export function shareLast(past, { alone, ...s }, today, on) { return withLast(past, owing(on ? s : { ...s, alone: true }, earlier(past, s, today)), today); }
@@ -114,11 +147,13 @@ export function shareLast(past, { alone, ...s }, today, on) { return withLast(pa
 // With a team that goes to the app on the home screen: the last matches, as text.
 export function packPast(past, sport) {
   const all = past.matches.filter(m => m.sport === sport).slice(-PAST_ALONG), names = [...new Set(all.flatMap(m => m.players.map(p => p[0])))];
-  return all.length ? btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([1, sport, names, past.open, all.map(m => [m.id, m.day, m.mark, m.players.map(([name, ...more]) => [names.indexOf(name), ...more])])])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
+  // The places as one letter each, for every player: "03" is the first and the fourth of them.
+  const spots = [...new Set(all.flatMap(m => (m.places ?? []).flat()))].slice(0, 36), short = list => list.filter(x => spots.includes(x)).map(x => spots.indexOf(x).toString(36)).join('');
+  return all.length ? btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([1, sport, names, past.open, all.map(m => [m.id, m.day, m.mark, m.players.map(([name, ...more]) => [names.indexOf(name), ...more]), ...(m.places ? [m.places.map(short).join()] : [])]), ...(spots.length ? [spots] : [])])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
 }
 export function unpackPast(text) {
   try {
-    const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), [version, sport, names, open, all] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
-    return version === 1 ? readPast(writePast({ matches: all.map(([id, day, mark, players]) => ({ id, day, sport, mark, players: players.map(([i, ...more]) => [names[i], ...more]) })), open })) : noPast();
+    const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), [version, sport, names, open, all, spots] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
+    return version === 1 ? readPast(writePast({ matches: all.map(([id, day, mark, players, places]) => ({ id, day, sport, mark, players: players.map(([i, ...more]) => [names[i], ...more]), ...(places !== undefined && spots ? { places: places.split(',').map(x => [...x].map(c => spots[parseInt(c, 36)])) } : {}) })), open })) : noPast();
   } catch { return noPast(); }
 }

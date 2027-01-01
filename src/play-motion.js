@@ -51,7 +51,7 @@ window.playMotion = function (o) {
       p.ball.setAttribute('transform', 'translate(' + (ball[0] + beside[0] * p.size * held).toFixed(1) + ' ' + (ball[1] + beside[1] * p.size * held).toFixed(1) + ')');
       p.lines.forEach(function (g, i) { g.style.opacity = begun && !finished ? line[i] || 0.2 : ''; });
     });
-    o.show({ at: current(), runs: beats.map(function (b, i) { var q = done(i); return i === current() || q > 0 && q < 1; }), finished: finished, over: over(), playing: running && !one, one: one });
+    o.show({ at: current(), runs: beats.map(function (b, i) { var q = done(i); return i === current() || q > 0 && q < 1; }), finished: finished, over: over(), playing: running && !one, one: one, ended: one && !running && done(from) === 1 });
   }
   function tick(now) {
     t += Math.min(60, now - before); before = now;

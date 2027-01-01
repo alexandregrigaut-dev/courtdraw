@@ -44,6 +44,9 @@
 #session-run .sr-bar button { min-height: 72px; font-size: 19px; border-radius: 16px; min-width: 0; }
 #session-run .sr-next { background: #fff; color: #0a1628; border-color: #fff; }
 .sr-next small { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* At the end for who may make one now: that is the large button, and Close stands beside it. */
+.sr-close { display: none; } .sr-bar.makes .sr-close { display: block; } .sr-bar.makes { grid-template-columns: minmax(62px, 1fr) minmax(62px, 1fr) minmax(0, 2.4fr); }
+#session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { padding: 0 4px; font-size: 16px; background: none; }
 #session-run button:disabled { opacity: 0.35; }
 @media (min-width: 700px) and (min-height: 701px) {
   #session-run { gap: 14px; padding-left: calc(24px + env(safe-area-inset-left)); padding-right: calc(24px + env(safe-area-inset-right)); padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
@@ -67,13 +70,14 @@
   #session-run.says .sr-say { display: contents; } #session-run.says .sr-side { grid-area: clock; } #session-run.says .sr-text .sr-note { grid-area: note; }
 }
 @media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 104px; padding: 0 4px; font-size: 12.5px; } }
-@media (min-aspect-ratio: 5/4) and (max-height: 700px) { #session-run .sr-bar button { min-height: 64px; font-size: 17px; padding: 0 8px; } }
+@media (min-aspect-ratio: 5/4) { .sr-bar.makes { grid-template-columns: 1fr 1fr; } .sr-bar.makes .sr-next { grid-column: 1 / -1; order: -1; } #session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { min-height: 48px; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 700px) { #session-run .sr-bar button { min-height: 64px; font-size: 17px; padding: 0 8px; } #session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { min-height: 44px; } }
 </style>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="session-run" role="dialog" aria-modal="true" aria-label="Training session" tabindex="-1">
   <div class="sr-head"><button type="button" class="sr-exit">✕ Exit</button><span class="sr-at" role="status"></span><span class="sr-of"></span><span class="sr-pro" hidden>This play moves with Pro</span><button type="button" class="sr-play"></button></div>
   <div class="sr-stage"></div>
   <div class="sr-text"><div class="sr-say"><h2 class="sr-name"></h2><p class="sr-note"></p></div><div class="sr-side"><button type="button" class="sr-clock"></button><button type="button" class="sr-anew" hidden>From the start</button></div></div>
-  <div class="sr-bar"><button type="button" class="sr-back">Back</button><button type="button" class="sr-next"><span></span><small></small></button></div>
+  <div class="sr-bar"><button type="button" class="sr-back">Back</button><button type="button" class="sr-close">Close</button><button type="button" class="sr-next"><span></span><small></small></button></div>
 </div>`);
   const box = document.getElementById('session-run'), $ = q => box.querySelector(q), stage = $('.sr-stage'), note = $('.sr-note');
   // The session, the block, the time that each block has had, and since when the one
@@ -225,6 +229,7 @@
     $('.sr-name').textContent = blockName(p);
     note.textContent = blockWords(p); note.classList.toggle('own', !p.note); box.classList.toggle('says', all.some(b => !b.note && blockWords(b))); note.scrollTop = 0;
     $('.sr-back').disabled = !at;
+    $('.sr-bar').classList.remove('makes');
     $('.sr-next span').textContent = after ? 'Next' : 'Finish';
     $('.sr-next small').textContent = after ? blockName(after) : '';
     $('.sr-play').style.visibility = 'hidden';
@@ -261,9 +266,9 @@
     rest(); $('.sr-anew').hidden = true;
     if (to >= run.session.plays.length) {
       if (run.at < run.session.plays.length) return end();
-      const { after } = run;
+      const { make } = run;
       close();
-      return after?.act();
+      return make?.();
     }
     if (run.at === run.session.plays.length) stayAwake();
     run.at = to; show();
@@ -278,10 +283,20 @@
     letSleep();
     $('.sr-at').textContent = $('.sr-name').textContent = note.textContent = $('.sr-next small').textContent = '';
     $('.sr-back').disabled = false; $('.sr-pro').hidden = true;
-    $('.sr-next span').textContent = run.after?.word || 'Close';
     $('.sr-play').style.visibility = 'hidden';
     $('.sr-side').prepend($('.sr-clock')); $('.sr-clock').style.visibility = 'hidden'; $('.sr-clock').style.fontSize = '';
     stage.innerHTML = `<div class="sr-words" role="status"><div class="sr-icon" aria-hidden="true">✅</div><p class="sr-done">Done: ${n} block${n > 1 ? 's' : ''}${min ? `, ${min} minute${min > 1 ? 's' : ''}` : ''}</p></div>`;
+    // After the example they make their own. Who got this training from a coach can make
+    // one too: an empty one, in the same sport.
+    const session = run.session;
+    run.make = run.after?.act || (run.shared && mayAddSession() ? () => {
+      try { gtag('event', 'button_use', { button: 'session_make_own', event_category: 'engagement' }); } catch {}
+      window.sessionShare.leave(session);
+      const court = courtOfSession(session);
+      openSessionBuilder('plan', { fresh: true, sport: court ? window.sessionBuilder.sportOf(court) : undefined });
+    } : null);
+    $('.sr-bar').classList.toggle('makes', !!run.make);
+    $('.sr-next span').textContent = run.make ? `Make your own training${state.isPro || state.isClub || planUnknown() ? '' : ', free'}` : 'Close';
   }
 
   // ── The screen ──
@@ -297,7 +312,7 @@
   document.addEventListener('visibilitychange', stayAwake);
 
   // shared: it came by link, and nobody has to have Pro here. after: the example, and
-  // what its last button says and does ({ word, act }).
+  // what its last button does ({ act }).
   function start(session, shared, after) {
     if (!session?.plays?.length) return showToast('This session is empty.');
     const r = after ? null : interrupted(session);
@@ -353,6 +368,7 @@
 
   $('.sr-exit').onclick = close;
   $('.sr-back').onclick = () => go(run.at - 1);
+  $('.sr-close').onclick = () => close();
   $('.sr-next').onclick = () => go(run.at + 1);
   $('.sr-anew').onclick = () => { run.spent = []; run.since = null; go(0); };
   $('.sr-play').onclick = () => (mover.playing() ? mover.stop() : mover.play());

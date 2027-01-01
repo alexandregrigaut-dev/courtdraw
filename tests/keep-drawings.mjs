@@ -135,6 +135,18 @@ test('it is kept at once when the page goes to the background', async () => {
   await ctx.close();
 });
 
+// For a moment the new court is there and the players of the old one still are.
+test('leaving while the court changes keeps no board that nobody drew, and loses no drawing', async () => {
+  const { ctx, page } = await board(); await pro(page);
+  const inBetween = () => page.evaluate(() => { switchCourt(state.courtId === 'handball' ? 'basketball_half' : 'handball'); saveBoardDraft(); });
+  await inBetween(); assert(await kept(page) === '', `an empty board: ${await kept(page)}`);
+  await page.waitForFunction(() => boardIsUntouched());
+  await arrow(page); await settle(page); assert(await kept(page) === '1', `after a line: ${await kept(page)}`);
+  const key = await page.evaluate(() => Object.keys(localStorage).find(k => k.startsWith(BOARD_DRAFT_KEY))), before = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  await inBetween(); const after = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  assert(after.courtId === before.courtId && after.objects.length === 1, `the drawing went to the next court: ${before.courtId}, ${after.courtId}`);
+  await ctx.close();
+});
 test('every tab keeps its own drawing', async () => {
   const { ctx, page } = await board();
   await arrow(page); await settle(page);
