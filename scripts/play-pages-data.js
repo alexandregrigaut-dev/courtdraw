@@ -32,7 +32,8 @@ const FREE_MOVES = [
   'lacrosse_give_and_go', 'lacrosse_4v3',
   'beachtennis_serve_middle', 'beachtennis_figure_eight',
   'beachsoccer_keeper_throw', 'beachsoccer_flick_volley',
-  'beachhandball_in_flight', 'beachhandball_two_against_one'];
+  'beachhandball_in_flight', 'beachhandball_two_against_one',
+  'padbol_set_smash', 'padbol_two_touch_rally'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3544,6 +3545,126 @@ const PLAY_PAGES = [
     easier: 'D walks and keeps the hands on the back.',
     harder: 'Start at the halfway line with a second defender who runs after you.',
     related: ['beachhandball_spin_shot', 'beachhandball_shift_defence', 'beachhandball_in_flight'],
+  },
+  {
+    id: 'padbol_set_smash', sport: 'padbol', slug: 'set-and-smash', name: 'Set and Smash',
+    title: 'Padbol Smash: Set It Up at the Net | CourtDraw',
+    description: 'How to set up a smash in padbol: a moving diagram of the first touch, the step into the red zone and the ball between both opponents, with points.',
+    h1: 'Padbol Smash: One Touch to Set, One to Finish',
+    when: 'Use it when a slow or high ball comes to you and your partner can reach the net.',
+    key: 'B2 from the red pair begins. The red zone is the strip on both sides of the net. B1 and B2 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'B2 plays a slow ball to A1.' }] },
+      { steps: [{ do: [1], say: 'A1 lifts it up close to the net.' }, { do: [2], say: 'A2 steps into the red zone.' }] },
+      { steps: [{ do: [3], say: 'A2 smashes the ball between B1 and B2.' }] }],
+    points: [
+      'The first touch is the important one. It should go up higher than the net and come down slowly.',
+      'A1 takes it with the thigh, the chest or the inside of the foot, whatever is under the ball.',
+      'A2 waits until the set is in the air and only then goes in.',
+      'Aim at the gap. Two opponents who look at each other are slower than one who runs.'],
+    mistakes: [
+      { wrong: 'A1 sets the ball too close, and it touches the net.', fix: 'Aim one big step in front of the net. A2 can always come closer.' },
+      { wrong: 'A2 stands in the red zone from the beginning.', fix: 'Start behind it. From there you also reach a set that is too short.' }],
+    easier: 'A1 throws the ball up with the hands, and A2 heads it over the net.',
+    harder: 'Red may move now. A2 looks up before the smash and plays to the side that is open.',
+    related: ['padbol_empty_corner', 'padbol_two_touch_rally', 'padbol_deep_serve'],
+  },
+  {
+    id: 'padbol_empty_corner', sport: 'padbol', slug: 'three-touches-empty-corner', name: 'Three Touches to the Empty Corner',
+    title: 'Padbol Tactics: Three Touches, Empty Corner | CourtDraw',
+    description: 'A padbol attack with three touches: a diagram of the control, the lay-off and the low ball into the corner the opponents have left, with mistakes.',
+    h1: 'Padbol Attack: Three Touches to the Empty Corner',
+    when: 'Use it against a pair that stands well, because three touches give them time to make a wrong step.',
+    key: 'Red B2 has the ball. Blue may touch it three times, and the partners take turns. B1 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'B2 sends a hard ball to A2, too low for a smash.' }] },
+      { steps: [{ do: [1], say: 'A2 controls it over to A1.' }, { do: [2], say: 'B2 moves to the middle and waits for the smash.' }] },
+      { steps: [{ do: [3], say: 'A1 lays it back.' }, { do: [4], say: 'A2 comes forward to meet it.' }] },
+      { steps: [{ do: [5], say: 'A2 plays low into the corner behind B2.' }] }],
+    points: [
+      'Nobody may touch the ball twice in a row, so A2 moves on right after the first touch.',
+      'The second touch is soft. It only has to lie well for the third.',
+      'A2 watches B2 during the second touch, because then there is time to look.',
+      'Low into the corner: the ball meets two walls and hardly comes up again.'],
+    mistakes: [
+      { wrong: 'A2 controls the ball and stops to watch.', fix: 'Count aloud: one is my touch, two is yours, three is mine again.' },
+      { wrong: 'The last ball is so hard that it comes far back from the wall.', fix: 'Play it with the inside of the foot. The place wins the point, not the speed.' }],
+    easier: 'Play it without opponents, and put a towel in the corner as a target.',
+    harder: 'A1 may also finish with the second touch. Now B2 cannot move too early.',
+    related: ['padbol_set_smash', 'padbol_back_wall', 'padbol_two_touch_rally'],
+  },
+  {
+    id: 'padbol_back_wall', sport: 'padbol', slug: 'back-wall-control', name: 'Control off the Back Wall',
+    title: 'Padbol Defence: Control off the Back Wall | CourtDraw',
+    description: 'Defending off the back wall in padbol: a diagram of the rebound, the control to the partner, the lob and the way back to the net, with coaching points.',
+    h1: 'Padbol Defence: How to Use the Back Wall',
+    when: 'Use it against a hard smash that bounces on your side and flies on to the wall.',
+    key: 'Red B1 smashes from the net, and blue A1 and A2 defend. B1 and B2 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'B1 smashes. The ball bounces and comes back off the wall.' }, { do: [1], say: 'A2 goes along to the corner.' }] },
+      { steps: [{ do: [2], say: 'A2 controls it up towards the middle.' }, { do: [3], say: 'A1 comes across and gets under it.' }] },
+      { steps: [{ do: [4], say: 'A1 lobs over both opponents.' }] },
+      { soon: true, steps: [{ do: [5, 6], say: 'A1 and A2 move up together.' }] }],
+    points: [
+      'Let the wall do the work. It gives you a slow ball in place of a fast one.',
+      'Only one bounce is allowed, and the wall does not count as one.',
+      'Turn sideways, so that you see the wall and your partner.',
+      'The lob has to be high. While it is in the air, you walk back into the point.'],
+    mistakes: [
+      { wrong: 'A2 tries to stop the smash in front of the body.', fix: 'Step aside and let it pass. The second chance comes off the wall.' },
+      { wrong: 'A1 stays on the own side and waits.', fix: 'The partner of the one who defends always moves to the middle.' }],
+    easier: 'A coach throws the ball against the wall, and A2 controls it to the partner.',
+    harder: 'The coach does not say who gets the smash, and the partners call the name.',
+    related: ['padbol_empty_corner', 'padbol_deep_serve', 'padbol_two_touch_rally'],
+  },
+  {
+    id: 'padbol_deep_serve', sport: 'padbol', slug: 'deep-serve-and-volley', name: 'Deep Serve, Volley in the Red Zone',
+    title: 'Padbol Serve: Deep Ball and Volley | CourtDraw',
+    description: 'A plan for your serve in padbol: a diagram of the deep diagonal serve, the return of the opponents and the volley of the partner in the red zone.',
+    h1: 'Padbol Serve: Deep First, Then Volley at the Net',
+    when: 'Use it when your serve is safe enough to land near the back of the court.',
+    key: 'A1 serves from behind the service line, and A2 waits near the net. Red B1 receives, and the partner B2 stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 serves deep and diagonally, and the ball bounces.' }, { do: [1], say: 'B1 goes back to the corner.' }] },
+      { soon: true, steps: [{ do: [2], say: 'A1 runs in behind the serve.' }] },
+      { steps: [{ do: [3], say: 'B1 controls the ball to B2.' }] },
+      { steps: [{ do: [4], say: 'B2 plays it over the net.' }, { do: [5], say: 'A2 comes up to the net.' }] },
+      { steps: [{ do: [6], say: 'A2 volleys it into the middle.' }] }],
+    points: [
+      'Let the ball bounce first, and kick it below the hip. Anything higher is a fault.',
+      'Depth matters more than speed, because B1 has to let the serve bounce.',
+      'A2 reads the foot of B2 and moves before the ball crosses the net.',
+      'One foot in the red zone is enough for a volley.'],
+    mistakes: [
+      { wrong: 'A1 watches the serve and comes forward too late.', fix: 'Land on the kicking foot and keep running. That is already the first step.' },
+      { wrong: 'A2 stands still in the middle of the net and covers only the own body.', fix: 'Start a step behind the red zone and move to the ball from there.' }],
+    easier: 'B2 catches the ball and throws it to A2 for the volley.',
+    harder: 'B2 may lob A2. Then A1 takes the ball and blue starts again with three touches.',
+    related: ['padbol_set_smash', 'padbol_back_wall', 'padbol_empty_corner'],
+  },
+  {
+    id: 'padbol_two_touch_rally', sport: 'padbol', slug: 'two-touch-rally-drill', name: 'Two-Touch Rally',
+    title: 'Padbol Drill for Beginners: Two-Touch Rally | CourtDraw',
+    description: 'A first padbol drill for beginners and children: a moving diagram of the rally with two touches, control and play over, with easier and harder versions.',
+    h1: 'Two-Touch Rally: The First Padbol Drill',
+    when: 'Use it at the start of every session, until the pairs keep the ball in play without hurry.',
+    key: 'Both pairs work together and try to keep the ball in play. A1 begins. All four players stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 controls the ball across to A2.' }] },
+      { steps: [{ do: [1], say: 'A2 plays it over the net to B1.' }] },
+      { steps: [{ do: [2], say: 'B1 controls it to B2.' }] },
+      { steps: [{ do: [3], say: 'B2 plays it back to A1, and it starts again.' }] }],
+    points: [
+      'Everything except arms and hands is allowed, so try the thigh, the chest and the head as well.',
+      'The ball may bounce once on each side. Use that bounce, it makes the control easier.',
+      'Stand on your toes with bent knees, and turn to the one who has the ball.',
+      'Say the number of every ball over the net aloud. Children love to beat their own number.'],
+    mistakes: [
+      { wrong: 'The control goes straight up, and the partner has to run around.', fix: 'Open the foot and show the partner the inside of it.' },
+      { wrong: 'The ball goes over the net hard and flat.', fix: 'Play a high, round ball. The others should like to get it.' }],
+    easier: 'After each control the partner may catch the ball and drop it on the foot.',
+    harder: 'The bounce is no longer allowed, or every pair has to use three touches.',
+    related: ['padbol_set_smash', 'padbol_empty_corner', 'padbol_back_wall'],
   },
 ];
 
