@@ -3984,7 +3984,7 @@ const PLAY_PAGES = [
     related: ['hurling_diagonal', 'hurling_breaking_ball', 'hurling_sweeper'],
   },
   {
-    id: 'hurling_strike_turn', sport: 'hurling', show: [90, 500, 60, 400], slug: 'strike-and-turn', name: 'Strike, Turn and Follow', beside: [30, 8],
+    id: 'hurling_strike_turn', sport: 'hurling', show: [90, 500, 60, 400], slug: 'strike-and-turn', name: 'Strike, Turn and Follow', beside: [0, 31],
     title: 'Hurling Drill for Kids: Strike and Turn | CourtDraw',
     description: 'A hurling drill for kids in groups of three: ground strike, first touch, turn and strike, with tips for under 8 and under 10.',
     h1: 'Hurling Drill for Kids: First Touch, Turn and Strike',
