@@ -4,6 +4,7 @@
 // ad-pages.mjs, pe-page.mjs and play-pages.mjs.
 //
 // Run after build-library.mjs or sync-courts.mjs: node scripts/sync-plays.mjs
+import { WITH_PRICES, pricesIn } from './app-prices.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -73,13 +74,14 @@ export async function files(root) {
   const home = homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'));
   const pe = pePage(root, out.find(([f]) => f === AD.Basketball.file)[1], home[0][1], plays, (title, own, line) => list('', own, esc, playToSvg, line, title), require('./netlify/functions/_play-render.js'));
   // Head, menu and footer come from a sport page that is not in AD: those have a first screen of their own.
-  const plain = out.find(([f]) => f.startsWith('badminton')); if (Object.values(AD).some(a => a.file === plain[0])) throw new Error('sync-plays: take the frame of the play pages from another sport');
-  const pages = playPages(root, plain[1]);
+  const PLAIN = 'squash-tactics-board/index.html'; if (Object.values(AD).some(a => a.file === PLAIN)) throw new Error('sync-plays: take the frame of the play pages from another sport');
+  const pages = playPages(root, read(PLAIN));
   // The emails are sent from the server, which has neither the app nor the Match Day page: these two numbers go along.
   const COURT_SVGS = require('./src/court-svgs.js'), { SPORTS } = await import(pathToFileURL(path.join(root, 'match-day/teams.mjs')));
   const counts = `// Made by scripts/sync-plays.mjs for the emails. The plays and their sports are counted when an email is sent.\nmodule.exports = { courts: ${Object.keys(COURT_SVGS).filter(id => id !== 'whiteboard').length}, matchDaySports: ${Object.keys(SPORTS).length} };\n`;
   const made = [...out, ...home, ['netlify/functions/_counts.js', counts], [PE_FILE, pe], ...pages].map(([f, text]) => [f, counted(text, plays)]), known = new Set(made.map(([f]) => path.normalize(f)));
-  return [...made, ...textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).filter(([, text]) => counted(text, plays) !== text).map(([f, text]) => [f, counted(text, plays)])];
+  const rest = textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).map(([f, was]) => [f, was, counted(WITH_PRICES.includes(path.normalize(f)) ? pricesIn(root, was) : was, plays)]);
+  return [...made, ...rest.filter(([, was, text]) => text !== was).map(([f, , text]) => [f, text])];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -298,7 +298,7 @@ def render(g):
     <h2>{g["cta_heading"]}</h2>
     <p>{g["cta_sub"]}</p>
     <a href="/courtdraw-app.html" class="btn btn-primary btn-lg">Open CourtDraw →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 
@@ -446,7 +446,7 @@ GUIDES = [
 <p>Most training "plans" are a list of drill names scribbled the morning of practice — useful as a personal reminder, useless as something you could hand to an assistant coach and expect them to run unsupervised. A real session plan needs three things a list doesn't have: the tactical detail of each drill, the order they run in, and how long each one actually gets. Without the third part especially, sessions run long, the last two drills get cut, and players never get to the part of practice that mattered most.</p>
 
 <h2>Step 1 — Put the Session Together</h2>
-<p>Open <strong>Sessions</strong> in the app and start a new one. The plays come from two places: our ready-made plays, and the plays you saved yourself. You don't have to draw or save anything first, because a ready-made play goes straight into the session. Then add the parts that need no drawing: a warm-up, a water break, a game, a talk, a cool-down, or a block with a name of your own.</p>
+<p>Open <strong>Training</strong> in the app and start a new one. The plays come from two places: our ready-made plays, and the plays you saved yourself. You don't have to draw or save anything first, because a ready-made play goes straight into the session. Then add the parts that need no drawing: a warm-up, a water break, a game, a talk, a cool-down, or a block with a name of your own.</p>
 
 <h2>Step 2 — Bring It Into Order</h2>
 <p>Drag a block to its place, or move it with its arrows. The order is half of the plan: the warm-up first, what is new while the players are still fresh, and the game at the end. A list of separate drills can't show that. A session with a clear start and end can.</p>
@@ -475,7 +475,7 @@ GUIDES = [
                 "Yes. Send it by link: it opens in the browser without an account, with every block, its minutes and your notes, and can be started on court. Ready-made plays that need Pro are shown there as drawings. Or print the session, or save it as a PDF.",
             ),
             (
-                "Are Training Sessions part of the free plan?",
+                "Are training sessions part of the free plan?",
                 "Yes, one. Without Pro you plan one training session and change it as often as you like, start it on court, print it and send it by link. Pro adds as many sessions as you like, on all your devices, with every ready-made play moving.",
             ),
         ],
