@@ -21,7 +21,7 @@ function fit() {
   const heights = rows.map((_, mine) => { rows.forEach((li, i) => { li.hidden = i !== mine && i !== questions[at].right; li.lastChild.hidden = i !== mine; }); return panel.offsetHeight; });
   rows.forEach((li, i) => { [li.hidden, li.lastChild.hidden] = was[i]; });
   panel.style.minHeight = `${Math.max(...heights)}px`;
-  const box = $(`q${at + 1}`).querySelector('.court'), { clientWidth: w, clientHeight: h } = box;
+  const box = $(`q${at + 1}`).querySelector('.court'), { clientWidth: w, clientHeight } = box, h = clientHeight - 10;   // the 5px above and below, see quiz.css
   const svg = box.querySelector('.upright'), [, , x, y] = svg.getAttribute('viewBox').split(' ').map(Number), size = Math.min(w / x, h / y) * svg.querySelector('[data-ball]').dataset.size; box.style.background = svg.style.background;
   // On a small screen the players are larger, as far as there is room between them.
   box.style.setProperty('--grow', Math.min(questions[at].grow, Math.max(1, 13 / (22 * size))));

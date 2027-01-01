@@ -67,7 +67,8 @@ h1, #result h2 { font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 800; line
 /* --above: what stands over it, the bar and, on a first visit, the question about cookies. */
 .question { display: flex; flex-direction: column; min-height: calc(100vh - var(--above, 44px)); min-height: calc(100dvh - var(--above, 44px)); }
 .court { position: relative; flex: 1 0 150px; overflow: hidden; }
-.court > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* 5px above and below: a player at the edge is never cut. */
+.court > svg { position: absolute; inset: 5px 0; width: 100%; height: calc(100% - 10px); overflow: visible; }
 .court [data-t] > g > * { transform: scale(var(--grow, 1)); }
 .court .later { visibility: hidden; }
 /* Both states in one place, so that the court keeps its size. */
@@ -248,7 +249,7 @@ function fit() {
   const heights = rows.map((_, mine) => { rows.forEach((li, i) => { li.hidden = i !== mine && i !== questions[at].right; li.lastChild.hidden = i !== mine; }); return panel.offsetHeight; });
   rows.forEach((li, i) => { [li.hidden, li.lastChild.hidden] = was[i]; });
   panel.style.minHeight = `${Math.max(...heights)}px`;
-  const box = $(`q${at + 1}`).querySelector('.court'), { clientWidth: w, clientHeight: h } = box;
+  const box = $(`q${at + 1}`).querySelector('.court'), { clientWidth: w, clientHeight } = box, h = clientHeight - 10;   // the 5px above and below, see quiz.css
   const svg = box.querySelector('.upright'), [, , x, y] = svg.getAttribute('viewBox').split(' ').map(Number), size = Math.min(w / x, h / y) * svg.querySelector('[data-ball]').dataset.size; box.style.background = svg.style.background;
   box.style.setProperty('--grow', Math.min(questions[at].grow, Math.max(1, 13 / (22 * size))));
 }

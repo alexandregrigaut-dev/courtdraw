@@ -38,7 +38,8 @@ h1, #result h2 { font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 800; line
 /* --above: what stands over it, the bar and, on a first visit, the question about cookies. */
 .question { display: flex; flex-direction: column; min-height: calc(100vh - var(--above, 44px)); min-height: calc(100dvh - var(--above, 44px)); }
 .court { position: relative; flex: 1 0 150px; overflow: hidden; }
-.court > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* 5px above and below: a player at the edge is never cut. */
+.court > svg { position: absolute; inset: 5px 0; width: 100%; height: calc(100% - 10px); overflow: visible; }
 .court [data-t] > g > * { transform: scale(var(--grow, 1)); }
 .court .later { visibility: hidden; }
 /* Both states in one place, so that the court keeps its size. */
