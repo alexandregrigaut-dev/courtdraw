@@ -68,7 +68,7 @@
   #session-run.says .sr-text { height: 130px; gap: 2px 10px; grid-template: "name clock" auto "note note" minmax(0, 1fr) / minmax(0, 1fr) auto; }
   #session-run.says .sr-say { display: contents; } #session-run.says .sr-side { grid-area: clock; } #session-run.says .sr-text .sr-note { grid-area: note; }
 }
-@media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 104px; padding: 0 4px; font-size: 12.5px; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-text .sr-note.own { line-height: 1.2; } .sr-say { gap: 0; } .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 104px; padding: 0 4px; font-size: 12.5px; } }
 @media (min-aspect-ratio: 5/4) { .sr-bar.makes { grid-template-columns: 1fr 1fr; } .sr-bar.makes .sr-next { grid-column: 1 / -1; order: -1; } #session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { min-height: 48px; } }
 @media (min-aspect-ratio: 5/4) and (max-height: 700px) { #session-run .sr-bar button { min-height: 64px; font-size: 17px; padding: 0 8px; } #session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { min-height: 44px; } }
 </style>`);
