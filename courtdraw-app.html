@@ -15,7 +15,7 @@
   <!-- A phone or an upright tablet whose bars were closed starts without them: see phoneBars(). -->
   <script>try{if((Math.min(screen.width,screen.height)<600||matchMedia('(pointer: coarse) and (max-aspect-ratio: 10/11)').matches)&&localStorage.getItem('toolbar_pinned')==='0'&&!window.sharedPlay)document.documentElement.classList.add('bars-closed');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CourtDraw — Tactics Board for Coaches | 33 Sports</title>
+<title>CourtDraw — Tactics Board for Coaches | 34 Sports</title>
 <meta name="robots" content="noindex">
 <!-- noindex: the app itself is not a search result — someone arriving cold
      should land on the marketing page, which explains what this is, not on a
@@ -25,15 +25,15 @@
      description, and the app is linked from every page on the site. A noindex
      on a crawlable page is the mechanism that actually removes it, so the
      matching Disallow lines have been dropped from robots.txt. -->
-<meta name="description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation including handball, football, basketball, hockey and more. Works on any device.">
+<meta name="description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 34 sports and animation including handball, football, basketball, hockey and more. Works on any device.">
 <meta name="robots" content="index, follow">
 <meta name="keywords" content="tactics board, coaching app, sports tactics, handball tactics, football tactics, basketball tactics, hockey tactics, coach tools, play drawing">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://courtdraw.app/">
-<meta property="og:title" content="CourtDraw — Tactics Board for Coaches | 33 Sports">
-<meta property="og:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation. Works on any device, no download needed.">
+<meta property="og:title" content="CourtDraw — Tactics Board for Coaches | 34 Sports">
+<meta property="og:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 34 sports and animation. Works on any device, no download needed.">
 <meta property="og:image" content="https://courtdraw.app/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -43,8 +43,8 @@
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://courtdraw.app/">
-<meta name="twitter:title" content="CourtDraw — Tactics Board for Coaches | 33 Sports">
-<meta name="twitter:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation. Works on any device, no download needed.">
+<meta name="twitter:title" content="CourtDraw — Tactics Board for Coaches | 34 Sports">
+<meta name="twitter:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 34 sports and animation. Works on any device, no download needed.">
 <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png">
 
 <!-- Canonical -->
@@ -3058,7 +3058,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="watch">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">👀 </span>Watch all 225 plays move</div><div class="pw-feat-sub">step by step, new plays added regularly</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">👀 </span>Watch all 225 plays move</div><div class="pw-feat-sub">at least five in every sport, new ones added regularly</div></div>
         </div>
         <div class="pw-cell" data-feature="animation">
           <span class="pw-check">✓</span>
@@ -6525,7 +6525,7 @@ function renderCourtGrid(filter) {
   if (!state.isPro && !state.isClub && !state.freeCourt) {
     const banner = document.createElement('div');
     banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
-    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.';
+    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 34 sports with Pro. The Whiteboard is always free for everyone.';
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
@@ -7820,7 +7820,7 @@ function openCourtPaywall(freeName, wanted = state.courtId) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   showPaywall(['🏟', `Unlock ${COURTS.find(c => c.id === wanted)?.name || 'All 38 Courts'}`],
-    `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}. Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.`, 'courts');
+    `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}. Want all 34 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.`, 'courts');
   moveIn(document.querySelector('#modal-paywall .pw-play'), wanted);
 }
 

@@ -2,7 +2,7 @@
 // scripts/generate-seo-pages.js
 // Generates all per-sport SEO landing pages for CourtDraw.
 // Run: node scripts/generate-seo-pages.js
-// Output: <slug>-tactics-board/index.html (×33 pages) + sports/index.html + sitemap.xml update.
+// Output: <slug>-tactics-board/index.html (×34 pages) + sports/index.html + sitemap.xml update.
 
 'use strict';
 const fs = require('fs');

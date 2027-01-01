@@ -73,7 +73,7 @@ const events = (page, name) => page.evaluate(n => (window.dataLayer || []).map(a
 
 test('the parts of the homepage stand in the order of use, light and dark in turn', async () => {
   const { ctx, page } = await open('computer', '/');
-  same(await page.evaluate(() => [...document.querySelectorAll('section.part')].map(s => s.querySelector('h2').textContent)), ['Watch Plays Move, Step by Step', 'How It Works', 'What You Can Do With CourtDraw', 'A Tactics Board for 33 Sports', 'Two Free Tools for the Match', 'Free for One Court. Pro for All of Them.', 'One Plan for Your Whole Staff', 'Questions', 'Draw Your First Play'], 'the parts');
+  same(await page.evaluate(() => [...document.querySelectorAll('section.part')].map(s => s.querySelector('h2').textContent)), ['Watch Plays Move, Step by Step', 'How It Works', 'What You Can Do With CourtDraw', 'A Tactics Board for 34 Sports', 'Two Free Tools for the Match', 'Free for One Court. Pro for All of Them.', 'One Plan for Your Whole Staff', 'Questions', 'Draw Your First Play'], 'the parts');
   assert(await page.evaluate(() => [...document.querySelectorAll('section.part')].every((s, i, all) => !i || s.classList.contains('dark') !== all[i - 1].classList.contains('dark'))), 'two alike beside each other'); assert(await page.evaluate(() => document.querySelector('.pick').getBoundingClientRect().top < document.getElementById('plays').getBoundingClientRect().top), 'what do you coach'); await ctx.close();
 });
 for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${size}: six things to do, each with a picture of the app and "Free" or "Pro"`, async () => {
@@ -87,7 +87,7 @@ for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${siz
   await ctx.close();
 });
 test('the Pro list has the order of the paywall and the same things', async () => {
-  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
+  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays, at least five in every sport`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
 });
 for (const [at, [id, more]] of Object.entries(ADS)) {
   test(`${at} begins with a play that moves, with the sentence of the step and the way to more plays`, async () => {

@@ -380,8 +380,8 @@ ${nextOf(page, byId)}
 
 const LIST = {
   title: 'Coaching Plays, Explained Step by Step | CourtDraw', h1: 'Coaching Plays, Step by Step',
-  description: 'Coaching plays with a drawing, every step and coaching points. 2 plays in each of 14 sports move: basketball, football, hockey, rugby, tennis and more.',
-  line: 'Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 14 sports move for free, with Pro all 66 plays move.',
+  description: 'Ready-made plays for every sport, at least five in each: basketball, football, hockey, tennis and more. 2 plays in each of 14 sports move, step by step.',
+  line: 'Ready-made plays for every sport, at least five in each. Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 14 sports move for free, with Pro all 66 plays move.',
 };
 const sportsOf = () => Object.keys(SPORTS).filter(s => PLAY_PAGES.some(p => p.sport === s));
 const listMain = byId => `<main>
