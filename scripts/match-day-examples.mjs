@@ -30,12 +30,15 @@ for (const [sport, { slug, example }] of Object.entries(SPORT_PAGES)) {
   if (example.libero) await page.selectOption('#libero-1', example.libero);
   for (const role of ['prop', 'hooker']) for (const name of example[role] ?? []) await page.check(`#trained input[value="${name}"][data-role="${role}"]`);
   await page.click('.steps [data-go="plan"]'); await page.waitForFunction(() => document.querySelector('#making').hidden && document.querySelectorAll('#changes li').length);
+  if (example.setter) { await page.click('.to-turns'); await page.selectOption('#setter', example.setter); for (const name of example.relieved) await page.check(`#relieved input[value="${name}"]`, { force: true }); await page.check('#rotations'); }
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('#picture')]), png = fs.readFileSync(await file.path());
-  const [data, width, height] = await page.evaluate(async ([src, wide]) => {
+  const [data, width, height] = await page.evaluate(async ([src, wide, high, second]) => {
     const image = new Image(); image.src = src; await image.decode();
-    const canvas = Object.assign(document.createElement('canvas'), { width: wide, height: Math.round(image.height / image.width * wide) }), brush = canvas.getContext('2d');
-    brush.imageSmoothingQuality = 'high'; brush.drawImage(image, 0, 0, canvas.width, canvas.height); return [canvas.toDataURL('image/webp', 0.85).split(',')[1], canvas.width, canvas.height];
-  }, [`data:image/png;base64,${png.toString('base64')}`, PICTURE.width]);
+    // The pages stand below each other, with one margin between them: 26 of 626 for a page of 600.
+    const scale = wide / image.width, page = second ? Math.round(high * 626 / 652) : 0;
+    const canvas = Object.assign(document.createElement('canvas'), { width: wide, height: second ? high : Math.round(image.height * scale) }), brush = canvas.getContext('2d');
+    brush.imageSmoothingQuality = 'high'; brush.drawImage(image, 0, -page, wide, second ? image.height * scale : canvas.height); return [canvas.toDataURL('image/webp', 0.85).split(',')[1], canvas.width, canvas.height];
+  }, [`data:image/png;base64,${png.toString('base64')}`, PICTURE.width, PICTURE.height, !!example.setter]);
   if (height !== PICTURE.height) throw new Error(`${sport}: the picture is ${width} x ${height}, not ${PICTURE.width} x ${PICTURE.height}: change PICTURE in match-day-page.mjs`);
   fs.writeFileSync(path.join(ROOT, `match-day/${slug}/sheet.webp`), Buffer.from(data, 'base64')); console.log(`${sport}: ${width} x ${height}, ${fs.statSync(path.join(ROOT, `match-day/${slug}/sheet.webp`)).size} bytes`); await page.close();
 }

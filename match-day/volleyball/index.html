@@ -9,14 +9,14 @@
   <script src="/src/privacy-choice.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Volleyball Line-up Sheet: Who Starts Which Set | CourtDraw</title>
-  <meta name="description" content="Volleyball line-up sheet for best of 3 or 5: six starters in serving order, libero, and who sits out which set. Fair playing time. Free, no account." />
+  <title>Volleyball Rotation Sheet &amp; Line-up, Free | CourtDraw</title>
+  <meta name="description" content="Free volleyball rotation and line-up sheet. Enter your six, setter and libero, see all six rotations for every set, then print or send a link." />
   <link rel="canonical" href="https://courtdraw.app/match-day/volleyball/" />
   <!-- No og:url: an app that opens it in place of the link would lose the sheet. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CourtDraw" />
-  <meta property="og:title" content="Volleyball Line-up Sheet for Every Set" />
-  <meta property="og:description" content="Volleyball line-up sheet for best of 3 or 5: six starters in serving order, libero, and who sits out which set. Fair playing time. Free, no account." />
+  <meta property="og:title" content="Volleyball Rotation and Line-up Sheet for Every Set" />
+  <meta property="og:description" content="Free volleyball rotation and line-up sheet. Enter your six, setter and libero, see all six rotations for every set, then print or send a link." />
   <meta property="og:image" content="https://courtdraw.app/match-day/share.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -196,14 +196,18 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #relieved label { flex: 1 1 28%; }
 #relieved span { min-height: 44px; padding: 4px 8px; overflow-wrap: anywhere; }
 #turn-words p { margin-top: 8px; font-weight: 700; }
-.turns { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(138px, 30%), 1fr)); gap: 14px 12px; margin: 12px 0; }
+.turns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(170px, 30%)), 1fr)); gap: 14px 12px; margin: 12px 0; }
+.turns.large { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
 .turns figcaption { line-height: 1.3; }
 .turns figcaption small { display: block; min-height: 1.3em; font-size: 0.8125rem; font-weight: 600; color: var(--soft); }
 .turns ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(3.5rem, auto); border: 1px solid #0b1220; border-top-width: 5px; background: linear-gradient(#64748b, #64748b) center / 100% 1px no-repeat; }
 .turns li { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 3px 2px; text-align: center; font-size: 0.875rem; line-height: 1.15; }
 .turns li small { font-size: 0.75rem; font-weight: 600; color: var(--soft); }
-.turns li b { overflow-wrap: anywhere; hyphens: auto; }
-.turns li .long { font-size: 0.75rem; letter-spacing: -0.02em; }
+.turns li b { font-size: min(0.875rem, 3.6vw); overflow-wrap: anywhere; hyphens: auto; }
+/* Up to eight letters stay in one line, also with large text on the smallest phone. */
+.turns.large li b { font-size: min(1.0625rem, 5.4vw); }
+.turns.large li .long { font-size: min(0.875rem, 4.5vw); }
+.turns.large li .longer { font-size: min(0.8125rem, 4vw); }
 .turns li i { display: inline-block; padding: 0 4px; font-style: normal; font-weight: 800; color: #0b1220; background: #fde047; border-radius: 4px; }
 .turns .serves { background: #0b1220; color: #fff; }
 .turns .serves small { color: #e2e8f0; }
@@ -393,7 +397,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   <p class="brand">Match Day</p>
   <button type="button" id="undo" disabled>Undo</button>
 </header>
-<h1 class="own">Volleyball Line-up Sheet for Every Set</h1>
+<h1 class="own">Volleyball Rotation and Line-up Sheet for Every Set</h1>
 <nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
 <main>
   <section id="other-sport" class="told asks" aria-labelledby="other-words" hidden>
@@ -545,18 +549,18 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 </div>
 <section id="about" class="own" aria-labelledby="h-about"><div>
 <h2 id="h-about">Who starts which set?</h2>
-<p>In volleyball, playing time is mostly decided before each set, when you write down your six. And you never know if there will be a third set to make up for the first two.</p>
+<p>In volleyball, playing time is mostly decided before each set, when you write down your six. And you never know if there will be a third set.</p>
 <p>Match Day plans the whole match at once. Type your players and you get a line-up sheet: six starters for every set, in serving order from P1 to P6, and the bench. The sets that are certain are shared fairly. A set that may not be played goes first to those who have played least.</p>
 <ul>
 <li>Best of 3, best of 5, or all sets are played.</li>
 <li>One or two liberos, kept out of the changes.</li>
 <li>If your rules allow it, players change in pairs in the middle of a set.</li>
-<li>You know who sets and who hits: swap any two, and the page tells you when it is no longer fair.</li>
+<li>Swap any two, and the page tells you when it is no longer fair.</li>
 </ul>
-<p>Each set also has its six rotations, with your setter and libero.</p>
+<p>Open a set to see its six rotations at the serve. Choose who sets, and for whom the libero comes in, in the back row only.</p>
 <p class="last">Print the sheet for the bench, save it as a picture or send a link. Free, no account. Names stay on your device unless you share them.</p>
 </div>
-<div class="shown"><figure><img src="/match-day/volleyball/sheet.webp" width="900" height="1052" alt="A printed Match Day sheet for volleyball: the six starters on the court, who plays in each of three sets, and how many sets every player gets" loading="lazy"><figcaption>One sheet for the whole match: 10 players, best of 3.</figcaption></figure>
+<div class="shown"><figure><img src="/match-day/volleyball/sheet.webp" width="900" height="1052" alt="A printed Match Day rotation sheet for volleyball: the six rotations of set 1, with the server, the setter and the libero marked" loading="lazy"><figcaption>The six rotations of one set, with setter and libero.</figcaption></figure>
 <p class="to-draw"><a href="/volleyball-tactics-board/">Draw your volleyball plays and send them to your team</a></p></div></section>
 <p id="also-for"><a href="/match-day/">Match Day for all sports</a></p>
 <p id="also">Also free: <a href="/match-chart">Match Chart, for tennis matches</a></p>
@@ -1987,13 +1991,14 @@ function showTurns(blocks) {
     $('served-box').hidden = !one.away.length; $('served-words').textContent = `${libero} serves`;
     options($('served'), [['', 'Never'], ...one.away.map(n => [n, `For ${n}`])], servedFor.find(n => six.includes(n)) ?? '');
   }
-  fillTurns($('turns'), one); $('turn-words').replaceChildren(...one.words.map(w => el('p', '', w))); $('turn-marks').textContent = `${marksOf(one)} The dark place serves.`.trim();
+  fillTurns($('turns'), one, state.names); $('turn-words').replaceChildren(...one.words.map(w => el('p', '', w))); $('turn-marks').textContent = `${marksOf(one)} The dark place serves.`.trim();
   $('rotations').checked = !!state.rotations;
 }
-function fillTurns(box, { rows: places, courts }) {
+function fillTurns(box, { rows: places, courts }, names) {
+  const long = name => [...name ?? ''].length; box.classList.toggle('large', names.some(name => long(name) > 5));
   const most = Math.max(...places.map(r => r.length)), wide = 6 / most, noted = courts.some(c => c.note), said = courts.some(c => c.said);
   box.replaceChildren(...courts.map(c => el('figure', '', el('figcaption', '', el('b', '', c.head), ...(noted ? [' ', el('small', '', c.note)] : [])), el('ol', '', ...c.spots.map(p => {
-    const r = places.findIndex(row => row.includes(p.pos)), i = places[r].indexOf(p.pos), li = el('li', p.serves ? 'serves' : '', el('small', '', p.pos, ...(p.serves ? [el('span', 'unseen', ' serves')] : []), ...(p.setter ? [' ', el('i', '', 'S')] : []), ...(p.libero ? [' ', el('i', '', 'L')] : [])), ' ', el('b', [...p.name ?? ''].length > 7 ? 'long' : '', p.name ?? '–'));
+    const r = places.findIndex(row => row.includes(p.pos)), i = places[r].indexOf(p.pos), li = el('li', p.serves ? 'serves' : '', el('small', '', p.pos, ...(p.serves ? [el('span', 'unseen', ' serves')] : []), ...(p.setter ? [' ', el('i', '', 'S')] : []), ...(p.libero ? [' ', el('i', '', 'L')] : [])), ' ', el('b', long(p.name) > 8 ? 'longer' : long(p.name) > 6 ? 'long' : '', p.name ?? '–'));
     li.style.gridArea = `${r + 1} / ${1 + (6 - places[r].length * wide) / 2 + i * wide} / auto / span ${wide}`; return li;
   })), ...(said ? [el('p', '', c.said)] : []))));
 }
@@ -2261,7 +2266,7 @@ function showShared() {
   const still = !sets && !lines && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
   $('shared-changes').replaceChildren(...(still ? [] : blocks.slice(sets || lines ? 0 : 1).map((b, i) => { const li = item('row', changeRow(b, i + 1, shared)); if (lines) li.dataset.head = b.head; return li; })));
   $('shared-still').hidden = !still;
-  if (shared.rotations) $('shared-turns').replaceChildren(...rotationsOf(shared).flatMap(one => { const box = el('div', 'turns'); fillTurns(box, one); return [el('h3', '', `Rotations, ${setsOf(one)}`), el('p', 'note', `${marksOf(one)} The dark place serves.`.trim()), box, ...one.words.map(w => el('p', 'note', w))]; }));
+  if (shared.rotations) $('shared-turns').replaceChildren(...rotationsOf(shared).flatMap(one => { const box = el('div', 'turns'); fillTurns(box, one, shared.names); return [el('h3', '', `Rotations, ${setsOf(one)}`), el('p', 'note', `${marksOf(one)} The dark place serves.`.trim()), box, ...one.words.map(w => el('p', 'note', w))]; }));
   $('shared-minutes').replaceChildren(...players.map(p => item(p.keeper ? 'row keeper' : 'row', minutesRow(p, all, p.notes.join(', ')))));
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, true); });

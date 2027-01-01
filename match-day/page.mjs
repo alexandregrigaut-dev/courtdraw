@@ -344,13 +344,15 @@ function showTurns(blocks) {
     $('served-box').hidden = !one.away.length; $('served-words').textContent = `${libero} serves`;
     options($('served'), [['', 'Never'], ...one.away.map(n => [n, `For ${n}`])], servedFor.find(n => six.includes(n)) ?? '');
   }
-  fillTurns($('turns'), one); $('turn-words').replaceChildren(...one.words.map(w => el('p', '', w))); $('turn-marks').textContent = `${marksOf(one)} The dark place serves.`.trim();
+  fillTurns($('turns'), one, state.names); $('turn-words').replaceChildren(...one.words.map(w => el('p', '', w))); $('turn-marks').textContent = `${marksOf(one)} The dark place serves.`.trim();
   $('rotations').checked = !!state.rotations;
 }
-function fillTurns(box, { rows: places, courts }) {
+// Two courts beside each other on a phone only when all names of the team are short.
+function fillTurns(box, { rows: places, courts }, names) {
+  const long = name => [...name ?? ''].length; box.classList.toggle('large', names.some(name => long(name) > 5));
   const most = Math.max(...places.map(r => r.length)), wide = 6 / most, noted = courts.some(c => c.note), said = courts.some(c => c.said);
   box.replaceChildren(...courts.map(c => el('figure', '', el('figcaption', '', el('b', '', c.head), ...(noted ? [' ', el('small', '', c.note)] : [])), el('ol', '', ...c.spots.map(p => {
-    const r = places.findIndex(row => row.includes(p.pos)), i = places[r].indexOf(p.pos), li = el('li', p.serves ? 'serves' : '', el('small', '', p.pos, ...(p.serves ? [el('span', 'unseen', ' serves')] : []), ...(p.setter ? [' ', el('i', '', 'S')] : []), ...(p.libero ? [' ', el('i', '', 'L')] : [])), ' ', el('b', [...p.name ?? ''].length > 7 ? 'long' : '', p.name ?? '–'));
+    const r = places.findIndex(row => row.includes(p.pos)), i = places[r].indexOf(p.pos), li = el('li', p.serves ? 'serves' : '', el('small', '', p.pos, ...(p.serves ? [el('span', 'unseen', ' serves')] : []), ...(p.setter ? [' ', el('i', '', 'S')] : []), ...(p.libero ? [' ', el('i', '', 'L')] : [])), ' ', el('b', long(p.name) > 8 ? 'longer' : long(p.name) > 6 ? 'long' : '', p.name ?? '–'));
     li.style.gridArea = `${r + 1} / ${1 + (6 - places[r].length * wide) / 2 + i * wide} / auto / span ${wide}`; return li;
   })), ...(said ? [el('p', '', c.said)] : []))));
 }
@@ -659,7 +661,7 @@ function showShared() {
   const still = !sets && !lines && blocks.every(b => !b.in.length && !b.out.length && !b.moves.length);
   $('shared-changes').replaceChildren(...(still ? [] : blocks.slice(sets || lines ? 0 : 1).map((b, i) => { const li = item('row', changeRow(b, i + 1, shared)); if (lines) li.dataset.head = b.head; return li; })));
   $('shared-still').hidden = !still;
-  if (shared.rotations) $('shared-turns').replaceChildren(...rotationsOf(shared).flatMap(one => { const box = el('div', 'turns'); fillTurns(box, one); return [el('h3', '', `Rotations, ${setsOf(one)}`), el('p', 'note', `${marksOf(one)} The dark place serves.`.trim()), box, ...one.words.map(w => el('p', 'note', w))]; }));
+  if (shared.rotations) $('shared-turns').replaceChildren(...rotationsOf(shared).flatMap(one => { const box = el('div', 'turns'); fillTurns(box, one, shared.names); return [el('h3', '', `Rotations, ${setsOf(one)}`), el('p', 'note', `${marksOf(one)} The dark place serves.`.trim()), box, ...one.words.map(w => el('p', 'note', w))]; }));
   $('shared-minutes').replaceChildren(...players.map(p => item(p.keeper ? 'row keeper' : 'row', minutesRow(p, all, p.notes.join(', ')))));
 }
 
