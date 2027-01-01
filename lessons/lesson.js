@@ -153,7 +153,11 @@
     const s = document.createElement('script');
     s.src = '/src/session-run.js'; s.onload = () => {
       const move = window.playMotion; window.playMotion = o => move(o.svgs[0].closest('.sr-stage') ? sayStep(o) : o);
-      $('#session-run .sr-name').insertAdjacentHTML('afterend', '<p class="sr-step"></p>'); done();
+      $('#session-run .sr-name').insertAdjacentHTML('afterend', '<p class="sr-step"></p>');
+      // However it closes, the button that opened it has the focus again.
+      const box = $('#session-run'); let open = false;
+      new MutationObserver(() => { const was = open; open = box.classList.contains('open'); if (was && !open) $('#show').focus(); }).observe(box, { attributes: true, attributeFilter: ['class'] });
+      done();
     }; s.onerror = () => { view = null; s.remove(); failed(); };
     document.body.append(s);
   });
@@ -161,7 +165,7 @@
     rest();
     try { if (!window.sessionRun) await classView(); } catch { return alert('The class view did not load. Check your connection.'); }
     const plays = parts.map((p, i) => ({ kind: p.kind, name: p.title, duration: p.minutes, note: p.class, ...(p.moves && { kind: '', libraryId: `lesson-${i}` }) }));
-    sessionRun.start({ id: 'lesson', ts: 0, name: lesson.name, plays }, false, { word: 'Close', act: () => $('#show').focus() });
+    sessionRun.start({ id: 'lesson', ts: 0, name: lesson.name, plays }, false, {});   // not a training of theirs: nothing is kept, and the last button closes it
   };
   // Loaded before it is asked for: the whole screen opens only right after a tap.
   const early = () => setTimeout(() => classView().catch(() => {}), 300);

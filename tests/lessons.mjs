@@ -255,7 +255,7 @@ for (const size of Object.keys(SCREENS)) test(`${size}: the class sees every par
     if (p.drawing) { await page.waitForSelector('.sr-stage > svg'); const part = await page.evaluate(() => { const s = document.querySelector('.sr-stage > svg').getBoundingClientRect(), b = document.querySelector('.sr-stage').getBoundingClientRect(); return [Math.max(s.width / b.width, s.height / b.height), s.width <= b.width + 1 && s.height <= b.height + 1]; }); assert(part[0] > 0.98 && part[1], `${p.name}: ${part}`); }
     await page.click('.sr-next');
   }
-  same(await page.locator('.sr-done').textContent(), 'Done: 6 blocks, 45 minutes', 'the end'); await page.click('.sr-next'); await page.waitForFunction(() => !document.querySelector('#session-run.open'));
+  same([await page.locator('.sr-done').textContent(), await page.locator('.sr-next').innerText(), await page.locator('.sr-close').isVisible()], ['Done: 6 blocks, 45 minutes', 'Close', false], 'the end'); await page.click('.sr-next'); await page.waitForFunction(() => !document.querySelector('#session-run.open')); same(await page.evaluate(() => document.activeElement.id), 'show', 'the focus afterwards');
   same(await page.evaluate(() => Object.keys(localStorage)), [], 'something was kept'); await close(o);
 });
 test('the class view moves the drawing, and the page behind it rests', async () => {
