@@ -35,7 +35,8 @@ const FREE_MOVES = [
   'fiveaside_diamond', 'fiveaside_corner',
   'beachvolley_serve_receive', 'beachvolley_block_line',
   'tabletennis_third_ball', 'tabletennis_footwork',
-  'squash_drive_drop', 'squash_high_serve'];
+  'squash_drive_drop', 'squash_high_serve',
+  'hurling_diagonal', 'hurling_puck_out'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3885,6 +3886,125 @@ const PLAY_PAGES = [
     easier: 'The ball may bounce twice, and only one side is played.',
     harder: 'C may play a short ball instead of the drive, and A must come forward.',
     related: ['squash_drive_drop', 'squash_volley_t', 'squash_high_lob'],
+  },
+  {
+    id: 'hurling_diagonal', sport: 'hurling', show: [80, 540, 95, 450], slug: 'diagonal-ball', name: 'Diagonal Ball to the Corner', beside: [30, 8],
+    title: 'Hurling Attack: Diagonal Ball to the Corner | CourtDraw',
+    description: 'A hurling attacking play: one forward drags the full-back away, the long ball goes to the corner and a runner arrives to strike the point.',
+    h1: 'Hurling Attacking Play: The Diagonal Ball into the Corner',
+    when: 'Use it when your half-back has the ball in the hand and two seconds to look up.',
+    key: 'HB has the ball, HF runs, FF and CF are the two inside forwards. Red 1 is in front of HB, red 2 marks CF, red 3 marks FF, red 4 marks HF, red GK is in the goal. Red 1 and GK stand still here. Everybody else is left out.',
+    beats: [
+      { steps: [{ do: [0], say: 'FF sprints out to the left and takes the defender along.' }, { do: [1], say: 'Red 3 must follow.' }, { do: [2], say: 'CF moves out towards the right side line.' }, { do: [3], say: 'Red 2 is a few steps behind.' }] },
+      { steps: [{ do: [4], say: 'HB strikes long and diagonally into the space in front of CF.' }, { do: [5], say: 'HF starts when the ball is in the air.' }] },
+      { steps: [{ do: [6], say: 'HF runs past on the inside.' }, { do: [7], say: 'Red 4 chases.' }] },
+      { steps: [{ do: [8], say: 'CF catches, turns and passes by hand.' }] },
+      { steps: [{ do: [9], say: 'HF strikes over the bar on the run.' }] }],
+    points: [
+      'HB aims at grass, not at the player: CF runs onto the ball.',
+      'FF goes first and loud, so that the full-back believes it.',
+      'HF comes from behind the ball and never waits for it.'],
+    mistakes: [
+      { wrong: 'HB strikes high, and red 2 has time.', fix: 'A lower ball that bounces once in front of CF is harder to defend.' },
+      { wrong: 'CF tries to score from the side line.', fix: 'From there the angle is bad: look for the runner first.' }],
+    easier: 'No defenders: HB, CF and HF only, from both sides of the pitch.',
+    harder: 'Add a free defender in front of the goal, and HB must see where this player stands.',
+    related: ['hurling_breaking_ball', 'hurling_sweeper', 'hurling_puck_out'],
+  },
+  {
+    id: 'hurling_breaking_ball', sport: 'hurling', show: [80, 590, 160, 470], slug: 'breaking-ball', name: 'Win the Breaking Ball', beside: [16, -27],
+    title: 'Hurling Tactics: Win the Breaking Ball | CourtDraw',
+    description: 'Hurling tactics for the high ball: one player breaks it down, two run to the landing place and the free one strikes for a point.',
+    h1: 'Hurling Tactics: How to Win the Breaking Ball',
+    when: 'Use it for long balls into the half-forward line, and for your own long puck-outs.',
+    key: 'MF has the ball. T is the target, L and R are the two runners. Red 1 marks T, red 2 marks L, red FB is in front of the goal, red GK is in it. R has no marker. Red 1 and GK stand still here. The others are left out.',
+    beats: [
+      { steps: [{ do: [0], say: 'MF strikes high onto T.' }, { do: [1], say: 'L runs to the left of the landing place.' }, { do: [2], say: 'R does the same on the right.' }, { do: [3], say: 'Red 2 comes along.' }] },
+      { steps: [{ do: [4], say: 'T jumps and knocks the ball down to the left.' }, { do: [5], say: 'L picks it up at full speed.' }] },
+      { steps: [{ do: [6], say: 'L solos at the goal.' }, { do: [7], say: 'Red FB has to come out.' }, { do: [8], say: 'Red 2 is behind.' }] },
+      { steps: [{ do: [9], say: 'L strikes over the bar before the hook comes.' }] }],
+    points: [
+      'T says left or right before the ball arrives.',
+      'The runners start late and fast.',
+      'Keep the hurley close to the ground: the ball often bounces low.',
+      'One player always stays behind the ball for the counter-attack.'],
+    mistakes: [
+      { wrong: 'Everybody jumps for the same ball.', fix: 'One goes up, two stay down. The names are fixed before the match.' },
+      { wrong: 'L stands under the ball.', fix: 'Stay five metres away, then you run onto it.' }],
+    easier: 'The coach throws the ball high, and T breaks it down without an opponent.',
+    harder: 'Red 1 may also break the ball, and the runners must react.',
+    related: ['hurling_diagonal', 'hurling_sweeper', 'hurling_puck_out'],
+  },
+  {
+    id: 'hurling_sweeper', sport: 'hurling', show: [80, 565, 240, 520], slug: 'sweeper', name: 'Sweeper Cuts the Long Ball', beside: [31, 0],
+    title: 'Hurling Defence: The Sweeper Explained | CourtDraw',
+    description: 'How a sweeper works in hurling: where the free defender stands, when the run begins and how the ball leaves the danger zone.',
+    h1: 'Hurling Defence: How to Play with a Sweeper',
+    when: 'Use it when one tall forward wins every high ball near your goal.',
+    key: 'Blue defends. SW is the sweeper, FB marks red F, HB goes at the red striker S, CB is the corner-back, MF waits outside, GK is in the goal. Red S has the ball. FB, MF and GK stand still here. The other players do not appear.',
+    beats: [
+      { steps: [{ do: [0], say: 'HB runs at S, so that the strike is not clean.' }] },
+      { steps: [{ do: [1], say: 'S strikes long in the direction of F.' }, { do: [2], say: 'SW reads the flight and gets there first.' }] },
+      { steps: [{ do: [3], say: 'SW turns away to the side with the ball.' }, { do: [4], say: 'Red F comes after it.' }, { do: [5], say: 'CB moves out to the side line.' }] },
+      { steps: [{ do: [6], say: 'SW gives a short pass to CB.' }] },
+      { steps: [{ do: [7], say: 'CB clears the ball up the line to MF.' }] }],
+    points: [
+      'SW stands where the ball will fall, not beside a player.',
+      'HB presses without a foul: a bad strike is enough.',
+      'FB stays goal side and lets SW take the first ball.'],
+    mistakes: [
+      { wrong: 'SW and FB go for the same ball.', fix: 'SW calls early and aloud, and FB then covers the goal.' },
+      { wrong: 'SW strikes the ball straight back.', fix: 'It returns at once. Look for the short pass to the side first.' }],
+    easier: 'The coach strikes ten long balls, and only SW and FB play against F.',
+    harder: 'Red brings a second forward close to F, and SW has to choose.',
+    related: ['hurling_diagonal', 'hurling_breaking_ball', 'hurling_puck_out'],
+  },
+  {
+    id: 'hurling_puck_out', sport: 'hurling', show: [90, 525, 75, 530], slug: 'short-puck-out', name: 'Short Puck-Out to the Corner-Back', beside: [30, 8],
+    title: 'Hurling Puck-Out Strategy: Short to the Corner | CourtDraw',
+    description: 'A hurling puck-out strategy: who shows for the ball, how far it must travel and how three passes bring it past midfield.',
+    h1: 'Hurling Puck-Out Strategy: Start Short, Keep the Ball',
+    when: 'Use it when red leaves one of your corner-backs alone after a score or a wide.',
+    key: 'Blue has the puck-out. GK has the ball in the small rectangle. C1 and C2 are the corner-backs, W is the wing-back, M the midfielder. Red 1, 2 and 3 wait outside the 20 m line. The remaining players are left out.',
+    beats: [
+      { steps: [{ do: [0], say: 'C2 runs wide and calls for the ball.' }, { do: [1], say: 'Red 2 goes to C2.' }] },
+      { steps: [{ do: [2], say: 'GK strikes flat to the free corner-back on the other side.' }, { do: [3], say: 'C1 steps out to take it.' }] },
+      { steps: [{ do: [4], say: 'Red 1 sprints across to press.' }, { do: [5], say: 'W comes back along the side line.' }] },
+      { steps: [{ do: [6], say: 'C1 passes early down the line.' }, { do: [7], say: 'Red 3 follows W.' }, { do: [8], say: 'M moves over to the left.' }] },
+      { steps: [{ do: [9], say: 'W strikes into the open space in front of M.' }] }],
+    points: [
+      'GK looks to the right and strikes to the left.',
+      'C1 takes the ball with the back to the side line and sees the whole pitch.',
+      'If red presses with three, GK goes long: that is then the free place.'],
+    mistakes: [
+      { wrong: 'GK waits until every red player is in place.', fix: 'The ball lies ready, and the puck-out comes at once.' },
+      { wrong: 'C1 carries the ball into the middle.', fix: 'Play along the side line: there a lost ball is less dangerous.' }],
+    easier: 'Only red 1 defends, and blue counts the passes to midfield.',
+    harder: 'Red may choose before each puck-out how many players press.',
+    related: ['hurling_diagonal', 'hurling_breaking_ball', 'hurling_sweeper'],
+  },
+  {
+    id: 'hurling_strike_turn', sport: 'hurling', show: [90, 500, 60, 400], slug: 'strike-and-turn', name: 'Strike, Turn and Follow', beside: [30, 8],
+    title: 'Hurling Drill for Kids: Strike and Turn | CourtDraw',
+    description: 'A hurling drill for kids in groups of three: ground strike, first touch, turn and strike, with tips for under 8 and under 10.',
+    h1: 'Hurling Drill for Kids: First Touch, Turn and Strike',
+    when: 'Use it with under 8 and under 10 teams, one ball for three children.',
+    key: 'Three blue players in a line, no opponents. A has the ball, B is in the middle, C at the other end.',
+    beats: [
+      { steps: [{ do: [0], say: 'A strikes along the ground to B.' }] },
+      { steps: [{ do: [1], say: 'B stops the ball with the hurley, turns and strikes to C.' }] },
+      { steps: [{ do: [2], say: 'A runs to the middle.' }, { do: [3], say: 'B goes around to the first end.' }] },
+      { steps: [{ do: [4], say: 'C strikes back to A, and the next round begins.' }] }],
+    points: [
+      'The strong hand is at the top of the hurley.',
+      'The first touch is soft and goes a little to the side.',
+      'The child in the middle looks behind before the ball comes.'],
+    mistakes: [
+      { wrong: 'The ball jumps over the hurley.', fix: 'Bend the knees and put the bas flat on the grass.' },
+      { wrong: 'The children stand too far apart.', fix: 'Seven metres are enough at the start.' }],
+    easier: 'Roll the ball by hand and only train the stop.',
+    harder: 'Lift the ball into the hand and strike it in the air.',
+    related: ['hurling_diagonal', 'hurling_breaking_ball', 'hurling_sweeper'],
   },
 ];
 
