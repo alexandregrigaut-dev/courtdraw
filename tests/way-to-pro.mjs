@@ -72,7 +72,7 @@ Object.assign(SCREENS, { 'small Android': [360, 640], Duo: [951, 586] });
 const PHONES = ['small Android', 'iPhone'], FROM = new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 // Every reason that opens the window, as the app opens it.
 const REASONS = {
-  'a play that moves': () => watchPlay('basketball_horns', 'board'), 'a court': () => openCourtPaywall('Basketball', 'volleyball'), 'a second training': () => openPaywall('You have your free training. With Pro you plan the whole season. €0 today.', 'session_second'),
+  'a play that moves': () => watchPlay('basketball_horns', 'board'), 'a court': () => openCourtPaywall('Basketball', 'volleyball'), 'a second training': () => openPaywall('You have your free training. With Pro you plan the whole season. €0 today. Your free training stays, with or without Pro.', 'session_second'),
   'a fourth play': () => openPaywall('You have used your 3 free saves. With Pro you save as many plays as you like.', 'save_cap'), export: () => openPaywall('Pro gives you clean pictures and PDF.', 'export'), 'a second step': () => openPaywall('', 'phase_animation'), 'the button at the top': () => openPaywall('', 'header'),
 };
 const seen = (page, list) => page.evaluate(list => { const sheet = document.querySelector('#modal-paywall .modal-sheet').getBoundingClientRect(); return list.map(q => { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (!e) return `${q} is not there`; const r = e.getBoundingClientRect(), on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
@@ -117,6 +117,13 @@ test('each step is counted once, with the reason of the window', async () => {
   await ctx.close();
 });
 
+test('a second court: its name, what stays free, and that court on top, moving where a play of it is free', async () => {
+  for (const size of ['small Android', 'iPhone', 'iPad', 'computer']) for (const [free, id, title, why, moves] of [['Basketball', 'volleyball', 'Draw on the Volleyball Court', 'Basketball stays yours, free. Pro opens volleyball and all other courts.', true], ['Tennis (Singles)', 'american_football', 'Draw on the American Football Court', 'Tennis Singles stays yours, free. Pro opens American Football and all other courts.', true], ['Football / Soccer', 'squash', 'Draw on the Squash Court', 'Football stays yours, free. Pro opens squash and all other courts.', false]]) {
+    const { ctx, page } = await open(size, '/app?court=basketball_half'); await page.evaluate(([f, i]) => openCourtPaywall(f, i), [free, id]); await page.locator('#modal-paywall.open').waitFor(); same([await page.textContent('#paywall-hero-title'), await page.textContent('#paywall-reason')], [title, why], id);
+    const at = () => page.evaluate(() => document.querySelector('.pw-back > svg')?.innerHTML || ''), a = await at(); assert(a && await page.locator('.pw-back > svg').isVisible() && !await page.locator('#paywall-hero-icon').isVisible(), `${size}, ${id}: no picture`);
+    if (moves) { await page.waitForFunction(() => document.querySelector('.pw-back [data-ball]')); const b = await at(); for (let k = 0; k < 60 && await at() === b; k++) await page.waitForTimeout(100); assert(await at() !== b, `${id} stands still`); } else { await page.waitForTimeout(600); same(await at(), a, 'another court'); }
+    same([await page.evaluate(() => document.querySelector('.pw-step').getClientRects().length), await seen(page, ['.pw-pick', '.modal-body > .pw-cta-primary', '.pw-card-line'])], [0, []], `${size}, ${id}`); same(page.wrong, [], 'errors'); await ctx.close(); }
+});
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {

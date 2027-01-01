@@ -661,9 +661,8 @@ body.portrait-mode .bs-words { flex: 1; }
 .fp-play.on { display: block; }
 .fp-play.on + .fp-icon { display: none; }
 .fp-play > svg { display: block; width: 100%; height: 100%; }
-.fp-play.runs { height: clamp(156px, calc(100vh - 460px), 280px); padding: 8px; background: #0a1628; color: #fff; }
+.fp-play.runs { height: clamp(140px, 24vh, 280px); padding: 8px; background: #0a1628; color: #fff; }
 .fp-play.runs.on { display: flex; flex-direction: column; gap: 6px; }
-@media (min-width: 640px) and (min-height: 501px) { #modal-feature-preview:has(.fp-play.runs) .modal-sheet { max-height: 94vh; max-height: 94dvh; } .fp-play.runs { height: clamp(150px, calc(94vh - 440px), 280px); } }
 .fp-play.runs > svg { flex: 1; height: auto; min-height: 0; border-radius: 6px; }
 .fp-run { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; text-align: left; line-height: 1.3; }
 .fp-name, .fp-next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -673,8 +672,6 @@ body.portrait-mode .bs-words { flex: 1; }
   #modal-feature-preview:has(.fp-play.on) .modal-sheet { max-width: 640px; }
   .fp-body:has(.fp-play.on) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 20px; padding: 8px 20px 16px; text-align: left; }
   .fp-body:has(.fp-play.on) .fp-play { grid-row: 1 / 5; height: min(200px, 50vh); margin: 0; }
-  #modal-feature-preview:has(.fp-play.runs.on) .modal-sheet { max-height: 98vh; max-height: 98dvh; } #modal-feature-preview:has(.fp-play.runs.on) .modal-header { padding-top: 2px; padding-bottom: 2px; }
-  .fp-body .fp-play.runs.on { height: min(210px, 56vh); } .fp-play.runs.on ~ .fp-desc { line-height: 1.45; }
   .fp-body:has(.fp-play.on) .fp-title { grid-area: 1 / 2; align-self: end; } .fp-body:has(.fp-play.on) .fp-desc { grid-area: 2 / 2; margin-bottom: 14px; } .fp-body:has(.fp-play.on) .fp-cta { grid-area: 3 / 2; } .fp-body:has(.fp-play.on) .fp-small { grid-area: 4 / 2; align-self: start; }
 }
 .fp-desc { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
@@ -856,7 +853,9 @@ body.portrait-mode .bs-words { flex: 1; }
 .pw-back > svg { height: clamp(96px, 18.5vh, 200px); }
 .pw-step { margin: 8px 0 10px; min-height: 36px; text-wrap: balance; font-size: 13px; line-height: 18px; color: #cbd5e1; }
 .pw-hero:not(.play) .pw-step { display: none; }
-.pw-hero.play .pw-hero-icon { display: none; }
+.pw-hero.play .pw-hero-icon, .pw-hero:has(.pw-back.on) .pw-hero-icon { display: none; }
+.pw-hero:not(.play) .pw-back.on { margin-bottom: 12px; }
+@media (max-height: 500px) { .pw-hero:not(.play) .pw-back.on { display: none; } }
 .pw-hero.play .pw-hero-reason { color: #fff; }
 @media (max-height: 500px) { .pw-back > svg { height: 112px; } .pw-step { margin: 4px 0 6px; } }
 .pw-free-box { padding: 0 16px 12px; text-align: center; }
@@ -878,7 +877,7 @@ body.portrait-mode .bs-words { flex: 1; }
   letter-spacing: -0.025em; margin: 0 0 6px; text-wrap: balance;
 }
 .pw-hero-reason {
-  color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin: 0;
+  text-wrap: balance; color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin: 0;
 }
 
 .pw-grid {
@@ -3060,7 +3059,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <div class="modal-body">
 
       <div class="pw-hero">
-        <div class="fp-play pw-back" aria-hidden="true"></div>
+        <div class="fp-play pw-back" aria-hidden="true" onclick="pressMoving(this)"></div>
         <p class="pw-step" role="status"></p>
         <div class="pw-hero-icon" id="paywall-hero-icon">⚡</div>
         <h2 id="paywall-hero-title">Unlock Everything</h2>
@@ -3094,7 +3093,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <div class="pw-sec-terms" data-trial-terms="club">7 days free, then €99 every year</div>
           <div class="pw-sec-badge club-badge">€10/coach/yr</div>
         </button>
-        <p class="pw-price-note">€0 today. The trial starts with a card. Cancel before it ends and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.</p>
+        <p class="pw-price-note">€0 today. The trial starts with a card. Cancel before it ends and you pay nothing: account menu, Manage billing. What you saved stays in your account. The payment page shows the price in your currency.</p>
         <p class="pw-made-by">CourtDraw is made by a tennis coach.</p>
       </div>
 
@@ -7281,7 +7280,7 @@ function trainingIsSaid() {
 function trainingWasSaid() { const s = trainingHere(true); try { if (s) sessionStorage.setItem('cd_training_said', String(s.id)); } catch {} }
 
 const mayAddSession = () => state.isPro || state.isClub || !state.savedSessions.length || planUnknown();
-const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today.';
+const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today. Your free training stays, with or without Pro.';
 
 // `plan`: they come to plan one, so the session of their coach does not come first.
 // `how`: { sport, fresh: an empty one, again: the one that was open when the page was reloaded,
@@ -7697,7 +7696,6 @@ const FEATURE_PREVIEWS = {
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
   tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
   rating:    { icon: '⭐', title: 'Play Ratings',               desc: 'Rate your plays 1–5 stars to flag your best work. Filter your library by rating to find your go-to plays in seconds.' },
-  session:   { icon: '📅', title: 'Plan the Whole Season', desc: 'You have your free training. With Pro you plan the whole season: as many trainings as you like, on all your devices, and every ready-made play moves.', moves: true, runs: true, why: SECOND_SESSION },
 };
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
@@ -7714,7 +7712,6 @@ function showFeaturePreview(featureKey, paywallReason, source) {
   document.getElementById('fp-title').textContent = preview.title;
   document.getElementById('fp-desc').textContent = preview.desc;
   const box = document.getElementById('fp-play');
-  box.classList.toggle('runs', !!preview.runs);   // a session on court, small: the play with its minutes
   (preview.moves ? moveIn : stopIn)(box);
   openModal('modal-feature-preview');
 }
@@ -7845,9 +7842,12 @@ function showPaywall([icon, title], reason, first) {
   document.getElementById('paywall-hero-icon').textContent  = icon;
   document.getElementById('paywall-hero-title').textContent = title;
   document.getElementById('paywall-reason').textContent     = reason;
+  document.querySelector('#modal-paywall .pw-cta-text').textContent = `${first === 'session' ? 'Try Pro 7 Days Free' : 'Start 7-Day Free Trial'} →`;
   document.querySelector('.pw-hero').classList.remove('play');
   document.querySelector('.pw-free-box').hidden = true;
-  stopIn(document.querySelector('.pw-back'));
+  const top = document.querySelector('.pw-back');
+  stopIn(top);
+  top.classList.toggle('runs', first === 'session');
   listFeatures(first);
   paywallShowPlans();
   openModal('modal-paywall');
@@ -7876,14 +7876,16 @@ function openPaywall(reason, source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   const key = String(source || '').replace('feature:', ''), first = PAYWALL_FEATURE[key] || key;
-  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || 'Pro opens all 38 courts and lets you animate your own plays, in up to 5 steps.', first);
-  moveIn(document.querySelector('#modal-paywall .pw-play'));
+  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || (first === 'session' ? SECOND_SESSION : 'Pro opens all 38 courts and lets you animate your own plays, in up to 5 steps.'), first);
+  // For a second training one on court stands on top: a play that moves, with its minutes.
+  moveIn(document.querySelector(first === 'session' ? '.pw-back' : '#modal-paywall .pw-play'));
 }
 
+// "Tennis (Singles)" in a sentence: "Tennis Singles". A court by its id, or a name.
+const courtWords = c => (COURTS.find(x => x.id === c)?.name || c).replace(/ \((.*)\)/, ' $1').replace(/ ?\/ .*?(?= Full$| Half$|$)/, '').trim();
 function openCourtPaywall(freeName, wanted = state.courtId) {
   // Softer, invitation-framed variant shown when a user taps a locked court.
   _lastPaywallSource = 'locked_court';
-  const sport = freeName || 'your sport';
   // This opens the paywall modal directly rather than via openPaywall(), so it
   // has to report for itself — without this it was the one wall we couldn't see.
   gtag('event', 'paywall_shown', {
@@ -7894,9 +7896,14 @@ function openCourtPaywall(freeName, wanted = state.courtId) {
     attempted_court: wanted || '',
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
-  showPaywall(['🏟', `Unlock ${COURTS.find(c => c.id === wanted)?.name || 'All 38 Courts'}`],
-    `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}. Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.`, 'courts');
-  moveIn(document.querySelector('#modal-paywall .pw-play'), wanted);
+  const name = courtWords(wanted), low = t => (/^(American|Australian|Gaelic)/.test(t) ? t : t[0].toLowerCase() + t.slice(1));
+  showPaywall(['🏟', `Draw on the ${name} Court`], `${freeName ? courtWords(freeName) : 'Your first court'} stays yours, free. Pro opens ${low(name)} and all other courts.`, 'courts');
+  // That court on top: the first step of a free play, or only its players.
+  const top = document.querySelector('.pw-back'), play = _libraryPlays().find(p => p.courtId === wanted && stepsOf(p.id)?.inApp && stepsOf(p.id).free);
+  if (play) return firstStepIn(top, document.createElement('p'), play);
+  top.innerHTML = renderTacticThumb({ courtId: wanted, objects: [], tokens: window.__getDefaultTokens?.(wanted) || [] });
+  top.style.background = top.querySelector('rect')?.getAttribute('fill') || '';
+  top.classList.add('on');
 }
 
 // GA4 keeps its client id in the _ga cookie as GA<n>.<n>.<id1>.<id2>; the
@@ -8050,7 +8057,7 @@ function paywallShowPlans() {
   });
   document.querySelector(`.pw-pick [value="${FIRST_PLAN}"]`).checked = true;
   sayPicked();
-  document.querySelector('.pw-price-note').textContent = `€0 today. The trial starts with a card. Cancel before ${firstPaymentDate()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`;
+  document.querySelector('.pw-price-note').textContent = `€0 today. The trial starts with a card. Cancel before ${firstPaymentDate()} and you pay nothing: account menu, Manage billing. What you saved stays in your account. The payment page shows the price in your currency.`;
   const panel = document.getElementById('paywall-signin');
   if (!panel) return;
   const body = panel.closest('.modal-body');
