@@ -279,6 +279,10 @@
     #hero-again.on { visibility: visible; }
     @media (max-width: 680px) { .device .upright { height: min(420px, 92vw); } }
     @media (min-width: 1000px) { .device .wide { height: 288px; } }
+    .ad-hero .under { order: 0; margin-top: 6px; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero .small { margin-bottom: 4px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */
+    .says .under-play { flex-direction: column; justify-content: center; }
+    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }
     .play-groups { display: grid; gap: 28px 32px; }
     .play-group h3 { margin-bottom: 12px; font-size: 1.1rem; font-weight: 800; }
     .play-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -356,8 +360,8 @@
       <h1>Padel Tactics Board and Play Designer</h1>
       <p class="line">Draw the lob, the bandeja and the way to the net, and send them to your players by link.</p>
       <a href="/app?court=padel" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <p class="under"><span class="whole">Free on one court.</span> <span class="whole">No download, no account, no card.</span></p>
       <div><a href="/app?play=padel_lob_take_net" class="play">Open Lob and Take the Net</a></div>
-      <p class="under">Free on one court. No download, no account, no card.</p>
     </div>
     <div class="picture">
       <div class="device" role="img" aria-label="Lob and take the net drawn on a padel court in CourtDraw: one player lobs diagonally, the net pair turns back and both partners move forward together.">
@@ -399,7 +403,7 @@
             <a href="/plays/padel/lob/" class="play-load-btn" aria-label="Lob and Take the Net, step by step">Step by step →</a>
           </div>
           <div class="play-card">
-            <a href="/app?play=padel_bandeja" class="play-card-board" tabindex="-1" aria-hidden="true" style="background:#0d2233"><svg class="upright" viewBox="55 40 490 920" style="background:#0d2233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bandeja to Keep the Net, Padel"><title>Bandeja to Keep the Net, Padel</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/>
+            <a href="/app?play=padel_bandeja" class="play-card-board" tabindex="-1" aria-hidden="true" style="background:#0d2233"><svg class="upright" viewBox="55 40 490 920" style="background:#0d2233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bandeja, Padel"><title>Bandeja, Padel</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/>
       <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
@@ -408,10 +412,10 @@
       <line x1="192" y1="300" x2="808" y2="300" stroke="white" stroke-width="2"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="5" rx="0"/>
       <defs><marker id="p2-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M850,405 L265,385" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-u1)" stroke-linecap="round"/><defs><marker id="p2-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M400,405 L265,385" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-u2)" stroke-linecap="round"/><defs><marker id="p2-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M265,385 L870,125" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-u3)" stroke-linecap="round"/><defs><marker id="p2-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M265,385 L395,450" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-u4)" stroke-linecap="round"/><g class="player" transform="translate(400 195) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A1</text></g><g class="player" transform="translate(400 405) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A2</text></g><g class="player" transform="translate(850 195) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B1</text></g><g class="player" transform="translate(850 405) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B2</text></g></g></svg></a>
-            <div class="play-card-name"><a href="/plays/padel/bandeja/" style="color:inherit;text-decoration:none;">Bandeja to Keep the Net</a> <b class="moves-free">Moves free</b></div>
+            <div class="play-card-name"><a href="/plays/padel/bandeja/" style="color:inherit;text-decoration:none;">Bandeja</a> <b class="moves-free">Moves free</b></div>
             <p class="play-card-desc">Drop back for a lob, play a controlled overhead deep to the corner and return to the net; use it when the lob is too deep to smash.</p>
-            <a href="/app?play=padel_bandeja" class="play-load-btn" aria-label="Open this play: Bandeja to Keep the Net">Open this play →</a>
-            <a href="/plays/padel/bandeja/" class="play-load-btn" aria-label="Bandeja to Keep the Net, step by step">Step by step →</a>
+            <a href="/app?play=padel_bandeja" class="play-load-btn" aria-label="Open this play: Bandeja">Open this play →</a>
+            <a href="/plays/padel/bandeja/" class="play-load-btn" aria-label="Bandeja, step by step">Step by step →</a>
           </div>
           </div>
         </div>
@@ -419,7 +423,7 @@
           <h3>Attack</h3>
           <div class="play-tiles">
           <div class="play-card">
-            <a href="/app?play=padel_serve_net" class="play-card-board" tabindex="-1" aria-hidden="true" style="background:#0d2233"><svg class="upright" viewBox="55 40 490 920" style="background:#0d2233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Serve and Move In, Padel"><title>Serve and Move In, Padel</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/>
+            <a href="/app?play=padel_serve_net" class="play-card-board" tabindex="-1" aria-hidden="true" style="background:#0d2233"><svg class="upright" viewBox="55 40 490 920" style="background:#0d2233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Serve and Move to the Net, Padel"><title>Serve and Move to the Net, Padel</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/>
       <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
@@ -428,10 +432,10 @@
       <line x1="192" y1="300" x2="808" y2="300" stroke="white" stroke-width="2"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="5" rx="0"/>
       <defs><marker id="p3-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M185,345 L760,110" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-u1)" stroke-linecap="round"/><defs><marker id="p3-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M185,345 L400,400" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-u2)" stroke-linecap="round"/><defs><marker id="p3-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M860,180 L400,400" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-u3)" stroke-linecap="round"/><defs><marker id="p3-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M400,400 L865,470" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-u4)" stroke-linecap="round"/><g class="player" transform="translate(400 195) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A1</text></g><g class="player" transform="translate(185 345) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A2</text></g><g class="player" transform="translate(860 180) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B1</text></g><g class="player" transform="translate(860 409.98) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B2</text></g></g></svg></a>
-            <div class="play-card-name"><a href="/plays/padel/serve-and-net/" style="color:inherit;text-decoration:none;">Serve and Move In</a></div>
+            <div class="play-card-name"><a href="/plays/padel/serve-and-net/" style="color:inherit;text-decoration:none;">Serve and Move to the Net</a></div>
             <p class="play-card-desc">Serve towards the side glass, join your partner at the net and volley deep; use it on every service point.</p>
-            <a href="/app?play=padel_serve_net" class="play-load-btn" aria-label="Open this play: Serve and Move In">Open this play →</a>
-            <a href="/plays/padel/serve-and-net/" class="play-load-btn" aria-label="Serve and Move In, step by step">Step by step →</a>
+            <a href="/app?play=padel_serve_net" class="play-load-btn" aria-label="Open this play: Serve and Move to the Net">Open this play →</a>
+            <a href="/plays/padel/serve-and-net/" class="play-load-btn" aria-label="Serve and Move to the Net, step by step">Step by step →</a>
           </div>
           <div class="play-card">
             <a href="/app?play=padel_chiquita" class="play-card-board" tabindex="-1" aria-hidden="true" style="background:#0d2233"><svg class="upright" viewBox="55 40 490 920" style="background:#0d2233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chiquita, Padel"><title>Chiquita, Padel</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/>
@@ -540,7 +544,7 @@
     <div class="three">
       <div class="box">
         <h3>Free</h3>
-        <ul><li>One court of your choice, for example padel.</li><li>3 saved plays</li><li>1 training session: plan it, start it on court, send it by link</li><li>Watch 2 plays in each of 15 sports move, step by step</li><li>Every ready-made play to open</li><li>Formations</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
+        <ul><li>One court of your choice, for example padel.</li><li>3 saved plays</li><li>1 training session: plan it, start it on court, send it by link</li><li>Watch 2 plays in each of 15 sports move, step by step</li><li>Every ready-made play to open</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
       </div>
       <div class="box">
         <h3>Pro adds</h3>
@@ -614,7 +618,7 @@
       A parent or assistant charts a padel match point by point from the stands, and sends you
       the stats as a link or a PDF. You open it in any browser — nothing to install, no account,
       no import — and take whatever you learn straight back to the board.
-      Padel scoring works exactly like tennis, so the same point-by-point charting applies — serve, return, winners and errors, game by game.
+      Padel counts like tennis up to 40-40. What comes then depends on the competition: advantage, star point or golden point.
     </p>
     <p style="max-width:62ch;margin:0 0 20px;line-height:1.65;color:var(--text2);font-size:0.95rem;">
       Free, works offline, and every match stays on the phone that recorded it — no accounts and
