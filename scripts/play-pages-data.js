@@ -5011,7 +5011,7 @@ const PLAY_PAGES = [
     related: ['fiveaside_diamond', 'fiveaside_two_on_one', 'fiveaside_line_press'],
   },
   {
-    id: 'beachvolley_serve_receive', sport: 'beach-volleyball', slug: 'serve-receive', name: 'Serve Receive and Attack', beside: [-30, 8], upright: [62, 987, 55, 545],
+    id: 'beachvolley_serve_receive', sport: 'beach-volleyball', larger: 1.05, slug: 'serve-receive', name: 'Serve Receive and Attack', beside: [-30, 8], upright: [62, 987, 55, 545],
     title: 'Beach Volleyball Serve Receive: Pass to Attack | CourtDraw',
     description: 'Beach volleyball serve receive for two players: where to pass, how the partner runs to set and how the passer becomes the hitter.',
     h1: 'Beach Volleyball Serve Receive: Pass, Set and Attack',
