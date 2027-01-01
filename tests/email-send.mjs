@@ -192,17 +192,16 @@ test('ten more plays in the library, and every email that names the number says 
   const now = await words(); let more;
   try { library.push(...library.slice(0, 10)); more = await words(); } finally { library.length = before; }
   const changed = [...now].filter(([k, text]) => more.get(k) !== text).map(([k]) => k);
-  assert(changed.length === 10 && ['dripDay10', 'reengageZeroPlays', 'weeklyDigestLapsed', 'weeklyDigestFree', 'communityLibraryAnnouncement'].every(n => changed.includes(`${n} free`) && changed.includes(`${n} paid`)), changed.join());
+  assert(changed.length === 12 && ['dripDay10', 'proTrialStarted', 'reengageZeroPlays', 'weeklyDigestLapsed', 'weeklyDigestFree', 'communityLibraryAnnouncement'].every(n => changed.includes(`${n} free`) && changed.includes(`${n} paid`)), changed.join());
   for (const k of changed) assert(more.get(k).replace(new RegExp(`\\b${before + 10}\\b(?= (ready-made )?plays)`, 'g'), before) === now.get(k), `${k}: more than the number changed`);
 });
 
-// The ten automatic emails have tests of their own: email-texts.mjs.
+// The ten automatic emails have tests of their own: email-texts.mjs. So have the six of a trial: trial-emails.mjs.
 test('an email does not speak of plays that may not exist, and names the right plan', async () => {
   const mail = async (template, data) => { sent = []; const r = await server({ template, templateData: data }); assert(r.statusCode === 200, template);
     return { subject: sent[0].subject, words: `${sent[0].subject}\n${sent[0].html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')}`, text: sent[0].text }; };
   const paid = { isPaid: true };
   const cases = [
-    ['proTrialStarted', undefined, 'Your 7-day CourtDraw Pro trial has started', ['clean PNG exports, and video overlay. You can draw on and change every ready-made play.'], ['tactics library']],
     ['communityLibraryAnnouncement', undefined, `New: Browse ${PLAYS} plays in the Community Library 🌐`, ['Open any play. On your own free court you can change it too.'], ['make it yours']],
     ['communityLibraryAnnouncement', paid, `New: Browse ${PLAYS} plays in the Community Library 🌐`, ['Find a play you like, load it, and make it yours.'], ['free court']],
   ];

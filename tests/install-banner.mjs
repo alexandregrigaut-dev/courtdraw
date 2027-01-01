@@ -185,8 +185,8 @@ test('Pro and Club never get the note', async () => {
 });
 
 test('what the note promises is what the paywall offers', async () => {
-  const page = await open(); const offer = await page.evaluate(() => [FREE_SAVES, document.querySelector('#modal-paywall .pw-cta-text').textContent, ...[...document.querySelectorAll('#modal-paywall [data-trial-terms]')].map(e => e.textContent)]);
-  assert(offer[0] === 3 && /7-Day Free Trial/.test(offer[1]) && offer.length === 5 && offer.slice(2).every(t => /^7 days free/.test(t)), offer.join(' | '));
+  const page = await open(); const offer = await page.evaluate(() => [FREE_SAVES, document.querySelector('#modal-paywall .pw-cta-text').textContent, document.querySelector('#modal-paywall .pw-card-line').textContent, ...[...document.querySelectorAll('#modal-paywall [data-trial-terms]')].map(e => e.textContent)]);
+  assert(offer[0] === 3 && /7-Day Free Trial/.test(offer[1]) && /€0 today, then €49 every year/.test(offer[2]) && offer.length === 4 && offer.slice(3).every(t => /^7 days free/.test(t)), offer.join(' | '));
 });
 
 test('it does not come when they have drawn on since the save, and comes after the next one', async () => {
