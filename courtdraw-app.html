@@ -8724,7 +8724,10 @@ function maybeShowTrialBanner(data) {
   const when     = daysLeft === 1 ? 'tomorrow' : `in ${daysLeft} days`;
   const amount   = formatTrialAmount(data.trialAmount, data.trialCurrency);
   const planName = data.plan === 'club' ? 'Club' : 'Pro';
-  document.getElementById('trial-banner-text').innerHTML = amount
+  // planEndsAt: they have cancelled, so nothing will be charged.
+  document.getElementById('trial-banner-text').innerHTML = data.planEndsAt
+    ? `Your ${planName} trial ends <strong>${when}</strong>. You cancelled it, so nothing is charged.`
+    : amount
     ? `Your ${planName} trial ends <strong>${when}</strong>, then <strong>${amount}</strong> will be charged. Cancel before then and nothing is charged.`
     : `Your ${planName} trial ends <strong>${when}</strong>. Cancel before then and nothing is charged.`;
   el.classList.add('show');
