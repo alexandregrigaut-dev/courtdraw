@@ -1469,7 +1469,7 @@ function buildPage(sport) {
           {
             '@type': 'Question',
             name: `Is there a free ${sport.faqSport} tactics board?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Yes — CourtDraw is completely free to start. Open the ${sport.name} tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Yes — CourtDraw is completely free to start. Open the ${sport.name} tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.` },
           },
           {
             '@type': 'Question',
@@ -1789,7 +1789,7 @@ ${playsSection}
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free ${sport.faqSport} tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the ${sport.name} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes — CourtDraw is completely free to start. Open the ${sport.name} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>

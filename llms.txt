@@ -1,8 +1,8 @@
 # CourtDraw
 
-> CourtDraw is a browser-based sports coaching tactics board covering 33 sports (football, basketball, tennis, padel, volleyball, rugby, ice hockey, and more). Coaches draw plays, position players and share tactics — no install, no account required to start. On the free plan you draw on one court of your choice, watch 2 plays in each of 15 sports move, step by step, and open all the others as a drawing. With Pro all 38 courts are open, all 106 plays move, and you can animate your own. Pro is €6/month or €49/year; Club (up to 10 coaches, shared library) is €99/year, both with a 7-day free trial.
+> CourtDraw is a browser-based sports coaching tactics board covering 33 sports (football, basketball, tennis, padel, volleyball, rugby, ice hockey, and more). Coaches draw plays, position players and share tactics — no install, no account required to start. On the free plan you draw on one court of your choice, watch 2 plays in each of 15 sports move, step by step, open all the others as a drawing, and plan one training session. With Pro all 38 courts are open, all 106 plays move, and you can animate your own. Pro is €6/month or €49/year; Club (up to 10 coaches, shared library) is €99/year, both with a 7-day free trial.
 
-CourtDraw works entirely in the browser as a Progressive Web App: it works offline after the first visit, requires no download, and needs no account for the free tier. Drawing tools include arrows, dashed arrows, curves, zones, text, and an eraser, plus sport-specific player tokens that are pre-positioned automatically. A play can be shared by link or exported as PNG on every plan. Pro adds all 38 courts, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.
+CourtDraw works entirely in the browser as a Progressive Web App: it works offline after the first visit, requires no download, and needs no account for the free tier. Drawing tools include arrows, dashed arrows, curves, zones, text, and an eraser, plus sport-specific player tokens that are pre-positioned automatically. A play can be shared by link or exported as PNG on every plan. Pro adds all 38 courts, unlimited saves and training sessions, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.
 
 ## Product
 
@@ -17,7 +17,7 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 
 - [Share a Tactics Board on WhatsApp](https://courtdraw.app/guides/share-tactics-board-whatsapp/): How to get a diagram from CourtDraw to a team group chat in seconds.
 - [One Tactics Board for a Multi-Sport Club](https://courtdraw.app/guides/one-tactics-board-multi-sport-club/): How the Club plan covers multiple sports and coaches under one shared library.
-- [How to Build a Training Session Plan](https://courtdraw.app/guides/how-to-build-a-training-session-plan/): Ready-made plays, own plays, a warm-up and breaks in one timed session, started on court and sent by link. Training Sessions are part of Pro.
+- [How to Build a Training Session Plan](https://courtdraw.app/guides/how-to-build-a-training-session-plan/): Ready-made plays, own plays, a warm-up and breaks in one timed session, started on court and sent by link. One training session is free, Pro has no limit.
 - [Digital vs. Whiteboard Coaching](https://courtdraw.app/guides/digital-vs-whiteboard-coaching/): What actually changes when a coach switches from a physical whiteboard.
 - [Tennis Drill Diagrams Every Coach Should Have](https://courtdraw.app/guides/tennis-drill-diagrams-for-coaches/): Core cone patterns, feeding drills, and doubles rotations worth drawing once and reusing every session.
 - [How to Plan a Junior Tennis Lesson](https://courtdraw.app/guides/how-to-plan-a-junior-tennis-lesson/): A repeatable four-block structure for a 60-minute junior lesson.

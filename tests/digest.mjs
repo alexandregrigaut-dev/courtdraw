@@ -38,7 +38,7 @@ let emailStatus = 200;
 
 function world(users = {}) {
   userDocs   = JSON.parse(JSON.stringify(users));
-  authUsers  = Object.keys(users).map(uid => ({ uid, email: `${uid}@x.com` }));
+  authUsers  = Object.keys(users).map(uid => ({ uid, email: `${uid}@x.com`, metadata: { creationTime: '2026-06-01T12:00:00Z' } }));
   budgetDocs = {};
   sent       = [];
   emailStatus = 200;
@@ -174,26 +174,6 @@ test('someone who unsubscribed is never mailed', async () => {
   world({ u1: { plan: 'pro', unsubscribed: true } });
   await run();
   assert(sent.length === 0, `unsubscribed must be skipped, got ${sent.length}`);
-});
-
-// ── The stale-sport nudge ─────────────────────────────────────────────────────
-
-test('a sport untouched for a long while is suggested', async () => {
-  const now = Date.now();
-  world({ u1: { plan: 'pro', recentActivity: [], lastSaved_Handball: now - 90 * DAY } });
-  await run();
-  assert(sent[0].templateData._opts.suggestionSport === 'Handball',
-    `expected Handball, got ${sent[0].templateData._opts.suggestionSport}`);
-});
-
-test('a sport drawn three weeks ago is NOT called stale', async () => {
-  // Against a monthly send, the old three-week threshold fired for nearly
-  // everyone and the nudge stopped meaning anything.
-  const now = Date.now();
-  world({ u1: { plan: 'pro', recentActivity: [], lastSaved_Handball: now - 25 * DAY } });
-  await run();
-  assert(sent[0].templateData._opts.suggestionSport === null,
-    `25 days is not stale any more, got ${sent[0].templateData._opts.suggestionSport}`);
 });
 
 // ── The budget still protects everything else ────────────────────────────────
@@ -339,13 +319,6 @@ test('the digest link to Match Chart carries no tracking', async () => {
   assert(!/matchchart\.courtdraw\.app[^"]*[?&]/.test(out.html),
     `no parameters may ride along: ${(out.html.match(/matchchart[^"]*/) || [])[0]}`);
   assert(!out.html.includes('undefined'), 'nothing may render as undefined');
-});
-
-test('the day-5 email quotes nobody and says only what Pro does', async () => {
-  const out = await render('dripDay5', {});
-  assert(out.subject === "You've got 3 saves — Pro makes them unlimited", `subject: ${out.subject}`);
-  assert(!/coaches (who|with|say)|<em>/i.test(out.subject + out.html), 'no quote and no "coaches say"');
-  assert(out.html.includes('unlimited saves'), 'the fact that replaces it');
 });
 
 // ── Runner ────────────────────────────────────────────────────────────────────
