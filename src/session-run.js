@@ -167,7 +167,7 @@
     await fit();
     stage.replaceChildren(c);
     const stop = () => { cancelAnimationFrame(frame); frame = 0; button(false, time >= last); };
-    const tick = now => { time = Math.min(last, time + Math.min(60, now - before) / animSpeedMs); before = now; paint(); if (time >= last) return stop(); frame = requestAnimationFrame(tick); };
+    const tick = now => { time = Math.min(last, time + Math.max(0, Math.min(60, now - before)) / animSpeedMs); before = now; paint(); if (time >= last) return stop(); frame = requestAnimationFrame(tick); };
     return { fit, stop, playing: () => !!frame, still, play: last && (() => { if (time >= last) time = 0; before = performance.now(); frame = requestAnimationFrame(tick); button(true); }) };
   }
   // The lines of the court with room for a player behind them, and whatever stands or
