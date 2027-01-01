@@ -176,7 +176,7 @@ test('the library links on the sport pages open the library', () => {
 });
 test('no page promises a price in your own currency: Stripe holds euro only', () => {
   none(found([...PAGES, ...MADE], /\bown currency|local currency|currency where available/gi, f => read(f).replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')));
-  assert(/Free forever · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('padel-tactics-board/index.html')), 'the line of prices');
+  assert(/Free forever · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('badminton-tactics-board/index.html')), 'the line of prices');
 });
 
 // ── (n) the right English for each sport ────────────────────────────────────

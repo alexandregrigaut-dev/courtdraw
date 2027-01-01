@@ -273,7 +273,7 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #to-board { margin: 24px auto 0; max-width: 480px; text-decoration: none; }
 
 /* A sheet that was shared: to read, in the colors of the plan. */
-[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] .asks, [data-shared] h1.own, [data-shared] #also-for { display: none !important; }
+[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] .asks, [data-shared] h1.own, [data-shared] .free, [data-shared] #also-for { display: none !important; }
 #shared { --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
 #shared ol, #shared ul { list-style: none; }
 #shared h3 { margin: 18px 0 6px; font-size: 1.15rem; line-height: 1.3; }
@@ -347,7 +347,9 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #about { max-width: 700px; margin: 0 auto; padding: 24px 14px 0; }
 #about p { margin-top: 6px; color: var(--soft); }
 /* The page for one sport: its heading above the tool, its words and a sheet below. */
-h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 8px; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--soft); }
+/* What it costs, on the first screen: one line, also on a phone of 320 px. */
+.free { max-width: 1000px; margin: 0 auto; padding: 0 14px 6px; font-size: 0.8125rem; line-height: 1.3; color: var(--soft); }
+h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 2px; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--soft); }
 #about.own { max-width: 1000px; }
 #about.own > div { max-width: 700px; }
 #about ul { margin-top: 10px; padding-left: 1.2em; color: var(--soft); }
@@ -366,7 +368,7 @@ h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 8px; font-size: 1.06
 footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; padding: 10px 14px 20px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
 
-@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out, [data-step="line-up"] h1.own, [data-step="plan"] h1.own { display: none; } }
+@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out, [data-step="line-up"] h1.own, [data-step="plan"] h1.own, [data-step="line-up"] .free, [data-step="plan"] .free { display: none; } }
 /* Many rows on a small phone, also with very large text. */
 @media (max-width: 379px) { .full .men i { width: 36px; height: 36px; line-height: 32px; } }
 /* A long message in very large text must not cover the page above it. */
@@ -400,7 +402,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 }
 /* Three columns: the plan follows every change of the line-up. */
 @media (min-width: 1180px) {
-  .top, main, h1.own, #about.own { max-width: 1320px; }
+  .top, main, h1.own, .free, #about.own { max-width: 1320px; }
   body[data-step] #say { max-width: 1292px; }
   main { grid-template-columns: 300px 340px 1fr; gap: 32px; }
   #plan { grid-column: auto; }
@@ -441,6 +443,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   <button type="button" id="undo" disabled>Undo</button>
 </header>
 <h1 class="own">Netball Rotation Planner for 8 to 12 Players</h1>
+<p class="free">Free, no account. Type names, get the plan.</p>
 <nav class="steps" aria-label="Steps"><button type="button" data-go="match">1 Match</button><button type="button" data-go="line-up">2 Line-up</button><button type="button" data-go="plan">3 Plan</button></nav>
 <main>
   <section id="other-sport" class="told asks" aria-labelledby="other-words" hidden>
@@ -632,7 +635,31 @@ const MUST = 1e9, LINE = 1e6;             // what the exchanges at the end look 
 const LONG_REST = 200, REST_TWICE = 6;
 const TRIES = 4000;                       // small teams get many, large ones a few
 const FILLS = 4e6, EXCHANGES = 5e6;
-function fairPlan({ players, blocks, spots, start = [], goal = [] }) {
+const PLANS = 10;                          // to keep two lines apart
+function fairPlan(input) {
+  const { players, spots, start = [], apart } = input, first = makePlan(input); if (!apart) return first;
+  const P = range(players.length), starts = p => apart.indexOf(spots[start.indexOf(p)]?.line);
+  const plays = (x, p, line) => x.court.some(row => row.some((who, s) => who === p && spots[s].line === line));
+  const inBoth = x => P.filter(p => apart.every(line => plays(x, p, line))).sort((p, q) => (starts(q) >= 0) - (starts(p) >= 0) || p - q);
+  const bad = all => all.reduce((a, p) => a + (starts(p) >= 0 ? 100 : 1), 0);
+  const unfair = x => x.players.reduce((a, p) => a + (p.target === null ? 0 : (p.total - p.target) ** 2), 0), empty = x => x.missing.reduce((a, k) => a + k, 0);
+  const off = (x, p, b) => b >= (players[p].from ?? 0) && b < (players[p].to ?? input.blocks) && !x.court[b].includes(p) && x.goal[b] !== p;
+  const twice = x => P.reduce((a, p) => a + (players[p].noDouble ? x.court.filter((_, b) => b && off(x, p, b) && off(x, p, b - 1)).length : 0), 0);
+  const asGood = x => unfair(x) <= unfair(first) + 1e-9 && empty(x) <= empty(first) && twice(x) <= twice(first);
+  let best = first, least = bad(inBoth(first)), made = 0; const next = [];
+  const without = out => {
+    const x = makePlan({ ...input, players: players.map((one, q) => ({ ...one, not: [...(one.not ?? []), ...out.filter(([who]) => who === q).map(([, l]) => l)] })) }); made++;
+    if (!asGood(x)) return;
+    const all = bad(inBoth(x)); next.push({ plan: x, not: out }); if (all < least) { best = x; least = all; }
+  };
+  if (least) without(P.filter(p => starts(p) >= 0).map(p => [p, apart[1 - starts(p)]]));
+  for (next.push({ plan: first, not: [] }); least && next.length && made < PLANS;) {
+    const { plan, not } = next.shift(), p = inBoth(plan)[0], at = starts(p);
+    for (const line of at < 0 ? [...apart].reverse() : [apart[1 - at]]) if (least) without([...not, [p, line]]);
+  }
+  return best;
+}
+function makePlan({ players, blocks, spots, start = [], goal = [] }) {
   const n = players.length, P = range(n), B = range(blocks);
   let work = 0;
   const there = P.map(p => B.map(b => b >= (players[p].from ?? 0) && b < (players[p].to ?? blocks)));
@@ -854,7 +881,7 @@ const SPORTS = {
   football: { name: 'Football / Soccer', court: 'football_full', view: { width: 496, height: 578, left: 52, top: 700, spread: [190, 440], rows: [91, 73, 11] }, keeper: true, down: false, step: 5, first: '9v9' },
   futsal: { name: 'Futsal', court: 'futsal', view: { width: 446, height: 520, left: 77, top: 582, spread: [180, 415], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'futsal' },
   handball: { name: 'Handball', court: 'handball', view: { width: 446, height: 520, left: 77, top: 582, spread: [200, 400], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'handball' },
-  netball: { name: 'Netball', court: 'netball', view: { width: 446, height: 876, left: 77, top: 938 }, keeper: false, down: true, step: 1, first: 'netball' },
+  netball: { name: 'Netball', court: 'netball', view: { width: 446, height: 876, left: 77, top: 938 }, keeper: false, down: true, step: 1, apart: ['D', 'A'], first: 'netball' },
   field_hockey: { name: 'Field hockey', court: 'field_hockey', view: { width: 496, height: 578, left: 52, top: 671, spread: [160, 430], rows: [88.5, 71, 11] }, keeper: true, down: false, step: 5, first: 'hockey_11v11' },
   lacrosse: { name: 'Men’s lacrosse', court: 'lacrosse', view: { width: 480, height: 876, left: 60, top: 938 }, keeper: true, down: true, step: 1, first: 'lacrosse' },
   water_polo: { name: 'Water polo', court: 'water_polo', view: { width: 446, height: 520, left: 77, top: 652, spread: [200, 380], rows: [88.5, 71, 11] }, keeper: true, down: true, step: 1, first: 'water_polo' },
@@ -1114,6 +1141,7 @@ function setNote(s, name, part) {
   return { ...s, notes: note.from || note.to !== null || note.noDouble ? [...others, note] : others };
 }
 const complete = s => ({ second: null, notes: [], edits: [], remade: false, ...s });
+const asBefore = s => (sportOf(s).apart ? { ...s, before: true } : s);
 function isState(s) {
   const text = x => typeof x === 'string';
   if (!s || !GAMES[s.game]?.formations[s.formation] || !text(s.text) || ![s.names, s.court, s.bench].every(Array.isArray)) return false;
@@ -1124,6 +1152,7 @@ function isState(s) {
   if (!s.edits.every(x => x && Number.isInteger(x.block) && x.block > 0 && x.block < blocks && Array.isArray(x.court) && x.court.length === s.court.length && x.court.every(ours))) return false;
   if (!Array.isArray(liberosOf(s)) || liberosOf(s).length > 2 || (s.liberos !== undefined && (!GAMES[s.game].libero || !s.liberos.length)) || (s.allSets !== undefined && (!sportOf(s).sets || s.allSets !== true))) return false;
   if (!areTurns(s)) return false;
+  if (s.before !== undefined && (s.before !== true || !sportOf(s).apart)) return false;
   const owed = x => Array.isArray(x) && x.length === 2 && text(x[0]) && Number.isInteger(x[1] * 4) && x[1] !== 0 && Math.abs(x[1]) <= 1;
   if ((s.alone !== undefined && s.alone !== true) || (s.owed !== undefined && !(Array.isArray(s.owed) && s.owed.length > 0 && s.owed.every(owed) && new Set(s.owed.map(x => x[0])).size === s.owed.length))) return false;
   const some = (list, of) => list === undefined || (!!sportOf(s).front && Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => of.includes(n)));
@@ -1284,7 +1313,7 @@ function inputOf(s) {
       const two = [s.court[0], second], order = change && b >= blocks / 2 ? two.reverse() : two;
       return index([...order, ...s.names].find(name => there(name, b)) ?? null);
     }) : [],
-    ...(sportOf(s).sets ? { all: blocksOf(s) } : {}),
+    ...(sportOf(s).sets ? { all: blocksOf(s) } : {}), ...(sportOf(s).apart && !s.before ? { apart: sportOf(s).apart } : {}),
   };
 }
 let lastKey = null, lastPlan = null;
@@ -1315,7 +1344,9 @@ function inPlace(s, courts) {
 }
 function settle(before, after) {
   if (after.units) return after.units.own.length && (!before.units || linesKey(before) !== linesKey(after)) ? { ...after, edits: [], remade: true, units: { ...after.units, own: [] } } : after.edits.length ? { ...after, edits: [] } : after;
-  return after.edits.length && JSON.stringify(inputOf(before)) !== JSON.stringify(inputOf(after)) ? { ...after, edits: [], remade: true } : after;
+  if ((!after.edits.length && !after.before) || JSON.stringify(inputOf(before)) === JSON.stringify(inputOf(after))) return after;
+  const { before: old, ...rest } = after;
+  return after.edits.length ? { ...rest, edits: [], remade: true } : rest;
 }
 function schedule(s) {
   if (s.units) return byLines(s);
@@ -1702,7 +1733,7 @@ function packTeam(s) {
   const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
   const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
     s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets, ...turnsIn(s, at)] : []), ...(sportOf(s).front ? [trainedOf(s).map(at), +!!s.uncontested, ...(s.onlyProp || s.onlyHooker ? [(s.onlyProp ?? []).map(at), (s.onlyHooker ?? []).map(at)] : [])] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
-  const owed = (s.owed ?? []).map(([name, n]) => [at(name), n]).filter(([i]) => i >= 0), last = { ...(owed.length ? { owed } : {}), ...(s.alone ? { alone: true } : {}) };
+  const owed = (s.owed ?? []).map(([name, n]) => [at(name), n]).filter(([i]) => i >= 0), last = { ...(owed.length ? { owed } : {}), ...(s.alone ? { alone: true } : {}), ...(sportOf(s).apart && !s.before ? { apart: true } : {}) };
   if (Object.keys(last).length) parts.push(last);
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -1721,7 +1752,7 @@ function unpackTeam(text) {
     const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets, onlyProp, onlyHooker] = parts, { sets: bySets, front } = sportOf({ game });
     const name = i => (i === -1 ? null : names[i]);
     const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
-      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}), ...(bySets && onlyProp ? turnsFrom(onlyProp, name) : {}) , ...(last.owed ? { owed: last.owed.map(([i, n]) => [name(i), n]) } : {}), ...(last.alone ? { alone: true } : {}) });
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}), ...(bySets && onlyProp ? turnsFrom(onlyProp, name) : {}) , ...(last.owed ? { owed: last.owed.map(([i, n]) => [name(i), n]) } : {}), ...(last.alone ? { alone: true } : {}), ...(sportOf({ game }).apart && !last.apart ? { before: true } : {}) });
     return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
   } catch { return null; }
 }
@@ -1865,10 +1896,10 @@ try {
 } catch { /* nothing there, or not ours */ }
 try {
   const kept = isShared ? null : JSON.parse(localStorage.getItem(KEY));
-  const mine = s => !!s && isState(complete(s));
+  const mine = s => !!s && isState(complete(s)), opened = s => (kept.apart ? complete(s) : asBefore(complete(s)));
   if (kept?.v === 1 && mine(kept.state)) {
-    state = complete(kept.state); step = STEPS.includes(kept.step) ? kept.step : 'match';
-    undo = Array.isArray(kept.undo) ? kept.undo.filter(u => mine(u?.state) && typeof u.what === 'string').map(({ past: p, ...u }) => ({ ...u, state: complete(u.state), ...(p && (p.before === null || isMatch(p.before)) ? { past: p } : {}) })) : [];
+    state = opened(kept.state); step = STEPS.includes(kept.step) ? kept.step : 'match';
+    undo = Array.isArray(kept.undo) ? kept.undo.filter(u => mine(u?.state) && typeof u.what === 'string').map(({ past: p, ...u }) => ({ ...u, state: opened(u.state), ...(p && (p.before === null || isMatch(p.before)) ? { past: p } : {}) })) : [];
   }
 } catch { /* nothing there, or not ours */ }
 recent = lastFirst(GAMES[state.game].sport);
@@ -1877,7 +1908,7 @@ function keep() {
   const { sport } = GAMES[state.game], last = JSON.stringify(lastFirst(sport));
   if (!recent.includes(sport)) recent = lastFirst(sport);
   try { if (last !== (localStorage.getItem(`${KEY}_sports`) ?? '["football","basketball"]')) localStorage.setItem(`${KEY}_sports`, last); } catch { /* said below */ }
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, state, undo, step })); canKeep = true; }
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, state, undo, step, apart: true })); canKeep = true; }
   catch { canKeep = false; }
   $('not-kept').hidden = canKeep;
 }
