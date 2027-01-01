@@ -73,7 +73,7 @@ test('the site says how many courts and sports the app really has', () => {
       const v = +m[1]; if (v < 25 || v > 60) continue;
       if (/^(sports?)$/i.test(m[4]) && v === n.sports && !m[2]) continue;
       if (/^(courts?)$/i.test(m[4]) && v === n.courts && !m[2]) continue;
-      if (/^sports$/i.test(m[4]) && v === inLibrary && !m[2] && /\bplays in (?:each of )?$/.test(read(f).slice(0, m.index))) continue;
+      if (/^sports$/i.test(m[4]) && v === inLibrary && !m[2] && /\b(?:plays in (?:each of )?|two in each of )$/.test(read(f).slice(0, m.index))) continue;
       wrong.push(`${f}: ${m[0]}`);
     }
     for (const m of read(f).matchAll(/\b3[4-9]\+|\b3[4-9] more\b|thirty more/g)) wrong.push(`${f}: ${m[0]}`);
