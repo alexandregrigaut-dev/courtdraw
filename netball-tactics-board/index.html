@@ -7,7 +7,7 @@
   <meta charset="UTF-8" />
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Netball Tactics Board & Whiteboard Online | CourtDraw</title>
+  <title>Netball Tactics Board &amp; Whiteboard Online | CourtDraw</title>
   <meta name="description" content="Free netball board with all seven positions on the court. Draw a centre pass or a circle feed, or open a ready-made play. No download, no account." />
   <link rel="canonical" href="https://courtdraw.app/netball-tactics-board/" />
   <meta property="og:type" content="website" />
@@ -30,14 +30,14 @@
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet"></noscript>
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "CourtDraw \u2014 Netball Tactics Board",
+      "name": "CourtDraw — Netball Tactics Board",
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Web",
       "url": "https://courtdraw.app/courtdraw-app.html",
@@ -79,7 +79,7 @@
           "name": "Is there a free netball tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Netball tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, for example netball, with 3 saved plays and sharing by link. You don't need an account or a card to start."
           }
         },
         {
@@ -87,15 +87,31 @@
           "name": "How do I draw netball plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Netball court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open the netball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link."
           }
         },
         {
           "@type": "Question",
-          "name": "Does the netball tactics board work on iPad and offline?",
+          "name": "Are the netball positions on the players?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "Yes. GS, GA, WA, C, WD, GD and GK are written on both teams. You can also rename a player, for example with a first name."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it keep players in their own areas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. You can drag a player anywhere, so check that WA stays out of the goal circle and GK in the goal third."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on iPad and offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -204,6 +220,66 @@
     .sp-cta { text-align: center; padding: 80px 0; }
     .sp-cta h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
     .sp-cta p { color: var(--muted); max-width: 480px; margin: 0 auto 36px; }
+    /* first screen, benefits and plans: scripts/ad-pages.mjs */
+    .ad-hero { padding: 28px 0 48px; text-align: center; }
+    .ad-hero .small { color: #93c5fd; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+    .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
+    .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
+    .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
+    .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .breadcrumb nav { background: none; border: 0; }
+    .sp-benefits { padding-top: 16px; }
+    .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+    .device svg { display: block; border-radius: 16px; }
+    .device .wide { display: none; }
+    .device .upright { width: auto; height: min(420px, 74vw); }
+    .chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    .chip { padding: 5px 12px; border: 1px solid var(--border2); border-radius: 100px; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; }
+    .ad-hero .says { width: 0; min-width: min(100%, 290px); margin: 0 auto; }
+    .ad-hero .says .hero-say { max-width: none; }
+    .says .under-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 2px; }
+    .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .says #hero-again { padding: 0; }
+    @media (max-width: 680px) {   /* the play as high as possible: the line about the free court under it, as on the homepage */
+      .ad-hero .container { display: flex; flex-direction: column; }
+      .ad-hero .container > :first-child { display: contents; }
+      .ad-hero .btn-primary { align-self: center; }
+      .ad-hero .under { order: 1; margin-top: 10px; }
+    }
+    @media (min-width: 681px) {
+      .device .upright { display: none; }
+      .device .wide { display: block; width: auto; height: min(400px, 46vw); max-width: 100%; }
+    }
+    @media (min-width: 1000px) {
+      .ad-hero { padding: 56px 0 64px; }
+      .ad-hero .container { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px 48px; text-align: left; }
+      .ad-hero .line { margin-left: 0; }
+      .ad-hero .play { display: block; padding-left: 0; }
+      .device { margin-top: 0; }
+      .ad-hero .container > :first-child { margin-bottom: 107px; }   /* beside the picture, not beside its sentence */
+      .device .wide { height: 340px; }
+    }
+    .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+    .box { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; }
+    .box h2, .box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+    .box p, .box li { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; }
+    .box ul { padding-left: 20px; }
+    .whole { white-space: nowrap; }
+    .sp-how.steps .how-grid { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) { .sp-how.steps .how-grid { grid-template-columns: 1fr; gap: 28px; } }
+    .plans-line { text-align: center; color: #cbd5e1; margin-top: 24px; }
+    .picture [data-ball], .picture:not(.ready) .hero-say, #hero-again { visibility: hidden; }
+    .picture.ready [data-ball] { visibility: visible; }
+    .hero-say { display: grid; max-width: 330px; margin: 14px auto 0; color: #e2e8f0; font-size: 0.95rem; line-height: 1.4; }
+    .hero-say p { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
+    .hero-say p.now { visibility: visible; }
+    .hero-say b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #1e3a8a; color: #fff; font-size: 0.8em; line-height: 20px; text-align: center; }
+    #hero-again { min-height: 44px; padding: 0 16px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    #hero-again.on { visibility: visible; }
+    .device .upright { height: min(420px, 74vw, calc((100vw - 70px) / 1.354)); }
+    @media (min-width: 1000px) { .device .wide { height: 420px; } }
+    /* end of first screen, benefits and plans */
   </style>
 </head>
 <body>
@@ -236,7 +312,7 @@
     </div>
     <div class="nav-cta">
       <a href="/login.html" class="btn btn-ghost" style="padding:9px 18px;font-size:.875rem;">Sign in</a>
-      <a href="/courtdraw-app.html?court=netball" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
+      <a href="/app?court=netball" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
     </div>
   </div>
 </nav>
@@ -254,139 +330,28 @@
 </div>
 
 <main>
-<section class="sp-hero">
+<section class="sp-hero ad-hero">
   <div class="container">
-    <div class="sp-hero-badge">
-      <span class="badge"><span class="badge-dot"></span>🏐 Netball</span>
+    <div>
+      <p class="small">Free online netball tactics board</p>
+      <h1>Netball Tactics Board and Play Designer</h1>
+      <p class="line">Draw centre passes and circle feeds, and send them to your team by link.</p>
+      <a href="/app?court=netball" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <div><a href="/app?play=netball_circle_feed" class="play">Open Feed the Circle</a></div>
+      <p class="under">Free on one court. No download, no account, no card.</p>
     </div>
-    <h1>Netball Tactics Board</h1>
-    <div class="sp-hero-sub">
-      <p>Netball's strict positional zones and footwork rule make spatial awareness the sport's central coaching challenge. Players need to understand not just where to move but exactly how much space is available in each zone. CourtDraw's netball board shows all seven court zones with position labels so you can diagram centre-pass patterns, circle-edge attack combinations, and defensive press systems accurately and share them before every match.</p>
-    </div>
-    
-    
-    <div class="sp-hero-actions" style="margin-top:28px;">
-      <a href="/courtdraw-app.html?court=netball" class="btn btn-primary btn-lg">Start Drawing Netball Free →</a>
-      <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
-    </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <div class="picture">
+      <div class="device" role="img" aria-label="A circle feed drawn on a netball court in CourtDraw: C passes wide to WA, who feeds GS inside the circle for the shot while GA moves in for the rebound.">
+      <svg class="upright" aria-hidden="true" data-moves="" viewBox="55 600 490 362" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/><rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="13" fill="none" stroke="white" stroke-width="2"/><path d="M70,162 A138,138 0 0,1 208,300 A138,138 0 0,1 70,438" fill="none" stroke="white" stroke-width="2"/><path d="M930,162 A138,138 0 0,0 792,300 A138,138 0 0,0 930,438" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="up-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M765,305 L785,155" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="up-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M885,245 L850,205" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="up-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M785,155 L850,205" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="up-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M850,205 L926,294" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#up-u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="up-u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M850,395 L895,350" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u5)" stroke-linecap="round"/></g><g data-ball="" data-size="0.98" transform="translate(786.6 326.5)"><g class="ball" transform="translate(0 0) rotate(-90) scale(0.98)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#FFF4DC" stroke="#333" stroke-width="1.5"/><path d="M12 1 V23 M1 12 H23" stroke="#0E7490" stroke-width="1.6" fill="none"/><path d="M4 4.4 Q9 12,4 19.6 M20 4.4 Q15 12,20 19.6" stroke="#0E7490" stroke-width="1.6" fill="none"/></svg></g></g><g data-t="4"><g class="player" transform="translate(900 300) rotate(-90) scale(0.98)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="5"><g class="player" transform="translate(838 340.02) rotate(-90) scale(0.98)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GD</text></g></g><g data-t="6"><g class="player" transform="translate(735 169.98) rotate(-90) scale(0.98)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WD</text></g></g><g data-t="7"><g class="player" transform="translate(715 289.98) rotate(-90) scale(0.98)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="0"><g class="player" transform="translate(765 304.97999999999996) rotate(-90) scale(0.98)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="1"><g class="player" transform="translate(785 154.98) rotate(-90) scale(0.98)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WA</text></g></g><g data-t="2"><g class="player" transform="translate(885 244.98) rotate(-90) scale(0.98)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GS</text></g></g><g data-t="3"><g class="player" transform="translate(850 394.98) rotate(-90) scale(0.98)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GA</text></g></g></g></svg>
+      <svg class="wide" aria-hidden="true" data-moves="" viewBox="600 55 362 490" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#0d2233"/><rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="13" fill="none" stroke="white" stroke-width="2"/><path d="M70,162 A138,138 0 0,1 208,300 A138,138 0 0,1 70,438" fill="none" stroke="white" stroke-width="2"/><path d="M930,162 A138,138 0 0,0 792,300 A138,138 0 0,0 930,438" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="wide-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M765,305 L785,155" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="wide-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M885,245 L850,205" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="wide-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M785,155 L850,205" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="wide-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M850,205 L926,294" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#wide-c4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="wide-c5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M850,395 L895,350" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c5)" stroke-linecap="round"/></g><g data-ball="" data-size="0.98" transform="translate(786.6 326.5)"><g class="ball" transform="translate(0 0) scale(0.98)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#FFF4DC" stroke="#333" stroke-width="1.5"/><path d="M12 1 V23 M1 12 H23" stroke="#0E7490" stroke-width="1.6" fill="none"/><path d="M4 4.4 Q9 12,4 19.6 M20 4.4 Q15 12,20 19.6" stroke="#0E7490" stroke-width="1.6" fill="none"/></svg></g></g><g data-t="4"><g transform="translate(900 300) scale(0.98)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="5"><g transform="translate(838 340.02) scale(0.98)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GD</text></g></g><g data-t="6"><g transform="translate(735 169.98) scale(0.98)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">WD</text></g></g><g data-t="7"><g transform="translate(715 289.98) scale(0.98)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="0"><g transform="translate(765 304.97999999999996) scale(0.98)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="1"><g transform="translate(785 154.98) scale(0.98)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">WA</text></g></g><g data-t="2"><g transform="translate(885 244.98) scale(0.98)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GS</text></g></g><g data-t="3"><g transform="translate(850 394.98) scale(0.98)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GA</text></g></g></svg>
+      </div>
+      <div class="says">
+      <div class="hero-say"><p><b>1</b> C passes wide to WA.</p><p><b>2</b> GS steps out towards the ball.</p><p><b>3</b> WA feeds GS inside the circle.</p><p><b>4</b> GS shoots. <b>5</b> GA moves in for the rebound.</p></div>
+      <div class="under-play"><a href="/plays/#netball">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
+      </div>
+      <script type="application/json" id="hero-moves">{"play":"netball_circle_feed","ball":[765,304.98],"beside":[22,22],"beats":[{"ms":900,"run":[],"lines":[0],"ball":[[765,304.98],[785,155]],"held":[1,1]},{"ms":900,"run":[[2,[[885,244.98],[850,205]]]],"lines":[1],"soon":true},{"ms":900,"run":[],"lines":[2],"ball":[[785,155],[850,205]],"held":[1,1]},{"ms":900,"run":[[3,[[850,394.98],[895,350]]]],"lines":[3,4],"ball":[[850,205],[926,294]],"held":[1,0]}],"read":[1740,2160,2160,2538]}</script>
   </div>
 </section>
-
-<section class="sp-section sp-content">
-  <div class="container">
-    <div class="sp-body">
-      <h2>Centre Pass Patterns</h2>
-<p>Every goal begins with a centre pass, and elite teams have multiple rehearsed patterns to give them an early advantage. A centre pass pattern involves two or three players making coordinated drives from their zones to create a clear lead for the first pass:</p>
-<ul>
-<li><strong>WA cut</strong> — Wing Attack (WA) cuts sharply across toward the transverse line; Centre (C) passes; WA immediately passes to Goal Attack (GA) who has driven into the centre third.</li>
-<li><strong>Double lead</strong> — both GA and WA make simultaneous drives in different directions, forcing the opponent's defensive pair to choose one.</li>
-<li><strong>Stack and split</strong> — GA and WA start together ("stack") then split in opposite directions simultaneously, creating two leads from one starting position.</li>
-</ul>
-<p>Draw each pattern showing the starting positions, the movement arrows, the pass timing, and the court zone boundaries that constrain each movement.</p>
-<h2>Circle Edge Attack</h2>
-<p>The shooting circle edge is where most attacking play is created. Key circle-edge principles to diagram:</p>
-<ul>
-<li><strong>GA driving post</strong> — GA drives toward the post, creating space for Goal Shooter (GS) to receive at the circle edge; if the pass goes to GS, GA drives for the rebound position.</li>
-<li><strong>Double-post attack</strong> — GS and GA both position in the circle, one high and one low; the pass to the high player opens a quick pass to the low player who has the clearest shot.</li>
-<li><strong>Roll around the circle</strong> — GA rolls from the outside of the circle edge around the defender to receive a pass from Wing Attack on the move.</li>
-</ul>
-<h2>Defensive Systems</h2>
-<p>Netball defence is primarily one-on-one, but the 0.9 m rule (defenders must stand at least 0.9 m, three feet, from the ball-holder) creates specific coaching challenges. Diagram the correct defensive position and show how it shifts when the ball is passed — the defender must rotate immediately to be at the right distance from the new ball-holder, who has three seconds to pass or shoot.</p>
-<p>The <strong>defensive press</strong> — applying pressure from the centre circle outward to disrupt the centre pass — involves all players in their zones attempting to intercept or disrupt the first two passes. Draw the press triggers, the recovery positions if the press fails, and the off-ball interception positions for WD, GD, and GK.</p>
-    </div>
-  </div>
-</section>
-
-
-
-<section class="sp-section sp-how">
-  <div class="container">
-    <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
-    </div>
-    <div class="how-grid">
-      <div class="how-step">
-        <div class="how-num">1</div>
-        <h3>Choose Netball</h3>
-        <p>Open CourtDraw and select the Netball court. The board loads instantly in your browser — no install, no account required.</p>
-      </div>
-      <div class="how-step">
-        <div class="how-num">2</div>
-        <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
-      </div>
-      <div class="how-step">
-        <div class="how-num">3</div>
-        <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
-      </div>
-      <div class="how-step">
-        <div class="how-num">4</div>
-        <h3>Share</h3>
-        <p>Share a play by link or export it as a PNG, free on every plan. Players open it on their phone, with nothing to download. PDF is part of Pro.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="sp-section sp-faq">
-  <div class="container">
-    <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>FAQ</span>
-      <h2>Netball Tactics Board — Questions</h2>
-    </div>
-    <div class="faq-list">
-      <div class="faq-item">
-        <h3>Is there a free netball tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Netball board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
-      </div>
-      <div class="faq-item">
-        <h3>How do I draw netball plays online?</h3>
-        <p>Open CourtDraw, select the Netball court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="sp-section sp-related" style="padding:56px 0;">
-  <div class="container">
-    <div class="section-header" style="margin-bottom:28px;">
-      <h2 style="font-size:1.4rem;">Related Sports</h2>
-    </div>
-    <div class="related-grid">
-      <a href="/handball-tactics-board/" class="related-link">Handball Tactics Board</a>
-      <a href="/beach-handball-tactics-board/" class="related-link">Beach Handball Tactics Board</a>
-      <a href="/basketball-tactics-board/" class="related-link">Basketball Tactics Board</a>
-      <a href="/korfball-tactics-board/" class="related-link">Korfball Tactics Board</a>
-      <a href="/tennis-tactics-board/" class="related-link">Tennis Tactics Board</a>
-      <a href="/" class="related-link">← CourtDraw Home</a>
-      <a href="/sports/" class="related-link">All 33 Sports →</a>
-    </div>
-    <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/netball/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">rotation planner for netball</a></p>
-  </div>
-</section>
-
-<section class="sp-section sp-related" style="padding:0 0 56px;">
-  <div class="container">
-    <div class="section-header" style="margin-bottom:28px;">
-      <h2 style="font-size:1.4rem;">Coaching Guides</h2>
-    </div>
-    <div class="related-grid">
-      <a href="/guides/how-to-build-a-training-session-plan/" class="related-link">Build a Training Session Plan</a>
-      <a href="/guides/how-to-build-a-reusable-coaching-play-library/" class="related-link">Build a Reusable Play Library</a>
-      <a href="/guides/digital-vs-whiteboard-coaching/" class="related-link">Digital vs. Whiteboard Coaching</a>
-      <a href="/community" class="related-link">Community Plays Library</a>
-      <a href="/guides/" class="related-link">All Coaching Guides →</a>
-    </div>
-  </div>
-</section>
-
 
 <section class="sp-section sp-plays">
     <div class="container">
@@ -461,12 +426,161 @@
     </div>
   </section>
 
+<section class="sp-section sp-benefits">
+  <div class="container three">
+      <div class="box">
+        <h2>All seven positions, GS to GK</h2>
+        <p>Both teams stand ready for a centre pass, with the letters of their bibs. Drag any player.</p>
+      </div>
+      <div class="box">
+        <h2>Everybody knows the next lead</h2>
+        <p>Share the play by link, and your players look up their run before the match, on any phone.</p>
+      </div>
+      <div class="box">
+        <h2>Start from a netball play</h2>
+        <p>Open the centre pass to WA, the goal-line throw-in or a way to defend the centre pass, then change it for your team.</p>
+      </div>
+  </div>
+</section>
+
+<section class="sp-section sp-how steps">
+  <div class="container">
+    <div class="section-header">
+      <h2>How to Draw a Netball Play Online</h2>
+    </div>
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <h3>Open the court</h3>
+        <p>GS, GA, WA, C, WD, GD and GK are on it for both teams. Drag them where the play begins.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <h3>Draw the play</h3>
+        <p>Draw passes as solid arrows and leads as dashed arrows, or open a ready-made play and change it.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <h3>Send it</h3>
+        <p>Tap Share and send the link to your team, or save the play for later.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sp-section sp-plans">
+  <div class="container">
+    <div class="section-header">
+      <h2>What Is Free, and What Pro Adds</h2>
+    </div>
+    <div class="three">
+      <div class="box">
+        <h3>Free</h3>
+        <ul><li>One court of your choice, for example netball.</li><li>3 saved plays</li><li>Watch 2 plays in each of 15 sports move, step by step</li><li>Every ready-made play to open</li><li>Formations</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
+      </div>
+      <div class="box">
+        <h3>Pro adds</h3>
+        <ul><li>All 38 courts</li><li>Watch all 80 plays move, step by step</li><li>Training Sessions: plan it, start it on court, send it by link</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
+      </div>
+    </div>
+    <p class="plans-line">Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.</p>
+  </div>
+</section>
+
+<section class="sp-section sp-content">
+  <div class="container">
+    <div class="sp-body">
+<p>Netball's strict positional zones and footwork rule make spatial awareness the sport's central coaching challenge. Players need to understand not just where to move but exactly how much space is available in each zone. The netball court in CourtDraw has the three thirds, both goal circles and the centre circle, and the seven positions are written on the players. Draw your centre passes, your circle feeds and your press, and share them before the match.</p>
+<h2>Centre Pass Patterns</h2>
+<p>After every goal the game starts again with a centre pass, and the two teams take it in turns. The pass has to be received in the centre third. In a good pattern two or three players break at different times or into different spaces, so that C always has a clear lead:</p>
+<ul>
+<li><strong>WA cut</strong> — Wing Attack (WA) waits behind the transverse line, breaks into the centre third on the whistle and receives from Centre (C). The next pass goes to Goal Attack (GA), who cuts infield in the goal third.</li>
+<li><strong>Double lead</strong> — both GA and WA make simultaneous drives in different directions, forcing the opponent's defensive pair to choose one.</li>
+<li><strong>Stack and split</strong> — GA and WA start together ("stack") then split in opposite directions simultaneously, creating two leads from one starting position.</li>
+</ul>
+<p>Draw each pattern showing the starting positions, the movement arrows, the pass timing, and the court zone boundaries that constrain each movement.</p>
+<h2>Circle Edge Attack</h2>
+<p>C and WA may not enter the goal circle, so the last pass usually comes from its edge. Three movements to draw:</p>
+<ul>
+<li><strong>GA driving post</strong> — GA drives toward the post, creating space for Goal Shooter (GS) to receive at the circle edge; if the pass goes to GS, GA drives for the rebound position.</li>
+<li><strong>Double-post attack</strong> — GS and GA both position in the circle, one near the edge and one near the post. The pass to the first opens a short pass to the second, who has the easier shot.</li>
+<li><strong>Roll around the circle</strong> — GA rolls from the outside of the circle edge around the defender to receive a pass from Wing Attack on the move.</li>
+</ul>
+<h2>Defensive Systems</h2>
+<p>Netball defence is primarily one-on-one, but the 0.9 m rule (defenders must stand at least 0.9 m, three feet, from the ball-holder) creates specific coaching challenges. Diagram the correct defensive position and show how it shifts when the ball is passed — the defender must rotate immediately to be at the right distance from the new ball-holder, who has three seconds to pass or shoot.</p>
+<p>The <strong>defensive press</strong> — applying pressure from the centre circle outward to disrupt the centre pass — involves the whole team in the first two passes. Draw where C, WD and GD try to win the ball and where they go if the pass gets through. GK stays in the goal third and waits for the long ball.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sp-section sp-faq">
+  <div class="container">
+    <div class="section-header">
+      <h2>Netball Tactics Board — Questions</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <h3>Is there a free netball tactics board?</h3>
+        <p>Yes. CourtDraw is free on one court of your choice, for example netball, with 3 saved plays and sharing by link. You don&#39;t need an account or a card to start.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I draw netball plays online?</h3>
+        <p>Open the netball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Are the netball positions on the players?</h3>
+        <p>Yes. GS, GA, WA, C, WD, GD and GK are written on both teams. You can also rename a player, for example with a first name.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does it keep players in their own areas?</h3>
+        <p>No. You can drag a player anywhere, so check that WA stays out of the goal circle and GK in the goal third.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does it work on iPad and offline?</h3>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sp-section sp-related" style="padding:56px 0;">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:28px;">
+      <h2 style="font-size:1.4rem;">Related Sports</h2>
+    </div>
+    <div class="related-grid">
+      <a href="/handball-tactics-board/" class="related-link">Handball Tactics Board</a>
+      <a href="/beach-handball-tactics-board/" class="related-link">Beach Handball Tactics Board</a>
+      <a href="/basketball-tactics-board/" class="related-link">Basketball Tactics Board</a>
+      <a href="/korfball-tactics-board/" class="related-link">Korfball Tactics Board</a>
+      <a href="/tennis-tactics-board/" class="related-link">Tennis Tactics Board</a>
+      <a href="/" class="related-link">← CourtDraw Home</a>
+      <a href="/sports/" class="related-link">All 33 Sports →</a>
+    </div>
+    <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/netball/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">rotation planner for netball</a></p>
+  </div>
+</section>
+
+<section class="sp-section sp-related" style="padding:0 0 56px;">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:28px;">
+      <h2 style="font-size:1.4rem;">Coaching Guides</h2>
+    </div>
+    <div class="related-grid">
+      <a href="/guides/how-to-build-a-training-session-plan/" class="related-link">Build a Training Session Plan</a>
+      <a href="/guides/how-to-build-a-reusable-coaching-play-library/" class="related-link">Build a Reusable Play Library</a>
+      <a href="/guides/digital-vs-whiteboard-coaching/" class="related-link">Digital vs. Whiteboard Coaching</a>
+      <a href="/community" class="related-link">Community Plays Library</a>
+      <a href="/guides/" class="related-link">All Coaching Guides →</a>
+    </div>
+  </div>
+</section>
+
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
-    <h2>Start Drawing <span class="gradient-text">Netball Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
-    <a href="/courtdraw-app.html?court=netball" class="btn btn-primary btn-lg">Open Netball Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <h2>Start Drawing Netball Plays Free</h2>
+    <p>Free on one court. No download, no account, no card.</p>
+    <a href="/app?court=netball" class="btn btn-primary btn-lg">Start Drawing Free</a>
   </div>
 </section>
 
@@ -536,6 +650,31 @@
     </div>
   </div>
 </footer>
+
+<!-- moving -->
+<script>
+// The play at the top runs once, when the page is there and somebody can see it.
+addEventListener('load', function () {
+  var picture = document.querySelector('.picture'), again = document.getElementById('hero-again'), says = [].slice.call(document.querySelectorAll('.hero-say p')), moves = JSON.parse(document.getElementById('hero-moves').textContent), s = document.createElement('script');
+  s.src = '/src/play-motion.js';
+  s.onload = function () {
+    var motion = playMotion({ moves: moves, read: moves.read, svgs: [].slice.call(picture.querySelectorAll('[data-moves]')), show: function (now) {
+      says.forEach(function (p, i) { p.classList.toggle('now', i === now.at); });
+      again.classList.toggle('on', now.over && !now.playing);
+    } });
+    picture.classList.add('ready');
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
+    if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
+    // It rests while it is out of sight.
+    new IntersectionObserver(function (seen) {
+      var inView = seen[seen.length - 1].isIntersecting;
+      if (inView && !motion.playing() && !motion.over()) motion.play(); else if (!inView && motion.playing()) motion.stop();
+    }, { threshold: 0.35 }).observe(picture.querySelector('.device'));
+  };
+  document.head.appendChild(s);
+});
+</script>
+<!-- /moving -->
 
 </body>
 </html>

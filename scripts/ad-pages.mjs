@@ -1,5 +1,5 @@
 // The pages of sports with a play that moves at the top: basketball and football,
-// where our ads lead to, futsal and volleyball. The texts are here; the pictures
+// where our ads lead to, futsal, volleyball, handball, ice hockey and netball. The texts are here; the pictures
 // come from the library and the formations of the app; the coaching sections, the
 // menu and the footer are kept as they stand in the page.
 //
@@ -148,6 +148,126 @@ export const AD = {
       [/A well-deployed libero allows both outside hitters to focus entirely on attacking[\s\S]*?firepower\./, 'A strong passer as libero can take a larger part of the court in serve receive, so the outside hitters have less to pass.'],
     ],
   },
+  Handball: {
+    file: 'handball-tactics-board/index.html', board: '/app?court=handball',
+    title: 'Handball Tactics Board Online, Free | CourtDraw',
+    about: 'Draw handball plays in your browser: 6-0 defence, fast break, pivot screen. The players are already on the court. Free on one court, no account.',
+    small: 'Free online handball tactics board', h1: 'Handball Tactics Board and Formation Maker',
+    line: 'Draw your defence, your fast break and your attack, and send them to your team by link.',
+    button: 'Start Drawing Free', play: ['handball_60_defence', 'Open the 6-0 Defence'],
+    under: 'Free on one court. No download, no account, no card.',
+    formations: 'handball', picture: { more: '/plays/#handball', alt: 'A 6-0 defence drawn on a handball court in CourtDraw: one defender steps out to the player with the ball and the others move across to close the gap.' },
+    benefits: [
+      ['Attack or defence, ready to move', 'Pick a 6-0, a 5-1 or a 3-3 attack, and drag each player from there.'],
+      ['Nobody has to guess the shift', 'Show who steps out and who closes the gap. Your players open the link on their phone, without an account.'],
+      ['Start from a handball play', 'Open the fast break, the pivot screen or the attack on the gaps, then change it for your team.']],
+    how: ['How to Draw a Handball Play Online', [
+      ['Open the court', 'Seven players a side are already on it. Drag them to the 6-metre line or to the backcourt.'],
+      ['Draw the play', 'Solid arrows are passes, dashed arrows are runs. Or begin with a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
+    free: ['One court of your choice, for example handball.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
+    faq: [
+      ['Is there a free handball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example handball, with 3 saved plays and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw handball plays online?', 'Open the handball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Which handball formations are ready to use?', 'For the defence 6-0, 5-1 and 4-2, for the attack 3-3 and 4-2, each with a goalkeeper. For a 3-2-1, drag the defenders into place.'],
+      ['Is there a beach handball court too?', 'Yes, beach handball has a court and a team of its own. Free covers one court of your choice, Pro opens them all.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Handball Plays Free',
+    // What stood here did not hold to the rules, or was a number nobody has measured.
+    words: [
+      [/all six defenders on or just inside the 6-metre line, forming a compact wall\.[\s\S]*?between positions\./, 'all six defenders stand just outside the 6-metre line, closest together in the middle. Show who steps out to the ball and how the others move across when it is passed.'],
+      [/aggressive man-to-man hybrid; one defender at 9m, two at 7m, three at 6m\./, 'three lines: one defender in front, two behind, three at the 6-metre line. It attacks the ball further out and leaves more space behind.'],
+      [/and one pivot inside or near the 6-metre line\. Every attack pattern is a variant of how these six positions interact:/, 'and one pivot at the 6-metre line, between the defenders. Most attacks are built from a few movements of these six:'],
+      [/the player receiving after the cross has a half-second of separation to shoot\./, 'if the defenders hesitate, the player who receives after the cross is free to shoot.'],
+      [/when a wing player cuts inside after their marker pushes the 6-metre line, creating a run behind the defence; show the wing's cut path and the trigger pass from the centre-back\./, 'the wing leaves the corner without the ball and runs along the 6-metre line between the defenders, to become a second pivot. Show the path of the wing and the pass that starts the run.'],
+      [/The fast break is handball's highest-percentage scoring opportunity — a transition directly from defence to a numerical advantage before the opposition defence can reset:/, 'The fast break goes straight from defence to attack, before the other team is back and in order:'],
+      [/the goalkeeper or pivoting defender targets them with a long outlet pass\. Show the wing's run path, the pass target zone, and the finish angle at the post\./, 'the goalkeeper throws long into the run. Show the path of the wing, where the ball should come down, and how the wing cuts in for a better angle.'],
+      [/The 7-metre throw is a guaranteed shooting opportunity and should be rehearsed as a tactical element\.[\s\S]*?aim left\./, 'At a 7-metre throw only the goalkeeper stands between the shooter and the goal. All the other players are outside the 9-metre line. Draw where yours stand, who goes for the rebound, and who runs back first if the goalkeeper saves it.'],
+    ],
+  },
+  'Ice Hockey': {
+    file: 'ice-hockey-tactics-board/index.html', matchDay: ['ice-hockey', 'line sheet for ice hockey'], board: '/app?court=ice_hockey',
+    title: 'Ice Hockey Whiteboard Online: Draw Plays Free | CourtDraw',
+    about: 'Draw hockey plays on a rink in your browser. Open a breakout, a forecheck or a power play and change it. Free on one rink, no download, no account.',
+    small: 'Free online hockey whiteboard', h1: 'Ice Hockey Tactics Board and Play Designer',
+    line: 'Draw breakouts, forechecks and power plays, and send them to your team by link.',
+    button: 'Start Drawing Free', play: ['icehockey_umbrella', 'Open the Umbrella Power Play'],
+    under: 'Free on one rink. No download, no account, no card.',
+    formations: 'ice_hockey', picture: { more: '/plays/#ice-hockey', alt: 'An umbrella power play drawn on a rink in CourtDraw: the puck goes around the top from left to right, two players move to the net and the right winger shoots.' },
+    benefits: [
+      ['Your lines on the ice', 'Put both teams in a 2-1-2, a trap, a power play or a penalty kill, then drag any player.'],
+      ['Seen before the puck drops', 'Send the play by link the night before. Players open it on their phone, with nothing to install.'],
+      ['Start from a hockey play', 'Open the breakout up the boards, the 2-1-2 forecheck or the 2-on-1 rush, then change it for your team.']],
+    how: ['How to Draw a Hockey Play Online', [
+      ['Open the rink', 'Five skaters and a goalie for each team are already on it. Drag them where the play starts.'],
+      ['Draw the play', 'Use solid arrows for the puck and dashed arrows for skating, or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
+    free: ['One court of your choice, for example the ice hockey rink.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
+    faq: [
+      ['Is there a free ice hockey tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the ice hockey rink, with 3 saved plays and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw ice hockey plays online?', 'Open the rink, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the puck, dashed arrows show where a player skates. Then save the play or share it by link.'],
+      ['Which hockey systems are ready to use?', 'As formations the 2-1-2, the 1-2-2 trap, the umbrella power play and the box penalty kill. As plays also a breakout, a 2-on-1 rush and a 1-3-1 power play.'],
+      ['Can I use it on the bench?', 'Yes. Full screen shows only the rink and your drawing on a phone or tablet. It is free.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Hockey Plays Free',
+    // What stood here mixed up systems, or was not the same as our own plays.
+    words: [
+      [/Ice hockey's speed makes tactical understanding impossible to develop during play alone\.[\s\S]*?for precise tactical diagrams\./, "Ice hockey's speed leaves no time to explain a system during play. Draw the breakout, the forecheck and the power play before practice, and every player knows where to skate. The rink in CourtDraw has the blue lines, the face-off circles, the creases and the goal lines."],
+      [/moves the puck from the defensive zone to the neutral or offensive zone\. Two main systems:/, 'brings the puck out of the defensive zone. The defenseman who gets the puck first has a few choices:'],
+      [/defenseman retrieves the puck behind the net, skates around the net \(&quot;wheels&quot;\)|defenseman retrieves the puck behind the net, skates around the net \("wheels"\)/, 'the defenseman picks up the puck and skates it around the back of the net ("wheels")'],
+      [/and outlets to the near-side winger on the boards\. Show the D's retrieval path, the winger's position below the red line, and the outlet pass timing\./, 'then passes to the winger on that side or carries it out. Show the path behind the net, the winger at the boards and the moment of the pass.'],
+      [/<strong>Direct breakout<\/strong> — defenseman retrieves and passes directly to the far-side winger[\s\S]*?each is preferred\./, '<strong>Direct breakout</strong> — the defenseman turns and passes at once: up the boards to the winger on the same side, to the center who comes back low in the middle, or behind the net to the other defenseman. Draw all three and say which one you want against one forechecker and against two.'],
+      [/Also show the breakout failure option — if the outlets are covered, the defenseman circles back and restarts; diagram this "re-group" as a deliberate tactical choice rather than a mistake\./, 'Also show what happens when nobody is open: the defenseman stops behind the net, the others come back to their places, and the breakout starts again.'],
+      [/two forwards take the high boards position, two defensemen hold the blue line\. Conservative but effective against teams that dump the puck out\./, 'two forwards wait higher up near the boards, two defensemen stay at the blue line. A careful system: few odd-man rushes against you, but less pressure on the puck.'],
+      [/two forwards chase hard, center supports in the middle, defensemen pinch aggressively to prevent easy exits\. High-risk, high-reward; diagram the defensive recovery positions if the forecheck is broken\./, 'two forwards go deep after the puck, the third stays high in the middle, and the defensemen hold the blue line. It wins more pucks and leaves more ice behind, so draw who skates back first when it is beaten.'],
+      [/<strong>2-3 trap<\/strong> — two forwards forecheck lightly, three players hold the neutral zone\. Most effective when protecting a lead late in a game\./, '<strong>2-3 forecheck</strong> — two forwards forecheck and the third drops back in line with the defensemen, so three players wait when the puck comes out. Often used to protect a lead.'],
+      [/the power play is ice hockey's most structured tactical situation\. Two standard formations:/, 'a team has time to set up. Three formations that many teams use:'],
+      [/<strong>Umbrella \(1-3-1\)<\/strong> — [\s\S]*?cycles the puck\./, '<strong>Umbrella</strong> — one defenseman in the middle at the top, a player on each side and two near the net. The puck goes around the top until there is a lane for a shot, with a screen and a rebound in front.</li>\n<li><strong>1-3-1</strong> — one defenseman at the point, three players across the middle and one in front of the net. The puck goes from side to side and into the slot.'],
+      [/<strong>Overload \(2-1-2\)<\/strong> — [\s\S]*?shot option\./, '<strong>Overload</strong> — three players on one side: at the point, at the boards and below the goal line, with one more in front of the net. Show the short passes on that side and the pass across to the free defenseman.'],
+      [/the two common formations \(box kill and diamond kill\) and the aggressive clearing options from each zone of the ice\./, 'the box, and the diamond against an umbrella or a 1-3-1, and where each player clears the puck.'],
+      [/Two defensive zone systems compete at all levels of hockey:/, 'There are two ways to defend your own zone, and many teams mix them:'],
+      [/show the zones and the hand-off protocol when an opponent moves from one zone to another\./, 'show the areas, and who takes an opponent who moves from one to the next.'],
+      [/show the assignments by number and how these switch after a line change\./, 'show who takes whom, and what happens when two attackers cross.'],
+    ],
+  },
+  Netball: {
+    file: 'netball-tactics-board/index.html', matchDay: ['netball', 'rotation planner for netball'], board: '/app?court=netball',
+    title: 'Netball Tactics Board & Whiteboard Online | CourtDraw',
+    about: 'Free netball board with all seven positions on the court. Draw a centre pass or a circle feed, or open a ready-made play. No download, no account.',
+    small: 'Free online netball tactics board', h1: 'Netball Tactics Board and Play Designer',
+    line: 'Draw centre passes and circle feeds, and send them to your team by link.',
+    button: 'Start Drawing Free', play: ['netball_circle_feed', 'Open Feed the Circle'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#netball', alt: 'A circle feed drawn on a netball court in CourtDraw: C passes wide to WA, who feeds GS inside the circle for the shot while GA moves in for the rebound.' },
+    benefits: [
+      ['All seven positions, GS to GK', 'Both teams stand ready for a centre pass, with the letters of their bibs. Drag any player.'],
+      ['Everybody knows the next lead', 'Share the play by link, and your players look up their run before the match, on any phone.'],
+      ['Start from a netball play', 'Open the centre pass to WA, the goal-line throw-in or a way to defend the centre pass, then change it for your team.']],
+    how: ['How to Draw a Netball Play Online', [
+      ['Open the court', 'GS, GA, WA, C, WD, GD and GK are on it for both teams. Drag them where the play begins.'],
+      ['Draw the play', 'Draw passes as solid arrows and leads as dashed arrows, or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
+    free: ['One court of your choice, for example netball.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
+    faq: [
+      ['Is there a free netball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example netball, with 3 saved plays and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw netball plays online?', 'Open the netball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Are the netball positions on the players?', 'Yes. GS, GA, WA, C, WD, GD and GK are written on both teams. You can also rename a player, for example with a first name.'],
+      ['Does it keep players in their own areas?', 'No. You can drag a player anywhere, so check that WA stays out of the goal circle and GK in the goal third.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Netball Plays Free',
+    // What stood here did not hold to the rules.
+    words: [
+      [/CourtDraw's netball board shows all seven court zones with position labels so you can diagram centre-pass patterns, circle-edge attack combinations, and defensive press systems accurately and share them before every match\./, 'The netball court in CourtDraw has the three thirds, both goal circles and the centre circle, and the seven positions are written on the players. Draw your centre passes, your circle feeds and your press, and share them before the match.'],
+      [/Every goal begins with a centre pass, and elite teams have multiple rehearsed patterns to give them an early advantage\. A centre pass pattern involves two or three players making coordinated drives from their zones to create a clear lead for the first pass:/, 'After every goal the game starts again with a centre pass, and the two teams take it in turns. The pass has to be received in the centre third. In a good pattern two or three players break at different times or into different spaces, so that C always has a clear lead:'],
+      [/Wing Attack \(WA\) cuts sharply across toward the transverse line; Centre \(C\) passes; WA immediately passes to Goal Attack \(GA\) who has driven into the centre third\./, 'Wing Attack (WA) waits behind the transverse line, breaks into the centre third on the whistle and receives from Centre (C). The next pass goes to Goal Attack (GA), who cuts infield in the goal third.'],
+      [/The shooting circle edge is where most attacking play is created\. Key circle-edge principles to diagram:/, 'C and WA may not enter the goal circle, so the last pass usually comes from its edge. Three movements to draw:'],
+      [/one high and one low; the pass to the high player opens a quick pass to the low player who has the clearest shot\./, 'one near the edge and one near the post. The pass to the first opens a short pass to the second, who has the easier shot.'],
+      [/all players in their zones attempting to intercept or disrupt the first two passes\. Draw the press triggers, the recovery positions if the press fails, and the off-ball interception positions for WD, GD, and GK\./, 'the whole team in the first two passes. Draw where C, WD and GD try to win the ball and where they go if the pass gets through. GK stays in the goal third and waits for the long ball.'],
+    ],
+  },
 };
 
 const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
@@ -233,6 +353,9 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
   const put = (text, re, to) => { if (!re.test(text)) throw new Error(`${ad.file}: ${re} is not there`); return text.replace(re, typeof to === 'function' ? to : () => to); };
   const link = `<a href="${ad.board}" class="btn btn-primary btn-lg">${ad.button}</a>`;
   const { picture: pic } = ad, top = movingPicture(plays, ad.play[0], esc);
+  // A play close to the goal is wider than it is high, also on an upright phone.
+  const [, , across, high] = top.upright('', '').match(/viewBox="([^"]*)"/)[1].split(' ').map(Number), shape = across / high;
+  const broad = shape > 1.1 ? `    .device .upright { height: min(420px, 74vw, calc((100vw - 70px) / ${shape.toFixed(3)})); }\n    @media (min-width: 1000px) { .device .wide { height: 420px; } }\n` : '';
   // The formations of the app stand in the first box: under the picture they push the play down on a phone.
   const chipsOf = court => `\n      <ul class="chips">${getFormations(court).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>`;
   const item = ([h, p], tag) => `<${tag}>${heading(h)}</${tag}>\n        <p>${esc(p)}</p>`;
@@ -250,7 +373,7 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
   for (const [re, to] of ad.words) coaching = coaching.replace(re, to);
   // Below the other sports: the page of Match Day for this one, when there is one.
   const line = ad.matchDay && `\n    <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/${ad.matchDay[0]}/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">${ad.matchDay[1]}</a></p>`;
-  let related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].trim().replace(/\n *<p class="match-day-link"[\s\S]*?<\/p>/, '');
+  let related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].replace(/<section class="sp-section sp-plays"[\s\S]*?<\/section>/g, '').trim().replace(/\n *<p class="match-day-link"[\s\S]*?<\/p>/, '');
   if (line) related = put(related, /(?=\n {2}<\/div>\n<\/section>)/, line);
 
   const steps = `<section class="sp-section sp-benefits">
@@ -352,7 +475,7 @@ ${related}
     return a + JSON.stringify(data, null, 2).replace(/</g, '\\u003c') + z;
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
-  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
+  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
   page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${START}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=/g, 'href="/app?court=');
 }
