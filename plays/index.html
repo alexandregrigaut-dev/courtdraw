@@ -276,8 +276,8 @@
 <section class="pl-top">
   <div class="container">
     <h1>Coaching Plays, Step by Step</h1>
-    <p class="pl-when">Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 15 sports move for free, with Pro all 80 plays move.</p>
-    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (80)</option><option value="basketball">Basketball (12)</option><option value="american-football">American Football (5)</option><option value="ice-hockey">Ice Hockey (6)</option><option value="field-hockey">Field Hockey (4)</option><option value="football">Football (11)</option><option value="rugby-union">Rugby (4)</option><option value="tennis">Tennis (5)</option><option value="futsal">Futsal (4)</option><option value="volleyball">Volleyball (6)</option><option value="handball">Handball (4)</option><option value="padel">Padel (4)</option><option value="pickleball">Pickleball (5)</option><option value="badminton">Badminton (4)</option><option value="netball">Netball (4)</option><option value="lacrosse">Lacrosse (2)</option></select></p>
+    <p class="pl-when">Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 15 sports move for free, with Pro all 91 plays move.</p>
+    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (91)</option><option value="basketball">Basketball (15)</option><option value="american-football">American Football (6)</option><option value="ice-hockey">Ice Hockey (6)</option><option value="field-hockey">Field Hockey (4)</option><option value="football">Football (14)</option><option value="rugby-union">Rugby (4)</option><option value="tennis">Tennis (5)</option><option value="futsal">Futsal (8)</option><option value="volleyball">Volleyball (6)</option><option value="handball">Handball (4)</option><option value="padel">Padel (4)</option><option value="pickleball">Pickleball (5)</option><option value="badminton">Badminton (4)</option><option value="netball">Netball (4)</option><option value="lacrosse">Lacrosse (2)</option></select></p>
     <script>(function () {
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
       function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; }); }
@@ -347,6 +347,21 @@
           <div class="play-card-name"><a href="/plays/basketball/press-break/">Press Break</a><span class="pl-sport">Basketball</span></div>
           <p class="play-card-desc">Use it after a basket of the other team, when they press all over the court and want to trap the first pass.</p>
         </div>
+        <div class="play-card" data-sport="basketball">
+          <a href="/plays/basketball/3-on-2-fast-break/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_3_on_2.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/basketball/3-on-2-fast-break/"><span style="white-space:nowrap">3-on-2</span> Fast Break</a><span class="pl-sport">Basketball</span></div>
+          <p class="play-card-desc">Use it after a steal or a long rebound, when only two defenders are back.</p>
+        </div>
+        <div class="play-card" data-sport="basketball">
+          <a href="/plays/basketball/sideline-out-of-bounds/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_sideline_line.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/basketball/sideline-out-of-bounds/">Sideline Out of Bounds</a><span class="pl-sport">Basketball</span></div>
+          <p class="play-card-desc">Use it when you get the ball at the side in the frontcourt and want a layup instead of a restart.</p>
+        </div>
+        <div class="play-card" data-sport="basketball">
+          <a href="/plays/basketball/pass-and-screen-away/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/basketball_screen_away.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/basketball/pass-and-screen-away/">Pass and Screen Away</a><span class="pl-sport">Basketball</span></div>
+          <p class="play-card-desc">Use it when your players stand and watch after they have passed the ball.</p>
+        </div>
         <div class="play-card" data-sport="american-football">
           <a href="/plays/american-football/double-slants/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/amfootball_double_slants.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/american-football/double-slants/">Double Slants</a><span class="pl-sport">American Football<b class="pl-moves">Moves free</b></span></div>
@@ -371,6 +386,11 @@
           <a href="/plays/american-football/flood-concept/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/amfootball_flood_right.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/american-football/flood-concept/">Flood Right</a><span class="pl-sport">American Football</span></div>
           <p class="play-card-desc">Use it against a zone defense: two defenders on one side cannot cover three receivers at three depths.</p>
+        </div>
+        <div class="play-card" data-sport="american-football">
+          <a href="/plays/american-football/shotgun-curl-flat/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/amfootball_curl_flat.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/american-football/shotgun-curl-flat/">Shotgun Curl-Flat</a><span class="pl-sport">American Football</span></div>
+          <p class="play-card-desc">Use it as the first pass from the shotgun: QB sees the whole field and has to watch only one defender.</p>
         </div>
         <div class="play-card" data-sport="ice-hockey">
           <a href="/plays/ice-hockey/umbrella-power-play/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/icehockey_umbrella.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
@@ -477,6 +497,21 @@
           <div class="play-card-name"><a href="/plays/football/4v2-rondo/">4v2 Rondo</a><span class="pl-sport">Football</span></div>
           <p class="play-card-desc">Use it at the start of a session, or whenever your players look at the ball instead of the next pass.</p>
         </div>
+        <div class="play-card" data-sport="football">
+          <a href="/plays/football/throw-in-routine/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/football_throw_in.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/football/throw-in-routine/">Throw-In Down the Line</a><span class="pl-sport">Football</span></div>
+          <p class="play-card-desc">Use it when your throw-ins in the attacking half keep going back to the opponents.</p>
+        </div>
+        <div class="play-card" data-sport="football">
+          <a href="/plays/football/wide-free-kick-routine/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/football_wide_free_kick.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/football/wide-free-kick-routine/">Wide Free Kick to the Far Post</a><span class="pl-sport">Football</span></div>
+          <p class="play-card-desc">Use it when you get a free kick at the side that is too wide for a shot.</p>
+        </div>
+        <div class="play-card" data-sport="football">
+          <a href="/plays/football/switching-the-play/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/football_switch_play.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/football/switching-the-play/">Switching the Play</a><span class="pl-sport">Football</span></div>
+          <p class="play-card-desc">Use it when the opponents crowd the side where the ball is.</p>
+        </div>
         <div class="play-card" data-sport="rugby-union">
           <a href="/plays/rugby-union/blitz-defence/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/rugby_line_speed.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/rugby-union/blitz-defence/">Blitz Defence</a><span class="pl-sport">Rugby<b class="pl-moves">Moves free</b></span></div>
@@ -541,6 +576,26 @@
           <a href="/plays/futsal/press-the-first-pass/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/futsal_press_first_pass.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
           <div class="play-card-name"><a href="/plays/futsal/press-the-first-pass/">Press the First Pass</a><span class="pl-sport">Futsal</span></div>
           <p class="play-card-desc">Use it when their goalkeeper likes to throw the ball short.</p>
+        </div>
+        <div class="play-card" data-sport="futsal">
+          <a href="/plays/futsal/3-1-rotation/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/futsal_31_rotation.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/futsal/3-1-rotation/"><span style="white-space:nowrap">3-1</span> Rotation</a><span class="pl-sport">Futsal</span></div>
+          <p class="play-card-desc">Use it against a team that marks one-on-one and follows every run.</p>
+        </div>
+        <div class="play-card" data-sport="futsal">
+          <a href="/plays/futsal/2-2-formation/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/futsal_22_formation.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/futsal/2-2-formation/"><span style="white-space:nowrap">2-2</span> Formation</a><span class="pl-sport">Futsal</span></div>
+          <p class="play-card-desc">Use it with a team that has no strong pivot, or when your players find the 3-1 too difficult.</p>
+        </div>
+        <div class="play-card" data-sport="futsal">
+          <a href="/plays/futsal/kick-in-routine/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/futsal_kick_in.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/futsal/kick-in-routine/">Kick-In Routine</a><span class="pl-sport">Futsal</span></div>
+          <p class="play-card-desc">Use it when you get kick-ins near the other goal and only play them back.</p>
+        </div>
+        <div class="play-card" data-sport="futsal">
+          <a href="/plays/futsal/diamond-defence/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/futsal_diamond.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/futsal/diamond-defence/">Diamond Defence</a><span class="pl-sport">Futsal</span></div>
+          <p class="play-card-desc">Use it when the other team plays through your middle too easily.</p>
         </div>
         <div class="play-card" data-sport="volleyball">
           <a href="/plays/volleyball/5-1-rotation/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/volleyball_51_rotation.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
