@@ -142,6 +142,12 @@ for (const size of ['smallest phone', 'iPhone', 'phone on its side', 'iPad', 'co
   await page.click('#pw-free > :first-child'); await page.waitForFunction(() => document.querySelector('#watch-window.open:not(.loading)')); same([await isOpen(page, 'modal-paywall'), await page.textContent('.ww-name'), await isOpen(page, 'community-library-modal')], [false, 'Pick and Roll', true], 'the free play'); await page.waitForTimeout(900);
   same(await events(page, 'play_watched'), [{ play_id: FREE_PLAY, access: 'free', place: 'community' }], 'watched'); await page.click('.ww-close'); assert(await isOpen(page, 'community-library-modal'), 'the list is gone'); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
+test('on a slow device too the first step reaches its end before it begins again', async () => {
+  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await page.evaluate(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 200); window.cancelAnimationFrame = clearTimeout; });
+  await page.evaluate(id => askToWatch(id, 'board'), PRO_PLAY); await page.waitForFunction(() => document.querySelector('.pw-back [data-ball]') && document.querySelector('.pw-step').textContent);
+  const rests = await page.evaluate(async () => { const at = () => [...document.querySelectorAll('.pw-back [data-t], .pw-back [data-ball]')].map(g => g.getAttribute('transform')).join(), start = at(), rests = [], until = performance.now() + 22000; let k = start, t = performance.now(); while (performance.now() < until && rests.length < 2) { await new Promise(r => setTimeout(r, 40)); const now = at(); if (now === k) continue; if (k !== start && performance.now() - t >= 1500) rests.push(k); k = now; t = performance.now(); } return rests; });
+  assert(rests.length === 2 && rests[0] === rests[1], `it came to rest ${rests.length} times`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+});
 test('the Pro window names the step that moved as the page of the play counts it, for every play of Pro', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half');
   const wrong = await page.evaluate(async ids => { const bad = []; for (const id of ids) { askToWatch(id, 'board'); for (let i = 0; i < 100 && !document.querySelector('.pw-step').textContent; i++) await new Promise(r => setTimeout(r, 20));
