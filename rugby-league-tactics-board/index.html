@@ -188,6 +188,7 @@
     .how-step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
     .how-step p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
     .plays-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    @media (min-width: 900px) { .plays-grid.five { grid-template-columns: repeat(6, 1fr); } .five > * { grid-column: span 2; } .five > :nth-child(4) { grid-column: 2 / span 2; } }
     .play-card { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; transition: border-color .18s; }
     .play-card:hover { border-color: var(--accent); }
     .play-card-board { display: block; aspect-ratio: 5 / 3; overflow: hidden; margin: -24px -24px 18px; border-radius: var(--radius) var(--radius) 0 0; }
@@ -281,7 +282,7 @@
         <h2 class="gradient-text">Ready-Made Rugby League Plays</h2>
         <p>Open every play free, and watch 2 of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.</p>
       </div>
-      <div class="plays-grid">
+      <div class="plays-grid five">
         <div class="play-card">
           <a href="/app?play=rugbyleague_dummy_half" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dummy-Half Run, Rugby League" width="100%"><title>Dummy-Half Run, Rugby League</title><rect width="1000" height="600" fill="#1a3a2a"/>
       <rect x="70" y="76" width="860" height="448" fill="#2d6a4f"/>

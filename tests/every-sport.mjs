@@ -57,6 +57,12 @@ const SAYS = {
 test('the homepage, the Pro window and the pages of the list say: for every sport, at least five in each', () => {
   none(Object.entries(SAYS).flatMap(([f, parts]) => parts.filter(p => !read(f).includes(p)).map(p => `${f}: ${p}`)));
 });
+// Our ads say how many plays there are: the pages they lead to say it where the plays are.
+test('the pages our ads lead to name the number of plays and of sports, in the part with the plays', () => {
+  const want = `<p>${LIBRARY.length} ready-made plays in ${new Set(LIBRARY.map(p => p.sport)).size} sports, at least five in each. `;
+  none(['basketball-tactics-board', 'football-tactics-board', 'pe-teachers'].filter(p => !(read(`${p}/index.html`).match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/) || [''])[0].includes(want)));
+  assert(read('index.html').includes(`<h2>${LIBRARY.length} Plays, Step by Step</h2>`), 'the homepage');
+});
 test('the descriptions for search engines stay short enough to be shown', () => {
   none(['plays/index.html'].flatMap(f => [...read(f).matchAll(/<meta (?:name|property)="(?:description|og:description|twitter:description)" content="([^"]*)"/g)].filter(m => m[1].length > 160).map(m => `${f}: ${m[1].length}`)));
 });
