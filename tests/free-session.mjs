@@ -151,19 +151,19 @@ test('it is saved on this device, and is there at the next visit', async () => {
 });
 test('it can be changed, as often as they like', async () => {
   const { ctx, page } = await open({ sessions: [session(1, 'Monday')] });
-  for (const name of ['Tuesday', 'Wednesday', 'Thursday']) { await sessionsButton(page); await press(page, '[title="Edit session"]'); await building(page); await add(page, 'game'); await page.fill('.sb-title', name); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same(await names(page), [name], 'changed'); await closed(page); }
+  for (const name of ['Tuesday', 'Wednesday', 'Thursday']) { await sessionsButton(page); await press(page, '[title="Edit training"]'); await building(page); await add(page, 'game'); await page.fill('.sb-title', name); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same(await names(page), [name], 'changed'); await closed(page); }
   same(await page.evaluate(() => state.savedSessions[0].plays.length), 4, 'blocks'); same(await page.locator('#modal-paywall.open').count(), 0, 'asked to pay'); await ctx.close();
 });
 test('after it was deleted there is room for another one', async () => {
-  const { ctx, page } = await open({ sessions: [session(1, 'Monday')] }); page.on('dialog', d => d.accept()); await sessionsButton(page); await press(page, '[title="Delete session"]'); same(await names(page), [], 'gone');
-  await press(page, named(page, 'New Session')); await building(page); await add(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await names(page)).length, 1, 'the new one'); await ctx.close();
+  const { ctx, page } = await open({ sessions: [session(1, 'Monday')] }); page.on('dialog', d => d.accept()); await sessionsButton(page); await press(page, '[title="Delete training"]'); same(await names(page), [], 'gone');
+  await press(page, named(page, 'New training')); await building(page); await add(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await names(page)).length, 1, 'the new one'); await ctx.close();
 });
 
 // ── The second one ──
 test('a second one: the preview window with the line, one button, and behind it the prices with the same line', async () => {
   for (const size of Object.keys(SCREENS)) for (const theme of ['dark', 'light']) {
     const { ctx, page } = await open({ size, theme, sessions: [session(1, 'Monday')] }); await sessionsButton(page); await page.locator('.session-row').waitFor(); assert(await page.locator('#session-list-view .pro-mark').isVisible(), 'the button does not say Pro');
-    await press(page, named(page, /New Session/)); await page.locator('#modal-feature-preview.open').waitFor(); await page.waitForFunction(() => document.querySelector('#fp-play svg')); await page.waitForTimeout(300);
+    await press(page, named(page, /New training/)); await page.locator('#modal-feature-preview.open').waitFor(); await page.waitForFunction(() => document.querySelector('#fp-play svg')); await page.waitForTimeout(300);
     assert(clean(await page.textContent('#fp-desc')).startsWith('You have your free training. With Pro you plan the whole season'), 'the line'); same(await page.locator('#modal-feature-preview button:visible:not(.fp-play):not(.modal-close)').allInnerTexts(), ['See pricing →'], `${size}: buttons`);
     same(await page.evaluate(() => { const b = document.querySelector('#fp-cta').getBoundingClientRect(), f = document.querySelector('.fp-body'); return [b.bottom <= innerHeight && b.height >= 43.5, f.scrollHeight <= f.clientHeight + 1]; }), [true, true], `${size}: it fits`);
     await press(page, '#fp-cta'); await page.locator('#modal-paywall.open').waitFor(); same(clean(await page.innerText('#paywall-reason')), LINE, 'the prices'); same((await count(page, 'paywall_shown')).map(e => e.source), ['feature:session'], 'source'); same(await names(page), ['Monday'], 'the first one'); same(page.wrong, [], 'errors'); await ctx.close();
@@ -177,14 +177,14 @@ test('a second one that was begun in time is not saved without Pro, and not lost
 });
 test('somebody whose Pro ended reads, starts and changes every session they have', async () => {
   const many = [session(1, 'Monday'), session(2, 'Tuesday'), session(3, 'Friday')]; const { ctx, page } = await open({ who: somebody(...many) }); await sessionsButton(page); await page.locator('.session-row').first().waitFor();
-  same(await page.locator('.session-row-name').allTextContents(), ['Friday', 'Tuesday', 'Monday'], 'the list'); await press(page, page.locator('[title="Edit session"]').nth(1)); await building(page); await add(page, 'game'); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same(await names(page), ['Monday', 'Tuesday', 'Friday'], 'after a change');
-  await press(page, page.locator('[title="Start session"]').first()); await page.locator('#session-run.open').waitFor(); same(page.wrong, [], 'errors'); await ctx.close();
+  same(await page.locator('.session-row-name').allTextContents(), ['Friday', 'Tuesday', 'Monday'], 'the list'); await press(page, page.locator('[title="Edit training"]').nth(1)); await building(page); await add(page, 'game'); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same(await names(page), ['Monday', 'Tuesday', 'Friday'], 'after a change');
+  await press(page, page.locator('[title="Start training"]').first()); await page.locator('#session-run.open').waitFor(); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('nobody is refused while it is not known whether they have Pro', async () => {
-  const who = somebody(session(1, 'Monday')); const { ctx, page } = await open({ who, storage: { t_noplan: '1' } }); await sessionsButton(page); await page.locator('.session-row').waitFor(); await press(page, named(page, /New Session/)); await building(page); await add(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await names(page)).length, 2, 'saved'); await ctx.close();
+  const who = somebody(session(1, 'Monday')); const { ctx, page } = await open({ who, storage: { t_noplan: '1' } }); await sessionsButton(page); await page.locator('.session-row').waitFor(); await press(page, named(page, /New training/)); await building(page); await add(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await names(page)).length, 2, 'saved'); await ctx.close();
 });
 test('with Pro and Club all is as before: the list first, no Pro mark, as many as they like', async () => {
-  for (const plan of ['pro', 'club']) { const { ctx, page } = await open({ who: somebody(session(1, 'Monday')), plan }); await sessionsButton(page); await page.locator('.session-row').waitFor(); same(await page.locator('#session-list-view .pro-mark:visible').count(), 0, 'Pro mark'); await press(page, named(page, 'New Session')); await building(page); same(await page.locator('.sb-try').count(), 0, 'the example'); await add(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await names(page)).length, 2, plan);
+  for (const plan of ['pro', 'club']) { const { ctx, page } = await open({ who: somebody(session(1, 'Monday')), plan }); await sessionsButton(page); await page.locator('.session-row').waitFor(); same(await page.locator('#session-list-view .pro-mark:visible').count(), 0, 'Pro mark'); await press(page, named(page, 'New training')); await building(page); same(await page.locator('.sb-try').count(), 0, 'the example'); await add(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await names(page)).length, 2, plan);
     same([(await count(page, 'session_made')).length, (await count(page, 'paywall_shown')).length], [0, 0], 'counted'); await ctx.close(); }
   const { ctx, page } = await open({ who: somebody(), plan: 'pro' }); await sessionsButton(page); await page.locator('#modal-session.open .empty-state').waitFor(); await ctx.close();
 });
@@ -202,13 +202,13 @@ const block = page => page.evaluate(() => ({ name: document.querySelector('.sr-n
 const run = async page => { const out = []; for (let i = 0; i < 4; i++) { await page.waitForFunction(() => document.querySelector('.sr-stage svg, .sr-stage canvas')); await page.waitForTimeout(700); const b = await block(page); out.push([b.name, b.button, b.pro]); if (i < 3) await press(page, '.sr-next'); } return out; };
 const lib = id => LIBRARY.find(p => p.id === id).name;
 test('on court: the two free plays of a sport move, the others and own plays in steps stand as drawings', async () => {
-  const { ctx, page } = await open({ sessions: [MIX] }); await sessionsButton(page); await press(page, '[title="Start session"]'); await page.locator('#session-run.open').waitFor();
+  const { ctx, page } = await open({ sessions: [MIX] }); await sessionsButton(page); await press(page, '[title="Start training"]'); await page.locator('#session-run.open').waitFor();
   same(await run(page), [[lib('basketball_pick_and_roll'), true, false], [lib('basketball_flex'), false, true], ['Give and move', false, true], ['Thumbs up', false, false]], 'without Pro'); same(page.wrong, [], 'errors'); await ctx.close();
-  const p = await open({ who: somebody(MIX), plan: 'pro' }); await sessionsButton(p.page); await press(p.page, '[title="Start session"]'); await p.page.locator('#session-run.open').waitFor();
+  const p = await open({ who: somebody(MIX), plan: 'pro' }); await sessionsButton(p.page); await press(p.page, '[title="Start training"]'); await p.page.locator('#session-run.open').waitFor();
   same(await run(p.page), [[lib('basketball_pick_and_roll'), true, false], [lib('basketball_flex'), true, false], ['Give and move', true, false], ['Thumbs up', false, false]], 'with Pro'); await p.ctx.close();
 });
 test('the clock runs on court without Pro', async () => {
-  const { ctx, page } = await open({ sessions: [session(1, 'Monday')] }); await sessionsButton(page); await press(page, '[title="Start session"]'); await page.locator('#session-run.open').waitFor(); const a = await page.textContent('.sr-clock'); await page.waitForFunction(x => document.querySelector('.sr-clock').textContent !== x, a); await ctx.close();
+  const { ctx, page } = await open({ sessions: [session(1, 'Monday')] }); await sessionsButton(page); await press(page, '[title="Start training"]'); await page.locator('#session-run.open').waitFor(); const a = await page.textContent('.sr-clock'); await page.waitForFunction(x => document.querySelector('.sr-clock').textContent !== x, a); await ctx.close();
 });
 const linkFrom = async page => { await page.evaluate(() => { navigator.share = undefined; navigator.clipboard.writeText = async t => { window.copied = t; }; }); await sessionsButton(page); await press(page, '[title="Share by link"]'); await page.waitForFunction(() => window.copied); return (await page.evaluate(() => window.copied)).replace(BASE, ''); };
 test('the link: an own play in steps goes out with its first step only, with Pro it moves', async () => {
@@ -234,17 +234,17 @@ test('without Pro a session stays on the device, and goes to the account when Pr
   await page.evaluate(() => localStorage.setItem('t_plan', 'pro')); await ready(page); for (let i = 0; i < 40 && !sent(who).length; i++) await page.waitForTimeout(100); same([sent(who).length, await names(page)], [1, ['Monday']], 'with Pro'); await ctx.close();
 });
 test('somebody whose Pro ended deletes a session in the account too', async () => {
-  const who = somebody(session(1, 'Monday'), session(2, 'Tuesday')), { ctx, page } = await open({ who }); page.on('dialog', d => d.accept()); await sessionsButton(page); await press(page, page.locator('[title="Delete session"]').first()); await page.waitForTimeout(400); same(sent(who), ['session-1'], 'in the account'); await ready(page); same(await names(page), ['Monday'], 'the next visit'); await ctx.close();
+  const who = somebody(session(1, 'Monday'), session(2, 'Tuesday')), { ctx, page } = await open({ who }); page.on('dialog', d => d.accept()); await sessionsButton(page); await press(page, page.locator('[title="Delete training"]').first()); await page.waitForTimeout(400); same(sent(who), ['session-1'], 'in the account'); await ready(page); same(await names(page), ['Monday'], 'the next visit'); await ctx.close();
 });
 
 // ── What is counted ──
 test('a session made and started without Pro is counted once each, without its name', async () => {
-  const { ctx, page } = await open(); await make(page, 'Secret name'); same(await count(page, 'session_made'), [{ event_category: 'engagement', blocks: 1, minutes: 10 }], 'made'); await press(page, '[title="Start session"]'); await page.locator('#session-run.open').waitFor(); same(await count(page, 'session_started'), [{ event_category: 'engagement', blocks: 1, minutes: 10 }], 'started');
-  await press(page, '.sr-exit'); await sessionsButton(page); await press(page, '[title="Edit session"]'); await building(page); await add(page, 'game'); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await count(page, 'session_made')).length, 1, 'a change is not a new one'); assert(!JSON.stringify(await page.evaluate(() => events)).includes('Secret'), 'the name'); await ctx.close();
+  const { ctx, page } = await open(); await make(page, 'Secret name'); same(await count(page, 'session_made'), [{ event_category: 'engagement', blocks: 1, minutes: 10 }], 'made'); await press(page, '[title="Start training"]'); await page.locator('#session-run.open').waitFor(); same(await count(page, 'session_started'), [{ event_category: 'engagement', blocks: 1, minutes: 10 }], 'started');
+  await press(page, '.sr-exit'); await sessionsButton(page); await press(page, '[title="Edit training"]'); await building(page); await add(page, 'game'); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await count(page, 'session_made')).length, 1, 'a change is not a new one'); assert(!JSON.stringify(await page.evaluate(() => events)).includes('Secret'), 'the name'); await ctx.close();
 });
 test('the session of the coach stays first, and an own one can be made beside it', async () => {
   const o = await open({ who: somebody(MIX), plan: 'pro' }); const link = await linkFrom(o.page); await o.ctx.close(); const { ctx, page } = await open({ plays: [], address: link }); await page.locator('#session-cover.open').waitFor(); await press(page, '.sc-close'); await sessionsButton(page); await page.locator('.from-coach').waitFor();
-  same(await page.locator('#session-list-view .pro-mark:visible').count(), 0, 'it says Pro'); assert(await page.evaluate(() => document.querySelector('.from-coach').getBoundingClientRect().top < document.querySelector('#session-list-view .btn-accent').getBoundingClientRect().top), 'the order'); await press(page, named(page, 'New Session')); await building(page); await add(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same([(await names(page)).length, await page.locator('.session-row').count()], [1, 2], 'both'); same(page.wrong, [], 'errors'); await ctx.close();
+  same(await page.locator('#session-list-view .pro-mark:visible').count(), 0, 'it says Pro'); assert(await page.evaluate(() => document.querySelector('.from-coach').getBoundingClientRect().top < document.querySelector('#session-list-view .btn-accent').getBoundingClientRect().top), 'the order'); await press(page, named(page, 'New training')); await building(page); await add(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same([(await names(page)).length, await page.locator('.session-row').count()], [1, 2], 'both'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 
 // ── What we say ──

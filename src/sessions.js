@@ -106,7 +106,7 @@ span.sb-name { padding: 0 4px; }
 </style>`);
   document.getElementById('session-edit-view').insertAdjacentHTML('afterend', `<div id="session-build-view" style="display:none">
     <div class="sb-head">
-      <input type="text" class="sb-title" maxlength="50" aria-label="Name of the session" autocomplete="off">
+      <input type="text" class="sb-title" maxlength="50" aria-label="Name of the training" autocomplete="off">
       <div class="sb-total"><span class="sb-sum">0</span><span class="sb-of"></span><select class="sb-target" aria-label="Length of the training"></select><span class="sb-left" role="status"></span></div>
       <div class="sb-line" aria-hidden="true"><i></i></div>
     </div>
@@ -152,7 +152,7 @@ span.sb-name { padding: 0 4px; }
   // The first session of a coach without Pro: they can see one run before they make it.
   const isFirst = () => !state.isPro && !state.isClub && !state.savedSessions.length;
   function render(focus) {
-    list.innerHTML = now.plays.length ? '' : '<li class="sb-none">Nothing in this session yet.<br>Add a warm-up, plays and breaks.</li>';
+    list.innerHTML = now.plays.length ? '' : '<li class="sb-none">Nothing in this training yet.<br>Add a warm-up, plays and breaks.</li>';
     if (!now.plays.length && isFirst()) { list.firstChild.insertAdjacentHTML('beforeend', `<p>Your first training is free${window.__currentUser ? '' : ', no account needed'}.</p><button class="sb-try">▶ Try an example</button>`); list.querySelector('.sb-try').onclick = tryExample; }
     now.plays.forEach((p, i) => list.append(block(p, i)));
     total(); marks();
@@ -233,7 +233,7 @@ span.sb-name { padding: 0 4px; }
 
   // ── Adding ──
   function add(p) {
-    if (now.plays.length >= MOST) return showToast(`Up to ${MOST} blocks in a session.`);
+    if (now.plays.length >= MOST) return showToast(`Up to ${MOST} blocks in a training.`);
     now.plays.push(p); render(); keep();
     plan.scrollTop = plan.scrollHeight;
     if (p.kind === 'own') { view.classList.remove('adding'); render({ at: now.plays.length - 1, on: '.sb-name' }); }
@@ -289,8 +289,8 @@ span.sb-name { padding: 0 4px; }
   // ── A session in the list: Start is the large one ──
   const waiting = [];   // the links of the first list, until the script is there
   function row(el, s) {
-    const old = el.querySelector('[title="Present session"]'), start = document.createElement('button'), link = document.createElement('button'), pdf = document.createElement('button');
-    start.className = 'spi-move sb-start'; start.title = 'Start session'; start.textContent = `▶ ${onCourtAt(s) || 'Start'}`; start.classList.toggle('on', !!onCourtAt(s));
+    const old = el.querySelector('[title="Present training"]'), start = document.createElement('button'), link = document.createElement('button'), pdf = document.createElement('button');
+    start.className = 'spi-move sb-start'; start.title = 'Start training'; start.textContent = `▶ ${onCourtAt(s) || 'Start'}`; start.classList.toggle('on', !!onCourtAt(s));
     start.onclick = () => { if (!window.sessionRun) return showToast('One moment, still loading.'); closeSessionModal(); sessionRun.start(s); };
     link.className = 'spi-move'; link.title = 'Share by link'; link.textContent = '🔗';
     link.onclick = () => showToast('One moment, still loading.');
@@ -313,7 +313,7 @@ span.sb-name { padding: 0 4px; }
     document.getElementById('session-list-view').style.display = 'none';
     document.getElementById('session-edit-view').style.display = 'none';
     view.style.display = ''; view.classList.remove('adding'); box.classList.add('building');
-    document.getElementById('session-modal-title').textContent = now.id === null ? 'New Session' : 'Edit Session';
+    document.getElementById('session-modal-title').textContent = now.id === null ? 'New training' : 'Edit training';
     $('.sb-title').value = now.name; $('.sb-title').placeholder = now.day || today(); $('.sb-search').value = '';
     const targets = [...new Set([...TARGETS, now.target])].filter(Boolean).sort((a, b) => a - b);
     $('.sb-target').innerHTML = `<option value="0">no target</option>${targets.map(t => `<option value="${t}">${t} min</option>`).join('')}`;

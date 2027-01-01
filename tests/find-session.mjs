@@ -142,14 +142,14 @@ test('the window Plays says at its top that a training can be made of them, and 
     await press(page, row.locator('button')); await building(page); same([await opened(page), await page.inputValue('.sb-sport')], [['modal-session'], 'Volleyball'], `${size} ${plan}`); same(page.wrong, [], 'errors'); await ctx.close();
   }
 });
-test('Sessions stands right after Plays, is seen without scrolling and covers nothing, on every size, with and without "New"', async () => {
+test('Training stands right after Plays, is seen without scrolling and covers nothing, on every size, with and without "New"', async () => {
   Object.assign(SCREENS, { 'small phone': [360, 640], 'large phone': [430, 932], 'small one on its side': [568, 320], 'iPad on its side': [1180, 820] });
   for (const size of [...SIZES, 'small phone', 'large phone', 'small one on its side', 'iPad on its side']) for (const plan of ['free', 'pro']) for (const news of [true, false]) {
     const { ctx, page } = await open({ size, who: somebody(), plan, address: '/app?court=basketball_half', storage: news ? {} : { cd_community_opened: '1', cd_sessions_opened: '1' } });
     const got = await page.evaluate(() => { const box = id => document.getElementById(id).getBoundingClientRect(), p = box('btn-pro-library'), s = box('btn-sessions'), c = box('court-name-chip'), h = box('app-header'), all = [...document.querySelectorAll('#app-header button, #court-name-chip')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect());
       const hit = [s.left + 4, (s.left + s.right) / 2, s.right - 4].every(x => document.getElementById('btn-sessions').contains(document.elementFromPoint(x, s.top + s.height / 2)));
       return { next: s.left - p.right, same: Math.abs(s.top - p.top) < 1, in: s.right <= innerWidth && s.bottom <= h.bottom, hit, chip: c.width, out: all.filter(r => r.right > innerWidth + 0.5).length, high: getComputedStyle(document.getElementById('btn-sessions'), '::before').inset, says: document.getElementById('btn-sessions').getAttribute('aria-label') || document.getElementById('btn-sessions').innerText.trim(), word: document.getElementById('btn-sessions').innerText.trim().replace(/\s+/g, ' ') }; });
-    assert(got.next >= 0 && got.next <= 9 && got.same && got.in && got.hit && got.chip >= 54 && !got.out && (size === 'small one on its side' ? /📅/ : /Sessions$/).test(got.word) && got.says.startsWith('Sessions'), `${size} ${plan} ${news}: ${JSON.stringify(got)}`); await ctx.close();
+    assert(got.next >= 0 && got.next <= 9 && got.same && got.in && got.hit && got.chip >= 54 && !got.out && (size === 'small one on its side' ? /📅/ : /Training$/).test(got.word) && got.says.startsWith('Training'), `${size} ${plan} ${news}: ${JSON.stringify(got)}`); await ctx.close();
   }
 });
 test('the card about the sessions on the homepage opens one', async () => {
@@ -190,7 +190,7 @@ test('a link, a drawing, a chosen court and their free court come before the cou
 test('a reload in the middle of building leads back to the window, with every block', async () => {
   for (const what of ['new', 'changed', 'not changed', 'empty']) for (const plan of ['guest', 'pro']) {
     const { ctx, page } = await open({ storage: { courtdraw_free_court: '' }, sessions: what === 'new' || what === 'empty' ? [] : [VOLLEY], ...(plan === 'pro' && { who: somebody(), plan }), address: '/app' });
-    await page.evaluate(() => openSessionBuilder('plan')); if (/change/.test(what)) await press(page, '[title="Edit session"]'); else if (await page.locator('#modal-session.building').count() === 0) await press(page, named(page, 'New Session')); await building(page);
+    await page.evaluate(() => openSessionBuilder('plan')); if (/change/.test(what)) await press(page, '[title="Edit training"]'); else if (await page.locator('#modal-session.building').count() === 0) await press(page, named(page, 'New training')); await building(page);
     if (what === 'new' || what === 'changed') await add(page, 'game'); const n = await page.locator('.sb-block').count(); await ready(page, '/app'); await building(page); same([await page.locator('.sb-block').count(), await opened(page)], [n, ['modal-session']], `${what} ${plan}`);
     await closed(page); await ready(page, '/app'); await page.waitForTimeout(700); assert(!(await opened(page)).includes('modal-session'), `${what} ${plan}: it was closed`); same(page.wrong, [], 'errors'); await ctx.close();
   }
@@ -198,7 +198,7 @@ test('a reload in the middle of building leads back to the window, with every bl
 
 // ── 3. What moves ──
 test('the list of the builder says what moves: free, with Pro, and nothing for who has Pro', async () => {
-  for (const size of ['iPhone', 'iPad', 'computer']) for (const plan of ['guest', 'free', 'pro', 'club']) { const { ctx, page } = await open({ size, ...(plan !== 'guest' && { who: somebody(), plan }), address: '/app?court=basketball_half' }); await page.evaluate(() => openSessionBuilder('plan')); if (!await page.locator('#modal-session.building').count()) await press(page, named(page, 'New Session')); await building(page); if (await page.locator('.sb-more').isVisible()) await press(page, '.sb-more');
+  for (const size of ['iPhone', 'iPad', 'computer']) for (const plan of ['guest', 'free', 'pro', 'club']) { const { ctx, page } = await open({ size, ...(plan !== 'guest' && { who: somebody(), plan }), address: '/app?court=basketball_half' }); await page.evaluate(() => openSessionBuilder('plan')); if (!await page.locator('#modal-session.building').count()) await press(page, named(page, 'New training')); await building(page); if (await page.locator('.sb-more').isVisible()) await press(page, '.sb-more');
     const got = await page.evaluate(() => [...document.querySelectorAll('.sb-play')].map(b => [b.entry.key, b.entry.t.id, b.querySelector('small i')?.textContent || '', b.getAttribute('aria-label')]));
     for (const [key, id, says, name] of got) { const should = key === 'tacticId' || /pro|club/.test(plan) ? '' : await page.evaluate(id => (!stepsOf(id).inApp ? '' : stepsOf(id).free ? 'Moves, free' : 'Moves with Pro'), id); same(says, should, `${size} ${plan} ${id}`); assert(!says || name.endsWith(says), name); }
     if (!/pro|club/.test(plan)) { same(got.filter(g => g[2] === 'Moves, free').map(g => g[1]).sort(), ['basketball_give_and_go', 'basketball_pick_and_roll'], 'the free ones'); assert(got.some(g => g[2] === 'Moves with Pro'), 'none of Pro'); } const wide = await page.evaluate(() => [...document.querySelectorAll('.sb-play')].filter(b => b.scrollWidth > b.clientWidth + 1).length); same(wide, 0, 'too wide'); await ctx.close(); }
@@ -208,14 +208,14 @@ test('the list of the builder says what moves: free, with Pro, and nothing for w
 test('"saved", "deleted" and "link copied" are read over the open window, and said inside it', async () => {
   for (const size of SIZES) { const { ctx, page } = await open({ size }); page.on('dialog', d => d.accept()); await page.evaluate(() => { navigator.share = undefined; navigator.clipboard.writeText = async () => {}; });
     const said = async words => { await page.waitForFunction(w => document.getElementById('toast-say').textContent.includes(w), words); const r = await page.evaluate(() => { const t = document.getElementById('toast'), b = t.getBoundingClientRect(), z = Number(getComputedStyle(t).zIndex), over = [...document.querySelectorAll(WINDOWS)].filter(isOpen).every(w => z > (Number(getComputedStyle(w).zIndex) || 0)); return { over, in: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight, show: t.classList.contains('show'), inside: !!document.getElementById('toast-say').closest('#modal-session.open'), once: t.getAttribute('aria-live') }; }); same(r, { over: true, in: true, show: true, inside: true, once: 'off' }, `${size}: ${words}`); };
-    await make(page, 'Monday'); await said('"Monday" saved!'); await page.waitForFunction(() => window.sessionShare); await page.waitForTimeout(300); await press(page, '[title="Share by link"]'); await said('Link copied'); await press(page, '[title="Delete session"]'); await said('Session deleted.');
+    await make(page, 'Monday'); await said('"Monday" saved!'); await page.waitForFunction(() => window.sessionShare); await page.waitForTimeout(300); await press(page, '[title="Share by link"]'); await said('Link copied'); await press(page, '[title="Delete training"]'); await said('Training deleted.');
     await closed(page); await page.evaluate(() => showToast('On the board')); same(await page.evaluate(() => [document.getElementById('toast').getAttribute('aria-live'), document.getElementById('toast-say').textContent]), ['polite', ''], 'without a window'); await ctx.close(); }
 });
 
 // ── 5. Words ──
 test('the words of the free training are true for a guest, with an account and with Pro', async () => {
   for (const [plan, first, kept] of [['guest', 'Your first training is free, no account needed.', 1], ['free', 'Your first training is free.', 1], ['pro', '', 0]]) { const { ctx, page } = await open(plan === 'guest' ? {} : { who: somebody(), plan });
-    await page.evaluate(() => openSessionBuilder('plan')); if (plan === 'pro') await press(page, named(page, 'New Session')); await building(page); const p = page.locator('.sb-none p'); same(await p.count() ? await p.textContent() : '', first, plan); await add(page); await press(page, '.sb-save'); await page.locator('.session-row').waitFor();
+    await page.evaluate(() => openSessionBuilder('plan')); if (plan === 'pro') await press(page, named(page, 'New training')); await building(page); const p = page.locator('.sb-none p'); same(await p.count() ? await p.textContent() : '', first, plan); await add(page); await press(page, '.sb-save'); await page.locator('.session-row').waitFor();
     same(await page.locator('.session-free').allTextContents(), kept ? ['Your free training. Change it as often as you like. It is kept on this device.'] : [], `${plan}: the list`); await ctx.close(); }
 });
 
