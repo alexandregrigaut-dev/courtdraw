@@ -40,7 +40,8 @@ const FREE_MOVES = [
   'ausrules_lead', 'ausrules_kick_in',
   'korfball_running_in', 'korfball_shooting_drill',
   'floorball_corner_slot', 'floorball_hit_in',
-  'indoorhockey_board_pass', 'indoorhockey_penalty_corner'];
+  'indoorhockey_board_pass', 'indoorhockey_penalty_corner',
+  'rugbyleague_dummy_half', 'rugbyleague_tap_wall'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -4523,6 +4524,131 @@ const PLAY_PAGES = [
     easier: 'Stand still at the corners and let only the ball travel.',
     harder: 'Play with two balls at opposite corners, or allow one touch only.',
     related: ['indoorhockey_board_pass', 'indoorhockey_cut_back', 'indoorhockey_board_trap'],
+  },
+  {
+    id: 'rugbyleague_dummy_half', sport: 'rugby-league', slug: 'dummy-half-run', name: 'Dummy-Half Run',
+    show: [60, 520],
+    title: 'Rugby League Play: The Dummy-Half Run | CourtDraw',
+    description: 'A simple rugby league play from dummy half: one run across the ruck draws two defenders, and a forward hits the gap beside them.',
+    h1: 'Rugby League Dummy-Half Play: Run, Draw and Pass',
+    when: 'Use it straight after a quick play-the-ball, while the red line still walks backwards.',
+    key: 'Blue attacks the near goal line. 10 has just played the ball, 9 stands behind as acting halfback and has it. 13 is the runner. Red M is the marker, red 3 and 4 are in the line, red 2 is further inside, red 1 is the fullback. Both teams have more players who are not needed here. Red 2, red 4 and blue 10 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: '9 picks up the ball and runs across the face of the ruck.' }, { do: [1], say: 'The marker has to go along.' }, { do: [2], say: 'Red 3 steps in, because 9 comes straight at the gap.' }, { do: [3], say: '13 waits one second and then starts.' }] },
+      { steps: [{ do: [4], say: '9 gives a short ball to the outside.' }, { do: [5], say: '13 takes it without slowing down.' }] },
+      { steps: [{ do: [6], say: '13 goes through between red 3 and red 4.' }, { do: [7], say: 'The fullback comes up.' }] },
+      { steps: [{ do: [8], say: '13 swerves away from the fullback and scores.' }, { do: [9], say: 'Red 1 turns and is too late.' }] }],
+    points: [
+      '9 looks at the marker first: a marker who stands on the wrong side is the signal to go.',
+      'The ball is in two hands during the whole run, so that red 3 must believe in both choices.',
+      '13 starts late and deep, then speed does the work.'],
+    mistakes: [
+      { wrong: '9 runs sideways only.', fix: 'The first two steps go forward, otherwise nobody has to tackle.' },
+      { wrong: 'The pass goes forward because 13 is already level.', fix: '13 stays two metres behind 9 until the ball is in the air.' }],
+    easier: 'Put cones in place of red 3 and 4, and let only the marker defend.',
+    harder: 'The marker may choose: stays this player at home, 9 keeps the ball and runs alone.',
+    related: ['rugbyleague_block_play', 'rugbyleague_sliding_defence', 'rugbyleague_tap_wall'],
+  },
+  {
+    id: 'rugbyleague_block_play', sport: 'rugby-league', slug: 'block-play', name: 'Block Play',
+    show: [60, 560],
+    title: 'Rugby League Block Play: Who Runs Where | CourtDraw',
+    description: 'The rugby league block play explained: who runs the short line, when the ball goes out the back and how the fullback finds the gap.',
+    h1: 'Rugby League Block Play: The Pass Behind the Runner',
+    when: 'Use it on the third or fourth tackle, when the ruck is in the middle and there is space on one side.',
+    key: 'The blue attack goes to the near goal line. 9 has the ball at the ruck, 7 steers, 11 is the block runner, 1 is the fullback who comes round the back, 5 is the wing. Red 1, 2 and 3 defend this side, and red F is the last one. Whoever plays on the far side of the ruck is missing here, the marker too. 9 and 10 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: '9 sends a long flat ball to 7.' }, { do: [1], say: '7 catches it on the move.' }, { do: [2], say: 'Red 1 comes up.' }, { do: [3], say: 'Red 2 comes up in the same line.' }, { do: [4], say: 'Red 3 does so too.' }] },
+      { steps: [{ do: [5], say: '11 runs hard at the shoulder of red 2 and holds out both hands.' }, { do: [6], say: '7 carries the ball up to the defence.' }, { do: [7], say: '1 comes round behind the backs of both.' }, { do: [8], say: '5 keeps the width.' }] },
+      { steps: [{ do: [9], say: '7 plays it out the back, behind 11.' }, { do: [10], say: '1 is there at full pace.' }, { do: [11], say: 'Red 3 drifts out to 5.' }] },
+      { steps: [{ do: [12], say: '1 goes through the hole between red 2 and red 3.' }, { do: [13], say: '5 follows on the outside.' }, { do: [14], say: 'The last defender must take 1.' }] },
+      { steps: [{ do: [15], say: '1 draws the fullback and gives the ball to 5.' }, { do: [16], say: '5 cuts in to meet it.' }] },
+      { steps: [{ do: [17], say: '5 has a free way over the line.' }] }],
+    points: [
+      '11 runs as if the ball came: a lazy block runner fools nobody.',
+      '7 decides late, and a defender who leaves 11 alone gets punished with the short pass.',
+      '1 stays behind 7 until the pass, then the whole line is a guess for red.'],
+    mistakes: [
+      { wrong: '11 stops in the middle of the red line.', fix: 'Run through to the far side of it, or the referee gives obstruction.' },
+      { wrong: '1 comes too early and stands beside 11.', fix: '1 begins to run when 7 has caught the ball.' }],
+    easier: 'Play it against red 2 and red 3 only, first at walking pace and then at half speed.',
+    harder: 'The coach holds up one or two fingers behind red: short ball to 11, or out the back.',
+    related: ['rugbyleague_sliding_defence', 'rugbyleague_tap_wall', 'rugbyleague_play_the_ball'],
+  },
+  {
+    id: 'rugbyleague_sliding_defence', sport: 'rugby-league', slug: 'sliding-defence', name: 'Sliding Defence',
+    show: [60, 560],
+    title: 'Rugby League Sliding Defence: How It Works | CourtDraw',
+    description: 'The sliding defence in rugby league: when the line stops going forward, who takes which runner and how the side line helps, step by step.',
+    h1: 'Rugby League Defence: Slide With the Ball',
+    when: 'Use it on your own half of the field, when red passes wide early and you are one player short.',
+    key: 'Blue defends the near goal line with A next to the ruck, then B, C and the fullback F. Blue M is the marker. Red 9 starts with the ball behind red 10, and 7, 4, 3 and 2 stand in a line to the side. Everyone on the short side is missing in this picture. Red 9 and 10 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red 9 passes to 7.' }, { do: [1], say: 'Red 7 comes onto the ball.' }, { do: [2], say: 'A goes up.' }, { do: [3], say: 'B goes up at the same speed.' }, { do: [4], say: 'C goes up, half a step behind.' }] },
+      { steps: [{ do: [5], say: '7 moves it on to 4.' }, { do: [6], say: 'Red 4 runs straight.' }, { do: [7], say: 'The marker fills the place beside the ruck.' }, { do: [8], say: 'A stops and slides to the next runner.' }, { do: [9], say: 'B slides as well.' }, { do: [10], say: 'C is now in front of 3.' }] },
+      { steps: [{ do: [11], say: '4 throws it out to 3.' }, { do: [12], say: 'Red 3 attacks the edge.' }, { do: [13], say: 'B keeps 3 on the inside shoulder.' }, { do: [14], say: 'C leaves 3 to B and looks at the wing.' }, { do: [15], say: 'F comes across behind them.' }] },
+      { steps: [{ do: [16], say: '3 has to give it to the wing.' }, { do: [17], say: 'Red 2 catches it close to the line.' }, { do: [18], say: 'C closes the way forward.' }, { do: [19], say: 'F is ready if 2 kicks ahead.' }] },
+      { steps: [{ do: [20], say: 'Red 2 tries the outside and runs out of room.' }, { do: [21], say: 'C pushes 2 over the side line.' }] }],
+    points: [
+      'Everybody tackles from the inside, so the runner can only go outwards.',
+      'The call to slide comes from the player next to the ruck, loud and early.',
+      'Hips face the ball and the feet step sideways: nobody crosses the legs.',
+      'C never goes in for a big tackle alone.'],
+    mistakes: [
+      { wrong: 'One player rushes forward out of the line.', fix: 'A hole opens beside this player: move up and across as one.' },
+      { wrong: 'The line slides before the first pass.', fix: 'Go forward first, because every metre up takes away a metre of space.' }],
+    easier: 'Use three attackers against three defenders in a channel of twenty metres, without tackles.',
+    harder: 'Red may switch back inside once, and then the marker has to make the tackle.',
+    related: ['rugbyleague_tap_wall', 'rugbyleague_play_the_ball', 'rugbyleague_dummy_half'],
+  },
+  {
+    id: 'rugbyleague_tap_wall', sport: 'rugby-league', slug: 'tap-restart-wall-pass', name: 'Tap Restart: The Wall Pass',
+    show: [60, 500],
+    title: 'Rugby League Tap Play: The Wall Pass | CourtDraw',
+    description: 'A rugby league tap play in four steps: a strong runner turns the back to the defence, one player fakes wide and the next breaks through.',
+    h1: 'Rugby League Set Play: Tap, Turn and Burst',
+    when: 'Use it after a good kick of your own team, twenty or thirty metres from the red goal line.',
+    key: 'Blue restarts with a tap. 9 is at the mark with the ball in the hands, 13 is the wall, 7 makes the fake, 11 is the one who breaks through. The red line is made of 1, 2, 3 and 4, and F is behind it. Nobody else of the 26 is drawn. 9 and red 1 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: '9 taps the ball with the foot and gives it to 13.' }, { do: [1], say: '13 runs at red 3.' }, { do: [2], say: 'Red 2 rushes up.' }, { do: [3], say: 'Red 3 does the same.' }] },
+      { steps: [{ do: [4], say: '7 swings wide and shouts.' }, { do: [5], say: 'Red 4 watches 7.' }] },
+      { steps: [{ do: [6], say: '11 starts from deep and aims at the gap.' }, { do: [7], say: '13 turns around and puts the ball into the hands of 11.' }] },
+      { steps: [{ do: [8], say: '11 runs between red 3 and red 4 to the line.' }, { do: [9], say: 'F cannot cover the whole width alone.' }] }],
+    points: [
+      '13 makes the body wide and holds the ball low, where red cannot see it.',
+      '11 comes so close to 13 that no defender fits in between.',
+      '7 is part of the play: without the shout red 4 closes the gap.'],
+    mistakes: [
+      { wrong: '13 turns too early and loses all the speed.', fix: 'Turn one metre in front of red 3, not five.' },
+      { wrong: '11 arrives before 13 has turned.', fix: 'Learn the rhythm together: tap, one, two, go.' }],
+    easier: 'Practise it without opponents and with a soft throw in place of the handover.',
+    harder: 'Red 4 may ignore the fake: then 13 gives the ball to 7.',
+    related: ['rugbyleague_play_the_ball', 'rugbyleague_dummy_half', 'rugbyleague_block_play'],
+  },
+  {
+    id: 'rugbyleague_play_the_ball', sport: 'rugby-league', slug: 'play-the-ball-relay', name: 'Play-the-Ball Relay',
+    show: [260, 660],
+    title: 'Rugby League Drill for Kids: Play-the-Ball | CourtDraw',
+    description: 'A rugby league drill for kids without tackles: run, play the ball with the foot, pick up and pass, and everybody learns all three jobs.',
+    h1: 'Rugby League Drill: The Play-the-Ball Relay',
+    when: 'Use it with beginners from about seven years, four children and one ball, before the first tackling lesson.',
+    key: 'Four blue children work together, and there are no opponents. A begins with the ball, B follows as acting halfback, C and D are the runners on the two sides.',
+    beats: [
+      { steps: [{ do: [0], say: 'A runs ten metres and lies down on the ball.' }, { do: [1], say: 'B goes after A.' }] },
+      { steps: [{ do: [2], say: 'A gets up, looks forward and rolls the ball back with the sole.' }] },
+      { steps: [{ do: [3], say: 'B bends down, picks it up and passes in one movement.' }, { do: [4], say: 'C comes at speed.' }] },
+      { steps: [{ do: [5], say: 'C runs the next ten metres and lies down.' }, { do: [6], say: 'D crosses over and becomes the new halfback.' }] },
+      { steps: [{ do: [7], say: 'C plays it back to D, and A is the next to receive.' }] }],
+    points: [
+      'Both feet are on the ground before the ball is played.',
+      'The halfback stands close, with one foot on each side of the ball.',
+      'The pass is a swing from the hips and not a throw over the shoulder.'],
+    mistakes: [
+      { wrong: 'The child rolls the ball while it still kneels.', fix: 'Stand up first, face the front and only then use the foot.' },
+      { wrong: 'The receiver runs past the passer before the ball comes.', fix: 'Stay behind the ball: in this sport it may never travel forward by hand.' }],
+    easier: 'Leave out the lying down: touch the ground with one hand and play the ball.',
+    harder: 'Two groups race over forty metres, and a dropped ball costs five steps back.',
+    related: ['rugbyleague_dummy_half', 'rugbyleague_block_play', 'rugbyleague_sliding_defence'],
   },
 ];
 
