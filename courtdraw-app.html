@@ -5974,7 +5974,7 @@ function placeHint() {
   el.hidden = true;
   if (!alone) { closeRow('hint'); return; }
   // On phones and upright tablets under the court; on the court where there is room.
-  if (document.body.classList.contains('portrait-mode') || window.innerHeight < 500) { if (sayInRow('hint', [FIRST_WORDS])) hintWasSeen(); return; }
+  if (document.body.classList.contains('portrait-mode') || window.innerHeight < 500) { if (sayInRow('hint', FIRST_WORDS)) hintWasSeen(); return; }
   el.hidden = false;
   const board = canvas.parentElement.parentElement.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
   const bars = ['app-header', 'phase-bar', 'toolbar'].map(id => document.getElementById(id)).filter(e => getComputedStyle(e).opacity !== '0').map(e => e.getBoundingClientRect());
@@ -5987,12 +5987,12 @@ function placeHint() {
       if ((!best || far < best.far) && !taken.some(r => r.left < x + w && r.right > x - w && r.top < y + h && r.bottom > y - h)) best = { x, y, far };
     }
   el.hidden = !best;
-  if (!best) { if (sayInRow('hint', [FIRST_WORDS])) hintWasSeen(); return; }
+  if (!best) { if (sayInRow('hint', FIRST_WORDS)) hintWasSeen(); return; }
   closeRow('hint');
   el.style.left = best.x + 'px'; el.style.top = best.y + 'px';
   hintWasSeen();
 }
-const FIRST_WORDS = '<b>Pull a player</b> to move it. <span style="display:inline-block"><b>Start beside one</b> to draw.</span>';
+const FIRST_WORDS = ['<b>Pull a player</b> to move it. <span style="display:inline-block"><b>Start beside one</b> to draw.</span>', '<b>Pull a player.</b> <span style="display:inline-block"><b>Draw</b> beside one.</span>'];
 function hintWasSeen() { try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ } }
 
 // ── The row under the court ──
@@ -6034,7 +6034,11 @@ function fitRow() {
   const beside = phone && ['hint', 'keep', 'yours'].includes(_row.kind) && !_row.step && mayAddStep();
   bar.classList.toggle('says-beside', beside);
   strip.style.right = (beside ? Math.ceil(bar.getBoundingClientRect().right - add.getBoundingClientRect().left) + 6 : phone ? pin.offsetWidth : 0) + 'px';   // "Hide" stays free
-  for (const w of _row.words) { if (said.innerHTML !== w) said.innerHTML = w; if (said.offsetHeight <= 38) break; }
+  // Three buttons leave little room on a phone: smaller letters before it says less.
+  for (const size of _row.step ? ['', '12px', '11px'] : ['']) {
+    strip.style.fontSize = size;
+    for (const w of _row.words) { if (said.innerHTML !== w) said.innerHTML = w; if (said.offsetHeight <= 38) return; }
+  }
 }
 function closeRow(kind, viaButton) {
   if (!_row || (kind && _row.kind !== kind)) return;
@@ -6609,7 +6613,7 @@ let _saidSend = 0;   // how often on this visit
 function saySendOrKeep(yours) {
   // The free moving play first. Who has used it is asked to send or keep the drawing.
   const step = mayAddStep(), ask = step ? 'Make it move:' : 'Send or keep it:';
-  const said = sayInRow('yours', [`${yours} ${step ? ask : 'Send your play or keep it:'}`, `Yours, free. <span style="display:inline-block">${ask}</span>`, step ? ask : 'Yours, free.'], [...(step ? [['+ Step', () => addPhase()]] : []), ['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000);
+  const said = sayInRow('yours', [`${yours} ${step ? ask : 'Send your play or keep it:'}`, `Yours, free. <span style="display:inline-block">${ask}</span>`, ...(step ? [] : ['Yours, free.'])], [...(step ? [['+ Step', () => addPhase()]] : []), ['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000);
   if (said) _saidSend++;
   return said;
 }

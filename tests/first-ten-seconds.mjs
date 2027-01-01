@@ -115,7 +115,7 @@ const fine = page => { const w = page.wrong; assert(!w.length, w.join(' | ')); }
 
 test('the first board says what to do in the row under the court, on every phone and tablet, also on a crowded court', async () => {
   for (const size of HAND) for (const c of ['basketball_full', 'futsal', 'rugby_union', 'football_full']) {
-    const { ctx, page } = await open(size, { court: c }); await rowSays(page, /^Pull a player to move it\. Start beside one to draw\.$/, `${size}, ${c}`);
+    const { ctx, page } = await open(size, { court: c }); await rowSays(page, ['narrowest phone', 'small phone'].includes(size) ? /^Pull a player( to move it\. Start beside one to draw|\. Draw beside one)\.$/ : /^Pull a player to move it\. Start beside one to draw\.$/, `${size}, ${c}`);
     if (c === 'futsal') { await page.evaluate(() => document.getElementById('board-area').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await settle(page); assert(!await row(page), `${size}: still there after the first touch`); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); assert(!await row(page), 'again on the second visit'); }
     fine(page); await ctx.close();
   }
@@ -228,7 +228,7 @@ test('a free play opens the window at once; a Pro play has the mark and opens th
 
 test('without a place on the court the button stands in the row under it, and does the same', async () => {
   const { ctx, page } = await open('narrowest phone', { court: 'tennis_singles' }); await library(page, 'tennis_i_formation'); const r = await rowSays(page, /^Step by step:$/, 'row'); assert(r.buttons.join() === '▶ Watch it move · Pro', r.buttons.join());
-  await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); await page.evaluate(() => closeModal('modal-paywall')); await rowSays(page, /^Step by step/, 'after the window'); await draw(page); assert(!/step by step/i.test((await row(page))?.words || ''), 'after a change'); fine(page); await ctx.close();
+  await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); await page.evaluate(() => closeModal('modal-paywall')); await settle(page); /* it goes for 250 ms and comes back */ await rowSays(page, /^Step by step/, 'after the window'); await draw(page); assert(!/step by step/i.test((await row(page))?.words || ''), 'after a change'); fine(page); await ctx.close();
 });
 
 test('the button goes with the first change, comes back with Undo, and is not there on their own play, on a computer or under a window', async () => {

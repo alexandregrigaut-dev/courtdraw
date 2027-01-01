@@ -92,7 +92,7 @@ const shown = async page => { await page.waitForFunction(() => ['board-hint', 'b
 
 test('the first board says what to do, beside the players, until the first touch and only once', async () => {
   for (const size of ['phone', 'small phone', 'tablet', 'phone sideways', 'computer']) for (const court of ['football_full', 'basketball_half', 'tennis_singles']) {
-    const { ctx, page } = await open(size, { court }), h = await shown(page); assert(h && h.words === 'Pull a player to move it. Start beside one to draw.' && h.row === (size !== 'computer'), `${size} ${court}: ${JSON.stringify(h)}`);
+    const { ctx, page } = await open(size, { court }), h = await shown(page); assert(h && ['Pull a player to move it. Start beside one to draw.', ...(/small/.test(size) ? ['Pull a player. Draw beside one.'] : [])].includes(h.words) && h.row === (size !== 'computer'), `${size} ${court}: ${JSON.stringify(h)}`);
     const bad = await page.evaluate(([l, t, r, b, row]) => { const over = e => { const q = e.getBoundingClientRect(); return q.width && q.left < r && q.right > l && q.top < b && q.bottom > t; };
       return [...(row ? [] : [...document.querySelectorAll('.player-token')].filter(over).map(e => e.textContent || 'the ball')), ...['app-header', 'toolbar', ...(row ? [] : ['phase-bar'])].filter(id => { const e = document.getElementById(id); return e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && over(e); }), l < 0 || r > innerWidth || t < 0 || b > innerHeight ? 'outside' : ''].filter(Boolean).join(); }, [...h.box, h.row]);
     assert(!bad, `${size} ${court}: over ${bad}`);
