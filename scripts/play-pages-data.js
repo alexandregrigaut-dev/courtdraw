@@ -4339,7 +4339,7 @@ const PLAY_PAGES = [
       { steps: [{ do: [6], say: 'Red 3 tries the pass into the slot.' }, { do: [7], say: 'C has read it and cuts it off.' }] },
       { steps: [{ do: [8], say: 'LW starts at the moment of the steal.' }, { do: [9], say: 'C plays the ball forward before red can turn.' }, { do: [10], say: 'RW sprints along as the second player.' }] }],
     points: [
-      'Look at the ball and feel the player behind you with the stick.',
+      'Look at the ball, look over the shoulder and know where the player behind you is.',
       'When one goes out, the other four take one step towards the same side.',
       'The slot is never empty: a shot from the board is the one we allow.'],
     mistakes: [
@@ -4364,9 +4364,10 @@ const PLAY_PAGES = [
       { steps: [{ do: [4], say: 'D1 plays straight across to the other point.' }, { do: [5], say: 'D2 meets the ball with speed.' }, { do: [6], say: 'S goes to the crease and stands in the view of the goalkeeper.' }, { do: [7], say: 'Red 4 chases the ball.' }, { do: [8], say: 'GK sees only S and leans to the wrong side.' }] },
       { steps: [{ do: [9], say: 'D2 shoots low, past S and into the open side.' }] }],
     points: [
-      'The first pass is ready before the whistle: red needs three seconds to sort itself.',
+      'The first pass is ready before the ball lies in its place: T may play at once, there is no second whistle.',
       'S stands quietly with the back to GK and may turn the ball in with the stick.',
-      'If D1 is free for long enough, D1 shoots as well.'],
+      'If D1 is free for long enough, D1 shoots as well.',
+      'T has to hit the ball, a drag or a flick is not allowed.'],
     mistakes: [
       { wrong: 'T aims at the goal from the corner every time.', fix: 'Such a goal counts, but it is rare: bring the ball to the points first.' },
       { wrong: 'S bumps into GK.', fix: 'Stay outside the small area and leave GK room to move: only the view is blocked.' }],
@@ -4393,7 +4394,7 @@ const PLAY_PAGES = [
       'Stop the ball beside the foot and not in front of it, then the pass is quick.',
       'Push the ball with a long movement: a big swing is not needed.'],
     mistakes: [
-      { wrong: 'The stick goes up behind the body before the shot.', fix: 'Keep the blade near the floor, as the rule asks, and draw the ball along the floor.' },
+      { wrong: 'The stick goes up behind the body before the shot.', fix: 'Keep the blade below the waist, as the rule asks, and draw the ball along the floor.' },
       { wrong: 'Everybody looks at the shooter and forgets to change.', fix: 'Call the name of the next place out loud while you run.' }],
     easier: 'Put the three places closer together and let each child take as many touches as it likes.',
     harder: 'Only one touch for B and C, and a second ball starts as soon as the shot is taken.',
@@ -4433,7 +4434,7 @@ const PLAY_PAGES = [
     description: 'The cut-back in indoor hockey: how far to go along the back-line, where the late runner should be and why the far post must be filled.',
     h1: 'Indoor Hockey: Score With the Cut-Back',
     when: 'Use it each time a blue player gets behind the defence on one side.',
-    key: 'The blue attack plays to the near goal. R has the ball beside the board, C comes late through the middle, L runs to the far post. B stays behind as the safety player. Red 1 chases R, red 2 guards the goal mouth, red 3 is with L, and GK is between the posts. One more red player has lost the race and is not in the picture. B stands still here.',
+    key: 'The blue attack plays to the near goal. R has the ball beside the board, C comes late through the middle, L runs to the far post. B stays behind as the safety player. Red 1 chases R, red 2 guards the goal mouth, red 3 is with L, and GK is between the posts. Two more red players and one more blue one are not in the picture. B stands still here.',
     beats: [
       { steps: [{ do: [0], say: 'R takes the ball down the board.' }, { do: [1], say: 'Red 1 runs beside R but cannot tackle.' }] },
       { steps: [{ do: [2], say: 'R turns in and carries it along the back-line.' }, { do: [3], say: 'Red 1 is still behind.' }, { do: [4], say: 'Red 2 comes to the near post.' }, { do: [5], say: 'GK covers that post as well.' }] },
@@ -4459,7 +4460,7 @@ const PLAY_PAGES = [
     description: 'An indoor hockey press in five steps: lead the ball to the side-board, leave one door open and win it there, then shoot at once.',
     h1: 'Indoor Hockey Defence: The Trap at the Side-Board',
     when: 'Use it after a red goalkeeper save or a free push deep in the red half.',
-    key: 'Blue presses high, close to the red goal, which is the near one. P and Q are the front two, M is behind them, and Z covers red 4. Red 1 has the ball, red 3 waits at the board, red 2 is on the other side, GK is in the goal. The blue goalkeeper and one blue defender guard the other end, far away. Red 1, 2, 3 and 4 and blue Z stand still here.',
+    key: 'Blue presses high, close to the red goal, which is the near one. P and Q are the front two, M is behind them, and Z covers red 4. Red 1 has the ball, red 3 waits at the board, red 2 is on the other side, GK is in the goal. The blue goalkeeper and one blue defender guard the other end, far away. One more red player is not in the picture. Red 1, 2, 3 and 4 and blue Z stand still here.',
     beats: [
       { steps: [{ do: [0], say: 'Red 1 takes the offer and plays to the board.' }] },
       { steps: [{ do: [1], say: 'P cuts the way back to red 1.' }, { do: [2], say: 'M comes from the front and slows red 3 down.' }, { do: [3], say: 'Q moves up behind the open door.' }] },
@@ -4498,7 +4499,7 @@ const PLAY_PAGES = [
       { wrong: 'S slips the ball behind X.', fix: 'Aim one stick length in front of X, towards the goal.' },
       { wrong: 'The ball is stopped inside the circle and shot at once.', fix: 'First it must go outside, otherwise the goal is not given.' }],
     easier: 'Do it in slow motion without red: push, stop, slip, and count ten clean ones.',
-    harder: 'S may keep the ball and shoot if red 1 runs to X.',
+    harder: 'S may keep the ball, pull it into the circle and shoot if red 1 runs to X.',
     related: ['indoorhockey_passing_square', 'indoorhockey_board_pass', 'indoorhockey_cut_back'],
   },
   {
@@ -4607,7 +4608,7 @@ const PLAY_PAGES = [
     title: 'Rugby League Tap Play: The Wall Pass | CourtDraw',
     description: 'A rugby league tap play in four steps: a strong runner turns the back to the defence, one player fakes wide and the next breaks through.',
     h1: 'Rugby League Set Play: Tap, Turn and Burst',
-    when: 'Use it after a good kick of your own team, twenty or thirty metres from the red goal line.',
+    when: 'Use it after a 40-20 kick of your own team, when the mark is ten to twenty metres from the red goal line.',
     key: 'Blue restarts with a tap. 9 is at the mark with the ball in the hands, 13 is the wall, 7 makes the fake, 11 is the one who breaks through. The red line is made of 1, 2, 3 and 4, and F is behind it. Nobody else of the 26 is drawn. 9 and red 1 stand still here.',
     beats: [
       { steps: [{ do: [0], say: '9 taps the ball with the foot and gives it to 13.' }, { do: [1], say: '13 runs at red 3.' }, { do: [2], say: 'Red 2 rushes up.' }, { do: [3], say: 'Red 3 does the same.' }] },
@@ -4635,7 +4636,7 @@ const PLAY_PAGES = [
     key: 'Four blue children work together, and there are no opponents. A begins with the ball, B follows as acting halfback, C and D are the runners on the two sides.',
     beats: [
       { steps: [{ do: [0], say: 'A runs ten metres and lies down on the ball.' }, { do: [1], say: 'B goes after A.' }] },
-      { steps: [{ do: [2], say: 'A gets up, looks forward and rolls the ball back with the sole.' }] },
+      { steps: [{ do: [2], say: 'A gets up, lifts the ball, looks forward and rolls it back with the sole.' }] },
       { steps: [{ do: [3], say: 'B bends down, picks it up and passes in one movement.' }, { do: [4], say: 'C comes at speed.' }] },
       { steps: [{ do: [5], say: 'C runs the next ten metres and lies down.' }, { do: [6], say: 'D crosses over and becomes the new halfback.' }] },
       { steps: [{ do: [7], say: 'C plays it back to D, and A is the next to receive.' }] }],
