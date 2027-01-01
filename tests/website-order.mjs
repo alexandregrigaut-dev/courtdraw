@@ -50,7 +50,7 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const PLAYS = require(path.join(ROOT, 'tactics-library.js')), { PLAY_PAGES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}`);
-const CAN = [['Animate Your Own Plays', 'Pro'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Free'], ['Print or PDF', 'Pro']];
+const CAN = [['Animate Your Own Plays', 'Free'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Free'], ['Print or PDF', 'Pro']];
 const ADS = { '/basketball-tactics-board/': ['basketball_pick_and_roll', '/plays/#basketball'], '/football-tactics-board/': ['football_overlap_left', '/plays/#football'], '/pe-teachers/': ['basketball_give_and_go', '/plays/'] };
 
 let browser;

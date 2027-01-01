@@ -146,7 +146,7 @@ test('"Play again" on the homepage is counted, and only by a press', async () =>
 });
 
 // ── The app ──
-const TITLE = 'Animate Your Own Plays', TEXT = 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.';
+const TITLE = 'Animate All Your Own Plays', TEXT = 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.';
 const own = page => page.evaluate(() => { const p = state.tokenPositions[1].pct; p[0] += .04; renderTokensFromState(); });
 // Up to 8 s: WebKit without a screen now and then draws a page about once a second.
 const moves = async (page, now, was) => { for (let k = 0; k < 80 && await now() === was; k++) await page.waitForTimeout(100); assert(await now() !== was, 'it does not move'); };

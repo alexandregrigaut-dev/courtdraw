@@ -191,7 +191,7 @@ test('handball, ice hockey, netball, rugby union, American football, field hocke
   wrong('field-hockey', ['under three seconds', 'elite', 'most dangerous', 'Short corner', 'The standard 3-5-2', 'Diagonal injection', 'right-footed', 'sideline deflection', 'five players defending at the goal line']);
   right('field-hockey', ['stops it just outside', 'no higher than the backboard', 'at most five players, the goalkeeper among them', 'touched the ball inside the circle']);
   wrong('padel', ['1.5–2 metres', '4-2 net squeeze', 'recovery triangle', 'T-zone', 'majority of each point', 'central alley', 'chess match', 'dramatically', 'in two steps, or']);
-  right('padel', ['below the waist after a bounce', 'at the same distance', 'With Pro you can show it in two steps', 'too short , nobody goes forward']);
+  right('padel', ['below the waist after a bounce', 'at the same distance', 'Show it in two steps and press Play', 'too short , nobody goes forward']);
   wrong('tennis', ['roughly a foot', 'physical centre', 'hit a forehand cross-court', 'crosscourt forehand', 'consistently wrong-foot', 'three-dimensional', 'same side of the centre mark', 'covers everything', 'high-percentage']);
   right('tennis', ['the middle of all the balls the other player can hit', 'a little to your own side of the centre mark', 'diagonally into the other backhand corner', 'crouches at the centre line', 'up to 5 steps']);
   wrong('lacrosse', ['two attackers behind the goal', 'attacker at the top of the crease', 'standard lacrosse', 'highest-percentage', 'rolls to the crease', 'continues to the crease', '"push"', 'adds one player', 'structured tactical operation']);

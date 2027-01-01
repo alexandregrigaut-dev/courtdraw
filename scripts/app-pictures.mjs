@@ -49,7 +49,7 @@ async function picture(page, name, top, wide = WIDTH) {
 }
 const bottom = (page, q) => page.locator(q).first().evaluate(e => e.getBoundingClientRect().bottom);
 const load = (page, id) => page.evaluate(id => loadCommunityPlay(_libraryPlays().find(p => p.id === id)), id).then(() => page.waitForTimeout(500));
-const inSteps = page => page.evaluate(() => { addPhase(); addPhase(); showPhase(0); updatePhaseUI(); });
+const inSteps = page => page.evaluate(() => { addPhase(); showPhase(0); updatePhaseUI(); });
 
 const jobs = {
   async animate() { const page = await open('/app?court=basketball_half', { high: 500 }); await load(page, 'basketball_pick_and_roll'); await inSteps(page); await page.waitForTimeout(700); await picture(page, 'animate', await bottom(page, '#phase-bar') - HEIGHT); },

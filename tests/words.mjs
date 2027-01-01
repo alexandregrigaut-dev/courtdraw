@@ -73,7 +73,7 @@ test('the site says how many courts and sports the app really has', () => {
       const v = +m[1]; if (v < 25 || v > 60) continue;
       if (/^(sports?)$/i.test(m[4]) && v === n.sports && !m[2]) continue;
       if (/^(courts?)$/i.test(m[4]) && v === n.courts && !m[2]) continue;
-      if (/^sports$/i.test(m[4]) && v === inLibrary && !m[2] && /\bplays in (?:each of )?$/.test(read(f).slice(0, m.index))) continue;
+      if (/^sports$/i.test(m[4]) && v === inLibrary && !m[2] && /\b(?:plays|two) in (?:each of )?$|\bready-made plays in $/.test(read(f).slice(0, m.index))) continue;
       wrong.push(`${f}: ${m[0]}`);
     }
     for (const m of read(f).matchAll(/\b3[4-9]\+|\b3[4-9] more\b|thirty more/g)) wrong.push(`${f}: ${m[0]}`);
@@ -131,8 +131,10 @@ test('a sentence about PDF, phases or animation says that it is Pro', () => {
         if (!/\bPDF\b|\bmulti-phase\b|\bmultiple phases\b|\bseparate phases?\b|two-phase (animation|play)|\banimat(e|ed|ion|ing)\b|phase system/i.test(s)) continue;
         // Match Chart is another app: its PDF comes with it. The guide to sessions says at the top that Session Builder is Pro.
         if (/match point by point|stats as a|check whether the tool/.test(s) || /training-session-plan/.test(f)) continue;
+        // One own play moves for free: the heading of the part that says so (tests/free-moving-words.mjs).
+        if (s.trim() === 'Animate Your Own Plays') continue;
         if (f === GUIDE_FILE && others.includes(s.trim())) continue;   // about another tool, in the comparison
-        if (!/\bPro\b|\bClub\b|paid plans| — /.test(/<td/.test(block) ? text : text.includes('part of Pro') ? 'Pro' : s.replace(/ — /g, ' '))) bad.push(`${f}: ${s.trim().slice(0, 400)}`);
+        if (!/\bPro\b|\bClub\b|paid plans| — /.test(/<td/.test(block) ? text : /part of Pro|\bone play of your own\b/i.test(text) ? 'Pro' : s.replace(/ — /g, ' '))) bad.push(`${f}: ${s.trim().slice(0, 400)}`);
       }
     }
   }
