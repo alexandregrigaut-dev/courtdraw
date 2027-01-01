@@ -2232,7 +2232,8 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
 #plays-to-session button { min-height: 44px; padding: 0 14px; flex-shrink: 0; border-radius: 10px; border: 1px solid #60a5fa; background: none; color: #dbeafe; font: inherit; font-weight: 700; }
 body.may-animate #plays-to-session .one-free { display: none; }
 /* On its side a phone has no row for it: it stands beside the title, and the list keeps its height. */
-@media (max-height: 500px) { #community-lib-panel { position: relative; } #plays-to-session { position: absolute; top: 0; right: 60px; height: 48px; max-width: calc(100% - 140px); padding: 0 !important; border: 0; font-size: 13px; line-height: 1.25; text-align: right; } }
+@media (max-height: 500px) { #community-lib-panel { position: relative; } #plays-to-session { position: absolute; top: 0; right: 184px; height: 48px; max-width: calc(100% - 264px); padding: 0 !important; border: 0; font-size: 13px; line-height: 1.25; text-align: right; } }
+@media (max-height: 500px) and (max-width: 640px) { #plays-to-session > span { font-size: 0; } #plays-to-session .one-free { font-size: 13px; } }   /* the button says the rest */
 .comm-close-btn {
   background: none; border: none; color: rgba(255,255,255,0.55); font-size: 20px;
   cursor: pointer; padding: 4px 8px; border-radius: 6px; line-height: 1; flex-shrink: 0;
