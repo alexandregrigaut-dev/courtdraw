@@ -498,6 +498,24 @@ test('after the change to yearly the form is there again, for 14 days and three 
   }
 });
 
+test('a change to yearly without a start date (older customers): the page and both emails speak of the yearly payment', async () => {
+  for (const [want, day] of [['step-form', '2027-03-27'], ['step-late', '2027-03-28T00:01:00Z']]) {
+    reset(); const { ctx, page, step } = await stepOn(day, 'UTC', { ...YEARLY, subscribedAt: undefined }); assert(step === want, `${day}: ${step}`);
+    const said = (await page.innerText('main')).replace(/\s+/g, ' ');
+    assert(said.includes(want === 'step-form' ? 'You can withdraw until 24 March 2027, without giving a reason. You then get a full refund of the €44.94 you paid for the year.' : 'Yours was on 10 March 2027, so the last day was 24 March 2027.') && !/refund\. |started on/.test(said), said);
+    if (want === 'step-form') { await call('POST', YES); assert(sent.find(ACK).text.includes(BACK) && sent.find(OWNER).text.includes('€44.94, the yearly payment of 10 March 2027'), sent.map(m => m.text).join()); }
+    await ctx.close();
+  }
+});
+test('at the edge of the first 14 days the page says what the emails say', async () => {
+  for (const [days, all] of [[17.9, true], [18.1, false]]) {   // by the clock of the server, whatever the browser thinks
+    reset(); const at = Date.now(), { ctx, page } = await stepOn(new Date(at).toISOString(), 'Pacific/Kiritimati', { subscribedAt: new Date(at - days * 864e5).toISOString(), yearlySince: new Date(at - 864e5).toISOString(), yearlyPaid: '€44.94' });
+    const said = (await page.innerText('main')).replace(/\s+/g, ' '); await call('POST', YES); const mail = sent.find(ACK).text;
+    assert(said.includes('You then get a full refund. ') === all && mail.includes(ALL) === all && said.includes('€44.94') !== all && mail.includes('€44.94') !== all, `${days}: ${said} ${mail}`);
+    await ctx.close();
+  }
+});
+
 test('without a start date the form is there; a request already made shows its confirmation at any time', async () => {
   reset();
   let { ctx, step } = await stepOn('2027-06-01', 'UTC', { subscribedAt: undefined });

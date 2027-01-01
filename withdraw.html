@@ -271,8 +271,8 @@
       const day = iso => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
       const start = day(me.subscribedAt), yearly = day(me.yearlySince);   // the day they changed from monthly
       contract = plan + (start ? ', started on ' + start : '') + (yearly ? ', yearly since ' + yearly : '');
-      const over = after14Days(me.subscribedAt), until = me.yearlySince ? day(Date.parse(me.yearlySince) + 14 * 864e5) : '';
-      if (yearly && over) $('form-says').textContent = `You changed to yearly on ${yearly}. You can withdraw until ${until}, without giving a reason. You then get a full refund of ${me.yearlyPaid ? `the ${me.yearlyPaid} you paid for the year` : 'your yearly payment'}.`;
+      const until = me.yearlySince ? day(Date.parse(me.yearlySince) + 14 * 864e5) : '';
+      if (me.yearOnly) $('form-says').textContent = `You changed to yearly on ${yearly}. You can withdraw until ${until}, without giving a reason. You then get a full refund of ${me.yearlyPaid ? `the ${me.yearlyPaid} you paid for the year` : 'your yearly payment'}.`;
       $('late-says').textContent = yearly ? `This form is for the first 14 days after a change to yearly. Yours was on ${yearly}, so the last day was ${until}.` : `This form is for the first 14 days of a subscription. Yours started on ${start}.`;
       $('contract').textContent = $('c-contract').textContent = contract;
       $('c-plan').textContent = plan;
@@ -283,7 +283,7 @@
         : 'There is no Pro or Club subscription on ' + (me.email || 'this account') + '. If you subscribed with another account, sign out and sign in with that one.';
       if (!me.customer) show('none', false);
       else if (me.request) done(me.request);
-      else show(over && !(yearly && !after14Days(me.yearlySince)) ? 'late' : 'form', false);
+      else show(after14Days(me.yearlySince || me.subscribedAt) ? 'late' : 'form', false);
     }
   } catch (e) { console.error(e); show('error', false); }
 </script>

@@ -36,7 +36,7 @@ const yearlySince = user => (user.yearlySince && !(Date.parse(user.subscribedAt)
 const requestId = (uid, user) => `${uid}_${String(yearlySince(user) || user.subscribedAt || 'unknown').replace(/\W/g, '')}`;
 
 // Only the yearly payment goes back once the first 14 days of the subscription are
-// over, with the three days more that withdraw.html gives.
+// over, with the three days more that withdraw.html gives, or when nobody knows their start.
 const yearOnly = r => !!r.yearlySince && !(Date.parse(r.at) - Date.parse(r.subscribedAt) < 18 * 864e5);
 const refund = r => (yearOnly(r)
   ? `If you withdraw within 14 days of the change to yearly, we cancel your subscription and refund ${r.yearlyPaid ? `the ${r.yearlyPaid} you paid for the year` : 'your yearly payment in full'}. We write to you when that is done.`
@@ -124,4 +124,4 @@ async function sendEmails(resend, ref, r, onRefused) {
   await ref.update({ customerEmailSent: r.customerEmailSent, ownerEmailSent: r.ownerEmailSent, pending: r.pending });
 }
 
-module.exports = { WITHDRAWAL_ON, customerStatus, yearlySince, requestId, buildRequest, publicView, sendEmails };
+module.exports = { WITHDRAWAL_ON, customerStatus, yearlySince, yearOnly, requestId, buildRequest, publicView, sendEmails };
