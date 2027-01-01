@@ -18,7 +18,7 @@
       if (p.libraryId) return { libraryId: p.libraryId, ...block };
       const t = p.play || state.savedTactics.find(t => t.id === p.tacticId);
       if (!t) return null;   // deleted since
-      const steps = t.phases?.length > 1, phase = ({ objects, tokens }) => ({ objects, tokens });
+      const steps = t.phases?.length > 1 && (p.play || state.isPro || state.isClub || planUnknown()), phase = ({ objects, tokens }) => ({ objects, tokens });
       return { play: { name: t.name, courtId: t.courtId, positions: t.positions, ...(steps ? { phases: t.phases.map(phase) } : phase(t.phases?.[0] || t)) }, ...block };
     }).filter(Boolean);
     return JSON.stringify({ id: session.id, ts: session.ts, name: session.name, target: session.target, plays },

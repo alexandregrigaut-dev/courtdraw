@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
-const SESSIONS = 'Training Sessions: plan it, start it on court, send it by link';
+const { SESSIONS, SESSION_FREE } = await import('../scripts/plan-words.mjs');
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -109,6 +109,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
     if (sport === 'basketball') assert(PLAYS.filter(p => p.sport === 'Basketball' && want.order.includes(p.id.replace('basketball_', ''))).every(p => p.courtId === 'basketball_half'), 'not all on the half court');
     else { const names = (getFormations(want.court) || []).map(f => f.name);   // netball has none
        assert(names.every(n => s.includes(n)) && [...main().matchAll(/<li[^>]*class="[^"]*chip[^"]*"[^>]*>([^<]*)</g)].map(m => m[1]).join() === names.join(), 'the formations'); if (names.length) assert(/<div class="box">(?:(?!<\/div>)[\s\S])*class="chips"/.test(s0) && !/class="chips"/.test(s0.match(/<section class="sp-hero[\s\S]*?<\/section>/)[0]), 'the formations push the play down'); }
+    assert(list('Free')[2] === SESSION_FREE && /3 saved plays, 1 training session/.test(s), `the free session: ${list('Free')}`);
     assert(list('Pro adds').indexOf(SESSIONS) === 2, `sessions: ${list('Pro adds')}`);
     const prices = read('index.html'), of = c => prices.match(new RegExp(`${c}: \\{[^}]*proMonthly: (\\d+)[^}]*proYearly: (\\d+)`)).slice(1).join(); assert(of('EUR') === '6,49' && of(/£/.test(want.price) ? 'GBP' : 'USD') === want.price.match(/\d+/g).join(), 'the price in the app is another');
   });
