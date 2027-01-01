@@ -109,6 +109,8 @@
       ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), prices = {"US":["$0","about $7"],"GB":["£0","about £5"],"AU":["A$0","about A$10"],"CA":["C$0","about C$9"],"NZ":["A$0","about A$10"]}, [today, month] = country ? prices[country[0]] : ["€0","€6"];
       const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       document.querySelector('.pro-price span').textContent = `${today} today, then ${month} every month ${when}.`;
+      // Who starts Pro from here finds the way back after it: success.html, for this visit only.
+      document.getElementById('pro').addEventListener('click', e => { if (e.target.closest('.main, a[href*="pro-plan"]')) try { sessionStorage.setItem('cd_lesson', location.pathname); } catch { /* storage blocked */ } });
     })();
     </script>
     <p class="pro-more"><a href="/pe-teachers/#pro-plan">See everything in Pro</a><a href="/login.html?next=%2Flessons%2Fvolleyball%2Fthe-forearm-pass%2F">I have Pro: sign in</a></p>

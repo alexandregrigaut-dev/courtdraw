@@ -305,6 +305,8 @@ function proBox(l, at, free) {
       const country = ${COUNTRIES}.find(c => c[1].test(zone)), prices = ${JSON.stringify(price.of)}, [today, month] = country ? prices[country[0]] : ${JSON.stringify(price.euro)};
       const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       document.querySelector('.pro-price span').textContent = \`${trialLine('${today}', '${month}', '${when}')}\`;
+      // Who starts Pro from here finds the way back after it: success.html, for this visit only.
+      document.getElementById('pro').addEventListener('click', e => { if (e.target.closest('.main, a[href*="pro-plan"]')) try { sessionStorage.setItem('cd_lesson', location.pathname); } catch { /* storage blocked */ } });
     })();
     </script>
     <p class="pro-more"><a href="${PRO_PLAN}">See everything in Pro</a><a href="/login.html?next=${encodeURIComponent(at)}">I have Pro: sign in</a></p>

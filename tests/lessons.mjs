@@ -377,6 +377,17 @@ for (const size of Object.keys(SCREENS)) test(`Pro, ${size}: who is not signed i
   same(await page.evaluate(() => [...document.querySelectorAll('.order a, .screen .btn')].filter(a => a.getBoundingClientRect().height < 44 || a.hash && !document.querySelector(a.hash) && a.pathname === location.pathname).length), 0, 'small buttons or links to nowhere');
   same(ctx.asked, [], 'Firebase was loaded'); await close(o);
 });
+test('who starts Pro from a lesson finds the way back to it after the payment, and the lesson is open', async () => {
+  const PAID = '/success.html?session_id=cs_test&plan=pro&value=6&interval=month&trial=true', CLUB = PAID.replace('plan=pro', 'plan=club'), buttons = page => page.locator('.card a:not([data-cookie-settings])').evaluateAll(l => l.map(a => `${a.textContent} ${a.getAttribute('href')}`)), APP = 'Open the app → /courtdraw-app.html';
+  for (const from of ['#pro .main', '#pro .pro-more a:first-child']) {
+    // The message about the payment is still on its way: on the server the plan is the old one.
+    const o = await locked({ plan: 'free' }), { page } = o; await page.waitForFunction(() => localStorage.getItem('cd_lessons_pro') === 'no coach'); await page.evaluate(() => document.addEventListener('click', e => e.preventDefault())); await page.click(from); await page.goto(PRO_BASE + PAID);
+    same(await buttons(page), [`Back to your lesson → ${LOCKED}`, APP], from); for (const a of await page.locator('.card a:not([data-cookie-settings])').all()) assert((await a.boundingBox()).height >= 40, 'too small'); same(await wide(page), 0, 'too wide');
+    await page.click('.card .btn'); await page.waitForURL(u => u.pathname === LOCKED); await page.waitForFunction(() => document.querySelectorAll('.board').length === 5); await page.goto(PRO_BASE + CLUB); same(await buttons(page), ['Open Club Admin → /club-admin.html'], 'Club'); await close(o);
+  }
+  const o = await locked(), { page } = o; await page.goto(PRO_BASE + PAID); same(await buttons(page), [APP], 'not from a lesson');
+  for (const bad of ['https://example.com/', '//example.com/lessons/a/b/', '/lessons/../app', 'javascript:alert(1)']) { await page.evaluate(x => sessionStorage.setItem('cd_lesson', x), bad); await page.reload(); same(await buttons(page), [APP], bad); } await close(o);
+});
 test('Pro: what the lesson says about the price is what the price block says, in the currency of the visitor, and the other free lessons are one tap away', async () => {
   const home = read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0];
   for (const [zone, money] of [['Europe/Budapest', 'EUR'], ['Europe/London', 'GBP'], ['America/Chicago', 'USD'], ['America/Toronto', 'CAD'], ['Australia/Sydney', 'AUD'], ['Pacific/Auckland', 'AUD'], ['Asia/Tokyo', 'EUR']]) {
