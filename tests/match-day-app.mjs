@@ -15,6 +15,7 @@ import { GAMES, MOST, fresh, setFormation, setGame, setNote, setText, setTime } 
 import { possibleChanges } from '../match-day/plan.mjs';
 import { schedule, swapInBlock } from '../match-day/schedule.mjs';
 import { markOf, packTeam, unpackTeam } from '../match-day/carry.mjs';
+import * as H from '../match-day/past.mjs';
 import { deviceOf, stepsFor } from '../match-day/install.mjs';
 import { files } from '../scripts/match-day-page.mjs';
 
@@ -184,6 +185,15 @@ test('the app on an iPhone offers to keep the line-up, once; what is there is on
   await p.goto(ELSEWHERE); await p.goto(`${APP}/install#t=${packTeam(team('7v7', 9))}`); await seen(p, '#carried'); assert(/takes the place/.test(await p.textContent('#carried-words')), 'no warning'); await p.click('#carried-yes'); same((await kept(p)).names.length, 9, 'replaced'); await p.click('#undo'); same((await kept(p)).names, ['Quentin', 'Rosa'], 'undo');
   assert(!p.errors.length, p.errors.join()); await one.ctx.close();
   for (const [hash, asks] of [[`#t=${packTeam(mine)}`, true], ['#t=broken', false], ['', false]]) { const x = await open(b, { home: true, at: `${APP}/install${hash}` }); await seen(x.p, '#names'); await x.p.waitForTimeout(100); same(await x.p.isVisible('#carried'), asks, `"${hash.slice(0, 9)}"`); if (asks) { await x.p.click('#carried-no'); same([await x.p.isVisible('#carried'), (await kept(x.p))?.names.length ?? 0], [false, 0], 'no, thanks'); } assert(!x.p.errors.length, x.p.errors.join()); await x.ctx.close(); }
+}, 'browser');
+
+test('the kept matches come along to the app, and never take the place of those that are there', async b => {
+  const mine = team('9v9', 14), two = H.keepPast(H.nextPast(H.keepPast(H.noPast(), mine, '2027-01-02')), mine, '2027-01-09'), last = p => p.evaluate(() => JSON.parse(localStorage.getItem('courtdraw_match_day_last'))), at = `${APP}/install#t=${packTeam(mine)}.${H.packPast(two, 'football')}`;
+  // From the browser: a kept match is the moment to offer the app, and it is in what comes along.
+  const from = await open(b); await fill(from.p); await from.p.click('#keep-match'); await seen(from.p, '#offer'); const here = await last(from.p); await from.p.click('#offer-go'); await from.p.waitForURL(`${APP}/install#t=*`); const [line, matches] = from.p.url().split('#t=')[1].split('.'); same([unpackTeam(line).names.length > 0, H.unpackPast(matches)], [true, { matches: here.matches, open: here.open }], 'what comes along'); await from.ctx.close();
+  const { ctx, p } = await open(b, { home: true, at }); await seen(p, '#carried'); same(await last(p), null, 'kept without asking'); await p.click('#carried-yes'); await seen(p, '#past'); same((await last(p)).matches, two.matches, 'the matches'); await p.click('#open-past'); same(await p.locator('#past-table tbody tr').count(), 14, 'the table');
+  const other = H.keepPast(H.noPast(), team('7v7', 9), '2027-01-16'); await p.goto(ELSEWHERE); await p.goto(`${APP}/install#t=${packTeam(team('7v7', 9))}.${H.packPast(other, 'football')}`); await seen(p, '#carried'); await p.click('#carried-yes'); same((await last(p)).matches, two.matches, 'replaced'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+  const no = await open(b, { home: true, at }); await seen(no.p, '#carried'); await no.p.click('#carried-no'); same(await last(no.p), null, 'after a no'); await no.ctx.close(); const cut = await open(b, { home: true, at: at.slice(0, -30) }); await seen(cut.p, '#carried'); await cut.p.click('#carried-yes'); same([(await kept(cut.p)).names.length, await last(cut.p)], [14, null], 'a link that was cut'); assert(!cut.p.errors.length, cut.p.errors.join()); await cut.ctx.close();
 }, 'browser');
 
 // iOS takes the page that was added as the app, and shows the bar of the browser

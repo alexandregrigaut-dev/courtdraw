@@ -199,6 +199,41 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .min { flex: none; min-width: 2.6rem; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 .keeper .name { flex: 0 1 auto; }
 #minutes-of li:has(.keeper) { border-top: 2px solid #0b1220; }
+#keep-box { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+#keep-box p { flex: 1 0 100%; margin: 0; }
+#keep-box { flex-direction: column; align-items: flex-start; }
+#keep-box .btn { width: 100%; }
+#keep-box #keep-match[aria-disabled="true"] { color: #475569; background: #e2e8f0; border-color: #e2e8f0; cursor: default; }
+#keep-box .btn, #forget-sure .btn { flex: 0 1 auto; max-width: 320px; }
+#keep-box .ghost, #forget-sure .ghost { color: #1d4ed8; border-color: #1d4ed8; }
+#past { margin-top: 18px; border-top: 2px solid #0b1220; }
+#past h3 .row { font: inherit; }
+#past-scroll { overflow-x: auto; }
+#past-table { width: 100%; max-width: 560px; margin-top: 8px; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+#past-table th, #past-table td { padding: 0 1px; text-align: center; border-bottom: 1px solid #cbd5e1; }
+#past-table thead th { padding-bottom: 4px; vertical-align: bottom; font-size: 0.8125rem; line-height: 1.15; }
+#past-table th:first-child { width: 40%; text-align: left; }
+#past-table small { display: block; font-size: 0.75rem; font-weight: 600; color: var(--soft); }
+#past-table tbody th button { width: 100%; min-height: 48px; padding: 4px 0; text-align: left; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+#past-table tbody th button:not(:disabled) span { text-decoration: underline; text-decoration-color: #94a3b8; text-underline-offset: 3px; }
+#past-table td:last-child { font-weight: 800; }
+#past-table .less { background: #fef3c7; }
+#past-table .goal, #past-table .not-here th, #past-table .not-here td { color: var(--soft); }
+#past-table .goal { font-style: italic; }
+#past-table .fix td { padding: 2px 0 12px; text-align: left; background: none; font-weight: 700; }
+.fix td > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-top: 10px; }
+.fix b { flex: 1 0 5.5rem; }
+.fix .stepper { flex: 0 0 156px; }
+.fix .stepper input { color: inherit; }
+.fix :disabled { color: #64748b; cursor: default; }
+.fix .check { flex: 1 0 100%; min-height: 44px; }
+#past-list { margin-top: 14px; }
+#past-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+#past-list button { flex: none; }
+#past-list button, #forget { min-width: 44px; min-height: 44px; font-weight: 700; color: #b91c1c; text-decoration: underline; text-underline-offset: 3px; }
+#forget-sure > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#forget-sure .btn:last-child { background: #b91c1c; color: #fff; }
+@media (min-width: 540px) { .fix .check { flex: 0 1 auto; } .fix b { flex: 0 0 7rem; } #past-table th:first-child { width: auto; } }
 #player-panel { display: grid; gap: 4px; padding: 2px 0 14px; font-weight: 700; }
 #player-panel select { width: 100%; }
 .check { display: flex; align-items: center; gap: 12px; min-height: 48px; }
@@ -207,7 +242,7 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #to-board { margin: 24px auto 0; max-width: 480px; text-decoration: none; }
 
 /* A sheet that was shared: to read, in the colors of the plan. */
-[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] .asks, [data-shared] h1.own, [data-shared] #also-for { display: none !important; }
+[data-shared] main > :not(#shared), [data-shared] .steps, [data-shared] #undo, [data-shared] #bar, [data-shared] #about, [data-shared] #also, [data-shared] #install-entry, [data-shared] .asks, [data-shared] h1.own, [data-shared] .free, [data-shared] #also-for { display: none !important; }
 #shared { --soft: #334155; --light: #1d4ed8; margin: -14px -14px -20px; padding: 14px 14px 24px; background: #fff; color: #0b1220; }
 #shared ol, #shared ul { list-style: none; }
 #shared h3 { margin: 18px 0 6px; font-size: 1.15rem; line-height: 1.3; }
@@ -281,7 +316,9 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 #about { max-width: 700px; margin: 0 auto; padding: 24px 14px 0; }
 #about p { margin-top: 6px; color: var(--soft); }
 /* The page for one sport: its heading above the tool, its words and a sheet below. */
-h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 8px; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--soft); }
+/* What it costs, on the first screen: one line, also on a phone of 320 px. */
+.free { max-width: 1000px; margin: 0 auto; padding: 0 14px 6px; font-size: 0.8125rem; line-height: 1.3; color: var(--soft); }
+h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 2px; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--soft); }
 #about.own { max-width: 1000px; }
 #about.own > div { max-width: 700px; }
 #about ul { margin-top: 10px; padding-left: 1.2em; color: var(--soft); }
@@ -300,7 +337,7 @@ h1.own { max-width: 1000px; margin: 0 auto; padding: 0 14px 8px; font-size: 1.06
 footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; padding: 10px 14px 20px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
 
-@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out, [data-step="line-up"] h1.own, [data-step="plan"] h1.own { display: none; } }
+@media not all and (min-width: 900px) { [data-step="match"] #out, [data-step="line-up"] #out, [data-step="line-up"] h1.own, [data-step="plan"] h1.own, [data-step="line-up"] .free, [data-step="plan"] .free { display: none; } }
 /* Many rows on a small phone, also with very large text. */
 @media (max-width: 379px) { .full .men i { width: 36px; height: 36px; line-height: 32px; } }
 /* A long message in very large text must not cover the page above it. */
@@ -334,7 +371,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 }
 /* Three columns: the plan follows every change of the line-up. */
 @media (min-width: 1180px) {
-  .top, main, h1.own, #about.own { max-width: 1320px; }
+  .top, main, h1.own, .free, #about.own { max-width: 1320px; }
   body[data-step] #say { max-width: 1292px; }
   main { grid-template-columns: 300px 340px 1fr; gap: 32px; }
   #plan { grid-column: auto; }
