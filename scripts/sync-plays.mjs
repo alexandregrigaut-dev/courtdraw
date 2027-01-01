@@ -1,7 +1,7 @@
 // Writes the plays of the library into the pages that show them: the list on the
 // page of each sport, and the drawings of the homepage (home-page.mjs). The pages
 // our ads lead to and the pages of single plays are written as a whole: see
-// ad-pages.mjs, pe-page.mjs and play-pages.mjs.
+// ad-pages.mjs, pe-page.mjs and play-pages.mjs. The quiz shows five of them: quiz-page.mjs.
 //
 // Run after build-library.mjs or sync-courts.mjs: node scripts/sync-plays.mjs
 import fs from 'node:fs';
@@ -12,6 +12,7 @@ import { AD, adPage } from './ad-pages.mjs';
 import { homePage } from './home-page.mjs';
 import { PE_FILE, pePage } from './pe-page.mjs';
 import { heading, playPages } from './play-pages.mjs';
+import { QUIZ_FILE, quizPage } from './quiz-page.mjs';
 
 const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey', Lacrosse: 'lacrosse',
   Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
@@ -78,7 +79,7 @@ export async function files(root) {
   // The emails are sent from the server, which has neither the app nor the Match Day page: these two numbers go along.
   const COURT_SVGS = require('./src/court-svgs.js'), { SPORTS } = await import(pathToFileURL(path.join(root, 'match-day/teams.mjs')));
   const counts = `// Made by scripts/sync-plays.mjs for the emails. The plays and their sports are counted when an email is sent.\nmodule.exports = { courts: ${Object.keys(COURT_SVGS).filter(id => id !== 'whiteboard').length}, matchDaySports: ${Object.keys(SPORTS).length} };\n`;
-  const made = [...out, ...home, ['netlify/functions/_counts.js', counts], [PE_FILE, pe], ...pages].map(([f, text]) => [f, counted(text, plays)]), known = new Set(made.map(([f]) => path.normalize(f)));
+  const made = [...out, ...home, ['netlify/functions/_counts.js', counts], [PE_FILE, pe], ...pages, [QUIZ_FILE, quizPage(root)]].map(([f, text]) => [f, counted(text, plays)]), known = new Set(made.map(([f]) => path.normalize(f)));
   return [...made, ...textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).filter(([, text]) => counted(text, plays) !== text).map(([f, text]) => [f, counted(text, plays)])];
 }
 
