@@ -38,7 +38,8 @@ const FREE_MOVES = [
   'fistball_three_hits', 'fistball_bounce_rally',
   'rollerhockey_give_and_go', 'rollerhockey_board_pass',
   'ausrules_lead', 'ausrules_kick_in',
-  'korfball_running_in', 'korfball_shooting_drill'];
+  'korfball_running_in', 'korfball_shooting_drill',
+  'floorball_corner_slot', 'floorball_hit_in'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -4270,6 +4271,131 @@ const PLAY_PAGES = [
     easier: 'Use a lower post for young children and start from two metres.',
     harder: 'S moves a step to the side before the pass and shoots at once.',
     related: ['korfball_running_in', 'korfball_long_shot', 'korfball_front_defence'],
+  },
+  {
+    id: 'floorball_corner_slot', sport: 'floorball', slug: 'corner-pass-to-the-slot', name: 'Corner Pass to the Slot',
+    show: [60, 500],
+    beside: [-22, 22],
+    title: 'Floorball Tactics: Corner Pass to the Slot | CourtDraw',
+    description: 'A floorball attack from the corner in four steps: who draws the defender to the board, when the centre turns and where the shot goes.',
+    h1: 'Floorball Attack: From the Corner to the Slot',
+    when: 'Use it in a calm attack, when the way through the middle is closed and the board is open.',
+    key: 'Blue plays towards the near goal. RD starts with the ball, RW and LW are the wings and C is the centre. Red 1 follows RW, red 2 watches C, red 3 is with LW, and GK is in the goal. Blue LD and two more red players are too far away for this picture. RD stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'RD sends the ball past red 1 towards the corner.' }, { do: [1], say: 'RW is faster and picks it up there.' }, { do: [2], say: 'Red 1 has to go out with RW.' }] },
+      { steps: [{ do: [3], say: 'C takes two steps away from the goal, turns and comes back into the gap.' }, { do: [4], say: 'Red 2 believes the first steps.' }, { do: [5], say: 'LW moves to the far post and takes red 3 along.' }, { do: [6], say: 'Red 3 sinks back in front of the crease.' }, { do: [7], say: 'GK closes the post on the side of the ball.' }] },
+      { steps: [{ do: [8], say: 'RW plays flat and hard to the blade of C.' }] },
+      { steps: [{ do: [9], say: 'C shoots with the first touch to the far post.' }] }],
+    points: [
+      'C shows the blade early: RW aims at the stick and not at the feet.',
+      'RW looks up once before the corner, then the pass is ready in the head.',
+      'RD stays back as the safety player and is always free for a pass out.'],
+    mistakes: [
+      { wrong: 'C waits in the slot from the beginning.', fix: 'Arrive there at the same moment as the ball, or red 2 has you covered.' },
+      { wrong: 'RW tries to score from the corner.', fix: 'The angle is almost zero: this is a place for passes.' }],
+    easier: 'Start with the ball already in the corner and without red 2.',
+    harder: 'Red 2 may stay with C: then RW must find LW at the far post.',
+    related: ['floorball_power_play', 'floorball_zone_defence', 'floorball_hit_in'],
+  },
+  {
+    id: 'floorball_power_play', sport: 'floorball', slug: 'power-play-2-1-2', name: '5 on 4 Power Play: 2-1-2',
+    show: [60, 500],
+    beside: [28, 8],
+    title: 'Floorball Power Play: The 2-1-2 for 5 on 4 | CourtDraw',
+    description: 'The floorball power play with five against four: how the 2-1-2 pulls the box apart and who waits at the far post, shown in five steps.',
+    h1: 'Floorball Power Play: How the 2-1-2 Opens the Box',
+    when: 'Use it during the two minutes of a bench penalty against red, once all five have found their places.',
+    key: 'Blue has one field player more. RD and LD play at the points, C works in the middle of the box, RW and LW wait low on the two sides. Red 1, 2, 3 and 4 form the box, GK guards the goal. RD has the ball. RD, LD and LW stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'RD plays across to LD.' }, { do: [1], say: 'Red 2 steps out to the ball.' }, { do: [2], say: 'Red 1 moves over and covers the middle.' }] },
+      { steps: [{ do: [3], say: 'LD gives it down to LW at once.' }, { do: [4], say: 'Red 4 leaves the box for LW.' }, { do: [5], say: 'Red 3 fills the place of red 4.' }] },
+      { steps: [{ do: [6], say: 'C drops into the gap that red 4 has opened.' }, { do: [7], say: 'LW finds C between two defenders.' }, { do: [8], say: 'RW sneaks in behind the back of red 3.' }, { do: [9], say: 'GK follows the ball.' }] },
+      { steps: [{ do: [10], say: 'C does not stop the ball but lets it run on to RW.' }] },
+      { steps: [{ do: [11], say: 'RW only has to push it over the line.' }] }],
+    points: [
+      'The ball travels, the players hardly move: that tires the box.',
+      'Everybody plays with two touches, and C with one.',
+      'RW hides behind red 3 and comes at the last moment.',
+      'After a lost ball the nearest player puts pressure on it, and nobody runs home first.'],
+    mistakes: [
+      { wrong: 'RD and LD stand too close to the box.', fix: 'Keep four metres of distance, otherwise one defender guards both of them.' },
+      { wrong: 'The pair at the points passes ten times and waits.', fix: 'After the second pass across, the ball has to go down to a wing.' }],
+    easier: 'Play five against the box without sticks: red may only use the feet.',
+    harder: 'Red wins if the box plays the ball out three times in two minutes.',
+    related: ['floorball_zone_defence', 'floorball_hit_in', 'floorball_triangle_drill'],
+  },
+  {
+    id: 'floorball_zone_defence', sport: 'floorball', slug: '2-1-2-zone-defence', name: '2-1-2 Zone Defence',
+    show: [60, 560],
+    title: 'Floorball Zone Defence: The 2-1-2 Explained | CourtDraw',
+    description: 'The 2-1-2 zone defence in floorball: who goes to the corner, who stays in the slot and how the five win the ball and break out.',
+    h1: 'Floorball Zone Defence: How the 2-1-2 Moves',
+    when: 'Use it in your own half as soon as red has the ball under control.',
+    key: 'Blue protects the near goal: LD and RD are in front of GK, C is in the middle, LW and RW guard the points. Red 1 and 2 are the points, red 3 and 4 the wings, red 5 waits in the slot. The ball is with red 1. Red 1, 2, 3, 4 and 5 stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'Red 1 plays down to the wing.' }, { do: [1], say: 'LD goes out to red 3, with the stick on the floor.' }, { do: [2], say: 'C drops to the side of the ball.' }, { do: [3], say: 'RD comes across and stands between red 5 and the goal.' }, { do: [4], say: 'RW leaves red 2 and sinks into the middle.' }, { do: [5], say: 'GK takes the near post.' }] },
+      { steps: [{ do: [6], say: 'Red 3 tries the pass into the slot.' }, { do: [7], say: 'C has read it and cuts it off.' }] },
+      { steps: [{ do: [8], say: 'LW starts at the moment of the steal.' }, { do: [9], say: 'C plays the ball forward before red can turn.' }, { do: [10], say: 'RW sprints along as the second player.' }] }],
+    points: [
+      'Look at the ball and feel the player behind you with the stick.',
+      'When one goes out, the other four take one step towards the same side.',
+      'The slot is never empty: a shot from the board is the one we allow.'],
+    mistakes: [
+      { wrong: 'LD and C both run into the corner.', fix: 'One puts pressure on the ball, the second only closes the pass inside.' },
+      { wrong: 'The wings watch the points and forget to help.', fix: 'A point with no ball is not dangerous: first the middle, then the point.' }],
+    easier: 'Play it at walking pace: the coach carries the ball around the outside, and the five move like one body.',
+    harder: 'Red 5 changes the side of the slot all the time, and LD and RD have to hand this player over by voice.',
+    related: ['floorball_hit_in', 'floorball_triangle_drill', 'floorball_corner_slot'],
+  },
+  {
+    id: 'floorball_hit_in', sport: 'floorball', slug: 'hit-in-far-point', name: 'Hit-In to the Far Point',
+    show: [60, 520],
+    beside: [29, 0],
+    title: 'Floorball Hit-In Play: Shot From the Point | CourtDraw',
+    description: 'A floorball set piece for the hit-in: the short run, two quick passes and a shot past the screen, with each step in the moving diagram.',
+    h1: 'Floorball Set Piece: The Hit-In Near the Corner',
+    when: 'Use it when the ball has gone over the board close to the red goal and all red players crowd around it.',
+    key: 'Blue has a hit-in: T takes it, D1 and D2 are the two points, S runs, K waits on the far side. Red 1 guards the way to the goal, red 2 the post, red 3 stays near K, red 4 begins next to S, and GK is in the goal. Red 1, 2 and 3 as well as K and T stand still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'S runs towards T and shouts for the ball.' }, { do: [1], say: 'Red 4 takes the bait.' }] },
+      { steps: [{ do: [2], say: 'D1 comes to the board.' }, { do: [3], say: 'T passes behind all of them to D1.' }] },
+      { steps: [{ do: [4], say: 'D1 plays straight across to the other point.' }, { do: [5], say: 'D2 meets the ball with speed.' }, { do: [6], say: 'S goes to the crease and stands in the view of the goalkeeper.' }, { do: [7], say: 'Red 4 chases the ball.' }, { do: [8], say: 'GK sees only S and leans to the wrong side.' }] },
+      { steps: [{ do: [9], say: 'D2 shoots low, past S and into the open side.' }] }],
+    points: [
+      'The first pass is ready before the whistle: red needs three seconds to sort itself.',
+      'S stands quietly with the back to GK and may turn the ball in with the stick.',
+      'If D1 is free for long enough, D1 shoots as well.'],
+    mistakes: [
+      { wrong: 'T aims at the goal from the corner every time.', fix: 'Such a goal counts, but it is rare: bring the ball to the points first.' },
+      { wrong: 'S bumps into GK.', fix: 'Stay outside the small area and leave GK room to move: only the view is blocked.' }],
+    easier: 'Leave out red 1 to 4 and practise only the two passes and the shot.',
+    harder: 'The coach calls one or two at the first pass: D1 shoots, or plays on to D2.',
+    related: ['floorball_triangle_drill', 'floorball_corner_slot', 'floorball_power_play'],
+  },
+  {
+    id: 'floorball_triangle_drill', sport: 'floorball', slug: 'triangle-passes-and-shot', name: 'Triangle Passes and Shot',
+    show: [60, 540],
+    title: 'Floorball Drill for Kids: Passes and Shot | CourtDraw',
+    description: 'A floorball drill for kids and beginners with four players: three passes in a triangle, one shot and a change of places after each turn.',
+    h1: 'Floorball Passing Drill: Three Passes and a Shot',
+    when: 'Use it after the warm-up with groups of four, at both goals at the same time.',
+    key: 'Four blue players and an empty goal. A starts with the ball, B and C are at the two sides, D is the next in the line behind A.',
+    beats: [
+      { steps: [{ do: [0], say: 'A passes to B and keeps the blade on the floor.' }] },
+      { steps: [{ do: [1], say: 'B stops the ball and plays it over to C.' }, { do: [2], say: 'A walks forward in the meantime.' }] },
+      { steps: [{ do: [3], say: 'C lays it in front of the goal.' }, { do: [4], say: 'A speeds up and meets the ball.' }] },
+      { steps: [{ do: [5], say: 'A shoots into the net.' }] },
+      { steps: [{ do: [6], say: 'A goes to the place of B.' }, { do: [7], say: 'B changes over to C.' }, { do: [8], say: 'C fetches a ball and joins the line.' }, { do: [9], say: 'D begins the next turn.' }] }],
+    points: [
+      'Two hands on the stick whenever the ball comes.',
+      'Stop the ball beside the foot and not in front of it, then the pass is quick.',
+      'Push the ball with a long movement: a big swing is not needed.'],
+    mistakes: [
+      { wrong: 'The stick goes up behind the body before the shot.', fix: 'Keep the blade near the floor, as the rule asks, and draw the ball along the floor.' },
+      { wrong: 'Everybody looks at the shooter and forgets to change.', fix: 'Call the name of the next place out loud while you run.' }],
+    easier: 'Put the three places closer together and let each child take as many touches as it likes.',
+    harder: 'Only one touch for B and C, and a second ball starts as soon as the shot is taken.',
+    related: ['floorball_corner_slot', 'floorball_power_play', 'floorball_zone_defence'],
   },
 ];
 

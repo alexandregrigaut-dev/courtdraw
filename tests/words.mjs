@@ -64,15 +64,16 @@ function counts() {
 
 // ── (a) the numbers ─────────────────────────────────────────────────────────
 test('the site says how many courts and sports the app really has', () => {
-  const n = counts();
+  const n = counts(), inLibrary = new Set(createRequire(import.meta.url)('../tactics-library.js').map(p => p.sport)).size;
   assert(n.courts > 30 && n.sports > 25, JSON.stringify(n));
   const wrong = [];
   for (const f of [...PAGES, ...MADE]) {
-    // The library covers 12 sports; that number is not about the courts.
+    // The library has plays in fewer sports than we have courts: "plays in 27 sports" says how many.
     for (const m of read(f).matchAll(/\b(\d+)(\+?)(?: |&nbsp;|<[^>]+>)*((?:[A-Za-z-]+ ){0,2}?)(sports?|courts?|pitch(?:es)?)\b/gi)) {
       const v = +m[1]; if (v < 25 || v > 60) continue;
       if (/^(sports?)$/i.test(m[4]) && v === n.sports && !m[2]) continue;
       if (/^(courts?)$/i.test(m[4]) && v === n.courts && !m[2]) continue;
+      if (/^sports$/i.test(m[4]) && v === inLibrary && !m[2] && /\bplays in (?:each of )?$/.test(read(f).slice(0, m.index))) continue;
       wrong.push(`${f}: ${m[0]}`);
     }
     for (const m of read(f).matchAll(/\b3[4-9]\+|\b3[4-9] more\b|thirty more/g)) wrong.push(`${f}: ${m[0]}`);
