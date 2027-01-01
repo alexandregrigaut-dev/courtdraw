@@ -238,14 +238,14 @@ const SPORTS = [
     plays: false,
     intro: `<p>Squash tactics are invisible during a rally — players are moving too fast for observers to track positioning logic. CourtDraw's squash board freezes the geometry: where the T-position is, why a nick target is so dangerous, how a width-then-boast sequence creates the opening. Diagram it before the session, share it to phones, and watch players start making better decisions under pressure.</p>`,
     body: `<h2>The T is Everything</h2>
-<p>Every tactical concept in squash connects back to the <strong>T-position</strong> — the junction of the floor's T-line near the centre of the court. Whoever controls the T controls the rally. Every shot your players hit should either (a) be hit from the T, (b) move the opponent off the T, or (c) recover toward the T. Teaching this principle visually — with arrows showing the ideal recovery path after each type of shot — immediately clarifies decisions that took months to internalise verbally.</p>
-<p>On CourtDraw, mark the T-position and draw the recovery path after a straight drive, a cross-court drive, and a boast. Players immediately see that recovering to the T after a cross-court is shorter than after a straight drive to the same corner — counterintuitive but geometrically true.</p>
+<p>Every tactical concept in squash connects back to the <strong>T-position</strong> — the point near the centre of the court where the short line meets the half-court line. Whoever controls the T controls the rally. Every shot your players hit should move the opponent off the T or give the player time to get back to it. Teaching this principle visually — with arrows showing the ideal recovery path after each type of shot — immediately clarifies decisions that took months to internalise verbally.</p>
+<p>On CourtDraw, mark the T-position and draw the recovery path after a straight drive, a cross-court drive, and a boast. Players see that from the same spot the way back to the T is the same length after each of them. What changes is the time: a deep, high ball gives more of it than a short one.</p>
 
 <h2>Length and Width</h2>
 <p>The two foundational tools for creating and closing openings in squash are <strong>length</strong> (deep, tight drives to the back corners) and <strong>width</strong> (cross-court drives that pull the opponent across the court). Coaches structure entire sessions around these two ideas:</p>
 <ul>
 <li><strong>Tight drive</strong> — a straight drive that "dies" in the back corner, clinging to the side wall and leaving no angle to attack. The ideal contact point and wall distance to achieve this are much easier to show than describe.</li>
-<li><strong>Cross-court drive</strong> — played with enough angle to reach the opposite side wall before the back wall; if executed well, the opponent must cover 8–10 metres of lateral distance.</li>
+<li><strong>Cross-court drive</strong> — played with enough angle to reach the opposite side wall before the back wall; if executed well, the opponent has to leave the T and play the ball out of the back corner.</li>
 <li><strong>Width-then-boast</strong> — a cross-court drive to pull the opponent wide, then a boast (a shot off the side wall) into the front corner when they overcommit. The timing between these two shots is the crux of the tactic.</li>
 </ul>
 
@@ -258,7 +258,7 @@ const SPORTS = [
 </ul>
 
 <h2>Serve and Return</h2>
-<p>The serve in squash is a tactical opportunity, not just a starting shot. The <strong>high lob serve</strong> — aimed at the side wall near the service box boundary so it rebounds to the back corner — forces the returner into a defensive position immediately. Show the intended arc, wall contact point, and the server's recovery path to the T. Contrast this with the <strong>hard low serve</strong> hit at pace to the body, used to disrupt rhythm and force a rushed return.</p>
+<p>The serve in squash is a tactical opportunity, not just a starting shot. The <strong>high lob serve</strong> — off the front wall, then high onto the side wall behind the service box, so that it drops into the back corner — forces the returner into a defensive position immediately. Show the intended arc, wall contact point, and the server's recovery path to the T. Contrast this with the <strong>hard low serve</strong> hit at pace to the body, used to disrupt rhythm and force a rushed return.</p>
 <p>Diagram the most common return zones and how the server positions themselves to cover each. Players who understand the return options available to their opponent will position after the serve far more intelligently.</p>`,
     faqSport: 'squash',
   },
@@ -692,7 +692,7 @@ const SPORTS = [
     primaryCourtId: 'beach_volleyball',
     family: 'volley',
     plays: false,
-    intro: `<p>Beach volleyball's 2v2 format means every tactical decision has immediate, high-stakes consequences — there's no teammate to cover a positioning error. CourtDraw's beach volleyball board helps coaches diagram the line-vs-cut-angle attack decision, show the block-dig partnership coordination, and plan the serve-and-receive strategy before players face the sun, wind, and sand.</p>`,
+    intro: `<p>Beach volleyball's 2v2 format means every tactical decision has immediate, high-stakes consequences — there is only one partner to cover a positioning error. CourtDraw's beach volleyball board helps coaches diagram the line-vs-cut-angle attack decision, show the block-dig partnership coordination, and plan the serve-and-receive strategy before players face the sun, wind, and sand.</p>`,
     body: `<h2>Attack Decisions: Line, Cut, and Angle</h2>
 <p>In beach volleyball, the primary attacker has three main shot options — and the choice between them should be driven by the blocker's position and the defensive partner's coverage. Diagram all three from the same left-side attack position:</p>
 <ul>
@@ -707,7 +707,7 @@ const SPORTS = [
 <ul>
 <li><strong>One-person block</strong> — the blocker takes one direction; the defender takes everything else. Diagram the blocker's hand position and the defender's deep coverage zone.</li>
 <li><strong>No-block (peel defense)</strong> — the blocker drops back to defend; both players cover the court without a block. Effective against players with excellent off-speed shots but risky against hard drivers.</li>
-<li><strong>Pointer system</strong> — the blocker signals to the setter before the serve which direction they'll block (line or cut), allowing the defender to pre-position. Draw the hand signal and the resulting defensive coverage as two separate diagrams.</li>
+<li><strong>Pointer system</strong> — the blocker signals to the partner behind them before the serve which direction they'll block (line or angle), allowing the defender to pre-position. Draw the hand signal and the resulting defensive coverage as two separate diagrams.</li>
 </ul>
 
 <h2>Serve Strategy</h2>
@@ -897,27 +897,27 @@ const SPORTS = [
     primaryCourtId: 'rugby_union',
     family: 'football',
     plays: true,
-    intro: `<p>Rugby union's 15-player game is among the most tactically complex in team sport — lineout calls, scrum plays, kick-chase patterns, and backline moves all require detailed pre-match preparation. CourtDraw's rugby union board gives coaches an accurate full-pitch view for diagramming defensive systems and attack plays, and a touchline-to-touchline width view for showing lineout and scrum plays in detail.</p>`,
+    intro: `<p>Rugby union's 15-player game is among the most tactically complex in team sport — lineout calls, scrum plays, kick-chase patterns, and backline moves all require detailed pre-match preparation. CourtDraw's rugby union board gives coaches an accurate full-pitch view for diagramming defensive systems and attack plays, lineouts and scrums.</p>`,
     body: `<h2>Set Piece: Lineout and Maul</h2>
 <p>The lineout is rugby union's most structured set piece and one where a tactical advantage is most achievable. Diagram the lineout as a choreographed operation:</p>
 <ul>
-<li><strong>Jumping position calls</strong> — front of the lineout (position 2), middle (position 4 or 6), or tail (position 7 or 8); show how the jumper's position alters the defensive shape and the available receivers.</li>
-<li><strong>Driving maul</strong> — receiver from the lineout is immediately bound by supporting forwards; show the individual binding positions and the coordinated drive direction.</li>
+<li><strong>Jumping position calls</strong> — front of the lineout (position 2), middle (position 4), or back (position 6); show how the jumper's position alters the defensive shape and the available receivers.</li>
+<li><strong>Driving maul</strong> — the jumper lands with the ball and is bound at once by supporting forwards; show the individual binding positions and the coordinated drive direction.</li>
 <li><strong>Peel around the maul</strong> — number 8 or a back row peels off the maul end and attacks the channel between the maul and the defensive line before they can set.</li>
 </ul>
 
 <h2>Scrum Plays</h2>
-<p>From a scrum, the halfback has multiple distribution options, each with specific supporting runs:</p>
+<p>From a scrum, the scrum-half has multiple distribution options, each with specific supporting runs:</p>
 <ul>
-<li><strong>Blindside attack</strong> — ball out to the blindside flanker or wing in the narrow channel between scrum and touchline; effective when the defensive scrum-half is slow to cover.</li>
-<li><strong>Number 8 pick-and-go</strong> — number 8 picks the ball from the base of the scrum and drives directly into the defensive line; diagram the forwards' pod formation ahead of the pick to give the 8 a blockers' advantage.</li>
-<li><strong>Wide backline play</strong> — quick delivery to the halfback who pops it to the fly-half and the centres run an attacking move (scissors, miss-pass, crash ball) before the opposition defence can reorganise.</li>
+<li><strong>Blindside attack</strong> — ball out to the blindside wing in the narrow channel between scrum and touchline; effective when the defensive scrum-half is slow to cover.</li>
+<li><strong>Number 8 pick-and-go</strong> — number 8 picks the ball from the base of the scrum and drives directly into the defensive line; diagram the scrum-half's support line and the flankers, who stay bound until the ball is out and then follow.</li>
+<li><strong>Wide backline play</strong> — quick delivery to the scrum-half who passes to the fly-half, and the centres run an attacking move (scissors, miss-pass, crash ball) before the opposition defence can reorganise.</li>
 </ul>
 
 <h2>Attack Play Patterns</h2>
 <p>Modern rugby union attack is built around creating width and then exploiting the overlaps that the defence's rush creates. Key patterns to diagram:</p>
 <ul>
-<li><strong>Pod attack</strong> — forward pods of three hit the defence in succession, each taking the ball to contact and recycling; show the pods' positions relative to the previous ruck and the halfback's role in committing to each pod.</li>
+<li><strong>Pod attack</strong> — forward pods of three hit the defence in succession, each taking the ball to contact and recycling; show the pods' positions relative to the previous ruck and the scrum-half's role in committing to each pod.</li>
 <li><strong>Offload game</strong> — players who take contact at pace with arms free can offload to a support runner before the tackle completes; show the body position and the support runner's line to receive.</li>
 <li><strong>Back-three counter-attack</strong> — full-back or wingers who catch a kick behind the gain line and counter-attack; diagram the two support runners' angles and how they create a 3v2 situation against the covering defence.</li>
 </ul>
@@ -926,7 +926,7 @@ const SPORTS = [
 <p>Two primary defensive systems in modern rugby union:</p>
 <ul>
 <li><strong>Blitz defence</strong> — the entire defensive line advances quickly as the ball leaves the ruck, reducing the attacker's space and time; diagram the alignment relative to the ball and the timing trigger.</li>
-<li><strong>Drift defence</strong> — the line holds and forces the ball wide toward the touchline rather than advancing; diagram the drift angle for each defender relative to their opposite number's inside shoulder.</li>
+<li><strong>Drift defence</strong> — the line comes forward with less speed, then slides across and forces the ball wide toward the touchline; diagram the drift angle for each defender relative to their opposite number's inside shoulder.</li>
 </ul>`,
     faqSport: 'rugby union',
   },
@@ -1033,21 +1033,21 @@ const SPORTS = [
 <h2>Route Trees and Passing Concepts</h2>
 <p>A passing play is more than one route — it's a concept where multiple routes combine to attack the same defensive zone from different angles. Three essential concepts to diagram:</p>
 <ul>
-<li><strong>Mesh concept</strong> — two receivers cross paths in the middle of the field; the QBs reads which receiver comes open first based on the linebacker's decision to follow which crosser.</li>
-<li><strong>Smash concept</strong> — corner route from the outside receiver with a hitch route from the inside receiver; attacks the cornerback's deep-or-shallow decision.</li>
+<li><strong>Mesh concept</strong> — two receivers cross paths in the middle of the field; the QB reads which receiver comes open first based on the linebacker's decision to follow which crosser.</li>
+<li><strong>Smash concept</strong> — hitch route from the outside receiver with a corner route from the inside receiver; attacks the cornerback's deep-or-shallow decision.</li>
 <li><strong>Four verticals</strong> — all four receivers run vertical routes; the safety's decision to cover one side opens the other; QB identifies the open lane based on pre-snap safety position.</li>
 </ul>
 
 <h2>Defensive Coverage Systems</h2>
 <p>Defensive coverage is the chess game within the game. Cover 2 is the foundation; Cover 3 adds a middle safety; Cover 4 is a quarters scheme:</p>
 <ul>
-<li><strong>Cover 2</strong> — two safeties cover the deep halves; cornerbacks sink to the flats. Vulnerable to the seam route (between safety and cornerback in the middle depth). Show the seam gap and how offenses attack it.</li>
+<li><strong>Cover 2</strong> — two safeties cover the deep halves; cornerbacks sink to the flats. Vulnerable near the sideline, between the cornerback in the flat and the safety behind him, and in the deep middle between the two safeties. Show both gaps and how offenses attack them.</li>
 <li><strong>Cover 3</strong> — three defenders cover deep thirds (free safety and both corners); four defenders cover short zones. Vulnerable to the 4-verticals concept when four receivers flood the three deep zones.</li>
 <li><strong>Man coverage</strong> — each defender covers a specific receiver regardless of their route; show the leverage position for each defensive assignment (inside leverage, outside leverage, press).</li>
 </ul>
 
 <h2>Red Zone and Short-Yardage</h2>
-<p>The red zone (inside the opponent's 20-yard line) is where field goal opportunities end and touchdown attempts begin. Diagram the specific plays that work in compressed space — shorter routes, more motion, and tighter formations that create mismatches. Show the difference between a standard passing play and its red zone adaptation, and why certain concepts are specifically designed for the reduced field depth.</p>`,
+<p>In the red zone (inside the opponent's 20-yard line) the defense has less field to cover, so there is little room for deep routes. Diagram the specific plays that work in compressed space — shorter routes, more motion, and tighter formations that create mismatches. Show the difference between a standard passing play and its red zone adaptation, and why certain concepts are specifically designed for the reduced field depth.</p>`,
     faqSport: 'american football',
   },
 
@@ -1200,9 +1200,9 @@ const SPORTS = [
     primaryCourtId: 'roller_hockey',
     family: 'hockey',
     plays: false,
-    intro: `<p>Roller hockey's 4-aside format (with smaller boards and different playing surfaces than ice) creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers in a smaller competitive space.</p>`,
+    intro: `<p>Roller hockey's 4-a-side format (on a hard floor instead of ice) creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>`,
     body: `<h2>4v4 Tactical Principles</h2>
-<p>Roller hockey is typically played 4v4 (excluding goalkeepers), which makes spacing and positional responsibility even more critical than in ice hockey's 5v5 format. With fewer players on a smaller surface, every positional error creates an immediate scoring chance. Diagram the standard positional alignment:</p>
+<p>Roller hockey is typically played 4v4 (excluding goalkeepers), which makes spacing and positional responsibility even more critical than in ice hockey's 5v5 format. With fewer players, every positional error creates an immediate scoring chance. Diagram the standard positional alignment:</p>
 <ul>
 <li>Two forwards up the court creating width and depth</li>
 <li>Two defenders providing coverage behind the forwards and initiating play from the back</li>
@@ -1213,12 +1213,12 @@ const SPORTS = [
 <p>Because the boards in roller hockey don't always have the same rebound properties as ice, breakout plays must account for board work being less predictable. Diagram breakout options that minimise board reliance:</p>
 <ul>
 <li><strong>Short passing breakout</strong> — goalkeeper to the nearest defender, quick pass to the opposite winger, long outlet to the breaking forward.</li>
-<li><strong>Power skate (carry-out)</strong> — defender or goalkeeper carries the puck out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
+<li><strong>Power skate (carry-out)</strong> — a defender carries the puck out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
 </ul>
 <p>Show the support positions for each breakout option: where the non-primary receivers position to receive a secondary pass if the first option is covered.</p>
 
 <h2>Power Play in Roller Hockey</h2>
-<p>A 4v3 power play in roller hockey lasts two minutes and creates significant scoring pressure. The most effective formation places one player at the top of the zone (point) and two players in the half-space flanking the goal, with the fourth player near the net:</p>
+<p>A 4v3 power play in roller hockey creates significant scoring pressure. The most effective formation places one player at the top of the zone (point) and two players in the half-space flanking the goal, with the fourth player near the net:</p>
 <ul>
 <li>Diagram the rotation when the point player moves in — the half-wall player should rise to cover the vacated point position.</li>
 <li>Show the primary shooting option (point shot or half-wall one-timer) and the screening position in front of the goalkeeper.</li>
@@ -1428,7 +1428,17 @@ function getRelatedLinks(sport, count = 5) {
 
 // ─── HTML TEMPLATE ───────────────────────────────────────────────────────────
 
+// Pages that were checked against the sport: what a solid and what a dashed arrow stands for.
+const ARROWS = {
+  'rugby-union': ['passes', 'runs'],
+  'american-football': ['passes', 'routes and runs'],
+  'squash': ['shots', 'runs'],
+  'beach-volleyball': ['passes and attacks', 'runs'],
+  'roller-hockey': ['passes and shots', 'runs'],
+};
+
 function buildPage(sport) {
+  const arrows = ARROWS[sport.slug];
   const url = `https://courtdraw.app/${sport.slug}-tactics-board/`;
   const related = getRelatedLinks(sport, 5);
   const hasPlays = sport.plays;
@@ -1464,7 +1474,7 @@ function buildPage(sport) {
           {
             '@type': 'Question',
             name: `How do I draw ${sport.faqSport} plays online?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Open CourtDraw, select the ${sport.name} court, and use the drawing tools to drag player tokens, draw arrows (solid for passes/runs, dashed for off-ball movement), and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Open CourtDraw, select the ${sport.name} court, and use the drawing tools ${arrows ? `to drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'to drag player tokens, draw arrows (solid for passes/runs, dashed for off-ball movement), and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required.` },
           },
           {
             '@type': 'Question',
@@ -1742,7 +1752,7 @@ ${playsSection}
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>${arrows ? 'From the first drag to a shared play in 60 seconds' : 'From blank court to shared play in 60 seconds'}</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
@@ -1753,7 +1763,7 @@ ${playsSection}
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place & Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
+        <p>${arrows ? `The players are on the court already: drag them where you need them. Draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add zones and text.` : 'Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations.'} With Pro you animate your own plays, up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
@@ -1783,7 +1793,7 @@ ${playsSection}
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>
-        <p>Open CourtDraw, select the ${sport.name} court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones for areas. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add'} circles and zones for areas. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
