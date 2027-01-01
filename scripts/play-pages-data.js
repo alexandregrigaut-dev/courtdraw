@@ -3953,7 +3953,7 @@ const PLAY_PAGES = [
       'No shot before the goalkeeper has moved.'],
     mistakes: [
       { wrong: 'Everybody holds the ball for two seconds.', fix: 'One touch to stop and one to pass. The triangle must never rest.' },
-      { wrong: 'W2 stands in front of the goalkeeper from the start.', fix: 'Arrive together with the ball. Without it nobody may wait in the small half circle.' }],
+      { wrong: 'W2 stands in front of the goalkeeper from the start.', fix: 'Arrive together with the ball. Without the ball no attacker may enter or stop in the protection zone of the goalkeeper.' }],
     easier: 'Red may move but not use the sticks.',
     harder: 'Play against the clock: a goal within 45 seconds or the ball is lost.',
     related: ['rollerhockey_diamond', 'rollerhockey_free_hit', 'rollerhockey_board_pass'],
@@ -4058,13 +4058,13 @@ const PLAY_PAGES = [
     id: 'ausrules_handball_overlap', sport: 'australian-rules', slug: 'handball-overlap', name: 'Handball Overlap',
     show: [50, 580],
     title: 'Australian Rules Handball: The Overlap Run | CourtDraw',
-    description: 'An Australian Rules handball play: the player on the mark must stand still, so a runner comes past, takes the ball and gains fifteen metres.',
+    description: 'An Australian Rules handball play: a runner comes past the player on the mark, takes the ball and gains fifteen metres.',
     h1: 'Australian Rules Handball Play: Run Past the Mark',
     when: 'Use it about sixty metres from the goal, when nobody is free in front of it.',
     key: 'H has just marked the ball. R is the runner, FF and C are forwards. Red 1 stands on the mark, red 2 belongs to R, red 3 to FF, red 4 to C. Nobody else is drawn. Red 4 stands still here.',
     beats: [
       { steps: [{ do: [0], say: 'R sprints past on the left.' }, { do: [1], say: 'H gives the handball in front of R.' }, { do: [2], say: 'Red 2 follows but does not catch up.' }] },
-      { steps: [{ do: [3], say: 'R runs on and bounces the ball once.' }, { do: [4], say: 'FF leads away to the right pocket.' }, { do: [5], say: 'Red 3 goes with FF.' }, { do: [6], say: 'Red 1 may move now and gives chase.' }] },
+      { steps: [{ do: [3], say: 'R runs on and bounces the ball once.' }, { do: [4], say: 'FF leads away to the right pocket.' }, { do: [5], say: 'Red 3 goes with FF.' }, { do: [6], say: 'Red 1 gives chase.' }] },
       { steps: [{ do: [7], say: 'R kicks through the open middle.' }] }],
     points: [
       'R calls once and comes from behind, so that red 1 cannot see the run.',
