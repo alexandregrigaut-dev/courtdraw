@@ -154,7 +154,7 @@ ${all.map(question).join('\n')}
   <p id="sent" role="status"></p>
 </section>
 </main>
-<footer><a href="/">CourtDraw</a><a href="/plays/">All plays</a><a href="/privacy">Privacy</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>
+<footer><a href="/">CourtDraw</a><a href="/plays/">All plays</a><a href="/privacy">Privacy</a><a href="/withdraw">Withdraw from contract</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a>${FOLLOW_ROW}</footer>
 <script type="application/json" id="quiz-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
 <script src="/src/play-motion.js" defer></script>
 <script type="module">
