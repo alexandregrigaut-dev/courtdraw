@@ -778,6 +778,7 @@ const groupsOf = (ad, plays) => {
   const rest = [...groups].filter(([, l]) => l.length);
   return [['Free to Watch', free], ...(rest.length > 1 ? rest : rest.map(([, l]) => ['More Plays', l]))].filter(([, l]) => l.length);
 };
+// A rotation moves on its own page, not in the app: there "Watch it move" leads to it.
 const tile = (ad, p, no, esc, uprightSvg) => {
   const page = PLAY_PAGES.find(x => x.id === p.id), size = page.beats ? looksOf(p, movesOf(page, p)).upright : undefined, open = `/app?play=${p.id}`, steps = addressOf(page);
   const svg = own(uprightSvg(p, { title: `${p.name}, ${p.sport}`, show: ad.half?.[p.id] || page.upright || page.show, size }), `p${no}`);
@@ -785,9 +786,9 @@ const tile = (ad, p, no, esc, uprightSvg) => {
             <a href="${open}" class="play-card-board" tabindex="-1" aria-hidden="true" style="${svg.match(/background:[^;"]*/)[0]}">${svg}</a>
             <div class="play-card-name"><a href="${steps}" style="color:inherit;text-decoration:none;">${heading(p.name)}</a>${FREE_MOVES.includes(p.id) ? ' <b class="moves-free">Moves free</b>' : ''}</div>
             <p class="play-card-desc">${esc(ad.short?.[p.id] || p.description)}</p>${FREE_MOVES.includes(p.id) ? `
-            <a href="${open}&amp;watch=1" class="play-load-btn" aria-label="Watch it move: ${esc(p.name)}">Watch it move →</a>` : ''}
-            <a href="${open}" class="play-load-btn" aria-label="Open on the board: ${esc(p.name)}">Open on the board →</a>
-            <a href="${steps}" class="play-load-btn" aria-label="Read the steps: ${esc(p.name)}">Read the steps →</a>
+            <a href="${page.rotation ? steps : `${open}&amp;watch=1`}" class="play-load-btn" aria-label="Watch it move: ${esc(p.name)}">Watch it move&nbsp;→</a>` : ''}
+            <a href="${open}" class="play-load-btn" aria-label="Open on the board: ${esc(p.name)}">Open on the board&nbsp;→</a>${page.rotation && FREE_MOVES.includes(p.id) ? '' : `
+            <a href="${steps}" class="play-load-btn" aria-label="Read the steps: ${esc(p.name)}">Read the steps&nbsp;→</a>`}
           </div>`;
 };
 const tiles = (list, ad, plays, esc, uprightSvg) => {
