@@ -1499,7 +1499,7 @@ function buildPage(sport) {
   <section class="sp-section sp-plays"></section>` : '';
 
   // The page of Match Day for this sport, when there is one: scripts/match-day-sports.mjs.
-  const matchDay = { 'volleyball': ['volleyball', 'line-up sheet for volleyball'], 'ice-hockey': ['ice-hockey', 'line sheet for ice hockey'], 'field-hockey': ['field-hockey', 'team sheet for field hockey'], 'rugby-union': ['rugby', 'team sheet for rugby'], 'netball': ['netball', 'rotation planner for netball'] }[sport.slug];
+  const matchDay = { 'volleyball': ['volleyball', 'line-up sheet for volleyball'], 'ice-hockey': ['ice-hockey', 'line sheet for ice hockey'], 'field-hockey': ['field-hockey', 'team sheet for field hockey'], 'rugby-union': ['rugby', 'team sheet for rugby'], 'netball': ['netball', 'rotation planner for netball'], 'futsal': ['futsal', 'sub rotation planner for futsal'], 'handball': ['handball', 'lineup sheet for handball'], 'lacrosse': ['lacrosse', 'lineup sheet for lacrosse'] }[sport.slug];
   const matchDayLink = matchDay ? `
     <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/${matchDay[0]}/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">${matchDay[1]}</a></p>` : '';
 
