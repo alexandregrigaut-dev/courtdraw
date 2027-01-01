@@ -43,6 +43,7 @@ const STYLE = `    /* the pages about planning: scripts/planner-pages.mjs */
     .moves { display: inline-block; margin: 2px 0; padding: 1px 8px; border-radius: 9px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
     .pp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
     .pp-names { display: flex; flex-wrap: wrap; gap: 4px 22px; } .pp-names a { padding: 11px 0; }
+    .says .under-play { flex-direction: column; justify-content: center; }   /* in the middle under the picture, as on the pages of the sports */
     .pp-others { padding: 28px 0; } .pp.pp-others .container { max-width: 1160px; }
     .breadcrumb .bc-list { flex-wrap: wrap; } .bc-list li { white-space: nowrap; }
     .pp-others .pp-names { justify-content: center; max-width: none; margin: 0; }
@@ -70,8 +71,10 @@ export function plannerPages(root, basketball, { esc }) {
   const put = (text, re, to) => { if (!re.test(text)) throw new Error(`planner-pages: ${re} is not there`); return text.replace(re, typeof to === 'function' ? to : () => to); };
   const play = id => { const p = plays.find(x => x.id === id); if (!p) throw new Error(`planner-pages: no play ${id}`); return p; };
   const many = sport => plays.filter(p => p.sport === sport).length, sports = new Set(plays.map(p => p.sport)).size;
+  const each = new Set([...new Set(plays.map(p => p.sport))].map(s => plays.filter(p => p.sport === s && FREE_MOVES.includes(p.id)).length)), [free] = each;
+  if (each.size !== 1 || !free) throw new Error('planner-pages: not the same number of free moving plays in every sport');
   // The numbers of the library, as a figure or as a word.
-  const fill = (text, page) => text.replace(/\{sports\}/g, sports).replace(/\{n(!?)\}/g, (_, word) => (word && WORDS[many(page.sport)]) || many(page.sport));
+  const fill = (text, page) => text.replace(/\{sports\}/g, sports).replace(/\{free\}/g, WORDS[free] || free).replace(/\{n(!?)\}/g, (_, word) => (word && WORDS[many(page.sport)]) || many(page.sport));
   const link = id => `<a href="${pageOf(id)}">${heading(play(id).name)}</a>`;
   const words = (text, page) => fill(String(text), page).replace(/&(?!\w+;)/g, '&amp;').replace(/\[\[(\w+)\]\]/g, (_, id) => link(id));
   const p = (list = [], page) => list.map(t => `    <p>${words(t, page)}</p>\n`).join('');
@@ -127,7 +130,7 @@ ${list.map(([q, a]) => `      <div class="faq-item">\n        <h3>${heading(q)}<
   };
 
   const page = g => {
-    const builder = `/app?${g.court ? `court=${g.court}&amp;` : ''}sessions=1`, faq = g.faq, t = trainings[g.training];
+    const builder = `/app?${g.court ? `court=${g.court}&amp;` : ''}sessions=1`, faq = g.faq.map(([q, a]) => [q, fill(a, g)]), t = trainings[g.training];
     const part = o => section(o.h2, p(o.text, g) + (o.steps ? steps(o.steps, g) : '') + (o.facts ? facts(o.facts) : '') + (o.numbers ? table(o.numbers, g, 'pp-numbers') : '') + (o.table ? table(o.minutes ? o.table.map((r, i) => (i ? r.map((c, k) => (k ? `${c}\u00a0min` : c)) : r)) : o.table, g) : '') + (o.planners ? names(g.key) : '') + p(o.after, g), o.id);
     const gives = (x, i) => `      <div class="box"><h3>${esc((g.givesWords || ['Free', 'Pro'])[i])}</h3>${Array.isArray(x) ? `<ul>${x.map(l => `<li>${words(l, g)}</li>`).join('')}</ul>` : `<p>${words(x, g)}</p>`}</div>`;
     const main = `<main>
@@ -211,7 +214,7 @@ ${g.related.map(([at, name]) => `      <a href="${at}" class="related-link">${es
     h = head(h, { title: g.title, description: g.description, address: g.address, faq: g.faq, crumbs: [['Home', '/'], ['Guides', '/guides/'], [g.h1, g.address]] });
     const DEVICE = put(basketball, /[\s\S]*?( {4}\.device \{[\s\S]*?\.device \.upright \{[^\n]*\n)[\s\S]*/, (_, a) => a);
     h = h.replace(/ {4}\/\* the pages about planning[\s\S]*?\/\* end of the pages about planning \*\/\n/, '').replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n');
-    h = put(h, /( *<\/style>)/, (_, a) => STYLE.replace(/(?= {4}\/\* end of the pages)/, `${DEVICE}    .says .under-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; } .says { max-width: 330px; margin: 0 auto; } .says .under-play a { padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    h = put(h, /( *<\/style>)/, (_, a) => STYLE.replace(/(?= {4}\/\* end of the pages)/, `${DEVICE}    .says .under-play { display: flex; align-items: center; } .says { max-width: 330px; margin: 0 auto; } .says .under-play a { padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     @media (min-width: 681px) { .device .upright { display: none; } .device .wide { display: block; width: 100%; height: auto; } }
     .pp-beside { display: grid; gap: 12px 36px; align-items: center; margin-bottom: 24px; } @media (min-width: 800px) { .pp-beside { grid-template-columns: 1fr 1.1fr; } } .pp-say { padding: 14px 18px; border-left: 3px solid #2563eb; background: var(--bg2); font-weight: 700; } .sp-body .pp-say { color: var(--text); }
     .sp-hero-sub a, .sp-body p a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; } .sp-hero-sub p + p { margin-top: 12px; } .pp-see { display: inline-block; padding: 12px; color: #93c5fd; font-size: 0.95rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

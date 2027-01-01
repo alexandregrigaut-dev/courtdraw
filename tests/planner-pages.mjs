@@ -107,6 +107,10 @@ test('the numbers of plays and sports are those of the library', () => {
   const words = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], sports = new Set(LIBRARY.map(p => p.sport)).size;
   for (const g of PAGES.filter(p => p.sport)) { const n = LIBRARY.filter(p => p.sport === g.sport).length, said = [...plain(mainOf(g)).matchAll(/(?:all|from|and|with) (\w+) (?:basketball|football|volleyball|futsal) (?:plays|moves)/g)].map(m => m[1]); assert(said.length, g.address); for (const w of said) assert(w === `${n}` || w === words[n], `${g.address}: ${w}, the library has ${n}`); }
   for (const g of [PAGES.find(p => p.key === 'main'), GUIDE]) for (const m of plain(mainOf(g)).matchAll(/(\d+) sports/g)) same(+m[1], sports, g.address);
+  // the plays that move for everybody: as many in every sport, and the sentences about a training fit its plays
+  const free = new Set([...new Set(LIBRARY.map(p => p.sport))].map(s => LIBRARY.filter(p => p.sport === s && FREE_MOVES.includes(p.id)).length)), said = words[[...free][0]]; same(free.size, 1, 'free plays in every sport');
+  assert(plain(mainOf(PAGES.find(p => p.key === 'main'))).includes(`; ${said} in each sport move`) && plain(mainOf(PAGES.find(p => p.key === 'futsal'))).includes(`the ${said} free moves play`), `the page does not say ${said}`);
+  const moving = key => TRAININGS[PAGES.find(p => p.key === key).training].plays.filter(b => b.libraryId).map(b => FREE_MOVES.includes(b.libraryId)); same(moving('futsal'), [true, true, false], 'futsal: the first two are free'); same(moving('main').filter(Boolean).length, 2, 'tennis: both with a serve are free');
 });
 test('no word that does not fit the app', () => {
   for (const g of ALL) { const t = plain(mainOf(g)); assert(!/tested on court|drawings? (?:follow|behind)|own plays in steps/i.test(t), `${g.address}: ${t.match(/.{30}(?:tested on court|drawings? (?:follow|behind)|own plays in steps).{10}/i)}`); if (g.key) assert(t.includes('Every ready-made play moves, and all your own plays in up to 5 steps'), `${g.address}: Pro`); }
@@ -142,6 +146,10 @@ test('the first screen of a phone: headline, two sentences, the button, and the 
   for (const g of PAGES) { const { ctx, page } = await open('iPhone', g.address); const see = await page.evaluate(() => { const at = q => document.querySelector(q).getBoundingClientRect(); return { button: at('.ad-hero .btn').bottom, device: at('.ad-hero .device').top, high: innerHeight }; });
     assert(see.button < see.high * .7 && see.device < see.high * .75, `${g.address} ${JSON.stringify(see)}`);
     const look = () => page.evaluate(() => document.querySelector('.ad-hero .device svg').innerHTML), first = await look(); let moved = false; await page.evaluate(() => scrollTo(0, 120)); for (let i = 0; i < 40 && !moved; i++) { await page.waitForTimeout(100); moved = (await look()) !== first; } assert(moved, `${g.address}: it stands still`); await ctx.close(); }
+});
+test('the link to more plays stands in the middle under the picture', async () => {
+  for (const size of ['iPhone', 'computer']) for (const g of [PAGES.find(p => p.key === 'main'), PAGES.find(p => p.key === 'basketball'), GUIDE]) { const { ctx, page } = await open(size, g.address);
+    const mid = await page.evaluate(() => ['.device', '.under-play a', '.under-play button'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.left + r.width / 2; })); assert(mid.every(x => Math.abs(x - mid[0]) < 2), `${g.address} on ${size}: ${mid}`); await ctx.close(); }
 });
 test('the play of the guide moves when you reach it', async () => {
   const { ctx, page } = await open('iPhone', GUIDE.address); await page.locator('.device').scrollIntoViewIfNeeded(); await page.evaluate(() => document.querySelector('.device').scrollIntoView({ block: 'center' }));

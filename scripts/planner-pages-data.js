@@ -4,7 +4,8 @@
 // The trainings (names, minutes, notes) are in src/example-trainings.json, where the app
 // takes them from as well. In a text, [[id]] is the name of a play with a link to its page,
 // {n} and {n!} are the number of plays of the sport as a figure and as a word, {sports} is
-// the number of sports with plays. None of them is ever typed here.
+// the number of sports with plays, {free} the number of plays in each sport that move for
+// everybody, as a word. None of them is ever typed here.
 // Under the table of every training.
 const EARLY = 'Stop each part one minute early. You need it to change groups and move the cones.';
 const PRO = 'Every ready-made play moves, and all your own plays in up to 5 steps.';
@@ -31,7 +32,7 @@ const PAGES = [
     faq: [
       ['Which system should I train first, 2-2 or 3-1?', 'The 2-2 is easier to learn: two behind, two in front. Take the 3-1 when you have a pivot who can hold the ball with a defender behind. The training above is made for that player.'],
       ['What if I have no second goalkeeper?', 'Let an outfield player stand in goal and change after every part. Or play the game with two small goals and without goalkeepers.'],
-      ['Can I send the training to the players beforehand?', 'Yes. Send the link to the group. It opens without an account, and the two free moves play on every phone.'],
+      ['Can I send the training to the players beforehand?', 'Yes. Send the link to the group. It opens without an account, and the {free} free moves play on every phone.'],
       ['Can I change the training for next week?', 'Yes, as often as you like. Swap the Kick-In Routine for the Futsal Corner Routine or for Press the First Pass, and you have a new training in a minute.']],
   },
   {
@@ -105,7 +106,7 @@ const PAGES = [
         after: ['Two habits help with every plan. Put the new thing early, while everybody is fresh. And give the game its minutes first, because it is the part that gets cut when you run late.'] }],
     example: ['Example: 60 minutes of tennis doubles', 'For four players on one court. The goal: get to the net at the right moment. Both plays with a serve move for free.'],
     own: [{ h2: 'Start with a plan for your sport', planners: true, after: ['Your sport is not here? The planner has ready-made plays for {sports} sports, and you can add parts with your own words for any other.'] }],
-    gives: [['One training, and you can change it as often as you like', 'Every ready-made play as a drawing; two in each sport move', 'The clock on court, the link and the print', 'No end date'],
+    gives: [['One training, and you can change it as often as you like', 'Every ready-made play as a drawing; {free} in each sport move', 'The clock on court, the link and the print', 'No end date'],
       ['As many trainings as you like, on all your devices', 'Every ready-made play moves, and all your own plays in up to 5 steps', '€6 a month or €49 a year, after 7 days free with a card']], givesWords: ['What is free', 'What Pro adds'],
     faq: [
       ['Where is my training saved?', 'In this browser, on this device. You don’t need an account for it. If you clear the data of your browser, it is gone. With Pro your trainings are on all your devices.'],
