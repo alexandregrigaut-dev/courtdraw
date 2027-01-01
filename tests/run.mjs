@@ -7,8 +7,8 @@
  * Usage:  node tests/run.mjs [folder]     node tests/run.mjs --list
  *
  * GitHub runs the files in parts, side by side (.github/workflows/smoke.yml):
- *   node tests/run.mjs --part=2/5 --report=2.json     one part
- *   node tests/run.mjs --check=<folder> --parts=5     did the parts run everything once?
+ *   node tests/run.mjs --part=2/7 --report=2.json     one part
+ *   node tests/run.mjs --check=<folder> --parts=7     did the parts run everything once?
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -45,6 +45,10 @@ const SECONDS = {
 };
 const SMOKE_PIECES = 3;   // smoke.mjs reads which piece to run from PART
 
+// times.json has what the files really took there, the longest of several runs. It counts
+// before the list above, which is for a new file until its time is measured.
+Object.assign(SECONDS, JSON.parse(fs.readFileSync(path.join(path.dirname(SELF), 'times.json'), 'utf8')));
+
 const everything = files.flatMap(f => f === 'smoke.mjs'
   ? Array.from({ length: SMOKE_PIECES }, (_, i) => ({ name: `${f} ${i + 1}/${SMOKE_PIECES}`, file: f, piece: `${i + 1}/${SMOKE_PIECES}`, seconds: SECONDS[f] / SMOKE_PIECES }))
   : [{ name: f, file: f, seconds: SECONDS[f] || 2 }]);
@@ -62,13 +66,14 @@ function split(count) {
 // ── The check at the end ─────────────────────────────────────────────────────
 if (option('check')) {
   const count = Number(option('parts'));
-  const problems = [], ran = [], took = {};
+  const problems = [], ran = [], took = {}, minutes = [];
   for (let i = 1; i <= count; i++) {
     let r;
     try { r = JSON.parse(fs.readFileSync(path.join(option('check'), `${i}.json`), 'utf8')); }
     catch { problems.push(`part ${i} left no report`); continue; }
     if (r.part !== i || r.of !== count) problems.push(`the report of part ${i} is from part ${r.part} of ${r.of}`);
     if (!r.ran.length) problems.push(`part ${i} ran nothing`);
+    minutes.push(Math.round(r.ran.reduce((m, x) => m + x.seconds, 0) / 60));
     for (const x of r.ran) { const f = x.name.split(' ')[0]; took[f] = (took[f] || 0) + x.seconds; ran.push(x.name); if (!x.passed) problems.push(`${x.name} failed`); }
   }
   for (const name of new Set([...everything.map(x => x.name), ...ran])) {
@@ -78,7 +83,9 @@ if (option('check')) {
   if (!count || !files.length) problems.push('nothing to check');
   // Enough slow files that count as quick ones, and a part runs out of time.
   const slow = Object.entries(took).filter(([f, s]) => s > 40 && s > 2 * (SECONDS[f] || 2)).map(([f, s]) => `${f} ${s} s`);
-  if (slow.length) console.log(`Slower than planned, SECONDS in tests/run.mjs needs the new times: ${slow.join(', ')}`);
+  if (slow.length) console.log(`Slower than planned, tests/times.json needs the new times: ${slow.join(', ')}`);
+  console.log(`Minutes of each part: ${minutes.join(', ')}`);
+  if (Math.max(...minutes) >= 20) console.log('A part comes near its limit: take one part more in .github/workflows/smoke.yml');
   console.log(problems.length ? `Not everything passed:\n${problems.map(p => `  ✗ ${p}`).join('\n')}` : `All ${files.length} files passed, in ${count} parts`);
   process.exit(problems.length ? 1 : 0);
 }
