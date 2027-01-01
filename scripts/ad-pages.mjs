@@ -595,7 +595,7 @@ export const AD = {
     ],
   },
   Lacrosse: {
-    file: 'lacrosse-tactics-board/index.html', board: '/app?court=lacrosse', matchDay: ['lacrosse', 'lineup sheet for lacrosse'],
+    defence: 'Defense', file: 'lacrosse-tactics-board/index.html', board: '/app?court=lacrosse', matchDay: ['lacrosse', 'lineup sheet for lacrosse'],
     title: 'Lacrosse Tactics Board — Draw & Share Plays | CourtDraw',
     about: 'Free lacrosse board for coaches. Draw the 2-3-1, fast breaks, slides, clears and man-up plays on the full field, and send them by link. No account.',
     small: 'Free online lacrosse tactics board', h1: 'Lacrosse Tactics Board and Play Designer',
@@ -852,8 +852,8 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
       <p class="small">${esc(ad.small)}</p>
       <h1>${esc(ad.h1)}</h1>
       <p class="line">${esc(ad.line)}</p>
-      ${link}${shapes}
-      ${ad.ads ? `${ready}\n      ${free}` : `${free}\n      ${ready}`}
+      ${link}${ad.ads ? shapes : ''}
+      ${ad.ads ? `${ready}\n      ${free}` : `${free}${shapes}\n      ${ready}`}
     </div>
     ${movingDevice(top, { ...pic, alt: esc(pic.alt) })}
   </div>
