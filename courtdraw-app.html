@@ -8470,7 +8470,6 @@ let _trialBannerDayKey = null;
 // Guards the ?billing=1 deep link: onAuthStateChanged can fire more than once
 // (token refresh, tab focus) and the portal must not open twice.
 let _billingDeepLinkHandled = false;
-let _sessionsDeepLinkHandled = false;
 
 // Minor units -> the currency the customer pays in. Returns null rather than guessing:
 // checkout bills in five currencies, and a wrong figure is worse than none.
@@ -11147,6 +11146,14 @@ function init() {
   if (new URLSearchParams(location.search).get('community') === '1') {
     onceThePlayersAreThere.push(openCommunityLibrary);
   }
+  // ?sessions=1, the address in our e-mails: the sessions open for everybody, with and
+  // without an account. Who has one waits for their plan, so that their list comes first.
+  const _wantsSessions = _query.get('sessions') === '1';
+  if (_wantsSessions) onceThePlayersAreThere.push(async () => {
+    await planKnown();
+    history.replaceState(null, '', adKept(location.pathname));   // not again when they reload
+    whenHandIsFree(() => openSessionBuilder('plan'));
+  });
   // Deep-link: load a specific play queued from the /community public page
   if (new URLSearchParams(location.search).get('loadplay') === '1') {
     try {
@@ -11321,7 +11328,7 @@ function init() {
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the court their link names: the sport is chosen. Nor over a play
     // or the library they asked for. Nor over a board they have begun to use.
-    if (!hasBegun && !_hadWindow && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    if (!hasBegun && !_hadWindow && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !_wantsSessions && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -13264,17 +13271,6 @@ onAuthStateChanged(auth, async user => {
         _billingDeepLinkHandled = true;
         history.replaceState(null, '', adKept(location.pathname));
         if (typeof openBillingPortal === 'function') whenHandIsFree(openBillingPortal);
-      }
-
-      // ?sessions=1 — where the "Start a session" re-engagement email lands.
-      // That CTA used to point at /courtdraw-app.html#sessions, an anchor that
-      // does not exist: the session planner is a modal, not a section. The link
-      // opened the board and left the coach to find the feature themselves.
-      // One account out of 119 has ever used it.
-      if (!_sessionsDeepLinkHandled && new URLSearchParams(location.search).get('sessions') === '1') {
-        _sessionsDeepLinkHandled = true;
-        history.replaceState(null, '', adKept(location.pathname));
-        if (typeof openSessionBuilder === 'function') whenHandIsFree(() => openSessionBuilder('plan'));
       }
     } catch {
       // Firestore unavailable — keep localStorage state as fallback
