@@ -352,7 +352,7 @@ test('2-on-1: the puck is over the blue line before the winger without it', () =
   assert(over(p.objects[0]) + 0.01 < over(p.objects[1]), `${over(p.objects[0])} and ${over(p.objects[1])}`);
 });
 test('rugby: no pass goes forward, and the throw into the lineout is straight', () => {
-  for (const p of LIBRARY.filter(p => /^rugby/.test(p.id) && p.id !== 'rugby_line_speed')) for (const [i, o] of p.objects.entries()) if (o.type === 'arrow' && o.color === '#fbbf24') { const [a, b] = [o.points[0], o.points.at(-1)]; assert(b[0] <= a[0], `${p.id} ${i}: ${a} to ${b}`); }
+  for (const p of LIBRARY.filter(p => /^rugby/.test(p.id) && p.id !== 'rugby_line_speed')) for (const [i, o] of p.objects.entries()) if (o.type === 'arrow' && o.color === '#fbbf24') { const [a, b] = [o.points[0], o.points.at(-1)]; const way = /^rugbyleague/.test(p.id) ? -1 : 1; assert((b[0] - a[0]) * way <= 0, `${p.id} ${i}: ${a} to ${b}`); }   // in rugby league they attack to the left
   const t = byId('rugby_lineout_off_top').objects[0].points; assert(t[0][0] === t.at(-1)[0], `${t[0]} to ${t.at(-1)}`);
 });
 test('the footer leads to the plays, wherever it has this column', () => {
