@@ -35,6 +35,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FOLLOW_ROW } from './follow-links.mjs';
+import { COUNTRIES, proPrices } from './visitor-price.mjs';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
@@ -286,20 +287,30 @@ ${live ? `  <link rel="canonical" href="${address}" />\n` : ''}  <meta property=
   <link rel="stylesheet" href="/lessons/lesson.css" />
 </head>
 `;
-// What stands on a page of Pro after the warm-up.
+// What stands on a page of Pro after the warm-up. The plan itself is on the page for PE teachers.
+const PRO_PLAN = '/pe-teachers/#pro-plan';
 function proBox(l, at, free) {
-  const rest = l.parts.filter(p => p.svgs && p.kind !== 'warmup'), drills = rest.filter(p => p.kind === 'drill').length;
+  const price = proPrices(ROOT), rest = l.parts.filter(p => p.svgs && p.kind !== 'warmup'), drills = rest.filter(p => p.kind === 'drill').length;
   return `<section class="pro-box" id="pro">
     <h2 tabindex="-1">The rest of this lesson comes with Pro</h2>
     <ul class="rules"><li>The whole lesson as a film of one minute</li><li>${drills} drills and the small game, step by step, with words for the children</li><li>The class view: large drawings with a clock</li><li>One page to print</li></ul>
-    <div class="pro-do"><a class="btn main" href="/#pricing">See Pro</a><a class="btn" href="/login.html?next=${encodeURIComponent(at)}">I have Pro: sign in</a></div>
+    <p class="pro-price"><span>${price.euro}</span> The trial starts with a card. Cancel anytime.</p>
+    <script>
+    // In the currency of the visitor: the time zone tells it well enough for "about £5".
+    (() => {
+      let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
+      const country = ${COUNTRIES}.find(c => c[1].test(zone)), says = ${JSON.stringify(price.of)};
+      if (country) document.querySelector('.pro-price span').textContent = says[country[0]];
+    })();
+    </script>
+    <div class="pro-do"><a class="btn main" href="${PRO_PLAN}">See Pro</a><a class="btn" href="/login.html?next=${encodeURIComponent(at)}">I have Pro: sign in</a></div>
     ${free ? `<p>Free and complete: <a class="free" href="/lessons/${l.sport}/${free.slug}/">${esc(free.l.name)}</a></p>` : ''}
   </section>`;
 }
 // Where the page leads after the last block: the next lesson of the sport, then the next sport.
-function nextLink({ to, of, pro }, l) {
+function nextLink({ to, of, pro, free }, l, kind) {
   const at = to && `/lessons/${to.l.sport}/${to.slug}/`, words = !to ? 'All lessons' : `Next: ${to.l.sport === l.sport ? '' : `${to.l.sport}, `}lesson ${to.l.no}, ${to.l.name}`;
-  return `<nav class="next" aria-label="Next lesson"><a class="btn" href="${at || '/lessons/'}">${esc(words)}</a>${pro && isFree(l) ? `<p class="small">This lesson is free. Lessons 2 to ${of} of every sport come with <a href="/#pricing">Pro</a>.</p>` : ''}</nav>`;
+  return `<nav class="next" aria-label="Next lesson"><a class="btn" href="${at || '/lessons/'}">${esc(words)}${pro && kind !== 'rest' && to && !isFree(to.l) ? ' <span class="pro">Pro</span>' : ''}</a>${pro && isFree(l) ? `<a class="btn" href="/lessons/#free">${free - 1} more free lessons</a><p class="small">This lesson is free. Lessons 2 to ${of} of every sport come with <a href="${PRO_PLAN}">Pro</a>.</p>` : ''}</nav>`;
 }
 // Who the letters are, said once under the first drawing and on the sheet.
 const key = l => `A, B, C, D = the players of one group. X = the other team or the defender.${l.groups ? ' From drill 1 on, all six groups play at the same time.' : ''}`;
@@ -338,7 +349,7 @@ ${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
       <dl class="need"><div><dt>Space</dt><dd>${esc(l.space)}</dd></div><div><dt>Equipment</dt><dd><ul>${l.equipment.map(e => `<li>${esc(e)}</li>`).join('')}</ul></dd></div>${l.groups ? `<div><dt>Groups</dt><dd>${esc(l.groups)}</dd></div>` : ''}<div><dt>Measuring</dt><dd>${METRE}</dd></div></dl>
     </div>
   </section>
-  ${shown.map((p, i) => partHtml(p, i, ballWord(p.sport || l.sport), p === l.parts.find(p => p.svgs) && key(l))).join('\n  ')}${locked ? `\n  ${proBox(l, `/lessons/${l.sport}/${slug}/`, free)}` : ''}${more.of ? `\n  ${nextLink(more, l)}` : ''}
+  ${shown.map((p, i) => partHtml(p, i, ballWord(p.sport || l.sport), p === l.parts.find(p => p.svgs) && key(l))).join('\n  ')}${locked ? `\n  ${proBox(l, `/lessons/${l.sport}/${slug}/`, free)}` : ''}${more.of ? `\n  ${nextLink(more, l, kind)}` : ''}
 </main>
 ${FOOT}
 </div>
@@ -363,12 +374,12 @@ const FIREBASE = 'https://www.gstatic.com/firebasejs/10.12.2/firebase';   // the
 const FILM_TITLE = 900, FILM_END = 900;   // how long the first picture of a drill stands, and the last one
 
 // ── The list ── every lesson of every sport in its order. The links above it show one
-// sport; without the script they lead to it.
+// sport, or the free lessons; without the script they lead to the sport.
 const ORDER = ['basketball', 'football', 'volleyball', 'tennis', 'pickleball'];
 const first = text => text.split(/\. (?=[A-Z])/)[0].replace(/\.$/, ''), and = all => `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
 function card({ l, slug }, pro) {
   const p = l.parts.find(p => p.svgs && p.kind === 'drill');
-  return `<li><a class="card" href="/lessons/${l.sport}/${slug}/"><span class="c-pic">${p.svgs.map(s => s.replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '')).join('')}</span>
+  return `<li${pro && isFree(l) ? ' data-free' : ''}><a class="card" href="/lessons/${l.sport}/${slug}/"><span class="c-pic">${p.svgs.map(s => s.replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '')).join('')}</span>
       <div><p class="what">Lesson ${l.no}${pro ? (isFree(l) ? ' <span class="pro free-tag">Free</span>' : ' <span class="pro">Pro</span>') : ''}</p><h3>${esc(l.name)}</h3><p class="c-goal">${quoted(l.goal)}</p><p class="c-facts"><span>Age ${esc(l.age)}</span><span>${l.minutes} minutes</span><span>${esc(first(l.space).replace(/ \([^)]*\)/g, ''))}</span></p></div></a></li>`;
 }
 const isFree = l => l.no === 1 || l.sport === TEST;
@@ -381,7 +392,7 @@ ${top('')}
 <main class="all">
   <h1>PE lesson plans with moving drills</h1>
   <p class="goal">${n} ready-made lessons for ${words}. Watch one in a minute, then show it to your class.${pro ? ' The first lesson of every sport is free.' : ''}</p>
-  <nav class="sports" aria-label="Sport"><a href="#all" aria-current="true">All</a>${sports.map(([s]) => `<a href="#${s}">${SPORTS[s][0]}</a>`).join('')}</nav>
+  <nav class="sports" aria-label="Sport"><a href="#all" aria-current="true">All</a>${pro ? '<a href="#free">Free</a>' : ''}${sports.map(([s]) => `<a href="#${s}">${SPORTS[s][0]}</a>`).join('')}</nav>
 ${sports.map(([s, x]) => `  <section id="${s}"><h2>${SPORTS[s][0]}</h2>
     <ol class="cards">${x.map(c => card(c, pro)).join('\n    ')}</ol></section>`).join('\n')}
 </main>
@@ -391,8 +402,9 @@ ${FOOT}
 (() => {
   const links = [...document.querySelectorAll('.sports a')], parts = [...document.querySelectorAll('main > section')];
   const show = () => {
-    const want = parts.find(p => '#' + p.id === location.hash)?.id || 'all';
-    for (const p of parts) p.hidden = want !== 'all' && p.id !== want;
+    const free = location.hash === '#free' && !!document.querySelector('[data-free]'), want = free ? 'free' : parts.find(p => '#' + p.id === location.hash)?.id || 'all';
+    for (const p of parts) p.hidden = !free && want !== 'all' && p.id !== want;
+    document.querySelector('main').classList.toggle('only-free', free);
     for (const a of links) if (a.hash === '#' + want) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   };
   for (const a of links) a.onclick = e => { e.preventDefault(); history.replaceState(null, '', a.hash); show(); };
@@ -419,7 +431,7 @@ export function files(root = ROOT, note = () => {}, pro = PRO) {
   }
   const row = ORDER.flatMap(s => listed.filter(x => x.l.sport === s).sort((a, b) => a.l.no - b.l.no));
   return [['lessons/index.html', listPage(listed, pro)], ...all.flatMap(({ l, slug }) => {
-    const at = `lessons/${l.sport}/${slug}/`, more = l.sport === TEST ? {} : { to: row[row.findIndex(x => x.l === l) + 1], of: row.filter(x => x.l.sport === l.sport).length, pro };
+    const at = `lessons/${l.sport}/${slug}/`, more = l.sport === TEST ? {} : { to: row[row.findIndex(x => x.l === l) + 1], of: row.filter(x => x.l.sport === l.sport).length, pro, free: row.filter(x => isFree(x.l)).length };
     if (!pro || isFree(l)) return [[`${at}index.html`, page(l, slug, 'open', null, more)]];
     return [[`${at}index.html`, page(l, slug, 'locked', listed.find(x => x.l.sport === l.sport && isFree(x.l)), more)], [`${at}rest.html`, page(l, slug, 'rest', null, more)]];
   })];

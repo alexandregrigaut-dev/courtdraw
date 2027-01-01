@@ -10,6 +10,7 @@ import { movingDevice, picture } from './ad-pages.mjs';
 import { LIVE } from './lesson-pages.mjs';
 import { ANIMATE, WATCH } from './plan-words.mjs';
 import { movingPicture } from './moving-picture.mjs';
+import { COUNTRIES } from './visitor-price.mjs';
 
 export const PE_FILE = 'pe-teachers/index.html';
 // courts=pe: the list of courts asks "What do you teach?", with the sports of a school first.
@@ -67,7 +68,9 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
     /* Five lessons: two rows on a phone, the last one wide; one row from a tablet on. */
     #lessons { padding-top: 32px; scroll-margin-top: 64px; } .ad-hero:has(+ .pe-lessons) { padding-bottom: 16px; } .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2, .pe-lessons p { text-wrap: balance; } .pe-lessons h2 { margin-bottom: 10px; line-height: 1.2; } .pe-lessons .section-header p { color: #cbd5e1; line-height: 1.5; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 2; } .pe-lessons .sport:nth-child(n + 4) { grid-column: span 3; }
     .pe-lessons .sport span { flex-direction: column; justify-content: flex-start; min-height: 58px; padding: 8px 6px; font-size: 0.875rem; } .pe-lessons .sport b { color: #93c5fd; font-size: 0.8rem; }
-    .pe-all { margin-top: 20px; text-align: center; }
+    .pe-all { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 20px; } .pe-all span { color: #cbd5e1; }
+    /* Who comes from a lesson for the price of Pro (#pro-plan) sees that plan first, also on a phone, with Monthly and Yearly above it. */
+    html:has(#pro-plan:target) { scroll-behavior: auto; } #pro-plan { scroll-margin-top: 152px; } @media (max-width: 859px) { #pro-plan:target { order: -1; } }
     .pe-two { display: grid; gap: 28px; }
     .pe-two .device { margin: 0 auto; }
     .pe-two h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 16px; }
@@ -92,11 +95,7 @@ const ZONES = `  // The time zone of the device tells the country well enough fo
   // Nothing is asked from another site; a zone that is not here sees euro.
   (function currencyFromTimeZone() {
     let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* euro */ }
-    const country = [
-      ['GB', /^(GB|Europe\\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
-      ['US', /^(US\\/.+|America\\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\\/.+)|Pacific\\/Honolulu)$/],
-      ['CA', /^(Canada\\/.+|America\\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
-      ['AU', /^Australia\\//], ['NZ', /^(NZ|Pacific\\/(Auckland|Chatham))$/]].find(c => c[1].test(zone));
+    const country = ${COUNTRIES}.find(c => c[1].test(zone));
     if (country) { currentCurrency = COUNTRY_TO_CURRENCY[country[0]]; renderPricing(); }
     // The courts of American schools. Without this script the other six stay.
     if (country && country[0] === 'US') document.querySelectorAll('.pe-courts .sport').forEach(a => {
@@ -136,7 +135,7 @@ function lessons(root, esc) {
     <div class="sports">
 ${FREE_LESSONS.map(([dir, sport, court]) => { const l = all.find(x => x.dir === dir && x.no === 1); return `      <a class="sport" href="/lessons/${dir}/${l.slug}/"><img src="/assets/courts/${court}.svg" width="150" height="90" alt="" loading="lazy"><span><b>${sport}:</b> ${esc(l.name)}</span></a>`; }).join('\n')}
     </div>
-    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All ${all.length} Lessons</a></p>
+    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All ${all.length} Lessons</a> <span>The other ${all.length - FREE_LESSONS.length} come with Pro.</span></p>
   </div>
 </section>
 
@@ -157,7 +156,7 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
   };
 
   // The price block, its styles and its script, as they stand on the homepage.
-  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login').replace('href="/app?courts=1"', `href="${BOARD}"`)
+  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login').replace('<div class="plan pro">', '<div class="plan pro" id="pro-plan">').replace('href="/app?courts=1"', `href="${BOARD}"`)
     .replace(/<li>All \d+ courts<\/li>[\s\S]*?(?=\s*<\/ul>)/, () => [...PRO, ...(LIVE ? [LESSONS_LINE] : [])].map(l => `<li>${fill(l)}</li>`).join('\n          '));
   const planStyle = get(home, / {4}\.switch \{[\s\S]*?\.plan li::before[^\n]*\n/, 'the style of the price block') + get(home, / {4}@media \(min-width: 860px\) \{ \.plans[^\n]*\n/, 'the style of the plans');
   // Only the homepage may ask GeoJS for the country: the privacy page says so.

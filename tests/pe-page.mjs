@@ -78,7 +78,7 @@ test('six plays from at least five sports, each with its sport', () => {
 
 test('the price block is the one of the homepage, apart from the list under Pro', () => {
   // The list under Pro is shorter here: the page stays as it is while the ads run.
-  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace('/app?courts=pe"', '/app?courts=1"').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '');
+  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace(' id="pro-plan"', '').replace('/app?courts=pe"', '/app?courts=1"').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '');
   assert(block(page()) === block(read('index.html')), 'they differ: run node scripts/sync-plays.mjs'); assert(!/["']login\.html/.test(page()), 'an address that is wrong in this folder');
   assert(page().match(/const PRICING = \{[\s\S]*?\};/)[0] === read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0], 'the amounts');
 });
@@ -140,7 +140,7 @@ test('the prices follow the time zone, without asking another site, and each pla
 
 if (LIVE) test('the free lessons: first button, directly under the picture, each with its sport and its page', async b => {
   const s = text(main()), at = w => main().indexOf(w), order = ['hero-moves', 'id="lessons"', 'pe-courts">'].map(at); assert(order.every((a, i) => a > (order[i - 1] ?? 0)), order.join());
-  assert(s.includes('45 minutes, age 8 to 12 (UK Years 4 to 7, US Grades 3 to 6)'), 'the age'); assert((s.match(/Five lessons and one court are free\. No account, no card\./g) || []).length === 2, 'what is free');
+  assert(s.includes('45 minutes, age 8 to 12 (UK Years 4 to 7, US Grades 3 to 6)'), 'the age'); assert(/See All 20 Lessons The other 15 come with Pro\./.test(s), 'what the others are'); assert((s.match(/Five lessons and one court are free\. No account, no card\./g) || []).length === 2, 'what is free');
   for (const size of [[360, 640], [390, 660], [1366, 768]]) {
     const { ctx, p } = await open(b, size), names = (await p.locator('.pe-lessons .sport').allTextContents()).map(t => t.replace(/\s+/g, ' ').trim());
     assert(names.join(' | ') === 'Basketball: Pass and Move | Football (soccer): Stop, Look, Pass | Volleyball: Catch, Throw, Move | Tennis: Racket and Ball | Pickleball: Paddle and Kitchen', names.join(' | '));
@@ -172,6 +172,14 @@ test('the line under the headline names the lessons when they are open, and the 
     const { ctx, p } = await open(b, size), got = () => p.evaluate(() => { const r = e => e.getBoundingClientRect(), a = r(document.querySelector('.under-play a')), box = r(document.querySelector('.device')), g = r(document.getElementById('hero-again')); return { off: Math.abs((a.left + a.right) / 2 - (box.left + box.right) / 2), left: a.left, over: g.left < a.right && g.right > a.left && g.top < a.bottom - 1 && g.bottom > a.top + 1, out: g.right > innerWidth, lines: g.height > 50 }; });
     const one = await got(); await p.evaluate(() => document.getElementById('hero-again').classList.add('on')); const two = await got();
     assert(one.off < 2 && two.left === one.left && !two.over && !two.out && !two.lines, `${size}: ${JSON.stringify([one, two])}`); await ctx.close();
+  }
+}, 'browser');
+
+test('who comes from a lesson for the price sees the Pro plan first, with Monthly and Yearly above it', async b => {
+  for (const [width, height] of [[360, 640], [390, 844], [820, 1180], [1366, 768]]) {
+    const { ctx, p } = await open(b, [width, height]); await p.goto('about:blank'); await p.goto(`${BASE}/pe-teachers/#pro-plan`); await p.waitForTimeout(500);
+    const g = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); return { nav: r('nav').bottom, choice: r('.switch').top, plan: r('#pro-plan').top, go: r('#btn-pro-plan').bottom, first: [...document.querySelectorAll('.plan')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || (b.id === 'pro-plan') - (a.id === 'pro-plan'))[0].id, h: innerHeight }; });
+    assert(g.first === 'pro-plan' && g.choice >= g.nav && g.plan > g.choice && g.go < g.h - 60, `${width}: ${JSON.stringify(g)}`); await ctx.close();
   }
 }, 'browser');
 

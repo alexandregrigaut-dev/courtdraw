@@ -298,7 +298,9 @@ once('every lesson says its number and leads to the next one, the last one to th
   for (const [i, f] of order.entries()) for (const [set, name] of [[new Map(ALL_OPEN), 'open'], [PRO_ON, 'Pro']]) {
     const text = set.get(f), d = data(f), to = order[i + 1]; assert(new RegExp(`class="kicker">[A-Z][a-z]+(?: .soccer.)?, lesson ${d.no} of 4<`).test(text), `${f}: its number`);
     const [href, words] = go(text); same(href, to ? at(to) : '/lessons/', `${f}, ${name}: the next one`); assert(to ? words.includes(`lesson ${data(to).no}, ${esc(data(to).name)}`) : words === 'All lessons', `${f}: ${words}`);
-    same(/of every sport come with <a href="\/#pricing">Pro/.test(text), name === 'Pro' && d.no === 1, `${f}, ${name}: the line about Pro`);
+    same(/of every sport come with <a href="\/pe-teachers\/#pro-plan">Pro/.test(text), name === 'Pro' && d.no === 1, `${f}, ${name}: the line about Pro`);
+    const nav = text.match(/<nav class="next"[\s\S]*?<\/nav>/)[0], free = order.filter(x => data(x).no === 1).length - 1; same(/<\/span><\/a>/.test(nav) && nav.includes('<span class="pro">Pro</span></a>'), name === 'Pro' && !!to && data(to).no > 1, `${f}, ${name}: the sign at the next one`);
+    same(nav.includes(`<a class="btn" href="/lessons/#free">${free} more free lessons</a>`), name === 'Pro' && d.no === 1, `${f}, ${name}: the other free ones`); same(free, 4, 'free ones');
   }
   same(order.filter(f => data(f).no === 1).map(f => f.split('/')[2]), ['pass-and-move', 'stop-look-pass', 'catch-throw-move', 'racket-and-ball', 'paddle-and-kitchen'], 'the first ones');
 });
@@ -327,7 +329,25 @@ test('the class view from 1000 pixels: large words, nothing cut, and the sentenc
     }
     await close({ ctx, page });
   }
-  for (const size of ['iPhone', 'iPad']) { const o = await open(size); await o.page.click('#show'); await o.page.waitForSelector('#session-run.open .sr-stage svg'); assert(!await o.page.locator('.sr-step').isVisible(), `${size}: it was to stay as it is`); await close(o); }
+  { const o = await open('iPhone'); await o.page.click('#show'); await o.page.waitForSelector('#session-run.open .sr-stage svg'); assert(!await o.page.locator('.sr-step').isVisible(), 'iPhone: it was to stay as it is'); await close(o); }
+});
+
+test('the class view on an iPad held upright: the sentence of the step under the drawing, larger words, nothing cut', async () => {
+  await Promise.all([[768, 954], [820, 1106], [1024, 1292]].map(async ([width, height]) => {
+    const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); await ctx.route(u => u.origin !== BASE, r => r.abort());
+    for (const at of ['pickleball/serve-and-two-bounces', 'volleyball/the-overhead-pass', 'football/two-against-one', 'volleyball/three-touches']) {
+      const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
+      await page.goto(`${BASE}/lessons/${at}/`); await page.click('#show'); const says = JSON.parse(await page.locator('#lesson').textContent()).parts.map(p => (p.says || []).map(s => s.say).sort((a, b) => b.length - a.length)[0]);
+      for (const [i, longest] of says.entries()) {
+        await page.waitForFunction(n => document.querySelector('.sr-at')?.textContent.startsWith(n), `${i + 1}`);
+        const got = await page.evaluate(t => { const $ = q => document.querySelector(q), size = q => parseFloat(getComputedStyle($(q)).fontSize); if (t) $('.sr-step').textContent = t; const s = $('.sr-step').getBoundingClientRect(), d = $('.sr-stage').getBoundingClientRect();
+          return { cut: ['.sr-name', '.sr-note', '.sr-say', '.sr-text'].filter(q => { const e = $(q); return e.scrollHeight > e.clientHeight + 4 || e.scrollWidth > e.clientWidth + 1; }), low: !!t && !(s.height > 40 && s.top >= d.bottom && s.top < d.bottom + 30), small: !!t && !(size('.sr-step') >= 28 && size('.sr-note') >= 26) }; }, longest);
+        same(got, { cut: [], low: false, small: false }, `${width} x ${height}, ${at}, block ${i + 1}`); await page.keyboard.press('ArrowRight');
+      }
+      assert(!page.wrong.length, page.wrong.join()); await page.close();
+    }
+    await ctx.close();
+  }));
 });
 
 // ── Free and Pro ── with the setting on.
@@ -344,7 +364,7 @@ const locked = (user, more = {}) => open(more.size || 'iPhone', { at: LOCKED, ba
 once('with the setting for Pro on, the first lesson of a sport is complete and the others keep the rest out of the page', () => {
   for (const [f, text] of LESSONS) {
     const lesson = JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json'))), now = PRO_ON.get(f), rest = PRO_ON.get(f.replace('index.html', 'rest.html'));
-    if (lesson.no === 1) { same(now.replace(/<p class="small">This lesson is free\..*?<\/p>/, '') === text, true, `${f} without the line about Pro is the same`); assert(!rest, `${f} has a rest`); continue; }
+    if (lesson.no === 1) { same(now.replace(/ <span class="pro">Pro<\/span>(<\/a>)<a class="btn" href="\/lessons\/#free">.*?<\/a><p class="small">This lesson is free\..*?<\/p>/, '$1') === text, true, `${f} without the line about Pro is the same`); assert(!rest, `${f} has a rest`); continue; }
     for (const p of lesson.parts) { assert(now.includes(esc(p.name)), `${f}: ${p.name} is not in the order`); for (const s of p.steps || []) { const there = esc(s.text); same(now.includes(there), p.kind === 'warmup', `${f}, ${p.name}: ${there}`); assert(rest.includes(there), `${f}: not in the rest: ${there}`); } }
     assert(/noindex/.test(rest) && rest.includes("location.replace('./')"), `${f}: the rest opens by itself`);
   }
@@ -353,9 +373,23 @@ once('with the setting for Pro on, the first lesson of a sport is complete and t
 for (const size of Object.keys(SCREENS)) test(`Pro, ${size}: who is not signed in sees the warm-up and what Pro gives, and nothing more is loaded`, async () => {
   const o = await locked(undefined, { size }), { page, ctx } = o; same(await drawings(page), 1, 'drawings'); same(await wide(page), 0, 'too wide');
   for (const q of BUTTONS) { await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await page.click(q); await page.waitForFunction(() => document.activeElement.closest('#pro')); }
-  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/#pricing', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
+  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/pe-teachers/#pro-plan', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
   same(await page.evaluate(() => [...document.querySelectorAll('.order a, .screen .btn')].filter(a => a.getBoundingClientRect().height < 44 || a.hash && !document.querySelector(a.hash) && a.pathname === location.pathname).length), 0, 'small buttons or links to nowhere');
   same(ctx.asked, [], 'Firebase was loaded'); await close(o);
+});
+test('Pro: what the lesson says about the price is what the price block says, in the currency of the visitor, and the other free lessons are one tap away', async () => {
+  const home = read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0];
+  for (const [zone, money] of [['Europe/Budapest', 'EUR'], ['Europe/London', 'GBP'], ['America/Chicago', 'USD'], ['America/Toronto', 'CAD'], ['Australia/Sydney', 'AUD'], ['Pacific/Auckland', 'AUD'], ['Asia/Tokyo', 'EUR']]) {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, timezoneId: zone, serviceWorkers: 'block' }), page = await ctx.newPage(); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message)); await ctx.route(u => u.origin !== PRO_BASE, r => r.abort());
+    const [, sign, month, year] = home.match(new RegExp(`${money}: \\{ symbol: '([^']+)', proMonthly: (\\d+), proYearly: (\\d+)`)), about = money === 'EUR' ? '' : 'about ';
+    await page.goto(PRO_BASE + LOCKED); const line = page.locator('.pro-price'), says = `Pro: 7 days free, then ${about}${sign}${month} a month or ${about}${sign}${year} a year.`; same(await line.textContent(), `${says} The trial starts with a card. Cancel anytime.`, zone);
+    assert((await line.boundingBox()).y < (await page.locator('.pro-do').boundingBox()).y, 'it stands above the buttons'); same(await wide(page), 0, 'too wide');
+    await page.goto(`${PRO_BASE}/pe-teachers/`); assert((await page.textContent('#price-lines')).startsWith(says), `${zone}: the price block says ${await page.textContent('#price-lines')}`); await close({ ctx, page });
+  }
+  for (const size of Object.keys(SCREENS)) {
+    const o = await open(size, { at: AT, base: PRO_BASE }), { page } = o; await page.click('.next a[href$="#free"]'); await page.waitForURL(/#free$/); same(await page.locator('.card:visible .what').allTextContents(), Array(5).fill('Lesson 1 Free'), size); same(await page.locator('.sports [aria-current]').textContent(), 'Free', size); same(await wide(page), 0, `${size}: too wide`);
+    await page.click('.sports a >> text=All'); same(await page.locator('.card:visible').count(), 20, 'all again'); await page.click('.sports a >> text=Tennis'); same(await page.locator('.card:visible').count(), 4, 'one sport'); await close(o);
+  }
 });
 test('Pro: on every width of a phone the buttons stay on the page of a lesson, and its warm-up starts by itself', async () => {
   const o = await locked(), { page } = o;

@@ -297,7 +297,9 @@
     /* Five lessons: two rows on a phone, the last one wide; one row from a tablet on. */
     #lessons { padding-top: 32px; scroll-margin-top: 64px; } .ad-hero:has(+ .pe-lessons) { padding-bottom: 16px; } .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2, .pe-lessons p { text-wrap: balance; } .pe-lessons h2 { margin-bottom: 10px; line-height: 1.2; } .pe-lessons .section-header p { color: #cbd5e1; line-height: 1.5; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 2; } .pe-lessons .sport:nth-child(n + 4) { grid-column: span 3; }
     .pe-lessons .sport span { flex-direction: column; justify-content: flex-start; min-height: 58px; padding: 8px 6px; font-size: 0.875rem; } .pe-lessons .sport b { color: #93c5fd; font-size: 0.8rem; }
-    .pe-all { margin-top: 20px; text-align: center; }
+    .pe-all { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 20px; } .pe-all span { color: #cbd5e1; }
+    /* Who comes from a lesson for the price of Pro (#pro-plan) sees that plan first, also on a phone, with Monthly and Yearly above it. */
+    html:has(#pro-plan:target) { scroll-behavior: auto; } #pro-plan { scroll-margin-top: 152px; } @media (max-width: 859px) { #pro-plan:target { order: -1; } }
     .pe-two { display: grid; gap: 28px; }
     .pe-two .device { margin: 0 auto; }
     .pe-two h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 16px; }
@@ -426,7 +428,7 @@
       <a class="sport" href="/lessons/tennis/racket-and-ball/"><img src="/assets/courts/tennis_singles.svg" width="150" height="90" alt="" loading="lazy"><span><b>Tennis:</b> Racket and Ball</span></a>
       <a class="sport" href="/lessons/pickleball/paddle-and-kitchen/"><img src="/assets/courts/pickleball.svg" width="150" height="90" alt="" loading="lazy"><span><b>Pickleball:</b> Paddle and Kitchen</span></a>
     </div>
-    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All 20 Lessons</a></p>
+    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All 20 Lessons</a> <span>The other 15 come with Pro.</span></p>
   </div>
 </section>
 
@@ -651,7 +653,7 @@
           <li>Match Day and Match Chart</li>
         </ul>
       </div>
-      <div class="plan pro">
+      <div class="plan pro" id="pro-plan">
         <h3 class="plan-name">Pro</h3>
         <p class="price" id="pro-price"><b>€6</b> / month</p>
         <a href="/login.html?checkout=proMonthly" class="btn btn-primary" id="btn-pro-plan">Start 7-Day Free Trial</a>

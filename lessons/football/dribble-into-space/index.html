@@ -100,10 +100,23 @@
   <section class="pro-box" id="pro">
     <h2 tabindex="-1">The rest of this lesson comes with Pro</h2>
     <ul class="rules"><li>The whole lesson as a film of one minute</li><li>3 drills and the small game, step by step, with words for the children</li><li>The class view: large drawings with a clock</li><li>One page to print</li></ul>
-    <div class="pro-do"><a class="btn main" href="/#pricing">See Pro</a><a class="btn" href="/login.html?next=%2Flessons%2Ffootball%2Fdribble-into-space%2F">I have Pro: sign in</a></div>
+    <p class="pro-price"><span>Pro: 7 days free, then €6 a month or €49 a year.</span> The trial starts with a card. Cancel anytime.</p>
+    <script>
+    // In the currency of the visitor: the time zone tells it well enough for "about £5".
+    (() => {
+      let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
+      const country = [
+      ['GB', /^(GB|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
+      ['US', /^(US\/.+|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/],
+      ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
+      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), says = {"US":"Pro: 7 days free, then about $7 a month or about $59 a year.","GB":"Pro: 7 days free, then about £5 a month or about £45 a year.","AU":"Pro: 7 days free, then about A$10 a month or about A$89 a year.","CA":"Pro: 7 days free, then about C$9 a month or about C$79 a year.","NZ":"Pro: 7 days free, then about A$10 a month or about A$89 a year."};
+      if (country) document.querySelector('.pro-price span').textContent = says[country[0]];
+    })();
+    </script>
+    <div class="pro-do"><a class="btn main" href="/pe-teachers/#pro-plan">See Pro</a><a class="btn" href="/login.html?next=%2Flessons%2Ffootball%2Fdribble-into-space%2F">I have Pro: sign in</a></div>
     <p>Free and complete: <a class="free" href="/lessons/football/stop-look-pass/">Stop, Look, Pass</a></p>
   </section>
-  <nav class="next" aria-label="Next lesson"><a class="btn" href="/lessons/football/two-against-one/">Next: lesson 3, Two Against One</a></nav>
+  <nav class="next" aria-label="Next lesson"><a class="btn" href="/lessons/football/two-against-one/">Next: lesson 3, Two Against One <span class="pro">Pro</span></a></nav>
 </main>
 <footer class="foot"><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/withdraw">Withdraw from contract</a><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a><a href="mailto:hello@courtdraw.app">Contact</a></footer>
 </div>
