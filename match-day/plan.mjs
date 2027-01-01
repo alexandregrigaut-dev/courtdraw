@@ -56,7 +56,10 @@ export function fairPlan(input) {
   }
   return best;
 }
-function makePlan({ players, blocks, spots, start = [], goal = [] }) {
+// How far everybody together is from the targets in the fairest plan for this start, in
+// blocks, squared: what another start would change. Without making the plan, so it is quick.
+export const unfairness = input => makePlan(input, true);
+function makePlan({ players, blocks, spots, start = [], goal = [] }, measure = false) {
   const n = players.length, P = range(n), B = range(blocks);
   let work = 0;
   const there = P.map(p => B.map(b => b >= (players[p].from ?? 0) && b < (players[p].to ?? blocks)));
@@ -129,6 +132,11 @@ function makePlan({ players, blocks, spots, start = [], goal = [] }) {
       for (const [p, b, l] of steps.reverse()) line[p][b] = l;
     }
     return { line, away: P.reduce((a, p) => a + line[p].filter(l => l >= 0 && l !== home[p]).length, 0) };
+  }
+
+  if (measure) {
+    const done = played(fill(P.map(p => Math.max(0, first.includes(p) ? lineOf[first.indexOf(p)] : mayBe[p].indexOf(true)))).line);
+    return P.reduce((a, p) => a + (p === stays ? 0 : (done[p] - target[p] / unit) ** 2), 0);
   }
 
   // ── Which line a player of the bench belongs to: all ways to divide them.

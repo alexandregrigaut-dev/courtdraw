@@ -2,7 +2,7 @@
 // changes the coach makes in it. Who plays when comes from plan.mjs.
 import { changesBetween, fairPlan } from './plan.mjs';
 import { changePlaces, lineBlocks, linePlayers, lineSheet, linesKey } from './lines.mjs';
-import { arranged, canChangeKeeper, frontOf, liberosOf, linesOf, noteOf, refusal, rolesOf, seated, sportOf, spotsOf, ticksFirst } from './teams.mjs';
+import { arranged, canChangeKeeper, frontOf, liberosOf, linesOf, noteOf, ownStart, refusal, rolesOf, seated, sportOf, spotsOf, ticksFirst } from './teams.mjs';
 
 export const blocksOf = s => s.periods * (s.changes + 1), lengthOf = s => s.minutes / (s.changes + 1);
 // In sets, only those that are certain are shared: 2 in best of 3, or all of them.
@@ -186,7 +186,7 @@ export function swapInBlock(s, b, one, two) {
   [la[i], lb[j]] = [lb[j], la[i]];
   if (b === 0) {
     const rest = [...s.bench, ...s.court].filter(n => n !== null && !court.includes(n));
-    return refusal(s, court, rest) ? s : settle(s, seated({ ...s, court, bench: rest }));
+    return refusal(s, court, rest) ? s : settle(s, seated({ ...ownStart(s), court, bench: rest }));
   }
   if ((inSet(s, b) && 'court' in one && 'court' in two) || refusal(s, court, bench)) return s;
   const others = s.edits.filter(e => e.block !== b), was = schedule({ ...s, edits: others }).blocks[b].court;

@@ -10,6 +10,9 @@
 //            minutes from the start (to: null is the end), who must not sit twice
 //   edits    [{ block, court }]  blocks of the plan the coach has changed: a
 //            label or null for each spot; remade  the plan lost its edits
+//   starts   { moved, ok }  only in a plan after other matches, as long as the coach has not
+//            made the line-up his own: who starts because the last matches were not fair,
+//            [[who starts, who sits], ...], and the places he has agreed to, [[name, place], ...]
 //   before   true for a plan from the time before its sport kept two lines apart (see
 //            SPORTS): it stays as it is until the coach changes something
 //
@@ -205,6 +208,16 @@ export function isTime(s) {
 }
 function timeOf(game) { const [periods, minutes, changes] = GAMES[game].time; return { periods, minutes, changes }; }
 
+// The line-up as it was before players who were behind came into the start. What is changed
+// then is changed in this one, and who starts is found again: see next.mjs.
+export function oldStart(s) {
+  if (!s.starts?.moved.length) return s;
+  const court = [...s.court], bench = [...s.bench];
+  for (const [on, off] of [...s.starts.moved].reverse()) { const i = court.indexOf(on), j = bench.indexOf(off); if (i >= 0 && j >= 0) [court[i], bench[j]] = [off, on]; }
+  return { ...s, court, bench, starts: { ...s.starts, moved: [] } };
+}
+export const ownStart = ({ starts, ...s }) => s;
+
 // Empty places are filled from the bench; in the front row only by who may stand there.
 export const seated = s => ({ ...s, ...arranged(s, s.court, s.bench) });
 
@@ -286,13 +299,14 @@ function rolesStill(s, names) {
 // Who was there keeps his place. With as many players as before, a new name in
 // the place of an old one is the same player: somebody is typing.
 export function setText(s, text) {
-  const was = s, names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
+  s = oldStart(s); const was = s, names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
   if (names.length === s.names.length) s.names.forEach((old, i) => { if (!now.has(old) && !before.has(names[i])) renamed.set(old, names[i]); });
   const keep = name => (now.has(name) ? name : renamed.get(name) ?? null);
   const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second), liberos = liberosOf(s).map(keep).filter(Boolean);
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
   if (s.units) s = { ...s, units: { ...s.units, own: s.units.own.map(x => ({ ...x, order: x.order.map(keep) })) } };
+  if (s.starts) s = { ...s, starts: { moved: [], ok: s.starts.ok.map(([name, place]) => [keep(name), place]).filter(([name]) => name) } };
   const turns = Object.fromEntries(Object.entries(rotatedBy(s)).map(([key, list]) => [key, list.map(keep).filter(Boolean)]));
   return remade(was, { ...withRoles(withTurns({ ...withLiberos(s, liberos), names }, turns), rolesStill(s, names)), text, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
@@ -350,10 +364,11 @@ function moveTo(s, next) {
   return seated({ ...next, court, bench: [...left.map(x => x.name), ...s.bench] });
 }
 
-export function setFormation(s, formation) { return formation === s.formation ? s : moveTo(s, { ...s, formation }); }
+export function setFormation(s, formation) { if (formation === s.formation) return s; s = oldStart(s); return moveTo(s, { ...s, formation }); }
 
 export function setGame(s, game) {
   if (game === s.game) return s;
+  s = GAMES[game].sport === GAMES[s.game].sport ? oldStart(s) : ownStart(oldStart(s));
   // A time in sets says nothing about one in minutes, nor when somebody comes.
   if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
   if (!GAMES[game].libero) s = setLiberos(s, []);
@@ -381,9 +396,10 @@ export function setTime(s, part) {
 // A goalkeeper, and a half-time to change at.
 export const canChangeKeeper = s => sportOf(s).keeper && (s.units ? s.names.length > 1 : s.periods % 2 === 0);
 
-// Two places change what they hold: { court: 3 } and { bench: 0 }.
+// Two places change what they hold: { court: 3 } and { bench: 0 }. Then the line-up is the
+// coach's own, and nobody is moved into it any more.
 export function swap(s, a, b) {
-  const next = { ...s, court: [...s.court], bench: [...s.bench] };
+  const next = { ...ownStart(s), court: [...s.court], bench: [...s.bench] };
   const list = at => ('court' in at ? [next.court, at.court] : [next.bench, at.bench]), [la, i] = list(a), [lb, j] = list(b);
   [la[i], lb[j]] = [lb[j], la[i]];
   return next;
@@ -413,6 +429,8 @@ export function isState(s) {
   // What the last matches say: quarters of a block, at most one block more or less.
   const owed = x => Array.isArray(x) && x.length === 2 && text(x[0]) && Number.isInteger(x[1] * 4) && x[1] !== 0 && Math.abs(x[1]) <= 1;
   if ((s.alone !== undefined && s.alone !== true) || (s.owed !== undefined && !(Array.isArray(s.owed) && s.owed.length > 0 && s.owed.every(owed) && new Set(s.owed.map(x => x[0])).size === s.owed.length))) return false;
+  const pair = (x, to) => Array.isArray(x) && x.length === 2 && s.names.includes(x[0]) && to(x[1]);
+  if (s.starts !== undefined && !(s.starts && Array.isArray(s.starts.moved) && Array.isArray(s.starts.ok) && s.starts.moved.every(x => pair(x, n => s.names.includes(n))) && s.starts.ok.every(x => pair(x, text)))) return false;
   const some = (list, of) => list === undefined || (!!sportOf(s).front && Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => of.includes(n)));
   if (!some(s.trained, s.names) || !some(s.onlyProp, trainedOf(s)) || !some(s.onlyHooker, trainedOf(s)) || s.onlyProp?.some(n => s.onlyHooker?.includes(n)) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];

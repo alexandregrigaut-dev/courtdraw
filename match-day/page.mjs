@@ -1,13 +1,13 @@
 // Match Day: the page. What a change does is in teams.mjs; here it is shown,
 // kept on this device and taken back. Names are only ever written as text.
 import { possibleChanges } from './plan.mjs';
-import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, asBefore, canChangeKeeper, chooseFor, complete, fresh, frontOf, isState, liberosOf, noteOf, onBoard, onPage, parseNames, refusal, rolesOf, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTick, setTime, setUncontested, sportOf, spotsOf, swap, titleOf, rotatedBy, withTurns } from './teams.mjs';
+import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, asBefore, canChangeKeeper, chooseFor, complete, fresh, frontOf, isState, liberosOf, noteOf, onBoard, oldStart, onPage, ownStart, parseNames, refusal, rolesOf, roomFor, setAllSets, setByLines, setFormation, setGame, setLiberos, setNote, setText, setTick, setTime, setUncontested, sportOf, spotsOf, swap, titleOf, rotatedBy, withTurns } from './teams.mjs';
 import { changePlaces, chooseCount, countOf, countWords, halfOf, lineUp, otherKeeper, possibleCounts, shareWords, skatersOf, suggested } from './lines.mjs';
 import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
 import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
 import { SERVE, asSvg, drawSheet, frontLine, liberoLine, lineWords, pack, pictureScale, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
-import { PAST_LONGEST, canShare, dayOf, dayWords, dropPast, farBehind, forgetPast, hasPast, isMatch, keepPast, nextPast, noPast, packPast, pastOf, pastTable, putPast, readPast, setPastAway, setPastMinutes, shareLast, unpackPast, withLast, writePast } from './past.mjs';
+import { PAST_LONGEST, agree, canShare, dayOf, dayWords, dropPast, farBehind, forgetPast, hasPast, isMatch, keepPast, newInStart, nextPast, nextStart, noPast, packPast, pastOf, pastTable, proposal, putPast, readPast, setPastAway, setPastMinutes, shareLast, unpackPast, whoGetsMore, withLast, writePast } from './past.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
 const KEY = 'courtdraw_match_day', KEPT = 40;
@@ -81,12 +81,15 @@ const pageSport = isShared ? undefined : document.body.dataset.for; let wanted;
 }
 
 function change(next, what, { sameStep = false, say = '' } = {}) {
+  // Another plan than the kept one, on another day, is the next match too.
+  const was = pastOf(past, state, today()), old = startLine(state); if (was === 'kept' && what !== 'the swap' && pastOf(past, next, today()) === 'new') next = nextStart(next);
   next = settle(state, withLast(past, next, today())); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   if (GAMES[next.game].sport !== GAMES[state.game].sport) askSport(false);
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
   if (!sameStep) undo = [...undo, { state, what }].slice(-KEPT);
   state = next; chosen = null;
+  const now = startLine(state); if (now !== old && what !== 'the swap' && what !== 'who starts') say = `${say} ${now || 'The start is as before again.'}`.trim();
   keep(); show(); tell(say);
 }
 const REMADE = 'The plan was made again, without your changes. Undo brings them back.';
@@ -268,7 +271,7 @@ function showPlan() {
   // A large team takes a moment on an old phone: the page is shown first.
   $('making').hidden = isReady(state);
   if (isReady(state)) return drawPlan();
-  soon = setTimeout(() => { drawPlan(); tell($('say').textContent); }, typing ? 300 : 0);
+  soon = setTimeout(() => { drawPlan(); showShare(); tell($('say').textContent); }, typing ? 300 : 0);
 }
 // Who starts, with the place: "Amy GK, Beth GD", and a number as on the shirt: "1 Al, 2 Bob".
 function startWords(s, court) {
@@ -377,11 +380,32 @@ function pastFix(m, name, c) {
   field.dataset.key = `field ${key}`; tick.dataset.key = `away ${key}`; field.setAttribute('aria-label', `Minutes of ${name}, ${day}`); tick.setAttribute('aria-label', `${name} was not there, ${day}`);
   const box = el('div', '', el('b', '', day), el('div', 'stepper', by(-1, 'less', '−'), field, by(1, 'more', '+')), el('label', 'check', tick, 'Was not there')); box.dataset.id = m.id; return box;
 }
+// Who starts because of the last matches: said in the line-up and in the plan, with a way back.
+const andList = list => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]), isAre = (list, one, many) => `${andList(list)} ${list.length > 1 ? many : one}`;
+function startLine(s) { const { on, off } = pastOf(past, s, today()) === 'new' ? newInStart(s) : { on: [] }; return on.length ? `${isAre(on, 'starts', 'start')} this time, ${isAre(off, 'is', 'are')} on the bench.` : ''; }
+let asked = null;
+function showStart() {
+  const line = startLine(state), inPlan = step === 'plan' || wide.matches; asked = proposal(past, state, today());
+  if (inPlan) $('even-box').append($('start-box')); else $('formation-box').before($('start-box'));
+  $('start-box').hidden = !line && !asked; $('start-words').hidden = $('start-old').hidden = !line; $('ask-words').hidden = $('ask-yes').hidden = !asked;
+  $('start-words').textContent = line && inPlan ? `${line} Change it in ${wide.matches ? 'the line-up' : 'step 2'}.` : line; $('start-old').textContent = inPlan ? 'Back to the old line-up' : 'Old line-up';
+  if (asked) { $('ask-words').textContent = `Fairer: ${asked.on} starts as ${asked.place}, and ${asked.off} is on the bench. Can ${asked.on} play there?`; $('ask-yes').textContent = `Yes, ${asked.on} starts`; }
+}
+const afterStart = () => $(step === 'plan' || wide.matches ? 'even-on' : 'h-line-up').focus({ preventScroll: true });
+$('start-old').addEventListener('click', () => { change(ownStart(oldStart(state)), 'who starts', { say: 'This is the old line-up again.' }); afterStart(); });
+$('ask-yes').addEventListener('click', () => { if (!asked) return; const { on, off } = asked; change(agree(state, asked), 'who starts', { say: `${on} starts, ${off} is on the bench.` }); if ($('start-box').hidden) afterStart(); });
 // The switch stands with the minutes, as soon as there is a match to look back at.
+// "More" is only said of those who get more than the others in this plan.
+function lessWords(less) {
+  if (!less.length) return 'So far everybody has had about a fair share.';
+  const some = list => (list.length > 4 ? [...list.slice(0, 3), `${list.length - 3} more`] : list), all = `Less so far: ${less.length > 4 ? some(less).join(', ').replace(/, (?=\d+ more$)/, ' and ') : less.join(', ')}.`;
+  if (!isReady(state)) return all;
+  const { more, same, less: fewer } = whoGetsMore(state, less); if (more.length === less.length) return `${all} They get more where it fits.`;
+  return [all, ...(more.length ? [`${isAre(some(more), 'gets', 'get')} more this time.`] : []), ...(same.length ? [`${isAre(some(same), 'gets', 'get')} the same as the others this time.`] : []), ...(fewer.length ? [`${isAre(some(fewer), 'gets', 'get')} less than the others this time.`] : [])].join(' ');
+}
 function showShare() {
-  const less = farBehind(past, state, today()), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
   $('even-box').hidden = !canShare(past, state, today()); $('even-on').checked = !state.alone;
-  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had about a fair share.';
+  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : lessWords(farBehind(past, state, today())); showStart();
 }
 $('even-on').addEventListener('change', e => change(shareLast(past, state, today(), e.target.checked), 'the last matches in the plan'));
 // One step that undo takes back: what is kept, and the team when it changes too.
@@ -401,8 +425,8 @@ $('keep-match').addEventListener('click', () => {
 });
 // The same players with a fair plan again; who came late or left early is there from the start.
 $('next-match').addEventListener('click', () => {
-  loadPast(); let team = state; if (pastOf(past, state, today()) === 'kept') { for (const x of state.notes) team = setNote(team, x.name, { from: 0, to: null }); team = backToFair(team); }
-  pastStep(nextPast(past), null, 'the next match', '', team); go('match', true); tell('The next match. Take out who is not there.');
+  loadPast(); let team = state; if (pastOf(past, state, today()) === 'kept') { for (const x of state.notes) team = setNote(team, x.name, { from: 0, to: null }); team = backToFair(team); } team = nextStart(team);
+  pastStep(nextPast(past), null, 'the next match', '', team); go('match', true); tell(['The next match.', startLine(state), 'Take out who is not there.'].filter(Boolean).join(' '));
 });
 $('open-past').addEventListener('click', () => { pastOpen = !pastOpen; showPast(); });
 $('past-table').addEventListener('click', e => {

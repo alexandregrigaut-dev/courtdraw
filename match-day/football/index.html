@@ -230,6 +230,10 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 .min { flex: none; min-width: 2.6rem; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 .keeper .name { flex: 0 1 auto; }
 #minutes-of li:has(.keeper) { border-top: 2px solid #0b1220; }
+#start-box { max-width: 480px; margin: 0 auto 10px; } #even-box #start-box { margin: 4px 0 8px; } #start-box p { margin: 0 0 6px; font-weight: 700; overflow-wrap: anywhere; }
+#start-box .btn { max-width: 100%; margin-bottom: 8px; padding: 8px 16px; font-size: 1rem; overflow-wrap: anywhere; } #even-box #start-box .btn { color: #1d4ed8; border-color: #1d4ed8; }
+/* Over the court it is low: the button stands beside the words when there is room. */
+#line-up #start-box:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 8px; } #line-up #start-box p { flex: 1 1 150px; margin: 0; font-size: 0.875rem; line-height: 1.35; } #line-up #start-box .btn { margin: 0; padding: 6px 14px; font-size: 0.9375rem; }
 #keep-box { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 #keep-box p { flex: 1 0 100%; margin: 0; }
 #keep-box { flex-direction: column; align-items: flex-start; }
@@ -519,6 +523,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
   </section>
   <section id="line-up" data-board aria-labelledby="h-line-up">
     <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
+    <div id="start-box" hidden><p class="note" id="start-words"></p><button type="button" class="btn ghost" id="start-old">Back to the old line-up</button>
+      <p class="note" id="ask-words"></p><button type="button" class="btn ghost" id="ask-yes"></button></div>
     <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
     <div class="court"><svg data-sport="basketball" viewBox="-8 -8 476 464" aria-hidden="true"><g transform="matrix(0 1 -1 0 530 -276)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/></g></svg><svg data-sport="football" viewBox="-8 0 496 578" aria-hidden="true"><g transform="matrix(0 -1 1 0 -60 700)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="130" y="60" width="740" height="480" fill="#2d6a4f"/><rect x="130" y="60" width="740" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="65" fill="none" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="4" fill="white"/><rect x="130" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="754" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="130" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><rect x="831" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><circle cx="208" cy="300" r="5" fill="white"/><circle cx="792" cy="300" r="5" fill="white"/><path d="M246,247 A65,65 0 0,1 246,353" fill="none" stroke="white" stroke-width="2"/><path d="M754,247 A65,65 0 0,0 754,353" fill="none" stroke="white" stroke-width="2"/><path d="M130,60 A10,10 0 0,1 140,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,60 A10,10 0 0,0 860,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M130,540 A10,10 0 0,0 140,530" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,540 A10,10 0 0,1 860,530" fill="none" stroke="white" stroke-width="1.5"/></g></svg><svg data-sport="futsal" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="43" fill="none" stroke="white" stroke-width="2"/><path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/><path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/><rect x="70" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="910" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><circle cx="199" cy="300" r="5" fill="white"/><circle cx="801" cy="300" r="5" fill="white"/><circle cx="285" cy="300" r="4" fill="white" opacity="0.7"/><circle cx="715" cy="300" r="4" fill="white" opacity="0.7"/></g></svg><svg data-sport="handball" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/><rect x="70" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="910" y="267" width="20" height="66" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/><path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/><path d="M150,85 A199,199 0 0,1 269,268 L269,332 A199,199 0 0,1 150,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><path d="M850,85 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 850,515" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="8,5"/><circle cx="221" cy="300" r="5" fill="white"/><circle cx="779" cy="300" r="5" fill="white"/></g></svg><svg data-sport="netball" viewBox="-8 0 446 876" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 938)"><rect width="1000" height="600" fill="#0d2233"/><rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="13" fill="none" stroke="white" stroke-width="2"/><path d="M70,162 A138,138 0 0,1 208,300 A138,138 0 0,1 70,438" fill="none" stroke="white" stroke-width="2"/><path d="M930,162 A138,138 0 0,0 792,300 A138,138 0 0,0 930,438" fill="none" stroke="white" stroke-width="2"/></g></svg><svg data-sport="field_hockey" viewBox="-8 0 496 578" aria-hidden="true"><g transform="matrix(0 -1 1 0 -60 671)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="101" y="60" width="798" height="480" fill="#2d6a4f"/><rect x="101" y="60" width="798" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="145" y1="54" x2="145" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="145" y1="540" x2="145" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="54" x2="188" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="188" y1="540" x2="188" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="54" x2="232" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="232" y1="540" x2="232" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="54" x2="276" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="276" y1="540" x2="276" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="54" x2="319" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="319" y1="540" x2="319" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="54" x2="363" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="363" y1="540" x2="363" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="54" x2="407" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="407" y1="540" x2="407" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="54" x2="450" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="450" y1="540" x2="450" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="54" x2="494" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="494" y1="540" x2="494" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="54" x2="538" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="538" y1="540" x2="538" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="54" x2="581" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="581" y1="540" x2="581" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="54" x2="625" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="625" y1="540" x2="625" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="54" x2="669" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="669" y1="540" x2="669" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="54" x2="712" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="712" y1="540" x2="712" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="54" x2="756" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="756" y1="540" x2="756" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="54" x2="800" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="800" y1="540" x2="800" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="54" x2="843" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="843" y1="540" x2="843" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="54" x2="887" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="887" y1="540" x2="887" y2="546" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="104" x2="101" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="104" x2="905" y2="104" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="147" x2="101" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="147" x2="905" y2="147" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="191" x2="101" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="191" x2="905" y2="191" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="235" x2="101" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="235" x2="905" y2="235" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="278" x2="101" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="278" x2="905" y2="278" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="322" x2="101" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="322" x2="905" y2="322" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="365" x2="101" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="365" x2="905" y2="365" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="409" x2="101" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="409" x2="905" y2="409" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="453" x2="101" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="453" x2="905" y2="453" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="95" y1="496" x2="101" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="899" y1="496" x2="905" y2="496" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><line x1="301" y1="60" x2="301" y2="540" stroke="white" stroke-width="1.5"/><line x1="699" y1="60" x2="699" y2="540" stroke="white" stroke-width="1.5"/><circle cx="500" cy="300" r="3" fill="white"/><path d="M101,156 A128,128 0 0,1 229,284 L229,316 A128,128 0 0,1 101,444" fill="none" stroke="white" stroke-width="2"/><path d="M101,121 A163,163 0 0,1 264,284 L264,316 A163,163 0 0,1 101,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><path d="M899,156 A128,128 0 0,0 771,284 L771,316 A128,128 0 0,0 899,444" fill="none" stroke="white" stroke-width="2"/><path d="M899,121 A163,163 0 0,0 736,284 L736,316 A163,163 0 0,0 899,479" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/><rect x="101" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><rect x="883" y="284" width="16" height="32" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/><circle cx="157" cy="300" r="4" fill="white"/><circle cx="843" cy="300" r="4" fill="white"/></g></svg><svg data-sport="lacrosse" viewBox="-8 0 480 876" aria-hidden="true"><g transform="matrix(0 -1 1 0 -68 938)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="70" y="68" width="860" height="464" fill="#2d6a4f"/><rect x="70" y="68" width="860" height="464" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="68" x2="500" y2="532" stroke="white" stroke-width="2"/><circle cx="175" cy="300" r="23" fill="none" stroke="white" stroke-width="2"/><circle cx="825" cy="300" r="23" fill="none" stroke="white" stroke-width="2"/><path d="M175,292 L175,308 L160,300 Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1.5"/><path d="M825,292 L825,308 L840,300 Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1.5"/><line x1="344" y1="68" x2="344" y2="532" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/><line x1="656" y1="68" x2="656" y2="532" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/></g></svg><svg data-sport="water_polo" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 652)"><rect width="1000" height="600" fill="#0a1830"/><rect x="140" y="85" width="720" height="430" fill="#1a4a6e"/><rect x="140" y="85" width="720" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2.5"/><line x1="260" y1="85" x2="260" y2="515" stroke="white" stroke-width="1.5" stroke-dasharray="6,4"/><line x1="740" y1="85" x2="740" y2="515" stroke="white" stroke-width="1.5" stroke-dasharray="6,4"/><line x1="188" y1="85" x2="188" y2="515" stroke="#ef4444" stroke-width="2"/><line x1="812" y1="85" x2="812" y2="515" stroke="#ef4444" stroke-width="2"/><rect x="140" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/><rect x="805" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/></g></svg><svg data-sport="floorball" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#0d1525"/><rect x="70" y="85" width="860" height="430" fill="#1e2a3e" rx="20"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3" rx="20"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/><rect x="131" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/><rect x="783" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/><rect x="131" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/><rect x="855" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/></g></svg><svg data-sport="volleyball" viewBox="-8 0 446 458" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 520)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#5a3a2e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4,4"/><circle cx="490" cy="300" r="5" fill="white"/><circle cx="510" cy="300" r="5" fill="white"/></g></svg><svg data-sport="ice_hockey" viewBox="-8 0 446 520" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 582)"><rect width="1000" height="600" fill="#0a1525"/><rect x="70" y="85" width="860" height="430" fill="#bde8ff" rx="60"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="60"/><line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/><line x1="374" y1="85" x2="374" y2="515" stroke="#1a4ad4" stroke-width="2.5"/><line x1="626" y1="85" x2="626" y2="515" stroke="#1a4ad4" stroke-width="2.5"/><line x1="127" y1="85" x2="127" y2="515" stroke="#ef4444" stroke-width="2"/><line x1="873" y1="85" x2="873" y2="515" stroke="#ef4444" stroke-width="2"/><circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/><circle cx="500" cy="300" r="6" fill="#1a4a6e"/><circle cx="223" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="223" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="777" cy="200" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="777" cy="400" r="65" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="223" cy="200" r="5" fill="#ef4444"/><circle cx="223" cy="400" r="5" fill="#ef4444"/><circle cx="777" cy="200" r="5" fill="#ef4444"/><circle cx="777" cy="400" r="5" fill="#ef4444"/><path d="M70,200 A57,57 0 0,1 127,257" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M70,400 A57,57 0 0,0 127,343" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M930,200 A57,57 0 0,0 873,257" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M930,400 A57,57 0 0,1 873,343" fill="none" stroke="#ef4444" stroke-width="1.5"/><rect x="127" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/><rect x="833" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/><circle cx="500" cy="300" r="5" fill="#ef4444"/></g></svg><svg data-sport="rugby_union" viewBox="-8 0 446 600" aria-hidden="true"><g transform="matrix(0 -1 1 0 -85 640)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="70" y="91" width="860" height="418" fill="#2d6a4f"/><rect x="70" y="91" width="860" height="418" fill="none" stroke="white" stroke-width="3"/><line x1="131" y1="91" x2="131" y2="509" stroke="white" stroke-width="2.5"/><line x1="869" y1="91" x2="869" y2="509" stroke="white" stroke-width="2.5"/><line x1="500" y1="91" x2="500" y2="509" stroke="white" stroke-width="2"/><line x1="294" y1="91" x2="294" y2="509" stroke="white" stroke-width="1.5"/><line x1="706" y1="91" x2="706" y2="509" stroke="white" stroke-width="1.5"/><line x1="426" y1="91" x2="426" y2="509" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/><line x1="574" y1="91" x2="574" y2="509" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/></g></svg><div id="men" class="men" role="group" aria-label="On the court"></div></div>
     <p class="libero-line" hidden></p>
@@ -660,7 +666,8 @@ function fairPlan(input) {
   }
   return best;
 }
-function makePlan({ players, blocks, spots, start = [], goal = [] }) {
+const unfairness = input => makePlan(input, true);
+function makePlan({ players, blocks, spots, start = [], goal = [] }, measure = false) {
   const n = players.length, P = range(n), B = range(blocks);
   let work = 0;
   const there = P.map(p => B.map(b => b >= (players[p].from ?? 0) && b < (players[p].to ?? blocks)));
@@ -721,6 +728,10 @@ function makePlan({ players, blocks, spots, start = [], goal = [] }) {
       for (const [p, b, l] of steps.reverse()) line[p][b] = l;
     }
     return { line, away: P.reduce((a, p) => a + line[p].filter(l => l >= 0 && l !== home[p]).length, 0) };
+  }
+  if (measure) {
+    const done = played(fill(P.map(p => Math.max(0, first.includes(p) ? lineOf[first.indexOf(p)] : mayBe[p].indexOf(true)))).line);
+    return P.reduce((a, p) => a + (p === stays ? 0 : (done[p] - target[p] / unit) ** 2), 0);
   }
   const homes = [], base = P.map(p => (set[p] ? lineOf[first.indexOf(p)] : null));
   const kinds = new Map();
@@ -998,6 +1009,13 @@ function isTime(s) {
   return (sportOf(s).sets ? [3, 5].includes(s.periods) && s.minutes === 1 : whole(s.periods, MOST_PERIODS) && whole(s.minutes, MOST_MINUTES)) && changesFor(s).includes(s.changes);
 }
 function timeOf(game) { const [periods, minutes, changes] = GAMES[game].time; return { periods, minutes, changes }; }
+function oldStart(s) {
+  if (!s.starts?.moved.length) return s;
+  const court = [...s.court], bench = [...s.bench];
+  for (const [on, off] of [...s.starts.moved].reverse()) { const i = court.indexOf(on), j = bench.indexOf(off); if (i >= 0 && j >= 0) [court[i], bench[j]] = [off, on]; }
+  return { ...s, court, bench, starts: { ...s.starts, moved: [] } };
+}
+const ownStart = ({ starts, ...s }) => s;
 const seated = s => ({ ...s, ...arranged(s, s.court, s.bench) });
 const ROLES = ['prop', 'hooker'], ONLY = { prop: 'onlyProp', hooker: 'onlyHooker' };
 const trainedOf = s => s.trained ?? [];
@@ -1055,13 +1073,14 @@ function rolesStill(s, names) {
   return n => (many(names, n) === many(s.names, n) ? rolesOf(s, n) : []);
 }
 function setText(s, text) {
-  const was = s, names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
+  s = oldStart(s); const was = s, names = tellApart(parseNames(text)), now = new Set(names), before = new Set(s.names), renamed = new Map();
   if (names.length === s.names.length) s.names.forEach((old, i) => { if (!now.has(old) && !before.has(names[i])) renamed.set(old, names[i]); });
   const keep = name => (now.has(name) ? name : renamed.get(name) ?? null);
   const notes = s.notes.map(x => ({ ...x, name: keep(x.name) })).filter(x => x.name), second = keep(s.second), liberos = liberosOf(s).map(keep).filter(Boolean);
   const edits = s.edits.map(x => ({ ...x, court: x.court.map(keep) }));      // still right as long as only names have changed
   const court = s.court.map(keep), bench = s.bench.map(keep).filter(Boolean), placed = new Set([...court, ...bench, ...liberos]);
   if (s.units) s = { ...s, units: { ...s.units, own: s.units.own.map(x => ({ ...x, order: x.order.map(keep) })) } };
+  if (s.starts) s = { ...s, starts: { moved: [], ok: s.starts.ok.map(([name, place]) => [keep(name), place]).filter(([name]) => name) } };
   const turns = Object.fromEntries(Object.entries(rotatedBy(s)).map(([key, list]) => [key, list.map(keep).filter(Boolean)]));
   return remade(was, { ...withRoles(withTurns({ ...withLiberos(s, liberos), names }, turns), rolesStill(s, names)), text, notes, second, edits, court, bench: [...bench, ...names.filter(n => !placed.has(n))] });
 }
@@ -1105,9 +1124,10 @@ function moveTo(s, next) {
   }
   return seated({ ...next, court, bench: [...left.map(x => x.name), ...s.bench] });
 }
-function setFormation(s, formation) { return formation === s.formation ? s : moveTo(s, { ...s, formation }); }
+function setFormation(s, formation) { if (formation === s.formation) return s; s = oldStart(s); return moveTo(s, { ...s, formation }); }
 function setGame(s, game) {
   if (game === s.game) return s;
+  s = GAMES[game].sport === GAMES[s.game].sport ? oldStart(s) : ownStart(oldStart(s));
   if (!!sportOf(s).sets !== !!sportOf({ game }).sets) s = { ...setAllSets(s, false), ...timeOf(s.game), notes: s.notes.filter(x => x.noDouble).map(x => ({ ...x, from: 0, to: null })) };
   if (!GAMES[game].libero) s = setLiberos(s, []);
   if (!sportOf({ game }).sets) s = withTurns(s, { setters: [], bySetter: false, rotations: false });
@@ -1131,7 +1151,7 @@ function setTime(s, part) {
 }
 const canChangeKeeper = s => sportOf(s).keeper && (s.units ? s.names.length > 1 : s.periods % 2 === 0);
 function swap(s, a, b) {
-  const next = { ...s, court: [...s.court], bench: [...s.bench] };
+  const next = { ...ownStart(s), court: [...s.court], bench: [...s.bench] };
   const list = at => ('court' in at ? [next.court, at.court] : [next.bench, at.bench]), [la, i] = list(a), [lb, j] = list(b);
   [la[i], lb[j]] = [lb[j], la[i]];
   return next;
@@ -1156,6 +1176,8 @@ function isState(s) {
   if (s.before !== undefined && (s.before !== true || !sportOf(s).apart)) return false;
   const owed = x => Array.isArray(x) && x.length === 2 && text(x[0]) && Number.isInteger(x[1] * 4) && x[1] !== 0 && Math.abs(x[1]) <= 1;
   if ((s.alone !== undefined && s.alone !== true) || (s.owed !== undefined && !(Array.isArray(s.owed) && s.owed.length > 0 && s.owed.every(owed) && new Set(s.owed.map(x => x[0])).size === s.owed.length))) return false;
+  const pair = (x, to) => Array.isArray(x) && x.length === 2 && s.names.includes(x[0]) && to(x[1]);
+  if (s.starts !== undefined && !(s.starts && Array.isArray(s.starts.moved) && Array.isArray(s.starts.ok) && s.starts.moved.every(x => pair(x, n => s.names.includes(n))) && s.starts.ok.every(x => pair(x, text)))) return false;
   const some = (list, of) => list === undefined || (!!sportOf(s).front && Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(n => of.includes(n)));
   if (!some(s.trained, s.names) || !some(s.onlyProp, trainedOf(s)) || !some(s.onlyHooker, trainedOf(s)) || s.onlyProp?.some(n => s.onlyHooker?.includes(n)) || (s.uncontested !== undefined && (!sportOf(s).front || s.uncontested !== true)) || refusal(s, s.court, s.bench)) return false;
   const placed = [...s.court.filter(n => n !== null), ...s.bench, ...liberosOf(s)];
@@ -1435,7 +1457,7 @@ function swapInBlock(s, b, one, two) {
   [la[i], lb[j]] = [lb[j], la[i]];
   if (b === 0) {
     const rest = [...s.bench, ...s.court].filter(n => n !== null && !court.includes(n));
-    return refusal(s, court, rest) ? s : settle(s, seated({ ...s, court, bench: rest }));
+    return refusal(s, court, rest) ? s : settle(s, seated({ ...ownStart(s), court, bench: rest }));
   }
   if ((inSet(s, b) && 'court' in one && 'court' in two) || refusal(s, court, bench)) return s;
   const others = s.edits.filter(e => e.block !== b), was = schedule({ ...s, edits: others }).blocks[b].court;
@@ -1734,7 +1756,7 @@ function packTeam(s) {
   const at = name => (name === null ? -1 : s.names.indexOf(name)), typed = s.text === s.names.join('\n') ? 0 : s.text;
   const parts = [VERSION, s.game, s.formation, s.names, typed, s.court.map(at), s.bench.map(at), [s.periods, s.minutes, s.changes], +s.keeperChanges, at(s.second),
     s.notes.map(x => [at(x.name), x.from, x.to, +x.noDouble]), s.edits.map(e => [e.block, e.court.map(at)]), +s.remade, ...(sportOf(s).sets ? [liberosOf(s).map(at), +!!s.allSets, ...turnsIn(s, at)] : []), ...(sportOf(s).front ? [trainedOf(s).map(at), +!!s.uncontested, ...(s.onlyProp || s.onlyHooker ? [(s.onlyProp ?? []).map(at), (s.onlyHooker ?? []).map(at)] : [])] : []), ...(s.units ? [[s.units.count, +s.units.share, s.units.own.map(e => [e.period, e.order.map(at)])]] : [])];
-  const owed = (s.owed ?? []).map(([name, n]) => [at(name), n]).filter(([i]) => i >= 0), last = { ...(owed.length ? { owed } : {}), ...(s.alone ? { alone: true } : {}), ...(sportOf(s).apart && !s.before ? { apart: true } : {}) };
+  const owed = (s.owed ?? []).map(([name, n]) => [at(name), n]).filter(([i]) => i >= 0), last = { ...(owed.length ? { owed } : {}), ...(s.alone ? { alone: true } : {}), ...(sportOf(s).apart && !s.before ? { apart: true } : {}), ...(s.starts ? { starts: [s.starts.moved.map(x => x.map(at)), s.starts.ok.map(([name, place]) => [at(name), place])] } : {}) };
   if (Object.keys(last).length) parts.push(last);
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -1753,7 +1775,7 @@ function unpackTeam(text) {
     const [version, game, formation, names, typed, court, bench, [periods, minutes, changes], keeperChanges, second, notes, edits, remade, liberos, allSets, onlyProp, onlyHooker] = parts, { sets: bySets, front } = sportOf({ game });
     const name = i => (i === -1 ? null : names[i]);
     const s = complete({ game, formation, text: typed === 0 ? names.join('\n') : typed, names, court: court.map(name), bench: bench.map(name), periods, minutes, changes, keeperChanges: !!keeperChanges, second: name(second),
-      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}), ...(bySets && onlyProp ? turnsFrom(onlyProp, name) : {}) , ...(last.owed ? { owed: last.owed.map(([i, n]) => [name(i), n]) } : {}), ...(last.alone ? { alone: true } : {}), ...(sportOf({ game }).apart && !last.apart ? { before: true } : {}) });
+      notes: notes.map(([who, from, to, noDouble]) => ({ name: name(who), from, to, noDouble: !!noDouble })), edits: edits.map(([block, spots]) => ({ block, court: spots.map(name) })), remade: !!remade, ...(front && liberos?.length ? { trained: liberos.map(name) } : {}), ...(front && onlyProp?.length ? { onlyProp: onlyProp.map(name) } : {}), ...(front && onlyHooker?.length ? { onlyHooker: onlyHooker.map(name) } : {}), ...(front && allSets ? { uncontested: true } : {}), ...(liberos && !bySets && !front ? { units: { count: liberos[0], share: !!liberos[1], own: liberos[2].map(([period, order]) => ({ period, order: order.map(name) })) } } : {}), ...(bySets && liberos?.length ? { liberos: liberos.map(name) } : {}), ...(allSets && !front ? { allSets: true } : {}), ...(bySets && onlyProp ? turnsFrom(onlyProp, name) : {}) , ...(last.owed ? { owed: last.owed.map(([i, n]) => [name(i), n]) } : {}), ...(last.alone ? { alone: true } : {}), ...(last.starts ? { starts: { moved: last.starts[0].map(x => x.map(name)), ok: last.starts[1].map(([i, place]) => [name(i), place]) } } : {}), ...(sportOf({ game }).apart && !last.apart ? { before: true } : {}) });
     return version === VERSION && names.every(n => typeof n === 'string') && isState(s) ? s : null;
   } catch { return null; }
 }
@@ -1761,6 +1783,29 @@ function markOf(text) {
   let n = 5381;
   for (const c of text) n = (n * 33 + c.charCodeAt(0)) % 4294967296;
   return `${text.length}-${n.toString(36)}`;
+}
+const ENOUGH = 0.1;   // in turns, squared: less than this is nothing to change a team for
+function fairStart(s, knows) {
+  const owed = name => s.owed?.find(([who]) => who === name)?.[1] ?? 0, spots = spotsOf(s), skip = sportOf(s).keeper ? 1 : 0;
+  const stays = skip && s.keeperChanges && canChangeKeeper(s) ? secondKeeper(s) : null, moved = [];
+  let now = { court: s.court, bench: s.bench };
+  if (!s.owed) return { state: s, ask: null };
+  const input = inputOf(s), index = name => s.names.indexOf(name), cost = court => unfairness({ ...input, start: court.slice(skip).map(name => (name === null ? null : index(name))) });
+  const kind = name => JSON.stringify(input.players[index(name)]), here = name => name !== null && input.players[index(name)].from === 0;
+  const swapped = (on, off) => ({ court: now.court.map(n => (n === off ? on : n)), bench: now.bench.map(n => (n === on ? off : n)) });
+  let is = cost(now.court);
+  const best = may => {
+    const seen = new Map(), all = [];
+    now.bench.forEach((on, j) => { if (owed(on) > 0 && here(on) && on !== stays) now.court.forEach((off, i) => {
+      if (i < skip || !here(off) || owed(off) >= owed(on) || !may(on, spots[i][0])) return;
+      const next = swapped(on, off), key = `${kind(on)} ${kind(off)}`; if (refusal(s, next.court, next.bench)) return;
+      if (!seen.has(key)) seen.set(key, cost(next.court)); all.push({ on, off, place: spots[i][0], next, cost: seen.get(key), i, j });
+    }); });
+    return all.filter(x => x.cost < is - ENOUGH).sort((a, b) => a.cost - b.cost || owed(b.on) - owed(a.on) || owed(a.off) - owed(b.off) || a.j - b.j || a.i - b.i)[0];
+  };
+  for (let x; moved.length < spots.length && (x = best(knows));) { now = x.next; is = x.cost; moved.push([x.on, x.off]); }
+  const ask = best(() => true);
+  return { state: { ...s, ...now, starts: { moved, ok: s.starts?.ok ?? [] } }, ask: ask ? { on: ask.on, off: ask.off, place: ask.place } : null };
 }
 const PAST_KEPT = 40, PAST_SHOWN = 5, PAST_LONGEST = 240, PAST_ALONG = 10;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1777,12 +1822,13 @@ function readPast(text) {
   try {
     const { v, matches, open } = JSON.parse(text); if (v !== 1 || !Array.isArray(matches)) return noPast();
     const good = matches.filter((m, i) => isMatch(m) && matches.findIndex(x => x?.id === m.id) === i);
+    for (const m of good) if (m.places !== undefined && !(Array.isArray(m.places) && m.places.length === m.players.length && m.places.every(list => Array.isArray(list) && list.every(x => typeof x === 'string')))) delete m.places;
     return { matches: good, open: good.some(m => m.id === open) ? open : null };
   } catch { return noPast(); }
 }
 const writePast = past => JSON.stringify({ v: 1, ...past });
 const hasPast = s => !s.units && !sportOf(s).sets;
-const teamMark = ({ alone, ...s }) => markOf(packTeam(s));
+const teamMark = ({ alone, starts, ...s }) => markOf(packTeam(s));
 function pastOf(past, s, today) {
   const m = past.matches.find(x => x.id === past.open);
   if (!m || m.sport !== GAMES[s.game].sport) return 'new';
@@ -1791,7 +1837,8 @@ function pastOf(past, s, today) {
 function keepPast(past, s, today) {
   const is = pastOf(past, s, today); if (!hasPast(s) || !s.names.length || is === 'kept') return past;
   const old = is === 'changed' ? past.matches.find(m => m.id === past.open) : null, { sport } = GAMES[s.game];
-  const match = { id: old?.id ?? Math.max(0, ...past.matches.map(m => m.id)) + 1, day: old?.day ?? today, sport, mark: teamMark(s), players: schedule(s).players.map(p => [p.name, p.total, p.share ?? p.target]) };
+  const { blocks, players } = schedule(s), places = players.map(p => [...new Set(blocks.flatMap(b => b.court.flatMap((name, i) => (name === p.name ? [spotsOf(s)[i][0]] : []))))]);
+  const match = { id: old?.id ?? Math.max(0, ...past.matches.map(m => m.id)) + 1, day: old?.day ?? today, sport, mark: teamMark(s), players: players.map(p => [p.name, p.total, p.share ?? p.target]), places };
   const matches = old ? past.matches.map(m => (m === old ? match : m)) : [...past.matches, match], many = matches.filter(m => m.sport === sport);
   return { matches: many.length > PAST_KEPT ? matches.filter(m => m !== many[0]) : matches, open: match.id };
 }
@@ -1823,6 +1870,7 @@ function pastTable(past, sport, names) {
 }
 const earlier = (past, s, today) => (pastOf(past, s, today) === 'new' ? past : dropPast(past, past.open));
 const canShare = (past, s, today) => hasPast(s) && s.bench.length > 0 && pastTable(earlier(past, s, today), GAMES[s.game].sport, s.names).rows.some(r => r.here && r.fair);
+const knows = (past, s) => { const all = past.matches.filter(m => m.sport === GAMES[s.game].sport); return (name, place) => !!s.starts?.ok.some(x => x[0] === name && x[1] === place) || all.some(m => { const list = m.places?.[m.players.findIndex(p => p[0] === name)]; return Array.isArray(list) && list.includes(place); }); };
 function behind(past, s) {
   if (!hasPast(s) || !s.bench.length) return [];
   const inGoal = sportOf(s).keeper && !s.keeperChanges ? s.court[0] : null, rows = pastTable(past, GAMES[s.game].sport, s.names).rows.filter(r => r.here && r.name !== inGoal), mean = rows.reduce((a, r) => a + r.ahead, 0) / rows.length;
@@ -1833,17 +1881,27 @@ const farBehind = (past, s, today) => (s.alone ? [] : behind(earlier(past, s, to
 function owing({ owed, ...s }, past) { const now = s.alone ? [] : owedIn(past, s); return now.length ? { ...s, owed: now } : s; }
 function withLast(past, s, today) {
   if (pastOf(past, s, today) !== 'new') return s;
-  const next = owing(s, past); return JSON.stringify(next.owed) === JSON.stringify(s.owed) ? s : next;
+  let next = owing(oldStart(s), past); if (next.starts) next = fairStart(next, knows(past, next)).state;
+  const all = x => JSON.stringify([x.owed, x.alone, x.court, x.bench, x.starts]); return all(next) === all(s) ? s : next;
+}
+const nextStart = s => (hasPast(s) ? { ...ownStart(s), starts: { moved: [], ok: [] } } : ownStart(s));
+const proposal = (past, s, today) => (s.starts && !s.alone && pastOf(past, s, today) === 'new' ? fairStart(s, knows(past, s)).ask : null);
+const agree = (s, { on, place }) => ({ ...s, starts: { ...s.starts, ok: [...s.starts.ok, [on, place]] } });
+function newInStart(s) { const was = oldStart(s).court; return s.starts?.moved.length ? { on: s.court.filter(n => n && !was.includes(n)), off: was.filter(n => n && !s.court.includes(n)) } : { on: [], off: [] }; }
+function whoGetsMore(s, names) {
+  const { players } = schedule(s), over = name => { const p = players.find(x => x.name === name); return p && p.target !== null ? (p.total - (p.share ?? p.target)) / lengthOf(s) : 0; };
+  return { more: names.filter(n => over(n) >= 0.25), same: names.filter(n => Math.abs(over(n)) < 0.25), less: names.filter(n => over(n) <= -0.25) };
 }
 function shareLast(past, { alone, ...s }, today, on) { return withLast(past, owing(on ? s : { ...s, alone: true }, earlier(past, s, today)), today); }
 function packPast(past, sport) {
   const all = past.matches.filter(m => m.sport === sport).slice(-PAST_ALONG), names = [...new Set(all.flatMap(m => m.players.map(p => p[0])))];
-  return all.length ? btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([1, sport, names, past.open, all.map(m => [m.id, m.day, m.mark, m.players.map(([name, ...more]) => [names.indexOf(name), ...more])])])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
+  const spots = [...new Set(all.flatMap(m => (m.places ?? []).flat()))].slice(0, 36), short = list => list.filter(x => spots.includes(x)).map(x => spots.indexOf(x).toString(36)).join('');
+  return all.length ? btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([1, sport, names, past.open, all.map(m => [m.id, m.day, m.mark, m.players.map(([name, ...more]) => [names.indexOf(name), ...more]), ...(m.places ? [m.places.map(short).join()] : [])]), ...(spots.length ? [spots] : [])])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
 }
 function unpackPast(text) {
   try {
-    const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), [version, sport, names, open, all] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
-    return version === 1 ? readPast(writePast({ matches: all.map(([id, day, mark, players]) => ({ id, day, sport, mark, players: players.map(([i, ...more]) => [names[i], ...more]) })), open })) : noPast();
+    const raw = atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), [version, sport, names, open, all, spots] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
+    return version === 1 ? readPast(writePast({ matches: all.map(([id, day, mark, players, places]) => ({ id, day, sport, mark, players: players.map(([i, ...more]) => [names[i], ...more]), ...(places !== undefined && spots ? { places: places.split(',').map(x => [...x].map(c => spots[parseInt(c, 36)])) } : {}) })), open })) : noPast();
   } catch { return noPast(); }
 }
 const APP = 'https://matchday.courtdraw.app';
@@ -1934,12 +1992,14 @@ const pageSport = isShared ? undefined : document.body.dataset.for; let wanted;
   if (!isApp && Object.hasOwn(GAMES, game ?? '') && Object.hasOwn(GAMES[game].formations, formation)) { queuePlay({ game, formation }); location.replace('/app?loadplay=1'); }
 }
 function change(next, what, { sameStep = false, say = '' } = {}) {
+  const was = pastOf(past, state, today()), old = startLine(state); if (was === 'kept' && what !== 'the swap' && pastOf(past, next, today()) === 'new') next = nextStart(next);
   next = settle(state, withLast(past, next, today())); hideOffer();
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   if (GAMES[next.game].sport !== GAMES[state.game].sport) askSport(false);
   if (next.remade && !state.remade) say = `${say} ${REMADE}`.trim();
   if (!sameStep) undo = [...undo, { state, what }].slice(-KEPT);
   state = next; chosen = null;
+  const now = startLine(state); if (now !== old && what !== 'the swap' && what !== 'who starts') say = `${say} ${now || 'The start is as before again.'}`.trim();
   keep(); show(); tell(say);
 }
 const REMADE = 'The plan was made again, without your changes. Undo brings them back.';
@@ -2099,7 +2159,7 @@ function showPlan() {
   if (none) { $('home-of-panels').append($('block-panel'), $('player-panel'), $('turns-panel')); return; }
   $('making').hidden = isReady(state);
   if (isReady(state)) return drawPlan();
-  soon = setTimeout(() => { drawPlan(); tell($('say').textContent); }, typing ? 300 : 0);
+  soon = setTimeout(() => { drawPlan(); showShare(); tell($('say').textContent); }, typing ? 300 : 0);
 }
 function startWords(s, court) {
   const all = spotsOf(s).map(([pos], i) => [pos, court[i]]).filter(([, name]) => name !== null);
@@ -2198,10 +2258,29 @@ function pastFix(m, name, c) {
   field.dataset.key = `field ${key}`; tick.dataset.key = `away ${key}`; field.setAttribute('aria-label', `Minutes of ${name}, ${day}`); tick.setAttribute('aria-label', `${name} was not there, ${day}`);
   const box = el('div', '', el('b', '', day), el('div', 'stepper', by(-1, 'less', '−'), field, by(1, 'more', '+')), el('label', 'check', tick, 'Was not there')); box.dataset.id = m.id; return box;
 }
+const andList = list => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]), isAre = (list, one, many) => `${andList(list)} ${list.length > 1 ? many : one}`;
+function startLine(s) { const { on, off } = pastOf(past, s, today()) === 'new' ? newInStart(s) : { on: [] }; return on.length ? `${isAre(on, 'starts', 'start')} this time, ${isAre(off, 'is', 'are')} on the bench.` : ''; }
+let asked = null;
+function showStart() {
+  const line = startLine(state), inPlan = step === 'plan' || wide.matches; asked = proposal(past, state, today());
+  if (inPlan) $('even-box').append($('start-box')); else $('formation-box').before($('start-box'));
+  $('start-box').hidden = !line && !asked; $('start-words').hidden = $('start-old').hidden = !line; $('ask-words').hidden = $('ask-yes').hidden = !asked;
+  $('start-words').textContent = line && inPlan ? `${line} Change it in ${wide.matches ? 'the line-up' : 'step 2'}.` : line; $('start-old').textContent = inPlan ? 'Back to the old line-up' : 'Old line-up';
+  if (asked) { $('ask-words').textContent = `Fairer: ${asked.on} starts as ${asked.place}, and ${asked.off} is on the bench. Can ${asked.on} play there?`; $('ask-yes').textContent = `Yes, ${asked.on} starts`; }
+}
+const afterStart = () => $(step === 'plan' || wide.matches ? 'even-on' : 'h-line-up').focus({ preventScroll: true });
+$('start-old').addEventListener('click', () => { change(ownStart(oldStart(state)), 'who starts', { say: 'This is the old line-up again.' }); afterStart(); });
+$('ask-yes').addEventListener('click', () => { if (!asked) return; const { on, off } = asked; change(agree(state, asked), 'who starts', { say: `${on} starts, ${off} is on the bench.` }); if ($('start-box').hidden) afterStart(); });
+function lessWords(less) {
+  if (!less.length) return 'So far everybody has had about a fair share.';
+  const some = list => (list.length > 4 ? [...list.slice(0, 3), `${list.length - 3} more`] : list), all = `Less so far: ${less.length > 4 ? some(less).join(', ').replace(/, (?=\d+ more$)/, ' and ') : less.join(', ')}.`;
+  if (!isReady(state)) return all;
+  const { more, same, less: fewer } = whoGetsMore(state, less); if (more.length === less.length) return `${all} They get more where it fits.`;
+  return [all, ...(more.length ? [`${isAre(some(more), 'gets', 'get')} more this time.`] : []), ...(same.length ? [`${isAre(some(same), 'gets', 'get')} the same as the others this time.`] : []), ...(fewer.length ? [`${isAre(some(fewer), 'gets', 'get')} less than the others this time.`] : [])].join(' ');
+}
 function showShare() {
-  const less = farBehind(past, state, today()), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
   $('even-box').hidden = !canShare(past, state, today()); $('even-on').checked = !state.alone;
-  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had about a fair share.';
+  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : lessWords(farBehind(past, state, today())); showStart();
 }
 $('even-on').addEventListener('change', e => change(shareLast(past, state, today(), e.target.checked), 'the last matches in the plan'));
 function pastStep(next, id, what, say, team = state) {
@@ -2218,8 +2297,8 @@ $('keep-match').addEventListener('click', () => {
   pastStep(next, next.open, changed ? 'the changes in the kept match' : 'keeping the match', `${changed ? 'The changes are kept.' : 'Kept.'} See the last matches below.`); if (past.open) sheetIsOut();
 });
 $('next-match').addEventListener('click', () => {
-  loadPast(); let team = state; if (pastOf(past, state, today()) === 'kept') { for (const x of state.notes) team = setNote(team, x.name, { from: 0, to: null }); team = backToFair(team); }
-  pastStep(nextPast(past), null, 'the next match', '', team); go('match', true); tell('The next match. Take out who is not there.');
+  loadPast(); let team = state; if (pastOf(past, state, today()) === 'kept') { for (const x of state.notes) team = setNote(team, x.name, { from: 0, to: null }); team = backToFair(team); } team = nextStart(team);
+  pastStep(nextPast(past), null, 'the next match', '', team); go('match', true); tell(['The next match.', startLine(state), 'Take out who is not there.'].filter(Boolean).join(' '));
 });
 $('open-past').addEventListener('click', () => { pastOpen = !pastOpen; showPast(); });
 $('past-table').addEventListener('click', e => {
