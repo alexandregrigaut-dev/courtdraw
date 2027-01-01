@@ -34,7 +34,7 @@
           "moves": [{ "pass": { "A": "D", "C": "B" } }]
         }
       ],
-      "rules": ["Call “Change!” every 40 seconds. Who stands shows new fingers all the time."],
+      "rules": ["Call “Change!” every 40 seconds. Those who stand keep changing fingers."],
       "easier": "Walk.",
       "harder": "Dribble with the other hand.",
       "fewerBalls": "Two stand for each child with a ball.",
@@ -144,7 +144,7 @@
       ],
       "rules": ["X touches the ball? Get it back and go on. Count how often it happens.", "After 45 seconds A and B change with the two X."],
       "words": "Your body between the ball and X.",
-      "easier": "8 by 8 metres, or X may only walk.",
+      "easier": "X may only walk.",
       "harder": "Dribble only with the weaker hand.",
       "five": "The fifth child stands at the side. Whoever needs help passes there and changes places.",
       "safety": "At least 1 metre between the squares and to the walls. X plays the ball, never the arm.",

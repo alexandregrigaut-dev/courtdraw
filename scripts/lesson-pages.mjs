@@ -15,7 +15,8 @@
 //                     outside the picture is cut off: that makes half a court.
 //   drawing.net       [x1, y1, x2, y2], a net of our own, for a small court. Nobody runs
 //                     through a net; the ball goes over it.
-//   drawing.cones     [x, y], or [x, y, "cone 1"] with its name; labels: words on the floor
+//   drawing.cones     [x, y], or [x, y, "cone 1"] with its name; labels: words on the floor,
+//                     "along": true beside a court that is too narrow for them
 //   drawing.players   name and place. The name is the label, without its number: X1 and
 //                     X2 are both "X". Every X is red, everybody else is blue.
 //   drawing.ball      who has it; ["A", "C"] when there are two balls
@@ -142,18 +143,23 @@ function drawing(part, { lines, moves }, court, turned, title) {
   const numbers = [];   // where the numbers stand: none on top of another one, as in a rally
   // How much room there is around a number: none on another one, a player, a ball or the edge.
   const held = balls(d).map(name => d.players[name].map((v, n) => v + BESIDE[n] / M)), half = 0.27 * grow;
-  const room = p => Math.min(p[0], p[1], d.size[0] - p[0], d.size[1] - p[1], ...Object.values(d.players).map(o => far(o, p) - DISC), ...numbers.map(o => far(o, p) - half), ...held.map(o => far(o, p) - half));
+  // Another arrow does not go through it either: later arrows are drawn on top.
+  const room = (p, i) => Math.min(p[0], p[1], d.size[0] - p[0], d.size[1] - p[1], ...Object.values(d.players).map(o => far(o, p) - DISC), ...[...numbers, ...held].map(o => far(o, p) - half),
+    ...lines.flatMap(({ points }, k) => (k === i ? [] : points.slice(1).map((b, n) => near(p, points[n], b)))));
   const arrow = ({ kind, points, no }, i) => {
     // From the edge of whoever starts, a pass also to the edge of whoever catches.
     const cut = (pts, by) => { let left = by; for (let k = 1; k < pts.length; k++) { const l = far(pts[k - 1], pts[k]); if (l > left) { const q = left / l; return [[pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * q, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * q], ...pts.slice(k)]; } left -= l; } return pts.slice(-2); };
     let way = cut(points, DISC + 0.06); if (kind === 'pass') way = cut([...way].reverse(), DISC + 0.08).reverse();
     const [tip, before] = [way.at(-1), cut([...way].reverse(), 0.3 * grow)[0]], l = far(tip, before), [x, y] = [(tip[0] - before[0]) / l, (tip[1] - before[1]) / l], p = v => v.map(n => r1(n * M)).join(',');
     const stem = [...cut([...way].reverse(), 0.24 * grow).reverse()], head = [tip, [before[0] - y * 0.15 * grow, before[1] + x * 0.15 * grow], [before[0] + y * 0.15 * grow, before[1] - x * 0.15 * grow]];
-    // On the arrow; a short one would be hidden, there the number stands beside it.
-    const on = [0.48, 0.3, 0.66, 0.2, 0.8].map(q => cut(way, long(way) * q)[0]), by = [0.45, -0.45, 0.8, -0.8].map(s => [on[0][0] - y * s * grow, on[0][1] + x * s * grow]), spots = long(way) > 1.1 * grow ? [...on, ...by] : by;
-    const middle = spots.find(p => room(p) > half) || spots.sort((a, b) => room(b) - room(a))[0];
+    // On the arrow, if the figure itself is free; a short arrow would be hidden, there the
+    // number stands beside it.
+    const on = [0.48, 0.4, 0.56, 0.3, 0.66, 0.22, 0.75, 0.15, 0.85].map(q => cut(way, long(way) * q)[0]), by = [0.45, -0.45, 0.8, -0.8].map(s => [on[0][0] - y * s * grow, on[0][1] + x * s * grow]), spots = long(way) > 1.1 * grow ? [...on, ...by] : by, best = all => [...all].sort((a, b) => room(b, i) - room(a, i))[0];
+    const middle = spots.find((p, k) => room(p, i) > half && (spots === by || k < on.length)) || (spots !== by && room(best(on), i) > 0.15 * grow ? best(on) : best(spots));
     if (no) numbers.push(middle);
-    return `<g data-a="${i}" class="${kind}"><path class="way" d="M${stem.map(p).join(' L')}"/><path class="head" d="M${head.map(p).join(' L')}z"/>${no ? stand(...middle, `<circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">${no}</text>`) : ''}</g>`;
+    // Of a very small step only the point would be seen: it moves, without an arrow.
+    const tiny = long(way) * M < 16.5;
+    return `<g data-a="${i}" class="${kind}">${tiny ? '' : `<path class="way" d="M${stem.map(p).join(' L')}"/><path class="head" d="M${head.map(p).join(' L')}z"/>`}${no ? stand(...middle, `<circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">${no}</text>`) : ''}</g>`;
   };
   // The name of a cone stands on the side where it is furthest from everybody and every arrow.
   const busy = [...Object.values(d.players).flatMap(([x, y]) => Array.from({ length: 12 }, (_, i) => [x + DISC * Math.cos(i * Math.PI / 6), y + DISC * Math.sin(i * Math.PI / 6)])),
@@ -168,7 +174,7 @@ function drawing(part, { lines, moves }, court, turned, title) {
     real.box ? box(real.box, 'court') : '', ...(d.zones || []).map(b => box(b, 'zone')),
     real.lines.length ? `<path class="line" d="${real.lines.map(l => { const [a, b, e, f] = l.map(v => r1(v * M)); return `M${a},${b} L${e},${f}`; }).join(' ')}"/>` : '',
     real.net ? (([a, b, e, f]) => `<path class="net" d="M${a},${b} L${e},${f}"/><path class="net-b" d="M${a},${b} L${e},${f}"/><circle class="post" cx="${a}" cy="${b}" r="6"/><circle class="post" cx="${e}" cy="${f}" r="6"/>`)(real.net.map(v => r1(v * M))) : '',
-    ...(d.labels || []).map(l => stand(...l.at, `<text class="label" y="5" text-anchor="middle">${esc(l.text)}</text>`)),
+    ...(d.labels || []).map(l => (l.along ? `<g transform="translate(${l.at.map(v => r1(v * M)).join(' ')}) rotate(-90)">` : stand(...l.at, '').slice(0, -4)) + `<text class="label" y="5" text-anchor="middle">${esc(l.text)}</text></g>`),
     ...(d.cones || []).map(c => stand(c[0], c[1], '<path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/>' + (c[2] ? beside(c) : ''))),
     ...lines.map(arrow),
     ...balls(d).map((name, k) => {
@@ -302,7 +308,7 @@ ${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
       <p class="goal">${quoted(l.goal)}</p>
       <ul class="facts"><li><b>${l.minutes}</b> minutes</li><li>Age <b>${esc(l.age)}</b></li><li><b>${esc(l.group.replace(/ \D+$/, ''))}</b>${esc(l.group.match(/ \D+$/)?.[0] || '')}</li></ul>
     </div>
-    <button type="button" class="cover" id="watch" aria-label="Watch the lesson, ${film < 75e3 ? 'about one minute' : `about ${Math.round(film / 6e4)} minutes`}">${cover.svgs[1].replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}<span class="cover-go"><i></i><span>Watch the lesson<small>about ${film < 75e3 ? 'one minute' : `${Math.round(film / 6e4)} minutes`}</small></span>${pro}</span></button>
+    <button type="button" class="cover" id="watch" aria-label="Watch the lesson, ${film < 75e3 ? 'about one minute' : `about ${Math.round(film / 6e4)} minutes`}">${cover.svgs[1].replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '').replace('<svg ', '<svg preserveAspectRatio="xMidYMin meet" ')}<span class="cover-go"><i></i><span>Watch the lesson<small>about ${film < 75e3 ? 'one minute' : `${Math.round(film / 6e4)} minutes`}</small></span>${pro}</span></button>
     <div class="do">
       <button type="button" class="btn main" id="show">Show to the class${pro}</button>
       <button type="button" class="btn" id="use">Use this lesson <span class="pro">Pro</span></button>

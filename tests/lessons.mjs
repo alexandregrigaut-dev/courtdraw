@@ -107,6 +107,22 @@ once('numbers on the arrows do not cover each other', () => {
 once('a rally has a ball and no pass, and everybody reads how long a metre is', () => {
   for (const [f, text] of LESSONS) { const rally = /lessons\/(tennis|pickleball|volleyball)/.test(f), words = [...text.matchAll(/class="l-pass">(\w+)</g)].map(m => m[1]); same([...new Set(words)], [rally ? 'ball' : 'pass'], f); same(text.match(/1 metre = one big step/g)?.length, 2, `${f}: page and sheet`); }
 });
+// Every arrow of a page: its way, and where its number stands.
+const nearTo = (p, [a, b], [c, d]) => { const [x, y] = [c - a, d - b], q = Math.max(0, Math.min(1, ((p[0] - a) * x + (p[1] - b) * y) / (x * x + y * y || 1))); return Math.hypot(a + x * q - p[0], b + y * q - p[1]); };
+const arrowsOf = svg => [...svg.matchAll(/<g data-a="(\d+)" class="\w+">(?:<path class="way" d="([^"]*)"\/><path class="head" d="M([\d.,-]+)[^"]*"\/>)?(?:<g transform="translate\(([^)]*)\)[^>]*><circle class="no")?/g)].map(m => ({ i: m[1], way: m[2] ? [...m[2].matchAll(/([\d.-]+),([\d.-]+)/g), m[3].match(/([\d.-]+),([\d.-]+)/)].map(q => [+q[1], +q[2]]) : [], at: m[4]?.split(' ').map(Number) }));
+const away = (p, way) => Math.min(99, ...way.slice(1).map((b, i) => nearTo(p, way[i], b)));
+once('no arrow goes through the figure of another number or through a word', () => {
+  let seen = 0;
+  for (const [f, text] of LESSONS) for (const [svg] of text.matchAll(/<svg class="(?:upright|lying)".*?<\/svg>/gs)) {
+    const arrows = arrowsOf(svg);
+    for (const a of arrows) for (const b of arrows) if (a.at && a !== b) { seen++; assert(away(a.at, b.way) >= 7, `${f}: an arrow goes through the number of arrow ${a.i}, ${away(a.at, b.way).toFixed(1)}`); }
+    for (const [, place, , word] of svg.matchAll(/<g transform="translate\(([^)]*)\)( rotate\(-90\))?"><text class="label" y="5"[^>]*>(kitchen)</g)) { const [x, y] = place.split(' ').map(Number); for (const a of arrows) for (let q = -28; q <= 28; q += 7) assert(away([x, y + q], a.way) >= 7, `${f}: an arrow goes through “${word}”`); }
+  }
+  assert(seen > 500, `only ${seen} looked at`);
+});
+once('an arrow is never only its point', () => {
+  for (const [f, text] of LESSONS) for (const { i, way } of arrowsOf(text)) if (way.length) { const l = way.slice(1).reduce((n, b, k) => n + Math.hypot(b[0] - way[k][0], b[1] - way[k][1]), 0); assert(l > 16, `${f}: arrow ${i} is ${l.toFixed(1)} long`); }
+});
 once('numbers stand on no player and no ball', () => {
   for (const [f, text] of LESSONS) for (const svg of text.split('class="sheet"')[0].match(/<div class="board"[\s\S]*?<svg class="lying"/g)) {
     const points = (re, far) => [...svg.matchAll(re)].map(m => [+m[1], +m[2], far]), w = Number(svg.match(/viewBox="0 0 ([\d.]+)/)[1]);
