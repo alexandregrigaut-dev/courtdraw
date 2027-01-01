@@ -178,6 +178,13 @@ select { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 12px; font-size:
 @media (max-width: 389px) { .turns li b { font-size: min(1.0625rem, 5.4vw); } }
 .turns.large li .long { font-size: min(0.875rem, 4.1vw); }
 .turns.large li .longer { font-size: min(0.8125rem, 4vw); }
+/* On a computer the plan is a column beside the line-up: two courts in a row fit there. */
+@media (min-width: 1180px) {
+  #turns.large { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); column-gap: 8px; }
+  #turns li { padding-inline: 0; }
+  #turns.large li b { font-size: 0.875rem; }
+  #turns.large li .long, #turns.large li .longer { font-size: 0.75rem; letter-spacing: -0.03em; }
+}
 .turns li i { display: inline-block; padding: 0 4px; font-style: normal; font-weight: 800; color: #0b1220; background: #fde047; border-radius: 4px; }
 .turns .serves { background: #0b1220; color: #fff; }
 .turns .serves small { color: #e2e8f0; }
