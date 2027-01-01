@@ -854,6 +854,7 @@ body.portrait-mode .bs-words { flex: 1; }
 .pw-free-box p { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #f1f5f9; }
 #pw-free { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #pw-free > * { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 10px; border: 1px solid #22c55e; border-radius: 10px; background: rgba(34,197,94,0.12); color: #dcfce7; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; text-decoration: none; cursor: pointer; }
+#pw-free > :only-child { grid-column: 1 / -1; }
 #pw-free > *::before { content: ''; flex: none; border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent currentColor; }
 .pw-hero-icon {
   width: 54px; height: 54px; border-radius: 16px;
@@ -4258,9 +4259,6 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
     else if (isPro && !isClub) badge.onclick = () => openProUpgradeModal();
     else badge.onclick = () => openBillingPortal();
   }
-  // Phase button: show lock hint for non-Pro users
-  const phaseBtn = document.getElementById('btn-add-phase');
-  if (phaseBtn) phaseBtn.textContent = isPro ? '+ Phase' : '+ Phase 🔒';
   // Apply/remove pro-lock visual cue on gated toolbar buttons
   markLocks();
   // Update header logo (club logo replaces CourtDraw logo for club users)
@@ -6936,6 +6934,7 @@ function saveTactic(update = false) {
     return;
   }
   saveCurrentPhase();
+  const movedBefore = isPaid() ? null : freeMovingPlay();
   const notesEl = document.getElementById('tactic-notes-input');
   const tagsEl  = document.getElementById('tactic-tags-input');
   const isPro = state.isPro || state.isClub;
@@ -7034,6 +7033,8 @@ function saveTactic(update = false) {
     Promise.race([inAccount, new Promise(done => setTimeout(done, 8000, false))]).then(ok => showToast(ok
       ? `"${name}" is saved in your account. This device has no room left, so it is not kept here.`
       : `"${name}" is not saved yet: this device has no room left and your account cannot be reached. Keep this page open.`, 9000));
+  } else if (movedBefore && tactic.phases?.length === FREE_STEPS && String(movedBefore.id) !== String(tactic.id)) {
+    showToast(`"${name}" is saved. It is your free moving play now, instead of "${movedBefore.name}".`, 7000);
   } else if (old) {
     showToast(`"${name}" updated!`);
   } else if (state.isClub) {
@@ -7463,6 +7464,7 @@ function exportSessionPDF(session = _presentSession) {
 // POINT 1 — Save counter
 // ══════════════════════════════════════════════
 function updateSaveCounter() {
+  updatePhaseUI();   // which own play moves for free is worked out from the plays
   markSessions();   // the plan or the account's sessions may have come
   // Tutorial saves are free — exclude them from counts
   const used = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
@@ -7579,8 +7581,6 @@ const FEATURE_PREVIEWS = {
 };
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
-
-FEATURE_PREVIEWS.phases = FEATURE_PREVIEWS.animation;   // one feature, two ways to it
 
 function showFeaturePreview(featureKey, paywallReason, source) {
   const preview = FEATURE_PREVIEWS[featureKey];
@@ -7717,7 +7717,7 @@ const PAYWALL_ABOUT = {
   notes:     ['📝', 'Notes, Tags and Ratings'],
   watch:     ['👀', 'Watch Every Play Move'],
 };
-const PAYWALL_FEATURE = { session_second: 'session', phases: 'animation', phase_animation: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', share_phases: 'animation', library_play: 'watch',
+const PAYWALL_FEATURE = { session_second: 'session', step_3: 'animation', second_moving_play: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', library_play: 'watch',
   save_cap: 'saves', save_cap_counter: 'saves', tags: 'notes', rating: 'notes', notes_label: 'notes' };
 
 function showPaywall([icon, title], reason, first) {
@@ -9025,21 +9025,20 @@ function exportPDF() {
 // ══════════════════════════════════════════════
 // SHARE BOARD
 // ══════════════════════════════════════════════
-// Free for a play with one phase, on the court they may use. On a phone the link
-// goes to the phone's own share sheet, elsewhere to the clipboard.
+// Free for a play with one phase and for the own play that moves for free, on the
+// court they may use. On a phone the link goes to the phone's own share sheet,
+// elsewhere to the clipboard.
+const maySendLink = () => isPaid() || !(state.phases?.length > 1) || (state.phases.length === FREE_STEPS && mayAnimate());
 function shareBoard() {
   if (notTheirs()) return;
   if (!(state.phases?.length > 1)) { shareLink(); return; }
   // A play in steps can go out as a video as well.
-  document.getElementById('modal-share').classList.toggle('has-pro', state.isPro || state.isClub);
+  document.getElementById('modal-share').classList.toggle('has-pro', isPaid());
+  document.querySelector('#share-as-link .pro-mark').hidden = maySendLink();
   openModal('modal-share');
 }
 function shareLink() {
-  const paid = state.isPro || state.isClub;
-  if (!paid && state.phases && state.phases.length > 1) {
-    openPaywall('Sharing a play with more than one phase is a Pro feature. A play with one phase is free to share.', 'share_phases');
-    return;
-  }
+  if (!maySendLink()) { askForSteps(state.phases.length); return; }
   saveCurrentPhase();
   const payload = {
     courtId: state.courtId,
@@ -9123,12 +9122,13 @@ async function sendShareLink(url, encoded) {
 
 // One line about the next plan up, once per session.
 function afterShare(copied) {
-  const free = !state.isPro && !state.isClub, key = free ? 'cd_free_share_line' : 'cd_share_upsell_shown';
+  const free = !isPaid(), key = free ? 'cd_free_share_line' : 'cd_share_upsell_shown';
+  if (free && state.phases?.length > 1) { showToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} Your play moves for everybody who opens it.`, 6000); return; }
   if (!state.isClub && !sessionStorage.getItem(key)) {
     sessionStorage.setItem(key, '1');
     if (free) {
-      showUpgradeToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} With Pro your play moves, phase by phase.`, 'See Pro →',
-        () => openPaywall('With Pro your play moves, phase by phase.', 'share'), 7000);
+      showUpgradeToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} With Pro all your plays move, in up to 5 steps.`, 'See Pro →',
+        () => openPaywall('With Pro all your plays move, in up to 5 steps.', 'share'), 7000);
     } else {
       showUpgradeToast(
         `Link ${copied ? 'copied' : 'shared'}! With Club, your whole coaching staff gets their own editor + shared library ✦`,
@@ -9684,24 +9684,62 @@ function showPhase(idx) {
   updateUndoButtons();
 }
 
-function addPhase() {
-  if (!state.isPro && !state.isClub) { showFeaturePreview('phases', '', 'phase_animation'); return; }
+// ── The own play that moves for free ──
+// Without Pro or Club one own play with two steps moves: the one on the board, as long
+// as no such play is saved, else the saved one. It is worked out from the plays, so
+// deleting it makes room for another. Of several (after Pro, or from another tab or
+// device) it is the one that was saved last.
+const FREE_STEPS = 2;
+const isPaid = () => state.isPro || state.isClub;
+function freeMovingPlay() {
+  const all = withPlays(state.savedTactics, state.playsKey ? storedPlays(state.playsKey) : []);
+  return all.filter(t => t && !t._tutorial && t.phases?.length === FREE_STEPS).reduce((a, b) => (a && playTime(a) > playTime(b) ? a : b), null);
+}
+const movesForFree = id => { const play = freeMovingPlay(); return !!play && String(play.id) === String(id); };
+const boardIsTheFreeOne = () => !freeMovingPlay() || (!!state.openPlay && movesForFree(state.openPlay.id));
+const ownPlayMoves = () => state.phases?.length === FREE_STEPS && boardIsTheFreeOne();
+const mayAddStep = () => isPaid() || ((state.phases?.length || 1) < FREE_STEPS && boardIsTheFreeOne());
+// The Pro window, for a play of `steps` steps: too many, or a second one that moves.
+function askForSteps(steps) {
+  const first = steps > FREE_STEPS ? null : freeMovingPlay();
+  openPaywall('Your free play has two steps. With Pro all your plays move, in up to 5 steps.', first ? 'second_moving_play' : 'step_3');
+  document.getElementById('paywall-hero-title').textContent = first ? `${first.name} is your free moving play` : 'Step 3 comes with Pro';
+  if (!first) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = `Open ${first.name}`;
+  b.onclick = () => {
+    closeModal('modal-paywall');
+    state.savedTactics = withPlays(state.savedTactics, storedPlays(state.playsKey));   // it may be from another tab
+    const i = state.savedTactics.findIndex(t => String(t.id) === String(first.id));
+    if (i >= 0) loadTactic(i);
+  };
+  document.getElementById('pw-free').replaceChildren(b);
+  sayFree('Free, as often as you like');
+}
+const MOVE_THEM = 'Step 2. Move your players, then press Play.';
+
+async function addPhase() {
+  if (!isPaid() && notTheirs()) return;
+  // Somebody who pays is not asked to pay because the answer is still on its way.
+  if (!mayAddStep() && planUnknown()) await planKnown();
+  if (!mayAddStep()) { askForSteps((state.phases?.length || 1) + 1); return; }
   saveCurrentPhase();
   state.phases.push(phaseNow([]));
   loadPhase(state.phases.length - 1);
   keepBoardSoon();
   gtag('event', 'phase_added', { event_category: 'engagement', phase_count: state.phases.length, court_id: state.courtId });
   if (state.phases.length >= 2 && typeof window.__trackActivation === 'function') window.__trackActivation('builtPhase2');
-  showToast(`Phase ${state.phases.length} added.`);
+  if (state.phases.length === 2) showToast(MOVE_THEM, 6000); else showToast(`Phase ${state.phases.length} added.`);
 }
 
 function prevPhase() { if (state.currentPhase > 0) loadPhase(state.currentPhase - 1); }
 function nextPhase() { if (state.phases && state.currentPhase < state.phases.length - 1) loadPhase(state.currentPhase + 1); }
 
-// A shared play in steps keeps its bar with Play. An own board starts on another
-// page or without steps, and there it goes with the others.
+// A shared play in steps keeps its bar with Play, and so does the own play that moves
+// for free: Play stays under the thumb while the players are moved. With Pro the bar
+// of an own board goes with the others.
 function markStepsStay() {
-  const has = document.body.classList, stays = has.contains('share-view') && state.phases?.length > 1;
+  const has = document.body.classList, stays = state.phases?.length > 1 && (has.contains('share-view') || (!isPaid() && ownPlayMoves()));
   if (has.contains('steps-stay') === stays) return;
   has.toggle('steps-stay', stays);
   scheduleSyncCanvas();
@@ -9728,8 +9766,9 @@ function updatePhaseUI() {
   }
   markStepsStay();
   if (total > 1) closeRow();
-  // Show speed selector + cumulative/loop toggles only when multi-phase (Pro/Club)
-  const hasMulti = total > 1 && (state.isPro || state.isClub);
+  document.getElementById('btn-add-phase').textContent = mayAddStep() ? '+ Phase' : '+ Phase 🔒';
+  // Show speed selector + cumulative/loop toggles only when multi-phase, for an own play that moves
+  const hasMulti = total > 1 && (isPaid() || (!document.body.classList.contains('share-view') && ownPlayMoves()));
   document.getElementById('phase-bar').classList.toggle('has-phases', hasMulti);
   const cumBtn   = document.getElementById('btn-cumulative');
   const loopBtn  = document.getElementById('btn-loop');
@@ -9800,26 +9839,43 @@ function setAnimSpeed(val) {
   if (animInterval) { stopAnimation(); startAnimation(); }
 }
 
-// Own plays move with Pro. A play in steps that a coach sent by link plays for
-// everybody, as long as it is exactly the one that came: compared by what is on
-// the board, so that no way of changing it can be forgotten here.
+// Own plays move with Pro, and one with two steps for free. A play in steps that a
+// coach sent by link plays for everybody, as long as it is exactly the one that came:
+// compared by what is on the board, so that no way of changing it can be forgotten here.
 let _sharedAs = null;
 function mayAnimate() {
-  return state.isPro || state.isClub || (state.phases?.length > 1 && document.body.classList.contains('share-view') && boardContent() === _sharedAs);
+  return isPaid() || ownPlayMoves() || asItCame();
 }
-function toggleAnimation() {
+const asItCame = () => state.phases?.length > 1 && document.body.classList.contains('share-view') && boardContent() === _sharedAs;
+async function toggleAnimation() {
+  if (animInterval) return stopAnimation();
   // A ready-made play as it came: watchPlay() knows who may see it move.
-  const ready = !animInterval && _stepsOnBoard();
+  const ready = _stepsOnBoard();
   if (ready) return watchPlay(ready.id, 'board');
-  if (!animInterval && !mayAnimate()) {
-    showFeaturePreview('animation');
-    return;
-  }
+  if (!isPaid() && (state.phases?.length || 1) < 2) return addPhase();   // it has nowhere to go yet: step 2, and what to do there
+  if (!mayAnimate() && planUnknown()) await planKnown();
+  if (!mayAnimate()) return askForSteps(state.phases.length);
   if (!state.phases || state.phases.length < 2) {
     showToast('Add at least 2 phases to animate (tap + Phase).');
     return;
   }
-  if (animInterval) { stopAnimation(); } else { startAnimation(); }
+  if (!isPaid() && standsStill()) { if (state.currentPhase === 0) showPhase(1); showToast(MOVE_THEM, 6000); return; }
+  const said = document.getElementById('toast');
+  if (said.textContent === MOVE_THEM) said.classList.remove('show');   // done
+  startAnimation();
+}
+// Step 2 as it was made: nobody has moved, and nothing is drawn in it.
+function standsStill() {
+  saveCurrentPhase();
+  const [one, two] = state.phases;
+  return state.phases.length === 2 && !two.objects.length && JSON.stringify(one.tokens) === JSON.stringify(two.tokens);
+}
+// The first time the free play has run to its end: one line, once.
+let _ranOnWholeScreen = false;
+function ownPlayRan() {
+  if (isPaid() || planUnknown() || !ownPlayMoves() || asItCame()) return;
+  if (onWholeScreen()) { _ranOnWholeScreen = true; return; }   // said when they come back from there
+  if (firstTime('cd_own_play_ran')) showUpgradeToast("That's your play. Send it to your team.", 'Share', () => { if (!notTheirs()) shareLink(); }, 15000);
 }
 
 function startAnimation() {
@@ -9835,10 +9891,10 @@ function startAnimation() {
   const step = () => {
     const now = performance.now();
     let time = (now - began) / animSpeedMs;
-    if (state.loopAnimation && time >= last + 1) { began = now; time = 0; }
+    if (state.loopAnimation && time >= last + 1) { began = now; time = 0; ownPlayRan(); }
     const frame = frameAt(state.phases, time, glide);
     if (frame.phase !== state.currentPhase) showPhase(frame.phase);
-    if (time >= last && !state.loopAnimation) { stopAnimation(); return; }
+    if (time >= last && !state.loopAnimation) { stopAnimation(); ownPlayRan(); return; }
     showFrame(frame);
     animInterval = requestAnimationFrame(step);
   };
@@ -10151,6 +10207,7 @@ function exitPresentation() {
   if (screenOf()) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
   if (history.state?.fullScreen) history.back();
   setTimeout(syncCanvas, 80);
+  if (_ranOnWholeScreen) { _ranOnWholeScreen = false; setTimeout(ownPlayRan, 400); }
 }
 
 window.addEventListener('popstate', () => { if (!history.state?.fullScreen) exitPresentation(); });
@@ -11838,6 +11895,12 @@ async function watchPlay(id, place) {
   if (_askedFor === id) return openWatch(id, place);   // no other one since
 }
 
+// What the paywall offers for free, over the buttons in #pw-free.
+function sayFree(words) {
+  const box = document.querySelector('.pw-free-box');
+  box.firstElementChild.textContent = words;
+  box.hidden = false;
+}
 // The paywall with the name of the play, over a free one that moves, and the way to
 // the two free ones of the sport.
 function askToWatch(id, place) {
@@ -11857,7 +11920,7 @@ function askToWatch(id, place) {
     else { b.href = steps.href; b.target = '_blank'; b.rel = 'noopener'; b.onclick = () => openedSteps(t.id, place); }
     return b;
   }));
-  document.querySelector('.pw-free-box').hidden = false;
+  sayFree('Free to watch now');
   _backToList = place === 'community';
 }
 
