@@ -31,7 +31,7 @@ const OLD_PLAYS = {
   icehockey_powerplay_umbrella: 'icehockey_umbrella',
   icehockey_penalty_kill_box: 'icehockey_box_kill',
   hockey_pk_box: 'icehockey_box_kill',
-  badminton_doubles_rotating: 'badminton_doubles_attack',
+  badminton_doubles_rotating: 'badminton_pair_rotation',
   fieldhockey_penalty_corner: 'fieldhockey_penalty_corner',
   football_corner_near_post: 'football_corner_near_post',
   football_high_press_gk_trigger: 'football_high_press',
@@ -46,7 +46,7 @@ const OLD_PLAYS = {
   volleyball_rotation_serve_receive: 'volleyball_w_receive',
   handball_pivot_screen: 'handball_pivot_screen',
   handball_6_0_defense_compact: 'handball_60_defence',
-  badminton_doubles_rotation: 'badminton_doubles_attack',
+  badminton_doubles_rotation: 'badminton_pair_rotation',
   padel_lob_behind_net: 'padel_lob_take_net',
   pickleball_poach: 'pickleball_middle_poach',
   amfootball_screen_pass: 'amfootball_screen_pass',
@@ -76,11 +76,17 @@ const OLD_PLAYS = {
   pickleball_erne: 'pickleball_erne',
   pickleball_erne_wide: 'pickleball_erne',
   tennis_doubles_i_formation: 'tennis_i_formation',
+  amfootball_cover3: 'amfootball_cover_3',
+  basketball_131_zone: 'basketball_131_zone',
+  football_formation_4231: 'football_4231',
+  football_formation_433: 'football_433',
+  football_433_attack: 'football_433',
+  volleyball_slide_attack: 'volleyball_slide',
 };
 for (const id of `
 tennis_baseline_rally tennis_return_of_serve tennis_lob_defense tennis_topspin_rally
 padel_net_domination padel_smash_counter pickleball_kitchen_control pickleball_lob_defense
-pickleball_transition_zone football_tiki_taka football_free_kick football_433_attack football_low_block
+pickleball_transition_zone football_tiki_taka football_free_kick football_low_block
 basketball_isolation basketball_box_out
 volleyball_libero_rotation volleyball_serve_pattern handball_7m_throw handball_gk_positioning
 handball_pivot_play rugby_scrum rugby_maul rugby_line_break rugby_blindside_attack rugby_kick_chase
@@ -88,18 +94,18 @@ amfootball_blitz amfootball_hail_mary amfootball_qb_sneak amfootball_redzone
 amfootball_kickoff_return tennis_drop_shot_lob padel_vibora
 padel_cross_attack padel_rulo pickleball_atp pickleball_speed_up_reset football_pressing_trap
 football_wing_overload basketball_zone_attack_131 volleyball_read_blocking
-volleyball_float_serve_target volleyball_slide_attack handball_3_2_1_defense handball_double_pivot
+volleyball_float_serve_target handball_3_2_1_defense handball_double_pivot
 handball_wing_counterpress handball_free_throw_wall rugby_box_kick rugby_garryowen rugby_drift_defense
-rugby_crash_ball_pod amfootball_read_option amfootball_cover3 icehockey_dzone_faceoff
+rugby_crash_ball_pod amfootball_read_option icehockey_dzone_faceoff
 icehockey_cycle_offense icehockey_3on2_rush icehockey_neutral_zone_regroup icehockey_overload_ozone
 badminton_net_kill badminton_smash_defense badminton_deceptive_drop badminton_attacking_clear badminton_crosscourt_net
 badminton_flick_serve badminton_drive_rally badminton_hairpin_lift badminton_serve_attack_return
 fieldhockey_high_press fieldhockey_counterattack fieldhockey_midfield_press
 fieldhockey_selfpass_freehit fieldhockey_defensive_structure fieldhockey_possession_triangles fieldhockey_aerial_pass
-fieldhockey_circle_entry football_formation_433 football_formation_442 football_formation_352 football_formation_4231
+fieldhockey_circle_entry football_formation_442 football_formation_352
 football_formation_532 football_corner_far_post football_free_kick_wall football_through_ball football_press_wide_trap
 football_penalty_kick basketball_fast_break_trail basketball_post_entry basketball_zipper
-basketball_131_zone basketball_spread_iso basketball_transition_d basketball_double_screen
+basketball_spread_iso basketball_transition_d basketball_double_screen
 hockey_zone_entry_stretch hockey_oz_cycle hockey_breakout_wheel
 hockey_faceoff_dz_win hockey_3on1_rush hockey_dzone_pinch rugby_lineout_drive rugby_scrum_8_pick rugby_wide_overlap
 rugby_crash_ball rugby_up_under rugby_quick_tap rugby_garryowen_kick_chase amfootball_trips_go

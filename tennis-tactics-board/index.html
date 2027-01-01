@@ -279,6 +279,10 @@
     #hero-again.on { visibility: visible; }
     @media (max-width: 680px) { .device .upright { height: min(420px, 92vw); } }
     @media (min-width: 1000px) { .device .wide { height: 227px; } }
+    .ad-hero .under { order: 0; margin-top: 6px; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero .small { margin-bottom: 4px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */
+    .says .under-play { flex-direction: column; justify-content: center; }
+    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }
     /* end of first screen, benefits and plans */
   </style>
 </head>
@@ -337,8 +341,8 @@
       <h1>Tennis Tactics Board for Singles and Doubles</h1>
       <p class="line">Draw serve patterns, rallies and net play, and send them to your players by link.</p>
       <a href="/app?court=tennis_singles" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <p class="under"><span class="whole">Free on one court.</span> <span class="whole">No download, no account, no card.</span></p>
       <div><a href="/app?play=tennis_serve_wide" class="play">Open Wide Serve and Open Court</a></div>
-      <p class="under">Free on one court. No download, no account, no card.</p>
     </div>
     <div class="picture">
       <div class="device" role="img" aria-label="A wide serve drawn on a singles court in CourtDraw: the returner is pulled off the court, and the server plays the next ball into the open side.">
@@ -378,7 +382,7 @@
           <a href="/plays/tennis/wide-serve/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Wide Serve and Open Court, step by step">Step by step →</a>
         </div>
         <div class="play-card">
-          <a href="/app?play=tennis_doubles_poach" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Poach at the Net, Tennis" width="100%"><title>Poach at the Net, Tennis</title><rect width="1000" height="600" fill="#0f2040"/>
+          <a href="/app?play=tennis_doubles_poach" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Poaching in Doubles, Tennis" width="100%"><title>Poaching in Doubles, Tennis</title><rect width="1000" height="600" fill="#0f2040"/>
       <rect x="70" y="102" width="860" height="396" fill="#1d4ed8"/>
       <rect x="70" y="102" width="860" height="396" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="102" x2="500" y2="498" stroke="rgba(255,255,255,0.5)" stroke-width="6" stroke-dasharray="8,5"/>
@@ -391,10 +395,10 @@
       <line x1="70" y1="295" x2="70" y2="305" stroke="white" stroke-width="3"/>
       <line x1="930" y1="295" x2="930" y2="305" stroke="white" stroke-width="3"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">TENNIS — DOUBLES</text><defs><marker id="p2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M60,330 L710,285" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m1)" stroke-linecap="round"/><defs><marker id="p2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M915,240 L455,305" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m2)" stroke-linecap="round"/><defs><marker id="p2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M420,195 L455,305" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m3)" stroke-linecap="round"/><defs><marker id="p2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M60,330 L150,190" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m4)" stroke-linecap="round"/><defs><marker id="p2-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M455,305 L830,325" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p2-m5)" stroke-linecap="round"/><circle cx="60" cy="330" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="60" y="338" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="420" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="420" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="915" cy="240" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="915" y="248" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="725" cy="394.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="725" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
-          <div class="play-card-name"><a href="/plays/tennis/poaching-in-doubles/" style="color:inherit;text-decoration:none;">Poach at the Net</a></div>
+          <div class="play-card-name"><a href="/plays/tennis/poaching-in-doubles/" style="color:inherit;text-decoration:none;">Poaching in Doubles</a></div>
           <p class="play-card-desc">The server aims down the middle, the net player crosses to volley and the server covers the empty side; use it against cross-court returns.</p>
-          <a href="/app?play=tennis_doubles_poach" class="play-load-btn" aria-label="Open this play: Poach at the Net">Open this play →</a>
-          <a href="/plays/tennis/poaching-in-doubles/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Poach at the Net, step by step">Step by step →</a>
+          <a href="/app?play=tennis_doubles_poach" class="play-load-btn" aria-label="Open this play: Poaching in Doubles">Open this play →</a>
+          <a href="/plays/tennis/poaching-in-doubles/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Poaching in Doubles, step by step">Step by step →</a>
         </div>
         <div class="play-card">
           <a href="/app?play=tennis_cross_then_line" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-Court, Then Down the Line, Tennis" width="100%"><title>Cross-Court, Then Down the Line, Tennis</title><rect width="1000" height="600" fill="#0f2040"/>
@@ -534,11 +538,11 @@
     <div class="three">
       <div class="box">
         <h3>Free</h3>
-        <ul><li>One court of your choice, for example tennis singles.</li><li>3 saved plays</li><li>1 training session: plan it, start it on court, send it by link</li><li>Watch 2 plays in each of 15 sports move, step by step</li><li>Every ready-made play to open</li><li>Formations</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
+        <ul><li>One court of your choice, for example tennis singles.</li><li>3 saved plays</li><li>1 training session: plan it, start it on court, send it by link</li><li>Watch 2 plays in each of 22 sports move, step by step</li><li>Every ready-made play to open</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
       </div>
       <div class="box">
         <h3>Pro adds</h3>
-        <ul><li>All 38 courts</li><li>Watch all 106 plays move, step by step</li><li>Unlimited training sessions</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
+        <ul><li>All 38 courts</li><li>Watch all 165 plays move, step by step</li><li>Unlimited training sessions</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
       </div>
     </div>
     <p class="plans-line">Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.</p>
@@ -548,7 +552,7 @@
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
-<p>Tennis coaching is pattern-based — but whiteboards erase between sessions and video clips don't draw the lines for you. CourtDraw gives you a dedicated tennis tactics board with accurate singles and doubles courts, so you can diagram serve patterns, rally structures, and net-play sequences in seconds, then share them directly to players' phones before a match or training session.</p>
+<p>Tennis coaching is pattern-based, and a pattern is easier to see than to hear. Draw the serve, the rally and the way to the net on a singles or a doubles court, and send it to your player before the match or the next lesson.</p>
 <p>This page covers the <a href="/app?court=tennis_singles">Singles Court</a> and the <a href="/app?court=tennis_doubles">Doubles Court</a>. The free plan includes one court of your choice; Pro opens every court.</p>
 <h2>Why Coaches Need a Tennis Tactics Board</h2>
 <p>Good players know the next ball before they hit this one. Take <strong>serve-plus-one combinations</strong> — a wide serve on the deuce side, and then a forehand into the side the returner has left. Drawn on a court, the player sees why it works: where the other one has to run, and where to stand for the second ball.</p>

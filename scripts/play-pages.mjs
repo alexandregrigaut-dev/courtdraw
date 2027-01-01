@@ -12,23 +12,20 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { UPDATED, PLAY_PAGES, FREE_MOVES, addressOf, pageOf } = require('./play-pages-data.js');
+const { UPDATED, SPORTS, HANDS_OFF, PLAY_PAGES, FREE_MOVES, addressOf, pageOf } = require('./play-pages-data.js');
 const { SYSTEMS } = require('./volleyball-rotation.js');
 const { closeSvg, uprightSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 const SITE = 'https://courtdraw.app';
 // The others keep their drawing, their steps and all their words, and move in the app
 // for who has Pro. What moves stands in their page too: the app takes it from there.
 const moves4all = page => FREE_MOVES.includes(page.id);
-const SPORTS = { basketball: 'Basketball', 'american-football': 'American Football', 'ice-hockey': 'Ice Hockey', 'field-hockey': 'Field Hockey', football: 'Football', 'rugby-union': 'Rugby', tennis: 'Tennis',
-  futsal: 'Futsal', volleyball: 'Volleyball', handball: 'Handball', padel: 'Padel', pickleball: 'Pickleball', badminton: 'Badminton', netball: 'Netball', lacrosse: 'Lacrosse' };
 // What the lines are called: a serve is not a pass.
-const BALL = { tennis: 'Ball', padel: 'Ball', pickleball: 'Ball', volleyball: 'Ball', badminton: 'Shuttle' }, SHOT = { volleyball: 'Attack', badminton: 'Smash' };
+const BALL = { ...Object.fromEntries(HANDS_OFF.map(s => [s, 'Ball'])), badminton: 'Shuttle' }, SHOT = { volleyball: 'Attack', badminton: 'Smash' }, RUN = { 'water-polo': 'Swim' };
 
 // ── The movement ──
 // What moves in every beat, as points on the board: the players, and the ball,
 // which goes along the passes and the shots and rides with whoever has it.
 // Nobody may carry the ball here: it waits where the player meets it.
-const HANDS_OFF = ['tennis', 'padel', 'pickleball', 'badminton', 'volleyball'];
 export function movesOf(page, play) {
   const at = play.tokens.map(t => [Math.round(t.pct[0] * 1e6) / 1e3, Math.round(t.pct[1] * 6e5) / 1e3]), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const who = (p, places = at) => { let best = -1; places.forEach((a, i) => { if (far(a, p) <= 45 && (best < 0 || far(a, p) < far(places[best], p))) best = i; }); return best; };
@@ -337,7 +334,7 @@ ${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = 
 function gridOf(page, play) {
   const moves = movesOf(page, play);
   const steps = page.beats.flatMap((b, k) => b.steps.map(s => `          <li data-b="${k}">${esc(s.say)}</li>`));
-  const lines = [['run', 'Run'], ['pass', BALL[page.sport] || 'Pass'], ['shot', SHOT[page.sport] || 'Shot']].filter(([k]) => play.objects.some(o => (o.type === 'dashed-arrow' ? 'run' : o.color === '#22c55e' ? 'shot' : 'pass') === k));
+  const lines = [['run', RUN[page.sport] || 'Run'], ['pass', BALL[page.sport] || 'Pass'], ['shot', SHOT[page.sport] || 'Shot']].filter(([k]) => play.objects.some(o => (o.type === 'dashed-arrow' ? 'run' : o.color === '#22c55e' ? 'shot' : 'pass') === k));
   return `    <div class="pl-grid">
       <div>
         <div class="pl-board${moves4all(page) ? `" data-play="${page.id}` : ' still'}">

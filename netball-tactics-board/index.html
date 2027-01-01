@@ -279,6 +279,10 @@
     #hero-again.on { visibility: visible; }
     .device .upright { height: min(420px, 74vw, calc((100vw - 70px) / 1.354)); }
     @media (min-width: 1000px) { .device .wide { height: 420px; } }
+    .ad-hero .under { order: 0; margin-top: 6px; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero .small { margin-bottom: 4px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */
+    .says .under-play { flex-direction: column; justify-content: center; }
+    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }
     /* end of first screen, benefits and plans */
   </style>
 </head>
@@ -337,8 +341,8 @@
       <h1>Netball Tactics Board and Play Designer</h1>
       <p class="line">Draw centre passes and circle feeds, and send them to your team by link.</p>
       <a href="/app?court=netball" class="btn btn-primary btn-lg">Start Drawing Free</a>
+      <p class="under"><span class="whole">Free on one court.</span> <span class="whole">No download, no account, no card.</span></p>
       <div><a href="/app?play=netball_circle_feed" class="play">Open Feed the Circle</a></div>
-      <p class="under">Free on one court. No download, no account, no card.</p>
     </div>
     <div class="picture">
       <div class="device" role="img" aria-label="A circle feed drawn on a netball court in CourtDraw: C passes wide to WA, who feeds GS inside the circle for the shot while GA moves in for the rebound.">
@@ -491,11 +495,11 @@
     <div class="three">
       <div class="box">
         <h3>Free</h3>
-        <ul><li>One court of your choice, for example netball.</li><li>3 saved plays</li><li>1 training session: plan it, start it on court, send it by link</li><li>Watch 2 plays in each of 15 sports move, step by step</li><li>Every ready-made play to open</li><li>Formations</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
+        <ul><li>One court of your choice, for example netball.</li><li>3 saved plays</li><li>1 training session: plan it, start it on court, send it by link</li><li>Watch 2 plays in each of 22 sports move, step by step</li><li>Every ready-made play to open</li><li>Sharing a one-step play by link</li><li>Pictures with a small CourtDraw mark</li></ul>
       </div>
       <div class="box">
         <h3>Pro adds</h3>
-        <ul><li>All 38 courts</li><li>Watch all 106 plays move, step by step</li><li>Unlimited training sessions</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
+        <ul><li>All 38 courts</li><li>Watch all 165 plays move, step by step</li><li>Unlimited training sessions</li><li>Unlimited saves</li><li>Animate your own plays, up to 5 steps</li><li>PDF</li><li>Pictures without the mark</li></ul>
       </div>
     </div>
     <p class="plans-line">Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.</p>
