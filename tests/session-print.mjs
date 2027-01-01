@@ -106,7 +106,7 @@ for (const [what, s] of Object.entries({ football: FOOTBALL, tennis: TENNIS, vol
 test('the page begins with the name, the date and the minutes, and every block has its start', async () => {
   const { ctx, sheet } = await printed(FOOTBALL); const top = await sheet.locator('header').innerText();
   assert(/^U12 Tuesday/.test(top) && /57 min$/.test(top.trim()) && top.includes(String(new Date().getFullYear())), top);
-  same(await blocks(sheet), [['0′ 10 min', 'Warm-up', 0], ['10′ 12 min', 'Give-and-Go', 1], ['22′ 2 min', 'Water break', 0], ['24′ 12 min', 'Overlapping Full-Back', 1], ['36′ 10 min', 'Third-Man Run', 1], ['46′ 11 min', 'Small game 4 v 4', 0]], 'blocks');
+  same(await blocks(sheet), [['0′ 10 min', 'Warm-up', 0], ['10′ 12 min', LIBRARY.find(p => p.id === 'football_give_and_go').name, 1], ['22′ 2 min', 'Water break', 0], ['24′ 12 min', 'Overlapping Full-Back', 1], ['36′ 10 min', 'Third-Man Run', 1], ['46′ 11 min', 'Small game 4 v 4', 0]], 'blocks');
   await sheet.fill('input[type=date]', '2027-01-07'); assert(/7/.test(await sheet.locator('.day').innerText()) && /Thursday/.test(await sheet.locator('.day').innerText()), await sheet.locator('.day').innerText()); await ctx.close();
 });
 test('one sentence for a play: the note of the coach, else its own', async () => {
