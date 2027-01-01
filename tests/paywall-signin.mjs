@@ -240,13 +240,12 @@ test('the panel opens on Create account, with email and Google both offered', as
   await ctx.close();
 });
 
-test('it names the chosen plan and the trial terms', async () => {
+test('it gives the trial terms of the chosen plan, and its headline names the card', async () => {
   const { ctx, page } = await open('desktop');
   await openPanel(page, 'club');
   const sub = await page.evaluate(() => document.getElementById('paywall-signin-sub').textContent);
-  assert(/Club/.test(sub), `the plan must be named: ${sub}`);
-  assert(/7-day/.test(sub) && /€0 today/.test(sub) && /add a card/.test(sub) && /unless you cancel before/.test(sub),
-    `trial terms must be stated: ${sub}`);
+  assert(/€0 today/.test(sub) && /€99 every year/.test(sub) && /unless you cancel before/.test(sub), `trial terms must be stated: ${sub}`);
+  assert(/then your card/.test(await page.locator('.pw-signin-title').textContent()), 'the card');
   await ctx.close();
 });
 
@@ -270,6 +269,7 @@ for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a
     assert(under.y >= over.y + over.height, 'the note stands under the plan buttons');
     for (const plan of Object.keys(PAID)) {
       const said = (await page.locator(`#modal-paywall button[onclick="startCheckout('${plan}')"]`).innerText()).replace(/\s+/g, ' ');
+      if (plan === 'proMonthly') { const line = (await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '); assert(line.startsWith(`You need a card. €0 today, then ${PAID[plan]} from ${firstPayment(plan)}.`), line); continue; }
       assert(said.toLowerCase().includes(`free until ${firstPayment(plan)}, then ${PAID[plan]}`.toLowerCase()), `${plan}: ${said}`);
     }
     await ctx.close();
@@ -281,7 +281,7 @@ test('the account step gives the price and the date for the plan they picked', a
     const { ctx, page } = await open('desktop');
     await openPanel(page, plan);
     const said = await page.locator('#paywall-signin-sub').innerText();
-    assert(said.includes(`add a card on the next page. €0 today. First payment: ${PAID[plan].split(' every ')[0]} on ${firstPayment(plan)}, then every ${PAID[plan].split(' every ')[1]}, unless you cancel before. We e-mail you 3 days before.`), said);
+    assert(said.includes(`€0 today. ${PAID[plan]} from ${firstPayment(plan)}, unless you cancel before. We e-mail you 3 days before.`), said);
     assert(!(await page.locator('#modal-paywall .pw-price-note').isVisible()), 'said once');
     await ctx.close();
   }
