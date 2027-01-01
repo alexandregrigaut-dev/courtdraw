@@ -36,7 +36,7 @@ const RIGHT = QUESTIONS.map(q => q.right), WRONG = RIGHT.map(r => (r + 1) % 3);
 test('the page is up to date, with its picture, in the sitemap and in llms.txt', () => {
   assert(quizPage(ROOT) === page, `${QUIZ_FILE} is old: run node scripts/quiz-page.mjs`);
   assert(fs.existsSync(path.join(ROOT, pictureOf(ROOT))), 'the picture is old: run node scripts/quiz-page.mjs --picture'); assert(page.includes(`og:image" content="https://courtdraw.app/${pictureOf(ROOT)}"`), 'og:image');
-  assert(read('sitemap.xml').includes(`<loc>${ADDRESS}</loc>`) && read('llms.txt').includes(`](${ADDRESS})`) && page.includes(`<link rel="canonical" href="${ADDRESS}" />`), 'its address'); assert(!/noindex|data-meta/.test(page), 'hidden, or with the pixel');
+  assert(read('sitemap.xml').includes(`<loc>${ADDRESS}</loc>`) && read('llms.txt').includes(`](${ADDRESS})`) && page.includes(`<link rel="canonical" href="${ADDRESS}" />`), 'its address'); assert(read('plays/index.html').includes('href="/what-would-you-play/"'), 'no link on /plays/'); assert(!/noindex|data-meta/.test(page), 'hidden, or with the pixel');
   const description = page.match(/name="description" content="([^"]*)"/)[1], title = page.match(/<title>([^<]*)/)[1]; assert(title.length <= 60 && description.length <= 155, `${title.length}, ${description.length}`);
 });
 
