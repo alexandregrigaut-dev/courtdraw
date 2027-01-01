@@ -115,15 +115,16 @@ test('the court name is shown in full, whatever the court; beside "Plays" on a p
   }
 });
 
-test('from 600 px on every court name is whole, in a shorter form below 768 px, and every button keeps its name', async () => {
+test('from 600 px on every court name is whole with room to spare, in a shorter form below 800 px, and every button keeps its name', async () => {
   const wrong = [];
-  await Promise.all([[600, 960], [640, 900], [680, 900], [719, 900], [720, 960], [744, 1133], [750, 343], [767, 1000], [768, 1024]].map(async ([w, h]) => {
+  await Promise.all([[600, 960], [640, 900], [680, 900], [719, 900], [720, 960], [744, 1133], [750, 343], [767, 1000], [768, 1024], [799, 1000], [800, 1280], [820, 1180]].map(async ([w, h]) => {
     const { ctx, page } = await open([w, h], { courtdraw_free_court: 'football_full' });
     wrong.push(...await page.evaluate(w => {
       const chip = document.getElementById('court-name-chip'), out = [];
-      for (const c of COURTS) { setCourtChip(c); if (chip.scrollWidth > chip.clientWidth) out.push(`${w}: "${chip.innerText.trim()}" ${chip.scrollWidth - chip.clientWidth}`); }
+      for (const c of COURTS) { setCourtChip(c); chip.insertAdjacentHTML('beforeend', '<i style="display:inline-block;width:14px"></i>');   /* letters are not equally wide everywhere */
+        if (chip.scrollWidth > chip.clientWidth) out.push(`${w}: "${chip.innerText.trim()}" ${chip.scrollWidth - chip.clientWidth}`); }
       for (const [id, name] of Object.entries({ football_full: 'Football (Full)', football_half: 'Football (Half)', australian_rules: 'Australian Rules', hurling: 'Hurling', futsal_mini: 'Futsal Mini', american_football: 'American Football', badminton_doubles: 'Badminton (Doubles)' })) {
-        const c = COURTS.find(c => c.id === id); setCourtChip(c); const said = chip.innerText.replace(/[^\w()/ -]/g, '').trim(), want = w < 768 ? name : c.name; if (said !== want) out.push(`${w}: "${said}" and not "${want}"`);
+        const c = COURTS.find(c => c.id === id); setCourtChip(c); const said = chip.innerText.replace(/[^\w()/ -]/g, '').trim(), want = w < 800 ? name : c.name; if (said !== want) out.push(`${w}: "${said}" and not "${want}"`);
         if (!chip.textContent.includes(c.name) || !document.title.includes(c.name)) out.push(`${w}: ${c.name} is lost`);
       }
       if (w >= 720 && !/Sessions|Training/.test(document.getElementById('btn-sessions').innerText)) out.push(`${w}: the word beside the calendar is gone`);
