@@ -7,13 +7,18 @@
  *   Pro:  no training session yet
  *   Club: no coach has joined yet
  *
- * Once for each trial, only while it runs, and not for who has cancelled or
- * unsubscribed. It counts into the daily limit. Not possible on day 2 (no room
- * left, another automatic email the day before, Stripe not reachable): then on
- * day 3. From day 4 on it is too late, that is the day of the reminder before
- * the first payment.
+ * Only while the trial runs. Not possible on day 2 (no room left, another
+ * automatic email the day before, Stripe not reachable): then on day 3. From day 4
+ * on it is too late, that is the day of the reminder before the first payment.
  *
- * Firestore: users/<uid>.trialDay2SentFor, the end of the trial it was sent for.
+ * And one on day 21, for a coach who pays and has saved nothing since. Not
+ * possible on that day: until day 23. Not while a payment is open.
+ *
+ * Both once for each trial, and not for who has cancelled or unsubscribed. They
+ * count into the daily limit.
+ *
+ * Firestore: users/<uid>.trialDay2SentFor and trialDay21SentFor, the end of the
+ * trial it was sent for.
  */
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2026-09-30.endive' });   // pinned: see create-checkout-session.js
 const admin = require('firebase-admin');
@@ -32,8 +37,9 @@ const db = admin.firestore();
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
 const { hasSession, mustRest, LAST_SENT } = require('./_email-people');
 const { trialFacts } = require('./_trial-facts');
+const { isEnding } = require('./_subscription-state');
 
-const DAYS = [2, 3];
+const DAYS = [2, 3], LATER_DAYS = [21, 22, 23];
 const dayOf = ms => Math.floor(ms / 864e5);   // UTC
 
 async function hasCoach(uid, clubId) {
@@ -41,11 +47,23 @@ async function hasCoach(uid, clubId) {
   return docs.some(d => d.id !== uid);
 }
 
-// The trial as Stripe has it now. Somebody who cancelled in the billing portal
-// is still "trialing", with an end written down in one of two places.
+// Sessions stay on the coach's device, their number is all we know: more than on the
+// day of the first payment (sessionsWhenPaid, from webhook.js) means a new one. For
+// who paid before that was written down, any session counts as new.
+function savedSince(user) {
+  const paidAt = Date.parse(user.trialConvertedAt);
+  return (user.recentActivity || []).some(play => play.savedAt > paidAt) || (Number(user.sessionsCount) || 0) > (user.sessionsWhenPaid || 0);
+}
+
+// The subscription as Stripe has it now. Somebody who cancelled in the billing portal
+// keeps the status, with an end written down in one of two places.
+async function going(customer, status) {
+  const { data } = await stripe.subscriptions.list({ customer, status, limit: 10 });
+  return data.find(s => !isEnding(s));
+}
 async function runningTrial(customer, now) {
-  const { data } = await stripe.subscriptions.list({ customer, status: 'trialing', limit: 10 });
-  return data.find(s => s.trial_end * 1000 > now && !s.cancel_at_period_end && !s.cancel_at);
+  const trial = await going(customer, 'trialing');
+  return trial && trial.trial_end * 1000 > now ? trial : null;
 }
 
 async function send(template, email, facts) {
@@ -81,6 +99,26 @@ exports.handler = async () => {
         await recordBulkSend(db);
       } catch (e) {
         console.error(`Trial email for ${doc.id} not sent:`, e.message);
+      }
+    }
+
+    const paying = await db.collection('users').where('trialConverted', '==', true).get();
+    for (const doc of paying.docs) {
+      const user = doc.data();
+      if (budget <= 0 || user.unsubscribed || user.isTrialing || !user.stripeCustomerId || (user.plan !== 'pro' && user.plan !== 'club')
+          || !LATER_DAYS.includes(dayOf(now) - dayOf(Date.parse(user.trialStartedAt))) || mustRest(user, now) || savedSince(user)) { skipped++; continue; }
+      try {
+        const sub = await going(user.stripeCustomerId, 'active');
+        if (!sub || user.trialDay21SentFor === sub.trial_end) { skipped++; continue; }
+        const email = user.email || (await admin.auth().getUser(doc.id)).email;
+        if (!email) { skipped++; continue; }
+
+        await send('paidDay21', email);
+        await doc.ref.set({ trialDay21SentFor: sub.trial_end, [LAST_SENT]: now }, { merge: true });
+        sent++; budget--;
+        await recordBulkSend(db);
+      } catch (e) {
+        console.error(`Day 21 email for ${doc.id} not sent:`, e.message);
       }
     }
     console.log(`Trial emails: ${sent} sent, ${skipped} skipped`);

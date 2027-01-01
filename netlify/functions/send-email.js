@@ -364,7 +364,7 @@ const templates = {
 
   // First failure, ordinary renewal. Deliberately the gentlest mail in the
   // sequence: at this point nothing is lost, Stripe will try again, and the
-  // likeliest cause is a reissued card rather than anything the customer did.
+  // likeliest cause is that there was not enough money on that day.
   // Before 23 Dec 2026 nothing was sent until the second failure, which with
   // Stripe's own emails switched off meant days of silence after a decline.
   paymentFailedFirst: (email, planName = 'Pro', amountText = '', retryDate = '') => {
@@ -376,7 +376,7 @@ const templates = {
       label: 'Payment issue',
       labelColor: '#f59e0b',
       title: `Your ${planName} payment did not go through`,
-      body: `Your ${amount}${planName} payment was declined. That is almost always a reissued card or a bank limit rather than anything you did.<br><br>
+      body: `Your ${amount}${planName} payment was declined. Your bank said no this time. Often it is only the day. If another day of the month suits you better, answer this e-mail and we change it.<br><br>
              ${nextTry} There is nothing you need to do if the card is still good. If it has changed, updating it now saves the trouble later.`,
       ctaText: 'Check your card',
       ctaUrl: `${APP_URL}/courtdraw-app.html?billing=1`,
@@ -613,6 +613,15 @@ const templates = {
     ],
     button: 'Open the app', url: inApp(''), ...yourSubscription('pro', facts), always: true,
     footerNote: "You're receiving this because your CourtDraw Pro trial converted to a paid subscription.",
+  }),
+
+  // Day 21, for who pays and has saved nothing since (trial-emails.js)
+  paidDay21: (email) => letter(email, {
+    subject: 'Where did your team lose the ball last time?',
+    title: 'Where did your team lose the ball last time?',
+    parts: ['Draw that one moment in three steps and show it before the next training.'],
+    button: 'Draw it', url: inApp(''),
+    footerNote: "You're receiving this because you have CourtDraw Pro or Club.",
   }),
 
   // Sent when a Club trial checkout completes (no charge yet)

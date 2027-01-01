@@ -210,6 +210,59 @@ test('a second trial gets its own email on day 2', async () => {
   pro({ trialDay2SentFor: secs('2026-06-08T10:00:00Z') }); same((await daily('2027-01-13T09:30:00Z')).length, 1, 'second');
 });
 
+// ── Day 21 ────────────────────────────────────────────────────────────────────
+// Counted from the start of the trial like day 2, so here it is 1 February.
+const PAID = '2027-01-18T10:00:05Z', after = iso => Date.parse(iso);
+const pays = (more = {}, sub = {}, plan = 'month') => { world({ plan: plan === 'club' ? 'club' : 'pro', stripeCustomerId: 'cus_1', isTrialing: false, trialConverted: true, trialConvertedAt: PAID, trialConvertedFor: secs(END), sessionsWhenPaid: 0, trialStartedAt: START, trialEndsAt: END, ...more });
+  subs.sub_1 = subscription(plan, { status: 'active', ...sub }); };
+const proDay21 = { subject: 'Where did your team lose the ball last time?', title: 'Where did your team lose the ball last time?', button: 'Draw it', to: '/courtdraw-app.html', stop: true,
+  parts: ['Draw that one moment in three steps and show it before the next training.'] };
+const DAY21 = '2027-02-01T09:30:00Z';
+
+test('day 21: word for word, on that day and once, monthly, yearly and Club', async () => {
+  for (const plan of ['month', 'year', 'club']) {
+    pays({}, {}, plan); const got = []; for (let d = 0; d <= 20; d++) for (const m of await daily(new Date(after('2027-01-19T09:30:00Z') + d * DAY).toISOString())) got.push([new Date(clock).toISOString().slice(0, 10), m]);
+    same(got.map(([d]) => d), ['2027-02-01'], plan); reads(got[0][1], proDay21, plan); same(got[0][1].to, 'coach@x.com', 'to');
+    same([store.users.u1.trialDay21SentFor, store.users.u1.lastAutoEmailAt, Object.values(store.emailBudget)[0].count], [secs(END), after(DAY21), 1], 'written down, and counted for the day');
+  }
+});
+
+test('day 21 is only for who saved nothing since they pay', async () => {
+  const play = savedAt => ({ recentActivity: [{ name: 'x', sport: 'Football', savedAt }] });
+  for (const [what, user, n] of [['a play in the trial', play(after('2027-01-15T10:00:00Z')), 1], ['a play since', play(after('2027-01-20T10:00:00Z')), 0], ['a session in the trial', { sessionsCount: 2, sessionsWhenPaid: 2 }, 1],
+    ['a session since', { sessionsCount: 3, sessionsWhenPaid: 2 }, 0], ['a session, and nobody knows since when', { sessionsCount: 1, sessionsWhenPaid: undefined }, 0]]) {
+    pays(user); same((await daily(DAY21)).length, n, what);
+  }
+});
+
+test('the webhook writes down how many sessions there were on the day they pay', async () => {
+  for (const [count, want] of [[2, 2], [undefined, 0]]) { world({ sessionsCount: count }); await begins('month'); await goesOn('month'); same(store.users.u1.sessionsWhenPaid, want, String(count)); }
+});
+
+test('day 21 is not for who has cancelled, unsubscribed, or whose card has failed', async () => {
+  for (const [what, user, sub] of [['cancelled', {}, { cancel_at_period_end: true }], ['cancelled, as newer subscriptions say it', {}, { cancel_at: secs('2027-02-18T10:00:00Z') }], ['unsubscribed', { unsubscribed: true }, {}], ['the card failed', {}, { status: 'past_due' }],
+    ['the plan is over', { plan: 'free' }, { status: 'canceled' }], ['in a second trial', { isTrialing: true }, { status: 'trialing' }]]) {
+    pays(user, sub); same((await daily(DAY21)).length, 0, what);
+  }
+});
+
+test('day 21: no room, a refusal, no answer from Stripe or an email the day before means a day later, until day 23', async () => {
+  for (const [what, before, then] of [['limit', () => { store.emailBudget = { '2027-02-01': { count: 70 } }; }, () => {}], ['refused', () => { refuse = true; }, () => { refuse = false; }], ['Stripe', () => { broken = true; }, () => { broken = false; }],
+    ['another email', () => { store.users.u1.lastAutoEmailAt = after('2027-01-31T10:00:00Z'); }, () => {}]]) {
+    pays(); before(); same((await daily(DAY21)).length, 0, what); assert(!store.users.u1.trialDay21SentFor, `${what}: written down`); then(); same((await daily('2027-02-02T09:30:00Z')).length, 1, `${what}, a day later`);
+  }
+  pays(); same((await daily('2027-02-04T09:30:00Z')).length, 0, 'day 24');
+});
+
+// ── A failed renewal ──────────────────────────────────────────────────────────
+test('the first failed renewal: the new reason, and the date of the next try as before', async () => {
+  world({ plan: 'pro', stripeCustomerId: 'cus_1' }); subs.sub_1 = subscription('month', { status: 'past_due' }); at('2027-02-18T11:00:00Z');
+  await fire('invoice.payment_failed', { id: 'in_2', object: 'invoice', billing_reason: 'subscription_cycle', attempt_count: 1, next_payment_attempt: secs('2027-02-21T10:00:00Z'), customer: 'cus_1', customer_email: 'pays@x.com', amount_due: 600, currency: 'eur',
+    period_start: secs(END), period_end: secs('2027-02-18T10:00:00Z'), parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_1' } } });
+  const words = "Your €6 Pro payment was declined. Your bank said no this time. Often it is only the day. If another day of the month suits you better, answer this e-mail and we change it. We'll try the card again automatically on 21 February 2027. There is nothing you need to do if the card is still good. If it has changed, updating it now saves the trouble later.";
+  same(mails.length, 1, 'emails'); const m = mails[0]; same(m.subject, 'CourtDraw — your Pro payment did not go through', 'subject'); assert(seen(m).includes(words), seen(m)); assert(flat(m.text).includes(words), flat(m.text)); assert(/hello@courtdraw\.app/.test(m.from), `an answer goes to ${m.from}`);
+});
+
 // ── The monthly email ─────────────────────────────────────────────────────────
 test('the monthly email waits until the trial is over', async () => {
   world({ plan: 'pro', born: '2026-06-01T12:00:00Z', ...inTrial }); const run = when => quiet(async () => { at(when); const n = mails.length; await fn('weekly-digest.js')(); return mails.length - n; });

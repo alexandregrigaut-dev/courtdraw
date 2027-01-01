@@ -408,6 +408,7 @@ exports.handler = async (event) => {
             isTrialing:        false,
             trialConverted:    true,
             trialConvertedAt:  new Date().toISOString(),
+            sessionsWhenPaid:  Number(userData.sessionsCount) || 0,   // for trial-emails.js, day 21
             ...(sub.trial_end ? { trialConvertedFor: sub.trial_end } : {}),
           });
           if (userEmail) {
