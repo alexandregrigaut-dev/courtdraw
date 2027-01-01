@@ -146,6 +146,34 @@ test('its two buttons do what they say', async () => {
   o = await open('narrowest phone', { court: 'handball' }); await sent(o.page); await draw(o.page); await rowSays(o.page, /free/, 'save'); await o.page.locator('#board-strip button', { hasText: 'Save' }).click(); await o.page.locator('#modal-save-quick').waitFor(); assert(!await row(o.page), 'Save'); assert((await events(o.page, 'save_dialog_opened'))[0]?.source === 'message', JSON.stringify(await events(o.page, 'save_dialog_opened'))); await o.ctx.close();
 });
 
+// ── Once more, when the hand has rested ──
+const three = async page => { for (const y of [200, 300, 400]) { await draw(page, [300, y], [560, y + 60]); await page.clock.runFor(1500); } };
+const gone = page => page.clock.runFor(7500);   // the first time is over, ten seconds of rest are not
+const AGAIN = /^(Half and full court are |This court is )?[Yy]ours, free\./;
+test('after the third arrow the line with Share and Save comes once more when the hand has rested for ten seconds', async () => {
+  for (const size of [...HAND, 'computer']) for (const c of ['basketball_half', 'tennis_singles']) {
+    const { ctx, page } = await open(size, { court: c }); await page.clock.install(); await sent(page); const box = await court(page); await three(page); await gone(page); assert(!await row(page), `${size}: the first one stays`);
+    await draw(page, [320, 320], [500, 420]); await page.clock.runFor(8500); assert(!await row(page), `${size}: too early`); await page.clock.runFor(3000); const r = await row(page); assert(r && AGAIN.test(r.words) && r.buttons.join() === 'Share,Save' && !r.bad, `${size}, ${c}: ${JSON.stringify(r)}`); assert(await court(page) === box, `${size}: the court moved`);
+    await page.clock.runFor(8500); assert(!await row(page), `${size}: it stays`); await draw(page, [320, 260], [500, 300]); await page.clock.runFor(30000); assert(!await row(page), `${size}: a third time`);
+    const e = await events(page, 'share_line_again'); assert(e.length === 1 && e[0].objects_count === 4, JSON.stringify(e)); fine(page); await ctx.close();
+  }
+});
+test('not for two arrows, not while they draw or hold the board, and not over a window', async () => {
+  const { ctx, page } = await open('phone', { court: 'handball' }); await page.clock.install(); await draw(page); await draw(page, [300, 350], [560, 400]); await gone(page); await page.clock.runFor(30000); assert(!await row(page), 'for two');
+  await draw(page, [320, 300], [520, 380]); for (let i = 0; i < 5; i++) { await page.clock.runFor(7000); await draw(page, [300, 200 + i * 40], [500, 240 + i * 40]); assert(!await row(page), 'while they draw'); }
+  const finger = type => page.evaluate(t => canvas.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 9, pointerType: 'touch', isPrimary: false })), type);
+  await page.clock.runFor(5000); await finger('pointerdown'); await page.clock.runFor(25000); assert(!await row(page), 'a finger is down'); await finger('pointerup'); await page.clock.runFor(5000);
+  await page.evaluate(() => openModal('modal-court-picker')); await page.clock.runFor(25000); assert(!await row(page), 'over a window'); await page.evaluate(() => closeModal('modal-court-picker')); await page.clock.runFor(11000); assert(AGAIN.test((await row(page))?.words), 'not after the window'); fine(page); await ctx.close();
+});
+test('not for who has sent or saved the play or was just reminded, and not on a play of ours', async () => {
+  for (const [what, act] of [['saved', () => { openSaveDialog(); quickSaveTactic(); }], ['sent', () => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } }); shareLink(); }], ['cleared', () => clearBoard()], ['Pro', () => { state.isPro = true; }]]) {
+    const { ctx, page } = await open('phone', { court: 'basketball_half' }); await page.clock.install(); await three(page); await gone(page); await page.evaluate(act); await page.clock.runFor(40000); assert(!AGAIN.test((await row(page))?.words || ''), what); await ctx.close();
+  }
+  const r = await open('phone', { court: 'basketball_half' }); await r.page.clock.install(); await sent(r.page); await three(r.page); await gone(r.page); await leaveAndComeBack(r.page); assert(/^Keep this play/.test((await row(r.page))?.words), 'no reminder'); await r.page.clock.runFor(40000); assert(!(await events(r.page, 'share_line_again')).length, 'after the reminder'); await r.ctx.close();
+  const q = await open('phone', { court: 'basketball_half' }); await q.page.clock.install(); for (const y of [200, 300, 400]) await draw(q.page, [300, y], [560, y + 60]); await q.page.clock.runFor(1500); assert(AGAIN.test((await row(q.page))?.words), 'the first time'); await q.page.clock.runFor(40000); assert(!await row(q.page), 'the hand rested while it was there'); await q.ctx.close();
+  const { ctx, page } = await open('phone', { court: 'basketball_half' }); await page.clock.install(); await draw(page); await gone(page); await library(page, 'basketball_give_and_go'); await page.clock.runFor(40000); assert(!AGAIN.test((await row(page))?.words || ''), 'a play of ours'); await ctx.close();
+});
+
 test('who has just saved or sent the play is not asked to do it', async () => {
   const { ctx, page } = await open('phone', { court: 'padel' }); await page.clock.install(); await page.evaluate(() => { openSaveDialog(); quickSaveTactic(); }); assert(!await row(page), 'the first words are still there'); for (let i = 0; i < 19 && !await row(page); i++) await page.clock.runFor(1000); await rowSays(page, /^This court is yours, free\.$/, 'after a save'); assert(!(await row(page)).buttons.length, 'asked all the same'); await ctx.close();
 });
@@ -231,11 +259,14 @@ test('no reminder after a share or a save, for a play of ours, or on a shared bo
 });
 
 const first = () => new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// Who makes it, small: read in full, no wider than its window, a place of its own.
+const coach = async (page, where) => { const e = page.locator(`#modal-paywall ${where} .pw-made-by`); assert(await e.innerText() === 'CourtDraw is made by a tennis coach.', `${where}: ${await e.innerText()}`); await e.scrollIntoViewIfNeeded(); const bad = await e.evaluate(n => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return n.querySelector('a') ? 'a link' : r.left < 0 || r.right > innerWidth || n.scrollWidth > n.clientWidth ? 'cut' : parseFloat(s.fontSize) > 12.5 || parseFloat(s.fontSize) < 11 ? s.fontSize : ''; }); assert(!bad, `${where}: ${bad}`); };
 test('before Stripe a coach knows: a card, nothing today, the day and the price of the first payment, and how to cancel', async () => {
   for (const size of ['narrowest phone', 'phone', 'computer']) {
-    const { ctx, page } = await open(size); await page.evaluate(() => openPaywall('x', 'button')); const note = page.locator('.pw-price-note'); assert(await note.innerText() === `€0 today. The trial starts with a card. Cancel before ${first()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`, await note.innerText());
+    const { ctx, page } = await open(size); await page.evaluate(() => openPaywall('x', 'button')); const note = page.locator('.pw-price-note'); assert(await note.innerText() === `€0 today. The trial starts with a card. Cancel before ${first()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`, await note.innerText()); await coach(page, '.pw-sec-row');
     for (const [plan, name, price] of [['proMonthly', 'Pro', '€6 on DAY, then every month'], ['proYearly', 'Pro', '€49 on DAY, then every year'], ['club', 'Club', '€99 on DAY, then every year']]) {
-      await page.evaluate(p => { openPaywall('x', 'button'); startCheckout(p); }, plan); const says = (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' '); assert(says.startsWith(`Your 7-day free ${name} trial: create your account, then add a card on the next page. €0 today. First payment: ${price.replace('DAY', first())}, unless you cancel before.`), says); assert(!/starts a|account starts/i.test(says), says);
+      await page.evaluate(p => { openPaywall('x', 'button'); startCheckout(p); }, plan); const says = (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' '); assert(says.startsWith(`Your 7-day free ${name} trial: create your account, then add a card on the next page. €0 today. First payment: ${price.replace('DAY', first())}, unless you cancel before. We e-mail you 3 days before.`), says); assert(!/starts a|account starts/i.test(says), says);
+      assert(await page.locator('#paywall-signin .pw-signin-title').textContent() === 'Two short steps: your account, then your card', 'the title'); await coach(page, '#paywall-signin');
     }
     fine(page); await ctx.close();
   }
