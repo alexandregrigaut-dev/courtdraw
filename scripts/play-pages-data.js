@@ -3207,7 +3207,7 @@ const PLAY_PAGES = [
     title: 'Beach Tennis Serve: Down the Middle | CourtDraw',
     description: 'The serve in beach tennis: a moving diagram of the ball between the two receivers, the way forward of the serving pair and the first volley.',
     h1: 'Beach Tennis Serve: Down the Middle and Forward Together',
-    when: 'Use it as your normal serve. There is no second one, so the first ball has to be safe and still make them think.',
+    when: 'Use it as your normal serve. There is no second one, so it must be safe and still make them think.',
     key: 'Blue serves: A1 stands behind the baseline, and A2 waits well back. Red receives with B1 and B2, more than three metres from the net. B1 stands still here.',
     beats: [
       { steps: [{ do: [0], say: 'A1 serves between the two receivers.' }, { do: [1], say: 'B2 takes it and leaves the side open.' }] },
@@ -3682,7 +3682,7 @@ const PLAY_PAGES = [
     related: ['padbol_set_smash', 'padbol_empty_corner', 'padbol_back_wall'],
   },
   {
-    id: 'racquetball_drive_serve', sport: 'racquetball', slug: 'drive-serve', name: 'Drive Serve to the Back Corner',
+    id: 'racquetball_drive_serve', sport: 'racquetball', larger: 1.05, slug: 'drive-serve', name: 'Drive Serve to the Back Corner',
     title: 'Racquetball Drive Serve: Back Corner | CourtDraw',
     description: 'The drive serve in racquetball: a moving diagram of the low serve into the back corner, the weak return and the winning shot, with points and mistakes.',
     h1: 'Racquetball Drive Serve, Step by Step',
@@ -4615,7 +4615,7 @@ const PLAY_PAGES = [
     title: 'Rugby League Tap Play: The Wall Pass | CourtDraw',
     description: 'A rugby league tap play in four steps: a strong runner turns the back to the defence, one player fakes wide and the next breaks through.',
     h1: 'Rugby League Set Play: Tap, Turn and Burst',
-    when: 'Use it after a 40-20 kick of your own team, when the mark is ten to twenty metres from the red goal line.',
+    when: 'Use it after your own 40-20 kick, when the mark is 10 to 20 metres from the red goal line.',
     key: 'Blue restarts with a tap. 9 is at the mark with the ball in the hands, 13 is the wall, 7 makes the fake, 11 is the one who breaks through. The red line is made of 1, 2, 3 and 4, and F is behind it. Nobody else of the 26 is drawn. 9 and red 1 stand still here.',
     beats: [
       { steps: [{ do: [0], say: '9 taps the ball with the foot and gives it to 13.' }, { do: [1], say: '13 runs at red 3.' }, { do: [2], say: 'Red 2 rushes up.' }, { do: [3], say: 'Red 3 does the same.' }] },
