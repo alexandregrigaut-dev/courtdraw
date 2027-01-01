@@ -167,7 +167,7 @@ test('a play page counts a free play once, after consent only', async () => {
 });
 
 // ── The words ──
-const N = String(LIBRARY.length), FREE = 'Watch 2 plays in each of 15 sports move, step by step', PRO = `Watch all ${N} plays move, step by step`;
+const N = String(LIBRARY.length), FREE = `Watch 2 plays in each of ${SPORTS_OF.length} sports move, step by step`, PRO = `Watch all ${N} plays move, step by step`;
 test('no text says that all plays move for free', () => {
   const wrong = [/every play move[^.]*free/i, /\b(all \d+|\d+)( ready-made)? plays?\b(?! in each of)[^.]*(move|watch)[^.]*\bfree\b(?! (to open|plan))/i, /free to open and to watch/i, /watch them move[^.]*free/i, /six moves, step by step, free/i, /plays to watch, step by step/i, /watch all \d+ plays move[^.]*free/i, /\bfree plan\b[^.;]*\ball \d+ plays move/i];
   for (const f of files()) { const t = words(read(f)); for (const re of wrong) for (const s of t.split(/(?<=[.!?])\s/)) { const m = s.match(re); assert(!m, `${f}: ${m?.[0].slice(0, 160)}`); } }
@@ -192,7 +192,7 @@ test('a sport with only its two free plays does not say that Pro moves more of t
 });
 test('the free numbers in the texts are counted too', async () => {
   const { counted } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs')).href); const some = LIBRARY.filter(p => p.sport !== 'Tennis').slice(0, 40).filter(p => p.sport === 'Football' || p.sport === 'Basketball'), three = [...FREE_MOVES, 'football_build_up', 'basketball_horns'];
-  same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', LIBRARY), `Watch 2 plays in each of 15 sports move, ${FREE_MOVES.length} of them move free`, 'today'); same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', some, three), 'Watch 3 plays in each of 2 sports move, 6 of them move free', 'another day'); let threw = false; try { counted('Watch 2 plays in each of 14 sports move', LIBRARY, FREE_MOVES.slice(1)); } catch { threw = true; } assert(threw, 'a sport with fewer');
+  same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', LIBRARY), `Watch 2 plays in each of ${SPORTS_OF.length} sports move, ${FREE_MOVES.length} of them move free`, 'today'); same(counted('Watch 2 plays in each of 14 sports move, 28 of them move free', some, three), 'Watch 3 plays in each of 2 sports move, 6 of them move free', 'another day'); let threw = false; try { counted('Watch 2 plays in each of 14 sports move', LIBRARY, FREE_MOVES.slice(1)); } catch { threw = true; } assert(threw, 'a sport with fewer');
 });
 
 test('on a play page the way into the app carries the Pro mark for a Pro play, a free one has none', async () => {

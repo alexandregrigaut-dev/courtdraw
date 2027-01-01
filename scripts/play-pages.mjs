@@ -20,7 +20,7 @@ const SITE = 'https://courtdraw.app';
 // for who has Pro. What moves stands in their page too: the app takes it from there.
 const moves4all = page => FREE_MOVES.includes(page.id);
 // What the lines are called: a serve is not a pass.
-const BALL = { ...Object.fromEntries(HANDS_OFF.map(s => [s, 'Ball'])), badminton: 'Shuttle' }, SHOT = { volleyball: 'Attack', badminton: 'Smash' };
+const BALL = { ...Object.fromEntries(HANDS_OFF.map(s => [s, 'Ball'])), badminton: 'Shuttle' }, SHOT = { volleyball: 'Attack', badminton: 'Smash' }, RUN = { 'water-polo': 'Swim' };
 
 // ── The movement ──
 // What moves in every beat, as points on the board: the players, and the ball,
@@ -334,7 +334,7 @@ ${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = 
 function gridOf(page, play) {
   const moves = movesOf(page, play);
   const steps = page.beats.flatMap((b, k) => b.steps.map(s => `          <li data-b="${k}">${esc(s.say)}</li>`));
-  const lines = [['run', 'Run'], ['pass', BALL[page.sport] || 'Pass'], ['shot', SHOT[page.sport] || 'Shot']].filter(([k]) => play.objects.some(o => (o.type === 'dashed-arrow' ? 'run' : o.color === '#22c55e' ? 'shot' : 'pass') === k));
+  const lines = [['run', RUN[page.sport] || 'Run'], ['pass', BALL[page.sport] || 'Pass'], ['shot', SHOT[page.sport] || 'Shot']].filter(([k]) => play.objects.some(o => (o.type === 'dashed-arrow' ? 'run' : o.color === '#22c55e' ? 'shot' : 'pass') === k));
   return `    <div class="pl-grid">
       <div>
         <div class="pl-board${moves4all(page) ? `" data-play="${page.id}` : ' still'}">
