@@ -272,7 +272,7 @@ for (const plan of ['', 'isPro', 'isClub']) test(`${plan || 'free'}: the play bu
   const changes = { 'a player moved': () => { state.tokenPositions[0].pct = [0.3, 0.3]; renderTokensFromState(); }, 'a line more': () => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); }, 'another name': () => { state.tokenPositions[0].label = 'X'; }, 'a line less': () => { state.objects.pop(); }, 'changed and saved': () => { state.objects.pop(); boardIsKept(); } };
   for (const [what, change] of Object.entries(changes)) {
     await onBoard(page, id); await page.evaluate(change); await page.waitForTimeout(50); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
-    assert(!a.window && !a.pro && (plan ? /at least 2 phases/ : /^Step 2\. Move your players, then press Play\.$/).test(a.toast), `${what}: ${JSON.stringify(a)}`); await page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
+    assert(!a.window && !a.pro && (plan ? /^Add a second step to see it move: tap \+ Step\.$/ : /^Now draw where they finish, then press Play\.$/).test(a.toast), `${what}: ${JSON.stringify(a)}`); await page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
   }
   // A second phase: it plays, with Pro and as the one free moving play.
   await onBoard(page, id); await page.evaluate(() => { saveCurrentPhase(); state.phases.push(phaseNow()); updatePhaseUI(); }); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
@@ -288,7 +288,7 @@ test('an undone change, a reload and a saved copy are unchanged plays', async ()
   await page.waitForTimeout(900); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); if (!await page.evaluate(() => !!_stepsOnBoard())) await onBoard(page, id); await page.click('#btn-play-anim'); await ready(page); await ctx.close();
 });
 test('an empty board, and a play without steps, go on with step 2', async () => {
-  const { ctx, page } = await open('computer'); await page.locator('#board-area').click({ position: { x: 200, y: 200 } }); await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); const two = a => !a.pro && !a.window && a.toast === 'Step 2. Move your players, then press Play.'; await page.click('#btn-play-anim'); assert(two(await asked(page)), 'an empty board');
+  const { ctx, page } = await open('computer'); await page.locator('#board-area').click({ position: { x: 200, y: 200 } }); await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); const two = a => !a.pro && !a.window && a.toast === 'Now draw where they finish, then press Play.'; await page.click('#btn-play-anim'); assert(two(await asked(page)), 'an empty board');
   await page.evaluate(() => { document.getElementById('toast').classList.remove('show'); }); await onBoard(page, 'volleyball_51_rotation'); await page.evaluate(() => { state.freeCourt = state.courtId; }); await page.click('#btn-play-anim'); const a = await asked(page); assert(two(a), JSON.stringify(a)); await ctx.close();
 });
 

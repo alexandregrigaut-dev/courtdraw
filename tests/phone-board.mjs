@@ -286,14 +286,14 @@ test('in a narrow window on a computer, pinned bars leave no strip for the card,
   await ctx.close();
 });
 
-test('"+ Phase" is whole and can be tapped, with one phase or many', async () => {
+test('"+ Step" is whole and can be tapped, with one step or many', async () => {
   for (const size of [[320, 640], [360, 740], [390, 760], [430, 932], [568, 320], [844, 390]]) for (const pro of [false, true]) {
     const { ctx, page } = await open(size, { courtdraw_free_court: 'padel', ...LATER });
     await closeAll(page);
     for (const phases of [1, 2, 8]) {
       await page.evaluate(([pro, n]) => {
         state.isPro = pro; while (state.phases.length < n) state.phases.push(JSON.parse(JSON.stringify(state.phases[0])));
-        updatePhaseUI(); document.getElementById('btn-add-phase').textContent = pro ? '+ Phase' : '+ Phase 🔒';
+        updatePhaseUI(); document.getElementById('btn-add-phase').textContent = pro ? '+ Step' : '+ Step 🔒';
       }, [pro, phases]);
       await setBars(page, true);
       for (const left of [0, 9999]) {
