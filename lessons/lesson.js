@@ -140,6 +140,7 @@
     stepsOf: id => ({ inApp: true, free: true, href: id }), _stepsPage: async id => Number(id.slice(7)), stepsFrom: i => ({ moves: parts[i].moves, read: parts[i].read, drawings: copies(i) }),
     fitDrawing, showToast: () => {}, screenOf: () => document.fullscreenElement || document.webkitFullscreenElement, sessionBuilder: { iconOf: kind => ICONS[kind] || '' },
     setPageColor: () => {},   // this page has the color of the class view
+    countSession: () => {},   // a lesson is not one of their training sessions
   };
   // On a large screen the sentence of the step that moves stands beside the drawing, as in the film.
   let view = null;
