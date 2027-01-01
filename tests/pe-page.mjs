@@ -117,7 +117,7 @@ test('from a small phone to a computer: button and board on the first screen, no
 
 test('every button opens what it says', async b => {
   const { ctx, p } = await open(b, [390, 844]);
-  const to = await p.evaluate(() => ({ board: [...document.querySelectorAll('nav .btn-primary, .sp-hero .btn-primary, .sp-cta .btn-primary')].map(a => a.getAttribute('href')), courts: [...document.querySelectorAll('.sport')].map(a => a.getAttribute('href')) }));
+  const to = await p.evaluate(() => ({ board: [...document.querySelectorAll('nav .btn-primary, .sp-hero .btn-primary, .sp-cta .btn-primary')].map(a => a.getAttribute('href')), courts: [...document.querySelectorAll('.pe-courts .sport')].map(a => a.getAttribute('href')) }));
   assert(to.board.length === 3 && to.board.every(h => h === '/app?courts=1'), to.board.join()); assert(to.courts.join() === SIX.map(c => `/app?court=${c}`).join(), to.courts.join());
   await p.click('.sp-hero .btn-primary'); await p.waitForFunction(() => document.querySelector('#modal-court-picker.open'));
   for (const court of SIX) {

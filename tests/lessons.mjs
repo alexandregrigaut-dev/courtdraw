@@ -26,17 +26,18 @@ const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-// The same folder with the setting for Pro on: those pages are made here and are in no file.
-const PRO_ON = new Map(files(ROOT, () => {}, true));
+// Once as it is for everybody, and once with every lesson complete: the drawings, the film and
+// the class view of all lessons are looked at there. Those pages are in no file.
+const PRO_ON = new Map(files(ROOT, () => {}, true)), ALL_OPEN = files(ROOT, () => {}, false);
 const serve = made => http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')), text = made?.get(path.relative(ROOT, f));
   if (text) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(text); }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('not found'); }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r);
 });
-const srv = serve(), pro = serve(PRO_ON);
+const srv = serve(new Map(ALL_OPEN)), pro = serve(PRO_ON);
 await Promise.all([srv, pro].map(s => new Promise(r => s.listen(0, '127.0.0.1', r))));
-const BASE = `http://127.0.0.1:${srv.address().port}`, PRO_BASE = `http://127.0.0.1:${pro.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files(), LIST = 'lessons/index.html', LESSONS = made.filter(([f]) => f !== LIST && !f.startsWith('lessons/test/'));
+const BASE = `http://127.0.0.1:${srv.address().port}`, PRO_BASE = `http://127.0.0.1:${pro.address().port}`, AT = '/lessons/basketball/pass-and-move/', made = files(), LIST = 'lessons/index.html', LESSONS = ALL_OPEN.filter(([f]) => f !== LIST && !f.startsWith('lessons/test/'));
 const SAMPLE = JSON.parse(read('lessons/data/basketball/pass-and-move.json')), copy = change => { const l = structuredClone(SAMPLE); change(l); return l; };
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
 
@@ -131,21 +132,25 @@ once('numbers stand on no player and no ball', () => {
   }
 });
 
-// ── Not open yet ──
-once('while the switch is off nothing leads to a lesson, and search engines stay away', () => {
-  for (const [f, text] of made) if (f.startsWith('lessons/test/')) assert(/content="noindex/.test(text) && text.includes('/404.html'), `${f} is open`);
-  if (LIVE) return;
-  for (const [f, text] of made) assert(/<meta name="robots" content="noindex/.test(text) && !/rel="canonical"/.test(text), f);
-  const all = (dir = '.') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|lessons|\.)/.test(f.name) ? [] : f.isDirectory() ? all(path.join(dir, f.name)) : /\.(html|xml|txt|js|toml|json)$/.test(f.name) ? [path.join(dir, f.name)] : []));
-  const links = all().filter(f => /["'(>]\s*(https:\/\/courtdraw\.app)?\/lessons\//.test(read(f))); same(links, [], 'these lead to the lessons');
+// ── Open ──
+once('search engines find every lesson, and neither the test page nor the part that is Pro', () => {
+  assert(LIVE, 'the switch is off'); const map = [...read('sitemap.xml').matchAll(/<loc>https:\/\/courtdraw\.app(\/lessons\/[^<]*)/g)].map(m => m[1]).sort(), at = f => `/${f.replace('index.html', '')}`;
+  const hidden = f => f.startsWith('lessons/test/') || f.endsWith('rest.html');
+  for (const [f, text] of made) { same(/<meta name="robots" content="noindex/.test(text), hidden(f), `${f}: noindex`); same(text.includes(`<link rel="canonical" href="https://courtdraw.app${at(f)}" />`), !hidden(f), `${f}: canonical`); }
+  same(map, made.filter(([f]) => !hidden(f)).map(([f]) => at(f)).sort(), 'the sitemap');
 });
-test('on courtdraw.app a lesson does not open', async () => {
-  if (LIVE) return;
+once('the homepage, the page for PE teachers and the app lead to the lessons, and name them in the right list', () => {
+  const pages = ['index.html', 'pe-teachers/index.html'], count = LESSONS.length, free = [...PRO_ON.get(LIST).matchAll(/free-tag/g)].length;
+  for (const f of [...pages, 'courtdraw-app.html', 'llms.txt']) { const text = read(f); assert(/(href="|\()(https:\/\/courtdraw\.app)?\/lessons\/["#)]/.test(text), `${f} has no link`); for (const m of text.matchAll(/(?:"|\()(?:https:\/\/courtdraw\.app)?\/(lessons\/[^"#)]*)/g)) assert(fs.existsSync(path.join(ROOT, m[1], 'index.html')), `${f}: ${m[1]}`); }
+  for (const f of pages) { const [, a, b] = read(f).split('<div class="plans">')[1].split(/<h3 class="plan-name">/); assert(a.includes(`<li>${free} ready-made PE lessons</li>`) && b.includes(`<li>All ${count} ready-made PE lessons</li>`), `${f}: the lists`); }
+  assert(read('courtdraw-app.html').includes(`All ${count} ready-made PE lessons`), 'the list in the app');
+  for (const a of read('pe-teachers/index.html').matchAll(/href="\/(lessons\/\w+\/[^"]*)"/g)) assert(!PRO_ON.has(`${a[1]}rest.html`), `${a[1]} is not free`);
+});
+test('on courtdraw.app a lesson opens, and the test page does not', async () => {
   const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
-  for (const host of ['courtdraw.app', 'www.courtdraw.app']) {
-    await ctx.route(u => u.hostname === host, r => { const p = new URL(r.request().url()).pathname, f = path.join(ROOT, p.replace(/\/$/, '/index.html')); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'text/plain' }) : r.fulfill({ status: 404, body: '' }); });
-    await page.goto(`https://${host}${AT}`).catch(() => {}); await page.waitForURL(`https://${host}/404.html`, { timeout: 8000 });
-  }
+  await ctx.route('**', r => { const u = new URL(r.request().url()), f = path.join(ROOT, u.pathname.replace(/\/$/, '/index.html')); return u.hostname === 'courtdraw.app' && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'text/plain' }) : r.fulfill({ status: 404, body: '' }); });
+  for (const at of ['/lessons/', AT, LOCKED]) { await page.goto(`https://courtdraw.app${at}`); await page.waitForTimeout(300); same(page.url(), `https://courtdraw.app${at}`, 'where it leads'); assert(await page.locator('h1').first().isVisible(), at); }
+  await page.goto('https://courtdraw.app/lessons/test/three-courts/').catch(() => {}); await page.waitForURL('https://courtdraw.app/404.html', { timeout: 8000 });
   await ctx.close();
 });
 
@@ -264,12 +269,12 @@ for (const size of Object.keys(SCREENS)) test(`${size}: the list shows every les
   await page.click('.sports a[href="#all"]'); same((await seen()).length, LESSONS.length, 'all again'); await close(o);
 });
 once('every card leads to a lesson, and the test page is not in the list', () => {
-  const text = made.find(([f]) => f === LIST)[1], to = [...text.matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`).sort(); same(to, LESSONS.map(([f]) => f).sort(), 'links'); assert(!text.includes('lessons/test'), 'the test page'); assert(/<title>PE Lesson Plans with Moving Drills/.test(text), 'title');
+  const text = PRO_ON.get(LIST), to = [...text.matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`).sort(); same(to, LESSONS.map(([f]) => f).sort(), 'links'); assert(!text.includes('lessons/test'), 'the test page'); assert(/<title>PE Lesson Plans with Moving Drills/.test(text), 'title');
 });
 
 // ── Free and Pro ── with the setting on.
 // Firebase as the page sees it: who is signed in, and what is in their document; null: it cannot be read.
-const LOCKED = '/lessons/basketball/stop-and-shoot/', BUTTONS = ['#watch', '#show', '#use', '#print'];
+const LOCKED = '/lessons/basketball/stop-and-shoot/', BUTTONS = ['#watch', '#show', '#print'];
 const visitor = (user, { kept = user, storage = {} } = {}) => async ctx => {
   ctx.asked = []; ctx.user = user;
   await ctx.addInitScript(([kept, storage]) => { if (kept) localStorage.setItem('firebase:authUser:x:[DEFAULT]', JSON.stringify({ uid: 'coach' })); for (const [k, v] of Object.entries(storage)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); window.print = () => { window.printed = true; }; }, [kept !== undefined, storage]);
@@ -317,11 +322,6 @@ test('Pro: in a hall without internet the plan of last time counts, and one that
 });
 
 // ── Use and print ──
-test('"Use this lesson" shows the blocks and says that nothing is saved', async () => {
-  const o = await open('smallest phone'), { page } = o; await page.click('#use');
-  same(await page.locator('#use-box li').count(), 7, 'lines'); same(await page.evaluate(() => document.querySelector('#use-box').scrollTop), 0, 'it opens at its end'); assert(/nothing is saved/.test(await page.locator('#use-box').textContent()), 'it does not say so'); assert(await page.evaluate(() => { const b = document.querySelector('#use-box').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }), 'it does not fit');
-  await page.locator('#use-box .btn').click(); assert(!await page.evaluate(() => document.querySelector('#use-box').open), 'still open'); await close(o);
-});
 test('"Print" gives one page, on A4 and on Letter, with every drawing', async () => {
   const o = await open('iPhone'), { page } = o;
   await page.evaluate(() => { window.print = () => { window.printed = true; }; }); await page.click('#print'); assert(await page.evaluate(() => window.printed), 'nothing is printed');

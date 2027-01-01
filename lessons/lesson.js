@@ -7,7 +7,7 @@
 // Club, unlock() takes the rest from rest.html, and the page starts again as a whole one.
 (function start() {
   const $ = (q, on = document) => on.querySelector(q), $$ = (q, on = document) => [...on.querySelectorAll(q)];
-  const lesson = JSON.parse($('#lesson').textContent), parts = lesson.parts, film = $('#film'), useBox = $('#use-box');
+  const lesson = JSON.parse($('#lesson').textContent), parts = lesson.parts, film = $('#film');
   const boardOf = i => $(`[data-board="${i}"]`), moving = parts.map((p, i) => (p.moves ? i : -1)).filter(i => i >= 0);
   const sayAt = (p, beat) => p.says.find(s => beat <= s.last) || p.says.at(-1);
 
@@ -29,7 +29,7 @@
     const step = () => { m.next(); const s = sayAt(p, at); if (at < s.last) m.more = setTimeout(step, p.moves.beats[at].ms + 250); };
     $(`[data-step="${i}"]`).onclick = () => { asked.add(i); clearTimeout(m.more); rest(i); step(); };
   }
-  const busy = () => film.open || useBox.open || !!$('#session-run.open');
+  const busy = () => film.open || !!$('#session-run.open');
   if (window.IntersectionObserver) {
     const seen = new IntersectionObserver(all => {
       for (const { target, isIntersecting } of all) {
@@ -44,13 +44,13 @@
   // For who has no Pro the buttons lead to what Pro gives. Nobody is told to pay before it
   // is known what they have, or when it could not be found out.
   function locked() {
-    const says = $('.plan-says'), all = ['#watch', '#show', '#use', '#print'];
+    const says = $('.plan-says'), all = ['#watch', '#show', '#print'];
     let opening = null;
     const unlock = () => opening ||= fetch('rest.html').then(r => (r.ok ? r.text() : Promise.reject())).then(text => {
       const whole = new DOMParser().parseFromString(text, 'text/html');
       rest(); for (const i of moving) { clearTimeout(motions[i].more); if (motions[i].playing()) motions[i].stop(); }
       for (const q of ['.sheet', '#lesson', 'main']) $(q).replaceWith(document.importNode($(q, whole), true));
-      for (const q of ['#film', '#use-box']) $('.screen').after(document.importNode($(q, whole), true));
+      $('.screen').after(document.importNode($('#film', whole), true));
       start(); return true;
     }).catch(() => { opening = null; return false; });
     for (const q of all) $(q).onclick = async () => {
@@ -155,9 +155,6 @@
   const early = () => setTimeout(() => classView().catch(() => {}), 300);
   if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
 
-  // ── Use and print ──
-  $('#use').onclick = () => { rest(); useBox.showModal(); };
-  $('#use-box .btn').onclick = () => useBox.close();
-  useBox.onclick = e => { if (e.target === useBox) useBox.close(); };
+  // ── Print ──
   $('#print').onclick = () => { rest(); window.print(); };
 })();

@@ -132,7 +132,7 @@ test('the use of a button is counted with its name, after consent only', async (
 });
 
 // ── The paywall ──
-const COURTS_TILE = 'WIDE 🏟 All 38 courts', WATCH = `WIDE 👀 Watch all ${NUMBER} plays move`, ANIMATE = 'WIDE ▶️ Animate your own plays', SMALL = [`Change all ${NUMBER} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Training Sessions', 'Unlimited saves', 'Clean pictures and PDF'], PUBLISH = 'Publish to the library';
+const COURTS_TILE = 'WIDE 🏟 All 38 courts', WATCH = `WIDE 👀 Watch all ${NUMBER} plays move`, ANIMATE = 'WIDE ▶️ Animate your own plays', SMALL = [`Change all ${NUMBER} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Training Sessions', 'All 20 ready-made PE lessons', 'Unlimited saves', 'Clean pictures and PDF'], PUBLISH = 'Publish to the library';
 const wall = page => page.evaluate(() => { const cells = [...document.querySelectorAll('#modal-paywall .pw-cell')].filter(c => c.getClientRects().length).map(c => { const b = c.getBoundingClientRect(); return { name: c.querySelector('.pw-feat').innerText.trim(), wide: b.width > c.parentNode.clientWidth * .8, t: b.top, l: b.left }; }), small = cells.filter(c => !c.wide).length;
   return { title: document.getElementById('paywall-hero-title').textContent, why: document.getElementById('paywall-reason').textContent, list: [...cells].sort((a, b) => a.t - b.t || a.l - b.l).map(c => (c.wide ? 'WIDE ' : '') + c.name), read: cells.map(c => (c.wide ? 'WIDE ' : '') + c.name), even: small % 2 === 0, also: !!document.getElementById('pw-also').getClientRects().length }; });
 const WALLS = {
@@ -150,7 +150,7 @@ const WALLS = {
 };
 for (const [from, [act, title, first]] of Object.entries(WALLS)) test(`the paywall from ${from}: its headline, its feature first, an even list`, async () => {
   for (const size of ['iPhone', 'smallest phone', 'computer']) { const { ctx, page } = await open(size, '/app?court=basketball_half'); await page.evaluate(act); await page.waitForTimeout(200); const w = await wall(page); same(w.title, title, 'the headline');
-    const want = first === 'animation' ? [ANIMATE, COURTS_TILE, WATCH, ...SMALL] : first.length ? around(first) : [COURTS_TILE, WATCH, ANIMATE, ...SMALL];
+    const want = first === 'animation' ? [ANIMATE, COURTS_TILE, WATCH, ...SMALL, PUBLISH] : first.length ? around(first) : [COURTS_TILE, WATCH, ANIMATE, ...SMALL, PUBLISH];
     same(w.list, want, 'the list'); same(w.read, want, 'the order for a screen reader'); assert(w.even, 'an empty place'); same(w.also, !w.list.includes(PUBLISH), 'the library is named once'); assert(!/undefined|null/.test(w.why) && w.why.length > 20, w.why);
     const wide = await page.evaluate(() => [...document.querySelectorAll('#modal-paywall .modal-sheet, #modal-paywall .pw-cell, #paywall-hero-title')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + .5).map(e => e.className || e.id)); assert(!wide.length, `${size}: too wide: ${wide}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
 });

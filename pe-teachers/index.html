@@ -280,6 +280,9 @@
     .sport { display: block; overflow: hidden; background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; }
     .sport img { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #122440; }
     .sport span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 6px; text-align: center; font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+    /* Five lessons: two rows on a phone, the last one wide; one row from a tablet on. */
+    .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2 { text-wrap: balance; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 2; } .pe-lessons .sport:nth-child(n + 4) { grid-column: span 3; } .pe-lessons .sport span { font-size: 0.875rem; }
+    .pe-all { margin-top: 20px; text-align: center; }
     .pe-two { display: grid; gap: 28px; }
     .pe-two .device { margin: 0 auto; }
     .pe-two h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 16px; }
@@ -291,7 +294,7 @@
     .play-card-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
     .plan .btn { justify-content: center; min-height: 48px; padding: 12px 26px; font-size: 1rem; }
     .middle { margin-top: 24px; text-align: center; color: #cbd5e1; }
-    @media (min-width: 700px) { .sports { grid-template-columns: repeat(6, 1fr); gap: 12px; } }
+    @media (min-width: 700px) { .sports { grid-template-columns: repeat(6, 1fr); gap: 12px; } .pe-lessons .sports { grid-template-columns: repeat(5, 1fr); } .pe-lessons .sport:nth-child(n) { grid-column: auto; } }
     @media (min-width: 1000px) {
       .plays-grid { grid-template-columns: repeat(3, 1fr); }
       .pe-two { grid-template-columns: 1fr 1fr; align-items: center; gap: 56px; }
@@ -435,6 +438,23 @@
       <circle cx="779" cy="300" r="5" fill="white"/>
       <defs><marker id="bwide-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M290,125 L690,140" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#bwide-m1)" stroke-linecap="round"/><defs><marker id="bwide-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M92,300 L690,140" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#bwide-m2)" stroke-linecap="round"/><defs><marker id="bwide-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M690,140 L785,215" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#bwide-m3)" stroke-linecap="round"/><defs><marker id="bwide-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M785,215 L932,272" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#bwide-m4)" stroke-linecap="round"/><defs><marker id="bwide-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M500,260 L700,255" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#bwide-m5)" stroke-linecap="round"/><defs><marker id="bwide-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M300,300 L620,330" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#bwide-m6)" stroke-linecap="round"/><g transform="translate(92 300) scale(1.25) translate(-92 -300)"><circle cx="92" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="92" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g><g transform="translate(290 124.98) scale(1.25) translate(-290 -124.98)"><circle cx="290" cy="124.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="290" y="132.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text></g><g transform="translate(300 300) scale(1.25) translate(-300 -300)"><circle cx="300" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="300" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g><g transform="translate(500 259.98) scale(1.25) translate(-500 -259.98)"><circle cx="500" cy="259.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="500" y="267.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">CB</text></g><g transform="translate(908 300) scale(1.25) translate(-908 -300)"><circle cx="908" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="908" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></svg>
     </div>
+  </div>
+</section>
+
+<section class="sp-section pe-lessons">
+  <div class="container">
+    <div class="section-header">
+      <h2>20 PE Lessons, Ready to Teach</h2>
+      <p>A warm-up, drills that move and a small game, with words for the children and a page to print. These 5 are free:</p>
+    </div>
+    <div class="sports">
+      <a class="sport" href="/lessons/basketball/pass-and-move/"><img src="/assets/courts/basketball_half.svg" width="150" height="90" alt="" loading="lazy"><span>Pass and Move</span></a>
+      <a class="sport" href="/lessons/football/dribble-into-space/"><img src="/assets/courts/football_full.svg" width="150" height="90" alt="" loading="lazy"><span>Dribble into Space</span></a>
+      <a class="sport" href="/lessons/volleyball/catch-throw-move/"><img src="/assets/courts/volleyball.svg" width="150" height="90" alt="" loading="lazy"><span>Catch, Throw, Move</span></a>
+      <a class="sport" href="/lessons/tennis/racket-and-ball/"><img src="/assets/courts/tennis_singles.svg" width="150" height="90" alt="" loading="lazy"><span>Racket and Ball</span></a>
+      <a class="sport" href="/lessons/pickleball/paddle-and-kitchen/"><img src="/assets/courts/pickleball.svg" width="150" height="90" alt="" loading="lazy"><span>Paddle and Kitchen</span></a>
+    </div>
+    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All 20 Lessons</a></p>
   </div>
 </section>
 
@@ -597,6 +617,7 @@
           <li>Every ready-made play to open</li>
           <li>Share a one-step play by link</li>
           <li>Pictures with a small CourtDraw mark</li>
+          <li>5 ready-made PE lessons</li>
           <li>Match Day and Match Chart</li>
         </ul>
       </div>
@@ -608,6 +629,7 @@
           <li>All 38 courts</li>
           <li>Watch all 106 plays move, step by step</li>
           <li>Sessions: plan your lesson, start it on court, send it by link</li>
+          <li>All 20 ready-made PE lessons</li>
           <li>Unlimited saved plays</li>
           <li>Change every ready-made play</li>
           <li>Animate your own plays, up to 5 steps</li>

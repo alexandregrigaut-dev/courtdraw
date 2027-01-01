@@ -2194,6 +2194,7 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
   border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;
 }
 #community-lib-header h2 { flex: 1; font-size: 17px; font-weight: 700; margin: 0; }
+.comm-lessons { margin: -12px 0; padding: 13px 4px; color: #93c5fd; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .comm-close-btn {
   background: none; border: none; color: rgba(255,255,255,0.55); font-size: 20px;
   cursor: pointer; padding: 4px 8px; border-radius: 6px; line-height: 1; flex-shrink: 0;
@@ -3080,6 +3081,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <div class="pw-cell" data-feature="session">
           <span class="pw-check">✓</span>
           <div><div class="pw-feat"><span class="pw-icon">📅 </span>Training Sessions</div><div class="pw-feat-sub">plan the whole training, start it on court</div></div>
+        </div>
+        <div class="pw-cell" data-feature="lessons">
+          <span class="pw-check">✓</span>
+          <div><div class="pw-feat"><span class="pw-icon">🏫 </span>All 20 ready-made PE lessons</div><div class="pw-feat-sub">watch them, show them to the class, print them</div></div>
         </div>
         <div class="pw-cell" data-feature="saves">
           <span class="pw-check">✓</span>
@@ -7719,7 +7724,7 @@ function showPaywall([icon, title], reason, first) {
 function listFeatures(first) {
   const grid = document.querySelector('#modal-paywall .pw-grid'), tile = k => grid.querySelector(`[data-feature="${k}"]`);
   const large = [...new Set([tile(first) ? first : 'courts', 'courts', 'watch', 'animation'])];
-  const small = ['plays', 'clip', 'video', 'session', 'saves', 'export'].filter(k => !large.includes(k)), odd = small.length % 2;
+  const small = ['plays', 'clip', 'video', 'session', 'lessons', 'saves', 'export'].filter(k => !large.includes(k)), odd = small.length % 2;
   const shown = [...large, ...small, ...(odd ? ['publish'] : [])];
   for (const e of [...grid.children]) { e.hidden = !shown.includes(e.dataset.feature); e.classList.toggle('wide', large.includes(e.dataset.feature)); }
   grid.prepend(...shown.map(tile));
@@ -12833,6 +12838,7 @@ atStart(init);
   <div id="community-lib-panel">
     <div id="community-lib-header">
       <h2>Plays</h2>
+      <a class="comm-lessons" href="/lessons/" target="_blank" rel="noopener">PE lessons →</a>
       <button class="comm-close-btn" onclick="closeCommunityLibrary()" aria-label="Close">✕</button>
     </div>
     <div id="community-lib-tab-bar"></div>

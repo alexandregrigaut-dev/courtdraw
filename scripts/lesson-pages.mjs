@@ -41,12 +41,12 @@ const { tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
 
 // The switch. Off: no lesson opens on courtdraw.app, only on a preview of a pull
 // request, and search engines are told to stay away.
-export const LIVE = false;
+export const LIVE = true;
 // What is free. Off: every lesson is complete for everybody. On: the first lesson of every
 // sport is complete; of the others everybody gets the overview and the warm-up. The rest
 // stands in rest.html beside the page, and lessons/lesson.js takes it from there for who
 // has Pro or Club (lessons/plan.js).
-export const PRO = false;
+export const PRO = true;
 
 // Real courts, in metres: width and length, how far the posts stand outside, and the lines
 // as [x1, y1, x2, y2] from the top left corner. The net is in the middle.
@@ -291,7 +291,7 @@ function proBox(l, at, free) {
   </section>`;
 }
 export function page(l, slug, kind = 'open', free = null) {
-  const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `A ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
+  const live = LIVE && l.sport !== TEST, address = `https://courtdraw.app/lessons/${l.sport}/${slug}/`, title = `${l.name}: ${l.sportName} Lesson, Age ${l.age} | CourtDraw`, about = `${l.name}: a ${l.minutes}-minute ${l.sportName.toLowerCase()} lesson for ${l.group}, age ${l.age}, with moving drawings and a page to print.`;
   const film = l.parts.filter(p => p.svgs).reduce((n, p) => n + p.read.reduce((a, b) => a + b, 0) + FILM_TITLE + FILM_END, 0), cover = l.parts.filter(p => p.svgs).at(-1);
   const data = { name: l.name, minutes: l.minutes, titleMs: FILM_TITLE, endMs: FILM_END, filmMs: film, session: sessionOf(l), parts: l.parts.map(p => ({ kind: p.kind, title: p.title, minutes: p.minutes, class: p.class, ...(p.svgs && { moves: p.moves, read: p.read, says: p.says }) })) };
   const total = l.minutes;
@@ -311,7 +311,6 @@ ${top(`<a href="/lessons/#${l.sport}">All lessons</a>`)}
     <button type="button" class="cover" id="watch" aria-label="Watch the lesson, ${film < 75e3 ? 'about one minute' : `about ${Math.round(film / 6e4)} minutes`}">${cover.svgs[1].replace('role="img"', 'aria-hidden="true"').replace(/ aria-label="[^"]*"/, '').replace('<svg ', '<svg preserveAspectRatio="xMidYMin meet" ')}<span class="cover-go"><i></i><span>Watch the lesson<small>about ${film < 75e3 ? 'one minute' : `${Math.round(film / 6e4)} minutes`}</small></span>${pro}</span></button>
     <div class="do">
       <button type="button" class="btn main" id="show">Show to the class${pro}</button>
-      <button type="button" class="btn" id="use">Use this lesson <span class="pro">Pro</span></button>
       <button type="button" class="btn" id="print">Print${pro}</button>
     </div>${locked ? '\n    <p class="plan-says" role="status"></p>' : ''}
   </div>
@@ -335,13 +334,6 @@ ${locked ? `<div class="sheet"><h1>${esc(l.name)}</h1><p>The page to print comes
   <div class="f-stage"></div>
   <p class="f-say"></p>
   <div class="f-bar"><button type="button" class="btn f-back">Back</button><button type="button" class="btn main f-play">❚❚ Pause</button><button type="button" class="btn f-next">Next</button></div>
-</dialog>
-<dialog id="use-box" aria-labelledby="use-h">
-  <h2 id="use-h" tabindex="-1" autofocus>This lesson as a Training Session</h2>
-  <p>With Pro, these ${l.parts.length} blocks go into your Training Sessions. There you change the minutes, move or remove blocks, write your own notes and start the session on court.</p>
-  <ol>${sessionOf(l).plays.map(p => `<li><span>${esc(p.name)}</span><b>${p.duration} min</b></li>`).join('')}<li class="sum"><span>Together</span><b>${l.minutes} min</b></li></ol>
-  <p class="small">This is a sample: nothing is saved yet.</p>
-  <button type="button" class="btn main">Close</button>
 </dialog>
 ${sheet(l)}`}
 <script type="application/json" id="lesson">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
