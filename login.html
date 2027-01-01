@@ -523,7 +523,7 @@
       })();
       // /prices
       const price = priceOf(pendingPlan), every = pendingPlan === 'proMonthly' ? 'month' : 'year';
-      if (sub) sub.innerHTML = `Create an account or sign in, then add a card on the next page. <strong>€0 today.</strong> First payment: ${price} on ${firstPayment}, then every ${every}, unless you cancel before.`;
+      if (sub) sub.innerHTML = `Create an account or sign in, then add a card on the next page. <strong>€0 today.</strong> First payment: ${price} on ${firstPayment}, then every ${every}, unless you cancel before. We e-mail you 3 days before.`;
       // switchTab rewrites this heading, and its sign-up copy says "Free to
       // start — no credit card required". For someone starting a trial that is
       // the wrong promise: a card IS needed, and it is charged on day 8 unless
