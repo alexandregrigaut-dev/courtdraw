@@ -1792,11 +1792,13 @@ function pastTable(past, sport, names) {
 }
 const earlier = (past, s, today) => (pastOf(past, s, today) === 'new' ? past : dropPast(past, past.open));
 const canShare = (past, s, today) => hasPast(s) && s.bench.length > 0 && pastTable(earlier(past, s, today), GAMES[s.game].sport, s.names).rows.some(r => r.here && r.fair);
-function owedIn(past, s) {
+function behind(past, s) {
   if (!hasPast(s) || !s.bench.length) return [];
   const inGoal = sportOf(s).keeper && !s.keeperChanges ? s.court[0] : null, rows = pastTable(past, GAMES[s.game].sport, s.names).rows.filter(r => r.here && r.name !== inGoal), mean = rows.reduce((a, r) => a + r.ahead, 0) / rows.length;
-  return rows.map(r => [r.name, Math.round(Math.max(-1, Math.min(1, (mean - r.ahead) / lengthOf(s))) * 4) / 4]).filter(([, n]) => n);
+  return rows.map(r => [r.name, (mean - r.ahead) / lengthOf(s)]);
 }
+const owedIn = (past, s) => behind(past, s).map(([name, n]) => [name, Math.round(Math.max(-1, Math.min(1, n)) * 4) / 4]).filter(([, n]) => n);
+const farBehind = (past, s, today) => (s.alone ? [] : behind(earlier(past, s, today), s).filter(([who, n]) => n > 0.5 - 1e-9 && s.owed?.some(([name, q]) => name === who && q > 0)).map(([name]) => name));
 function owing({ owed, ...s }, past) { const now = s.alone ? [] : owedIn(past, s); return now.length ? { ...s, owed: now } : s; }
 function withLast(past, s, today) {
   if (pastOf(past, s, today) !== 'new') return s;
@@ -2166,9 +2168,9 @@ function pastFix(m, name, c) {
   const box = el('div', '', el('b', '', day), el('div', 'stepper', by(-1, 'less', '−'), field, by(1, 'more', '+')), el('label', 'check', tick, 'Was not there')); box.dataset.id = m.id; return box;
 }
 function showShare() {
-  const less = (state.owed ?? []).filter(([name, n]) => n > 0 && state.names.includes(name)).map(([name]) => name), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
+  const less = farBehind(past, state, today()), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
   $('even-box').hidden = !canShare(past, state, today()); $('even-on').checked = !state.alone;
-  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had a fair share.';
+  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had about a fair share.';
 }
 $('even-on').addEventListener('change', e => change(shareLast(past, state, today(), e.target.checked), 'the last matches in the plan'));
 function pastStep(next, id, what, say, team = state) {

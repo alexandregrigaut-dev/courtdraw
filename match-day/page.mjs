@@ -7,7 +7,7 @@ import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime
 import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
 import { SERVE, asSvg, drawSheet, frontLine, liberoLine, lineWords, pack, pictureScale, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
-import { PAST_LONGEST, canShare, dayOf, dayWords, dropPast, forgetPast, hasPast, isMatch, keepPast, nextPast, noPast, packPast, pastOf, pastTable, putPast, readPast, setPastAway, setPastMinutes, shareLast, unpackPast, withLast, writePast } from './past.mjs';
+import { PAST_LONGEST, canShare, dayOf, dayWords, dropPast, farBehind, forgetPast, hasPast, isMatch, keepPast, nextPast, noPast, packPast, pastOf, pastTable, putPast, readPast, setPastAway, setPastMinutes, shareLast, unpackPast, withLast, writePast } from './past.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
 
 const KEY = 'courtdraw_match_day', KEPT = 40;
@@ -379,9 +379,9 @@ function pastFix(m, name, c) {
 }
 // The switch stands with the minutes, as soon as there is a match to look back at.
 function showShare() {
-  const less = (state.owed ?? []).filter(([name, n]) => n > 0 && state.names.includes(name)).map(([name]) => name), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
+  const less = farBehind(past, state, today()), some = less.length > 4 ? less.slice(0, 3) : less, more = less.length - some.length;
   $('even-box').hidden = !canShare(past, state, today()); $('even-on').checked = !state.alone;
-  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had a fair share.';
+  $('even-words').textContent = state.alone ? 'Now this match is fair by itself.' : less.length ? `Less so far: ${some.join(', ')}${more ? ` and ${more} more` : ''}. They get more where it fits.` : 'So far everybody has had about a fair share.';
 }
 $('even-on').addEventListener('change', e => change(shareLast(past, state, today(), e.target.checked), 'the last matches in the plan'));
 // One step that undo takes back: what is kept, and the team when it changes too.
