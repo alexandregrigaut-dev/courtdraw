@@ -177,7 +177,7 @@ const saved = page => page.evaluate(() => state.savedSessions);
 
 test('"Make your own training" starts with the blocks of the example, as a copy to change and save', async () => {
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer'].filter(s => SCREENS[s])) { const { ctx, page } = await open(size, HERE('football_full')); await toCopy(page); const p = await plan(page);
-    same([p.target, p.copy, p.blocks.map(b => b[0]), p.blocks.map(b => b[1])], ['45', true, ['Warm-up', 'Overlapping Full-Back', 'Give-and-Go', 'Game'], ['10', '10', '10', '15']], size); assert(p.blocks.every(b => b[2]) && !/Your notes/.test(p.blocks[0][2]), JSON.stringify(p.blocks));
+    same([p.target, p.copy, p.blocks.map(b => b[0]), p.blocks.map(b => b[1])], ['45', true, ['Warm-up', 'Overlapping Full-Back', 'Give-and-Go (One-Two)', 'Game'], ['10', '10', '10', '15']], size); assert(p.blocks.every(b => b[2]) && !/Your notes/.test(p.blocks[0][2]), JSON.stringify(p.blocks));
     same([await page.locator('.sb-plan').evaluate(m => m.scrollWidth <= m.clientWidth), await page.evaluate(() => Object.keys(localStorage).filter(k => /session_draft/.test(k))), await saved(page)], [true, [], []], `${size}: nothing is kept yet`);
     const b = await page.getByRole('button', { name: 'Start empty' }).boundingBox(); assert(b.height >= 43.5 && b.x >= 0 && b.x + b.width <= SCREENS[size][0], `${size}: ${JSON.stringify(b)}`);
     await page.locator('.sb-note').first().fill('With the ball'); assert(!(await plan(page)).copy, 'the line stays after a change'); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor();
