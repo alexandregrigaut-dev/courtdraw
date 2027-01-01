@@ -101,7 +101,7 @@ dl > div { min-width: 0; } details dl { display: grid; gap: 10px; padding: 2px 1
   .only-free .do .btn { min-height: 48px; padding: 8px 12px; font-size: 16px; }
   .all { --rest: 302px; } #pc-bar ~ .screen .all { --rest: 366px; } .drill svg { height: clamp(150px, 100vh - var(--rest), 320px); height: clamp(150px, 100svh - var(--rest), 320px); }
 }
-@media (max-width: 359px) { .only-free .do { gap: 8px; } .only-free .do .btn { padding: 8px 6px; font-size: 15px; } }
+@media (max-width: 359px) { .all { --rest: 322px; } .only-free .do { gap: 8px; } .only-free .do .btn { padding: 8px 4px; font-size: 14px; } }
 @media (min-width: 700px) { .only-free .hello { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; } .only-free .do { margin-top: 20px; } .only-free .do .btn { flex-grow: 0; } }
 /* Only the free lessons: one of every sport, so the sports stand beside each other. */
 .only-free li:not([data-free]) { display: none; }
