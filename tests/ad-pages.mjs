@@ -40,6 +40,7 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${srv.address().port}`;
 
 const { PLAY_PAGES, addressOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
+const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs')));
 const PLAYS = require(path.join(ROOT, 'tactics-library.js')), { COURTS } = require(path.join(ROOT, 'scripts/court-count.js'));
 const { getFormations } = await import(pathToFileURL(path.join(ROOT, 'src/sports-config.js')));
 const text = s => s.replace(/<(style|svg|script)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
@@ -123,7 +124,7 @@ for (const [sport, want] of Object.entries(PAGE)) {
     for (const [w, h, upright] of [[320, 690, 1], [360, 740, 1], [390, 844, 1], [768, 1024, 0], [1280, 760, 0]]) {
       const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.origin !== BASE, r => r.abort()); const wrong = []; p.on('pageerror', e => wrong.push(e.message)); await p.goto(`${BASE}/${sport}-tactics-board/`);
       const got = await p.evaluate(() => { const c = document.getElementById('pc-bar'); if (c) c.remove(); const l = [...document.querySelectorAll('.device > svg')].filter(s => s.getBoundingClientRect().width), r = l[0].getBoundingClientRect(), btn = document.querySelector('.sp-hero .btn-primary').getBoundingClientRect();
-        return { n: l.length, alt: l[0].closest('[aria-label]').getAttribute('aria-label'), frame: [document.querySelector('.device').getBoundingClientRect().left, document.querySelector('.device').getBoundingClientRect().right], top: r.top, high: r.height, wide: r.width, over: document.documentElement.scrollWidth - innerWidth, btn: [btn.bottom, btn.height], letters: [...l[0].querySelectorAll('text')].filter(t => t.previousElementSibling?.tagName === 'circle').map(t => { const b = t.getBoundingClientRect(); return b.width > 0 && b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= r.bottom; }) }; });
+        return { n: l.length, alt: (d => document.getElementById(d.getAttribute('aria-describedby'))?.textContent || d.getAttribute('aria-label'))(l[0].parentElement), frame: [document.querySelector('.device').getBoundingClientRect().left, document.querySelector('.device').getBoundingClientRect().right], top: r.top, high: r.height, wide: r.width, over: document.documentElement.scrollWidth - innerWidth, btn: [btn.bottom, btn.height], letters: [...l[0].querySelectorAll('text')].filter(t => t.previousElementSibling?.tagName === 'circle').map(t => { const b = t.getBoundingClientRect(); return b.width > 0 && b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= r.bottom; }) }; });
       assert(got.n === 1 && /CourtDraw/.test(got.alt), `${w}: ${got.n} pictures`); assert(got.over <= 0, `${w}: ${got.over} px too wide`); assert(got.frame[0] >= 0 && got.frame[1] <= w, `${w}: the picture goes from ${got.frame}`); assert(got.top + got.high / 2 <= h, `${w}: half of the picture is at ${got.top + got.high / 2} of ${h}`);
       assert(got.btn[0] < h && got.btn[1] >= 44, `${w}: the button`); assert(got.letters.length >= (want.players || 5) && got.letters.every(Boolean), `${w}: a player is cut off`); if (sport === 'football') assert(upright || got.wide > got.high, `${w}: the wrong way up`); assert(!wrong.length, wrong.join()); await p.close();
     }
@@ -136,7 +137,7 @@ test('the plays as tiles: the two that move for everybody first, then attack, se
     const groups = s.split('<h3>').slice(1).map(g => [g.match(/^[^<]*/)[0], [...g.matchAll(/class="play-card-name">[\s\S]*?<\/div>/g)].map(m => m[0]), [...g.matchAll(/class="play-card-board"[^>]*href|href="\/app\?play=([^"]*)" class="play-card-board"/g)].map(m => m[1])]);
     assert(groups[0][0] === 'Free to Watch' && groups[0][2].length === 2 && groups[0][2].every(id => FREE_MOVES.includes(id)) && groups[0][1].every(n => n.includes('Moves free')), `${sport}: the first two`);
     for (const [name, cards, ids] of groups.slice(1)) assert(cards.length && !cards.some(n => n.includes('Moves free')) && !ids.some(id => FREE_MOVES.includes(id)) && (name !== 'Attack' || ids.every(id => ['Offense', 'Drill'].includes(PLAYS.find(p => p.id === id).category))) && (!/^Defen/.test(name) || ids.every(id => PLAYS.find(p => p.id === id).category === 'Defense')), `${sport}, ${name}: ${ids}`);
-    for (const p of PLAYS.filter(p => p.sport === PAGE[sport].name)) assert(s.includes(text(p.description).slice(0, 40)), `${p.id}: its text is lost`);
+    for (const p of PLAYS.filter(p => p.sport === PAGE[sport].name)) assert(s.includes(text((AD[PAGE[sport].name].short || {})[p.id] || p.description).slice(0, 40)), `${p.id}: its text is lost`);
   }
   const names = sport => [...read(`${sport}-tactics-board/index.html`).match(/<div class="play-groups">[\s\S]*?<\/section>/)[0].matchAll(/<h3>([^<]*)/g)].map(m => m[1]).join();
   assert(names('futsal') === 'Free to Watch,Attack,Corner and Kick-In,Defence', names('futsal')); assert(names('volleyball') === 'Free to Watch,Attack,Defense,Rotations', names('volleyball'));
@@ -151,11 +152,25 @@ test('the tiles stand two in a row on a phone, upright, with everything inside',
     assert(!wrong.length, `${sport} ${w}: ${wrong.slice(0, 4).join(' | ')}`); await p.close();
   }
 }, 'browser');
-test('futsal: small buttons open the board in every formation it has', async b => {
-  const s = read('futsal-tactics-board/index.html').match(/<div class="shapes"[\s\S]*?<\/div>/)[0]; assert([...s.matchAll(/<a href="([^"]*)">([^<]*)</g)].map(m => `${m[1]} ${m[2]}`).join() === getFormations('futsal').map(f => `/app?court=futsal&amp;formation=${f.id} ${f.id}`).join() && s.includes('>4-0<'), s);
-  for (const w of [320, 390, 820, 1366]) { const p = await b.newPage({ viewport: { width: w, height: 800 } }); await p.route(u => u.origin !== BASE, r => r.abort()); await p.goto(`${BASE}/futsal-tactics-board/`);
-    const r = await p.locator('.shapes a').evaluateAll(l => l.map(a => { const b = a.getBoundingClientRect(); return [b.top, b.height, b.width, a.scrollWidth - a.clientWidth, b.right]; })); assert(r.every(x => x[0] === r[0][0] && x[1] >= 42 && x[2] >= 44 && x[3] <= 0 && x[4] <= w), `${w}: ${JSON.stringify(r)}`); await p.close(); }
+test('futsal and volleyball: small buttons open the board in every formation it has', async b => {
+  for (const [sport, names] of [['futsal', '3-1,4-0,2-2,1-2-1,1-3'], ['volleyball', '5-1,6-2,4-2,W receive']]) {
+    const s = read(`${sport}-tactics-board/index.html`).match(/<div class="shapes"[\s\S]*?<\/div>/)[0], all = [...s.matchAll(/<a href="([^"]*)">([^<]*)</g)]; assert(all.map(m => m[1]).join() === getFormations(sport).map(f => `/app?court=${sport}&amp;formation=${f.id}`).join() && all.map(m => m[2]).join() === names, s);
+    for (const w of [320, 390, 820, 1366]) { const p = await b.newPage({ viewport: { width: w, height: 800 } }); await p.route(u => u.origin !== BASE, r => r.abort()); await p.goto(`${BASE}/${sport}-tactics-board/`);
+      const r = await p.locator('.shapes a').evaluateAll(l => l.map(a => { const b = a.getBoundingClientRect(); return [b.top, b.height, b.width, a.scrollWidth - a.clientWidth, b.right]; })); assert(r.every(x => x[0] === r[0][0] && x[1] >= 42 && x[2] >= 44 && x[3] <= 0 && x[4] <= w), `${sport} ${w}: ${JSON.stringify(r)}`); await p.close(); }
+  }
 }, 'browser');
+const mainOf = sport => read(`${sport}-tactics-board/index.html`).match(/<main>[\s\S]*<\/main>/)[0];
+test('the moving picture is a link: a tap opens the same play on the board and lets it run', async b => {
+  for (const sport of Object.keys(PAGE)) { const d = mainOf(sport).match(/<(a|div) class="device"[^>]*>/); if (!TILED.includes(sport)) { assert(d[1] === 'div' && /role="img"/.test(d[0]), `${sport}: the pages our ads lead to stay as they are`); continue; }
+    const name = text(PLAYS.find(p => p.id === PAGE[sport].play).name); assert(d[0] === `<a class="device" href="/app?play=${PAGE[sport].play}&amp;watch=1" aria-label="Tap to open ${name} on the board and watch it move" aria-describedby="hero-alt">`, d[0]); assert(FREE_MOVES.includes(PAGE[sport].play), `${sport}: does not move for everybody`); }
+  for (const sport of ['futsal', 'volleyball']) { const c = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }), p = await c.newPage(); await p.route(u => u.origin !== BASE, r => r.abort()); await c.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }))); await p.goto(`${BASE}/${sport}-tactics-board/`);
+    const r = await p.evaluate(() => { const d = document.querySelector('.device').getBoundingClientRect(), t = document.querySelector('.device .tap').getBoundingClientRect(), s = document.querySelector('.hero-say').getBoundingClientRect(); return [t.left >= d.left && t.right <= d.right, t.bottom <= innerHeight && t.bottom <= document.querySelector(".device svg").getBoundingClientRect().top + 4 && s.top > d.bottom, t.height, getComputedStyle(document.querySelector('.breadcrumb')).display, getComputedStyle(document.querySelector('.ad-hero .small')).display]; }); assert(r[0] && r[1] && r[2] >= 20 && r[3] === 'none' && r[4] === 'none', `${sport}: ${r}`);
+    await p.locator('.device').tap(); await p.waitForURL(u => u.pathname === '/app' && u.search === `?play=${PAGE[sport].play}&watch=1`, { waitUntil: 'commit' }); await c.close(); }
+}, 'browser');
+test('the links under a play say what they open, and who can watch it', () => {
+  for (const sport of TILED) for (const card of mainOf(sport).match(/<div class="play-groups">[\s\S]*?<\/section>/)[0].replace(/<p style=[\s\S]*/, '').split('class="play-card"').slice(1)) { const id = card.match(/href="\/app\?play=([^"&]*)"/)[1], links = [...card.matchAll(/<a href="([^"]*)" class="play-load-btn"[^>]*>([^<]*)</g)].map(m => `${m[2]} ${m[1]}`), page = PLAY_PAGES.find(p => p.id === id);
+    assert(links.join() === [...(FREE_MOVES.includes(id) ? [`Watch it move → /app?play=${id}&amp;watch=1`] : []), `Open on the board → /app?play=${id}`, `Read the steps → ${addressOf(page)}`].join(), `${id}: ${links}`); }
+});
 test('futsal and volleyball: the sizes of the court are the ones we draw', async b => {
   const court = require(path.join(ROOT, 'src/court-svgs.js')), svg = (court.COURT_SVGS || court).futsal, one = 860 / 40, f = text(read('futsal-tactics-board/index.html'));
   assert(430 / one === 20 && svg.includes(`r="${3 * one}"`) && svg.includes(`A${6 * one},${6 * one}`) && svg.includes(`<circle cx="${70 + 10 * one}"`), 'the futsal court'); for (const t of ['drawn as 40 by 20 metres', 'Penalty area: 6 metres', 'Penalty mark: 6 metres', 'foul on: 10 metres', 'Centre circle: 3 metres', 'Goal: 3 metres wide']) assert(f.includes(t), t);
@@ -165,7 +180,7 @@ test('futsal and volleyball: the sizes of the court are the ones we draw', async
 // 390 x 664 is what Safari leaves of the page on an iPhone. The question about cookies takes 64 px
 // of it on the first visit; the font of the test computers is wider and breaks the heading once more.
 test('on a phone the play starts by itself, without scrolling, on every page our ads lead to as well', async b => {
-  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1]]) for (const at of ['futsal-tactics-board', 'volleyball-tactics-board', 'handball-tactics-board', 'ice-hockey-tactics-board', 'netball-tactics-board', 'rugby-union-tactics-board', 'american-football-tactics-board', 'field-hockey-tactics-board', 'padel-tactics-board', 'tennis-tactics-board', 'basketball-tactics-board', 'football-tactics-board', 'pe-teachers']) {
+  for (const [w, h, asks] of [[390, 664, 0], [390, 740, 1], [820, 1106, 1], [360, 640, 1], [390, 664, 1]]) for (const at of ['futsal-tactics-board', 'volleyball-tactics-board', 'handball-tactics-board', 'ice-hockey-tactics-board', 'netball-tactics-board', 'rugby-union-tactics-board', 'american-football-tactics-board', 'field-hockey-tactics-board', 'padel-tactics-board', 'tennis-tactics-board', 'basketball-tactics-board', 'football-tactics-board', 'pe-teachers']) {
     const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.origin !== BASE, r => r.abort()); if (!asks) await p.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }))); await p.goto(`${BASE}/${at}/`);
     await p.waitForFunction(() => document.querySelector('.hero-say p.now'), null, { timeout: 8000 }).catch(() => { throw new Error(`${at} ${w}x${h}: it does not start`); }); await p.close();
   }
