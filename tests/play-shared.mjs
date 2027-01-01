@@ -147,7 +147,7 @@ test('with one step the button makes the second, and says what to do', async () 
 // ── The quiet line ──
 test('under the play one line says that own moving plays are part of Pro', async () => {
   for (const size of ['smallest phone', '375', 'iPhone', '430', 'phone on its side', 'Duo', 'iPad', 'computer']) { const { ctx, page } = await open(size, link(3), { storage: { ...NEW, ...USED }, choice: 'yes' }); const l = page.locator('#share-footer-pro');
-    same(await l.innerText(), 'Animate your own plays with Pro', size); const b = await l.boundingBox(), c = await page.locator('#share-footer-cta').boundingBox(); assert(b.height >= 44 && b.x >= 0 && b.x + b.width <= c.x + .5 && c.x + c.width <= SCREENS[size][0] && b.y >= SCREENS[size][1] - 60, `${size}: ${JSON.stringify([b, c])}`);
+    same(await l.innerText(), 'Animate all your own plays with Pro', size); const b = await l.boundingBox(), c = await page.locator('#share-footer-cta').boundingBox(); assert(b.height >= 44 && b.x >= 0 && b.x + b.width <= c.x + .5 && c.x + c.width <= SCREENS[size][0] && b.y >= SCREENS[size][1] - 60, `${size}: ${JSON.stringify([b, c])}`);
     same(await l.evaluate(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight), true, `${size}: cut`); await l.click(); await opens(page); await page.click('#modal-feature-preview .fp-cta'); await opens(page, 'modal-paywall'); same((await events(page, 'paywall_shown')).map(e => e.source), ['shared_play'], 'the source'); same(await page.textContent('#paywall-hero-title'), 'Animate All Your Own Plays', 'the headline'); await ctx.close(); }
 });
 test('the line is not there for Pro and Club', async () => {

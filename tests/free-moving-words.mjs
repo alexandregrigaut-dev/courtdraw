@@ -24,6 +24,7 @@ const OLD = [
   /\bAnimate your own plays (?:with Pro|, ?up to)/gi, /\bAnimate your own plays, up to/gi,
   /\banimation for your own plays\b/gi, /\banimating your own plays is part of Pro\b/gi, /\byour own plays (?:do not|don't) move in the free plan\b/gi,
   /\b(?:Shar(?:e|ing)|Send) (?:a )?one-step plays?\b/gi, /\bOne step is free\b/gi,
+  /\byour own plays? moves? with Pro\b/gi, /\blets your own play move\b/gi,
   /\bin two steps, or as an animation with Pro\b/gi, /\bWith Pro you (?:can )?(?:show|put)[^.]{0,40}\b(?:in|as) (?:two )?steps\b/gi,
 ];
 test('no page, no source and no text in the app gives moving own plays only to Pro', () => {
