@@ -2,21 +2,21 @@
  * reengagement-emails.js — Netlify Scheduled Function
  * Runs daily at 10:00 UTC (offset from drip-emails at 09:00).
  *
- * Sends two re-engagement emails to registered users who have been inactive
- * for at least 7 days after account creation.
+ * Sends two emails to registered users, each once: 14 days after they created
+ * their account when they saved no play, 21 days after when they have no session.
  *
  * Email 1 — "Empty sessions" (emailSentEmptySessions)
  *   Trigger: zero session plans created (sessionsCount === 0 or missing)
- *   Copy:    Pro/Club → start a session CTA
- *            Free     → upsell: upgrade to unlock sessions
+ *   Copy:    Pro/Club → plan a session from own and ready-made plays
+ *            Free     → try the example, one session is free
  *
  * Email 2 — "Zero plays" (emailSentZeroPlays)
  *   Trigger: zero plays drawn (recentActivity empty or missing)
- *   Copy:    same for all plans — "Your board is ready"
+ *   Copy:    start from a ready-made play, with one text for free and one for paid
  *
  * Send-once guard: Firestore flags emailSentEmptySessions / emailSentZeroPlays
- * Staggering: if a user qualifies for both, Email 2 fires first; Email 1 only
- *   fires on a subsequent cron run ≥24h later.
+ * Staggering: if a user qualifies for both, Email 2 fires first. Nobody gets two
+ *   automatic emails on two days in a row, the monthly one included (mustRest).
  * Active-check: conditions are re-evaluated at send time — if the user created
  *   plays or sessions between runs, the remaining email is automatically skipped.
  *
@@ -25,7 +25,7 @@
  *   recentActivity[]      — written by the app on each play save
  *   sessionsCount         — written by the app on session save/delete
  *   emailSentZeroPlays    — boolean flag + timestamp, prevents re-send
- *   emailSentZeroPlaysSentAt — ms timestamp, used for 24h stagger
+ *   emailSentZeroPlaysSentAt, lastAutoEmailAt — ms timestamps, for the rest in between
  *   emailSentEmptySessions — boolean flag, prevents re-send
  */
 
@@ -44,10 +44,11 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
+const { hasPaidPlan, hasSession, mustRest, LAST_SENT } = require('./_email-people');
 
 const DAY_MS    = 24 * 60 * 60 * 1000;
-const MIN_AGE   = 7 * DAY_MS;   // account must be at least 7 days old
-const STAGGER   = DAY_MS;       // minimum gap between Email 2 → Email 1
+const NO_PLAYS_AGE    = 14 * DAY_MS;   // how old the account must be for each
+const NO_SESSIONS_AGE = 21 * DAY_MS;
 
 async function sendEmail(email, template, isPaid) {
   const headers = { 'Content-Type': 'application/json' };
@@ -87,9 +88,8 @@ exports.handler = async () => {
         // Hard exclusion: must have an email address (anonymous/guest users never have one)
         if (!user.email) { skipped++; continue; }
 
-        // Account must be at least 7 days old
-        const createdMs = new Date(user.metadata.creationTime).getTime();
-        if (now - createdMs < MIN_AGE) { skipped++; continue; }
+        const age = now - new Date(user.metadata.creationTime).getTime();
+        if (age < NO_PLAYS_AGE) { skipped++; continue; }
 
         processed++;
 
@@ -104,13 +104,14 @@ exports.handler = async () => {
 
         if (budget <= 0) { skipped++; continue; }
         if (userData.unsubscribed) { skipped++; continue; }
+        if (mustRest(userData, now)) { skipped++; continue; }
 
         const plan   = userData.plan || 'free';
-        const isPaid = plan === 'pro' || plan === 'club';
+        const isPaid = hasPaidPlan(userData);
 
         // ── Eligibility conditions (re-checked at send time) ────────────────
         const hasZeroPlays    = !Array.isArray(userData.recentActivity) || userData.recentActivity.length === 0;
-        const hasZeroSessions = (userData.sessionsCount == null) || userData.sessionsCount === 0;
+        const hasZeroSessions = !hasSession(userData);
 
         // ── Send-once flags ─────────────────────────────────────────────────
         const alreadySentZeroPlays    = !!userData.emailSentZeroPlays;
@@ -118,8 +119,8 @@ exports.handler = async () => {
 
         // ── Determine what to send this run ─────────────────────────────────
         // Priority: Email 2 (zero plays) fires before Email 1 (empty sessions).
-        // If a user qualifies for both, only Email 2 fires today; Email 1 will
-        // fire on the next run that is ≥24h after Email 2 was sent.
+        // If a user qualifies for both, only Email 2 fires today; Email 1 comes
+        // once they have had their rest.
 
         let sentAnything = false;
 
@@ -130,6 +131,7 @@ exports.handler = async () => {
             await db.collection('users').doc(user.uid).set({
               emailSentZeroPlays: true,
               emailSentZeroPlaysSentAt: now,
+              [LAST_SENT]: now,
               emailSentZeroPlaysplan: plan  // plan tier at send time
             }, { merge: true });
             sent++; budget--;
@@ -141,30 +143,22 @@ exports.handler = async () => {
           }
         }
 
-        // Email 1 — empty sessions
-        // Only fire if:
-        //   a) user still has zero sessions (active-check)
-        //   b) not already sent
-        //   c) either Email 2 was not applicable (user has plays) OR Email 2 was sent ≥24h ago
-        if (hasZeroSessions && !alreadySentEmptySessions && !sentAnything) {
-          const email2SentAt = userData.emailSentZeroPlaysSentAt || 0;
-          const email2GapOk  = !userData.emailSentZeroPlays || (now - email2SentAt >= STAGGER);
-
-          if (email2GapOk) {
-            const template = isPaid ? 'reengageEmptySessionsPaid' : 'reengageEmptySessionsFree';
-            try {
-              await sendEmail(user.email, template, isPaid);
-              await db.collection('users').doc(user.uid).set({
-                emailSentEmptySessions: true,
-                emailSentEmptySessionsSentAt: now,
-                emailSentEmptySessionsPlan: plan  // plan tier at send time
-              }, { merge: true });
-              sent++; budget--;
-              await recordBulkSend(db);
-              log(`Sent ${template} to ${user.uid}`);
-            } catch (e) {
-              console.error(`Failed ${template} for ${user.uid}:`, e.message);
-            }
+        // Email 1 — empty sessions, unless Email 2 went out just now
+        if (age >= NO_SESSIONS_AGE && hasZeroSessions && !alreadySentEmptySessions && !sentAnything) {
+          const template = isPaid ? 'reengageEmptySessionsPaid' : 'reengageEmptySessionsFree';
+          try {
+            await sendEmail(user.email, template, isPaid);
+            await db.collection('users').doc(user.uid).set({
+              emailSentEmptySessions: true,
+              emailSentEmptySessionsSentAt: now,
+              [LAST_SENT]: now,
+              emailSentEmptySessionsPlan: plan  // plan tier at send time
+            }, { merge: true });
+            sent++; budget--;
+            await recordBulkSend(db);
+            log(`Sent ${template} to ${user.uid}`);
+          } catch (e) {
+            console.error(`Failed ${template} for ${user.uid}:`, e.message);
           }
         }
       }

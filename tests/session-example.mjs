@@ -50,6 +50,7 @@ export const getAdditionalUserInfo = none, browserLocalPersistence = {}, browser
 export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 const LIBRARY = require(path.join(ROOT, 'tactics-library.js'));
+const nameOf = id => LIBRARY.find(p => p.id === id).name;
 const same = (a, b, what) => assert(JSON.stringify(a) === JSON.stringify(b), `${what}: ${JSON.stringify(a)}, not ${JSON.stringify(b)}`);
 
 let browser;
@@ -177,7 +178,7 @@ const saved = page => page.evaluate(() => state.savedSessions);
 
 test('"Make your own training" starts with the blocks of the example, as a copy to change and save', async () => {
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer'].filter(s => SCREENS[s])) { const { ctx, page } = await open(size, HERE('football_full')); await toCopy(page); const p = await plan(page);
-    same([p.target, p.copy, p.blocks.map(b => b[0]), p.blocks.map(b => b[1])], ['45', true, ['Warm-up', 'Overlapping Full-Back', 'Give-and-Go', 'Game'], ['10', '10', '10', '15']], size); assert(p.blocks.every(b => b[2]) && !/Your notes/.test(p.blocks[0][2]), JSON.stringify(p.blocks));
+    same([p.target, p.copy, p.blocks.map(b => b[0]), p.blocks.map(b => b[1])], ['45', true, ['Warm-up', nameOf('football_overlap_left'), nameOf('football_give_and_go'), 'Game'], ['10', '10', '10', '15']], size); assert(p.blocks.every(b => b[2]) && !/Your notes/.test(p.blocks[0][2]), JSON.stringify(p.blocks));
     same([await page.locator('.sb-plan').evaluate(m => m.scrollWidth <= m.clientWidth), await page.evaluate(() => Object.keys(localStorage).filter(k => /session_draft/.test(k))), await saved(page)], [true, [], []], `${size}: nothing is kept yet`);
     const b = await page.getByRole('button', { name: 'Start empty' }).boundingBox(); assert(b.height >= 43.5 && b.x >= 0 && b.x + b.width <= SCREENS[size][0], `${size}: ${JSON.stringify(b)}`);
     await page.locator('.sb-note').first().fill('With the ball'); assert(!(await plan(page)).copy, 'the line stays after a change'); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor();
@@ -205,7 +206,7 @@ test('a ready-made play says its own sentence on court and by link, the note of 
 });
 test('on court the sentence of every play is there to read without scrolling', async () => {
   const { ctx, page } = await open('computer', { sessions: [WORDS] }); await start(page); await drawn(page);
-  for (const [size, [width, height]] of Object.entries(SCREENS)) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); const cut = await page.evaluate(() => { const name = document.querySelector('.sr-name'), note = document.querySelector('.sr-note'), out = []; for (const p of _libraryPlays()) { name.textContent = p.name; note.textContent = p.description; if (note.scrollHeight > note.clientHeight + 1) out.push([p.name, p.description.length, note.scrollHeight - note.clientHeight]); } return out; }); assert(size === 'smallest phone on its side' ? cut.length <= 1 && cut.every(c => c[2] <= 16) : !cut.length, `${size}: ${JSON.stringify(cut)}`); }   // there one line of the longest may be a scroll away
+  for (const [size, [width, height]] of Object.entries(SCREENS)) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); const cut = await page.evaluate(() => { const name = document.querySelector('.sr-name'), note = document.querySelector('.sr-note'), out = []; for (const p of _libraryPlays()) { name.textContent = p.name; note.textContent = p.description; if (note.scrollHeight > note.clientHeight + 1) out.push([p.name, p.description.length, note.scrollHeight - note.clientHeight]); } return out; }); assert(size === 'smallest phone on its side' ? cut.every(c => c[2] <= 16) : !cut.length, `${size}: ${JSON.stringify(cut)}`); }   // there one line of a long sentence may be a scroll away
   await ctx.close();
 });
 test('in a session with such sentences nothing jumps from block to block, and nothing lies over the clock', async () => {

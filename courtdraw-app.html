@@ -263,13 +263,19 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   min-width: 0; min-height: 44px;
 }
 #court-and-plays { display: flex; align-items: center; gap: 8px; min-width: 0; }
-#btn-pro-library {
+#btn-pro-library, #btn-sessions {
   flex: none; display: flex; align-items: center; gap: 7px; position: relative;
   height: 36px; padding: 0 13px; border-radius: 18px; border: 1px solid #1d4ed8;
   background: #fff; color: #1d4ed8; font-size: 13px; font-weight: 700; white-space: nowrap;
 }
-#btn-pro-library::before { content: ''; position: absolute; inset: -4px 0; }   /* 44px for a finger */
+#btn-sessions { gap: 5px; background: transparent; border-color: var(--border); color: var(--text); }
+#btn-pro-library::before, #btn-sessions::before { content: ''; position: absolute; inset: -4px 0; }   /* 44px for a finger */
+@media (max-width: 379px), (max-width: 600px) and (max-height: 500px) { #court-and-plays { gap: 6px; } #btn-pro-library, #btn-sessions { padding: 0 10px; } }
+@media (max-width: 379px) { #btn-sessions .icon { display: none; } }
+@media (min-width: 600px) and (max-width: 719px) { #court-and-plays { gap: 6px; } #btn-sessions { width: 40px; padding: 0; justify-content: center; } #btn-sessions .icon { font-size: 17px; } #btn-sessions .icon + span { display: none; } #btn-pro-library { padding: 0 11px; } }
+@media (max-width: 600px) and (max-height: 500px) { #btn-sessions { width: 40px; justify-content: center; } #btn-sessions .icon { font-size: 17px; } #btn-sessions .icon + span { display: none; } #pro-badge { padding: 3px 7px !important; } }
 #btn-pro-library.is-new::after { content: 'New'; padding: 0 6px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 10px; line-height: 16px; }
+@media (max-width: 379px), (max-width: 600px) and (max-height: 500px), (min-width: 600px) and (max-width: 819px) { #btn-pro-library.is-new::after { content: ''; padding: 0; width: 8px; height: 8px; } }   /* the court name needs the room */
 #court-name-chip:hover { --edge: var(--accent); color: var(--accent-text); }
 .header-right { display: flex; align-items: center; gap: 4px; }
 .hdr-btn {
@@ -607,7 +613,7 @@ body.portrait-mode #board-strip.three { gap: 5px; } body.portrait-mode #board-st
   background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.6);
 }
 .myplays-count.has-plays { display: block; }
-#btn-sessions.is-new::after { content: 'New'; position: absolute; top: 0; right: 0; padding: 0 5px; border-radius: 8px; background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.6); font-size: 10px; font-weight: 700; line-height: 14px; }
+#btn-sessions.is-new::after { content: 'New'; position: absolute; top: -7px; right: 6px; padding: 0 5px; border-radius: 8px; background: #fff; color: #1e3a8a; border: 1px solid #1e3a8a; font-size: 10px; font-weight: 700; line-height: 14px; }
 #library-to-session.is-new::after { content: 'New'; margin-left: auto; padding: 0 8px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 11px; line-height: 20px; }
 [data-theme="dark"] #library-to-session.is-new::after { background: #fff; color: #1e3a8a; }
 
@@ -781,6 +787,7 @@ body.portrait-mode #board-strip.three { gap: 5px; } body.portrait-mode #board-st
 .session-row-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
 #session-list-view .pro-mark { display: inline-block; margin-left: 8px; vertical-align: middle; }
 #modal-session.may-add .pro-mark { display: none; }
+.session-free { margin: 2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--text); }
 /* Without an own session yet, the one from the coach comes first. */
 #modal-session:not(.own) #session-list-view { flex-direction: column-reverse !important; }
 #modal-session:not(.own) #session-list-view .btn-accent { background: none; border: 1px solid var(--border); color: var(--text); }
@@ -848,17 +855,18 @@ body.portrait-mode #board-strip.three { gap: 5px; } body.portrait-mode #board-st
 .pw-hero {
   position: relative; padding: 0 24px 20px; text-align: center;
 }
-/* A play they cannot watch yet: behind its name a free one of the same sport moves. */
-.pw-back { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; }
-.pw-back > svg { height: 176px; }
-.pw-back::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 100px, #0a1a35 176px); }
-.pw-hero.play { padding-top: 146px; }
-.pw-hero.play > :not(.pw-back) { position: relative; }
+/* A play they cannot watch yet: its drawing, and its first step moves, again and again. */
+.pw-back { height: auto; margin: 0 -24px; width: auto; border-radius: 0; }
+.pw-back > svg { height: clamp(120px, 27.5vh, 230px); }
+.pw-step { margin: 8px 0 10px; min-height: 36px; text-wrap: balance; font-size: 13px; line-height: 18px; color: #cbd5e1; }
+.pw-hero:not(.play) .pw-step { display: none; }
 .pw-hero.play .pw-hero-icon { display: none; }
 .pw-hero.play .pw-hero-reason { color: #fff; }
-@media (max-height: 500px) { .pw-back > svg { height: 110px; } .pw-back::after { background: linear-gradient(transparent 50px, #0a1a35 110px); } .pw-hero.play { padding-top: 88px; } }
+@media (max-height: 500px) { .pw-back > svg { height: 112px; } .pw-step { margin: 4px 0 6px; } }
 .pw-free-box { padding: 0 16px 12px; text-align: center; }
 .pw-free-box p { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #f1f5f9; }
+#pw-drawing { display: block; margin: -6px auto 4px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+#pw-drawing[hidden] { display: none; }
 #pw-free { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #pw-free > * { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 10px; border: 1px solid #22c55e; border-radius: 10px; background: rgba(34,197,94,0.12); color: #dcfce7; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; text-decoration: none; cursor: pointer; }
 #pw-free > :only-child { grid-column: 1 / -1; }
@@ -926,6 +934,11 @@ body.portrait-mode #board-strip.three { gap: 5px; } body.portrait-mode #board-st
   flex-shrink: 0;
 }
 .pw-cta-sub { font-size: 11.5px; color: rgba(255,255,255,0.9); margin-top: 5px; }
+.pw-card-line { margin: 0 20px 12px; text-align: center; font-size: 13px; line-height: 1.4; color: #e2e8f0; text-wrap: balance; }
+#modal-paywall .modal-header { padding: 6px 14px 4px 20px; }
+.pw-to-plans { display: none; min-height: 44px; margin-left: -8px; padding: 0 8px; font-size: 14px; font-weight: 600; color: #93c5fd; }
+#modal-paywall:has(.signin-mode) .pw-to-plans { display: block; }
+.pw-signin-title:focus { outline: none; }   /* it is read there, there is nothing to press */
 /* Inline sign-in, shown inside the paywall instead of navigating away. */
 .pw-signin-head { text-align: center; margin: 4px 0 14px; }
 .pw-signin-title { font-size: 1.05rem; font-weight: 700; color: #f1f5f9; }
@@ -964,6 +977,8 @@ body.portrait-mode #board-strip.three { gap: 5px; } body.portrait-mode #board-st
 }
 /* While signing in, the plan list steps aside. Direct children only: the
    Google button is itself a .pw-cta-primary, nested inside #paywall-signin. */
+.modal-body.signin-mode > .pw-hero,
+.modal-body.signin-mode > .pw-card-line,
 .modal-body.signin-mode > .pw-grid,
 .modal-body.signin-mode > .pw-free-box,
 .modal-body.signin-mode > .pw-club-note,
@@ -1235,6 +1250,8 @@ body.dialog-open #pwa-banner { display: none; }
   pointer-events: none;
 }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast:not(.upgrade-toast) { z-index: 9300; }   /* over every window: "Saved" is said while one is open */
+#toast-say { color: #fff; background: #0f172a; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* showUpgradeToast() reuses #toast but embeds a real dismiss + CTA button — that
    variant must stay interactive. */
 #toast.upgrade-toast.show { pointer-events: auto; }   /* closed it is only invisible, and must not catch taps */
@@ -1651,7 +1668,7 @@ body.presentation-mode #presentation-overlay { display: flex; }
   .pub-select, #session-pick-search, #anim-speed-select, .spi-dur, .tactic-comment-input { font-size: 16px !important; }   /* two of them have a style of their own */
 }
 /* Responsive */
-@media (max-width: 767px) { .app-title { display: none; } }   /* the court name needs the room */
+@media (max-width: 899px) { .app-title { display: none; } }   /* the court name needs the room */
 @media (max-width: 480px), (max-width: 599px) and (orientation: portrait) {
   /* The buttons leave the court name about 60px on their row, so on a phone it
      has a row of its own, with Plays beside it. */
@@ -2202,6 +2219,11 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
   border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;
 }
 #community-lib-header h2 { flex: 1; font-size: 17px; font-weight: 700; margin: 0; }
+#plays-to-session { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 5px 20px; flex-shrink: 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; line-height: 1.35; }
+#plays-to-session button { min-height: 44px; padding: 0 14px; flex-shrink: 0; border-radius: 10px; border: 1px solid #60a5fa; background: none; color: #dbeafe; font: inherit; font-weight: 700; }
+body.may-animate #plays-to-session .one-free { display: none; }
+/* On its side a phone has no row for it: it stands beside the title, and the list keeps its height. */
+@media (max-height: 500px) { #community-lib-panel { position: relative; } #plays-to-session { position: absolute; top: 0; right: 60px; height: 48px; max-width: calc(100% - 140px); padding: 0 !important; border: 0; font-size: 13px; line-height: 1.25; text-align: right; } }
 .comm-close-btn {
   background: none; border: none; color: rgba(255,255,255,0.55); font-size: 20px;
   cursor: pointer; padding: 4px 8px; border-radius: 6px; line-height: 1; flex-shrink: 0;
@@ -2379,7 +2401,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   grid-column: 1/-1; text-align: center; color: #94a3b8; padding: 40px 20px;
 }
 .comm-missing { grid-column: 1 / -1; margin: 0; padding: 12px 0; font-size: 13px; line-height: 1.5; color: #94a3b8; text-align: center; }
-.comm-missing a { padding: 15px 0; white-space: nowrap; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+.comm-missing a { position: relative; z-index: 1; padding: 15px 0; white-space: nowrap; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
 .comm-empty-icon { font-size: 40px; margin-bottom: 12px; }
 .comm-empty-title { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
 /* A phone on its side: flat cards, so that a whole card fits in the list. */
@@ -2403,7 +2425,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   #community-lib-filter-bar .lib-filter-btn { flex-shrink: 0; }
   #community-lib-sport-tabs { padding: 8px 14px; }
   #community-lib-sport-tabs .lib-sport-tab { font-size: 12px; padding: 5px 11px; }
-  #community-lib-header { padding: 12px 16px; }
+  #community-lib-header { padding: 12px 16px; } #plays-to-session { padding: 4px 16px; }
   #community-lib-header h2 { font-size: 15px; }
   #community-lib-tab-bar { padding: 8px 14px; }
   /* pagination is controlled by JS (display:flex/none) — no override needed on mobile */
@@ -2482,6 +2504,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <div id="court-and-plays">
     <button id="court-name-chip" onclick="openCourtPicker()">&nbsp;</button>
     <button id="btn-pro-library" aria-label="Plays" title="Ready-made plays, step by step" onclick="openCommunityLibrary()"><svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M0 0v12l11-6z"/></svg>Plays</button>
+    <button id="btn-sessions" title="Training Sessions" onclick="openSessionBuilder()"><span class="icon" aria-hidden="true">📅</span><span>Sessions</span></button>
   </div>
   <span id="author-credit" role="status" aria-live="polite">
     by <span id="author-credit-name"></span>
@@ -2670,9 +2693,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </button>
   <button class="tb-btn" id="btn-my-plays" title="My saved tactics" onclick="openLibrary()">
     <span class="icon">💼</span><span>My Plays</span><span id="myplays-badge" class="myplays-count"></span>
-  </button>
-  <button class="tb-btn" id="btn-sessions" title="Training Sessions" onclick="openSessionBuilder()">
-    <span class="icon">📅</span><span>Sessions</span>
   </button>
   <!-- Point 1: save counter pill — shown for free users only -->
   <span id="save-counter" role="status" aria-live="polite" title="Upgrade to Pro for unlimited saves"></span>
@@ -3018,13 +3038,14 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <div class="modal-backdrop" id="modal-paywall">
   <div class="modal-sheet">
     <div class="modal-header">
-      <span></span>
+      <span><button type="button" class="pw-to-plans" onclick="hidePaywallSignIn()">← Back to plans</button></span>
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-paywall')">✕</button>
     </div>
     <div class="modal-body">
 
       <div class="pw-hero">
         <div class="fp-play pw-back" aria-hidden="true"></div>
+        <p class="pw-step" role="status"></p>
         <div class="pw-hero-icon" id="paywall-hero-icon">⚡</div>
         <h2 id="paywall-hero-title">Unlock Everything</h2>
         <p class="pw-hero-reason" id="paywall-reason">Upgrade to Pro to unlock all 38 courts and unlimited saves.</p>
@@ -3037,10 +3058,11 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <span class="pw-cta-text">Start 7-Day Free Trial →</span>
           <span class="pw-trial-badge">Free</span>
         </div>
-        <div class="pw-cta-sub">Pro Monthly · <span data-trial-terms="proMonthly">7 days free, then €6 every month</span> · cancel anytime</div>
+        <div class="pw-cta-sub">Pro Monthly</div>
       </button>
+      <p class="pw-card-line">You need a card. €0 today, then €6 every month after 7 days. Cancel anytime. We e-mail you 3 days before.</p>
 
-      <div class="pw-free-box" hidden><p>Free to watch now</p><div id="pw-free"></div></div>
+      <div class="pw-free-box" hidden><button type="button" id="pw-drawing">Open the drawing, free</button><p>Free to watch now</p><div id="pw-free"></div></div>
 
       <div class="pw-sec-row">
         <button class="pw-sec-btn" onclick="startCheckout('proYearly')">
@@ -3124,10 +3146,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
            into Stripe the moment auth resolves, with no reload. -->
       <div id="paywall-signin" hidden>
         <div class="pw-signin-head">
-          <div class="pw-signin-title">Two short steps: <span style="display:inline-block">your account, then your card</span></div>
+          <div class="pw-signin-title" role="heading" aria-level="2" tabindex="-1">Two short steps: <span style="display:inline-block">your account, then your card</span></div>
           <div class="pw-signin-sub" id="paywall-signin-sub">
-            Your trial needs an account so the plays you draw stay yours.
-            Your board is still here — you won't lose it.
+            €0 today. Your board stays as it is.
           </div>
         </div>
         <!-- Google is first on a normal browser and second inside the
@@ -3166,9 +3187,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-signin-alt" id="paywall-reset-row" hidden>
           <a href="#" onclick="return paywallSendReset()">Forgot your password?</a>
-        </div>
-        <div class="pw-signin-alt">
-          <a href="#" onclick="hidePaywallSignIn(); return false;">Back to plans</a>
         </div>
         <p class="pw-made-by">CourtDraw is made by a tennis coach.</p>
         <div class="pw-signin-legal">
@@ -3265,6 +3283,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
 <!-- Toast -->
 <div id="toast" role="status"></div>
+<div id="toast-say" role="status" aria-live="polite"></div>
 
 <!-- Formations panel -->
 <div id="formations-panel" role="dialog" aria-label="Formation presets">
@@ -5970,7 +5989,7 @@ function placeHint() {
     if (!state.tokenPositions.length) return;
     try { _hint = !localStorage.getItem('cd_board_hint') && !state.freeCourt && !state.savedTactics.length; } catch { _hint = false; }
   }
-  const alone = _hint && !playersSheetOpen() && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay && !window.sharedSession;
+  const alone = _hint && _row?.kind !== 'training' && !playersSheetOpen() && !state.objects.length && !document.body.classList.contains('share-view') && !window.sharedPlay && !window.sharedSession;
   el.hidden = true;
   if (!alone) { closeRow('hint'); return; }
   // On phones and upright tablets under the court; on the court where there is room.
@@ -6043,6 +6062,7 @@ function fitRow() {
 function closeRow(kind, viaButton) {
   if (!_row || (kind && _row.kind !== kind)) return;
   const { timer, gone } = _row;
+  if (_row.kind === 'training') trainingWasSaid();
   _row = null;
   clearTimeout(timer);
   document.getElementById('board-strip').hidden = true;
@@ -6063,6 +6083,7 @@ function sayWhichIsFree() {
   clearTimeout(_askAgain);
   // Only on an empty court. With a play on it the row keeps its Play button: they came to see it move.
   if (!courtIsLocked() || _lookedAt === state.courtId || window.sharedPlay || window.sharedSession || state.objects.length) { closeRow('other'); return; }
+  if (_row?.kind === 'training') return;   // the next touch closes it, then this one comes
   // Not to somebody who may be Pro: when it is known who is here.
   if (!window.__signInKnown || planUnknown()) { closeRow('other'); _askAgain = setTimeout(sayWhichIsFree, 400); return; }
   if (_row?.kind === 'other' && _row.court !== state.courtId) closeRow('other');
@@ -6073,6 +6094,7 @@ function sayWhichIsFree() {
 function unlockThisCourt() { _lookedAt = state.courtId; closeRow('other'); notTheirs(); }
 document.getElementById('board-area').addEventListener('pointerdown', () => {
   _hint = false; placeHint();
+  closeRow('training');
   if (courtIsLocked()) _lookedAt = state.courtId;
   if (_row?.kind === 'other') { closeRow(); watchCueSoon(); }
 }, true);
@@ -6661,6 +6683,7 @@ function showCourt() {
   _updateFormationsButton();
 }
 
+let _courtComing = null;   // a court whose players do not stand on it yet
 function switchCourt(id, locked, skipReset) {
   if (locked) {
     closeModal('modal-court-picker');
@@ -6677,6 +6700,7 @@ function switchCourt(id, locked, skipReset) {
   state.courtId = id;
   const court = COURTS.find(c => c.id === id);
   if (!court) return;
+  if (!skipReset && id !== prevCourtId) _courtComing = id;
   if (skipReset || id !== prevCourtId) forgetSteps();
   setCourtChip(court);
   const svg = document.getElementById('court-svg');
@@ -6695,6 +6719,7 @@ function switchCourt(id, locked, skipReset) {
         syncCanvas();   // the view for these players, not for those before
         forgetSteps();
         boardIsKept();
+        if (_courtComing === id) _courtComing = null;
         offerBack(before, `${court.name} is on the board.`);
       } else if (!skipReset) {
         // Same court re-selected: just re-position existing tokens
@@ -7233,25 +7258,66 @@ function coachSession() {
 // One session is free, with and without an account; more of them are for Pro and Club.
 // What is there stays: it can be read, started and changed. While the plan is not
 // known nobody is refused, as with the free saves.
+// The training of who is here, before the account is known from the device alone: the one
+// that is not finished, else the last one that was changed. With the plays it may hold.
+function trainingHere(mine) {   // mine: only what the window of the sessions would show now
+  const user = window.__currentUser, of = (what, who) => `courtdraw_${what}_${who}`;
+  let all = ['guest'];
+  if (user) all = [user.uid];
+  else if (!mine && !window.__signInKnown) try { all = ['guest', ...new Set(Object.keys(localStorage).map(k => k.match(/^courtdraw_session(?:s|_draft)_(.+)$/)?.[1]).filter(w => w && w !== 'guest'))]; } catch {}
+  for (const who of all) {
+    let draft = null; try { draft = JSON.parse(localStorage.getItem(of('session_draft', who))); } catch {}
+    const last = draft?.plays?.length ? draft : storedPlays(of('sessions', who)).filter(s => s?.plays).sort((a, b) => playTime(b) - playTime(a))[0];
+    if (last) return { ...last, unsaved: last === draft, own: storedPlays(who === 'guest' ? GUEST_TACTICS_KEY : of('tactics', who)) };
+  }
+  return null;
+}
+// The court of its first play; null when it has only blocks without a drawing.
+function courtOfSession(s) {
+  const at = (s?.plays || []).map(p => (p.play || (p.libraryId ? _libraryPlays() : s.own || state.savedTactics).find(t => t.id === (p.libraryId || p.tacticId)))?.courtId);
+  return at.find(id => COURTS.some(c => c.id === id)) || null;
+}
+// Once at the start of a visit, in the row under the court, until the first touch of it:
+// what they made is still here. Closed, it does not come back for this one in this visit.
+let _askedTraining = null;   // null: not to be said on this visit, as on a shared play
+function sayTraining() {
+  if (!_askedTraining || hasBegun || Date.now() > _askedTraining) return;
+  if (!window.__signInKnown && Date.now() < _askedTraining - 14000) return;   // 6 seconds: then there is no answer about the account
+  const s = trainingHere(true), key = s && String(s.id);
+  if (!s || [...document.querySelectorAll(WINDOWS)].some(isOpen)) return;
+  try { if (sessionStorage.getItem('cd_training_said') === key) return; } catch {}
+  const name = (s.name || '').trim(), line = n => (n ? `Your training: <b>${escHtml(n)}</b>` : 'Your training is not finished yet.');
+  const said = sayInRow('training', [line(name), ...[20, 12].filter(n => name.length > n + 2).map(n => line(name.slice(0, n).trim() + '…'))], [['Open', () => openSessionBuilder('plan')], ['✕', () => {}]], 0, null);
+  if (!said) return;
+  _askedTraining = null;
+  document.querySelector('#board-strip > button:last-child').setAttribute('aria-label', 'Close');
+}
+function trainingWasSaid() { const s = trainingHere(true); try { if (s) sessionStorage.setItem('cd_training_said', String(s.id)); } catch {} }
+
 const mayAddSession = () => state.isPro || state.isClub || !state.savedSessions.length || planUnknown();
 const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today.';
 
 // `plan`: they come to plan one, so the session of their coach does not come first.
-function openSessionBuilder(plan) {
+// `how`: { sport, fresh: an empty one, again: the one that was open when the page was reloaded }.
+function openSessionBuilder(plan, how) {
   try { localStorage.setItem('cd_sessions_opened', '1'); } catch {}
   markSessions();
-  withSessionScript(() => sessionBuilder.open(plan === 'plan' || !coachSession()));
+  withSessionScript(() => sessionBuilder.open(plan === 'plan' || !coachSession(), how));
 }
 // "New" for who has Pro or Club, until they have opened it once or have a session.
 function markSessions() {
+  sayTraining();
   const isNew = (state.isPro || state.isClub) && !state.savedSessions.length && !document.body.classList.contains('share-view') && !localStorage.getItem('cd_sessions_opened');
   for (const id of ['btn-sessions', 'library-to-session']) document.getElementById(id).classList.toggle('is-new', isNew);
   document.getElementById('btn-sessions').setAttribute('aria-label', isNew ? 'Sessions, new' : 'Sessions');
 }
 
 function closeSessionModal() { closeModal('modal-session'); }
+// Which one is being built, for a reload in the middle of it: its id, or 'new'.
+function sessionIsOpen(id) { try { id === null ? sessionStorage.removeItem('cd_building') : sessionStorage.setItem('cd_building', id); } catch {} }
 
 function showSessionListView() {
+  sessionIsOpen(null);
   document.getElementById('session-list-view').style.display = 'flex';
   document.getElementById('session-edit-view').style.display = 'none';
   document.getElementById('modal-session').classList.remove('building');
@@ -7278,6 +7344,7 @@ function renderSessionList() {
     return;
   }
   body.innerHTML = '';
+  if (sessions.length === 1 && !state.isPro && !state.isClub && !planUnknown()) body.innerHTML = '<p class="session-free">Your free training. Change it as often as you like. It is kept on this device.</p>';
   if (fromCoach) body.append(coachRow(fromCoach));
   for (let i = sessions.length - 1; i >= 0; i--) {
     const s = sessions[i];
@@ -7481,7 +7548,7 @@ function _loadSessionPlay(idx) {
     boardIsKept();
     setTimeout(() => { syncCanvas(); renderTokensFromState(); updatePhaseUI(); }, 350);
   } else if (!p.kind) {   // a warm-up or a break has no drawing: the board stays
-    showToast('Play not found — it may have been deleted.');
+    showTrouble('Play not found — it may have been deleted.');
   }
   _updateSessionNavBar();
 }
@@ -7673,7 +7740,7 @@ async function tryExample() {
   try { gtag('event', 'button_use', { button: 'session_example', event_category: 'engagement' }); } catch {}
   closeSessionModal();
   const example = sessionExample();
-  sessionRun.start(example, true, { word: 'Make your own training', act: () => sessionBuilder.openCopy(example) });
+  sessionRun.start(example, true, { act: () => sessionBuilder.openCopy(example) });
 }
 
 // A box with a ready-made play that moves, over and over until it is pressed:
@@ -7711,10 +7778,10 @@ function runIn(box, mine, name) {
   mine.ticks = setInterval(() => { if (left && (mine.motion?.playing() || mine.again)) { left--; clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; } }, 1000);
 }
 function stopIn(box) {
-  const { motion, again, ticks } = _moving.get(box) || {};
+  const mine = _moving.get(box) || {};
   _moving.delete(box);
-  motion?.stop();
-  clearTimeout(again); clearInterval(ticks);
+  mine.motion?.stop();   // may plan one more run, so the clock stops after it
+  clearTimeout(mine.again); clearInterval(mine.ticks);
   box.textContent = '';
   box.classList.remove('on');
 }
@@ -7906,15 +7973,9 @@ function showPaywallSignIn(planKey, source) {
   loadPasswordEye();
   body.classList.add('signin-mode');
   panel.hidden = false;
-  // Name the plan and the terms here: this panel is now where someone decides,
-  // and its title alone does not say what they are agreeing to.
+  // The terms stand here too: this panel is now where someone decides.
   const sub = document.getElementById('paywall-signin-sub');
-  if (sub) {
-    const terms = PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro;
-    const [price, every] = terms.then.split(' every ');
-    sub.innerHTML = `Your 7-day free ${terms.name} trial: create your account, then add a card on the next page. <strong>€0 today.</strong> First payment: ${price} on ${firstPaymentDate()}, then every ${every}, unless you cancel before. We e-mail you 3 days before.`
-      + ' Your board is still here; you won\u2019t lose it.';
-  }
+  if (sub) sub.innerHTML = `<strong>€0 today.</strong> ${(PLAN_TRIAL_TERMS[_paywallPlan] || PLAN_TRIAL_TERMS.pro).then} from ${firstPaymentDate()}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`;
   // The panel replaces a list that may have been scrolled, and it is taller
   // than a short wide screen. Left where it was, it opened part-way down: the
   // title was cut off above and the sign-in link cut off below, with nothing
@@ -7934,6 +7995,8 @@ function showPaywallSignIn(planKey, source) {
     pwBody.addEventListener('scroll', paywallUpdateScrollHint, { passive: true });
   }
   paywallGa('signin_shown', { plan: _paywallPlan || 'unknown' });
+  // After the window itself has taken the focus.
+  setTimeout(() => { if (!panel.hidden) panel.querySelector('.pw-signin-title').focus({ preventScroll: true }); }, 0);
 }
 
 // Hold the Google button until Firebase can open its popup on the first tap.
@@ -7998,6 +8061,7 @@ function paywallShowPlans() {
   document.querySelectorAll('#modal-paywall [data-trial-terms]').forEach(el => {
     el.textContent = `free until ${firstPaymentDate()}, then ${PLAN_TRIAL_TERMS[el.dataset.trialTerms].then}`;
   });
+  document.querySelector('.pw-card-line').textContent = `You need a card. €0 today, then ${PLAN_TRIAL_TERMS.proMonthly.then} from ${firstPaymentDate()}. Cancel anytime. We e-mail you 3 days before.`;
   document.querySelector('.pw-price-note').textContent = `€0 today. The trial starts with a card. Cancel before ${firstPaymentDate()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`;
   const panel = document.getElementById('paywall-signin');
   if (!panel) return;
@@ -8017,8 +8081,9 @@ function hidePaywallSignIn() {
   const panel = document.getElementById('paywall-signin');
   if (!panel) return;
   const body = panel.closest('.modal-body');
-  if (body) body.classList.remove('signin-mode');
+  if (body) { body.classList.remove('signin-mode'); body.scrollTop = 0; requestAnimationFrame(paywallUpdateScrollHint); }
   panel.hidden = true;
+  document.querySelector('#modal-paywall .modal-sheet').focus({ preventScroll: true });
   // They backed out of signing in, so the stored intent is stale. Leaving it
   // would fire a checkout at them the next time they happen to sign in.
   forgetPendingCheckout();
@@ -8140,12 +8205,13 @@ function paywallInAppBrowser() {
 }
 
 function paywallGa(event, extra) {
-  // method, mode, in_app_browser and error code only. No email, uid or
+  // method, mode, in_app_browser, error code and what opened the window only. No email, uid or
   // username ever reaches GA4 from this panel.
   gtag('event', event, Object.assign({
     event_category: 'engagement',
     mode: _paywallMode,
     in_app_browser: paywallInAppBrowser() || 'none',
+    source: _paywallSource,
   }, extra || {}));
 }
 
@@ -8526,7 +8592,6 @@ let _trialBannerDayKey = null;
 // Guards the ?billing=1 deep link: onAuthStateChanged can fire more than once
 // (token refresh, tab focus) and the portal must not open twice.
 let _billingDeepLinkHandled = false;
-let _sessionsDeepLinkHandled = false;
 
 // Minor units -> the currency the customer pays in. Returns null rather than guessing:
 // checkout bills in five currencies, and a wrong figure is worse than none.
@@ -8781,7 +8846,10 @@ function maybeShowTrialBanner(data) {
   const when     = daysLeft === 1 ? 'tomorrow' : `in ${daysLeft} days`;
   const amount   = formatTrialAmount(data.trialAmount, data.trialCurrency);
   const planName = data.plan === 'club' ? 'Club' : 'Pro';
-  document.getElementById('trial-banner-text').innerHTML = amount
+  // planEndsAt: they have cancelled, so nothing will be charged.
+  document.getElementById('trial-banner-text').innerHTML = data.planEndsAt
+    ? `Your ${planName} trial ends <strong>${when}</strong>. You cancelled it, so nothing is charged.`
+    : amount
     ? `Your ${planName} trial ends <strong>${when}</strong>, then <strong>${amount}</strong> will be charged. Cancel before then and nothing is charged.`
     : `Your ${planName} trial ends <strong>${when}</strong>. Cancel before then and nothing is charged.`;
   el.classList.add('show');
@@ -10452,6 +10520,7 @@ function openModal(id) {
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
   if (id === 'modal-paywall') paywallClosed();
+  if (id === 'modal-session') sessionIsOpen(null);
   for (const box of document.getElementById(id)?.querySelectorAll('.fp-play') || []) stopIn(box);
   if (_backToList && (id === 'modal-paywall' || id === 'modal-feature-preview')) {
     _backToList = false;
@@ -10519,6 +10588,10 @@ document.querySelectorAll('.modal-backdrop').forEach(m => {
 // TOAST
 // ══════════════════════════════════════════════
 let toastTimer;
+// Something went wrong, and nobody may miss it: the good news of the start waits for it.
+let _trouble = null;
+function showTrouble(msg, ms) { showToast(msg, ms); _trouble = msg; }
+const troubleIsShown = () => { const t = document.getElementById('toast'); return t.classList.contains('show') && t.textContent === _trouble; };
 function showToast(msg, ms = 2400) {
   hideZoomHint();
   const t = document.getElementById('toast');
@@ -10526,6 +10599,13 @@ function showToast(msg, ms = 2400) {
   t.textContent = msg;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+  // A screen reader hears only what is in an open window: there the message is said inside it.
+  const say = document.getElementById('toast-say'), w = openWindow();
+  t.setAttribute('aria-live', w ? 'off' : 'polite');
+  say.textContent = '';
+  if (!w) return;
+  if (say.parentNode !== w) w.append(say);
+  setTimeout(() => { if (t.textContent === msg) say.textContent = msg; }, 120);
 }
 
 // ── Formation Presets ────────────────────────────────────────────────────────
@@ -11112,6 +11192,7 @@ function keepBoardSoon() {
 
 function saveBoardDraft() {
   clearTimeout(_keepTimer);
+  if (_courtComing) return false;   // the players of the court before: that is nobody's drawing
   try {
     // A shared board belongs to whoever sent the link. Keeping it as this
     // visitor's draft would hand them someone else's work on their next visit.
@@ -11185,7 +11266,7 @@ function applyBoardDraft(found, toastMsg, offerOther) {
       tokens: d.tokens,
       phases: d.phases,
       name: 'your board',
-    }, toastMsg || 'Your board is back — nothing was lost.');
+    }, toastMsg || (troubleIsShown() ? '' : 'Your board is back — nothing was lost.'));
     state.openPlay = d.openPlay || null;
     state.freeBoard = d.freeBoard || null;
     state.courtChosen = named || !!d.courtChosen;
@@ -11361,6 +11442,15 @@ function init() {
   if (new URLSearchParams(location.search).get('community') === '1') {
     onceThePlayersAreThere.push(openCommunityLibrary);
   }
+  // ?sessions=1, the address in our e-mails: the sessions open for everybody, with and
+  // without an account. Who has one waits for their plan, so that their list comes first.
+  const _training = trainingHere();
+  const _wantsSessions = _query.get('sessions') === '1';
+  if (_wantsSessions) onceThePlayersAreThere.push(async () => {
+    await planKnown();
+    history.replaceState(null, '', adKept(location.pathname));   // not again when they reload
+    whenHandIsFree(() => openSessionBuilder('plan'));
+  });
   // Deep-link: load a specific play queued from the /community public page
   if (new URLSearchParams(location.search).get('loadplay') === '1') {
     try {
@@ -11392,6 +11482,13 @@ function init() {
   // after this would, and both would otherwise be fighting the draft.
   const _wantsQueuedPlay = !!_playId || new URLSearchParams(location.search).get('loadplay') === '1';
   findDraftsInUse();
+  // Who was building a training when the page was reloaded is there again. Who has one sees
+  // a line about it, when nothing else was asked for.
+  let _building = null; try { _building = sessionStorage.getItem('cd_building'); } catch {}
+  if (!sharedBoard && !window.sharedSession && !_wantsQueuedPlay && !_wantsSessions && _query.get('community') !== '1') {
+    if (_building) onceThePlayersAreThere.push(async () => { await planKnown(); whenHandIsFree(() => openSessionBuilder('plan', { again: _building })); });
+    else { _askedTraining = Date.now() + 20000; const look = setInterval(() => { sayTraining(); if (!_askedTraining || hasBegun || Date.now() > _askedTraining) clearInterval(look); }, 500); }
+  }
   if (!sharedBoard && !_wantsQueuedPlay) {
     onceThePlayersAreThere.push(async function() {
       await findDraftsInUse();
@@ -11476,7 +11573,7 @@ function init() {
   });
 
   const _urlCourt = new URLSearchParams(location.search).get('court');
-  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || FIRST_BOARD);
+  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || (!window.sharedSession && courtOfSession(_training)) || FIRST_BOARD);
   const court = COURTS.find(c => c.id === startCourtId) || COURTS[0];
   state.courtId = court.id;
   state.courtChosen = _namedCourt || !!_ownPlay;
@@ -11537,7 +11634,7 @@ function init() {
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the court their link names: the sport is chosen. Nor over a play
     // or the library they asked for. Nor over a board they have begun to use.
-    if (!hasBegun && !_hadWindow && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    if (!hasBegun && !_hadWindow && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !_wantsSessions && !_training && !_building && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -11560,7 +11657,7 @@ function init() {
     keepForOffline();
     navigator.serviceWorker.addEventListener('controllerchange', keepForOffline);
   }
-  if (window.storageBlocked) setTimeout(() => showToast('Your browser blocks storage: you can draw and share, but nothing is kept on this device.', 9000), 1500);
+  if (window.storageBlocked) setTimeout(() => showTrouble('Your browser blocks storage: you can draw and share, but nothing is kept on this device.', 9000), 1500);
   _updateFormationsButton();   // the script with the formations is there, see startApp()
 }
 
@@ -11738,6 +11835,14 @@ function openCommunityLibrary() {
   if (window.__communityPlays === null) loadCommPlaysFromServer();
   // Pre-load club plays if club tab is active
   if (commLibState.tab === 'club' && _commClubPlays === null) _loadCommClubPlays();
+}
+
+// A training with the plays they are looking at: it opens on the sport of the list.
+function planWithPlays() {
+  const sport = commLibState.sport === 'All' ? undefined : commLibState.sport;
+  try { gtag('event', 'button_use', { button: 'plan_with_plays', event_category: 'engagement' }); } catch {}
+  closeCommunityLibrary();
+  openSessionBuilder('plan', { sport, fresh: true });
 }
 
 function closeCommunityLibrary() {
@@ -12066,14 +12171,17 @@ async function watchPlay(id, place) {
   if (_askedFor === id) return openWatch(id, place);   // no other one since
 }
 
-// What the paywall offers for free, over the buttons in #pw-free.
-function sayFree(words) {
-  const box = document.querySelector('.pw-free-box');
-  box.firstElementChild.textContent = words;
+// What the paywall offers for free, over the buttons in #pw-free. `play`: a ready-made
+// one, whose drawing opens for everybody.
+function sayFree(words, play) {
+  const box = document.querySelector('.pw-free-box'), drawing = document.getElementById('pw-drawing');
+  box.querySelector('p').textContent = words;
+  drawing.hidden = !play;
+  drawing.onclick = play ? () => openDrawing(play) : null;
   box.hidden = false;
 }
-// The paywall with the name of the play, over a free one that moves, and the way to
-// the two free ones of the sport.
+// The paywall with the name of the play under its drawing, where the first step moves, the
+// way to that drawing, and the way to the two free ones of the sport.
 function askToWatch(id, place) {
   const play = _libraryPlays().find(t => t.id === id), free = _libraryPlays().filter(t => t.sport === play.sport && stepsOf(t.id)?.free), row = document.getElementById('pw-free');
   try { gtag('event', 'play_locked', { play_id: id, place }); } catch {}
@@ -12082,7 +12190,7 @@ function askToWatch(id, place) {
   document.getElementById('paywall-hero-title').textContent = `Watch “${play.name}” Move`;
   document.querySelector('.pw-hero').classList.add('play');
   stopIn(document.querySelector('#modal-paywall .pw-play'));
-  moveIn(document.querySelector('.pw-back'), play.courtId, play.sport);
+  firstStepIn(document.querySelector('.pw-back'), document.querySelector('.pw-step'), play);
   row.replaceChildren(...free.map(t => {
     const steps = stepsOf(t.id), b = document.createElement(steps.inApp ? 'button' : 'a');
     b.textContent = t.name;
@@ -12091,8 +12199,46 @@ function askToWatch(id, place) {
     else { b.href = steps.href; b.target = '_blank'; b.rel = 'noopener'; b.onclick = () => openedSteps(t.id, place); }
     return b;
   }));
-  sayFree('Free to watch now');
+  sayFree('Free to watch now', play);
   _backToList = place === 'community';
+}
+
+// On the board, from wherever they came. Already there and as it was: the window goes.
+function openDrawing(play) {
+  try { gtag('event', 'button_use', { button: 'open_drawing', event_category: 'engagement' }); } catch {}
+  _backToList = false;
+  closeModal('modal-paywall');
+  closeCommunityLibrary();
+  if (_stepsOnBoard()?.id !== play.id) loadCommunityPlay(play);
+}
+
+// The play itself as it starts; its first step runs, and again after two seconds, with its
+// sentence under it. Where that cannot be (no connection, or nobody wants movement) it is
+// the drawing, and nothing is said about steps.
+async function firstStepIn(box, line, play) {
+  stopIn(box);
+  const mine = {};
+  _moving.set(box, mine);
+  line.textContent = '';
+  box.classList.add('on');
+  box.style.background = '';
+  box.innerHTML = renderTacticThumb(play);
+  try {
+    const page = await _stepsPage(stepsOf(play.id).href);
+    if (_moving.get(box) !== mine) return;
+    const { moves, says, beats, drawings } = stepsFrom(page), svg = drawings.find(s => s.classList.contains('lying'));
+    box.replaceChildren(svg);
+    box.style.background = svg.style.background;
+    const run = () => {
+      if (box.getClientRects().length) mine.motion.back();   // before the second step this is the first one
+      else mine.again = setTimeout(run, 2000);
+    };
+    mine.motion = window.playMotion({ moves, svgs: [svg], show: s => { if (s.ended) mine.again = setTimeout(run, 2000); } });
+    if (mine.motion.still || beats.length < 2) return;
+    const now = beats[0].length;   // a pass and a run at the same time are two sentences
+    line.textContent = `Step${now > 1 ? `s 1 ${now > 2 ? 'to' : 'and'} ${now}` : ' 1'} of ${says.length}: ${beats[0].map(s => s.text.trim()).join(' ')}`;
+    mine.again = setTimeout(run, 700);
+  } catch { /* the drawing stays */ }
 }
 
 async function openWatch(id, place) {
@@ -12224,7 +12370,7 @@ async function openPlayById(id) {
     showUpgradeToast('That play did not load. Check your connection.', 'Try again', () => openPlayById(id), 20000);
     return;
   }
-  showToast('That play is no longer here. These are the ones you can open.', 4000);
+  showTrouble('That play is no longer here. These are the ones you can open.', 4000);
   openCommunityLibrary();
 }
 
@@ -12511,7 +12657,7 @@ function loadLibTactic(t, toastMsg) {
   updatePhaseUI();
   syncCanvas();
   renderTokensFromState();
-  showToast(toastMsg || ('Loaded: ' + t.name));
+  if (toastMsg !== '') showToast(toastMsg || ('Loaded: ' + t.name));
 }
 
 atStart(function() {
@@ -13117,6 +13263,7 @@ atStart(init);
       <h2>Plays</h2>
       <button class="comm-close-btn" onclick="closeCommunityLibrary()" aria-label="Close">✕</button>
     </div>
+    <div id="plays-to-session"><span>Plan a training with these plays.<span class="one-free"> One is free.</span></span><button onclick="planWithPlays()">Plan a training</button></div>
     <div id="community-lib-tab-bar"></div>
     <div id="community-lib-sport-tabs"></div>
     <div id="community-lib-filter-bar"></div>
@@ -13487,17 +13634,6 @@ onAuthStateChanged(auth, async user => {
         _billingDeepLinkHandled = true;
         history.replaceState(null, '', adKept(location.pathname));
         if (typeof openBillingPortal === 'function') whenHandIsFree(openBillingPortal);
-      }
-
-      // ?sessions=1 — where the "Start a session" re-engagement email lands.
-      // That CTA used to point at /courtdraw-app.html#sessions, an anchor that
-      // does not exist: the session planner is a modal, not a section. The link
-      // opened the board and left the coach to find the feature themselves.
-      // One account out of 119 has ever used it.
-      if (!_sessionsDeepLinkHandled && new URLSearchParams(location.search).get('sessions') === '1') {
-        _sessionsDeepLinkHandled = true;
-        history.replaceState(null, '', adKept(location.pathname));
-        if (typeof openSessionBuilder === 'function') whenHandIsFree(() => openSessionBuilder('plan'));
       }
     } catch {
       // Firestore unavailable — keep localStorage state as fallback

@@ -264,8 +264,8 @@ const coach = async (page, where) => { const e = page.locator(`#modal-paywall ${
 test('before Stripe a coach knows: a card, nothing today, the day and the price of the first payment, and how to cancel', async () => {
   for (const size of ['narrowest phone', 'phone', 'computer']) {
     const { ctx, page } = await open(size); await page.evaluate(() => openPaywall('x', 'button')); const note = page.locator('.pw-price-note'); assert(await note.innerText() === `€0 today. The trial starts with a card. Cancel before ${first()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`, await note.innerText()); await coach(page, '.pw-sec-row');
-    for (const [plan, name, price] of [['proMonthly', 'Pro', '€6 on DAY, then every month'], ['proYearly', 'Pro', '€49 on DAY, then every year'], ['club', 'Club', '€99 on DAY, then every year']]) {
-      await page.evaluate(p => { openPaywall('x', 'button'); startCheckout(p); }, plan); const says = (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' '); assert(says.startsWith(`Your 7-day free ${name} trial: create your account, then add a card on the next page. €0 today. First payment: ${price.replace('DAY', first())}, unless you cancel before. We e-mail you 3 days before.`), says); assert(!/starts a|account starts/i.test(says), says);
+    for (const [plan, price] of [['proMonthly', '€6 every month'], ['proYearly', '€49 every year'], ['club', '€99 every year']]) {
+      await page.evaluate(p => { openPaywall('x', 'button'); startCheckout(p); }, plan); const says = (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' '); assert(says.trim() === `€0 today. ${price} from ${first()}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`, says); assert(!/starts a|account starts/i.test(says), says);
       assert(await page.locator('#paywall-signin .pw-signin-title').textContent() === 'Two short steps: your account, then your card', 'the title'); await coach(page, '#paywall-signin');
     }
     fine(page); await ctx.close();
