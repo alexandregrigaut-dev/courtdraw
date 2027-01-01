@@ -33,7 +33,8 @@ const FREE_MOVES = [
   'waterpolo_6_on_5', 'waterpolo_counter',
   'gaelic_two_pointer', 'gaelic_kick_out',
   'fiveaside_diamond', 'fiveaside_corner',
-  'beachvolley_serve_receive', 'beachvolley_block_line'];
+  'beachvolley_serve_receive', 'beachvolley_block_line',
+  'tabletennis_third_ball', 'tabletennis_footwork'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3654,6 +3655,123 @@ const PLAY_PAGES = [
     easier: 'S catches the pass, throws it up and then sets.',
     harder: 'T plays the ball back at once instead of catching it.',
     related: ['beachvolley_serve_receive', 'beachvolley_high_line', 'beachvolley_block_line'],
+  },
+  {
+    id: 'tabletennis_third_ball', sport: 'table-tennis', larger: 1.1, slug: 'third-ball-attack', name: 'Third-Ball Attack', beside: [0, 31],
+    title: 'Table Tennis Third-Ball Attack: Steps | CourtDraw',
+    description: 'The third-ball attack in table tennis: serve short, move around the corner and attack the push, with each bounce in the diagram.',
+    h1: 'Table Tennis Third-Ball Attack: Serve, Move, Attack',
+    when: 'Use it against a player who pushes most short balls back.',
+    key: 'Blue A serves, red B receives. Both are right-handed. A has the ball.',
+    beats: [
+      { steps: [{ do: [0], say: 'A serves short and low with backspin.' }, { do: [1], say: 'B leans in over the table to reach it.' }] },
+      { steps: [{ do: [2], say: 'B pushes the ball long to the backhand corner.' }, { do: [3], say: 'A steps around the corner to use the forehand.' }] },
+      { steps: [{ do: [4], say: 'A attacks with topspin into the wide backhand side of B.' }, { do: [5], say: 'B is still close to the table and comes too late.' }] },
+      { steps: [{ do: [6], say: 'A goes back behind the middle for the block.' }] }],
+    points: [
+      'The second bounce of the serve would fall on the table too: then it is short enough.',
+      'A watches the racket of B and knows early where the push goes.',
+      'The feet move first and the arm follows.'],
+    mistakes: [
+      { wrong: 'The serve is long, and B attacks first.', fix: 'Let the first bounce fall close to the net on your own side.' },
+      { wrong: 'A attacks with full power.', fix: 'Seven tenths of the power and a lot of spin win more points.' }],
+    easier: 'B always pushes to the same place, and A attacks to the same corner.',
+    harder: 'B may also push short: then A does not attack but pushes short again.',
+    related: ['tabletennis_fast_serve', 'tabletennis_block_change', 'tabletennis_doubles_move'],
+  },
+  {
+    id: 'tabletennis_fast_serve', sport: 'table-tennis', larger: 1.1, slug: 'fast-long-serve', name: 'Fast Long Serve', beside: [0, 31],
+    title: 'Table Tennis Serve Tactics: Fast and Long | CourtDraw',
+    description: 'A table tennis serve tactic: why one fast long serve after many short ones wins points, where it lands and where the next ball goes.',
+    h1: 'Table Tennis Serve Tactics: The Fast Long Serve',
+    when: 'Use it when the receiver already leans over the table and waits for the short ball.',
+    key: 'Blue A has the ball. Red B stands close to the table at the other end. Both play with the right hand.',
+    beats: [
+      { steps: [{ do: [0], say: 'A hits the serve fast, with the first bounce near the own end line.' }, { do: [1], say: 'B has to jump back and sideways.' }] },
+      { steps: [{ do: [2], say: 'B can only block the ball into the middle.' }, { do: [3], say: 'A is ready behind the middle.' }] },
+      { steps: [{ do: [4], say: 'A plays hard to the side that B has left.' }] }],
+    points: [
+      'The movement before the contact looks like the short serve.',
+      'The ball is hit low, only a little above the net.',
+      'After the serve A is ready at once, because a fast serve comes back fast.'],
+    mistakes: [
+      { wrong: 'The serve goes over the end line.', fix: 'Move the first bounce further back, and do not hit harder.' },
+      { wrong: 'A uses it all the time.', fix: 'It lives from the surprise: short, short, long.' }],
+    easier: 'Serve at a sheet of paper in the corner, without a receiver.',
+    harder: 'B knows that one of five serves is long and may attack it.',
+    related: ['tabletennis_third_ball', 'tabletennis_block_change', 'tabletennis_doubles_move'],
+  },
+  {
+    id: 'tabletennis_block_change', sport: 'table-tennis', larger: 1.1, slug: 'block-and-change', name: 'Block and Change Direction', beside: [0, 31],
+    title: 'Table Tennis Defence: Block, Block, Change | CourtDraw',
+    description: 'Table tennis defence for beginners and club players: two calm blocks to one corner, then a change of direction that moves the attacker.',
+    h1: 'Table Tennis Defence: How to Block and Change Direction',
+    when: 'Use it when you are under pressure and cannot attack yourself.',
+    key: 'Blue A blocks. Red B attacks with the forehand and has the ball. Both are right-handers.',
+    beats: [
+      { steps: [{ do: [0], say: 'B plays a topspin across the table.' }, { do: [1], say: 'A takes one step to the forehand.' }] },
+      { steps: [{ do: [2], say: 'A blocks it back to the same corner.' }] },
+      { steps: [{ do: [3], say: 'B attacks a second time.' }, { do: [4], say: 'A follows with a small step.' }] },
+      { steps: [{ do: [5], say: 'Now A turns the racket a little and blocks straight down the line.' }, { do: [6], say: 'B has to cross the whole table.' }] }],
+    points: [
+      'The racket waits in front of the body, and there is almost no swing.',
+      'The ball is met early, right after the bounce.',
+      'Change the direction only with a ball that you reach easily.'],
+    mistakes: [
+      { wrong: 'A swings at the ball, and it flies off the table.', fix: 'Close the racket a little and only hold it against the ball.' },
+      { wrong: 'The change comes on the first ball.', fix: 'Two blocks first: then B stands where you want.' }],
+    easier: 'B attacks with half speed and always to the same place.',
+    harder: 'B may attack straight as well, and A must see it.',
+    related: ['tabletennis_third_ball', 'tabletennis_fast_serve', 'tabletennis_doubles_move'],
+  },
+  {
+    id: 'tabletennis_doubles_move', sport: 'table-tennis', larger: 1.1, slug: 'doubles-movement', name: 'Doubles: In and Out', beside: [0, 31],
+    title: 'Table Tennis Doubles: How to Move | CourtDraw',
+    description: 'Table tennis doubles tactics: how two players move in and out, where the serve must go and how to make the other pair run into each other.',
+    h1: 'Table Tennis Doubles: Move In, Hit, Move Out',
+    when: 'Use it from your first doubles match on, because the partners must hit in turn.',
+    key: 'Blue A1 serves and A2 is the partner. Red B1 receives, and red B2 is the partner. A1 has the ball.',
+    beats: [
+      { steps: [{ do: [0], say: 'A1 serves from the right half to the right half.' }] },
+      { steps: [{ do: [1], say: 'A1 leaves at once to the side.' }, { do: [2], say: 'B1 returns to the middle.' }, { do: [3], say: 'A2 comes in to the place of A1.' }] },
+      { steps: [{ do: [4], say: 'B1 moves out to the other side.' }, { do: [5], say: 'B2 wants to come in.' }] },
+      { steps: [{ do: [6], say: 'A2 plays to the corner where B1 is still in the way.' }] },
+      { steps: [{ do: [7], say: 'A2 clears the table.' }, { do: [8], say: 'A1 is the next to hit.' }] }],
+    points: [
+      'Who has hit moves out and back, never straight backwards.',
+      'Show the partner the serve with a hand sign under the table.',
+      'The best target is often the player who has just hit.'],
+    mistakes: [
+      { wrong: 'A1 stays to see where the serve goes.', fix: 'The first step starts while the ball still flies.' },
+      { wrong: 'Both partners wait on the same side.', fix: 'One goes out to the left and one to the right, as agreed.' }],
+    easier: 'Play without a score and call the name of the next player aloud.',
+    harder: 'Play a full game in which every return must go to the player who has just hit.',
+    related: ['tabletennis_third_ball', 'tabletennis_fast_serve', 'tabletennis_block_change'],
+  },
+  {
+    id: 'tabletennis_footwork', sport: 'table-tennis', larger: 1.1, slug: 'footwork-drill', name: 'Three-Step Footwork Drill', beside: [0, 31],
+    title: 'Table Tennis Footwork Drill: Three Steps | CourtDraw',
+    description: 'A table tennis footwork drill for beginners: backhand, step around, forehand, run wide, with the place of every ball in the diagram.',
+    h1: 'Table Tennis Footwork Drill: Backhand, Forehand, Wide Forehand',
+    when: 'Use it after the warm-up, ten rounds for each player.',
+    key: 'Blue A trains. Red B helps from the other end and plays every ball slowly. B has the ball and stands still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'B plays to the backhand corner.' }] },
+      { steps: [{ do: [1], say: 'A returns it with the backhand.' }] },
+      { steps: [{ do: [2], say: 'The second ball goes to the same corner.' }, { do: [3], say: 'A jumps around it with two quick steps.' }] },
+      { steps: [{ do: [4], say: 'This time A uses the forehand.' }] },
+      { steps: [{ do: [5], say: 'The third ball comes wide to the forehand.' }, { do: [6], say: 'A moves across with long side steps.' }] },
+      { steps: [{ do: [7], say: 'A plays a forehand from there and hurries back to the start.' }] }],
+    points: [
+      'The feet are always moving, even between two balls.',
+      'A plays at a speed that allows ten balls without a miss.',
+      'The shoulders stay low, and the weight is on the front of the feet.'],
+    mistakes: [
+      { wrong: 'A reaches for the wide ball with the arm.', fix: 'The legs bring the body to the ball, then the stroke is the same as always.' },
+      { wrong: 'B plays too fast.', fix: 'The helper sets the speed: slow and exact is right.' }],
+    easier: 'Do it without a ball first and say the three strokes aloud.',
+    harder: 'After the third ball B plays anywhere, and the point is open.',
+    related: ['tabletennis_third_ball', 'tabletennis_fast_serve', 'tabletennis_block_change'],
   },
 ];
 
