@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { FOLLOW_ROW } from './follow-links.mjs';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
@@ -185,7 +186,10 @@ export function page(l, slug) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 ${LIVE ? '' : `  <meta name="robots" content="noindex, nofollow" />
   <script>if (/(^|\\.)courtdraw\\.app$/.test(location.hostname)) { document.documentElement.style.display = 'none'; location.replace('/404.html'); }</script>
-`}  <title>${esc(title)}</title>
+`}  <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <script src="/src/privacy-choice.js"></script>
+  <title>${esc(title)}</title>
   <meta name="description" content="${esc(about)}" />
 ${LIVE ? `  <link rel="canonical" href="${address}" />\n` : ''}  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#0a1628" />
@@ -224,6 +228,7 @@ ${LIVE ? `  <link rel="canonical" href="${address}" />\n` : ''}  <link rel="icon
   </section>
   ${l.parts.map(partHtml).join('\n  ')}
 </main>
+<footer class="foot">${FOLLOW_ROW}<a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/withdraw">Withdraw from contract</a><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a><a href="mailto:hello@courtdraw.app">Contact</a></footer>
 </div>
 <dialog id="film" aria-label="Watch the lesson">
   <div class="f-head"><div class="f-marks" aria-hidden="true">${l.parts.filter(p => p.svgs).map(() => '<i><b></b></i>').join('')}</div><p class="f-title" role="status"></p><button type="button" class="btn f-close" aria-label="Close">✕</button></div>
