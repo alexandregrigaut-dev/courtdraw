@@ -220,7 +220,7 @@ test('water polo: 2 m red, 6 m yellow, the penalty from 5 m, and the goals outsi
   assert(['2 m', '5 m', '6 m'].every(w => s.split(`>${w}</text>`).length === 3), 'the words at both ends');
 });
 // The pitch is 720 x 380 units. With 20 to a metre that is 36 x 19 m, inside the 25 to 50 m and 16 to 35 m of the rules.
-test('5-a-side: the area is 6 m and the circle 3 m, the penalty mark is 6 m from the goal, and only the keeper stands in the area', () => {
+test('5-a-side: the area is 6 m and the circle 3 m, the penalty mark is 6 m from the goal, and only the keeper starts in the area', () => {
   const s = svg('futsal_mini'); assert(/<rect x="140" y="110" width="720" height="380"/.test(s), 'the pitch has another size');
   assert(/M140,180 A120,120 0 0,1 140,420/.test(s) && /M860,180 A120,120 0 0,0 860,420/.test(s) && /<circle cx="500" cy="300" r="60"/.test(s), 'area and circle');
   for (const x of [260, 740]) assert(s.includes(`<circle cx="${x}" cy="300" r="3"`), `no mark at ${x}`);

@@ -114,7 +114,7 @@ export const SPORT_TOKENS = {
   ],
 
   futsal_mini: [
-    // 5-a-side: 1-2-1. Only the keeper may stand in the area.
+    // 5-a-side: 1-2-1. Many centres let only the keeper into the area, so nobody else starts there.
     { team: 'blue', label: 'GK',  pct: [0.15, 0.5] },
     { team: 'blue', label: 'DF',  pct: [0.285, 0.5] },
     { team: 'blue', label: 'MF',  pct: [0.325, 0.3333] },
