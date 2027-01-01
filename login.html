@@ -246,6 +246,7 @@
     .with-plan .btn-google + .divider { margin: 16px 0 8px; }
     @media (max-width: 480px) {
       body:has(.with-plan) { padding: 10px 12px; justify-content: flex-start; }
+      body:has(.with-plan) > #pc-bar { margin-left: -12px !important; margin-right: -12px !important; }   /* it was measured before the plan was read */
       body:has(.with-plan) .logo-wrap { margin-bottom: 8px; font-size: 1.15rem; }
       body:has(.with-plan) .logo-mark, body:has(.with-plan) .logo-mark svg { width: 28px; height: 28px; }
       .with-plan { padding: 14px 16px 20px; }

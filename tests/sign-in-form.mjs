@@ -54,10 +54,10 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 let browser;
 // `firebase` is when its files arrive: a time in ms, or 'never'.
-async function open(firebase, query = '', { size: [width, height] = [390, 760], ...more } = {}) {
+async function open(firebase, query = '', { size: [width, height] = [390, 760], asked = false, ...more } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', ...more });
   const seen = { addresses: [], calls: [] };
-  await ctx.addInitScript((c) => localStorage.setItem('courtdraw_privacy_choice', c), JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
+  if (!asked) await ctx.addInitScript((c) => localStorage.setItem('courtdraw_privacy_choice', c), JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', async r => {
     if (firebase === 'never') return;
@@ -154,6 +154,13 @@ test('with a plan in the address Google stands first, both ways are on the first
   }
 });
 const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)', DROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
+test('on a first visit the question about cookies goes from edge to edge, and the page does not move sideways', async () => {
+  for (const size of [[320, 568], [390, 560], [430, 800], [480, 800], [600, 900], [1280, 800]]) for (const query of ['?checkout=proMonthly', '?checkout=proYearly', '?checkout=club', '']) {
+    const what = `${size} ${query}`, { ctx, page } = await open(0, query, { size, asked: true }); await page.waitForSelector('#pc-bar'); await settled(page);
+    const at = await page.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; }; return { wide: document.documentElement.scrollWidth, bar: r('#pc-bar'), says: r('#pc-bar p'), yes: r('#pc-yes') }; });
+    assert(at.wide <= size[0] && at.bar.join() === `0,${size[0]}` && at.says[0] >= 10 && at.yes[1] <= size[0] - 10, `${what}: ${JSON.stringify(at)}`); await ctx.close();
+  }
+});
 test('inside other apps e-mail stays first with a plan too: no Google in Instagram and Facebook, below the form elsewhere', async () => {
   for (const [name, userAgent, hidden] of [['Instagram', `${IOS} Mobile/22F76 Instagram 380.0.0.28.109 (iPhone15,2; iOS 18_5; en_US)`, true], ['Facebook', `${IOS} Mobile/22F76 [FBAN/FBIOS;FBAV/490.0.0.1;FBDV/iPhone15,2]`, true], ['Facebook on Android', `${DROID} [FB_IAB/FB4A;FBAV/490.0.0.1;]`, true],
     ['TikTok', `${IOS} Mobile/22F76 musical_ly_38.0.0 BytedanceWebview/d8a21c6`, false], ['an Android app', DROID, false], ['an iPhone app', `${IOS} Mobile/22F76`, false], ['LinkedIn', `${IOS} Mobile/22F76 [LinkedInApp]/9.30`, false]]) {
