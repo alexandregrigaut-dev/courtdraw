@@ -107,6 +107,8 @@ function behind(past, s) {
 const owedIn = (past, s) => behind(past, s).map(([name, n]) => [name, Math.round(Math.max(-1, Math.min(1, n)) * 4) / 4]).filter(([, n]) => n);
 // Whom the page names: at least half a block behind, and the plan looks after them.
 export const farBehind = (past, s, today) => (s.alone ? [] : behind(earlier(past, s, today), s).filter(([who, n]) => n > 0.5 - 1e-9 && s.owed?.some(([name, q]) => name === who && q > 0)).map(([name]) => name));
+// And who is more than two turns behind: that is too much for one match.
+export const wayBehind = (past, s, today) => { const far = farBehind(past, s, today); return behind(earlier(past, s, today), s).filter(([who, n]) => n > 2 + 1e-9 && far.includes(who)).map(([name]) => name); };
 function owing({ owed, ...s }, past) { const now = s.alone ? [] : owedIn(past, s); return now.length ? { ...s, owed: now } : s; }
 // A team with what the last matches say. The plan of a match that is kept stays as it was
 // played, whatever the coach corrects or deletes later. Before every match who starts is
