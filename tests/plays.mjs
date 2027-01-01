@@ -261,7 +261,7 @@ test('the key says what a reader could miss: who stands still, and where the sla
   for (const p of PAGES) {
     const play = byId(p.id), m = movesOf(p, play), runs = new Set(m.beats.flatMap(b => b.run.map(([t]) => t))), far = t => Math.hypot(t.pct[0] * 1000 - m.ball[0], t.pct[1] * 600 - m.ball[1]);
     const attack = [...play.tokens].sort((a, b) => far(a) - far(b))[0].team, still = play.tokens.filter((t, i) => t.team !== attack && !runs.has(i));
-    assert(!still.length || /stands? still here\./.test(p.key), `${p.id}: ${still.map(t => t.label)} stand still, the key says "${p.key}"`);
+    assert(!still.length || /(?:stand|stay)s? still here\./.test(p.key), `${p.id}: ${still.map(t => t.label)} stand still, the key says "${p.key}"`);
   }
   assert(/one slant on each side/.test(PAGES.find(p => p.id === 'amfootball_double_slants').key), 'slants');
 });
@@ -279,7 +279,12 @@ test('flex: the second screen comes while the cutter runs, and the pass as soon 
 });
 // The plays from flex on: a ball that rolls over an opponent looks like an interception.
 // The tip goes over the hands of the block, and the one it comes to waits for it.
-const OVER = { volleyball_rotation_defense: ['OPP', 'MB', 'S'] };
+const OVER = { volleyball_rotation_defense: ['OPP', 'MB', 'S'], waterpolo_6_on_5: ['2', '4'] };   // water polo: a pass through the air, over the defence, and the page says so
+test('no step says "upper side" or "lower corner": on a phone the court stands upright, and that side is somewhere else', () => {
+  const SIDE = /\b(?:upper|lower) (?:wing|side|corner|post|gap|end|half|line)\b/i; assert(SIDE.test('L sprints down the lower side.') && !SIDE.test('Keep the upper body upright.'), 'the rule itself');
+  const wrong = ALL.filter(p => p.beats).flatMap(p => [p.when, p.easier, p.harder, ...p.beats.flatMap(b => b.steps.map(s => s.say)), ...p.points, ...p.mistakes.flatMap(m => [m.wrong, m.fix])].filter(s => SIDE.test(s)).map(s => `${p.id}: ${s}`));
+  assert(!wrong.length, wrong.join(' | '));
+});
 test('on its way the ball touches no opponent who stands still', () => {
   const from = PAGES.findIndex(p => p.id === 'basketball_flex'), wrong = [], off = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0; return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]); };
   for (const p of PAGES.slice(from)) {
@@ -309,7 +314,7 @@ test('a serve is not called a pass: every drawing names its lines in the words o
   for (const p of PAGES) {
     const said = words(read(file(p)).match(/<p class="pl-lines">[\s\S]*?<\/p>/)[0]).trim(), lines = byId(p.id).objects, has = f => lines.some(f);
     const ball = p.sport === 'badminton' ? 'Shuttle' : HANDS_OFF.includes(p.sport) ? 'Ball' : 'Pass', shot = { volleyball: 'Attack', badminton: 'Smash' }[p.sport] || 'Shot';
-    const want = [has(o => o.type === 'dashed-arrow') && 'Run', has(o => o.type === 'arrow' && o.color !== '#22c55e') && ball, has(o => o.type === 'arrow' && o.color === '#22c55e') && shot].filter(Boolean).join('');
+    const want = [has(o => o.type === 'dashed-arrow') && (p.sport === 'water-polo' ? 'Swim' : 'Run'), has(o => o.type === 'arrow' && o.color !== '#22c55e') && ball, has(o => o.type === 'arrow' && o.color === '#22c55e') && shot].filter(Boolean).join('');
     assert(said.replace(/\s/g, '') === want, `${p.id}: "${said}" instead of ${want}`);
   }
 });

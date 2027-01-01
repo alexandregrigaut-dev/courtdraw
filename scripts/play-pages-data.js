@@ -29,7 +29,8 @@ const FREE_MOVES = [
   'amfootball_double_slants', 'amfootball_inside_run', 'icehockey_umbrella', 'icehockey_breakout', 'rugby_draw_and_pass', 'rugby_line_speed',
   'netball_circle_feed', 'netball_centre_pass', 'handball_fast_break', 'handball_60_defence', 'futsal_give_and_go_line', 'futsal_pivot_lay_off',
   'fieldhockey_penalty_corner', 'fieldhockey_give_and_go', 'badminton_clear_drop', 'badminton_smash_net',
-  'lacrosse_give_and_go', 'lacrosse_4v3'];
+  'lacrosse_give_and_go', 'lacrosse_4v3',
+  'waterpolo_6_on_5', 'waterpolo_counter'];
 
 // Every sport with a page of its own, by the folder of that page, in the order of the list at /plays/. A sport
 // shows up everywhere as soon as it has its first play. A name here is the name in library-plays.txt.
@@ -3182,6 +3183,123 @@ const PLAY_PAGES = [
     easier: 'Only 10 and 12 against one holder of a tackle bag, at half speed.',
     harder: 'Red defends with one player more, and 10 has to choose between 13 and a run of his own.',
     related: ['rugby_switch', 'rugby_hands_wide', 'rugby_draw_and_pass'],
+  },
+  {
+    id: 'waterpolo_6_on_5', sport: 'water-polo', show: [100, 480], slug: '6-on-5', name: '6 on 5: The 4-2', beside: [-25, -15],
+    title: 'Water Polo 6 on 5: The 4-2 Play and Positions | CourtDraw',
+    description: 'The water polo 6 on 5 in a 4-2: who waits where, which pass opens the goal and where to shoot, shown as a moving diagram in four steps.',
+    h1: 'Water Polo 6 on 5: How to Play the 4-2',
+    when: 'Use it each time a red player is sent out, as soon as all six blue players have reached their places.',
+    key: 'Blue attacks with six: LW, P1, P2 and RW in the front line, D1 and D2 outside. D2 has the ball. Red is one player short: GK and the field players 1 to 5. Red 1, 2, 4 and 5 stay still here. The blue goalkeeper is not shown.',
+    beats: [
+      { steps: [{ do: [0], say: 'D2 passes to RW.' }] },
+      { steps: [{ do: [1], say: 'RW takes the ball one stroke closer to the goal.' }, { do: [2], say: 'Red 3 has to swim out to the ball.' }] },
+      { steps: [{ do: [3], say: 'RW throws the long pass over the defence to D1.' }, { do: [4], say: 'The goalkeeper has to cross to the other post.' }] },
+      { steps: [{ do: [5], say: 'D1 shoots at once into the corner that the goalkeeper has left.' }] }],
+    points: [
+      'D1 has the hand under the ball before it arrives, so the shot needs no second movement.',
+      'All six players keep their legs working: who sinks between two passes comes too late.',
+      'P1 and P2 look at the ball with one arm ready, because many shots come back from the goalkeeper.',
+      'Three quick passes are worth more than ten slow ones.'],
+    mistakes: [
+      { wrong: 'RW passes before red 3 has come out.', fix: 'RW swims at the goal until somebody comes, and only then lets the ball go.' },
+      { wrong: 'D1 and D2 drift in until they are close to red 4 and 5.', fix: 'They stay six metres out, where the long pass has room.' }],
+    easier: 'Play six against three defenders who may only raise their arms, and count the passes until the shot.',
+    harder: 'Red may choose: if 4 swims out to D1, the ball goes on to P1 at the post and not into the goal.',
+    related: ['waterpolo_counter', 'waterpolo_m_drop', 'waterpolo_after_goal'],
+  },
+  {
+    id: 'waterpolo_counter', sport: 'water-polo', upright: [112, 906, 78, 522], slug: 'counter-attack', name: 'Counter-Attack', beside: [30, 8],
+    title: 'Water Polo Counter-Attack: Two Against One | CourtDraw',
+    description: 'A water polo counter-attack from the save to the goal: when the first swimmer leaves, where the long pass goes and how two players beat one.',
+    h1: 'Water Polo Counter-Attack: From the Save to the Goal',
+    when: 'Use it when the other team shoots from far and its shooters stay and watch the ball.',
+    key: 'Blue GK has just made a save and has the ball. F1 and F2 swim to the other goal. Red R is the only defender who is back. Red S and T have attacked and stay still here. The other players are not shown.',
+    beats: [
+      { steps: [{ do: [0], say: 'F1 swims past the shooter and away.' }, { do: [1], say: 'F2 leaves along the side line.' }, { do: [2], say: 'The last defender swims back to the middle.' }] },
+      { steps: [{ do: [3], say: 'GK throws long into the path of F2.' }, { do: [4], say: 'F2 rolls onto the back to take the ball.' }, { do: [5], say: 'F1 keeps the speed on the other side.' }] },
+      { steps: [{ do: [6], say: 'F2 swims with the ball at the goal.' }, { do: [7], say: 'R must go to the ball.' }, { do: [8], say: 'F1 arrives free on the other side.' }] },
+      { steps: [{ do: [9], say: 'F2 passes over the water to F1.' }, { do: [10], say: 'The red goalkeeper moves with the ball.' }] },
+      { steps: [{ do: [11], say: 'F1 shoots back to the corner that is open.' }] }],
+    points: [
+      'F1 starts with the arm of the shooter, not with the save.',
+      'The two swimmers stay wide: one defender cannot watch both sides of the pool.',
+      'F2 passes when R is one arm away, not earlier and not later.'],
+    mistakes: [
+      { wrong: 'GK waits and looks for the best pass.', fix: 'The throw goes out in the first second to the swimmer in front, even if it is not perfect.' },
+      { wrong: 'Both swimmers go to the middle, and R guards them together.', fix: 'Each one stays on the same side until five metres before the goal.' }],
+    easier: 'Leave out R: two swimmers against the goalkeeper, with a pass at the halfway line.',
+    harder: 'A second red player starts one body length behind F1, so the last pass must be fast.',
+    related: ['waterpolo_6_on_5', 'waterpolo_m_drop', 'waterpolo_after_goal'],
+  },
+  {
+    id: 'waterpolo_m_drop', sport: 'water-polo', show: [100, 540], slug: 'm-drop-zone', name: 'M-Drop Zone', beside: [30, 8],
+    title: 'Water Polo Zone Defence: The M-Drop | CourtDraw',
+    description: 'The M-drop in water polo: how the zone defence closes the centre with two players, who goes out to the shooter and which shot is left.',
+    h1: 'Water Polo Zone Defence: How the M-Drop Works',
+    when: 'Use it when the red centre is too strong for one defender and the outside players shoot badly.',
+    key: 'Blue defends: GK, CD behind the red centre, PD at the top, FU and FL next to PD, WU and WL with the two wings. Red attacks: C in front of the goal, 1 and 5 on the wings, 2, 3 and 4 outside. Red 3 has the ball. The red players, WU, WL and CD stay still here.',
+    beats: [
+      { steps: [{ do: [0], say: 'PD leaves red 3 and swims back until C has one blue player on each side.' }] },
+      { steps: [{ do: [1], say: 'FU closes the gap on one side and watches 2 and 3.' }, { do: [2], say: 'FL closes the gap on the other side and watches 3 and 4.' }] },
+      { steps: [{ do: [3], say: 'Red passes outside to 2.' }, { do: [4], say: 'FU goes to the shooter with one arm high.' }, { do: [5], say: 'FL slides to the middle and takes over red 3.' }] },
+      { steps: [{ do: [6], say: 'Red 2 has only the long shot.' }, { do: [7], say: 'GK takes the corner that the arm of FU leaves open.' }] },
+      { steps: [{ do: [8], say: 'FL swims away at once: the next attack is blue.' }] }],
+    points: [
+      'PD watches the ball and feels C with the back or the free hand.',
+      'The arm goes up before the shooter lifts the ball out of the water.',
+      'GK and the player who goes out agree before the game: the arm takes the near corner, the goalkeeper the rest.'],
+    mistakes: [
+      { wrong: 'FU and FL both follow the ball, and red 3 is alone in front of the goal.', fix: 'One goes out, the other always moves one place to the middle.' },
+      { wrong: 'CD holds C with two hands to win time.', fix: 'The help is there already: hands on the water and hips high are enough.' }],
+    easier: 'Without C: two blue players guard three outside players who only pass, and everybody moves with the ball.',
+    harder: 'C may swim out to five metres, and PD has to decide: follow C or go back to red 3.',
+    related: ['waterpolo_6_on_5', 'waterpolo_counter', 'waterpolo_after_goal'],
+  },
+  {
+    id: 'waterpolo_after_goal', sport: 'water-polo', show: [100, 660], slug: 'after-goal-play', name: 'After-Goal Play', beside: [-16, -27],
+    title: 'Water Polo After-Goal Play: Diagram and Steps | CourtDraw',
+    description: 'A water polo after-goal play in four steps: one pass back from the halfway line, two wide runs and a long ball to the centre in front of the goal.',
+    h1: 'Water Polo After-Goal Play: Score from the Restart',
+    when: 'Use it after a goal against you, when red is still happy and nobody has looked for an opponent yet.',
+    key: 'Blue has conceded a goal and attacks now. P has the ball at the halfway line, D is behind P, L and R are wide, C is the centre. Red 1, 2, 3 and 4 wait in their half, GK is in the goal. Red GK stays still here. The other players stay at the halfway line and are left out.',
+    beats: [
+      { steps: [{ do: [0], say: 'P takes the free throw and plays it short to D.' }, { do: [1], say: 'L sprints down one side.' }, { do: [2], say: 'R does the same on the other side.' }] },
+      { steps: [{ do: [3], say: 'Red 2 follows L to the outside.' }, { do: [4], say: 'Red 3 goes with R.' }, { do: [5], say: 'C swims between 1 and 4 into the empty middle.' }, { do: [6], say: 'Red 4 turns too late and is behind.' }, { do: [7], say: 'Red 1 leaves the middle to stop D.' }, { do: [8], say: 'P swims back a little and stays as the last defender.' }] },
+      { steps: [{ do: [9], say: 'D throws high over the water to C.' }] },
+      { steps: [{ do: [10], say: 'C turns and shoots into the corner away from the goalkeeper.' }] }],
+    points: [
+      'D needs quiet hands: the first pass only buys time to look up.',
+      'L and R swim at full speed even if they never see the ball.',
+      'C shows the open hand on the side away from red 4.'],
+    mistakes: [
+      { wrong: 'C starts before the whistle and is already over the line.', fix: 'The head stays behind the halfway line until the ball is in play.' },
+      { wrong: 'D throws flat, and red 1 reaches the ball.', fix: 'The pass goes high and comes down one stroke in front of C.' }],
+    easier: 'Play it without red 1 and 4, until the long pass finds C three times in a row.',
+    harder: 'If red 4 stays in front of C, D changes to L or R, who turn inside and attack two against one.',
+    related: ['waterpolo_6_on_5', 'waterpolo_counter', 'waterpolo_m_drop'],
+  },
+  {
+    id: 'waterpolo_triangle', sport: 'water-polo', show: [240, 580], slug: 'passing-triangle', name: 'Pass-and-Swim Triangle', beside: [0, -31],
+    title: 'Water Polo Drill for Beginners: Triangle | CourtDraw',
+    description: 'An easy water polo drill for beginners and kids: a passing triangle for four players in which everybody swims after the own pass.',
+    h1: 'Water Polo Passing Drill for Beginners: The Triangle',
+    when: 'Use it in the first ten minutes with children who can already keep their head up while they swim.',
+    key: 'Four blue players, no opponents. A has the ball, D waits behind A. B and C are the other two corners of the triangle.',
+    beats: [
+      { steps: [{ do: [0], say: 'A throws to B with one hand.' }] },
+      { steps: [{ do: [1], say: 'B turns the shoulders and passes to C.' }, { do: [2], say: 'A swims after the ball and takes the corner of B.' }, { do: [3], say: 'B leaves the corner in the direction of C.' }, { do: [4], say: 'D moves up to the first corner.' }] },
+      { steps: [{ do: [5], say: 'C passes to D, and the round begins again.' }, { do: [6], say: 'B arrives in the third corner.' }, { do: [7], say: 'C swims to the waiting place behind D.' }] }],
+    points: [
+      'The ball is caught with soft fingers above the water, not pressed down.',
+      'Before the throw the elbow is high and the free hand points to the partner.',
+      'Who has passed swims with the head up and looks for the next ball.'],
+    mistakes: [
+      { wrong: 'The children stand upright and wait for the ball.', fix: 'They lie flat with the hips near the surface, and the legs never stop.' },
+      { wrong: 'The pass falls into the water in front of the partner.', fix: 'Make the triangle smaller first: four metres are enough for eight-year-olds.' }],
+    easier: 'Nobody swims: the ball only goes around, and it may touch the water once.',
+    harder: 'Use a second ball that starts at C, or change the direction when the coach whistles.',
+    related: ['waterpolo_6_on_5', 'waterpolo_counter', 'waterpolo_m_drop'],
   },
 ];
 
