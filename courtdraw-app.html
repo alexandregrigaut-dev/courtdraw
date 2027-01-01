@@ -12059,11 +12059,15 @@ function _loadMotion() {
   });
 }
 
-// The page of a play, and the script that moves it.
+// The page of a play, and the script that moves it. The answer waits for a task of its own:
+// it may come while the browser tells observers of a new size, and what is written then
+// makes it report a "ResizeObserver loop".
 async function _stepsPage(href) {
   const [res] = await Promise.all([fetch(href, { signal: AbortSignal.timeout?.(15000) }), _loadMotion()]);
   if (!res.ok) throw new Error(res.status);
-  return new DOMParser().parseFromString(await res.text(), 'text/html');
+  const text = await res.text();
+  await new Promise(go => setTimeout(go));
+  return new DOMParser().parseFromString(text, 'text/html');
 }
 
 // What moves in it: the movements, the sentences of every beat, how long each beat
