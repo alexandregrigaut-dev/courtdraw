@@ -205,12 +205,13 @@ test('Back asks before it throws a change away, and not without one', async () =
 // ── What is there already goes on with the new blocks ──
 test('printing a session knows the new blocks', async () => {
   const s = { id: 9, name: 'New', target: 45, plays: [{ libraryId: 'basketball_flex', duration: 10, note: 'Slowly first' }, { kind: 'water', name: 'Water break', duration: 2 }, { tacticId: 11, duration: 8 }], ts: 9 }, { ctx, page } = await open('computer', { sessions: [s] }); await list(page);
-  const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('section').first().waitFor(); const text = await sheet.locator('body').innerText(); assert(/1\. Flex Offense · 10 min/.test(text) && /Slowly first/.test(text) && /2\s+Water break\s+2 min/.test(text) && /3\. Thumbs up · 8 min/.test(text), text); await ctx.close();
+  const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('main li').first().waitFor(); await sheet.evaluate(() => document.querySelectorAll('figure, header').forEach(f => f.remove()));
+  const text = (await sheet.locator('main').innerText()).replace(/\s+/g, ' ').trim(); same(text, '0′ 10 min Flex Offense Slowly first 10′ 2 min Water break 12′ 8 min Thumbs up', 'the page'); await ctx.close();
 });
 test('the plays did not load: it says so, and tries again', async () => {
   let down = true; const { ctx, page } = await open('iPhone', { before: c => c.route(/tactics-library\.js/, r => (down ? r.abort() : r.continue())) }); await fresh(page); await toAdd(page); same(await found(page), ['Thumbs up'], 'own plays'); down = false; await press(page, page.getByRole('button', { name: 'Try again' })); await page.waitForFunction(() => document.querySelectorAll('.sb-play').length > 5); await ctx.close();
 });
-test('the board keeps the scripts for a day without internet', async () => { const kept = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/BOARD_FILES = \[[^\]]*/)[0]; for (const f of ['sessions', 'session-run', 'session-share', 'play-motion']) assert(kept.includes(`'/src/${f}.js'`), `${f} is not in sw.js`); });
+test('the board keeps the scripts for a day without internet', async () => { const kept = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/BOARD_FILES = \[[^\]]*/)[0]; for (const f of ['sessions', 'session-run', 'session-share', 'session-print', 'play-motion']) assert(kept.includes(`'/src/${f}.js'`), `${f} is not in sw.js`); });
 
 // ── On every screen ──
 for (const [size, [w, h]] of Object.entries(SCREENS)) test(`nothing cut off, every button large enough, ${size}`, async () => {

@@ -14,7 +14,7 @@ Object.assign(process.env, { PUBLIC_URL: 'https://courtdraw.app', INTERNAL_SECRE
 
 const DAY = 864e5, ago = days => new Date(Date.now() - days * DAY).toISOString();
 let docs, sent, status;
-const USERS = [['new2', 2], ['old30', 30], ['pro30', 30]].map(([uid, days]) => ({ uid, email: `${uid}@coach.example`, metadata: { creationTime: ago(days) } }));
+const USERS = [['new2', 2], ['old30', 31], ['pro30', 31]].map(([uid, days]) => ({ uid, email: `${uid}@coach.example`, metadata: { creationTime: ago(days) } }));
 const ref = (col, id) => ({
   async get() { const d = docs[col]?.[id]; return { exists: !!d, data: () => ({ ...d }) }; },
   async set(patch) { Object.assign((docs[col] ||= {})[id] ||= {}, patch); },
@@ -38,7 +38,7 @@ async function run(file) {
 const WHO = {
   'reengagement-emails.js': 'reengageZeroPlays old30, reengageEmptySessionsPaid pro30',
   'drip-emails.js': 'dripDay2 new2, dripDay2 left',
-  'weekly-digest.js': 'weeklyDigestFree new2, weeklyDigestFree old30, weeklyDigestActive pro30',
+  'weekly-digest.js': 'weeklyDigestFree old30, weeklyDigestActive pro30',
   'broadcast-community-library.js': 'communityLibraryAnnouncement new2, communityLibraryAnnouncement old30, communityLibraryAnnouncement pro30',
   'broadcast-android-tester-invite.js': 'androidTesterInvite new2, androidTesterInvite old30, androidTesterInvite pro30',
 };
