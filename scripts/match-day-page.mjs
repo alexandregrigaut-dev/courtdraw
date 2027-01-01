@@ -177,7 +177,7 @@ ${app ? `  <section id="carried" class="told asks" aria-labelledby="carried-word
   </section>
   <section id="line-up" data-board aria-labelledby="h-line-up">
     <h2 id="h-line-up" tabindex="-1" class="unseen">Line-up</h2>
-    <div id="start-box" hidden><p class="note" id="start-words"></p><button type="button" class="btn ghost" id="start-old">Back to the old line-up</button>
+    <div id="start-box" hidden><p class="note" id="start-words"></p><button type="button" class="btn ghost" id="start-old">Back to my line-up</button>
       <p class="note" id="can-words"></p><button type="button" class="btn ghost" id="can-yes" aria-describedby="can-words">Yes</button> <button type="button" class="btn ghost" id="can-no" aria-describedby="can-words">No</button></div>
     <div id="formation-box"><label for="formation">Formation</label><select id="formation"></select></div>
     <div class="court">${COURTS.map(court).join('')}<div id="men" class="men" role="group" aria-label="On the court"></div></div>
