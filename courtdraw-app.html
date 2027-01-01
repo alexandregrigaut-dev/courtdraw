@@ -648,9 +648,6 @@ body.portrait-mode .bs-words { flex: 1; }
 .fp-icon { font-size: 52px; margin-bottom: 12px; }
 .fp-body .fp-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; text-transform: none; }
 /* A play that moves, in place of the icon. Its room is there before the play is. */
-.fp-small { min-height: 44px; margin-top: 8px; padding: 0 16px; background: none; border: 0; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .fp-small[hidden] { display: none; }
-.fp-body:has(.fp-small:not([hidden])) { padding-bottom: 8px; } .fp-body:has(.fp-small:not([hidden])) .fp-cta { min-height: 44px; }
-@media (max-height: 640px) { .fp-body:has(.fp-small:not([hidden])) { padding: 8px 20px 0; } .fp-body:has(.fp-small:not([hidden])) :is(.fp-play, .fp-title) { margin-bottom: 6px; } .fp-body:has(.fp-small:not([hidden])) .fp-desc { margin-bottom: 8px; line-height: 1.4; } .fp-small { margin-top: 2px; } }
 .fp-play { display: none; width: 100%; height: min(230px, 32vh); margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: #3a2010; }
 .fp-play.on { display: block; }
 .fp-play.on + .fp-icon { display: none; }
@@ -672,7 +669,7 @@ body.portrait-mode .bs-words { flex: 1; }
   .fp-body:has(.fp-play.on) .fp-title { grid-area: 1 / 2; align-self: end; } .fp-body:has(.fp-play.on) .fp-desc { grid-area: 2 / 2; margin-bottom: 14px; } .fp-body:has(.fp-play.on) .fp-cta { grid-area: 3 / 2; } .fp-body:has(.fp-play.on) .fp-small { grid-area: 4 / 2; align-self: start; }
 }
 .fp-desc { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
-.fp-cta { width: 100%; }
+.fp-cta { width: 100%; min-height: 44px; }
 
 /* Tactic library */
 /* Library search + filter */
@@ -776,12 +773,12 @@ body.portrait-mode .bs-words { flex: 1; }
 .session-row-name { font-size: 14px; font-weight: 600; color: var(--text); }
 .session-row-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
 #session-list-view .pro-mark { display: inline-block; margin-left: 8px; vertical-align: middle; }
-#modal-session.has-pro .pro-mark { display: none; }
-/* Without Pro the session of the coach is what the window is there for. */
-#modal-session:not(.has-pro) #session-list-view { flex-direction: column-reverse !important; }
-#modal-session:not(.has-pro) #session-list-view .btn-accent { background: none; border: 1px solid var(--border); color: var(--text); }
-#modal-session:not(.has-pro) #session-list-body { padding: 12px 20px 0 !important; }
-#modal-session:not(.has-pro) #session-list-view > :first-child { padding-bottom: 20px !important; }
+#modal-session.may-add .pro-mark { display: none; }
+/* Without an own session yet, the one from the coach comes first. */
+#modal-session:not(.own) #session-list-view { flex-direction: column-reverse !important; }
+#modal-session:not(.own) #session-list-view .btn-accent { background: none; border: 1px solid var(--border); color: var(--text); }
+#modal-session:not(.own) #session-list-body { padding: 12px 20px 0 !important; }
+#modal-session:not(.own) #session-list-view > :first-child { padding-bottom: 20px !important; }
 @media (max-height: 480px) { #modal-session .from-coach { flex-wrap: nowrap !important; } #modal-session .from-coach .session-row-info { flex: 1 1 0 !important; } #modal-session .from-coach .fc-open { flex: 0 0 170px !important; } }
 .fc-from { margin-bottom: 2px; font-size: 13px; font-weight: 700; color: var(--accent-text); }
 .session-play-item {
@@ -2777,7 +2774,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <span class="modal-title">My Saved Plays</span>
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-library')">✕</button>
     </div>
-    <button id="library-to-session" onclick="closeModal('modal-library'); openSessionBuilder('plan')"><span aria-hidden="true">📅</span>Plan a training session<b class="pro-mark">Pro</b></button>
+    <button id="library-to-session" onclick="closeModal('modal-library'); openSessionBuilder('plan')"><span aria-hidden="true">📅</span>Plan a training session</button>
     <div id="library-search-row">
       <input type="search" id="library-search" placeholder="🔍 Search plays, tags, notes…" oninput="renderLibrary()" autocomplete="off">
     </div>
@@ -3083,7 +3080,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="session">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Training Sessions</div><div class="pw-feat-sub">plan the whole training, start it on court</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Unlimited training sessions</div><div class="pw-feat-sub">the whole season, on all your devices</div></div>
         </div>
         <div class="pw-cell" data-feature="lessons">
           <span class="pw-check">✓</span>
@@ -3288,8 +3285,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="fp-icon" id="fp-icon">⚡</div>
       <div class="fp-title" id="fp-title" style="color:var(--text);">Pro Feature</div>
       <div class="fp-desc" id="fp-desc"></div>
-      <button class="btn-accent fp-cta" id="fp-cta"></button>
-      <button type="button" class="fp-small" id="fp-small" onclick="skipFeaturePreview()" hidden>See pricing →</button>
+      <button class="btn-accent fp-cta" id="fp-cta" onclick="skipFeaturePreview()">See pricing →</button>
     </div>
   </div>
 </div>
@@ -4279,6 +4275,7 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
   // Signed in, this ran already when the user became known. Signing out comes
   // through here only.
   loadAccountPlays();
+  if ((isPro || isClub) && window.__currentUser) sendSessions(window.__currentUser.uid);
   // Deep-link: if the user arrived from club-admin "Open" button, load that tactic
   if (isClub) {
     try {
@@ -7176,17 +7173,17 @@ function coachSession() {
   } catch { return null; }
 }
 
-// Building a session is for Pro and Club. Without, the window has the session of their
-// coach, if there is one; whoever comes to plan one (`plan`) sees what Pro does.
+// One session is free, with and without an account; more of them are for Pro and Club.
+// What is there stays: it can be read, started and changed. While the plan is not
+// known nobody is refused, as with the free saves.
+const mayAddSession = () => state.isPro || state.isClub || !state.savedSessions.length || planUnknown();
+const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today.';
+
+// `plan`: they come to plan one, so the session of their coach does not come first.
 function openSessionBuilder(plan) {
-  if (!state.isPro && !state.isClub) {
-    if (plan !== 'plan' && coachSession()) withSessionScript(() => sessionBuilder.openList());
-    else showFeaturePreview('session');
-    return;
-  }
   try { localStorage.setItem('cd_sessions_opened', '1'); } catch {}
   markSessions();
-  withSessionScript(() => sessionBuilder.open());
+  withSessionScript(() => sessionBuilder.open(plan === 'plan' || !coachSession()));
 }
 // "New" for who has Pro or Club, until they have opened it once or have a session.
 function markSessions() {
@@ -7215,8 +7212,9 @@ function showSessionEditView(title) {
 // ── List view ────────────────────────────────
 function renderSessionList() {
   const body = document.getElementById('session-list-body');
-  const fromCoach = coachSession(), builds = state.isPro || state.isClub, sessions = builds ? state.savedSessions : [];
-  document.getElementById('modal-session').classList.toggle('has-pro', builds);
+  const fromCoach = coachSession(), sessions = state.savedSessions, box = document.getElementById('modal-session');
+  box.classList.toggle('own', state.isPro || state.isClub || sessions.length > 0);
+  box.classList.toggle('may-add', !!mayAddSession());
   const e = escHtml;
   if (!sessions.length && !fromCoach) {
     body.innerHTML = `<div class="empty-state"><div class="es-icon">📅</div><h3>No sessions yet</h3><p>Put plays, a warm-up and breaks together, with minutes and notes.</p></div>`;
@@ -7264,7 +7262,7 @@ function coachRow(s) {
   row.querySelector('.fc-remove').onclick = () => {
     if (!confirm('Remove this session from this device? With the link of your coach you can open it again.')) return;
     try { localStorage.removeItem(COACH_SESSION); } catch {}
-    if (state.isPro || state.isClub) renderSessionList(); else closeSessionModal();
+    renderSessionList();
     showToast('Session removed.');
   };
   return row;
@@ -7272,7 +7270,7 @@ function coachRow(s) {
 
 // ── Edit view ────────────────────────────────
 function openNewSession() {
-  if (!state.isPro && !state.isClub) { closeSessionModal(); return openSessionBuilder('plan'); }
+  if (!mayAddSession()) { closeSessionModal(); return showFeaturePreview('session'); }
   withSessionScript(() => sessionBuilder.edit(null));
 }
 function editSession(i) { const s = state.savedSessions[i]; withSessionScript(() => sessionBuilder.edit(s)); }
@@ -7376,9 +7374,16 @@ function storeSession(name, more) {
     state.savedSessions.push(session);
   }
   const kept = keepSession(session);
+  if (kept && _sessionEditIdx === null) countSession('session_made', session);
   if (typeof window.__trackSessionSaved === 'function') window.__trackSessionSaved(state.savedSessions.length);
   showToast(kept ? `"${name}" saved!` : `"${name}" could not be kept on this device: it has no room left.`, kept ? undefined : 9000);
   showSessionListView();
+}
+
+// Without Pro: how many make the free one, and take it to the court. Never its name.
+function countSession(what, session) {
+  if (state.isPro || state.isClub || planUnknown()) return;
+  try { gtag('event', what, { event_category: 'engagement', blocks: session.plays.length, minutes: session.plays.reduce((n, p) => n + (p.duration || 0), 0) }); } catch {}
 }
 
 function deleteSession(i) {
@@ -7469,7 +7474,7 @@ function exportSessionPDF(session = _presentSession) {
         : [{ objects: tactic.objects, tokens: tactic.tokens?.length ? tactic.tokens : getDefaultTokensForCourt(tactic.courtId) }];
       try {
         plays.push({ name, notes: [p.note, tactic.notes].filter(Boolean).join('\n'),
-          pictures: await phasePictures(tactic.courtId, phases) });
+          pictures: await phasePictures(tactic.courtId, phases, false, !state.isPro && !state.isClub && !planUnknown()) });
       } catch (err) { console.warn('Session PDF: failed to render play', tactic.name, err); }
     }
     return plays;
@@ -7595,8 +7600,7 @@ const FEATURE_PREVIEWS = {
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
   tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
   rating:    { icon: '⭐', title: 'Play Ratings',               desc: 'Rate your plays 1–5 stars to flag your best work. Filter your library by rating to find your go-to plays in seconds.' },
-  session:   { icon: '📅', title: 'Your Training in One Place', desc: 'Add plays, a warm-up and breaks, and set the minutes. Press Start on court: ready-made plays move and the clock runs. One link sends it to your assistant.', moves: true, runs: true,
-    why: 'Plan the whole training and start it on court: ready-made plays move and the clock runs. Pro also opens all 38 courts.' },
+  session:   { icon: '📅', title: 'Plan the Whole Season', desc: 'You have your free training. With Pro you plan the whole season: as many sessions as you like, on all your devices, and every ready-made play moves.', moves: true, runs: true, why: SECOND_SESSION },
 };
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
@@ -7614,26 +7618,19 @@ function showFeaturePreview(featureKey, paywallReason, source) {
   document.getElementById('fp-desc').textContent = preview.desc;
   const box = document.getElementById('fp-play');
   box.classList.toggle('runs', !!preview.runs);   // a session on court, small: the play with its minutes
-  const large = document.getElementById('fp-cta');   // what can be tried goes before the prices
-  large.textContent = preview.runs ? 'Try an example' : 'See pricing →';
-  large.onclick = preview.runs ? tryExample : skipFeaturePreview;
-  document.getElementById('fp-small').hidden = !preview.runs;
-  if (preview.runs) withSessionScript(() => {}, true);   // for "Try an example"
   (preview.moves ? moveIn : stopIn)(box);
   openModal('modal-feature-preview');
 }
 
 // A whole training to run once, on the screen that a session by link has. Nothing of it
-// is kept, and at its end it leads to the prices.
-function tryExample() {
-  withSessionScript(async () => {
-    for (let i = 0; i < 60 && !window.sessionExample; i++) await new Promise(r => setTimeout(r, 100));   // its second file
-    if (!document.querySelector('#modal-feature-preview.open')) return;   // closed since, or pressed twice
-    if (!window.sessionExample) return showToast('Training Sessions did not load. Check your connection.', 4000);
-    try { gtag('event', 'button_use', { button: 'session_example', event_category: 'engagement' }); } catch {}
-    closeModal('modal-feature-preview');
-    sessionRun.start(sessionExample(), true, { word: 'Make your own training', act: () => openPaywall('Now make your own. Free for 7 days, €0\u00a0today.', 'session_example') });
-  });
+// is kept, and at its end it leads back to the empty session.
+async function tryExample() {
+  for (let i = 0; i < 60 && !window.sessionExample; i++) await new Promise(r => setTimeout(r, 100));   // its second file
+  if (!document.querySelector('#modal-session.open.building')) return;   // closed since, or pressed twice
+  if (!window.sessionExample) return showToast('The example did not load. Check your connection.', 4000);
+  try { gtag('event', 'button_use', { button: 'session_example', event_category: 'engagement' }); } catch {}
+  closeSessionModal();
+  sessionRun.start(sessionExample(), true, { word: 'Make your own training', act: () => openSessionBuilder('plan') });
 }
 
 // A box with a ready-made play that moves, over and over until it is pressed:
@@ -7738,13 +7735,13 @@ const PAYWALL_ABOUT = {
   animation: ['▶️', 'Animate Your Own Plays'],
   clip:      ['🎬', 'Save Your Play as a Video'],
   video:     ['📹', 'Draw on Match Video and Photos'],
-  session:   ['📅', 'Plan Your Training Sessions'],
+  session:   ['📅', 'Plan the Whole Season'],
   saves:     ['💾', 'Save as Many Plays as You Like'],
   export:    ['🖨', 'Clean Pictures and PDF'],
   notes:     ['📝', 'Notes, Tags and Ratings'],
   watch:     ['👀', 'Watch Every Play Move'],
 };
-const PAYWALL_FEATURE = { session_example: 'session', phases: 'animation', phase_animation: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', share_phases: 'animation', library_play: 'watch',
+const PAYWALL_FEATURE = { session_second: 'session', phases: 'animation', phase_animation: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', share_phases: 'animation', library_play: 'watch',
   save_cap: 'saves', save_cap_counter: 'saves', tags: 'notes', rating: 'notes', notes_label: 'notes' };
 
 function showPaywall([icon, title], reason, first) {
@@ -8486,7 +8483,6 @@ let _trialBannerDayKey = null;
 // Guards the ?billing=1 deep link: onAuthStateChanged can fire more than once
 // (token refresh, tab focus) and the portal must not open twice.
 let _billingDeepLinkHandled = false;
-let _sessionsDeepLinkHandled = false;
 
 // Minor units -> the currency the customer pays in. Returns null rather than guessing:
 // checkout bills in five currencies, and a wrong figure is worse than none.
@@ -8888,14 +8884,30 @@ async function paintClub(oc, W, H) {
   const h = high * 0.7, w = Math.min(logo.naturalWidth * h / logo.naturalHeight, high * 5);
   oc.drawImage(logo, side, H - high * 0.85, w, h);
 }
+// The mark on pictures made without Pro, as large on every size of picture.
+function paintFreeMark(oc, W, H) {
+  const k = W / 1200;
+  oc.save();
+  oc.translate(W, H); oc.scale(k, k);
+  oc.globalAlpha = 0.55; oc.fillStyle = 'rgba(0,0,0,0.4)';
+  oc.fillRect(-190, -46, 180, 38);
+  oc.globalAlpha = 0.85; oc.fillStyle = '#ffffff';
+  oc.font = '600 10px system-ui'; oc.textAlign = 'right'; oc.textBaseline = 'middle';
+  oc.fillText('FREE TACTICS BOARD', -14, -34);
+  oc.globalAlpha = 0.9;
+  oc.font = 'bold 15px system-ui';
+  oc.fillText('courtdraw.app', -14, -17);
+  oc.restore();
+}
 // One picture for every phase of a play.
-async function phasePictures(courtId, phases, club) {
+async function phasePictures(courtId, phases, club, free) {
   const W = phases.length > 1 ? 1600 : 2400, H = W * 0.6, sheet = document.createElement('canvas'), oc = sheet.getContext('2d');
   sheet.width = W; sheet.height = H;
   const art = await boardArt(courtId, W, H), pictures = [];
   for (const ph of phases) {
     paintBoard(oc, art, ph.objects || [], ph.tokens || []);
     if (club) await paintClub(oc, W, H);
+    if (free) paintFreeMark(oc, W, H);
     pictures.push(sheet.toDataURL('image/png'));
   }
   return pictures;
@@ -9004,16 +9016,7 @@ async function exportPNG() {
   if (!state.isPro && !state.isClub) {
     // Free watermark — domain plus an explicit value prop, so a diagram
     // forwarded in a group chat reads as an invitation, not just a logo.
-    oc.save();
-    oc.globalAlpha = 0.55; oc.fillStyle = 'rgba(0,0,0,0.4)';
-    oc.fillRect(W - 190, H - 46, 180, 38);
-    oc.globalAlpha = 0.85; oc.fillStyle = '#ffffff';
-    oc.font = '600 10px system-ui'; oc.textAlign = 'right'; oc.textBaseline = 'middle';
-    oc.fillText('FREE TACTICS BOARD', W - 14, H - 34);
-    oc.globalAlpha = 0.9;
-    oc.font = 'bold 15px system-ui';
-    oc.fillText('courtdraw.app', W - 14, H - 17);
-    oc.restore();
+    paintFreeMark(oc, W, H);
     // QR code — a printed/forwarded free export is a passive distribution
     // channel; a scannable link back costs nothing and works even when the
     // text watermark isn't legible (low-res forward, printed handout).
@@ -10588,6 +10591,22 @@ function migrateGuestTactics() {
   return guest.length;
 }
 
+// The session of a guest goes along too, one that is not finished, and where it was on court.
+function migrateGuestSessions() {
+  const uid = window.__currentUser && window.__currentUser.uid, of = (what, who) => `courtdraw_${what}_${who}`;
+  if (!uid) return;
+  try {
+    const guest = storedPlays(of('sessions', 'guest')), mine = storedPlays(of('sessions', uid));
+    if (guest.length) localStorage.setItem(of('sessions', uid), JSON.stringify([...mine, ...guest.filter(g => g && !mine.some(m => m && m.id === g.id))]));
+    localStorage.removeItem(of('sessions', 'guest'));
+    for (const what of ['session_draft', 'session_run']) {
+      const left = localStorage.getItem(of(what, 'guest'));
+      if (!left || localStorage.getItem(of(what, uid))) continue;
+      localStorage.setItem(of(what, uid), left); localStorage.removeItem(of(what, 'guest'));
+    }
+  } catch { /* no room: they stay where they are */ }
+}
+
 // The plays in a list on this device. Never throws: no list is an empty list.
 function storedPlays(key) {
   try {
@@ -10665,6 +10684,8 @@ const _sending = new Map();
 function sendUnsent(uid, id) {
   const note = unsent(uid)[id], key = `${uid}/${id}/${note?.at}`;
   if (!note || typeof window.__writeToAccount !== 'function') return Promise.resolve(false);
+  // The same sessions on every device are for Pro: until then they wait here. See sendSessions().
+  if (id.startsWith(SESSION_DOC) && !note.gone && !state.isPro && !state.isClub) return Promise.resolve(false);
   if (_sending.has(key)) return _sending.get(key);   // offline a write waits by itself
   const item = note.gone ? null : itemsHere(uid).get(id);
   const done = (note.gone || item ? window.__writeToAccount(uid, id, item && docOf(id, item)) : Promise.resolve()).then(() => {
@@ -10678,6 +10699,11 @@ function sendUnsent(uid, id) {
     .finally(() => _sending.delete(key));
   _sending.set(key, done);
   return done;
+}
+
+// Pro has begun, or it is known now: what waited for it.
+function sendSessions(uid) {
+  for (const id of Object.keys(unsent(uid))) if (id.startsWith(SESSION_DOC)) sendUnsent(uid, id);
 }
 
 // Reads the account, brings both sides together, sends what is waiting. When in
@@ -10754,6 +10780,7 @@ function firstTime(key) {
 // goes to the account's list, so that list has to be the one on screen.
 function loadAccountPlays() {
   const carried = migrateGuestTactics();   // first: it writes into the list read below
+  migrateGuestSessions();
   const key = tacticsKey();
   const stored = storedPlays(key);
   state.savedTactics = state.playsKey === key ? withPlays(state.savedTactics, stored) : stored;
@@ -11132,6 +11159,14 @@ function init() {
   if (new URLSearchParams(location.search).get('community') === '1') {
     onceThePlayersAreThere.push(openCommunityLibrary);
   }
+  // ?sessions=1, the address in our e-mails: the sessions open for everybody, with and
+  // without an account. Who has one waits for their plan, so that their list comes first.
+  const _wantsSessions = _query.get('sessions') === '1';
+  if (_wantsSessions) onceThePlayersAreThere.push(async () => {
+    await planKnown();
+    history.replaceState(null, '', adKept(location.pathname));   // not again when they reload
+    whenHandIsFree(() => openSessionBuilder('plan'));
+  });
   // Deep-link: load a specific play queued from the /community public page
   if (new URLSearchParams(location.search).get('loadplay') === '1') {
     try {
@@ -11306,7 +11341,7 @@ function init() {
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
     // Nor over the court their link names: the sport is chosen. Nor over a play
     // or the library they asked for. Nor over a board they have begun to use.
-    if (!hasBegun && !_hadWindow && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !state.isPro && !state.freeCourt && !_drawingWaiting) {
+    if (!hasBegun && !_hadWindow && !sharedBoard && !window.sharedSession && !_namedCourt && !_wantsQueuedPlay && _query.get('community') !== '1' && !_wantsSessions && !state.isPro && !state.freeCourt && !_drawingWaiting) {
       // First-ever visit: show welcome overlay first.
       // It opens the court picker when dismissed with "Let's go →".
       // If already welcomed (returning visitor), go straight to court picker.
@@ -13250,19 +13285,6 @@ onAuthStateChanged(auth, async user => {
         _billingDeepLinkHandled = true;
         history.replaceState(null, '', adKept(location.pathname));
         if (typeof openBillingPortal === 'function') whenHandIsFree(openBillingPortal);
-      }
-
-      // ?sessions=1 — where the "Start a session" re-engagement email lands.
-      // That CTA used to point at /courtdraw-app.html#sessions, an anchor that
-      // does not exist: the session planner is a modal, not a section. The link
-      // opened the board and left the coach to find the feature themselves.
-      // One account out of 119 has ever used it.
-      if (!_sessionsDeepLinkHandled && new URLSearchParams(location.search).get('sessions') === '1') {
-        _sessionsDeepLinkHandled = true;
-        history.replaceState(null, '', adKept(location.pathname));
-        // Safe on any plan: openSessionBuilder shows the Pro feature preview to
-        // free users rather than opening an empty planner.
-        if (typeof openSessionBuilder === 'function') whenHandIsFree(() => openSessionBuilder('plan'));
       }
     } catch {
       // Firestore unavailable — keep localStorage state as fallback

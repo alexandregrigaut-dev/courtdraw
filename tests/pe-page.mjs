@@ -76,15 +76,15 @@ test('six plays from at least five sports, each with its sport', () => {
   assert(six.length === 6 && new Set(six.map(p => p.sport)).size >= 5, six.map(p => p.sport).join()); assert(six.every(p => !(p.phases || []).length), 'a play with several steps');
 });
 
-test('the price block is the one of the homepage, apart from the list under Pro', () => {
+test('the price block is the one of the homepage, apart from the list under Pro and the words for a session', () => {
   // The list under Pro is shorter here: the page stays as it is while the ads run.
-  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace(' id="pro-plan"', '').replace('/app?courts=pe"', '/app?courts=1"').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '');
+  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace(' id="pro-plan"', '').replace('/app?courts=pe"', '/app?courts=1"').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '').replace(/<li>1 (training )?session[^<]*<\/li>/, '');
   assert(block(page()) === block(read('index.html')), 'they differ: run node scripts/sync-plays.mjs'); assert(!/["']login\.html/.test(page()), 'an address that is wrong in this folder');
   assert(page().match(/const PRICING = \{[\s\S]*?\};/)[0] === read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0], 'the amounts');
 });
 
-test('Pro: the sessions stand near the top of the list, in the words of a teacher', () => {
-  const pro = [...main().matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1]), at = pro.findIndex(l => /^All \d+ courts$/.test(l)); assert(at >= 0 && pro[at + 2] === 'Sessions: plan your lesson, start it on court, send it by link', pro.join(' | '));
+test('one session is free, Pro has no limit, in the words of a teacher', () => {
+  const pro = [...main().matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1]), at = pro.findIndex(l => /^All \d+ courts$/.test(l)); assert(at >= 0 && pro[at + 2] === 'Unlimited sessions' && pro[2] === '1 session: plan your lesson, start it on court, send it by link', pro.join(' | '));
 });
 
 test('the page is linked: sitemap, homepage, guide, and its address without a slash', () => {
@@ -160,6 +160,11 @@ test('the first screen inside Facebook and Instagram: the words, a drill that mo
     assert(await p.locator('.hero-say .now').count() === 1, `${at}: one sentence`); assert(!await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), `${at}: too wide`); assert(!p.errors.length, p.errors.join()); await ctx.close();
   }
   for (const more of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }]) { const { ctx, p } = await open(b, [390, 560], { more }); const A = () => p.locator('.device.drill [data-t="0"]').getAttribute('transform'), was = await A(); await p.waitForTimeout(1500); assert(await A() === was && await p.locator('.device.drill').isVisible(), `${JSON.stringify(more)}: a picture that rests`); assert(await p.locator('.pe-send').isVisible() === !('javaScriptEnabled' in more), 'the link for the computer'); await ctx.close(); }
+  for (const size of [[390, 560], [1366, 768]]) {   // once from beginning to end: every sentence, nothing jumps, and it can be seen again
+    const { ctx, p } = await open(b, size), look = () => p.evaluate(() => ({ now: document.querySelector('.hero-say .now')?.textContent, high: document.querySelector('.ad-hero').offsetHeight, over: document.getElementById('hero-again').classList.contains('on') })), seen = [];
+    for (let i = 0; i < 80; i++) { seen.push(await look()); if (seen.at(-1).over) break; await p.waitForTimeout(300); } assert(seen.at(-1).over && new Set(seen.map(s => s.now).filter(Boolean)).size === 4 && new Set(seen.map(s => s.high)).size === 1, `${size}: ${JSON.stringify(seen.at(-1))}`);
+    await p.click('#hero-again'); await p.waitForFunction(() => document.querySelector('.hero-say p').classList.contains('now') && !document.getElementById('hero-again').classList.contains('on')); await ctx.close();
+  }
   const { ctx, p } = await open(b, [390, 560]); await p.click('.device.drill'); await p.waitForURL(/\/lessons\/basketball\/pass-and-move\/$/); await ctx.close();
 }, 'browser');
 

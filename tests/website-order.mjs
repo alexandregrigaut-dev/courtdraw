@@ -50,8 +50,8 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const PLAYS = require(path.join(ROOT, 'tactics-library.js')), { PLAY_PAGES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}`);
-const CAN = [['Animate Your Own Plays', 'Pro'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Pro'], ['Print or PDF', 'Pro']];
-const ADS = { '/basketball-tactics-board/': ['basketball_pick_and_roll', '/plays/#basketball'], '/football-tactics-board/': ['football_overlap_left', '/plays/#football'], '/pe-teachers/': ['basketball_give_and_go', '/plays/'] };
+const CAN = [['Animate Your Own Plays', 'Pro'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Free'], ['Print or PDF', 'Pro']];
+const ADS = { '/basketball-tactics-board/': ['basketball_pick_and_roll', '/plays/#basketball'], '/football-tactics-board/': ['football_overlap_left', '/plays/#football']};   // the page for PE teachers begins with a drill of a lesson: tests/pe-page.mjs
 
 let browser;
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
@@ -87,7 +87,7 @@ for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${siz
   await ctx.close();
 });
 test('the Pro list has the order of the paywall and the same things', async () => {
-  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Plan training sessions and start them on court', 'All 20 ready-made PE lessons', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
+  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
 });
 for (const [at, [id, more]] of Object.entries(ADS)) {
   test(`${at} begins with a play that moves, with the sentence of the step and the way to more plays`, async () => {
@@ -100,19 +100,19 @@ for (const [at, [id, more]] of Object.entries(ADS)) {
   });
   test(`${at}: the sentences are true for the play, and the picture is there without JavaScript`, async () => {
     const text = read(`${at.slice(1)}index.html`), own = [...text.matchAll(/<div class="hero-say">([\s\S]*?)<\/div>/g)][0][1].replace(/<b>\d<\/b> /g, '').match(/<p>[\s\S]*?<\/p>/g).map(p => p.replace(/<[^>]+>/g, '')), beats = PLAY_PAGES.find(p => p.id === id).beats;
-    if (at === '/pe-teachers/') { same(own.length, beats.length, 'as many as steps'); own.forEach((s, i) => { for (const who of s.match(/\b(PG|SF)\b/g) || []) assert(beats[i].steps.some(x => x.say.includes(who)) || i, `${s}: ${who}`); }); assert(!/\b(lane|cut|screen|roll|wing|hard)\b/i.test(own.join(' ')), 'words of the sport'); } else same(own, beats.map(b => b.steps.map(s => s.say).join(' ')), 'the sentences');
+    same(own, beats.map(b => b.steps.map(s => s.say).join(' ')), 'the sentences');
     const { ctx, page } = await open('iPhone', at, { js: false }); assert(await page.locator('.device svg.upright').first().isVisible() && !await page.locator('#hero-again').isVisible(), 'without JavaScript'); await ctx.close();
     assert(text.indexOf('play-motion.js') > text.indexOf("addEventListener('load'") && !/<script[^>]*play-motion/.test(text), 'the script comes after the page');
   });
 }
 test('on a phone the line about the free court stands under the play, as on the homepage; on the page for PE teachers and on larger screens it stands at the button', async () => {
-  for (const address of Object.keys(ADS)) for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) {
+  for (const address of [...Object.keys(ADS), '/pe-teachers/']) for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) {
     const { ctx, page } = await open(size, address);
     const o = await page.evaluate(() => { const box = q => { const b = document.querySelector('.ad-hero ' + q).getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY, left: b.left, right: b.right }; };
       const links = [...document.querySelectorAll('.ad-hero .btn-primary, .ad-hero .pe-go .btn, .ad-hero .play')].map(a => a.getBoundingClientRect().bottom + scrollY); return { line: box('.under'), device: box('.device'), picture: box('.picture'), above: Math.max(...links), all: document.querySelectorAll('.ad-hero .under').length, wide: document.documentElement.scrollWidth - innerWidth, end: box('.container').bottom }; });
     const what = `${address} ${size}: ${JSON.stringify(o)}`; assert(o.all === 1 && o.wide <= 0, what);
-    // For teachers what is free is said before the play, directly under the two buttons.
-    if (address === '/pe-teachers/') assert(o.line.top >= o.above && o.line.top - o.above < 20 && (o.line.bottom <= o.device.top || o.line.right <= o.device.left), what);
+    // For teachers what is free is said directly under the two buttons; on a phone both stand under the drill.
+    if (address === '/pe-teachers/') assert(o.line.top >= o.above && o.line.top - o.above < 20 && (/phone/i.test(size) ? o.line.top >= o.device.bottom : o.line.bottom <= o.device.top || o.line.right <= o.device.left), what);
     else if (/phone/i.test(size)) assert(o.line.top >= o.picture.bottom && o.line.bottom <= o.end + 1 && o.device.top - o.above >= 8 && o.device.top - o.above <= 26, what);
     else assert(o.line.top >= o.above && (o.line.bottom <= o.device.top || o.line.right <= o.device.left), what);
     await ctx.close();

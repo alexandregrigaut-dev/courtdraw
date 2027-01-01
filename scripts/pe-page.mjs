@@ -27,8 +27,10 @@ const PLAYS = ['basketball_give_and_go', 'volleyball_pass_set_hit', 'football_gi
 const TOP = 'basketball_give_and_go', TOP_WORDS = ['A passes to B, a teammate at the side.', 'A walks away, as if there were nothing left to do.', 'A runs past X, the defender, to the basket.', 'B passes the ball back.', 'A shoots from close to the basket.'];
 // And its letters, on this page only: A and B play together, X defends.
 const lettered = play => { let n = 0; return { ...play, tokens: play.tokens.map(t => ({ ...t, label: t.team === 'red' ? 'X' : 'AB'[n++] })) }; };
+// A teacher plans a lesson, not a training.
+const SESSION = '1 session: plan your lesson, start it on court, send it by link';
 // What Pro adds, for a teacher.
-const PRO = ['All %%COURTS%% courts', WATCH, 'Sessions: plan your lesson, start it on court, send it by link', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
+const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
 const LESSONS_LINE = 'All 20 ready-made PE lessons';
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
@@ -164,7 +166,7 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
   };
 
   // The price block, its styles and its script, as they stand on the homepage.
-  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login').replace('<div class="plan pro">', '<div class="plan pro" id="pro-plan">').replace('href="/app?courts=1"', `href="${BOARD}"`)
+  const plans = get(home, /<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/, 'the price block').replace(/href="login/g, 'href="/login').replace('<div class="plan pro">', '<div class="plan pro" id="pro-plan">').replace('href="/app?courts=1"', `href="${BOARD}"`).replace('<li>1 training session</li>', `<li>${SESSION}</li>`)
     .replace(/<li>All \d+ courts<\/li>[\s\S]*?(?=\s*<\/ul>)/, () => [...PRO, ...(LIVE ? [LESSONS_LINE] : [])].map(l => `<li>${fill(l)}</li>`).join('\n          '));
   const planStyle = get(home, / {4}\.switch \{[\s\S]*?\.plan li::before[^\n]*\n/, 'the style of the price block') + get(home, / {4}@media \(min-width: 860px\) \{ \.plans[^\n]*\n/, 'the style of the plans');
   // Only the homepage may ask GeoJS for the country: the privacy page says so.
