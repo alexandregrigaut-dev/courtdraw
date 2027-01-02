@@ -135,7 +135,7 @@ if (LESSONS) test('the last button of the result leads to the free lessons, and 
     const all = await p.locator('#result .buttons > *').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return { text: e.firstChild.textContent, high: r.height >= 44, wide: r.left >= 0 && r.right <= innerWidth, cut: e.scrollWidth > e.clientWidth + 1 }; }));
     same(all.map(x => x.text), ['Send it to a coach', 'Open this play on the board', 'Get a free lesson'], `${size}`); assert(all.every(x => x.high && x.wide && !x.cut), `${size}: ${JSON.stringify(all)}`);
     await p.click('#lessons'); await p.waitForURL(`${BASE}/lessons/#free`); await p.waitForSelector('main.only-free'); const shown = await p.evaluate(() => ({ chosen: document.querySelector('.sports [aria-current]').textContent, lessons: [...document.querySelectorAll('main .card')].filter(e => e.checkVisibility()).map(e => e.querySelector('.pro').textContent) }));
-    same(shown, { chosen: 'Free', lessons: ['Free', 'Free', 'Free', 'Free', 'Free'] }, `${size}, the lessons`); same(p.errors, [], 'errors'); await ctx.close(); }
+    same(shown, { chosen: 'Free', lessons: Array(7).fill('Free') }, `${size}, the lessons`); same(p.errors, [], 'errors'); await ctx.close(); }
 }, 'browser');
 
 test('the play moves, stops without the answer, and goes on, the same after a wrong one', async b => {
