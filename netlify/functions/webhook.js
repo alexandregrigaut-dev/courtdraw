@@ -6,6 +6,7 @@ const { sendGa4Event } = require('./_ga4');
 const { recordEmailFailure } = require('./_email-budget');
 const { highestLivePlan, isEnding } = require('./_subscription-state');
 const { linkCustomer, reportSecondSubscription } = require('./_two-subscriptions');
+const { formatMoney, formatDate, trialFacts } = require('./_trial-facts');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -113,12 +114,41 @@ async function provisionClub(userId) {
   return clubId;
 }
 
+function subscriptionOf(invoice) {
+  return (invoice.parent
+          && invoice.parent.subscription_details
+          && invoice.parent.subscription_details.subscription)
+      || invoice.subscription
+      || null;
+}
+
+// ── A failed renewal, for the line in the app ────────────────────────────────
+// users/{uid}.paymentProblem = { sub, since, nextTry } from the first failed try
+// until the payment is in or the plan is over, then null. Only the coach's own
+// app reads it. paymentEventAt is when the newest of these events happened: Stripe
+// can deliver an old one again, and that must not bring the note back.
+const happenedAt = e => e.created || Math.floor(Date.now() / 1000);
+const isoOf = s => (s ? new Date(s * 1000).toISOString() : null);
+
+function paymentFailedNote(stripeEvent, userData) {
+  const invoice = stripeEvent.data.object, sub = subscriptionOf(invoice), when = happenedAt(stripeEvent);
+  // Renewals only: in the checkout and for a change of plan Stripe's page says it.
+  if (invoice.billing_reason !== 'subscription_cycle' || !sub || when < userData.paymentEventAt) return null;
+  const known = userData.paymentProblem && userData.paymentProblem.sub === sub ? userData.paymentProblem.since : null;
+  return {
+    paymentProblem: { sub, since: known || isoOf(when), nextTry: isoOf(invoice.next_payment_attempt) },
+    paymentEventAt: when,
+  };
+}
+
+function paymentSettledNote(stripeEvent, userData) {
+  const problem = userData.paymentProblem, when = happenedAt(stripeEvent);
+  if (when < userData.paymentEventAt || (problem && problem.sub !== stripeEvent.data.object.id)) return {};
+  return { paymentProblem: null, paymentEventAt: when };
+}
+
 async function isFirstChargeAfterTrial(invoice) {
-  const subId = (invoice.parent
-                 && invoice.parent.subscription_details
-                 && invoice.parent.subscription_details.subscription)
-             || invoice.subscription
-             || null;
+  const subId = subscriptionOf(invoice);
   if (!subId || typeof subId !== 'string') return false;
   try {
     const sub = await stripe.subscriptions.retrieve(subId);
@@ -156,11 +186,6 @@ async function sendEmail(template, email, templateData) {
   return true;
 }
 
-// ─── Shared formatting ────────────────────────────────────────────────────────
-// Checkout bills in five currencies, so an assumed figure could name an amount
-// the customer will never be charged. These return '' rather than guessing, and
-// every template that takes an amount or a date omits it when handed ''.
-
 // The address to write to, for an account that may not have one.
 //
 // Only registerUser ever wrote users/{uid}.email, so accounts created by a
@@ -180,31 +205,6 @@ async function resolveUserEmail(userData, customerId) {
   } catch (e) {
     console.warn('Could not read the customer email from Stripe:', e.message);
     return null;
-  }
-}
-
-function formatMoney(unitAmount, currency) {
-  if (typeof unitAmount !== 'number' || !currency) return '';
-  try {
-    const whole = unitAmount % 100 === 0;
-    return new Intl.NumberFormat('en-GB', {
-      style: 'currency',
-      currency: String(currency).toUpperCase(),
-      minimumFractionDigits: whole ? 0 : 2,
-      maximumFractionDigits: whole ? 0 : 2
-    }).format(unitAmount / 100);
-  } catch (e) {
-    return '';   // unrecognised currency — say it without a figure
-  }
-}
-
-function formatDate(unixSeconds) {
-  if (!unixSeconds) return '';
-  try {
-    return new Date(unixSeconds * 1000)
-      .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  } catch (e) {
-    return '';
   }
 }
 
@@ -276,7 +276,7 @@ exports.handler = async (event) => {
     // Also decides which welcome email goes out below. While this was inferred
     // from payment_status it was false for every one of those 37 checkouts, so
     // coaches starting a free trial were emailed "payment confirmed".
-    let isTrial = false;
+    let isTrial = false, facts;
     let trialDiag = { at: null, wrote: false, reason: 'no session.subscription' };
     if (session.subscription) {
       try {
@@ -294,6 +294,7 @@ exports.handler = async (event) => {
           update.trialEndsAt     = new Date(sub.trial_end * 1000).toISOString();
           update.trialStartedAt  = new Date().toISOString();
           isTrial = true;
+          facts   = trialFacts(sub);
           trialDiag.wrote  = true;
           trialDiag.reason = 'trial fields written';
           // Record the actual amount and currency so the in-app trial notice can
@@ -337,11 +338,15 @@ exports.handler = async (event) => {
 
     const customers = await linkCustomer(db, userId, update);
 
-    // Send appropriate email based on plan and trial status
+    // Send appropriate email based on plan and trial status.
+    // `customer_email` is what we prefilled, and empty for a coach Stripe knows
+    // already; `customer_details` has the address in both cases.
+    const email = (session.customer_details && session.customer_details.email) || session.customer_email
+      || await resolveUserEmail((await db.collection('users').doc(userId).get()).data(), session.customer);
     if (plan === 'club') {
-      await sendEmail(isTrial ? 'clubTrialStarted' : 'clubWelcome', session.customer_email);
+      await sendEmail(isTrial ? 'clubTrialStarted' : 'clubWelcome', email, isTrial ? { facts } : undefined);
     } else if (plan === 'pro') {
-      await sendEmail(isTrial ? 'proTrialStarted' : 'paymentConfirmed', session.customer_email);
+      await sendEmail(isTrial ? 'proTrialStarted' : 'paymentConfirmed', email, isTrial ? { facts } : undefined);
     }
 
     await reportSecondSubscription(stripe, db, userId, session, customers);
@@ -420,18 +425,26 @@ exports.handler = async (event) => {
         // Stripe re-delivers events on retry. Without this guard a redelivery
         // sends the "your trial converted" email a second time and counts the
         // same sale twice in GA4.
-        const alreadyHandled = userData.trialConverted === true;
+        // The end of the trial is kept, not a bare yes: a coach who comes back
+        // later has a second trial, and that one counts too. Accounts from
+        // before this have only the moment the last trial was handled.
+        const alreadyHandled = sub.trial_end && userData.trialConvertedFor
+          ? userData.trialConvertedFor === sub.trial_end
+          : userData.trialConverted === true && !(Date.parse(userData.trialConvertedAt) < (sub.trial_end - 86400) * 1000);
 
         if (!alreadyHandled) {
           await snap.docs[0].ref.update({
             isTrialing:        false,
             trialConverted:    true,
             trialConvertedAt:  new Date().toISOString(),
+            ...(sub.trial_end ? { trialConvertedFor: sub.trial_end } : {}),
           });
           if (userEmail) {
             // Send plan-appropriate "trial converted" email
-            const template = userPlan === 'club' ? 'clubTrialConverted' : 'proTrialConverted';
-            await sendEmail(template, userEmail);
+            // (the plan that is paid for now: it may have changed in this same event)
+            const paid = sub.items && sub.items.data && sub.items.data[0] && sub.items.data[0].price;
+            const template = ((paid && PLAN_BY_PRICE[paid.id]) || userPlan) === 'club' ? 'clubTrialConverted' : 'proTrialConverted';
+            await sendEmail(template, userEmail, { facts: trialFacts(sub) });
           }
 
           // Report the sale to GA4. Read the real figure off the subscription
@@ -517,11 +530,19 @@ exports.handler = async (event) => {
               ? await resolveUserEmail(userData, sub.customer)
               : null;
             if (clubEmail) {
-              await sendEmail(sub.status === 'trialing' ? 'clubTrialStarted' : 'clubWelcome', clubEmail);
+              if (sub.status === 'trialing') await sendEmail('clubTrialStarted', clubEmail, { facts: trialFacts(sub, { changed: true }) });
+              else await sendEmail('clubWelcome', clubEmail);
             }
           }
         }
       }
+    }
+
+    // 4. A payment that had failed is in.
+    if (sub.status === 'active' && (prev.status === 'past_due' || prev.status === 'unpaid')) {
+      const snap = await db.collection('users').where('stripeCustomerId', '==', sub.customer).limit(1).get();
+      const note = snap.empty ? {} : paymentSettledNote(stripeEvent, snap.docs[0].data());
+      if (Object.keys(note).length) await snap.docs[0].ref.update(note);
     }
 
     // 2. User cancelled via billing portal, or took the cancellation back.
@@ -603,12 +624,11 @@ exports.handler = async (event) => {
         // They still pay for something. Keep the best plan they hold, and send
         // nothing: this is not a goodbye, and a cancellation mail here would
         // tell a current subscriber their account had ended.
+        const update = paymentSettledNote(stripeEvent, userData);
         if (userData.plan !== remaining.plan) {
-          await userDoc.ref.update({
-            plan:           remaining.plan,
-            planChangedAt:  new Date().toISOString(),
-          });
+          Object.assign(update, { plan: remaining.plan, planChangedAt: new Date().toISOString() });
         }
+        if (Object.keys(update).length) await userDoc.ref.update(update);
         console.log(`[webhook] ${sub.id} ended; customer keeps ${remaining.plan}`);
         return {
           statusCode: 200,
@@ -620,7 +640,8 @@ exports.handler = async (event) => {
         plan:        'free',
         isTrialing:  false,
         planEndsAt:  null,
-        cancelledAt: new Date().toISOString()
+        cancelledAt: new Date().toISOString(),
+        ...paymentSettledNote(stripeEvent, userData),
       });
       const userEmail = await resolveUserEmail(userData, sub.customer);
       if (userEmail) {
@@ -694,6 +715,10 @@ exports.handler = async (event) => {
 
       const userDoc  = snap.empty ? null : snap.docs[0];
       const userData = userDoc ? userDoc.data() : {};
+
+      // Every try, also those without a mail: the line in the app names the next one.
+      const note = userDoc && paymentFailedNote(stripeEvent, userData);
+      if (note) await userDoc.ref.update(note);
 
       // Prefer the account's own address. Every other handler here mails the
       // user record, and the two can differ when checkout was completed with a

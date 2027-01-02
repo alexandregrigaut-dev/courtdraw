@@ -58,7 +58,7 @@ const LOGO_SVG = `
   <line x1="26" y1="14" x2="25.3" y2="14" stroke="white" stroke-width="0.75"/>
 </svg>`;
 
-function layout({ label, labelColor = '#3b82f6', title, body, ctaText, ctaUrl, features, footerNote, unsubscribeUrl }) {
+function layout({ label, labelColor = '#3b82f6', title, body, ctaText, ctaUrl, features, after = '', footerNote, unsubscribeUrl }) {
   const featureBlock = features ? `
     <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;">
       <tr>
@@ -106,7 +106,7 @@ function layout({ label, labelColor = '#3b82f6', title, body, ctaText, ctaUrl, f
             </tr>
           </table>
 
-          ${featureBlock}
+          ${featureBlock}${after}
         </td></tr>
 
         <!-- Footer -->
@@ -118,9 +118,9 @@ function layout({ label, labelColor = '#3b82f6', title, body, ctaText, ctaUrl, f
           <p style="margin:0 0 10px;font-size:11px;color:#334155;">
             &copy; ${new Date().getUTCFullYear()} CourtDraw &middot; ${footerNote}
           </p>
-          <p style="margin:0;">
+          ${unsubscribeUrl ? `<p style="margin:0;">
             <a href="${unsubscribeUrl}" style="font-size:11px;color:#64748b;text-decoration:underline;">Unsubscribe from these emails</a>
-          </p>
+          </p>` : ''}
         </td></tr>
 
       </table>
@@ -130,16 +130,12 @@ function layout({ label, labelColor = '#3b82f6', title, body, ctaText, ctaUrl, f
 </html>`;
 }
 
-// The last line of the two emails about the start of a trial.
-const WITHDRAW_LINE = `<br><br><span style="font-size:13px;">You can also withdraw from the contract within 14 days of today, without giving a reason: <a href="${APP_URL}/withdraw" style="color:#3b82f6;">Withdraw from contract</a></span>`;
-
 // Strip HTML tags for the plain-text alternative.
 // Sending only HTML with no text part is a strong spam signal.
-function toPlainText({ title, plainTitle, body, textBody, ctaText, ctaUrl, features, footerNote, unsubscribeUrl }) {
+function toPlainText({ title, plainTitle, body, textBody, ctaText, ctaUrl, features, textAfter, footerNote, unsubscribeUrl }) {
   const bodyText = textBody !== undefined ? textBody : body
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<strong>(.*?)<\/strong>/gi, '$1')
-    .replace(/<a href="([^"]*\/withdraw)"[^>]*>(.*?)<\/a>/g, '$2 ($1)')
     .replace(/<[^>]+>/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -153,20 +149,21 @@ function toPlainText({ title, plainTitle, body, textBody, ctaText, ctaUrl, featu
     featureText,
     '',
     `${ctaText}: ${ctaUrl}`,
+    ...(textAfter ? ['', textAfter] : []),
     '',
     '─'.repeat(48),
     footerNote,
     'CourtDraw · hello@courtdraw.app',
-    '',
-    `Unsubscribe: ${unsubscribeUrl}`,
+    ...(unsubscribeUrl ? ['', `Unsubscribe: ${unsubscribeUrl}`] : []),
   ].join('\n').trim();
 }
 
 // Assembles the final Resend payload for a template: injects the signed
 // unsubscribe link into the HTML/text footer and sets List-Unsubscribe
 // headers so Gmail/Outlook/Yahoo show their native one-click unsubscribe button.
+// Not in an email that comes anyway (`always`): nobody is offered to stop it.
 function buildEmail(email, subject, data) {
-  const url = buildUnsubscribeUrl(email);
+  const url = data.always ? '' : buildUnsubscribeUrl(email);
   const finalData = { ...data, unsubscribeUrl: url };
   return {
     from: FROM,
@@ -175,10 +172,10 @@ function buildEmail(email, subject, data) {
     subject,
     html: layout(finalData),
     text: toPlainText(finalData),
-    headers: {
+    ...(url ? { headers: {
       'List-Unsubscribe': `<mailto:${REPLY_TO}?subject=unsubscribe>, <${url}>`,
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-    },
+    } } : {}),
   };
 }
 
@@ -216,13 +213,13 @@ Open Match Chart: https://matchchart.courtdraw.app`,
 // go through esc() and plain() alone.
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const LINKS = /\b(courtdraw\.app\/[\w/-]*\w)/g;   // an address in a text: written out, and a link in the HTML
-function letter(email, { subject, title, parts, button, url, footerNote }) {
+function letter(email, { subject, title, parts, button, url, footerNote, ...more }) {
   const of = parts.filter(Boolean).map(p => typeof p === 'string'
     ? { html: esc(p).replace(LINKS, `<a href="https://$1" style="color:#3b82f6;">$1</a>`), text: p }
     : p.list ? { block: true, html: p.list.map(x => `<div style="padding-left:14px;text-indent:-14px;">&bull;&nbsp; ${esc(x)}</div>`).join(''), text: p.list.map(x => `- ${x}`).join('\n') } : p);
   return buildEmail(email, subject, {
     title: esc(title), ctaText: button, ctaUrl: url, footerNote,
-    body: of.map((p, i) => p.html + (i === of.length - 1 ? '' : p.block ? '<br>' : '<br><br>')).join(''), textBody: of.map(p => p.text).join('\n\n'), plainTitle: title,
+    body: of.map((p, i) => p.html + (i === of.length - 1 ? '' : p.block ? '<br>' : '<br><br>')).join(''), textBody: of.map(p => p.text).join('\n\n'), plainTitle: title, ...more,
   });
 }
 const BECAUSE = {
@@ -230,6 +227,45 @@ const BECAUSE = {
   account: "You're receiving this because you have a CourtDraw account.",
   paid: "You're receiving this monthly digest because you have CourtDraw Pro or Club.",
 };
+
+// ── The emails of a trial: what stands under the button ───────────────────────
+// `facts` comes from _trial-facts.js. A line is a text, or [text, name, address]
+// for one that ends with a link; the plain text writes the address out.
+const PLANS = { pro: 'CourtDraw Pro', club: 'CourtDraw Club, up to 10 coaches' };
+const ON_THE_PAGE = 'The price is the one you saw on the payment page.';
+const BILLING  = ['Manage billing', `${APP_URL}/courtdraw-app.html?billing=1`];
+const WITHDRAW = ['Withdraw from contract', `${APP_URL}/withdraw`];
+function box(title, lines) {
+  const all = lines.filter(Boolean).map(l => [].concat(l));
+  return {
+    after: `<div style="margin-top:28px;padding-top:20px;border-top:1px solid #1e3a5f;font-size:14px;line-height:1.6;color:#94a3b8;">
+            ${title ? `<p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0.08em;color:#f1f5f9;">${title}</p>` : ''}
+            ${all.map(([text, name, to]) => `<p style="margin:0 0 8px;">${esc(text)}${name ? ` <a href="${to}" style="color:#3b82f6;">${name}</a>` : ''}</p>`).join('\n            ')}
+          </div>`,
+    textAfter: [title, ...all.map(([text, name, to]) => name ? `${text} ${name} (${to})` : text)].filter(Boolean).join('\n'),
+  };
+}
+// "on 18 January 2027", or nothing when Stripe did not say.
+const on = date => date ? ` on ${date}` : '';
+const firstPayment = ({ amount, date }) => !date ? `You pay nothing today.${amount ? '' : ` ${ON_THE_PAGE}`}`
+  : `You pay nothing today. Your first payment is ${amount ? `${amount} ` : ''}on ${date}, unless you cancel before.${amount ? '' : ` ${ON_THE_PAGE}`}`;
+const yourTrial = (plan, f) => box('YOUR TRIAL', [
+  `Plan: ${PLANS[plan]}`,
+  f.today && `Today: ${f.today}`,
+  f.amount && f.every ? `First payment: ${f.amount}${on(f.date)}, then ${f.amount} every ${f.every} until you cancel` : `First payment:${on(f.date) || ' after the trial'}. ${ON_THE_PAGE}`,
+  [`To cancel: in the app, account menu, Manage billing. Before ${f.date || 'the trial ends'} you pay nothing.`, ...BILLING],
+  f.reminder && 'We write to you again 3 days before the first payment.',
+  [f.changed ? `${f.withdrawDate ? `Until ${f.withdrawDate} you` : 'You'} can also withdraw from the contract, without giving a reason:`
+    : 'You can also withdraw from the contract within 14 days of today, without giving a reason:', ...WITHDRAW],
+]);
+const yourSubscription = (plan, f) => box('YOUR SUBSCRIPTION', [
+  `Plan: ${PLANS[plan]}`,
+  f.amount && f.every ? `Price: ${f.amount} every ${f.every}` : 'Price: the one you saw on the payment page',
+  f.nextDate && `Next payment: ${f.nextDate}`,
+  [`To cancel: in the app, account menu, Manage billing. You keep ${plan === 'club' ? 'Club' : 'Pro'} until the end of the time you paid for.`, ...BILLING],
+  f.withdrawDate && [`Until ${f.withdrawDate} you can also withdraw from the contract, without giving a reason, and get a full refund:`, ...WITHDRAW],
+]);
+const trialRuns = f => f.date ? box('', [`Your trial runs until ${f.date}. Until then you pay nothing.`]) : {};
 const inApp = query => `${APP_URL}/courtdraw-app.html${query}`;
 
 // ─── Templates ────────────────────────────────────────────────────────────────
@@ -543,66 +579,67 @@ const templates = {
   }),
 
   // Sent when a Pro trial checkout completes (no charge yet)
-  proTrialStarted: (email) => {
-    const data = {
-      label: '7-day free trial started',
-      labelColor: '#f59e0b',
-      title: 'Your Pro trial has started',
-      body: `You have 7 full days to explore every Pro feature — all 38 courts, unlimited saves, multi-phase plays, clean PNG exports, and video overlay. You can draw on and change every ready-made play.<br><br>
-             <strong>No charge until your trial ends.</strong> Cancel anytime before then and you won't be billed — no questions asked.<br><br>
-             Head to the app and start building plays.${WITHDRAW_LINE}`,
-      ctaText: 'Open the app',
-      ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      features: [
-        { icon: '🏟', label: '38 courts' },
-        { icon: '💾', label: 'Unlimited saves' },
-        { icon: '📐', label: 'Multi-phase plays' },
-      ],
-      footerNote: "You're receiving this because you started a CourtDraw Pro trial."
-    };
-    return buildEmail(email, 'Your 7-day CourtDraw Pro trial has started', data);
-  },
+  proTrialStarted: (email, facts = {}) => letter(email, {
+    subject: 'Your CourtDraw Pro trial has started',
+    title: 'Start with one play',
+    parts: [
+      firstPayment(facts),
+      `Your first step: choose a play in your sport and watch it move. All ${LIBRARY.length} ready-made plays move for you now. Like it? Change it and save it as yours.`,
+    ],
+    button: 'Choose a play', url: inApp('?community=1'), ...yourTrial('pro', facts), always: true,
+    footerNote: "You're receiving this because you started a CourtDraw Pro trial.",
+  }),
+
+  // Day 2 of a Pro trial, when there is no training session yet (trial-emails.js)
+  proTrialDay2: (email, facts = {}) => letter(email, {
+    subject: 'Take a play to your next training',
+    title: 'Plan your next training',
+    parts: [
+      'You have watched the plays move? Now take one to the court.',
+      'Open Training Sessions and choose a play, yours or a ready-made one. Add a warm-up and a game, and give each block its minutes.',
+      'On court you press Start. The phone shows what you do now, how much time is left and what comes next.',
+    ],
+    button: 'Plan my training', url: inApp('?sessions=1'), ...trialRuns(facts),
+    footerNote: "You're receiving this because you started a CourtDraw Pro trial.",
+  }),
 
   // Sent when a Pro trial converts to a paid subscription (day 8 charge succeeds)
-  proTrialConverted: (email) => {
-    const data = {
-      label: 'Pro plan active',
-      labelColor: '#f59e0b',
-      title: 'Your Pro subscription is now active',
-      body: `Your 7-day trial is over and your Pro subscription is now active. All Pro features remain fully unlocked.<br><br>
-             Manage your billing anytime from inside the app.`,
-      ctaText: 'Open the app',
-      ctaUrl: `${APP_URL}/courtdraw-app.html`,
-      features: [
-        { icon: '🏟', label: '38 courts' },
-        { icon: '💾', label: 'Unlimited saves' },
-        { icon: '📐', label: 'Multi-phase plays' },
-      ],
-      footerNote: "You're receiving this because your CourtDraw Pro trial converted to a paid subscription."
-    };
-    return buildEmail(email, 'CourtDraw Pro — your subscription is now active', data);
-  },
+  proTrialConverted: (email, facts = {}) => letter(email, {
+    subject: 'Your CourtDraw Pro subscription has started',
+    title: 'Your Pro subscription has started',
+    parts: [
+      'Thank you for staying with CourtDraw.',
+      `Your trial is over, and your first payment ${facts.amount ? `of ${facts.amount} ` : ''}is due today. Everything you saved is still there, and nothing changes in the app.`,
+    ],
+    button: 'Open the app', url: inApp(''), ...yourSubscription('pro', facts), always: true,
+    footerNote: "You're receiving this because your CourtDraw Pro trial converted to a paid subscription.",
+  }),
 
   // Sent when a Club trial checkout completes (no charge yet)
-  clubTrialStarted: (email) => {
-    const data = {
-      label: '7-day free trial started',
-      labelColor: '#8b5cf6',
-      title: 'Your Club trial has started',
-      body: `You have 7 full days to explore every Club feature — shared tactic library, club branding on exports, presentation mode, and everything in Pro.<br><br>
-             <strong>No charge until your trial ends.</strong> Cancel anytime before then and you won't be billed — no questions asked.<br><br>
-             Head to Club Admin to set your club name and invite your coaches.${WITHDRAW_LINE}`,
-      ctaText: 'Open Club Admin',
-      ctaUrl: `${APP_URL}/club-admin.html`,
-      features: [
-        { icon: '👥', label: 'Invite coaches' },
-        { icon: '📚', label: 'Shared library' },
-        { icon: '🏷', label: 'Club branding' },
-      ],
-      footerNote: "You're receiving this because you started a CourtDraw Club trial."
-    };
-    return buildEmail(email, 'Your 7-day CourtDraw Club trial has started', data);
-  },
+  clubTrialStarted: (email, facts = {}) => letter(email, {
+    subject: 'Your CourtDraw Club trial has started',
+    title: 'Start with one coach',
+    parts: [
+      firstPayment(facts),
+      "Your first step: invite one coach. Open Club Admin, copy the invite link and send it to a colleague. They don't need a plan of their own.",
+      'From then on, every new play one of you saves is there for the other. Your logo and your colours can wait until tomorrow.',
+    ],
+    button: 'Open Club Admin', url: `${APP_URL}/club-admin.html`, ...yourTrial('club', facts), always: true,
+    footerNote: "You're receiving this because you started a CourtDraw Club trial.",
+  }),
+
+  // Day 2 of a Club trial, when no coach has joined yet (trial-emails.js)
+  clubTrialDay2: (email, facts = {}) => letter(email, {
+    subject: 'One play for your whole staff',
+    title: 'Share one play',
+    parts: [
+      'Which play do all your coaches need this week?',
+      'Save it once in CourtDraw, and every coach in your club can open it. Nobody has to draw it again.',
+      'No coach has joined your club yet. The invite link is in Club Admin. Send it to one colleague, and look at the play together.',
+    ],
+    button: 'Open Club Admin', url: `${APP_URL}/club-admin.html`, ...trialRuns(facts),
+    footerNote: "You're receiving this because you started a CourtDraw Club trial.",
+  }),
 
   // ── Monthly digest: Pro/Club user who saved plays since the last one ─────────
   weeklyDigestActive: (email, opts = {}) => {
@@ -745,24 +782,16 @@ const templates = {
   },
 
   // Sent when a Club trial converts to a paid subscription (day 8 charge succeeds)
-  clubTrialConverted: (email) => {
-    const data = {
-      label: 'Club plan active',
-      labelColor: '#8b5cf6',
-      title: 'Your Club subscription is now active',
-      body: `Your 7-day trial is over and your annual Club subscription is now active. Your card has been charged €99/yr.<br><br>
-             All Club features remain fully unlocked. Manage your billing anytime from the app.`,
-      ctaText: 'Open Club Admin',
-      ctaUrl: `${APP_URL}/club-admin.html`,
-      features: [
-        { icon: '👥', label: 'Invite coaches' },
-        { icon: '📚', label: 'Shared library' },
-        { icon: '🏷', label: 'Club branding' },
-      ],
-      footerNote: "You're receiving this because your CourtDraw Club trial converted to a paid subscription."
-    };
-    return buildEmail(email, 'CourtDraw Club — your subscription is now active', data);
-  }
+  clubTrialConverted: (email, facts = {}) => letter(email, {
+    subject: 'Your CourtDraw Club subscription has started',
+    title: 'Your Club subscription has started',
+    parts: [
+      'Thank you for staying with CourtDraw.',
+      `Your trial is over, and your first payment ${facts.amount ? `of ${facts.amount} ` : ''}is due today. Your coaches, your shared plays and your colours stay as they are.`,
+    ],
+    button: 'Open Club Admin', url: `${APP_URL}/club-admin.html`, ...yourSubscription('club', facts), always: true,
+    footerNote: "You're receiving this because your CourtDraw Club trial converted to a paid subscription.",
+  }),
 
 };
 
