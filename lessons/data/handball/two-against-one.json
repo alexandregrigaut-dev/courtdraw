@@ -137,16 +137,16 @@
    "kind": "drill",
    "name": "X Comes, You Pass",
    "minutes": 8,
-   "text": "A field 8 metres long and 4 metres wide. A and B attack. X is the defender and stands in the middle. D catches behind the far line.",
+   "text": "A field 8 metres long and 3.5 metres wide. A and B attack. X is the defender and stands in the middle. D catches behind the far line.",
    "drawing": {
     "size": [
-     5,
+     4.5,
      11
     ],
     "court": [
      0.5,
      1.5,
-     4,
+     3.5,
      8
     ],
     "cones": [
@@ -155,7 +155,7 @@
       1.5
      ],
      [
-      4.5,
+      4.0,
       1.5
      ],
      [
@@ -163,25 +163,25 @@
       9.5
      ],
      [
-      4.5,
+      4.0,
       9.5
      ]
     ],
     "players": {
      "A": [
-      1.3,
+      1.2,
       8.9
      ],
      "B": [
-      3.8,
+      3.39,
       8.9
      ],
      "X": [
-      2.7,
+      2.43,
       5.3
      ],
      "D": [
-      2.5,
+      2.25,
       0.8
      ]
     },
@@ -195,11 +195,11 @@
       {
        "run": {
         "A": [
-         1.6,
+         1.46,
          7.1
         ],
         "X": [
-         1.8,
+         1.64,
          5.8
         ]
        }
@@ -214,7 +214,7 @@
        "pass": "B",
        "run": {
         "B": [
-         3.9,
+         3.48,
          6.1
         ]
        }
@@ -228,7 +228,7 @@
       {
        "run": {
         "B": [
-         3.7,
+         3.3,
          3.9
         ]
        }
@@ -246,31 +246,31 @@
        "shift": {
         "B": [
          [
-          3.3,
+          2.95,
           4.6
          ],
          [
-          2.7,
+          2.43,
           5.3
          ]
         ],
         "X": [
          [
-          1.5,
+          1.38,
           4
          ],
          [
-          1.6,
+          1.46,
           2
          ],
          [
-          2.5,
+          2.25,
           0.8
          ]
         ],
         "D": [
          [
-          3.7,
+          3.3,
           1.6
          ]
         ]
@@ -280,29 +280,29 @@
        "shift": {
         "A": [
          [
-          2.4,
+          2.16,
           8
          ],
          [
-          3.8,
+          3.39,
           8.9
          ]
         ],
         "D": [
          [
-          4.3,
+          3.82,
           3.4
          ],
          [
-          4.2,
+          3.74,
           7
          ],
          [
-          2.6,
+          2.34,
           7.4
          ],
          [
-          1.3,
+          1.2,
           8.9
          ]
         ]
@@ -319,7 +319,7 @@
    "harder": "X may also try to catch the pass.",
    "five": "Two children stand behind the far line and take turns.",
    "safety": "Six fields side by side across the hall, one big step apart. X stands in front of A with arms up and does not push.",
-   "sheet": "A field of 8 x 4 metres. A runs at X. X comes, so A passes to B. B takes three steps and throws to D behind the far line. Then everybody moves on one place."
+   "sheet": "A field of 8 x 3.5 metres. A runs at X. X comes, so A passes to B. B takes three steps and throws to D behind the far line. Then everybody moves on one place."
   },
   {
    "kind": "drill",
@@ -328,13 +328,13 @@
    "text": "The same field, the same start. But now X decides: come to A, or stay with B? A must look. If X comes, A passes. If X stays with B, A goes alone. The drawing shows the second case.",
    "drawing": {
     "size": [
-     5,
+     4.5,
      11
     ],
     "court": [
      0.5,
      1.5,
-     4,
+     3.5,
      8
     ],
     "cones": [
@@ -343,7 +343,7 @@
       1.5
      ],
      [
-      4.5,
+      4.0,
       1.5
      ],
      [
@@ -351,25 +351,25 @@
       9.5
      ],
      [
-      4.5,
+      4.0,
       9.5
      ]
     ],
     "players": {
      "A": [
-      1.3,
+      1.2,
       8.9
      ],
      "B": [
-      3.8,
+      3.39,
       8.9
      ],
      "X": [
-      2.6,
+      2.34,
       5.3
      ],
      "D": [
-      2.5,
+      2.25,
       0.8
      ]
     },
@@ -383,11 +383,11 @@
       {
        "run": {
         "A": [
-         1.4,
+         1.29,
          7.1
         ],
         "B": [
-         3.8,
+         3.39,
          7.1
         ]
        }
@@ -401,7 +401,7 @@
       {
        "run": {
         "X": [
-         3.7,
+         3.3,
          5.7
         ]
        }
@@ -409,7 +409,7 @@
       {
        "run": {
         "A": [
-         1.3,
+         1.2,
          4.6
         ]
        }
@@ -434,20 +434,20 @@
        "shift": {
         "A": [
          [
-          1.2,
+          1.11,
           6.5
          ],
          [
-          1.3,
+          1.2,
           8.9
          ]
         ],
         "B": [
-         3.8,
+         3.39,
          8.9
         ],
         "X": [
-         2.6,
+         2.34,
          5.3
         ]
        }
@@ -473,13 +473,13 @@
    "text": "The same field, and now it never stops. Whoever throws is the next defender. D catches and attacks the other way, together with X.",
    "drawing": {
     "size": [
-     5,
+     4.5,
      11
     ],
     "court": [
      0.5,
      1.5,
-     4,
+     3.5,
      8
     ],
     "cones": [
@@ -488,7 +488,7 @@
       1.5
      ],
      [
-      4.5,
+      4.0,
       1.5
      ],
      [
@@ -496,25 +496,25 @@
       9.5
      ],
      [
-      4.5,
+      4.0,
       9.5
      ]
     ],
     "players": {
      "A": [
-      1.3,
+      1.2,
       8.7
      ],
      "B": [
-      3.8,
+      3.39,
       8.7
      ],
      "X": [
-      2.6,
+      2.45,
       5.3
      ],
      "D": [
-      2.5,
+      2.25,
       0.8
      ]
     },
@@ -528,13 +528,13 @@
       {
        "run": {
         "A": [
-         1.5,
+         1.38,
          7
         ]
        },
        "shift": {
         "X": [
-         1.8,
+         1.64,
          5.7
         ]
        }
@@ -543,7 +543,7 @@
        "pass": "B",
        "run": {
         "B": [
-         3.9,
+         3.48,
          5.9
         ]
        }
@@ -560,7 +560,7 @@
       {
        "shift": {
         "A": [
-         2.5,
+         2.25,
          10.2
         ]
        }
@@ -574,17 +574,17 @@
       {
        "run": {
         "D": [
-         3.7,
+         3.3,
          2.9
         ],
         "X": [
-         1.2,
+         1.11,
          5.1
         ]
        },
        "shift": {
         "B": [
-         3,
+         2.69,
          5.7
         ]
        }
@@ -599,11 +599,11 @@
        "pass": "X",
        "run": {
         "X": [
-         1.2,
+         1.11,
          6.4
         ],
         "B": [
-         3.3,
+         2.95,
          4.9
         ]
        }
@@ -612,7 +612,7 @@
        "pass": "A",
        "shift": {
         "D": [
-         2.5,
+         2.25,
          0.8
         ]
        }

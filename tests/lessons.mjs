@@ -127,6 +127,39 @@ once('numbers on the arrows do not cover each other', () => {
 once('a rally has a ball and no pass, and everybody reads how long a metre is', () => {
   for (const [f, text] of LESSONS) { const word = /lessons\/badminton/.test(f) ? 'shuttle' : /lessons\/(tennis|pickleball|volleyball)/.test(f) ? 'ball' : 'pass', words = [...text.matchAll(/class="l-pass">(\w+)</g)].map(m => m[1]); same([...new Set(words)], [word], f); same(text.match(/1 metre = one big step/g)?.length, 2, `${f}: page and sheet`); }
 });
+// Six groups at the same time, or three courts: number x width and the gaps between them, in
+// metres. The width is the one in the words, and then the drawing must have the same; without
+// one it is the field in the drawing, or how far the players and the cones reach.
+const NUMBER = { two: 2, three: 3, six: 6 }, HALL = [28, 15], M = '(\\d+(?:\\.\\d+)?)';
+const reach = (d, steps, i) => { const all = [...Object.values(d.players), ...(d.cones || []), ...steps.flatMap(s => s.moves.flatMap(m => [m.run, m.shift].flatMap(o => Object.values(o || {})))).flatMap(v => (Array.isArray(v[0]) ? v : [v]))].map(q => q[i]); return Math.max(...all) - Math.min(...all); };
+function roomOf(l) {
+  const sums = []; let before;
+  const gapIn = s => (/half a metre apart/.test(s) ? 0.5 : /one big step apart/.test(s) ? 1 : Number(s.match(new RegExp(`${M} metres? apart`))?.[1] || 0));
+  const small = l.space.match(new RegExp(`Six small courts of ${M} x ${M} m side by side[^.]*`)); if (small) sums.push({ name: 'small courts', n: 6, wide: Number(small[1]), gap: gapIn(small[0]), hall: HALL[0] });
+  for (const p of l.parts) {
+    const d = p.drawing; if (!d) continue;
+    const said = [p.text, p.safety || ''].join(' ').split(/(?<=[.!?])\s+/).find(s => /\b(two|three|six) (small )?(lanes|streets|fields|courts|triangles|goals)\b[^,]*(side by side|along (the hall|each side of the hall|each long wall))|^Six fields, three along each side/i.test(s));
+    if (!said) { if (/^The same field/.test(p.text) && before) sums.push({ ...before, name: p.name, wide: d.court[2] }); continue; }
+    const words = `${p.text} ${said}`, pair = said.match(new RegExp(`${M} by ${M} metres`)), one = words.match(new RegExp(`(?:lane|field|court|street)s?\\b[^.]*?(?:\\.\\d[^.]*?)?${M} metres wide`, 'i')), wide = Number(pair?.[1] || (/cones, \d/.test(one?.[0]) ? 0 : one?.[1])) || null;
+    const n = NUMBER[(/three along/i.test(said) ? 'three' : said.match(/\b(two|three|six)\b/i)[1]).toLowerCase()], gap = gapIn(said), size = d.court ? d.court.slice(2) : [reach(d, p.steps, 0), reach(d, p.steps, 1)];
+    if (wide && d.court) assert(Math.abs(wide - d.court[2]) < 0.05, `${l.name}, ${p.name}: ${wide} metres in the words, ${d.court[2]} in the drawing`);
+    if (/two across/.test(said)) { sums.push({ name: p.name, n, wide: Math.max(...size), gap, hall: HALL[0] }, { name: `${p.name}, across`, n: 2, wide: Math.min(...size), gap, hall: HALL[1] }); continue; }
+    before = { name: p.name, n, wide: wide || size[0], gap, hall: HALL[0] }; sums.push(before);
+  }
+  return sums.map(s => ({ ...s, sum: Math.round((s.n * s.wide + (s.n - 1) * s.gap) * 10) / 10 }));
+}
+once('everything that stands side by side has room in the hall, 28 metres long and 15 wide', () => {
+  const lessons = LESSONS.map(([f]) => JSON.parse(read(`lessons/data/${f.split('/').slice(1, 3).join('/')}.json`))), tight = [];
+  for (const l of lessons) { const sums = roomOf(l); assert(sums.length, `${l.sport}, ${l.name}: nothing to add up`); for (const s of sums) if (s.sum > s.hall) tight.push(`${l.sport}, ${l.name}, ${s.name}: ${s.n} x ${s.wide} and ${s.n - 1} x ${s.gap} are ${s.sum} metres, the hall has ${s.hall}`); }
+  assert(!tight.length, tight.join(' | '));
+  const wider = structuredClone(lessons.find(l => l.sport === 'handball' && l.no === 3)); for (const p of wider.parts.slice(1, 4)) { p.drawing.court[2] = 4; p.text = p.text.replace('3.5 metres', '4 metres'); }
+  same(roomOf(wider).map(s => s.sum), [29, 29, 29, 27], 'half a metre more is too much');
+});
+
+once('badminton has shuttles, not balls', () => {
+  for (const [f, html] of LESSONS.filter(([f]) => /badminton/.test(f))) { const text = html.replace(/<(script|style)\b.*?<\/\1>/gs, '').replace(/<[^>]+>/g, ' ').replace(/Racket and Ball/g, ''), at = text.search(/\bballs?\b/i); assert(at < 0, `${f}: ${text.slice(Math.max(0, at - 40), at + 30)}`); assert(/With fewer shuttles|with fewer shuttles/.test(text), `${f}: fewer shuttles`); }
+});
+
 once('a ball that comes back from a wall goes to the wall first', () => {
   const l = JSON.parse(read('lessons/data/handball/three-steps-and-shoot.json')), p = build(l).parts.find(x => x.name === 'Step, Step, Step, Throw'), [px, py] = p.steps[1].moves[0].off, M = 50, way = p.moves.beats.flatMap(b => (b.ball || []).length === 3 ? [b.ball] : [])[0];
   assert(way, 'the ball has three points'); assert(Math.hypot((way[1][0] + 28) / M - px, (way[1][1] + 17) / M - py) < 0.1, JSON.stringify(way));   // 28 and 17: the ball is drawn beside who has it

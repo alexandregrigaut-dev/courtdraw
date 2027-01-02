@@ -250,7 +250,7 @@ export const sessionOf = lesson => ({ name: lesson.name, target: lesson.minutes,
 const METRE = '1 metre = one big step (about 3 feet)';
 const quoted = text => `“${esc(text)}”`;
 function partHtml(p, no, ball, key) {
-  const more = MORE.filter(([k]) => p[k]);
+  const more = MORE.filter(([k]) => p[k]).map(([k, n]) => [k, ball === 'shuttle' ? n.replace('balls', 'shuttles') : n]);
   return `<section class="part" id="${p.id}" data-part="${no}">
   <header>${p.what === p.name ? '' : `<p class="what">${p.what}</p>`}<h2>${esc(p.name)}</h2><span class="min">${p.minutes} min</span></header>
 ${p.svgs ? `  <div class="board" data-board="${no}">${p.svgs.join('')}</div>
