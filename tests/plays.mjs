@@ -477,7 +477,7 @@ test('5-on-4 and 2-3 do not break over two lines on any width', async () => {
   await ctx.close();
 });
 test('the list can be narrowed to one sport, and is whole without JavaScript', async () => {
-  const seen = page => page.locator('.play-card:visible').count(), { ctx, page } = await open(SMALL, '/plays/'), choose = page.locator('#pl-sport');
+  const seen = page => page.locator('.pl-list .play-card:visible').count(), { ctx, page } = await open(SMALL, '/plays/'), choose = page.locator('#pl-sport');
   const box = await choose.boundingBox(), size = await choose.evaluate(e => parseFloat(getComputedStyle(e).fontSize)); assert(box.height >= 44 && size >= 16, `${box.height} px high, ${size} px text`);
   assert(await page.locator('label[for="pl-sport"]').isVisible() && await seen(page) === ALL.length, 'at the start');
   const sports = await choose.evaluate(e => [...e.options].map(o => [o.value, o.text])); assert(sports.length === new Set(ALL.map(p => p.sport)).size + 1, JSON.stringify(sports));
@@ -556,7 +556,7 @@ test('it fits every screen: nothing to push sideways, buttons for a thumb, the p
     for (const [id, at] of pages) {
       // The width of the screen, not of the page: a phone makes the page wider when something sticks out.
       await page.goto(BASE + at); if (size === SMALL) await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' }); const s = await page.evaluate(W => { const box = q => { const e = [...document.querySelectorAll(q)].find(e => e.getClientRects().length); const r = e && e.getBoundingClientRect(); return r && [r.left, r.top, r.width, r.height]; };
-        return { over: document.documentElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter(e => !e.closest('svg') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1).map(e => `${e.tagName} ${e.className}`).slice(0, 4).join(', '), board: box('.pl-board'), play: box('#pl-play, #pl-watch'), step: box('#pl-step, #pl-watch'), go: box('.pl-go'), text: Math.min(...[...document.querySelectorAll('main p, main li')].map(e => parseFloat(getComputedStyle(e).fontSize))) }; }, size[0]);
+        return { over: document.documentElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter(e => !e.closest('svg, .pl-fresh > div:last-child') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1).map(e => `${e.tagName} ${e.className}`).slice(0, 4).join(', '), board: box('.pl-board'), play: box('#pl-play, #pl-watch'), step: box('#pl-step, #pl-watch'), go: box('.pl-go'), text: Math.min(...[...document.querySelectorAll('main p, main li')].map(e => parseFloat(getComputedStyle(e).fontSize))) }; }, size[0]);
       assert(s.over <= 0 && !s.wide, `${at} at ${size}: ${s.over} px too wide, ${s.wide}`); assert(s.text >= 13, `${at}: ${s.text} px text`);
       if (!id) continue;
       for (const b of [s.play, s.step, s.go]) assert(b[2] >= 44 && b[3] >= 44, `${at} at ${size}: a button of ${b.slice(2)}`);

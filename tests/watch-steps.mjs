@@ -109,7 +109,7 @@ test('app: every play with a page has the link, no other play has one', async ()
   const { ctx, page } = await open('/app'); await community(page);
   const seen = [];
   for (let more = true; more;) {
-    seen.push(...await page.$$eval('.comm-card', cs => cs.map(c => { const a = c.querySelectorAll('.comm-steps'); return { name: c.querySelector('.comm-card-name').textContent, by: c.querySelector('.comm-author').textContent, n: a.length, href: a[0]?.getAttribute('href'), words: a[0]?.querySelector('span').textContent, label: a[0]?.getAttribute('aria-label'), target: a[0]?.target, rel: a[0]?.rel }; })));
+    seen.push(...await page.$$eval('#community-lib-grid > .comm-card', cs => cs.map(c => { const a = c.querySelectorAll('.comm-steps'); return { name: c.querySelector('.comm-card-name').textContent, by: c.querySelector('.comm-author').textContent, n: a.length, href: a[0]?.getAttribute('href'), words: a[0]?.querySelector('span').textContent, label: a[0]?.getAttribute('aria-label'), target: a[0]?.target, rel: a[0]?.rel }; })));
     more = await page.evaluate(() => { const b = document.querySelector('#community-lib-pagination .comm-pag-btn:last-child'); if (!b || b.disabled || getComputedStyle(document.getElementById('community-lib-pagination')).display === 'none') return false; b.click(); return true; });
   }
   assert(seen.length === LIBRARY.length + PLAYS.length, `${seen.length} cards`);
