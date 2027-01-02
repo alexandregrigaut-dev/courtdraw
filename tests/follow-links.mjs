@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { attempt } from './lib/why.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -221,7 +222,8 @@ test("a visitor on somebody else's board does not get the line", async () => {
 
 const only = process.argv[2] || '', chosen = tests.filter(t => t.name.includes(only));
 let failed = 0;
-const run = async (t, label) => { try { await t.fn(); console.log(`✓ ${label}${t.name}`); } catch (e) { failed++; console.log(`✗ ${label}${t.name}\n    ${String(e.message).split('\n').slice(0, 4).join('\n    ')}`); } };
+// attempt(): WebKit on GitHub now and then stops drawing a page; then once more, and the log says so.
+const run = async (t, label) => { const error = await attempt(t, label.split(':')[0], browser); if (error) failed++; console.log(error ? `✗ ${label}${t.name}\n    ${error}` : `✓ ${label}${t.name}`); };
 for (const t of chosen.filter(t => t.files)) await run(t, '');
 if (chosen.some(t => !t.files)) for (engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
   try { browser = await pw[engine].launch(); } catch (e) { if (process.env.CI) { failed++; console.log(`✗ ${engine} did not start: ${e.message.split('\n')[0]}`); } else console.log(`- ${engine} is not installed here`); continue; }

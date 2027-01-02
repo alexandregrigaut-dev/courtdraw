@@ -78,10 +78,10 @@ test('the parts of the homepage stand in the order of use, light and dark in tur
 });
 test('on a computer five plays of a sport stand three and two, the two in the middle', async () => {
   const count = {}; for (const p of PLAYS) count[p.sport] = (count[p.sport] || 0) + 1;
-  const { SPORTS } = require(path.join(ROOT, 'scripts/play-pages-data.js')), five = Object.keys(SPORTS).filter(s => count[SPORTS[s]] === 5); assert(five.length, 'no sport with five plays');
+  const { SPORTS } = require(path.join(ROOT, 'scripts/play-pages-data.js')), tiled = s => /class="play-groups"/.test(read(`${s}-tactics-board/index.html`)), five = Object.keys(SPORTS).filter(s => (tiled(s) ? /class="play-group many of-five"/.test(read(`${s}-tactics-board/index.html`)) : count[SPORTS[s]] === 5)); assert(five.some(tiled) && five.some(s => !tiled(s)), 'no sport with five plays');
   const { ctx, page } = await open('computer', '/'), wrong = [];
   for (const s of five) for (const width of [1440, 1000]) { await page.setViewportSize({ width, height: 900 }); await page.goto(`${BASE}/${s}-tactics-board/`, { waitUntil: 'domcontentloaded' });
-    const { all, mid } = await page.evaluate(() => { const g = document.querySelector('.plays-grid').getBoundingClientRect(); return { mid: g.left + g.width / 2, all: [...document.querySelectorAll('.plays-grid > *')].map(c => { const b = c.getBoundingClientRect(); return [Math.round(b.top), b.left, b.right]; }) }; }), rows = [...new Set(all.map(c => c[0]))].map(t => all.filter(c => c[0] === t));
+    const { all, mid } = await page.evaluate(() => { const grid = document.querySelector('.plays-grid, .of-five .play-tiles'), g = grid.getBoundingClientRect(); return { mid: g.left + g.width / 2, all: [...grid.children].map(c => { const b = c.getBoundingClientRect(); return [Math.round(b.top), b.left, b.right]; }) }; }), rows = [...new Set(all.map(c => c[0]))].map(t => all.filter(c => c[0] === t));
     if (rows.map(r => r.length).join() !== '3,2' || rows.some(r => Math.abs((r[0][1] + r.at(-1)[2]) / 2 - mid) > 1)) wrong.push(`${s} ${width}: ${rows.map(r => r.length)}`); }
   same(wrong, [], 'the cards'); await ctx.close();
 });

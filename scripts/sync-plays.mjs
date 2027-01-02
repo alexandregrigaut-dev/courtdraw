@@ -66,11 +66,11 @@ const textsOf = (root, dir = '.') => fs.readdirSync(path.join(root, dir), { with
 
 export async function files(root) {
   const require = createRequire(path.join(root, 'x.js'));
-  const plays = require('./tactics-library.js'), { playToSvg, esc } = require('./netlify/functions/_play-render.js');
+  const plays = require('./tactics-library.js'), { playToSvg, uprightSvg, esc } = require('./netlify/functions/_play-render.js');
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const out = await Promise.all(Object.entries(SPORTS).filter(([, sport]) => plays.some(p => p.sport === sport)).map(async ([page, sport]) => {
     const file = `${page}-tactics-board/index.html`;
-    if (AD[sport]) return [file, withFive(await adPage(root, sport, read(file), plays, (own, line) => list(sport, own, esc, playToSvg, line), { esc, playToSvg }))];
+    if (AD[sport]) return [file, withFive(await adPage(root, sport, read(file), plays, (own, line) => list(sport, own, esc, playToSvg, line), { esc, playToSvg, uprightSvg }))];
     // The first plays of a sport: the list comes right under the first screen of its page.
     const now = read(file), part = /<section class="sp-section sp-plays">[\s\S]*?<\/section>/, first = /(?=<section class="sp-section sp-content">)/, at = part.test(now) ? part : first;
     if (!at.test(now)) throw new Error(`sync-plays: no place for the plays in ${file}`);

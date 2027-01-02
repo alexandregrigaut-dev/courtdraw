@@ -43,7 +43,7 @@ test('a play has one name: in the library, on its page, on the page of its sport
   for (const f of files) { const h = read(f); for (const p of PLAYS) { for (const m of h.matchAll(new RegExp(`<a [^>]*href="${addressOf(PLAY_PAGES.find(x => x.id === p.id))}"[^>]*>([\\s\\S]*?)</a>`, 'g'))) { const t = text(m[1].replace(/<svg[\s\S]*?<\/svg>/g, '')); if (PLAYS.some(o => o.name === t) && t !== p.name) wrong.push(`${f}: "${t}" leads to ${p.id}`); } } }
   const OLD = ['Move Up Together', '6-0 Defence Shift', 'Serve and Move In', 'Poach at the Net', 'Cover 2 Zone', 'Baseline Inbounds Box', '2-3 Zone Shift', 'Bandeja to Keep the Net', 'Stacking on the Serve', 'Build Up from the Goalkeeper', 'Lift and Split to the Sides'];
   for (const f of [...files, 'tactics-library.js', 'courtdraw-app.html', 'llms.txt', 'scripts/ad-pages.mjs']) for (const o of OLD) if (read(f).includes(o)) wrong.push(`${f}: still "${o}"`);
-  for (const [sport, play] of [['rugby-union', 'rugby_line_speed'], ['handball', 'handball_60_defence'], ['padel', 'padel_serve_net']]) assert(new RegExp(`${esc(PLAYS.find(p => p.id === play).name)}, step by step`).test(read(`${sport}-tactics-board/index.html`)), `${sport}: the name is not in its list`);
+  for (const [sport, play] of [['rugby-union', 'rugby_line_speed'], ['handball', 'handball_60_defence'], ['padel', 'padel_serve_net']]) assert(new RegExp(`"Read the steps: ${esc(PLAYS.find(p => p.id === play).name)}"`).test(read(`${sport}-tactics-board/index.html`)), `${sport}: the name is not in its list`);
   all(wrong);
 });
 test('the file is the one its data gives', async () => {
@@ -135,9 +135,9 @@ const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs'
 test('the page of a sport lists its own plays, each with a link that opens it; the others have no such list', () => {
   for (const d of pages) {
     const html = read(`${d}/index.html`).replace(/&#39;/g, "'"), sport = Object.keys(PAGE).find(s => `${PAGE[s]}-tactics-board` === d);
-    const opened = [...(html.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/) || [''])[0].matchAll(/href="\/app\?play=([^"]*)"/g)].map(m => m[1]), want = PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id));
+    const opened = [...(html.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/) || [''])[0].matchAll(/href="\/app\?play=([^"&]*)(?:&amp;watch=1)?"/g)].map(m => m[1]), want = PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id));
     assert([...new Set(opened)].sort().join() === want.map(p => p.id).sort().join(), `${d}: ${opened}`);
-    assert(want.every(p => html.includes(`href="${pageOf(p.id) || `/play/${p.id}`}"`) && html.includes(p.description)), `${d}: a play without its page or its words`);
+    assert(want.every(p => html.includes(`href="${pageOf(p.id) || `/play/${p.id}`}"`) && html.includes(AD[sport]?.short?.[p.id] || p.description)), `${d}: a play without its page or its words`);
     assert(/class="[^"]*sp-plays/.test(html) === !!want.length && !/Load in Board/.test(html), `${d}: the section`);
   }
 });
@@ -148,7 +148,7 @@ test('every play on the page of its sport has its board, drawn in the page itsel
     const file = `${PAGE[sport]}-tactics-board/index.html`, page = read(file);
     const part = page.match(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/)[0];
     const cards = part.split('<div class="play-card">').slice(1), ids = [...page.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
-    if (cards.length !== PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id)).length || cards.some(c => !/<svg [^>]*viewBox="0 0 1000 600"[^>]*role="img"/.test(c.split('play-card-name')[0]))) wrong.push(`${file}: a card without a board`);
+    if (cards.length !== PLAYS.filter(p => p.sport === sport && !NOT_ON_PAGE.includes(p.id)).length || cards.some(c => !/<svg [^>]*viewBox="(0 0 1000 600|[\d.]+ -?[\d.]+ [\d.]+ [\d.]+)"[^>]*role="img"/.test(c.split('play-card-name')[0]))) wrong.push(`${file}: a card without a board`);
     if (new Set(ids).size !== ids.length) wrong.push(`${file}: an id twice`);
     for (const [, id] of part.matchAll(/url\(#([^)]+)\)/g)) if (!ids.includes(id)) wrong.push(`${file}: no ${id}`);
     if (/<script/.test(part)) wrong.push(`${file}: a script`);

@@ -11,14 +11,19 @@
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { MOVING_SCRIPT, MOVING_STYLE, movingPicture } from './moving-picture.mjs';
-import { heading } from './play-pages.mjs';
+import { MOVING_SCRIPT, MOVING_STYLE, movingPicture, own } from './moving-picture.mjs';
+import { heading, looksOf, movesOf } from './play-pages.mjs';
 import { ANIMATE, MOVE_FREE, SESSION_FREE, SESSIONS, WATCH, WATCH_FREE } from './plan-words.mjs';
 
 const OFFLINE = 'Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.';
+const NO_STORE = "You don't need one from a store. The board runs in the browser on phone, iPad and laptop, and you can add it to your home screen. Open it a couple of times with a connection first; after that, the board also opens without one.";
+const FREE_BOARD = court => `Yes. CourtDraw opens in your browser and is free on one court of your choice, for example ${court}, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start.`;
+const { PLAY_PAGES, FREE_MOVES, addressOf } = createRequire(import.meta.url)('./play-pages-data.js');
 // On a phone the first visit has the question about cookies below: a good third of the drawing is what is left to see.
 const START = MOVING_SCRIPT.replace('{ threshold: 0.5 }).observe(picture)', "{ threshold: 0.28 }).observe(picture.querySelector('.device'))");
 if (START === MOVING_SCRIPT) throw new Error('ad-pages: the script of the moving play has changed');
+// On a small phone the question about cookies leaves less of it.
+const EARLY = START.replace('threshold: 0.28', 'threshold: 0.2');
 const FREE = ['3 saved plays', SESSION_FREE, WATCH_FREE, MOVE_FREE, 'Every ready-made play to open', 'Formations', 'Sharing your plays by link', 'Pictures with a small CourtDraw mark'];
 const PRO = ['All %%COURTS%% courts', WATCH, SESSIONS, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'];
 export const AD = {
@@ -85,13 +90,13 @@ export const AD = {
   },
   Futsal: {
     file: 'futsal-tactics-board/index.html', matchDay: ['futsal', 'sub rotation planner for futsal'], board: '/app?court=futsal',
-    title: 'Futsal Tactics Board — Draw & Share Plays | CourtDraw',
-    about: 'Free online futsal tactics board for coaches. Draw 1-2-1 rotations, pivot play, 4v4 mini-futsal sets, pressing systems, and power-play patterns. Works on iPad.',
-    small: 'Free online futsal tactics board', h1: 'Futsal Tactics Board and Formation Maker',
-    line: 'Draw rotations and pivot plays, and send them to your players by link.',
-    button: 'Start Drawing Free', play: ['futsal_pivot_lay_off', 'Watch the Pivot Lay-Off move, free'],
+    title: 'Futsal Tactics Board: Free Tactical Board Online | CourtDraw',
+    about: 'Free futsal tactical board online. Drag the players, draw the play and send it to your team by link. Shapes like 1-2-1 and 3-1 are ready. No account.',
+    small: 'Free futsal board online', h1: 'Futsal Tactical Board and Formation Maker',
+    line: 'Drag the players, draw the play and send it to your team by link.',
+    button: 'Open the Board Free', shapes: {}, play: ['futsal_pivot_lay_off', 'Watch the Pivot Lay-Off move, free'],
     under: 'Free on one court. No download, no account, no card.',
-    formations: 'futsal', picture: { more: '/plays/#futsal', alt: 'A pivot play drawn on a futsal court in CourtDraw: the pivot holds the ball and lays it off to a winger, who runs inside and shoots.' },
+    setPiece: 'Corner and Kick-In', formations: 'futsal', picture: { more: '/plays/#futsal', alt: 'A pivot play drawn on a futsal court in CourtDraw: the pivot holds the ball and lays it off to a winger, who runs inside and shoots.' },
     benefits: [
       ['Your shape in a few taps', 'Choose a formation, then drag any player.'],
       ['Talk it through before training', 'Send the play by link. Your players open it on their phone, with nothing to install.'],
@@ -103,22 +108,57 @@ export const AD = {
     free: ['One court of your choice, for example futsal.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free futsal tactics board?', "Yes. CourtDraw is free on one court of your choice, for example futsal, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free futsal tactical board online?', FREE_BOARD('futsal')],
       ['How do I draw futsal plays online?', 'Open the futsal court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
-      ['Which futsal formations can I use?', '1-2-1, 2-2, 1-3 and 3-1, each with a goalkeeper. Drag the players to make any other shape, such as a 4-0.'],
+      ['Can I use it as a futsal formation maker?', 'Yes. Choose 1-2-1, 2-2, 1-3, 3-1 or 4-0, each with a goalkeeper. Drag the players to make any other shape.'],
       ['Is there a court for 5-a-side too?', 'Yes. The court Futsal Mini / 5-a-side is smaller and has a team of its own. Free covers one court of your choice, Pro opens them all.'],
-      ['Does it work on iPad and offline?', OFFLINE]],
-    last: 'Start Drawing Futsal Plays Free', words: [],
+      ['Is there a futsal board app for phone and iPad?', NO_STORE]],
+    last: 'Start Drawing Futsal Plays Free',
+    short: {
+      futsal_give_and_go_line: 'Pass inside, run down the line, get the ball back.',
+      futsal_pivot_lay_off: 'The pivot holds the ball and passes back. The winger shoots.',
+      futsal_31_rotation: 'After each pass to the wing, the players change places.',
+      futsal_22_formation: 'One player comes to the ball, one runs into the space and crosses.',
+      futsal_corner_edge: 'The corner goes back to the edge of the area for a shot.',
+      futsal_kick_in: 'Two players come short. The winger runs to the goal.',
+      futsal_press_first_pass: 'Win the ball when the goalkeeper throws short.',
+      futsal_diamond: 'Close the middle, then move together to the side of the ball.',
+    },
+    words: [
+      [/Futsal's attacking structure is built around[\s\S]*?as the ball progresses\./, 'In futsal the attack lives on rotation. A 1-2-1 formation has one player at the back, two wingers (ala) and one pivot (pivo) in front. As the ball moves, the players change places. Draw it step by step, or as an animation with Pro: the ball goes to the right winger, the winger passes to the pivot, and the pivot lays it off to the left winger, who shoots or plays it back. Show the way of each player.'],
+      [/The <strong>pivô<\/strong> is futsal's most influential[\s\S]*?plays to diagram:/, 'The <strong>pivot</strong> plays with the back to goal, and needs a strong body and a good first touch. Three pivot plays to draw:'],
+      [/pivô receives, holds against the pressing defender, waits for an ala's run, then lays off first-time for a shot\./, 'the pivot gets the ball, keeps it away from the defender, waits for the run of a winger and lays it off for a shot.'],
+      [/Pivô screen and spin<\/strong> — [^<]*/, 'Pivot screen and spin</strong> — the pivot keeps the body between the ball and the defender, then turns and shoots.'],
+      [/Pivô decoy run<\/strong> — [^<]*/, 'Pivot decoy run</strong> — the pivot runs away and takes the defender along, and a winger gets the ball in the free space.'],
+      [/<strong>4-0 high press<\/strong> — [^<]*/, '<strong>High press with all four</strong> — all four outfield players press in the other half and trap the ball at the touchline.'],
+      ['less intense than the 4-0.', 'less intense than with all four.'],
+      [/allow the opponent to bring the ball forward, then spring[^<]*/, 'let the other team bring the ball forward, then press together at the halfway line; the touchline helps you.'],
+      [/Diagram the resulting 5v4 formation: where the "false goalkeeper" positions, how the five outfield players create[^<]*/, 'Draw the 5v4: where the "false goalkeeper" stands, who is free near the goal, and who runs back first when you lose the ball.'],
+      [/The 4v4 format on a smaller court amplifies[\s\S]*?Diagram the 1-1-1 rotation triangle for 4-player futsal and the specific positioning for set pieces \(([^)]*)\) that differ from the full futsal rules\./, 'In 4v4 on the small court everything is faster: the players change places sooner, the pivot has even less space, and if you press, you can win the ball in seconds. Draw the 1-1-1 rotation triangle, and where everybody stands at set pieces ($1).'],
+      ['astro rather than hard court', 'artificial grass, not a hard floor'],
+    ],
+    opening: `<p>A futsal court is small, and there is little time on the ball. On a tactical board your players see a rotation or a press before they have to run it. Our futsal board opens in the browser, on a phone, a tablet or a laptop, and two teams of five are already on it.</p>
+<p>There are two courts: <a href="/app?court=futsal">Futsal</a> for 5v5, and <a href="/app?court=futsal_mini">Futsal Mini / 5-a-side</a> for 4v4. The free plan includes one court of your choice; Pro opens every court.</p>`,
+    court: [null, `<h2>Futsal Court Size and Lines</h2>
+<p>Our futsal court is drawn as 40 by 20 metres. International matches are played on 38 to 42 by 20 to 25 metres. Many halls are smaller, and the rules allow that for other matches.</p>
+<ul>
+<li>Penalty area: 6 metres from the goal</li>
+<li>Penalty mark: 6 metres</li>
+<li>Second mark, for the free kick from the sixth foul on: 10 metres</li>
+<li>Centre circle: 3 metres in every direction</li>
+<li>Goal: 3 metres wide, 2 metres high</li>
+</ul>
+<p>Use the penalty area as your ruler. At a kick-in your opponents must stay 5 metres away. That is a little less than the distance from the goal to the edge of the area. Place the nearest defender there before you draw your kick-in, and the play will also work in the match.</p>`],
   },
   Volleyball: {
     file: 'volleyball-tactics-board/index.html', matchDay: ['volleyball', 'line-up sheet for volleyball'], board: '/app?court=volleyball',
-    title: 'Volleyball Tactics Board — Draw & Share Plays | CourtDraw',
-    about: 'Free online volleyball tactics board for coaches. Draw 5-1 rotation, libero systems, serve receive patterns, and block-dig coverages. Works on iPad.',
-    small: 'Free online volleyball tactics board', h1: 'Volleyball Tactics Board and Play Designer',
-    line: 'Draw serve receive and attack, and send the play to your team by link.',
-    button: 'Start Drawing Free', play: ['volleyball_pass_set_hit', 'Watch this play move, free'],
+    title: 'Volleyball Tactics Board: Free Online Whiteboard | CourtDraw',
+    about: 'Free volleyball board online. Set up your six, draw rotations, serve receive and attacks, and send the play to your team by link. No account needed.',
+    small: 'Free volleyball board online', h1: 'Volleyball Tactical Board and Play Designer',
+    line: 'Set up your six, draw the play and send it to your team by link.',
+    button: 'Open the Board Free', shapes: { recv: 'W receive' }, play: ['volleyball_pass_set_hit', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
-    formations: 'volleyball', picture: { more: '/plays/#volleyball', alt: 'Pass, set, hit drawn on a volleyball court in CourtDraw: the libero passes, the setter sets a high ball and the outside hitter attacks cross-court.' },
+    defence: 'Defense', half: { volleyball_51_rotation: [470, 960] }, formations: 'volleyball', picture: { more: '/plays/#volleyball', alt: 'Pass, set, hit drawn on a volleyball court in CourtDraw: the libero passes, the setter sets a high ball and the outside hitter attacks cross-court.' },
     benefits: [
       ['Everybody knows their spot', 'Choose a lineup for your six, then drag any player.'],
       ['Your team sees it before practice', 'Send a link. The play opens in the browser on their phone, without an account.'],
@@ -130,12 +170,38 @@ export const AD = {
     free: ['One court of your choice, for example volleyball.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
     faq: [
-      ['Is there a free volleyball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example volleyball, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
-      ['How do I draw volleyball plays online?', 'Open the volleyball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the ball, dashed arrows show how a player moves. Then save the play or share it by link.'],
+      ['Is there a free volleyball tactical board online?', FREE_BOARD('volleyball')],
+      ['Can I use it as a volleyball whiteboard?', 'Yes. The court and both teams are already there. You drag the players and draw arrows, lines, zones and short texts with your finger or mouse. Solid arrows show the ball, dashed arrows show how a player moves. Unlike on a whiteboard, you can save the play and send it. There is no pen for free drawing.'],
       ['Can I show all six 5-1 rotations?', 'Yes. Our 5-1 rotation page shows all six, with the order and the places in serve receive, and opens each of them on your board.'],
       ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
-      ['Does it work on iPad and offline?', OFFLINE]],
+      ['Is there a volleyball board app for phone and iPad?', NO_STORE]],
     last: 'Start Drawing Volleyball Plays Free',
+    short: {
+      volleyball_51_rotation: 'Who stands where when you receive, with one setter.',
+      volleyball_pass_set_hit: 'The first complete attack: three touches, hit across the court.',
+      volleyball_quick_middle: 'A short, low set to the middle, before the block is ready.',
+      volleyball_pipe: 'The middle jumps, but the ball goes to the hitter behind.',
+      volleyball_free_ball: 'An easy ball comes over. Turn it into an attack.',
+      volleyball_w_receive: 'Five players receive in a W. Good for beginners.',
+      volleyball_double_block: 'Two block outside, the others cover the court.',
+      volleyball_62_rotation: 'The setter comes from the back row, so three can attack.',
+      volleyball_42_rotation: 'The setter is already at the net. The first system for beginners.',
+    },
+    opening: `<p>Every time your team wins the serve back, all six players move one place on. So each of them has to know six different starting places. A volleyball board makes that visible. On ours, both teams already stand in positions 1 to 6. From there you draw serve receive, rotations and attacks in the browser, on a phone, a tablet or a laptop.</p>`,
+    court: ['Rotation and System', `<h2>Volleyball Court With Positions 1 to 6</h2>
+<p>The court is 18 by 9 meters, 9 by 9 for each team. The attack line is 3 meters from the net. Seen from behind your own team, the places are:</p>
+<table class="places">
+<tr><th scope="row">Front row, at the net:</th><td>4</td><td>3</td><td>2</td></tr>
+<tr><th scope="row">Back row:</th><td>5</td><td>6</td><td>1</td></tr>
+</table>
+<p>Player 1 serves. When your team wins the serve back, everybody moves one place clockwise: 2 goes to 1, 1 goes to 6.</p>
+<p>Until the serve is hit, the receiving team has to keep this order:</p>
+<ul>
+<li>Front and back: 4 in front of 5, 3 in front of 6, 2 in front of 1.</li>
+<li>Side to side: 4 left of 3, 3 left of 2. Behind them 5 left of 6, 6 left of 1.</li>
+</ul>
+<p>Only neighbors count. So your setter may hide close to the net, as long as both neighbors fit. Move the six on the board and check these pairs before you teach a serve receive.</p>
+<p>Under the international rules since 2025 the serving team may stand where it likes. Your league may still ask both teams to keep the order, so look at your own rules.</p>`],
     // What stood here was not right, or not the same as our page about the rotations.
     words: [
       [/<strong>6-2<\/strong> \(two setters, three active hitters\)/, '<strong>6-2</strong> (two setters, always three attackers in front)'],
@@ -144,6 +210,14 @@ export const AD = {
       [/in a 5-1 with a strong libero, only three players pass and three are free at the net\./, 'only three players pass, usually the libero and the two outside hitters. The others get ready to attack.'],
       [/In rotation 1 \(setter in right back\), the outside hitter is[\s\S]*?front-row attackers are available\./, 'In rotation 1 (setter in right back), three attackers stand in the front row: the opposite on the left, a middle blocker in the center and an outside hitter on the right. After the serve they move to their own sides.'],
       [/Reading blocking/, 'Read blocking'],
+      ['Diagram both systems showing which players are where in each of the six rotations.', 'Draw both systems, and show who stands where in each of the six rotations.'],
+      ['Three common formations to diagram:', 'Three common formations to draw:'],
+      ['Diagram the specific coverage zones.', 'Draw the part of the court each of them covers.'],
+      ['limiting passing to two specialized players; show their movement patterns to cover the entire court from starting positions.', 'only the two best passers receive. Show how they move to cover the whole court.'],
+      ['Diagram the primary attack call and the back-row attack options for each rotation.', 'Draw the first attack and the attack from the back row for each rotation.'],
+      ['middle blocker pre-commits to the quick attacker;', 'the middle blocker jumps together with the quick attacker;'],
+      ["Diagram the blocker's angle relative to the antenna and the coverage zone each defender covers behind the block.", 'Draw where the block stands, seen from the antenna, and the part of the court each defender covers behind it.'],
+      [/Diagram the libero's entry trigger, their[^.]*\./, 'Draw when the libero comes in, where the libero stands in serve receive, and where the libero defends.'],
       [/The gap between the block and the sideline is the most common undefended area — show which player is responsible\./, 'Look at the gap between the block and the sideline as well, and show which player is responsible for it.'],
       [/The libero is the most complex positional role in volleyball because their substitution happens mid-rotation without a whistle\./, 'The libero replaces a player of the back row, usually a middle blocker, between two rallies. This does not count as a substitution.'],
       [/A well-deployed libero allows both outside hitters to focus entirely on attacking[\s\S]*?firepower\./, 'A strong passer as libero can take a larger part of the court in serve receive, so the outside hitters have less to pass.'],
@@ -188,7 +262,7 @@ export const AD = {
     ],
   },
   'Ice Hockey': {
-    file: 'ice-hockey-tactics-board/index.html', matchDay: ['ice-hockey', 'line sheet for ice hockey'], board: '/app?court=ice_hockey',
+    defence: 'Defense', file: 'ice-hockey-tactics-board/index.html', matchDay: ['ice-hockey', 'line sheet for ice hockey'], board: '/app?court=ice_hockey',
     title: 'Ice Hockey Whiteboard Online: Draw Plays Free | CourtDraw',
     about: 'Draw hockey plays on a rink in your browser. Open a breakout, a forecheck or a power play and change it. Free on one rink, no download, no account.',
     small: 'Free online hockey whiteboard', h1: 'Ice Hockey Tactics Board and Play Designer',
@@ -563,7 +637,7 @@ export const AD = {
     ],
   },
   Lacrosse: {
-    file: 'lacrosse-tactics-board/index.html', board: '/app?court=lacrosse', matchDay: ['lacrosse', 'lineup sheet for lacrosse'],
+    defence: 'Defense', file: 'lacrosse-tactics-board/index.html', board: '/app?court=lacrosse', matchDay: ['lacrosse', 'lineup sheet for lacrosse'],
     title: 'Lacrosse Tactics Board — Draw & Share Plays | CourtDraw',
     about: 'Free lacrosse board for coaches. Draw the 2-3-1, fast breaks, slides, clears and man-up plays on the full field, and send them by link. No account.',
     small: 'Free online lacrosse tactics board', h1: 'Lacrosse Tactics Board and Play Designer',
@@ -668,11 +742,12 @@ ${MOVING_STYLE}    /* end of first screen, benefits and plans */
 `;
 
 // The play that moves, its sentence and the way to the other plays of the sport.
-export const movingDevice = (top, { alt, more, wide }) => `<div class="picture">
-      <div class="device" role="img" aria-label="${alt}">
+// With `open` it is a link as well: a tap opens the same play on the board and lets it run.
+export const movingDevice = (top, { alt, more, wide, open }) => `<div class="picture">
+      ${open ? `<a class="device" href="${open.href}" aria-label="Tap to open ${open.name} on the board and watch it move" aria-describedby="hero-alt">` : `<div class="device" role="img" aria-label="${alt}">`}
       ${top.upright('up', 'class="upright" aria-hidden="true"')}
       ${top.flat('wide', 'class="wide" aria-hidden="true"', wide)}
-      </div>
+      ${open ? `<span class="tap" aria-hidden="true">Tap to open</span><span id="hero-alt" hidden>${alt}</span>\n      </a>` : '</div>'}
       <div class="says">
       ${top.says}
       <div class="under-play"><a href="${more}">More plays, step by step</a>${top.again}</div>
@@ -692,7 +767,79 @@ export function picture(svg, [x, y, w, h], alt, big, on = '') {
       ${open('wide', [x, y, w, h])}${own(inner, 'wide')}</svg>`;
 }
 
-export async function adPage(root, sport, page, plays, playList, { esc }) {
+// The plays as tiles: upright, and only the part of the court where they happen. First the
+// ones that move for everybody, then attack, set pieces and defence. A new play finds
+// its group by itself. The pages our ads lead to keep the large pictures.
+const TILES = sport => !AD[sport].plays && sport !== 'American Football';
+const groupsOf = (ad, plays) => {
+  const pageOf = p => PLAY_PAGES.find(x => x.id === p.id), free = plays.filter(p => FREE_MOVES.includes(p.id)), groups = new Map([['Attack', []], [ad.setPiece || 'Set Pieces', []], [ad.defence || 'Defence', []], ['Rotations', []]]);
+  const names = [...groups.keys()], at = p => (pageOf(p)?.rotation ? 3 : { 'Set Piece': 1, Defense: 2 }[p.category] ?? 0);
+  for (const p of plays) if (!free.includes(p)) groups.get(names[at(p)]).push(p);
+  const rest = [...groups].filter(([, l]) => l.length);
+  return [['Free to Watch', free], ...(rest.length > 1 ? rest : rest.map(([, l]) => ['More Plays', l]))].filter(([, l]) => l.length);
+};
+// A rotation moves on its own page, not in the app: there "Watch it move" leads to it.
+const tile = (ad, p, no, esc, uprightSvg) => {
+  const page = PLAY_PAGES.find(x => x.id === p.id), size = page.beats ? looksOf(p, movesOf(page, p)).upright : undefined, open = `/app?play=${p.id}`, steps = addressOf(page);
+  const svg = own(uprightSvg(p, { title: `${p.name}, ${p.sport}`, show: ad.half?.[p.id] || page.upright || page.show, size }), `p${no}`);
+  return `          <div class="play-card">
+            <a href="${open}" class="play-card-board" tabindex="-1" aria-hidden="true" style="${svg.match(/background:[^;"]*/)[0]}">${svg}</a>
+            <div class="play-card-name"><a href="${steps}" style="color:inherit;text-decoration:none;">${heading(p.name)}</a>${FREE_MOVES.includes(p.id) ? ' <b class="moves-free">Moves free</b>' : ''}</div>
+            <p class="play-card-desc">${esc(ad.short?.[p.id] || p.description)}</p>${FREE_MOVES.includes(p.id) ? `
+            <a href="${page.rotation ? steps : `${open}&amp;watch=1`}" class="play-load-btn" aria-label="Watch it move: ${esc(p.name)}">Watch it move&nbsp;→</a>` : ''}
+            <a href="${open}" class="play-load-btn" aria-label="Open on the board: ${esc(p.name)}">Open on the board&nbsp;→</a>${page.rotation && FREE_MOVES.includes(p.id) ? '' : `
+            <a href="${steps}" class="play-load-btn" aria-label="Read the steps: ${esc(p.name)}">Read the steps&nbsp;→</a>`}
+          </div>`;
+};
+const tiles = (list, ad, plays, esc, uprightSvg) => {
+  let no = 0; const box = svg => svg.match(/viewBox="([^"]*)"/)[1].split(' ').map(Number);
+  const all = groupsOf(ad, plays).map(([name, l]) => {
+    const cards = l.map(p => tile(ad, p, ++no, esc, uprightSvg)), high = Math.max(...cards.map(c => { const [, , w, h] = box(c); return h / w; }));   // the same height in one group
+    return `        <div class="play-group${l.length > 2 ? ' many' : ''}${l.length === 5 ? ' of-five' : ''}" style="--high:${high.toFixed(3)}">\n          <h3>${name}</h3>\n          <div class="play-tiles">\n${cards.join('\n')}\n          </div>\n        </div>`;
+  });
+  return list.replace(/<div class="plays-grid(?: five)?">[\s\S]*?\n {6}<\/div>/, () => `<div class="play-groups">\n${all.join('\n')}\n      </div>`);
+};
+const TILE_STYLE = `    .play-groups { display: grid; gap: 28px 32px; }
+    .play-group h3 { margin-bottom: 12px; font-size: 1.1rem; font-weight: 800; }
+    .play-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .play-tiles .play-card { padding: 12px; overflow-wrap: break-word; }
+    .play-tiles .play-card-board { aspect-ratio: 1 / var(--high); max-height: 340px; width: auto; margin: -12px -12px 12px; }
+    .play-tiles .play-card-board svg { display: block; }
+    .play-tiles .play-card-name { margin-bottom: 6px; line-height: 1.3; }
+    .play-tiles .play-card-desc { margin-bottom: 4px; font-size: 0.85rem; line-height: 1.45; }
+    .play-tiles .play-load-btn { display: block; padding: 12px 0; font-size: 0.8rem; line-height: 20px; }
+    @media (max-width: 359px) { .play-tiles { gap: 8px; } .play-tiles .play-card { padding: 12px 8px; } .play-tiles .play-card-board { margin: -12px -8px 12px; } .play-tiles .play-load-btn { font-size: 0.75rem; } }
+    .play-tiles .play-load-btn + .play-load-btn { margin-top: -4px; }
+    .moves-free { display: inline-block; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; line-height: 20px; white-space: nowrap; }
+    @media (min-width: 900px) {
+      .play-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; }
+      .play-tiles .play-card-board { aspect-ratio: auto; height: 290px; }
+      .play-group.many { grid-column: 1 / -1; }
+      .play-group.many .play-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .play-group.of-five .play-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } .of-five .play-card { grid-column: span 2; } .of-five .play-card:nth-child(4) { grid-column: 2 / span 2; }   /* three and two, the two in the middle */
+      .play-tiles { gap: 16px; }
+    }
+`;
+// The picture is a link, and on a phone the play stands as high as possible.
+const OPEN_STYLE = `    a.device { display: block; position: relative; color: inherit; text-decoration: none; }
+    a.device:hover, a.device:focus-visible { border-color: #60a5fa; }
+    .device .tap { position: absolute; right: 16px; top: -13px; padding: 0 12px; border: 1px solid #60a5fa; border-radius: 12px; background: #1e3a8a; color: #fff; font-size: 0.8rem; font-weight: 700; line-height: 22px; white-space: nowrap; }
+    @media (max-width: 680px) { .breadcrumb, .ad-hero .small { display: none; } .ad-hero a.device { margin-top: 20px; } }   /* on the screen only, they stay in the page */
+`;
+const SHAPE_STYLE = `    .shapes { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+    .shapes a { flex: 0 1 auto; min-width: 44px; padding: 11px 8px; border: 1px solid #3b82f6; border-radius: 10px; color: #dbeafe; font-size: 0.9rem; font-weight: 700; line-height: 20px; text-align: center; text-decoration: none; white-space: nowrap; }
+    .shapes a:hover, .shapes a:focus-visible { background: #1e3a8a; }
+    @media (min-width: 1000px) { .shapes { justify-content: flex-start; } }
+`;
+// The six places of a volleyball team: the net above, the attack line between the rows.
+const PLACES_STYLE = `    .places { width: 100%; max-width: 420px; margin: 4px 0 20px; border-collapse: collapse; background: #57392f; color: #fff; }
+    .places tr:first-child { border-top: 4px solid #fff; border-bottom: 2px dashed rgba(255,255,255,0.7); height: 62px; }
+    .places tr:last-child { border-bottom: 2px solid #fff; height: 96px; }
+    .places th { width: 34%; padding: 8px 10px; background: var(--bg3); font-size: 0.85rem; line-height: 1.35; text-align: left; }
+    .places td { width: 22%; font-size: 1.5rem; font-weight: 800; text-align: center; }
+`;
+
+export async function adPage(root, sport, page, plays, playList, { esc, uprightSvg }) {
   const ad = AD[sport], require = createRequire(path.join(root, 'x.js'));
   const { fill } = require('./scripts/court-count.js'), { getFormations } = await import(pathToFileURL(path.join(root, 'src/sports-config.js')));
   const put = (text, re, to) => { if (!re.test(text)) throw new Error(`${ad.file}: ${re} is not there`); return text.replace(re, typeof to === 'function' ? to : () => to); };
@@ -722,12 +869,17 @@ export async function adPage(root, sport, page, plays, playList, { esc }) {
     const links = both && [...covers[1].matchAll(/<a [\s\S]*?<\/a>/g)].join(' and the ');
     coaching = `${intro[1]}\n${both ? `${both[0].replace(/<strong>[\s\S]*?<\/strong>/, () => links)}\n` : ''}${coaching}`;
   }
+  // What we wrote ourselves stands here, and not only in the page: the first lines, and the section about the court.
+  coaching = coaching.replace(/<!-- the court -->[\s\S]*?<!-- \/the court -->\n?/, '').trim();
+  if (ad.opening) coaching = coaching.replace(/^[\s\S]*?(?=<h2>)/, () => `${ad.opening}\n`);
+  if (ad.court) { const [before, html] = ad.court, part = `<!-- the court -->\n${html}\n<!-- /the court -->`; coaching = before ? put(coaching, new RegExp(`(?=<h2>${before}</h2>)`), `${part}\n`) : `${coaching}\n${part}`; }
   for (const [re, to] of ad.words) coaching = coaching.replace(re, to);
   // Below the other sports: the page of Match Day for this one, when there is one.
   const line = ad.matchDay && `\n    <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/${ad.matchDay[0]}/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">${ad.matchDay[1]}</a></p>`;
   let related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].replace(/<section class="sp-section sp-plays"[\s\S]*?<\/section>/g, '').replace(/<section class="sp-section" style="background:linear-gradient[^>]*>(?:(?!<\/section>)[\s\S])*Browse ready-made plays[\s\S]*?<\/section>/, '').trim().replace(/\n *<p class="match-day-link"[\s\S]*?<\/p>/, '');
   if (line) related = put(related, /(?=\n {2}<\/div>\n<\/section>)/, line);
 
+  const shapes = !ad.shapes ? '' : `\n      <div class="shapes" role="group" aria-label="Open the board in a formation">${getFormations(ad.formations).map(f => `<a href="${ad.board}&amp;formation=${f.id}">${ad.shapes[f.id] || f.id}</a>`).join('')}</div>`;
   const steps = `<section class="sp-section sp-benefits">
   <div class="container three">
 ${ad.benefits.map((b, i) => `      <div class="box">\n        ${item(b, 'h2').replace(/\b\d(?:-\d)+\b/g, '<span class="whole">$&</span>')}${ad.formations && !i ? chipsOf(ad.formations) : ''}\n      </div>`).join('\n')}
@@ -745,7 +897,7 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
   </div>
 </section>`;
   const ready = `<div><a href="/app?play=${ad.play[0]}&amp;watch=1" class="play">${esc(ad.play[1])}</a></div>`, free = `<p class="under">${ad.ads ? esc(ad.under) : ad.under.split(/(?<=\.) /).map(t => `<span class="whole">${esc(t)}</span>`).join(' ')}</p>`;
-  const parts = ad.plays ? [steps, playList(ad.plays[1].map(id => plays.find(p => p.id === id)), ad.plays[0])] : [playList(plays.filter(p => p.sport === sport)), steps];
+  const parts = ad.plays ? [steps, playList(ad.plays[1].map(id => plays.find(p => p.id === id)), ad.plays[0])] : [TILES(sport) ? tiles(playList(plays.filter(p => p.sport === sport)), ad, plays.filter(p => p.sport === sport), esc, uprightSvg) : playList(plays.filter(p => p.sport === sport)), steps];
 
   const main = `<main>
 <section class="sp-hero ad-hero">
@@ -754,10 +906,10 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
       <p class="small">${esc(ad.small)}</p>
       <h1>${esc(ad.h1)}</h1>
       <p class="line">${esc(ad.line)}</p>
-      ${link}
-      ${ad.ads ? `${ready}\n      ${free}` : `${free}\n      ${ready}`}
+      ${link}${ad.ads ? shapes : ''}
+      ${ad.ads ? `${ready}\n      ${free}` : `${free}${shapes}\n      ${ready}`}
     </div>
-    ${movingDevice(top, { ...pic, alt: esc(pic.alt) })}
+    ${movingDevice(top, { ...pic, alt: esc(pic.alt), open: TILES(sport) && { href: `/app?play=${ad.play[0]}&amp;watch=1`, name: esc(plays.find(p => p.id === ad.play[0]).name) } })}
   </div>
 </section>
 
@@ -827,7 +979,7 @@ ${related}
     return a + JSON.stringify(data, null, 2).replace(/</g, '\\u003c') + z;
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
-  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim + middle) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
-  page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${START}\n<!-- /moving -->\n\n</body>`);
+  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim + (ad.shapes ? SHAPE_STYLE : '') + (TILES(sport) ? OPEN_STYLE + TILE_STYLE : '') + (ad.court?.[1].includes('class="places"') ? PLACES_STYLE : '') + middle) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
+  page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${TILES(sport) ? EARLY : START}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=/g, 'href="/app?court=');
 }
