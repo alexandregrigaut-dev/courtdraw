@@ -2,6 +2,7 @@
 // Called fire-and-forget from the client each time a club tactic is loaded.
 const admin = require('firebase-admin');
 const { SORRY } = require('./_answers');
+const { clubOf } = require('./_club-place');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -29,8 +30,7 @@ exports.handler = async (event) => {
     const userData = userSnap.exists ? userSnap.data() : {};
 
     const hasClubAccess = userData.plan === 'club' || userData.clubMember === true;
-    const clubId = userData.memberOfClubId || userData.clubId ||
-                   (userData.plan === 'club' ? 'club_' + uid : null);
+    const clubId = clubOf(userData, uid);
     if (!hasClubAccess || !clubId) return { statusCode: 403, body: 'Club access required' };
 
     let tacticId;

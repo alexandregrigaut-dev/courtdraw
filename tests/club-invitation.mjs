@@ -55,6 +55,12 @@ test('Club Admin gives a link with the code, and a new code gives a new link', a
   same(await page.inputValue('#invite-link'), BASE + LINK); let asked; page.on('dialog', d => { asked = d.message(); d.accept(); }); await page.getByRole('button', { name: 'Regenerate' }).click(); await page.waitForFunction(() => !document.getElementById('invite-link').value.includes('ABC234'));
   same(await page.inputValue('#invite-link'), `${BASE}/join-club.html?c=club_owner#code=${world.docs['clubs/club_owner'].clubCode}`); assert(/links you have sent will stop working/.test(asked) && /stay/.test(asked), asked); same(errors, []); await ctx.close();
 });
+test('Club Admin: after removing a coach the new code and link stand there, and one sentence says it before', async () => {
+  begin(); world.docs['clubs/club_owner/members/coach'].email = 'coach@example.com'; const { ctx, page, errors } = await open('/club-admin.html', { as: 'owner' }); await page.waitForSelector('#roster-list .btn-danger'); let asked; page.on('dialog', d => { asked = d.message(); d.accept(); });
+  await page.click('#roster-list .btn-danger'); await page.waitForFunction(() => !/ABC234/.test(document.getElementById('invite-link').value)); const { clubCode } = world.docs['clubs/club_owner']; assert(clubCode !== 'ABC234' && !isIn('coach'));
+  assert(/Your club gets a new code, so the invite links you sent before will stop working\.$/.test(asked), asked); same([await page.inputValue('#invite-link'), await page.textContent('#club-code-display'), (await page.textContent('#stat-code')).trim()], [`${BASE}/join-club.html?c=club_owner#code=${clubCode}`, clubCode, clubCode]);
+  assert(/no longer work/.test(await page.textContent('#code-copy-status'))); await page.waitForFunction(() => /No coaches yet/.test(document.getElementById('roster-list').textContent)); same(errors, []); await ctx.close();
+});
 test('the link: one tap and a coach is in, signed in already or not', async () => {
   for (const as of ['new', '']) { begin(); const { ctx, page, errors } = await open(LINK, { as }); await card(page, 'join'); assert(await page.getByText('Riverside', { exact: true }).isVisible(), 'the name of the club'); await page.click('#join-btn'); await card(page, 'success'); assert(isIn('new'), 'not in the club'); same(errors, []); await ctx.close(); }
 });

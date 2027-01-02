@@ -1,5 +1,6 @@
 const admin = require('firebase-admin');
 const { SORRY } = require('./_answers');
+const { clubOf } = require('./_club-place');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -27,11 +28,7 @@ exports.handler = async (event) => {
 
     // Grant access to club owners AND any user marked as a club member
     const hasClubAccess = userData.plan === 'club' || userData.clubMember === true;
-    // memberOfClubId is set when a club owner joins a second club as a member.
-    // For club owners whose webhook may not have written clubId, fall back to
-    // the stable derived ID used everywhere else (get-club-data.js pattern).
-    const clubId = userData.memberOfClubId || userData.clubId ||
-                   (userData.plan === 'club' ? 'club_' + uid : null);
+    const clubId = clubOf(userData, uid);
     if (!hasClubAccess || !clubId) {
       console.error('save-club-tactic: access denied', { uid, plan: userData.plan, clubId, hasClubAccess });
       return { statusCode: 403, body: 'Club access required' };

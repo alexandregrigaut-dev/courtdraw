@@ -65,6 +65,55 @@ test('club codes: six letters and numbers that are easy to read', async () => {
   for (const f of ['webhook', 'regenerate-club-code', 'join-club']) assert(!/Math\.random/.test(fs.readFileSync(path.join(ROOT, `netlify/functions/${f}.js`), 'utf8')), f);
 });
 
+// ── Leaving a club ───────────────────────────────────────────────────────────
+// `other` has a club of their own and coaches in Riverside too.
+const TWO = () => { reset({ ...CLUB(), 'clubs/club_other/tactics/own1': { name: 'Harbor play', authorUid: 'other', objectsJson: '[]' }, 'clubs/club_owner/tactics/t1': { name: 'Riverside play', authorUid: 'owner', objectsJson: '[]' } });
+  Object.assign(world.docs['users/other'], { memberOfClubId: 'club_owner', clubName: 'Harbor' }); world.docs['clubs/club_owner/members/other'] = { joinedAt: '2026-02-02' }; };
+const plays = async uid => { const r = await call('get-club-tactics', { as: uid, method: 'GET' }); return r.json ? r.json.tactics.map(t => t.name) : r.status; };
+const remove = (memberUid, as = 'owner') => call('kick-club-member', { as, body: { memberUid } });
+test('removing a coach: the club gets a new code by itself, and the page is told it', async () => {
+  reset(CLUB()); const r = await remove('coach'); same([r.status, r.json?.ok, member('coach')], [200, true, false]);
+  same(world.docs['users/coach'], { plan: 'free', email: 'coach@example.com' }); assert(/^[A-HJ-NP-Z2-9]{6}$/.test(r.json.clubCode) && r.json.clubCode !== 'ABC234' && world.docs['clubs/club_owner'].clubCode === r.json.clubCode, r.body);
+  for (const [f, body] of [['join-club', { clubId: 'club_owner', code: 'ABC234' }], ['join-by-code', { code: 'ABC234' }]]) assert((await call(f, { as: 'coach', body, visitor: visitor() })).status >= 400, f);
+  same((await call('join-club', { as: 'coach', body: { clubId: 'club_owner', code: r.json.clubCode }, visitor: visitor() })).status, 200, 'invited again:'); same(await plays('coach'), []);
+});
+test('removing a coach who has a club of their own: that club stays whole', async () => {
+  TWO(); same(await plays('other'), ['Riverside play']); const r = await remove('other'); same(r.status, 200); same(world.docs['users/other'], { plan: 'club', clubId: 'club_other', email: 'other@example.com', clubName: 'Harbor' }); assert(!member('other'));
+  same(await plays('other'), ['Harbor play']); same(world.docs['clubs/club_other'], CLUB()['clubs/club_other']); same((await call('get-club-data', { as: 'other', method: 'GET' })).json.clubCode, 'XYZ789');
+});
+test('every function that works with the plays of a club takes the own club again', async () => {
+  // As it was left behind until now: no club of their own written down, the other one still there.
+  for (const how of ['removed', 'before']) { TWO(); if (how === 'removed') await remove('other'); else for (const k of ['clubId', 'clubName']) delete world.docs['users/other'][k];
+    const ask = async (f, o) => (await call(f, { as: 'other', ...o })).status; same(await plays('other'), ['Harbor play'], how);
+    same(await ask('save-club-tactic', { body: { name: 'New', courtId: 'tennis_singles', objects: [], tokens: [] } }), 200); assert(Object.keys(world.docs).filter(k => k.startsWith('clubs/club_owner/tactics/')).length === 1, 'saved in the wrong club');
+    for (const [f, o] of [['add-tactic-comment', { body: { tacticId: 't1', text: 'Hello' } }], ['get-tactic-comments', { method: 'GET', query: { tacticId: 't1' } }], ['delete-club-tactic', { method: 'DELETE', body: { tacticId: 't1' } }]]) same(await ask(f, o), 404, `${how}, ${f}:`);
+    same(await ask('add-tactic-comment', { body: { tacticId: 'own1', text: 'Hello' } }), 200); await ask('increment-tactic-views', { body: { tacticId: 'own1' } }); same([world.docs['clubs/club_other/tactics/own1'].viewCount, world.docs['clubs/club_owner/tactics/t1'].viewCount], [1, undefined]);
+    same(await ask('delete-club-tactic', { method: 'DELETE', body: { tacticId: 'own1' } }), 200); }
+});
+test('removing somebody who has gone to another club since changes nothing there', async () => {
+  reset(CLUB()); Object.assign(world.docs['users/coach'], { clubId: 'club_other', clubName: 'Harbor' }); world.docs['clubs/club_other/members/coach'] = { joinedAt: '2026-03-03' }; const before = structuredClone(world.docs['users/coach']);
+  same((await remove('coach')).status, 200); same(world.docs['users/coach'], before); assert(!member('coach') && member('coach', 'club_other'));
+});
+test('removing: an account that is gone, the owner, and a name that is not on the list', async () => {
+  reset(CLUB()); delete world.docs['users/coach']; same((await remove('coach')).status, 200); assert(!member('coach') && !('users/coach' in world.docs));
+  reset(CLUB()); world.docs['clubs/club_owner/members/owner'] = { joinedAt: '2026' }; await remove('owner'); same(world.docs['users/owner'], CLUB()['users/owner']);
+  for (const uid of ['new', 'a/b', { a: 1 }]) { reset(CLUB()); assert([400, 404].includes((await remove(uid)).status), JSON.stringify(uid)); same(world.docs['clubs/club_owner'].clubCode, 'ABC234', 'a new code for nothing:'); } reset(CLUB()); same((await remove('coach', 'new')).status, 403);
+});
+test('leaving: a coach leaves the club, somebody with two clubs leaves the other one, an owner stays', async () => {
+  reset(CLUB()); same((await call('leave-club', { as: 'coach' })).status, 200); same([world.docs['users/coach'], member('coach'), world.docs['clubs/club_owner'].clubCode], [{ plan: 'free', email: 'coach@example.com' }, false, 'ABC234']);
+  TWO(); same((await call('leave-club', { as: 'other' })).status, 200); same([world.docs['users/other'].clubId, world.docs['users/other'].clubName, 'memberOfClubId' in world.docs['users/other'], member('other')], ['club_other', 'Harbor', false, false]); same(await plays('other'), ['Harbor play']);
+  const r = await call('leave-club', { as: 'other' }); same(r.status, 400); assert(/own club/.test(r.json.error)); same((await call('leave-club', { as: 'new' })).status, 400);
+});
+test('joining a club: that is the club a coach works with, whatever stood there before', async () => {
+  for (const f of ['join-club', 'join-by-code']) { reset({ ...CLUB(), 'clubs/club_owner/tactics/t1': { name: 'Riverside play', authorUid: 'owner', objectsJson: '[]' }, 'clubs/club_other/tactics/own1': { name: 'Harbor play', authorUid: 'other', objectsJson: '[]' } }); world.docs['users/new'].memberOfClubId = 'club_owner';
+    same((await call(f, { as: 'new', body: { clubId: 'club_other', code: 'XYZ789' }, visitor: visitor() })).status, 200); same([await plays('new'), 'memberOfClubId' in world.docs['users/new']], [['Harbor play'], false], f); }
+});
+test('joining by the link puts somebody with a club of their own on the list too, as the code does', async () => {
+  for (const f of ['join-club', 'join-by-code']) { reset(CLUB()); same((await call(f, { as: 'other', body: { clubId: 'club_owner', code: 'ABC234' }, visitor: visitor() })).status, 200); assert(member('other'), f); same(world.docs['users/other'].clubId, 'club_other');
+    TWO(); await remove('other'); delete world.docs['users/other'].clubId; await call(f, { as: 'other', body: { clubId: 'club_owner', code: world.docs['clubs/club_owner'].clubCode }, visitor: visitor() }); same([world.docs['users/other'].clubId, await plays('other')], ['club_other', ['Riverside play']], `${f}, again:`);
+    reset(CLUB()); for (let i = 0; i < 9; i++) world.docs[`clubs/club_owner/members/m${i}`] = { joinedAt: '2026' }; same((await call(f, { as: 'other', body: { clubId: 'club_owner', code: 'ABC234' }, visitor: visitor() })).status, 403, `${f}, full:`); }
+});
+
 // ── The plays of all coaches ─────────────────────────────────────────────────
 test('the public list of plays: a key for each coach, made from the account', async () => {
   reset({ 'communityPlays/play000001': { name: 'A', authorUid: 'coach', authorName: 'coach_one' }, 'communityPlays/play000002': { name: 'B', authorUid: 'new', authorName: 'new@example.com' }, 'communityPlays/play000003': { name: 'C' }, 'users/new': { username: 'newcomer' } });

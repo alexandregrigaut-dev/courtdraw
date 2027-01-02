@@ -53,7 +53,7 @@ exports.handler = guarded('join-club', async (event) => {
   const answer = { ok: true, role: 'member', clubId, clubName: clubData.clubName || clubData.name || '' };
 
   // Whoever belongs to the club already needs no code, and nothing changes.
-  if (clubData.ownerId === uid || userData.clubId === clubId || userData.memberOfClubId === clubId) {
+  if (clubData.ownerId === uid || userData.clubId === clubId || (userData.clubId && userData.memberOfClubId === clubId)) {
     return { statusCode: 200, body: JSON.stringify(answer) };
   }
 
@@ -68,16 +68,6 @@ exports.handler = guarded('join-club', async (event) => {
     };
   }
 
-  // Don't overwrite existing Club plan owners
-  if (userData.plan === 'club' && userData.clubId && userData.clubId !== clubId) {
-    // User already owns a different club — don't overwrite, but allow joining as member
-    await db.collection('users').doc(uid).update({ memberOfClubId: clubId });
-    return {
-      statusCode: 200,
-      body: JSON.stringify({ ok: true, role: 'member', clubId })
-    };
-  }
-
   // Enforce 10-seat cap (not for somebody who has a seat already)
   const membersSnap = await db.collection('clubs').doc(clubId).collection('members').get();
   if (membersSnap.size >= 10 && !membersSnap.docs.some(d => d.id === uid)) {
@@ -87,10 +77,12 @@ exports.handler = guarded('join-club', async (event) => {
     };
   }
 
-  // Link user to club (member role — keeps whatever plan they have, adds clubId)
+  // Link user to club (member role — keeps whatever plan they have, adds clubId).
+  // Somebody with a club of their own keeps it, and this one stands beside it.
+  const hasClub = userData.plan === 'club';
   const resolvedClubName = answer.clubName;
-  const update = { clubId };
-  if (resolvedClubName) update.clubName = resolvedClubName; // denormalize so app can show club name
+  const update = hasClub ? { clubId: userData.clubId || 'club_' + uid, memberOfClubId: clubId } : { clubId, memberOfClubId: admin.firestore.FieldValue.delete() };
+  if (!hasClub && resolvedClubName) update.clubName = resolvedClubName; // denormalize so app can show club name
   if (!userData.plan || userData.plan === 'free' || userData.plan === 'pro') {
     // Grant club-member access (read/write to shared library) without full club plan billing.
     // This must include 'pro' users — the backend gates (save-club-tactic, get-club-tactics)
