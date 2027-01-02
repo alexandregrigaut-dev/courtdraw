@@ -136,8 +136,8 @@ test('ready-made plays come in with one tap: the sport of the court first, then 
   await add(page, 'Flex Offense'); await add(page, 'Serve and stay'); await toPlan(page); same(await names(page), ['Flex Offense', 'Serve and stay'], 'in the session'); await save(page);
   const [s] = await kept(page); same(s.plays, [{ libraryId: 'basketball_flex', duration: 10 }, { tacticId: 12, duration: 10 }], 'kept'); same(s.target, 60, 'target'); same(page.wrong, [], 'errors'); await ctx.close();
 });
-test('a sport that has no plays shows all of them', async () => {
-  const { ctx, page } = await open('iPhone', { address: '/app?court=squash' }); await fresh(page); await toAdd(page); same(await page.locator('.sb-sport').inputValue(), '', 'sport'); await ctx.close();
+test('the whiteboard, the one court without plays of its own, shows all of them', async () => {
+  const { ctx, page } = await open('iPhone'); await page.evaluate(() => { state.courtId = 'whiteboard'; }); await fresh(page); await toAdd(page); same([await page.evaluate(() => state.courtId), await page.locator('.sb-sport').inputValue()], ['whiteboard', ''], 'court and sport'); await ctx.close();
 });
 test('blocks without a drawing: five, and one with a name of its own', async () => {
   const { ctx, page } = await open('iPhone'); await fresh(page); for (const n of ['Warm-up', 'Water break', 'Game', 'Talk', 'Cool-down']) await add(page, n); await add(page, 'Own block'); await toPlan(page);
