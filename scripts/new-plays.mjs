@@ -121,7 +121,7 @@ export function ballBeside(play, moves, size = 1, [x1, y1, x2, y2] = [-Infinity,
     for (const [t, way] of b.run) at[t] = way.at(-1);
     if (b.ball) { ball = b.ball.at(-1); held = b.held[1]; } if (!held) continue;
     const owner = at.map((a, t) => [far(a, ball), t]).sort((a, b) => a[0] - b[0])[0][1];
-    places.forEach(([x, y], i) => { const [bx, by] = [ball[0] + x * size, ball[1] + y * size]; const r = 13 * size; if (bx < x1 + r || bx > x2 - r || by < y1 + r || by > y2 - r) keep(i, 0, 0); at.forEach((a, t) => { if (t !== owner) keep(i, 0, far(a, [ball[0] + x * size, ball[1] + y * size])); }); });
+    places.forEach(([x, y], i) => { const [bx, by] = [ball[0] + x * size, ball[1] + y * size]; const r = 15 * size; if (bx < x1 + r || bx > x2 - r || by < y1 + r || by > y2 - r) keep(i, 0, 0); at.forEach((a, t) => { if (t !== owner) keep(i, 0, far(a, [ball[0] + x * size, ball[1] + y * size])); }); });
   }
   // Much room at rest, or as much as the ball needs, or the best there is: nobody on the way comes first.
   const good = rest => room.findIndex(([r, w]) => r > rest && w > 34), best = [44, 36].map(good).find(i => i >= 0) ?? room.map(([r, w], i) => [w > 34 ? 1000 + r : w, i]).sort((a, b) => b[0] - a[0])[0][1]; return best ? places[best] : null;

@@ -145,7 +145,7 @@ test('the picture is cut closer only where the labels would be too small, and tw
   same(cutOf(play(...far.slice(0, 2), at('red', '8', 352, 300)), { beats }).show, [40, 500], 'the half where it happens');
 });
 test('the ball stays inside the picture', () => {
-  for (const [x, y] of [[960, 300], [40, 300], [500, 570], [500, 30], [965, 570], [500, 563.5]]) { const play = { tokens: [{ team: 'blue', pct: [x / 1000, y / 600] }] }, [dx, dy] = ballBeside(play, { ball: [x, y], beats: [] }, 1, [0, 0, 1000, 600]) || [22, 22]; assert(x + dx >= 13 && x + dx <= 987 && y + dy >= 13 && y + dy <= 587, `${x},${y}: the ball is at ${x + dx},${y + dy}`); }
+  for (const [x, y] of [[960, 300], [40, 300], [500, 570], [500, 30], [965, 570], [500, 563.5], [500, 556]]) { const play = { tokens: [{ team: 'blue', pct: [x / 1000, y / 600] }] }, [dx, dy] = ballBeside(play, { ball: [x, y], beats: [] }, 1, [0, 0, 1000, 600]) || [22, 22]; assert(x + dx >= 15 && x + dx <= 985 && y + dy >= 15 && y + dy <= 585, `${x},${y}: the ball is at ${x + dx},${y + dy}`); }
 });
 test('the ball is never more than a third under its own player, however narrow it is', () => {
   const at = (team, label, x, y) => ({ team, label, pct: [x / 1000, y / 600] });
