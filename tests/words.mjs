@@ -131,8 +131,10 @@ test('a sentence about PDF, phases or animation says that it is Pro', () => {
         if (!/\bPDF\b|\bmulti-phase\b|\bmultiple phases\b|\bseparate phases?\b|two-phase (animation|play)|\banimat(e|ed|ion|ing)\b|phase system/i.test(s)) continue;
         // Match Chart is another app: its PDF comes with it. The guide to sessions says at the top that Session Builder is Pro.
         if (/match point by point|stats as a|check whether the tool/.test(s) || /training-session-plan/.test(f)) continue;
+        // One own play moves for free: the heading of the part that says so (tests/free-moving-words.mjs).
+        if (s.trim() === 'Animate Your Own Plays') continue;
         if (f === GUIDE_FILE && others.includes(s.trim())) continue;   // about another tool, in the comparison
-        if (!/\bPro\b|\bClub\b|paid plans| — /.test(/<td/.test(block) ? text : text.includes('part of Pro') ? 'Pro' : s.replace(/ — /g, ' '))) bad.push(`${f}: ${s.trim().slice(0, 400)}`);
+        if (!/\bPro\b|\bClub\b|paid plans| — /.test(/<td/.test(block) ? text : /part of Pro|\bone play of your own\b/i.test(text) ? 'Pro' : s.replace(/ — /g, ' '))) bad.push(`${f}: ${s.trim().slice(0, 400)}`);
       }
     }
   }

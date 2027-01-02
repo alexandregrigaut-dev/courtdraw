@@ -2785,7 +2785,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </svg>
   <strong>CourtDraw</strong>
   <span id="share-footer-text">You're viewing a shared play. Draw your own: free, no account needed.</span>
-  <button type="button" id="share-footer-pro" onclick="showFeaturePreview('animation', '', 'shared_play')">Animate your own plays with Pro</button>
+  <button type="button" id="share-footer-pro" onclick="showFeaturePreview('animation', '', 'shared_play')">Animate all your own plays with Pro</button>
   <a id="share-footer-cta" href="/app?utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop">Draw your own →</a>
 </div>
 
@@ -3134,7 +3134,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="animation">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">▶️ </span>Animate your own plays</div><div class="pw-feat-sub">up to 5 steps, share them, or save them as a video clip</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">▶️ </span>All your own plays move</div><div class="pw-feat-sub">up to 5 steps, share them, or save them as a video clip</div></div>
           <button type="button" class="fp-play pw-play" onclick="pressMoving(this)"></button>
         </div>
         <div class="pw-cell" data-feature="plays">
@@ -7870,7 +7870,7 @@ function closeReturnBanner(dismissed) {
 // ══════════════════════════════════════════════
 const FEATURE_PREVIEWS = {
   video:     { icon: '📹', title: 'Video & Photo Overlay',      desc: 'Load match footage or a screenshot and draw plays directly on top — frame by frame for video, instant annotation for photos. Perfect for post-match analysis and game prep.' },
-  animation: { icon: '▶️',  title: 'Animate Your Own Plays',     desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true,
+  animation: { icon: '▶️',  title: 'Animate All Your Own Plays', desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true,
     why: 'Draw your play in up to 5 steps and watch it run. Pro also opens all 38 courts.' },
   clip:      { icon: '🎬', title: 'Save Your Play as a Video',  desc: 'Draw your play in up to 5 steps and save it as a video clip, to send to your team or to post.', moves: true,
     why: 'Your play in steps, as a video clip to send to your team or to post. Pro also opens all 38 courts.' },
@@ -8007,7 +8007,7 @@ let _lastPaywallSource = null;
 
 // What the paywall speaks about, by the feature people came from.
 const PAYWALL_ABOUT = {
-  animation: ['▶️', 'Animate Your Own Plays'],
+  animation: ['▶️', 'Animate All Your Own Plays'],
   clip:      ['🎬', 'Save Your Play as a Video'],
   video:     ['📹', 'Draw on Match Video and Photos'],
   session:   ['📅', 'Plan the Whole Season'],
@@ -8061,7 +8061,7 @@ function openPaywall(reason, source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   const key = String(source || '').replace('feature:', ''), first = PAYWALL_FEATURE[key] || key;
-  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || (first === 'session' ? SECOND_SESSION : 'Pro opens all 38 courts and lets you animate your own plays, in up to 5 steps.'), first);
+  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || (first === 'session' ? SECOND_SESSION : 'Pro opens all 38 courts and lets you animate all your own plays, in up to 5 steps.'), first);
   // For a second training one on court stands on top: a play that moves, with its minutes.
   moveIn(document.querySelector(first === 'session' ? '.pw-back' : '#modal-paywall .pw-play'));
 }
@@ -9405,7 +9405,7 @@ function shareLink() {
   // not be shared at all, and football and rugby league only barely failed.
   // Readers already cope with its absence (the embed rebuilds a single phase
   // from the top level, the app's importer treats phases as optional, and the
-  // share page only consults it to say "N phases" when there is more than
+  // share page only consults it to say "N steps" when there is more than
   // one), so it is sent only when it carries something new.
   if (Array.isArray(state.phases) && state.phases.length > 1) {
     payload.phases = state.phases;
@@ -13520,7 +13520,7 @@ atStart(init);
       <button type="button" id="ww-play" onclick="_watch.motion.playing() ? _watch.motion.stop() : _watch.motion.play()"></button>
       <button type="button" id="ww-next" onclick="_watch.motion.next()" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.500 2H14v12h-2.500zM2 2v12l8.500-6z"/></svg></button>
     </div>
-    <div class="ww-links"><button type="button" class="ww-pro" onclick="askToAnimate()">Animate your own plays with Pro</button><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
+    <div class="ww-links"><button type="button" class="ww-pro" onclick="askToAnimate()">Animate all your own plays with Pro</button><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
     <p class="ww-failed" role="alert">This play did not load. Check your connection.<a target="_blank" rel="noopener">Open its page</a></p>
   </div>
 </div>
