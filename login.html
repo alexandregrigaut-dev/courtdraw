@@ -28,6 +28,8 @@
   // not see the form. It comes back if that takes too long.
   (function () {
     var page = document.documentElement.classList;
+    // With a chosen plan (PLANS, further down) the page is about that plan alone.
+    if (/[?&]checkout=(pro|proMonthly|proYearly|club)(&|$)/.test(location.search)) page.add('with-plan');
     window.showForm = function () { page.remove('asking', 'going-on'); };
     if (!window.keptSession) return;
     page.add('asking');
@@ -241,15 +243,16 @@
       .card { padding-top: 24px; }
       .card-header, .tabs { margin-bottom: 20px; }
     }
-    /* With a plan: Google and the form on the first screen of a phone. */
+    /* A plan was chosen: no way around the account, and Google and the form on the first screen of a phone. */
+    .with-plan [data-no-account], .with-plan .or-no-account { display: none; }
     .with-plan .btn-google, .with-plan .btn-submit { min-height: 44px; }
     .with-plan .btn-google + .divider { margin: 16px 0 8px; }
     @media (max-width: 480px) {
-      body:has(.with-plan) { padding: 10px 12px; justify-content: flex-start; }
-      body:has(.with-plan) .logo-wrap { margin-bottom: 8px; font-size: 1.15rem; }
-      body:has(.with-plan) .logo-mark, body:has(.with-plan) .logo-mark svg { width: 28px; height: 28px; }
-      .with-plan { padding: 14px 16px 20px; }
-      .with-plan > .just-draw { display: none; }   /* the same way on stands below the form */
+      .with-plan body { padding: 10px 12px; justify-content: flex-start; }
+      .with-plan body > #pc-bar { margin-left: -12px !important; margin-right: -12px !important; }   /* it was measured before the plan was read */
+      .with-plan body .logo-wrap { margin-bottom: 8px; font-size: 1.15rem; }
+      .with-plan body .logo-mark, .with-plan body .logo-mark svg { width: 28px; height: 28px; }
+      .with-plan .card { padding: 14px 16px 20px; }
       .with-plan .card-header { margin-bottom: 12px; }
       .with-plan .card-header h1 { font-size: 1.25rem; margin-bottom: 2px; }
       .with-plan .card-header p { font-size: 0.8rem; line-height: 1.4; }
@@ -328,7 +331,6 @@
       // switchTab writes this heading anew, and its words for a new account say "no credit
       // card required". For a trial that is not true, so it takes these instead.
       window.__trialCopy = { h1: h1.textContent, sub: sub.innerHTML };
-      document.querySelector('.card').classList.add('with-plan');
     })();
     </script>
 
@@ -494,7 +496,7 @@
       };
     })();
     </script>
-    <div class="divider">or</div>
+    <div class="divider or-no-account">or</div>
     <a href="/courtdraw-app.html" class="btn-guest" data-no-account>Continue without account</a>
 
     <div style="text-align:center;margin-top:20px;">

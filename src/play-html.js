@@ -50,6 +50,7 @@
     'australian rules': '🏉', 'lacrosse': '🥍',
     'netball': '🏐', 'baseball': '⚾', 'softball': '⚾',
     'cricket': '🏏', 'polo': '🐎',
+    'korfball': '🏀', 'fistball': '🏐', 'racquetball': '🎾', 'padbol': '⚽', '5-a-side': '⚽', 'water polo': '🤽',
     'whiteboard': '📋'
   };
 

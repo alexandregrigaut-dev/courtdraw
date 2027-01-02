@@ -4,7 +4,7 @@
 // script and its courts in it, so that sw.js keeps all of it and it opens on
 // a pitch without a connection. The pages for one sport, /match-day/volleyball/ and so
 // on, are the first page with other words: match-day-sports.mjs. The code is in match-day/, the courts come from
-// src/court-svgs.js, the logo from the homepage.
+// src/court-svgs.js, the logo from match-day/app/icons.
 //
 //   node scripts/match-day-page.mjs      (tests/match-day.mjs fails while it is old)
 import fs from 'node:fs';
@@ -27,16 +27,17 @@ export const PICTURE = { width: 900, height: 1052 };
 
 export function files(root) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8'), drawings = createRequire(path.join(root, 'x.js'))('./src/court-svgs.js');
-  const logo = read('index.html').match(/<div class="nav-logo-mark">[\s\S]*?(<svg[\s\S]*?<\/svg>)/)[1].replace('<svg', '<svg aria-hidden="true"');
+  const logo = app => `<img src="${app ? '' : '/match-day/app'}/icons/small-v2.svg" alt="" width="34" height="34">`;
   const court = ([sport, id, box, turn]) => `<svg data-sport="${sport}" viewBox="${box}" aria-hidden="true"><g transform="${turn}">${drawings[id].replace(/<text[\s\S]*?<\/text>/g, '').replace(/\n\s*/g, '')}</g></svg>`;
   // The files become one script: no import between them, and no comments.
   const scriptOf = (...names) => names.map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
   const stepper = (id, words) => `<div class="part"><label for="${id}">${words}</label><div class="stepper"><button type="button" data-more="${id}" data-by="-1" aria-label="Fewer ${id}">−</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="2"><button type="button" data-more="${id}" data-by="1" aria-label="More ${id}">+</button></div></div>`;
   const choice = (name, all) => `<div class="choice"${name === 'size' ? ' id="sizes"' : ''}>${all.map(([value, words]) => `<label><input type="radio" name="${name}" value="${value}"><span>${words}</span></label>`).join('')}</div>`;
   const script = scriptOf('plan', 'teams', 'lines', 'schedule', 'rotations', 'sheet', 'carry', 'next', 'past', 'install', 'page');
-  const icons = `<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  const iconsAt = where => `<link rel="icon" href="${where}/icons/small-v2.svg" type="image/svg+xml">
+  <link rel="icon" href="${where}/icons/favicon-v2-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="${where}/icons/apple-touch-icon-v2.png" />`;
+  const icons = `${iconsAt('')}
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Match Day" />`;
@@ -78,8 +79,7 @@ ${app ? `  <!-- A line-up that comes along from the browser leaves the address f
   <meta property="og:image:alt" content="Match Day, with a line-up on a pitch and the changes of a match" />
   <meta name="twitter:card" content="summary_large_image" />
   ${app ? `<link rel="manifest" href="/manifest.json?match-day" />
-  ${icons}` : `<link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />`}
+  ${icons}` : iconsAt('/match-day/app')}
   <meta name="theme-color" content="#0a1628" />
   ${font}
   <style>
@@ -93,7 +93,7 @@ ${own.about}
 <div class="shown"><figure><img src="/match-day/${own.slug}/sheet.webp" width="${PICTURE.width}" height="${PICTURE.height}" alt="${text(own.alt)}" loading="lazy"><figcaption>${text(own.caption)}</figcaption></figure>
 <p class="to-draw"><a href="/${own.board[0]}/">${text(own.board[1])}</a></p></div></section>`;
   const body = (app, sport, own = SPORT_PAGES[sport]) => `<header class="top">
-  <a href="${app ? home : ''}/" aria-label="CourtDraw, home">${logo}</a>
+  <a href="${app ? home : ''}/" aria-label="CourtDraw, home">${logo(app)}</a>
   ${own ? '<p class="brand">Match Day</p>' : '<h1>Match Day</h1>'}
   <button type="button" id="undo" disabled>Undo</button>
 </header>
@@ -305,7 +305,7 @@ ${read('match-day/page.css')}  </style>
 ${body(true)}</template>
 <template id="the-help">
 <main>
-  <img src="/icons/icon.svg" alt="" width="96" height="96">
+  <img src="/icons/icon-v2.svg" alt="" width="96" height="96">
   <h1>Install Match Day</h1>
   <p>On your home screen, and without a connection too. No App Store, no account.</p>
   <button type="button" class="btn main" id="button" hidden>Install</button>

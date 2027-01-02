@@ -54,10 +54,10 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 let browser;
 // `firebase` is when its files arrive: a time in ms, or 'never'.
-async function open(firebase, query = '', { size: [width, height] = [390, 760], ...more } = {}) {
+async function open(firebase, query = '', { size: [width, height] = [390, 760], asked = false, ...more } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', ...more });
   const seen = { addresses: [], calls: [] };
-  await ctx.addInitScript((c) => localStorage.setItem('courtdraw_privacy_choice', c), JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
+  if (!asked) await ctx.addInitScript((c) => localStorage.setItem('courtdraw_privacy_choice', c), JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', async r => {
     if (firebase === 'never') return;
@@ -147,13 +147,20 @@ test('with a plan in the address Google stands first, both ways are on the first
     assert(JSON.stringify(before) === JSON.stringify(at), `${what}: it moved: ${JSON.stringify([before, at])}`);
     assert(at.google && at.google.bottom < at.tabs.top && at.tabs.bottom < at.mail.top && at.google.high >= 44 && at.mail.high >= 44 && at.go.high >= 44, `${what}: ${JSON.stringify(at)}`);
     if (size[0] < 500) assert(at.go.bottom <= size[1] && at.says.top >= 0, `${what}: below the first screen: ${JSON.stringify(at)}`);
-    assert(says.endsWith(TAIL) && /€0 today/.test(says) && /about £/.test(says) && at.guest, `${what}: ${says}`);
+    assert(says.endsWith(TAIL) && /€0 today/.test(says) && /about £/.test(says) && !at.guest && !at.skip, `${what}: ${says}`);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${what}: too wide`);
     await page.evaluate(() => document.getElementById('google-btn').focus()); await page.keyboard.press('Tab'); assert(['tab-signin', 'tab-signup'].includes(await page.evaluate(() => document.activeElement.id)) || browser.browserType().name() === 'webkit', `${what}: the order by keyboard`);
     assert(await page.evaluate(() => [...document.querySelectorAll('#form-signup input')].every(i => i.labels?.length || i.getAttribute('aria-label') || i.closest('.terms-row'))), `${what}: a field without a name`); await ctx.close();
   }
 });
 const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)', DROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
+test('on a first visit the question about cookies goes from edge to edge, and the page does not move sideways', async () => {
+  for (const size of [[320, 568], [390, 560], [430, 800], [480, 800], [600, 900], [1280, 800]]) for (const query of ['?checkout=proMonthly', '?checkout=proYearly', '?checkout=club', '']) {
+    const what = `${size} ${query}`, { ctx, page } = await open(0, query, { size, asked: true }); await page.waitForSelector('#pc-bar'); await settled(page);
+    const at = await page.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; }; return { wide: document.documentElement.scrollWidth, bar: r('#pc-bar'), says: r('#pc-bar p'), yes: r('#pc-yes') }; });
+    assert(at.wide <= size[0] && at.bar.join() === `0,${size[0]}` && at.says[0] >= 10 && at.yes[1] <= size[0] - 10, `${what}: ${JSON.stringify(at)}`); await ctx.close();
+  }
+});
 test('inside other apps e-mail stays first with a plan too: no Google in Instagram and Facebook, below the form elsewhere', async () => {
   for (const [name, userAgent, hidden] of [['Instagram', `${IOS} Mobile/22F76 Instagram 380.0.0.28.109 (iPhone15,2; iOS 18_5; en_US)`, true], ['Facebook', `${IOS} Mobile/22F76 [FBAN/FBIOS;FBAV/490.0.0.1;FBDV/iPhone15,2]`, true], ['Facebook on Android', `${DROID} [FB_IAB/FB4A;FBAV/490.0.0.1;]`, true],
     ['TikTok', `${IOS} Mobile/22F76 musical_ly_38.0.0 BytedanceWebview/d8a21c6`, false], ['an Android app', DROID, false], ['an iPhone app', `${IOS} Mobile/22F76`, false], ['LinkedIn', `${IOS} Mobile/22F76 [LinkedInApp]/9.30`, false]]) {
@@ -170,6 +177,18 @@ test('without a plan the page is as it was: the form, then Google, and the way o
 test('no link of this page has a handler that the live page would break', async () => {
   const html = fs.readFileSync(path.join(ROOT, 'login.html'), 'utf8'), bad = (html.match(/<a\s[^>]*>/g) || []).filter(t => /\son\w+="[^"]*'/.test(t)); assert(!bad.length, bad.map(t => t.slice(0, 60)).join());
   const { ctx, page } = await open('never'); for (const sel of ['main .card > a:first-of-type', '.club-code']) { const look = () => page.locator(sel).evaluate(e => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderColor, c.color].join(); }), before = await look(); await page.hover(sel); await page.waitForTimeout(300); assert(await look() !== before, `${sel} does not answer to the pointer`); } await ctx.close();
+});
+
+// Who chose a plan comes here to buy it: no way around the account, Google first, as in the app.
+test('with a chosen plan: Google above the form, all of it on the first screen of a phone, and no way without an account', async () => {
+  const login = fs.readFileSync(path.join(ROOT, 'login.html'), 'utf8'), plans = [...login.match(/const PLANS = new Map\(([\s\S]*?)\);/)[1].matchAll(/\['(\w+)',/g)].map(m => m[1]); assert(plans.length === 4, plans.join());
+  for (const plan of plans) for (const [width, height] of [[390, 664], [360, 640], [820, 1180]]) {
+    const { ctx, page } = await open(0, `?checkout=${plan}`); await page.setViewportSize({ width, height }); await page.waitForFunction(() => /Google/.test(document.getElementById('google-btn').textContent) && /trial/.test(document.querySelector('h1').textContent));
+    for (const tab of ['signup', 'signin']) { await page.click(`#tab-${tab}`); const at = await page.evaluate(t => ['google-btn', `${t}-email`, `${t}-password`, `${t}-btn`].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.height > 40 ? [r.top, r.bottom] : [NaN, NaN]; }).flat(), tab);
+      assert(at.every((y, i) => y > (at[i - 1] ?? 0) && y <= height), `${plan}, ${width}, ${tab}: ${at.map(Math.round)}`); assert(!await page.locator('text=Continue without account').first().isVisible() && !await page.locator('.btn-guest').isVisible(), 'the way without an account'); assert(await page.locator('.divider:visible').count() === 1, 'one line with "or"'); }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'too wide'); await ctx.close();
+  }
+  for (const query of ['', '?mode=signup', '?checkout=other']) { const { ctx, page } = await open(0, query); await page.waitForTimeout(300); const [form, google] = await page.evaluate(() => ['form-signin', 'google-btn'].map(id => [...document.querySelectorAll('.card *')].indexOf(document.getElementById(id)))); assert(google > form && await page.locator('.just-draw').isVisible() && await page.locator('.btn-guest').isVisible(), `${query}: the page as it was`); await ctx.close(); }
 });
 
 let passed = 0, failed = 0;

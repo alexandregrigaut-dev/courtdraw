@@ -541,7 +541,7 @@ const templates = {
     parts: [
       'Put your training together: a warm-up, a play, a game, each with its minutes.',
       'On court you press Start. The phone shows what you do now, how much time is left and what comes next.',
-      'One session is free, and you can change it as often as you like. Want to see one first? Press "Try an example".',
+      'One training is free, and you can change it as often as you like. Want to see one first? Press "Try an example".',
     ],
     button: 'Plan my training', url: inApp('?sessions=1'), footerNote: BECAUSE.free,
   }),
@@ -661,10 +661,10 @@ const templates = {
       title: `${count} new ${count === 1 ? 'play' : 'plays'} in 30 days`,
       parts: [
         { block: true, html: `Your latest:<div style="height:12px;line-height:12px;">&nbsp;</div>${box}`, text: `Your latest: ${spotlightName}${spotlightSport ? ` (${spotlightSport})` : ''}` },
-        'Use it in your next training: put it in a session, give it its minutes, and start it on court.',
+        'Use it in your next training: put it in, give it its minutes, and start it on court.',
         showMatchChart && MATCH_CHART,
       ],
-      button: 'Plan a session', url: inApp('?sessions=1'), footerNote: BECAUSE.paid,
+      button: 'Plan a training', url: inApp('?sessions=1'), footerNote: BECAUSE.paid,
     });
   },
 
@@ -704,9 +704,9 @@ const templates = {
     parts: [
       'Open Training and choose your plays: your own, ready-made ones, or both. Add a warm-up and breaks, and give each block its minutes.',
       'On court you press Start. The screen shows what you do now, how much time is left and what comes next.',
-      'You can also send the session by link, for example to your assistant.',
+      'You can also send the training by link, for example to your assistant.',
     ],
-    button: 'Plan a session', url: inApp('?sessions=1'), footerNote: BECAUSE.account,
+    button: 'Plan a training', url: inApp('?sessions=1'), footerNote: BECAUSE.account,
   }),
 
   // ── Re-engagement: Email 1 — zero sessions, free user ──────────────
@@ -716,7 +716,7 @@ const templates = {
     parts: [
       'Open Training and press "Try an example". You see a warm-up, two plays that move and a game, one after the other, with the clock.',
       'Nothing of the example is kept, so you can press everything.',
-      'Then make your own. One session is free.',
+      'Then make your own. One training is free.',
     ],
     button: 'See the example', url: inApp('?sessions=1'), footerNote: BECAUSE.account,
   }),

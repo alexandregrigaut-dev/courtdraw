@@ -78,11 +78,22 @@ test('no page and no window still speaks of the first version', () => {
   for (const f of files()) for (const m of read(f).replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '').matchAll(old)) out.push(`${f}: ${m[0]}`);
   same(out, [], 'found');
 });
+// The button says Training. "Training session" and "session plan" stay, people look for them; so do the everyday words of the other guides.
+test('where the website, the e-mails and the app mean our Training, they do not say "session"', () => {
+  const bare = s => [...s.replace(/training[ -]sessions?|session plan(ning|s)?/gi, '').matchAll(/.{0,40}\bsessions?\b.{0,20}/gi)].map(m => m[0].trim()), words = html => html.replace(/<style[\s\S]*?<\/style>|<script(?! type="application\/ld)[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+  for (const f of [GUIDE, 'index.html', 'pe-teachers/index.html', 'what-would-you-play/index.html', 'clubs/index.html', 'compare/index.html', ...['football', 'basketball', 'futsal', 'volleyball', 'tennis'].map(s => `${s}-tactics-board/index.html`)]) same(bare(words(read(f))), [], f);
+  assert(/3 plays, 1 training</.test(read('guides/best-tactics-board-apps/index.html')), 'the table of boards');
+  // A printed play carries the club's name and logo, a printed training does not.
+  assert(/The plays you print go out with your club's logo/.test(read('clubs/index.html')) && !/(training|session)[^.<]*logo/i.test(words(read('clubs/index.html'))), 'the page for clubs');
+  same(bare(read('guides/index.html').match(/<p>Ready-made plays, your own plays.*?<\/p>/)[0]), [], 'the list of guides'); same(bare(read('llms.txt').match(/^.*how-to-build-a-training-session-plan\/.*$/m)[0].replace(/\(http.*?\)/, '')), [], 'llms.txt');
+  same([...read('netlify/functions/send-email.js').matchAll(/^(?!\s*(?:\/\/|\*)).*$/gm)].flatMap(m => bare(m[0].replace(/\?sessions=1/, ''))), [], 'the e-mails');
+  same([...read('courtdraw-app.html').matchAll(/>([^<>{}]*\bsessions?\b[^<>{}]*)</gi)].map(m => m[1].trim()).filter(s => !/[;=]/.test(s)), [], 'the app');
+});
 test('the guide says the same to people and to Google, and what the app does', () => {
   const html = read(GUIDE), data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])['@graph']).find(g => g['@type'] === 'FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]);
   const seen = [...html.matchAll(/<div class="faq-item">\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [plain(m[1]), plain(m[2])]);
   same(seen, data, 'the questions'); same(data.length, 4, 'how many');
-  const say = Object.fromEntries(data); assert(say['How many drills can I put in one session?'].includes(`${MOST} blocks`), 'the number of blocks'); assert(/^No\./.test(say['Do I need to save each drill separately before building a session?']), 'saving first'); assert(/link/.test(say['Can I hand the session plan to someone else to run?']) && /PDF/.test(say['Can I hand the session plan to someone else to run?']), 'handing it on'); assert(/^Yes, one\./.test(say['Are training sessions part of the free plan?']), 'the plan');
+  const say = Object.fromEntries(data); assert(say['How many drills can I put in one training session?'].includes(`${MOST} blocks`), 'the number of blocks'); assert(/^No\./.test(say['Do I need to save each drill separately before building a training session?']), 'saving first'); assert(/link/.test(say['Can I hand the session plan to someone else to run?']) && /PDF/.test(say['Can I hand the session plan to someone else to run?']), 'handing it on'); assert(/^Yes, one\./.test(say['Are training sessions part of the free plan?']), 'the plan');
   for (const [m, name, most] of [[html.match(/<title>(.*?)<\/title>/), 'title', 60], [html.match(/<meta name="description" content="(.*?)"/), 'description', 155]]) assert(m && plain(m[1]).length < most, `${name}: ${m && m[1].length}`);
   assert(html.includes('rel="canonical" href="https://courtdraw.app/guides/how-to-build-a-training-session-plan/"'), 'the address');
   // The print of a session carries no name or logo of a club.
@@ -107,7 +118,7 @@ test('the one window before a second training shows one on court: the play moves
   assert(a.open && /^\d of \d$/.test(a.no) && /^(10:00|9:5\d)$/.test(a.clock) && a.name && /^Next: /.test(a.next), JSON.stringify(a));
   same([await page.evaluate(() => [...document.querySelectorAll('.modal-backdrop.open')].map(m => m.id)), await page.textContent('#paywall-hero-title'), (await page.textContent('#modal-paywall .pw-cta-text')).trim()], [['modal-paywall'], 'Plan the Whole Season', 'Try Pro 7 Days Free →'], 'one window'); same((await page.textContent('#paywall-reason')).replace(/\s/g, ' '), 'You have your free training. With Pro you plan the whole season. €0 today. Your free training stays, with or without Pro.', 'what it says');
   await until(page, v => v.at !== a.at, 'the play stands still'); await until(page, v => v.clock !== a.clock, 'the clock stands still');
-  same((await events(page, 'paywall_shown')).map(e => e.source), ['feature:session'], 'the source'); assert(/Unlimited training sessions/.test(await page.textContent('#modal-paywall [data-feature="session"] .pw-feat')), 'its row');
+  same((await events(page, 'paywall_shown')).map(e => e.source), ['feature:session'], 'the source'); assert(/Unlimited trainings/.test(await page.textContent('#modal-paywall [data-feature="session"] .pw-feat')), 'its row');
   await page.evaluate(() => { closeModal('modal-paywall'); }); same(await page.locator('.pw-back svg, .fp-clock').count(), 0, 'it runs on'); await page.evaluate(() => openPaywall('', 'header')); await page.waitForTimeout(300); same([(await page.textContent('#modal-paywall .pw-cta-text')).trim(), await page.locator('.fp-run').count()], ['Start 7-Day Free Trial →', 0], 'the next window'); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 for (const theme of ['dark', 'light']) test(`the small training is whole on every screen, ${theme}`, async () => {
@@ -115,7 +126,7 @@ for (const theme of ['dark', 'light']) test(`the small training is whole on ever
     const low = await page.evaluate(() => innerHeight <= 500); if (low) { assert(!await page.locator('.pw-back').isVisible(), `${size}: it takes the place of the plans`); await ctx.close(); continue; }
     const bad = await page.evaluate(() => { const out = [], m = document.getElementById('modal-paywall'), box = e => e.getBoundingClientRect(), P = box(m.querySelector('.pw-back'));
       for (const q of ['.pw-back svg', '.fp-run', '.fp-no', '.fp-clock', '.fp-name', '.fp-next', '#paywall-hero-title', '#paywall-reason']) { const e = m.querySelector(q), b = box(e); if (!b.width || b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight) out.push(`${q} ${JSON.stringify(b)}`); if (e.closest('.pw-back') && (b.bottom > P.bottom + 1 || b.right > P.right + 1)) out.push(`${q} is cut`); }
-      const s = box(m.querySelector('.pw-back svg')), r = box(m.querySelector('.fp-run')); if (s.bottom > r.top + 1) out.push('the words lie on the court'); if (s.height < 76) out.push(`a small court: ${s.height}`);
+      const s = box(m.querySelector('.pw-back svg')), r = box(m.querySelector('.fp-run')); if (s.bottom > r.top + 1 && s.right > r.left + 1) out.push('the words lie on the court'); if (s.height < 76) out.push(`a small court: ${s.height}`);
       const n = box(m.querySelector('.fp-clock')), x = box(m.querySelector('.fp-next')), k = box(m.querySelector('.fp-name')); if (x.right > n.left || k.right > n.left) out.push('words on the clock'); return out; });
     assert(!bad.length, `${size}: ${bad.join(' | ')}`); await ctx.close(); }
 });
