@@ -28,6 +28,8 @@
   // not see the form. It comes back if that takes too long.
   (function () {
     var page = document.documentElement.classList;
+    // With a chosen plan (PLANS, further down) the page is about that plan alone.
+    if (/[?&]checkout=(pro|proMonthly|proYearly|club)(&|$)/.test(location.search)) page.add('with-plan');
     window.showForm = function () { page.remove('asking', 'going-on'); };
     if (!window.keptSession) return;
     page.add('asking');
@@ -241,6 +243,22 @@
       .card { padding-top: 24px; }
       .card-header, .tabs { margin-bottom: 20px; }
     }
+    /* A plan was chosen: no way around the account. On a phone Google, both fields
+       and the button are in view without scrolling. */
+    .with-plan [data-no-account], .with-plan .or-no-account { display: none; }
+    .with-plan .divider { margin: 12px 0; }
+    @media (max-width: 480px) {
+      .with-plan body { padding-top: 12px; justify-content: flex-start; }
+      .with-plan .logo-wrap { margin-bottom: 10px; font-size: 1.2rem; }
+      .with-plan .logo-mark, .with-plan .logo-mark svg { width: 28px; height: 28px; }
+      .with-plan .card { padding: 16px 20px 20px; }
+      .with-plan .card-header { margin-bottom: 8px; }
+      .with-plan .card-header h1 { font-size: 1.35rem; margin-bottom: 4px; }
+      .with-plan .tabs, .with-plan .form-group, .with-plan .terms-row, .with-plan .remember-row { margin-bottom: 12px; }
+      .with-plan .tab { padding-top: 8px; }
+      .with-plan label { margin-bottom: 4px; }
+      .with-plan .forgot-link { margin-top: -6px; margin-bottom: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -399,6 +417,12 @@
     (function () {
       var btn = document.getElementById('google-btn');
 
+      // With a chosen plan Google stands above the form, as in the app.
+      if (document.documentElement.classList.contains('with-plan')) {
+        var form = document.getElementById('form-signin');
+        ['google-btn', 'inapp-note', 'google-divider'].forEach(function (id) { form.before(document.getElementById(id)); });
+      }
+
       // Google's popup cannot open inside the Facebook and Instagram browsers,
       // so the button is not offered there: it would only fail. The "or" line
       // above it goes too, since there is no longer a choice to make. The
@@ -433,7 +457,7 @@
       };
     })();
     </script>
-    <div class="divider">or</div>
+    <div class="divider or-no-account">or</div>
     <a href="/courtdraw-app.html" class="btn-guest" data-no-account>Continue without account</a>
 
     <div style="text-align:center;margin-top:20px;">

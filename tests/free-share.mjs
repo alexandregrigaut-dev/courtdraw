@@ -92,6 +92,11 @@ async function appReady(page) {
   await page.waitForFunction(() => window._showPtChrome && (document.querySelector('.player-token') || state.courtId === 'whiteboard'));
   await page.waitForTimeout(300);
 }
+// "Draw your own" on a shared board: in WebKit the old page can still be there after the tap.
+async function drawYourOwn(page) {
+  await page.evaluate(() => { window.pageBefore = true; }); await page.click('#share-footer-cta');
+  await page.waitForFunction(() => !window.pageBefore); await appReady(page);
+}
 const plan = (page, p) => page.evaluate((p) => __updatePro(p !== 'free', p === 'club'), p);
 // The button is pressed by a script, because the bars may be hidden; tapping is
 // true only while the press lasts, which is as long as Safari allows a share.
@@ -260,7 +265,7 @@ for (const size of [PHONE, [844, 390], COMPUTER]) test(`the shared board at ${si
   });
   assert(!under && !over, `${under} players under it, off the screen: ${over}`);
   if (size[1] < 800) assert(await page.evaluate(() => document.getElementById('pt-bottom-hint').getBoundingClientRect().bottom <= document.getElementById('share-footer').getBoundingClientRect().top || innerWidth > 900), 'the three dots lie on it');
-  await page.click('#share-footer-cta'); await appReady(page); await page.waitForTimeout(700);
+  await drawYourOwn(page); await page.waitForTimeout(700);
   assert(new URL(page.url()).search === '?court=padel&utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop', page.url());
   assert(await page.evaluate(() => state.courtId === 'padel' && !state.objects.length && !document.body.classList.contains('share-view') && !document.querySelector('.modal-backdrop.open')), 'not an empty padel board');
   await draw(page);
@@ -300,7 +305,7 @@ test('opening a shared play and starting to draw are told once each', async () =
   await say('shared_play_opened');
   assert(!(await events(page, 'shared_play_draw')).length, 'before anything was drawn');
   await draw(page); await draw(page); await say('shared_play_draw', { board: 'shared' });
-  await page.click('#share-footer-cta'); await appReady(page);
+  await drawYourOwn(page);
   assert(!(await events(page, 'shared_play_opened')).length, 'an empty board is not a shared play');
   await draw(page); await draw(page); await say('shared_play_draw', { board: 'own' });
   await ctx.close();

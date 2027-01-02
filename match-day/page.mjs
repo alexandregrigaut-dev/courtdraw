@@ -727,7 +727,7 @@ if (mayInstall) {
   const icon = $('offer-icon');
   icon.onload = () => offerInstall(true);
   // After everything else: it must not slow the page down.
-  const ask = () => { icon.src = `${isApp ? '' : APP}/icons/icon-192.png`; };
+  const ask = () => { icon.src = `${isApp ? '' : APP}/icons/icon-v2-192.png`; };
   if (document.readyState === 'complete') ask(); else addEventListener('load', ask);
   if (isApp) watchInstall(() => offerInstall(true), () => { offerInstall(false); tell('Match Day is on your home screen now.'); });
 }

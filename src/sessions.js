@@ -19,7 +19,7 @@
 #modal-session.sb .session-row .sb-start { flex: 1 0 96px; font-size: 16px; background: var(--accent); color: var(--on-accent); } #modal-session.sb .btn-accent { min-height: 44px; }
 #modal-session.sb .session-row .sb-start.on { flex: 1 0 100%; font-size: 16px; }
 @media (max-width: 359px) { #modal-session.sb .session-row { gap: 3px; padding-left: 8px; padding-right: 8px; } #modal-session.sb .session-row .sb-start { flex-basis: 60px; padding: 0; font-size: 14px; white-space: nowrap; } }
-#modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
+#modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: 100%; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
 #modal-session.building .modal-header { padding: 4px 8px 4px 16px; }
 #session-build-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #session-build-view button { min-height: 44px; min-width: 44px; border-radius: 9px; font-weight: 700; color: var(--text); }
@@ -142,8 +142,12 @@ span.sb-name { padding: 0 4px; }
   const minutes = v => { const n = parseInt(v, 10); return n > 0 ? Math.min(n, 999) : 0; };
   const thumb = t => renderTacticThumb(t.phases?.[0] ? { ...t, ...t.phases[0], courtId: t.courtId } : t);
 
+  // A copy that is open and not changed is no draft; the tab keeps it, for a
+  // reload or a way over the page of a play.
+  const readCopy = () => { try { const d = sessionStorage.getItem('cd_building') === 'new' && !readDraft()?.plays.length && JSON.parse(sessionStorage.getItem('cd_copy')); return Array.isArray(d?.plays) ? d : null; } catch { return null; } };
   function total() {
-    $('.sb-copy').hidden = !copied || changed(); $('.sb-copy span').textContent = copied || '';
+    const copy = copied && !changed(); $('.sb-copy').hidden = !copy; $('.sb-copy span').textContent = copied;
+    try { copy ? sessionStorage.setItem('cd_copy', JSON.stringify({ name: now.name, target: now.target, plays: now.plays, sport, line: copied })) : sessionStorage.removeItem('cd_copy'); } catch {}
     const sum = now.plays.reduce((n, p) => n + (p.duration || 0), 0), left = now.target - sum;
     $('.sb-sum').textContent = sum;
     $('.sb-of').textContent = now.target ? 'of' : 'min,';
@@ -301,6 +305,7 @@ span.sb-name { padding: 0 4px; }
     pdf.className = 'spi-move'; pdf.title = 'Print or PDF'; pdf.textContent = '🖨';
     pdf.onclick = () => exportSessionPDF(s);
     old.replaceWith(start, link, pdf);
+    for (const [b, words] of [[link, `Share ${s.name} by link`], [pdf, `Print ${s.name} or save it as a PDF`], [el.querySelector('[title^="Edit"]'), `Edit ${s.name}`], [el.querySelector('.spi-remove'), `Delete ${s.name}`]]) b.setAttribute('aria-label', words);
     if (window.sessionShare) sessionShare.prepare(link, s); else waiting.push([link, s]);
   }
   for (const part of ['run', 'share', 'print']) {
@@ -327,6 +332,7 @@ span.sb-name { padding: 0 4px; }
   const showList = () => { view.style.display = 'none'; showSessionListView(); };
   const asDraft = s => (s ? { id: s.id, name: s.name || '', target: s.target || 0, plays: JSON.parse(JSON.stringify(s.plays || [])) } : { id: null, name: '', target: 60, plays: [], day: today() });   // without a name it keeps the one of the day it was begun
   const edit = s => { const d = asDraft(s); first = same(d); copied = ''; show(d); };
+  const showCopy = ({ name, target, plays, sport, line }) => { const d = { ...asDraft(null), name, target, plays }; first = same(d); copied = line || COPY; wanted = sport || null; show(d); };
   // A new training with these blocks in it, as they are stored: { name, target, plays, sport }.
   // `line` stands above them until the first change. Nothing is kept before that, only a
   // reload of this page brings them back. What the coach has is never replaced: true when it
@@ -335,9 +341,7 @@ span.sb-name { padding: 0 4px; }
   function openWith({ name = '', target, plays, sport = null, line = COPY }, { instead } = {}) {
     if (!mayAddSession()) return 'saved';
     if (readDraft()?.plays.length && !instead) return 'draft';
-    const d = { ...asDraft(null), name, target: target || plays.reduce((n, p) => n + (p.duration || 0), 0), plays: plays.map(p => { const b = { ...p }; if (!b.note) delete b.note; return b; }) };
-    first = same(d); copied = line; wanted = sport; show(d);
-    sessionIsOpen('copy'); try { sessionStorage.setItem('cd_copy', JSON.stringify({ name: d.name, target: d.target, plays: d.plays, sport, line })); } catch {}
+    showCopy({ name, target: target || plays.reduce((n, p) => n + (p.duration || 0), 0), plays: plays.map(p => { const b = { ...p }; if (!b.note) delete b.note; return b; }), sport, line });
     openModal('modal-session');
     return true;
   }
@@ -350,35 +354,36 @@ span.sb-name { padding: 0 4px; }
     const sportsIn = s => s.plays.map(p => (p.libraryId ? _libraryPlays().find(t => t.id === p.libraryId)?.sport : p.tacticId ? sportOf(blockPlay(p)?.courtId) : null)).filter(Boolean);
     const missing = s => plays.filter(t => !s.plays.some(p => p.libraryId === t.id)), takes = s => (!sportsIn(s).length || plays.every(t => sportsIn(s).includes(t.sport))) && s.plays.length + missing(s).length <= MOST;
     const called = plays.length > 1 ? 'These plays' : `“${plays[0].name}”`, fill = old => {
-      if (!old) edit(null);
+      if (!old) { const d = readDraft(), name = d?.id === null && d.name; edit(null); if (name) $('.sb-title').value = now.name = name; }   // a name alone is kept too
       sport = plays[0].sport;
       const more = missing(now); now.plays.push(...more.map(t => ({ libraryId: t.id, duration: 10 })));
       fillSports(); find(); render(); keep(); openModal('modal-session');
       plan.scrollTop = plan.scrollHeight;
       if (old) showToast(`${called} ${plays.length > 1 ? 'are' : 'is'} in your training.`);
     };
-    const draft = readDraft(), may = mayAddSession(), old = !draft?.plays.length && !may && [...state.savedSessions].sort((a, b) => playTime(b) - playTime(a)).find(takes);
+    const copy = readCopy(), draft = copy || readDraft(), may = mayAddSession(), old = !draft?.plays.length && !may && [...state.savedSessions].sort((a, b) => playTime(b) - playTime(a)).find(takes);
     if (draft?.plays.length) {
-      if (takes(draft)) { open(true); return fill(true); }
+      const back = () => (copy ? (showCopy(copy), openModal('modal-session')) : open(true));
+      if (takes(draft)) { back(); return fill(true); }
       if (!may) return showFeaturePreview('session');
-      open(true); return showToast(`Save this training first. Then ${called.replace('These', 'these')} can go into a new one.`, 6000);
+      back(); return showToast(`Save this training first. Then ${called.replace('These', 'these')} can go into a new one.`, 6000);
     }
     if (old) { edit(old); return fill(true); }
     return may ? fill() : showFeaturePreview('session');
   }
   // After the example: its blocks, to change. What its first note says about notes stays there.
   const openCopy = example => openWith({ name: readDraft()?.name || '', plays: example.plays.map(p => ({ ...p, note: p.note.replace(/ Your notes .*/, '') })) }, { instead: true });
-  const copyAgain = () => { try { return openWith(JSON.parse(sessionStorage.getItem('cd_copy'))) === true; } catch { return false; } };
   function open(own, how = {}) {
     if (how?.put) return put(how.put);
-    if (how.again === 'copy' && !readDraft() && copyAgain()) return;
     const draft = readDraft(), again = how.again && state.savedSessions.find(s => String(s.id) === how.again);
     wanted = how.sport || null;
-    if (draft) {
+    const copy = how.again === 'new' && readCopy();
+    if (copy) showCopy(copy);
+    else if (draft) {
       const from = state.savedSessions.find(s => s.id === draft.id);
       first = same(asDraft(from)); copied = ''; show({ ...asDraft(from), ...draft, id: from ? from.id : null });
     } else if (again) edit(again);
-    else if (own && isFirst() || (how.fresh || /^(new|copy)$/.test(how.again)) && mayAddSession()) edit(null);
+    else if (own && isFirst() || (how.fresh || how.again === 'new') && mayAddSession()) edit(null);
     else showList();
     openModal('modal-session');
   }

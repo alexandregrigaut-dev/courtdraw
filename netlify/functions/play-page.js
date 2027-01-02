@@ -301,7 +301,7 @@ ${own ? `  <a class="cta" href="/app?play=${esc(id)}">Open this play in CourtDra
       <a href="/community">All community plays</a>
       <a href="/guides/how-to-build-a-reusable-coaching-play-library/">Build a reusable play library</a>
       <a href="/training-session-planner/">Plan a training</a>
-      <a href="/sports/">All 33 sports</a>
+      <a href="/sports/">All 34 sports</a>
     </div>
   </div>
 </div>

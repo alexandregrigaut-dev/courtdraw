@@ -67,7 +67,7 @@ test('homepage: the section stands between the sports and the pricing, with both
 });
 test('homepage: the pictures are light, have their size and load late', async () => {
   const pics = [...read('index.html').split('id="free-tools"')[1].split('</section>')[0].matchAll(/<img\b[^>]*>/g)].map(m => m[0]);
-  assert(pics.length === 2, `${pics.length} pictures`);
+  assert(pics.length === 4, `${pics.length} pictures`);
   for (const p of pics) {
     const src = /src="([^"]+)"/.exec(p)[1], bytes = fs.statSync(path.join(ROOT, src)).size;
     assert(/loading="lazy"/.test(p) && /width="\d+"/.test(p) && /height="\d+"/.test(p), p); assert(bytes < 25000, `${src}: ${bytes} bytes`);
@@ -75,6 +75,17 @@ test('homepage: the pictures are light, have their size and load late', async ()
   const { ctx, page } = await open(PHONE);
   await page.locator('#free-tools .tool').first().scrollIntoViewIfNeeded();
   await page.waitForFunction(() => [...document.querySelectorAll('#free-tools img')].every(i => i.complete && i.naturalWidth > 0)); await ctx.close();
+});
+test('both tools have their own logo beside their name: homepage, board and the pages of the sports', async () => {
+  const logos = (page, where) => page.evaluate(async where => Promise.all([...document.querySelectorAll(where)].map(async e => {
+    const i = e.querySelector('img'), range = document.createRange(); i.loading = 'eager'; await i.decode(); range.selectNodeContents(e.lastChild); const a = i.getBoundingClientRect(), b = range.getBoundingClientRect();
+    return [e.textContent, i.getAttribute('src'), i.alt, a.width === a.height && a.width >= 28 && a.width <= 48, a.right < b.left && a.top < b.bottom && b.top < a.bottom].join(); })), where);
+  const day = 'Match Day,/match-day/app/icons/small-v2.svg,,true,true', chart = 'Match Chart,/assets/tools/match-chart-small.svg,,true,true', is = (got, want, where) => assert(got.join(' | ') === want.join(' | '), `${where}: ${got.join(' | ')}`);
+  for (const size of [PHONE, [320, 640], COMPUTER]) { const { ctx, page } = await open(size); is(await logos(page, '#free-tools h3'), [day, chart], `homepage ${size}`); await ctx.close(); }
+  for (const size of [PHONE, [320, 640], COMPUTER]) { const { ctx, page } = await board('football_full', size); await page.evaluate(() => openFreeTools()); await page.waitForTimeout(250); is(await logos(page, '.ft-tool strong'), [day, chart], `board ${size}`); await ctx.close(); }
+  for (const [slug, want] of [['football', day], ['basketball', day], ['tennis', chart], ['padel', chart], ['pickleball', chart], ['table-tennis', chart], ['beach-tennis', chart]]) {
+    const { ctx, page } = await open(PHONE, { at: `/${slug}-tactics-board/` }); await page.evaluate(() => [...document.querySelectorAll('h2')].find(h => h.textContent.startsWith('Also from CourtDraw')).lastChild.id = 'the-tool'); is(await logos(page, '#the-tool'), [want], slug); await ctx.close();
+  }
 });
 test('homepage: the menu and the footer lead to them, on a phone and a computer', async () => {
   for (const size of [PHONE, COMPUTER]) {
@@ -109,6 +120,7 @@ test('board: "Free tools" opens the two cards, the one for this court on top', a
     assert(await button.evaluate(b => b.nextElementSibling.textContent.includes('Follow us') && b.innerText.trim().endsWith('Free tools')), 'beside Follow us');
     await button.evaluate(b => b.click()); await page.waitForTimeout(250);
     const got = await page.evaluate(() => { const w = document.getElementById('modal-free-tools'), top = e => e.getBoundingClientRect().top; return { names: [...w.querySelectorAll('.ft-tool')].sort((a, b) => top(a) - top(b)).map(c => c.querySelector('strong').textContent), order: [...w.querySelectorAll('.ft-tool strong')].map(e => e.textContent), links: Object.fromEntries([...w.querySelectorAll('.ft-tool a')].map(a => [a.textContent.trim(), [a.getAttribute('href'), a.target, a.rel, a.offsetHeight >= 44].join()])), focus: w.contains(document.activeElement), wide: w.scrollWidth <= innerWidth }; });
+    const words = await page.textContent('#ft-match-day p'); assert(words === `Set the line-up, get a fair substitution plan, print or share it. For ${Object.keys(SPORTS).length} team sports.`, words);
     assert(got.names[0] === first && got.order.join() === got.names.join(), `${court}: ${got.names} (read as ${got.order})`); assert(got.focus && got.wide, 'focus or width');
     assert(got.links['Open Match Day'] === `${day},_blank,noopener,true`, JSON.stringify(got.links)); assert(got.links['Open Match Chart'] === '/match-chart,_blank,noopener noreferrer,true', JSON.stringify(got.links));
     await page.keyboard.press('Escape'); await page.waitForTimeout(100); assert(!await page.locator('#modal-free-tools').isVisible(), 'Escape'); assert(!page.errors.length, page.errors.join()); await ctx.close();

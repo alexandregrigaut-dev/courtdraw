@@ -22,10 +22,10 @@ const NO_STORE = "You don't need one from a store. The board runs in the browser
 const FREE_BOARD = court => `Yes. CourtDraw opens in your browser and is free on one court of your choice, for example ${court}, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start.`;
 const { PLAY_PAGES, FREE_MOVES, addressOf } = createRequire(import.meta.url)('./play-pages-data.js');
 // On a phone the first visit has the question about cookies below: a good third of the drawing is what is left to see.
-const START = MOVING_SCRIPT.replace('{ threshold: 0.5 }).observe(picture)', "{ threshold: 0.35 }).observe(picture.querySelector('.device'))");
+const START = MOVING_SCRIPT.replace('{ threshold: 0.5 }).observe(picture)', "{ threshold: 0.28 }).observe(picture.querySelector('.device'))");
 if (START === MOVING_SCRIPT) throw new Error('ad-pages: the script of the moving play has changed');
 // On a small phone the question about cookies leaves less of it.
-const EARLY = START.replace('threshold: 0.35', 'threshold: 0.2');
+const EARLY = START.replace('threshold: 0.28', 'threshold: 0.2');
 const FREE = ['3 saved plays', SESSION_FREE, WATCH_FREE, 'Every ready-made play to open', 'Formations', 'Sharing a one-step play by link', 'Pictures with a small CourtDraw mark'];
 const PRO = ['All %%COURTS%% courts', WATCH, SESSIONS, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'];
 export const AD = {
@@ -34,8 +34,8 @@ export const AD = {
     title: 'Basketball Tactics Board | Free Online Coaching Board',
     about: 'Free online basketball coaching board and play designer. Drag players, draw cuts, passes and screens, and share the play by link. No download needed.',
     small: 'Free online basketball coaching board', h1: 'Basketball Tactics Board and Play Designer',
-    line: 'Drag your players, draw cuts, passes and screens, and send the play to your team by link.',
-    button: 'Start Drawing Free', play: ['basketball_pick_and_roll', 'Open the Pick and Roll'],
+    line: 'Watch a play move, then draw your own. Send it to your team by link.',
+    button: 'Start Drawing Free', play: ['basketball_pick_and_roll', 'Watch the Pick and Roll move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#basketball', alt: 'Pick and roll drawn on a half court in CourtDraw: the center screens, rolls to the hoop and gets the pass.' },
     benefits: [
@@ -46,7 +46,7 @@ export const AD = {
       ['Open the court', 'The players are already on it. Drag them where you want them.'],
       ['Draw the play', 'Use solid arrows for passes and dashed arrows for cuts, or open a ready-made play and change it.'],
       ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
-    plays: ['Six plays, free to open. All of them are on the half court.', ['basketball_pick_and_roll', 'basketball_give_and_go', 'basketball_horns', 'basketball_pass_and_cut', 'basketball_23_zone', 'basketball_baseline_box']],
+    plays: ['225 ready-made plays in 34 sports, at least five in each. Here are six for basketball, free to open, all on the half court.', ['basketball_pick_and_roll', 'basketball_give_and_go', 'basketball_horns', 'basketball_pass_and_cut', 'basketball_23_zone', 'basketball_baseline_box']],
     free: ['One court of your choice. Basketball: half and full court.', ...FREE],
     pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
@@ -64,8 +64,8 @@ export const AD = {
     title: 'Football Tactics Board & Formation Maker | Free Online',
     about: 'Free online football tactics board and formation maker. Pick 4-3-3, 4-4-2 or 3-5-2, drag your players, draw runs and passes, and share by link.',
     small: 'Free online football tactics board', h1: 'Football Tactics Board and Formation Maker',
-    line: 'Pick a formation, drag the players and send the line-up to your team by link.',
-    button: 'Set Up Your Team Free', play: ['football_overlap_left', 'Open the Overlapping Full-Back'],
+    line: 'Watch a play move, then draw your own. Send it to your team by link.',
+    button: 'Set Up Your Team Free', play: ['football_overlap_left', 'Watch the Overlapping Full-Back move, free'],
     under: 'Free on one pitch. No download, no account, no card.',
     formations: 'football_full', picture: { more: '/plays/#football', wide: '255 40 645 430', alt: 'An overlap drawn on a football pitch in CourtDraw: the left-back runs outside the winger, gets the pass and crosses.' },
     benefits: [
@@ -76,7 +76,7 @@ export const AD = {
       ['Pick a formation', 'Tap Formations and choose one. The players move into place.'],
       ['Make it yours', 'Drag players, and tap one to change its label to a shirt number or initials.'],
       ['Send it', 'Draw the runs and passes, then tap Share and send the link.']]],
-    plays: ['Six moves, free to open and to change on your free pitch. Watch two of them move, step by step; with Pro all of them do.', ['football_overlap_left', 'football_high_press', 'football_build_up', 'football_counter_3v2', 'football_give_and_go', 'football_corner_near_post']],
+    plays: ['225 ready-made plays in 34 sports, at least five in each. Here are six for football, free to open and to change on your free pitch. Watch two of them move, step by step; with Pro all of them do.', ['football_overlap_left', 'football_high_press', 'football_build_up', 'football_counter_3v2', 'football_give_and_go', 'football_corner_near_post']],
     free: ['One pitch of your choice. Football: half and full pitch.', ...FREE],
     pro: ['All %%COURTS%% courts and pitches', ...PRO.slice(1)],
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
@@ -96,7 +96,7 @@ export const AD = {
     about: 'Free futsal tactical board online. Drag the players, draw the play and send it to your team by link. Shapes like 1-2-1 and 3-1 are ready. No account.',
     small: 'Free futsal board online', h1: 'Futsal Tactical Board and Formation Maker',
     line: 'Drag the players, draw the play and send it to your team by link.',
-    button: 'Open the Board Free', shapes: {}, play: ['futsal_pivot_lay_off', 'Open the Pivot Lay-Off'],
+    button: 'Open the Board Free', shapes: {}, play: ['futsal_pivot_lay_off', 'Watch the Pivot Lay-Off move, free'],
     under: 'Free on one court. No download, no account, no card.',
     setPiece: 'Corner and Kick-In', formations: 'futsal', picture: { more: '/plays/#futsal', alt: 'A pivot play drawn on a futsal court in CourtDraw: the pivot holds the ball and lays it off to a winger, who runs inside and shoots.' },
     benefits: [
@@ -158,7 +158,7 @@ export const AD = {
     about: 'Free volleyball board online. Set up your six, draw rotations, serve receive and attacks, and send the play to your team by link. No account needed.',
     small: 'Free volleyball board online', h1: 'Volleyball Tactical Board and Play Designer',
     line: 'Set up your six, draw the play and send it to your team by link.',
-    button: 'Open the Board Free', shapes: { recv: 'W receive' }, play: ['volleyball_pass_set_hit', 'Open Pass, Set, Hit'],
+    button: 'Open the Board Free', shapes: { recv: 'W receive' }, play: ['volleyball_pass_set_hit', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     defence: 'Defense', half: { volleyball_51_rotation: [470, 960] }, formations: 'volleyball', picture: { more: '/plays/#volleyball', alt: 'Pass, set, hit drawn on a volleyball court in CourtDraw: the libero passes, the setter sets a high ball and the outside hitter attacks cross-court.' },
     benefits: [
@@ -231,7 +231,7 @@ export const AD = {
     about: 'Draw handball plays in your browser: 6-0 defence, fast break, pivot screen. The players are already on the court. Free on one court, no account.',
     small: 'Free online handball tactics board', h1: 'Handball Tactics Board and Formation Maker',
     line: 'Draw your defence, your fast break and your attack, and send them to your team by link.',
-    button: 'Start Drawing Free', play: ['handball_60_defence', 'Open the 6-0 Defence'],
+    button: 'Start Drawing Free', play: ['handball_60_defence', 'Watch the 6-0 Defence move, free'],
     under: 'Free on one court. No download, no account, no card.',
     formations: 'handball', picture: { more: '/plays/#handball', alt: 'A 6-0 defence drawn on a handball court in CourtDraw: one defender steps out to the player with the ball and the others move across to close the gap.' },
     benefits: [
@@ -269,7 +269,7 @@ export const AD = {
     about: 'Draw hockey plays on a rink in your browser. Open a breakout, a forecheck or a power play and change it. Free on one rink, no download, no account.',
     small: 'Free online hockey whiteboard', h1: 'Ice Hockey Tactics Board and Play Designer',
     line: 'Draw breakouts, forechecks and power plays, and send them to your team by link.',
-    button: 'Start Drawing Free', play: ['icehockey_umbrella', 'Open the Umbrella Power Play'],
+    button: 'Start Drawing Free', play: ['icehockey_umbrella', 'Watch the Umbrella Power Play move, free'],
     under: 'Free on one rink. No download, no account, no card.',
     formations: 'ice_hockey', picture: { more: '/plays/#ice-hockey', alt: 'An umbrella power play drawn on a rink in CourtDraw: the puck goes around the top from left to right, two players move to the net and the right winger shoots.' },
     benefits: [
@@ -315,7 +315,7 @@ export const AD = {
     about: 'Free netball board with all seven positions on the court. Draw a centre pass or a circle feed, or open a ready-made play. No download, no account.',
     small: 'Free online netball tactics board', h1: 'Netball Tactics Board and Play Designer',
     line: 'Draw centre passes and circle feeds, and send them to your team by link.',
-    button: 'Start Drawing Free', play: ['netball_circle_feed', 'Open Feed the Circle'],
+    button: 'Start Drawing Free', play: ['netball_circle_feed', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#netball', alt: 'A circle feed drawn on a netball court in CourtDraw: C passes wide to WA, who feeds GS inside the circle for the shot while GA moves in for the rebound.' },
     benefits: [
@@ -351,7 +351,7 @@ export const AD = {
     about: 'Free rugby board for coaches. Drag the players, draw lineouts, backs moves and defence, and send a drawing by link. No download, no account.',
     small: 'Free online rugby tactics board', h1: 'Rugby Union Tactics Board and Play Designer',
     line: 'Draw your defence, your lineouts and your backs moves, and send them to the team by link.',
-    button: 'Start Drawing Free', play: ['rugby_line_speed', 'Open the Blitz Defence'],
+    button: 'Start Drawing Free', play: ['rugby_line_speed', 'Watch the Blitz Defence move, free'],
     under: 'Free on one pitch. No download, no account, no card.',
     formations: 'rugby_union', picture: { more: '/plays/#rugby-union', alt: 'A blitz defence drawn on a rugby pitch in CourtDraw: the ball leaves the ruck, and the whole line comes forward together.' },
     benefits: [
@@ -387,7 +387,7 @@ export const AD = {
     about: 'Draw American football plays in your browser: routes, runs and blocks. Open a ready-made play or start from a formation. No download, no account.',
     small: 'Free online football play designer', h1: 'American Football Playbook and Play Designer',
     line: 'Draw routes, runs and blocks, and send the play to your team by link.',
-    button: 'Start Drawing Free', play: ['amfootball_double_slants', 'Open Double Slants'],
+    button: 'Start Drawing Free', play: ['amfootball_double_slants', 'Watch Double Slants move, free'],
     under: 'Free on one field. No download, no account, no card.',
     formations: 'american_football', picture: { more: '/plays/#american-football', alt: 'Double slants drawn on a football field in CourtDraw: both receivers run three steps and cut inside, and the quarterback throws to one of them.' },
     benefits: [
@@ -422,7 +422,7 @@ export const AD = {
     about: 'Free field hockey board for coaches. Draw penalty corners, your press and circle attacks, start from a formation, and send it by link. No account.',
     small: 'Free online field hockey tactics board', h1: 'Field Hockey Tactics Board and Formation Maker',
     line: 'Draw penalty corners, your press and your attack, and send them to your team by link.',
-    button: 'Start Drawing Free', play: ['fieldhockey_penalty_corner', 'Open the Penalty Corner'],
+    button: 'Start Drawing Free', play: ['fieldhockey_penalty_corner', 'Watch the Penalty Corner move, free'],
     under: 'Free on one pitch. No download, no account, no card.',
     formations: 'field_hockey', picture: { more: '/plays/#field-hockey', alt: 'A penalty corner drawn on a hockey pitch in CourtDraw: the ball is pushed out and stopped, one player shoots and another runs in for the rebound.' },
     benefits: [
@@ -463,7 +463,7 @@ export const AD = {
     about: 'Free padel board for coaches. Draw the lob, the bandeja, balls off the glass and the way to the net with all four players, and send it by link.',
     small: 'Free online padel tactics board', h1: 'Padel Tactics Board and Play Designer',
     line: 'Draw the lob, the bandeja and the way to the net, and send them to your players by link.',
-    button: 'Start Drawing Free', play: ['padel_lob_take_net', 'Open Lob and Take the Net'],
+    button: 'Start Drawing Free', play: ['padel_lob_take_net', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#padel', alt: 'Lob and take the net drawn on a padel court in CourtDraw: one player lobs diagonally, the net pair turns back and both partners move forward together.' },
     benefits: [
@@ -505,7 +505,7 @@ export const AD = {
     about: 'Free tennis board for singles and doubles. Draw serve patterns, rallies and net play, open a ready-made play, and send it by link. No account.',
     small: 'Free online tennis tactics board', h1: 'Tennis Tactics Board for Singles and Doubles',
     line: 'Draw serve patterns, rallies and net play, and send them to your players by link.',
-    button: 'Start Drawing Free', play: ['tennis_serve_wide', 'Open Wide Serve and Open Court'],
+    button: 'Start Drawing Free', play: ['tennis_serve_wide', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#tennis', alt: 'A wide serve drawn on a singles court in CourtDraw: the returner is pulled off the court, and the server plays the next ball into the open side.' },
     benefits: [
@@ -549,7 +549,7 @@ export const AD = {
     about: 'Free pickleball board for coaches. Draw the third-shot drop, stacking, dinks and the Erne with all four players, and send it by link. No account.',
     small: 'Free online pickleball tactics board', h1: 'Pickleball Tactics Board and Play Designer',
     line: 'Draw the third shot, stacking and the kitchen line, and send the play to your players by link.',
-    button: 'Start Drawing Free', play: ['pickleball_third_shot_drop', 'Open the Third Shot Drop'],
+    button: 'Start Drawing Free', play: ['pickleball_third_shot_drop', 'Watch the Third Shot Drop move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#pickleball', alt: 'A third-shot drop drawn in CourtDraw: the ball lands softly in the kitchen, and both partners move up to the kitchen line.' },
     benefits: [
@@ -594,7 +594,7 @@ export const AD = {
     about: 'Free badminton board for singles and doubles. Draw the four corners, smashes, attack and defence in doubles, and send it by link. No account.',
     small: 'Free online badminton tactics board', h1: 'Badminton Tactics Board for Singles and Doubles',
     line: 'Draw the shuttle and the footwork, and send it to your players by link.',
-    button: 'Start Drawing Free', play: ['badminton_clear_drop', 'Open Clear, Then Drop'],
+    button: 'Start Drawing Free', play: ['badminton_clear_drop', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#badminton', alt: 'Clear and drop drawn on a badminton singles court in CourtDraw: a deep clear sends the opponent back, and the drop goes to the opposite front corner.' },
     benefits: [
@@ -644,7 +644,7 @@ export const AD = {
     about: 'Free lacrosse board for coaches. Draw the 2-3-1, fast breaks, slides, clears and man-up plays on the full field, and send them by link. No account.',
     small: 'Free online lacrosse tactics board', h1: 'Lacrosse Tactics Board and Play Designer',
     line: 'Draw your offense, slides and clears, and send the play to your team by link.',
-    button: 'Start Drawing Free', play: ['lacrosse_give_and_go', 'Open the Give and Go'],
+    button: 'Start Drawing Free', play: ['lacrosse_give_and_go', 'Watch the Give and Go move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#lacrosse', alt: 'A give and go drawn on a lacrosse field in CourtDraw: the midfielder passes to the wing, cuts past the defender and gets the ball back for the shot.' },
     benefits: [
@@ -695,8 +695,9 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
     .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
     .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
     .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
-    .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .ad-hero .play { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; margin-top: 8px; padding: 6px 10px; font-size: 0.9rem; text-align: center; text-wrap: balance; border: 1px solid #60a5fa; border-radius: 10px; color: #bfdbfe; font-weight: 700; }
+    .ad-hero .play:hover { background: rgba(96,165,250,0.14); }
+    .ad-hero .under { margin-top: 10px; color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
     .breadcrumb nav { background: none; border: 0; }
     .sp-benefits { padding-top: 16px; }
     .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
@@ -711,6 +712,8 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
     .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     .says #hero-again { padding: 0; }
     @media (max-width: 680px) {   /* the play as high as possible: the line about the free court under it, as on the homepage */
+      .breadcrumb, .ad-hero .small { display: none; }   /* on the screen only, they stay in the page */
+      .ad-hero { padding-top: 14px; }
       .ad-hero .container { display: flex; flex-direction: column; }
       .ad-hero .container > :first-child { display: contents; }
       .ad-hero .btn-primary { align-self: center; }
@@ -724,7 +727,6 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
       .ad-hero { padding: 56px 0 64px; }
       .ad-hero .container { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px 48px; text-align: left; }
       .ad-hero .line { margin-left: 0; }
-      .ad-hero .play { display: block; padding-left: 0; }
       .device { margin-top: 0; }
       .ad-hero .container > :first-child { margin-bottom: 107px; }   /* beside the picture, not beside its sentence */
       .device .wide { height: 340px; }
@@ -795,9 +797,9 @@ const tiles = (list, ad, plays, esc, uprightSvg) => {
   let no = 0; const box = svg => svg.match(/viewBox="([^"]*)"/)[1].split(' ').map(Number);
   const all = groupsOf(ad, plays).map(([name, l]) => {
     const cards = l.map(p => tile(ad, p, ++no, esc, uprightSvg)), high = Math.max(...cards.map(c => { const [, , w, h] = box(c); return h / w; }));   // the same height in one group
-    return `        <div class="play-group${l.length > 2 ? ' many' : ''}" style="--high:${high.toFixed(3)}">\n          <h3>${name}</h3>\n          <div class="play-tiles">\n${cards.join('\n')}\n          </div>\n        </div>`;
+    return `        <div class="play-group${l.length > 2 ? ' many' : ''}${l.length === 5 ? ' of-five' : ''}" style="--high:${high.toFixed(3)}">\n          <h3>${name}</h3>\n          <div class="play-tiles">\n${cards.join('\n')}\n          </div>\n        </div>`;
   });
-  return list.replace(/<div class="plays-grid">[\s\S]*?\n {6}<\/div>/, () => `<div class="play-groups">\n${all.join('\n')}\n      </div>`);
+  return list.replace(/<div class="plays-grid(?: five)?">[\s\S]*?\n {6}<\/div>/, () => `<div class="play-groups">\n${all.join('\n')}\n      </div>`);
 };
 const TILE_STYLE = `    .play-groups { display: grid; gap: 28px 32px; }
     .play-group h3 { margin-bottom: 12px; font-size: 1.1rem; font-weight: 800; }
@@ -816,6 +818,7 @@ const TILE_STYLE = `    .play-groups { display: grid; gap: 28px 32px; }
       .play-tiles .play-card-board { aspect-ratio: auto; height: 290px; }
       .play-group.many { grid-column: 1 / -1; }
       .play-group.many .play-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .play-group.of-five .play-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } .of-five .play-card { grid-column: span 2; } .of-five .play-card:nth-child(4) { grid-column: 2 / span 2; }   /* three and two, the two in the middle */
       .play-tiles { gap: 16px; }
     }
 `;
@@ -823,7 +826,7 @@ const TILE_STYLE = `    .play-groups { display: grid; gap: 28px 32px; }
 const OPEN_STYLE = `    a.device { display: block; position: relative; color: inherit; text-decoration: none; }
     a.device:hover, a.device:focus-visible { border-color: #60a5fa; }
     .device .tap { position: absolute; right: 16px; top: -13px; padding: 0 12px; border: 1px solid #60a5fa; border-radius: 12px; background: #1e3a8a; color: #fff; font-size: 0.8rem; font-weight: 700; line-height: 22px; white-space: nowrap; }
-    @media (max-width: 680px) { .breadcrumb, .ad-hero .small { display: none; } }   /* on the screen only, they stay in the page */
+    @media (max-width: 680px) { .breadcrumb, .ad-hero .small { display: none; } .ad-hero a.device { margin-top: 20px; } }   /* on the screen only, they stay in the page */
 `;
 const SHAPE_STYLE = `    .shapes { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
     .shapes a { flex: 0 1 auto; min-width: 44px; padding: 11px 8px; border: 1px solid #3b82f6; border-radius: 10px; color: #dbeafe; font-size: 0.9rem; font-weight: 700; line-height: 20px; text-align: center; text-decoration: none; white-space: nowrap; }
@@ -853,7 +856,7 @@ export async function adPage(root, sport, page, plays, playList, { esc, uprightS
   // The line about the free court stands right under the button, also on a phone.
   // The link to the other plays stands in the middle under the picture, "Play again" below it. The pages
   // the ads lead to (`ads`) keep both on one line, and the line about the court under the picture.
-  const middle = ad.ads ? '' : `    .ad-hero .under { order: 0; margin-top: 6px; }\n    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero .small { margin-bottom: 4px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */\n    .says .under-play { flex-direction: column; justify-content: center; }\n    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }\n`;
+  const middle = ad.ads ? '' : `    .ad-hero .under { order: 0; margin-top: 6px; }\n    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */\n    .says .under-play { flex-direction: column; justify-content: center; }\n    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }\n`;
   // The formations of the app stand in the first box: under the picture they push the play down on a phone.
   const chipsOf = court => `\n      <ul class="chips">${getFormations(court).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>`;
   const item = ([h, p], tag) => `<${tag}>${heading(h)}</${tag}>\n        <p>${esc(p)}</p>`;
@@ -895,7 +898,7 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
     </div>
   </div>
 </section>`;
-  const ready = `<div><a href="/app?play=${ad.play[0]}" class="play">${esc(ad.play[1])}</a></div>`, free = `<p class="under">${ad.ads ? esc(ad.under) : ad.under.split(/(?<=\.) /).map(t => `<span class="whole">${esc(t)}</span>`).join(' ')}</p>`;
+  const ready = `<div><a href="/app?play=${ad.play[0]}&amp;watch=1" class="play">${esc(ad.play[1])}</a></div>`, free = `<p class="under">${ad.ads ? esc(ad.under) : ad.under.split(/(?<=\.) /).map(t => `<span class="whole">${esc(t)}</span>`).join(' ')}</p>`;
   const parts = ad.plays ? [steps, playList(ad.plays[1].map(id => plays.find(p => p.id === id)), ad.plays[0])] : [TILES(sport) ? tiles(playList(plays.filter(p => p.sport === sport)), ad, plays.filter(p => p.sport === sport), esc, uprightSvg) : playList(plays.filter(p => p.sport === sport)), steps];
 
   const main = `<main>
@@ -978,7 +981,7 @@ ${related}
     return a + JSON.stringify(data, null, 2).replace(/</g, '\\u003c') + z;
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
-  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim + middle + (ad.shapes ? SHAPE_STYLE : '') + (TILES(sport) ? OPEN_STYLE + TILE_STYLE : '') + (ad.court?.[1].includes('class="places"') ? PLACES_STYLE : '')) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
+  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim + (ad.shapes ? SHAPE_STYLE : '') + (TILES(sport) ? OPEN_STYLE + TILE_STYLE : '') + (ad.court?.[1].includes('class="places"') ? PLACES_STYLE : '') + middle) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
   page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${TILES(sport) ? EARLY : START}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=/g, 'href="/app?court=');
 }

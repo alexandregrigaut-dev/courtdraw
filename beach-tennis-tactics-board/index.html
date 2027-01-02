@@ -188,6 +188,7 @@
     .how-step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
     .how-step p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
     .plays-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    @media (min-width: 900px) { .plays-grid.five { grid-template-columns: repeat(6, 1fr); } .five > * { grid-column: span 2; } .five > :nth-child(4) { grid-column: 2 / span 2; } }
     .play-card { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; transition: border-color .18s; }
     .play-card:hover { border-color: var(--accent); }
     .play-card-board { display: block; aspect-ratio: 5 / 3; overflow: hidden; margin: -24px -24px 18px; border-radius: var(--radius) var(--radius) 0 0; }
@@ -274,6 +275,94 @@
   </div>
 </section>
 
+<section class="sp-section sp-plays">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
+        <h2 class="gradient-text">Ready-Made Beach Tennis Plays</h2>
+        <p>Open every play free, and watch 2 of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.</p>
+      </div>
+      <div class="plays-grid five">
+        <div class="play-card">
+          <a href="/app?play=beachtennis_serve_middle" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Serve Down the Middle, Beach Tennis" width="100%"><title>Serve Down the Middle, Beach Tennis</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <line x1="339" y1="71" x2="339" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="339" y1="515" x2="339" y2="529" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="71" x2="661" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="515" x2="661" y2="529" stroke="white" stroke-width="3"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH TENNIS</text><defs><marker id="p1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M50,350 L775,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m1)" stroke-linecap="round"/><defs><marker id="p1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M745,405 L775,300" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m2)" stroke-linecap="round"/><defs><marker id="p1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M50,350 L330,395" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m3)" stroke-linecap="round"/><defs><marker id="p1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M165,200 L345,205" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m4)" stroke-linecap="round"/><defs><marker id="p1-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M775,300 L375,262" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m5)" stroke-linecap="round"/><defs><marker id="p1-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M345,205 L375,262" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m6)" stroke-linecap="round"/><defs><marker id="p1-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M375,262 L810,480" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p1-m7)" stroke-linecap="round"/><circle cx="50" cy="349.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="50" y="357.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="165" cy="199.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="165" y="207.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="745" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="745" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="745" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="745" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-tennis/serve-down-the-middle/" style="color:inherit;text-decoration:none;">Serve Down the Middle</a></div>
+          <p class="play-card-desc">The serve goes between the two receivers, the serving pair moves up together and volleys into the gap; use it when you want a safe first ball, because there is only one serve.</p>
+          <a href="/app?play=beachtennis_serve_middle" class="play-load-btn" aria-label="Open this play: Serve Down the Middle">Open this play →</a>
+          <a href="/plays/beach-tennis/serve-down-the-middle/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Serve Down the Middle, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachtennis_figure_eight" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure-Eight Volley Rally, Beach Tennis" width="100%"><title>Figure-Eight Volley Rally, Beach Tennis</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <line x1="339" y1="71" x2="339" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="339" y1="515" x2="339" y2="529" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="71" x2="661" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="515" x2="661" y2="529" stroke="white" stroke-width="3"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH TENNIS</text><defs><marker id="p2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M330,195 L670,405" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m1)" stroke-linecap="round"/><defs><marker id="p2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M670,405 L330,405" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m2)" stroke-linecap="round"/><defs><marker id="p2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M330,405 L670,195" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m3)" stroke-linecap="round"/><defs><marker id="p2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M670,195 L330,195" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m4)" stroke-linecap="round"/><circle cx="330" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="330" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="330" cy="405" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="330" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="670" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="670" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="670" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="670" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-tennis/figure-eight-drill/" style="color:inherit;text-decoration:none;">Figure-Eight Volley Rally</a></div>
+          <p class="play-card-desc">One pair always plays diagonally and the other pair always straight, so the ball draws an eight; use it as the first rally drill for beginners and children.</p>
+          <a href="/app?play=beachtennis_figure_eight" class="play-load-btn" aria-label="Open this play: Figure-Eight Volley Rally">Open this play →</a>
+          <a href="/plays/beach-tennis/figure-eight-drill/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Figure-Eight Volley Rally, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachtennis_lob_forward" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lob and Move Forward, Beach Tennis" width="100%"><title>Lob and Move Forward, Beach Tennis</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <line x1="339" y1="71" x2="339" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="339" y1="515" x2="339" y2="529" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="71" x2="661" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="515" x2="661" y2="529" stroke="white" stroke-width="3"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH TENNIS</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M205,405 L880,180" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M640,195 L880,180" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M205,195 L345,195" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M205,405 L345,405" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m4)" stroke-linecap="round"/><defs><marker id="p3-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M640,405 L790,405" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m5)" stroke-linecap="round"/><defs><marker id="p3-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M880,180 L400,245" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m6)" stroke-linecap="round"/><defs><marker id="p3-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M345,195 L400,245" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m7)" stroke-linecap="round"/><defs><marker id="p3-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M400,245 L850,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p3-m8)" stroke-linecap="round"/><circle cx="205" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="205" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="205" cy="405" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="205" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="640" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="640" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="640" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="640" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-tennis/lob-and-move-forward/" style="color:inherit;text-decoration:none;">Lob and Move Forward</a></div>
+          <p class="play-card-desc">A high diagonal lob sends one opponent back, both partners move up and the next high ball goes between the other two; use it when both opponents stand close to the net.</p>
+          <a href="/app?play=beachtennis_lob_forward" class="play-load-btn" aria-label="Open this play: Lob and Move Forward">Open this play →</a>
+          <a href="/plays/beach-tennis/lob-and-move-forward/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Lob and Move Forward, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachtennis_drop_deep" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Drop Shot, Then Deep, Beach Tennis" width="100%"><title>Drop Shot, Then Deep, Beach Tennis</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <line x1="339" y1="71" x2="339" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="339" y1="515" x2="339" y2="529" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="71" x2="661" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="515" x2="661" y2="529" stroke="white" stroke-width="3"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH TENNIS</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M755,405 L345,405" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M345,405 L565,140" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M755,195 L565,140" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M565,140 L395,345" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M345,405 L395,345" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m5)" stroke-linecap="round"/><defs><marker id="p4-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M395,345 L885,190" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p4-m6)" stroke-linecap="round"/><circle cx="340" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="340" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="345" cy="405" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="345" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="755" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="755" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="755" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="755" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-tennis/drop-shot-then-deep/" style="color:inherit;text-decoration:none;">Drop Shot, Then Deep</a></div>
+          <p class="play-card-desc">A soft ball falls just behind the net and pulls one opponent forward, and the next volley goes deep into the side that is now empty; use it when the other pair stands far back.</p>
+          <a href="/app?play=beachtennis_drop_deep" class="play-load-btn" aria-label="Open this play: Drop Shot, Then Deep">Open this play →</a>
+          <a href="/plays/beach-tennis/drop-shot-then-deep/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Drop Shot, Then Deep, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachtennis_smash_defence" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Smash Defence: Both Back, Beach Tennis" width="100%"><title>Smash Defence: Both Back, Beach Tennis</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <line x1="339" y1="71" x2="339" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="339" y1="515" x2="339" y2="529" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="71" x2="661" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="515" x2="661" y2="529" stroke="white" stroke-width="3"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH TENNIS</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M345,405 L630,370" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M680,405 L630,370" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M345,195 L165,215" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M345,405 L165,390" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M630,370 L165,215" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p5-m5)" stroke-linecap="round"/><defs><marker id="p5-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M165,215 L880,330" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m6)" stroke-linecap="round"/><defs><marker id="p5-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M630,370 L880,330" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m7)" stroke-linecap="round"/><defs><marker id="p5-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M165,215 L335,160" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m8)" stroke-linecap="round"/><defs><marker id="p5-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M165,390 L335,440" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m9)" stroke-linecap="round"/><circle cx="345" cy="195" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="345" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="345" cy="405" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="345" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="680" cy="195" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="680" y="203" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="680" cy="405" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="680" y="413" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-tennis/smash-defence/" style="color:inherit;text-decoration:none;">Smash Defence: Both Back</a></div>
+          <p class="play-card-desc">After a short lob both partners run back, one of them digs the smash high over the net and both come forward again; use it every time your own lob is too short.</p>
+          <a href="/app?play=beachtennis_smash_defence" class="play-load-btn" aria-label="Open this play: Smash Defence: Both Back">Open this play →</a>
+          <a href="/plays/beach-tennis/smash-defence/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Smash Defence: Both Back, step by step">Step by step →</a>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>
+    </div>
+  </section>
+
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
@@ -359,7 +448,7 @@
 <section class="sp-section sp-related" style="padding:56px 0 0;">
   <div class="container">
     <div class="section-header" style="margin-bottom:28px;">
-      <h2 style="font-size:1.4rem;">Also from CourtDraw: Match Chart</h2>
+      <h2 style="font-size:1.4rem;">Also from CourtDraw: <span style="white-space:nowrap;"><img src="/assets/tools/match-chart-small.svg" width="36" height="36" alt="" style="display:inline-block;margin-right:8px;vertical-align:middle;" loading="lazy">Match Chart</span></h2>
     </div>
     <p style="max-width:62ch;margin:0 0 18px;line-height:1.65;">
       A parent or assistant charts a beach tennis match point by point from the stands, and sends you
@@ -389,7 +478,7 @@
       <a href="/badminton-tactics-board/" class="related-link">Badminton Tactics Board</a>
       <a href="/football-tactics-board/" class="related-link">Football Tactics Board</a>
       <a href="/" class="related-link">← CourtDraw Home</a>
-      <a href="/sports/" class="related-link">All 33 Sports →</a>
+      <a href="/sports/" class="related-link">All 34 Sports →</a>
     </div>
   </div>
 </section>
@@ -410,15 +499,6 @@
   </div>
 </section>
 
-
-<section class="sp-section" style="background:linear-gradient(135deg,rgba(29,78,216,0.08),rgba(59,130,246,0.04));border-top:1px solid rgba(59,130,246,0.2);border-bottom:1px solid rgba(59,130,246,0.2);padding:56px 0;">
-  <div class="container" style="text-align:center;">
-    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
-    <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 122 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
-    <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
-  </div>
-</section>
 
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
@@ -450,7 +530,7 @@
 </svg></div>
           CourtDraw
         </a>
-        <p>The tactics board for every coach. Draw plays for 33 sports in your browser — free, fast, and offline-ready.</p>
+        <p>The tactics board for every coach. Draw plays for 34 sports in your browser — free, fast, and offline-ready.</p>
       </div>
       <div class="footer-col">
         <h3>Sports</h3>

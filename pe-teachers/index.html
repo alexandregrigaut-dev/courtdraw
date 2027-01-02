@@ -8,19 +8,19 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tactics Board for PE Teachers | CourtDraw</title>
-  <meta name="description" content="One board for the sports you teach: 38 courts and pitches for 33 sports. Show the class where to stand and where to move. Free on one court, no account needed." />
+  <meta name="description" content="One board for the sports you teach: 38 courts and pitches for 34 sports. Show the class where to stand and where to move. Free on one court, no account needed." />
   <link rel="canonical" href="https://courtdraw.app/pe-teachers/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/pe-teachers/" />
   <meta property="og:title" content="Tactics Board for PE Teachers | CourtDraw" />
-  <meta property="og:description" content="One board for the sports you teach: 38 courts and pitches for 33 sports. Show the class where to stand and where to move. Free on one court, no account needed." />
+  <meta property="og:description" content="One board for the sports you teach: 38 courts and pitches for 34 sports. Show the class where to stand and where to move. Free on one court, no account needed." />
   <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Tactics Board for PE Teachers | CourtDraw" />
-  <meta name="twitter:description" content="One board for the sports you teach: 38 courts and pitches for 33 sports. Show the class where to stand and where to move. Free on one court, no account needed." />
+  <meta name="twitter:description" content="One board for the sports you teach: 38 courts and pitches for 34 sports. Show the class where to stand and where to move. Free on one court, no account needed." />
   <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
@@ -46,7 +46,7 @@
         "price": "0",
         "priceCurrency": "EUR"
       },
-      "description": "One board for the sports you teach: 38 courts and pitches for 33 sports. Show the class where to stand and where to move. Free on one court, no account needed."
+      "description": "One board for the sports you teach: 38 courts and pitches for 34 sports. Show the class where to stand and where to move. Free on one court, no account needed."
     },
     {
       "@type": "BreadcrumbList",
@@ -220,8 +220,9 @@
     .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
     .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
     .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
-    .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .ad-hero .play { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; margin-top: 8px; padding: 6px 10px; font-size: 0.9rem; text-align: center; text-wrap: balance; border: 1px solid #60a5fa; border-radius: 10px; color: #bfdbfe; font-weight: 700; }
+    .ad-hero .play:hover { background: rgba(96,165,250,0.14); }
+    .ad-hero .under { margin-top: 10px; color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
     .breadcrumb nav { background: none; border: 0; }
     .sp-benefits { padding-top: 16px; }
     .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
@@ -236,6 +237,8 @@
     .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     .says #hero-again { padding: 0; }
     @media (max-width: 680px) {   /* the play as high as possible: the line about the free court under it, as on the homepage */
+      .breadcrumb, .ad-hero .small { display: none; }   /* on the screen only, they stay in the page */
+      .ad-hero { padding-top: 14px; }
       .ad-hero .container { display: flex; flex-direction: column; }
       .ad-hero .container > :first-child { display: contents; }
       .ad-hero .btn-primary { align-self: center; }
@@ -249,7 +252,6 @@
       .ad-hero { padding: 56px 0 64px; }
       .ad-hero .container { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px 48px; text-align: left; }
       .ad-hero .line { margin-left: 0; }
-      .ad-hero .play { display: block; padding-left: 0; }
       .device { margin-top: 0; }
       .ad-hero .container > :first-child { margin-bottom: 107px; }   /* beside the picture, not beside its sentence */
       .device .wide { height: 340px; }
@@ -280,6 +282,26 @@
     .sport { display: block; overflow: hidden; background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; }
     .sport img { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #122440; }
     .sport span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 6px; text-align: center; font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+    /* Two buttons, what is free, and the link for the computer: all on the first screen of a phone. */
+    /* The link stands in the middle of the picture, and stays there when "Play again" appears. */
+    .ad-hero .says .under-play { display: grid; grid-template-columns: 1fr; justify-items: center; }
+    .pe-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .pe-go .btn { justify-content: center; } .pe-go .btn-ghost { min-height: 48px; padding: 11px 24px; border-color: #64748b; }
+    .pe-send { min-height: 44px; padding: 0 12px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .pe-send[hidden] { display: none; }
+    /* With large text the two buttons of the menu stay on the screen. */
+    @media (min-width: 361px) and (max-width: 480px) { nav .nav-logo { font-size: min(1.1rem, 5vw); } nav .nav-cta .btn { font-size: min(0.875rem, 4vw) !important; } }
+    @media (max-width: 360px) { nav .nav-logo { font-size: min(0.9rem, 4vw); } nav .nav-cta .btn { font-size: min(0.8rem, 3.6vw) !important; } }
+    .ad-hero .under { color: #cbd5e1; font-size: 0.9rem; }
+    @media (max-width: 680px) { .ad-hero { padding-top: 24px; } .ad-hero .under { order: 0; } .ad-hero .device { margin-top: 12px; } }
+    @media (min-width: 681px) { .pe-send { display: none; } }
+    @media (min-width: 1000px) { .pe-go { justify-content: flex-start; } }
+    /* Five lessons: two rows on a phone, the last one wide; one row from a tablet on. */
+    #lessons { padding-top: 32px; scroll-margin-top: 64px; } .ad-hero:has(+ .pe-lessons) { padding-bottom: 16px; } .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2, .pe-lessons p { text-wrap: balance; } .pe-lessons h2 { margin-bottom: 10px; line-height: 1.2; } .pe-lessons .section-header p { color: #cbd5e1; line-height: 1.5; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 2; } .pe-lessons .sport:nth-child(n + 4) { grid-column: span 3; }
+    .pe-lessons .sport span { flex-direction: column; justify-content: flex-start; min-height: 58px; padding: 8px 6px; font-size: 0.875rem; } .pe-lessons .sport b { color: #93c5fd; font-size: 0.8rem; }
+    .pe-all { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 20px; } .pe-all span { color: #cbd5e1; }
+    /* Who comes from a lesson for the price of Pro (#pro-plan) sees that plan first, also on a phone, with Monthly and Yearly above it. */
+    html:has(#pro-plan:target) { scroll-behavior: auto; } #pro-plan { scroll-margin-top: 152px; } @media (max-width: 859px) { #pro-plan:target { order: -1; } }
     .pe-two { display: grid; gap: 28px; }
     .pe-two .device { margin: 0 auto; }
     .pe-two h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 16px; }
@@ -291,12 +313,43 @@
     .play-card-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
     .plan .btn { justify-content: center; min-height: 48px; padding: 12px 26px; font-size: 1rem; }
     .middle { margin-top: 24px; text-align: center; color: #cbd5e1; }
-    @media (min-width: 700px) { .sports { grid-template-columns: repeat(6, 1fr); gap: 12px; } }
+    @media (min-width: 700px) { .sports { grid-template-columns: repeat(6, 1fr); gap: 12px; } .pe-lessons .sports { grid-template-columns: repeat(5, 1fr); } .pe-lessons .sport:nth-child(n) { grid-column: auto; } }
     @media (min-width: 1000px) {
       .plays-grid { grid-template-columns: repeat(3, 1fr); }
       .pe-two { grid-template-columns: 1fr 1fr; align-items: center; gap: 56px; }
       .pe-two .device .wide { height: auto; width: 480px; }
     }
+    .picture .drill [data-ball] { visibility: visible; } .stage { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; } .ad-hero .drill { display: block; overflow: hidden; background: #2f4b57; } .ad-hero h1 { text-wrap: balance; } .drill.device svg { width: 370px; max-width: none; height: auto; }
+    .ad-hero .says { width: auto; min-width: 0; } .ad-hero .hero-say { margin-top: 10px; } .hero-say p { text-align: center; } #hero-again { position: absolute; bottom: 12px; right: 12px; padding: 0 10px; border-radius: 10px; background: var(--bg); }
+    .sport.drill svg { width: 100%; height: auto; aspect-ratio: 5 / 3; background: #2f4b57; }
+    @media (max-width: 680px) {
+      .breadcrumb { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* room for the drill; it stays in the page */
+      .ad-hero { padding-top: 12px; } .ad-hero h1 { margin-bottom: 6px; font-size: min(1.75rem, 10.6vw); } .ad-hero .line { font-size: 1rem; line-height: 1.4; margin-bottom: 0; }
+      .ad-hero .picture { order: 1; } .ad-hero .drill { margin-top: 10px; padding: 4px; border-radius: 18px; } .ad-hero .hero-say { margin-top: 6px; }
+      .ad-hero .pe-go { order: 2; margin: 10px -12px 0; gap: 8px; } .pe-go .btn.btn { min-height: 48px; padding: 8px 14px; font-size: 1rem; white-space: nowrap; } .ad-hero .under { order: 3; } .ad-hero .pe-send { order: 4; }
+      .ad-hero { --rest: 20.2rem; } #pc-bar ~ main .ad-hero { --rest: 24.2rem; } .drill.device svg { height: clamp(130px, 100vh - var(--rest), 320px); height: clamp(130px, 100svh - var(--rest), 320px); width: auto; max-width: 100%; }
+      @media (max-width: 380px) { #pc-bar ~ main .ad-hero { --rest: 25.4rem; } .pe-go .btn.btn { padding: 8px 9px; font-size: 0.95rem; } }
+    }
+    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 0; } }
+    .drill .floor { fill: #2f4b57; }
+    .drill .court { fill: #3a5b69; stroke: #fff; stroke-width: 3; }
+    .drill .line { fill: none; stroke: #fff; stroke-width: 2.5; }
+    .drill .net { stroke: #0a1628; stroke-width: 9; }
+    .drill .net-b { stroke: #fff; stroke-width: 5; stroke-dasharray: 3 3; }
+    .drill .post { fill: #fff; stroke: #0a1628; stroke-width: 2; }
+    .drill .zone { fill: rgba(255, 255, 255, 0.16); stroke: #fff; stroke-width: 2; stroke-dasharray: 9 7; }
+    .drill .cone { fill: #fb923c; stroke: #431407; stroke-width: 1.2; }
+    .drill .cone-b { fill: #fff; }
+    .drill .label { fill: #fff; font: 600 15px system-ui, sans-serif; }
+    .drill .way { fill: none; stroke-width: 4; stroke-linejoin: round; }
+    .drill .pass .way { stroke: #fde047; }
+    .drill .pass .head { fill: #fde047; }
+    .drill .run .way { stroke: #bfdbfe; stroke-dasharray: 10 7; }
+    .drill .run .head { fill: #bfdbfe; }
+    .drill .runx .way { stroke: #fca5a5; stroke-dasharray: 10 7; }
+    .drill .runx .head { fill: #fca5a5; }
+    .drill .no { fill: #fff; stroke: #0a1628; stroke-width: 1.5; }
+    .drill .no-t { fill: #0a1628; font: 800 14px system-ui, sans-serif; }
     .switch { display: flex; width: fit-content; margin: 20px auto 0; padding: 4px; border: 1px solid #475569; border-radius: 12px; }
     .switch button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 9px; background: none; color: #cbd5e1; font: inherit; font-weight: 700; cursor: pointer; }
     .switch button.active { background: #2563eb; color: #fff; }
@@ -307,7 +360,7 @@
     .plan .price { font-size: 1.05rem; color: #cbd5e1; margin: 2px 0 10px; }
     .plan .price b { font-size: 1.9rem; color: var(--text); }
     .plan ul { list-style: none; margin: 14px 0 0; }
-    .plan li { position: relative; padding: 2px 0 2px 24px; font-size: 0.97rem; line-height: 1.4; }
+    .plan li { position: relative; padding: 1px 0 1px 24px; font-size: 0.97rem; line-height: 1.4; }
     .plan li::before { content: '✓'; position: absolute; left: 0; color: #86efac; font-weight: 800; }
     @media (min-width: 860px) { .plans { grid-template-columns: repeat(3, 1fr); gap: 20px; } .plan { padding: 26px; } }
   </style>
@@ -342,7 +395,7 @@
     </div>
     <div class="nav-cta">
       <a href="/login.html" class="btn btn-ghost" style="padding:9px 18px;font-size:.875rem;">Sign in</a>
-      <a href="/app?courts=1" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
+      <a href="/app?courts=pe" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
     </div>
   </div>
 </nav>
@@ -362,36 +415,96 @@
 <section class="sp-hero ad-hero">
   <div class="container">
     <div>
-      <h1>The Sports You Teach in PE, on One Board</h1>
-      <p class="line">Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.</p>
-      <a href="/app?courts=1" class="btn btn-primary btn-lg">Draw a play, free</a>
-      <p class="under" style="margin-top:12px;">Free on one court. No account, no card.</p>
+      <h1>20 PE Lessons, Ready to Teach</h1>
+      <p class="line">Every drill moves. Watch a lesson in one minute, show it to your class, print it. Five are free.</p>
+      <div class="pe-go"><a href="/lessons/basketball/pass-and-move/" class="btn btn-primary">Open a free lesson</a> <a href="/lessons/" class="btn btn-ghost">All 20 lessons</a></div>
+      <p class="under" style="margin-top:12px;">Five lessons and one court are free. No account, no card.</p>
+      <button type="button" class="pe-send" hidden><span aria-live="polite">Send this page to my school computer</span></button>
+      <script src="/src/send-link.js"></script>
+      <script>
+      (function () {
+        var button = document.querySelector('.pe-send'); button.hidden = false;
+        sendLink({ button: button, url: 'https://courtdraw.app/pe-teachers/', title: 'Tactics Board for PE Teachers | CourtDraw', say: function (t) { button.firstChild.textContent = t; } });
+      })();
+      </script>
     </div>
     <div class="picture">
-      <div class="device" role="img" aria-label="A give-and-go drawn on a basketball half court in CourtDraw: a player passes, runs past the defender and gets the ball back.">
-      <svg class="upright" aria-hidden="true" data-moves="" viewBox="40 246 520 508" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="up-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M595,300 L495,440" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="up-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M595,300 L540,235 L380,295" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="up-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M495,440 L380,295" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="up-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M380,295 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#up-u4)" stroke-linecap="round"/></g><g data-ball="" data-size="1.13" transform="translate(619.9 324.9)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.13)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="2"><g class="player" transform="translate(542 312) rotate(-90) scale(1.13)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="3"><g class="player" transform="translate(440 448.02000000000004) rotate(-90) scale(1.13)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="1"><g class="player" transform="translate(495 439.97999999999996) rotate(-90) scale(1.13)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="0"><g class="player" transform="translate(595 300) rotate(-90) scale(1.13)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g></g></svg>
-      <svg class="wide" aria-hidden="true" data-moves="" viewBox="246 40 508 520" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="wide-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M595,300 L495,440" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="wide-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M595,300 L540,235 L380,295" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="wide-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M495,440 L380,295" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="wide-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M380,295 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#wide-c4)" stroke-linecap="round"/></g><g data-ball="" data-size="1.13" transform="translate(619.9 324.9)"><g class="ball" transform="translate(0 0) scale(1.13)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g><g data-t="2"><g transform="translate(542 312) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="3"><g transform="translate(440 448.02000000000004) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="1"><g transform="translate(495 439.97999999999996) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="0"><g transform="translate(595 300) scale(1.13)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PG</text></g></g></svg>
-      </div>
-      <div class="says">
-      <div class="hero-say"><p><b>1</b> PG passes to SF, a teammate at the side.</p><p><b>2</b> PG walks away, as if there were nothing left to do.</p><p><b>3</b> PG runs past the defender to the basket. <b>4</b> SF passes the ball back.</p><p><b>5</b> PG shoots from close to the basket.</p></div>
-      <div class="under-play"><a href="/plays/">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
-      </div>
-      <script type="application/json" id="hero-moves">{"play":"basketball_give_and_go","ball":[595,300],"beside":[22,22],"beats":[{"ms":900,"run":[],"lines":[0],"ball":[[595,300],[495,440]],"held":[1,1]},{"ms":900,"run":[[0,[[595,300],[540,235]]]],"lines":[1]},{"ms":1314,"run":[[0,[[540,235],[380,295]]]],"lines":[1,2],"ball":[[495,440],[380,295]],"held":[1,1]},{"ms":900,"run":[],"lines":[3],"ball":[[380,295],[333,300]],"held":[1,0]}],"read":[2580,3042,3630,2370]}</script>
+    <div class="stage"><a class="device drill" href="/lessons/basketball/pass-and-move/" aria-label="Open the lesson Pass and Move"><svg data-moves="" viewBox="0 0 370 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="floor" width="100%" height="100%"/><g transform="translate(137.5 245)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/><text class="label" x="0" y="-16" text-anchor="middle">cone 1</text></g><g transform="translate(325 62.5)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/><text class="label" x="0" y="-16" text-anchor="middle">cone 2</text></g><g transform="translate(45 62.5)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/><text class="label" x="0" y="-16" text-anchor="middle">cone 3</text></g><g data-a="0" class="pass"><path class="way" d="M198.3,221.5 L265.4,102.3"/><path class="head" d="M271.3,91.9 L270.4,108.6 L257.4,101.3z"/><g transform="translate(233.3 159.3)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-a="1" class="run"><path class="way" d="M209.6,233.8 L216.3,230.8 L230.3,224.4 L244.6,217.4 L258.2,210.1 L270.3,202.5 L280,195 L287.5,186.7 L293.8,177.3 L299.1,167.1 L303.4,156.9 L307.1,147 L310.1,138 L310.7,136.2"/><path class="head" d="M315,125 L316.8,141.7 L302.7,136.4z"/></g><g data-a="2" class="pass"><path class="way" d="M258,67.5 L125,67.5"/><path class="head" d="M113,67.5 L128,60 L128,75z"/><g transform="translate(188.4 67.5)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">2</text></g></g><g data-a="3" class="run"><path class="way" d="M260.5,78.8 L255.3,81.3 L241.9,87.5 L227.6,93.8 L213,100 L198.7,105.5 L185,110 L171,113.7 L155.6,117.1 L139.6,120 L123.8,122.7 L108.6,125 L95,126.9 L86.9,128.1"/><path class="head" d="M75,130 L88.7,120.3 L91,135.1z"/></g><g data-a="4" class="pass"><path class="way" d="M98.3,91 L165.4,210.2"/><path class="head" d="M171.3,220.6 L157.4,211.2 L170.4,203.9z"/><g transform="translate(133.3 153.2)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">3</text></g></g><g data-a="5" class="run"><path class="way" d="M63.2,83.4 L58.4,86.9 L50.5,93.8 L43.4,101.6 L38,110.3 L35,120 L33.9,131.2 L33.6,144.3 L34.5,158.6 L36.6,173.6 L40,188.8 L45,203.6 L51.6,217.5 L60,230 L71.7,241.6 L87.1,253 L105,264 L124.1,274.4 L142.9,283.9 L160.2,292.3 L174.4,299.3"/><path class="head" d="M185,305 L168.2,304.6 L175.2,291.4z"/></g><g data-ball="" data-size="1" transform="translate(213 262)"><g class="ball" transform="translate(0 0)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/>
+      <path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/>
+      <path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/>
+      <path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/>
+      <path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/>
+    </svg></g></g><g data-t="0"><g transform="translate(185 245)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text></g></g><g data-t="1"><g transform="translate(285 67.5)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="2"><g transform="translate(85 67.5)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="3"><g transform="translate(185 305)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text></g></g></svg></a><button type="button" id="hero-again">▶ Play again</button></div>
+    <div class="says"><div class="hero-say"><p data-from="0" data-to="1">A passes to B and runs after the pass.</p><p data-from="2" data-to="3">B passes to C and runs after it.</p><p data-from="4" data-to="5">C passes to D and runs after it.</p><p data-from="6" data-to="6">D starts again with a pass to A.</p></div></div>
+    <script type="application/json" id="hero-moves">{"play":"basketball/pass-and-move","ball":[185,245],"beside":[28,17],"beats":[{"ms":800,"run":[],"lines":[0],"ball":[[185,245],[285,67.5]],"held":[1,1]},{"ms":1383,"run":[[0,[[185,245],[192.7,241.3],[203.5,236.5],[216.3,230.8],[230.3,224.4],[244.6,217.4],[258.2,210.1],[270.3,202.5],[280,195],[287.5,186.7],[293.8,177.3],[299.1,167.1],[303.4,156.9],[307.1,147],[310.1,138],[312.7,130.5],[315,125]]]],"lines":[1]},{"ms":800,"run":[],"lines":[2],"ball":[[285,67.5],[85,67.5]],"held":[1,1]},{"ms":1634,"run":[[1,[[285,67.5],[277.4,70.9],[267.3,75.7],[255.3,81.3],[241.9,87.5],[227.6,93.8],[213,100],[198.7,105.5],[185,110],[171,113.7],[155.6,117.1],[139.6,120],[123.8,122.7],[108.6,125],[95,126.9],[83.6,128.6],[75,130]]],[0,[[315,125],[285,67.5]]],[3,[[185,305],[185,245]]]],"lines":[3]},{"ms":800,"run":[],"lines":[4],"ball":[[85,67.5],[185,245]],"held":[1,1]},{"ms":2492,"run":[[2,[[85,67.5],[80.6,71.2],[74.3,75.6],[66.6,80.8],[58.4,86.9],[50.5,93.8],[43.4,101.6],[38,110.3],[35,120],[33.9,131.2],[33.6,144.3],[34.5,158.6],[36.6,173.6],[40,188.8],[45,203.6],[51.6,217.5],[60,230],[71.7,241.6],[87.1,253],[105,264],[124.1,274.4],[142.9,283.9],[160.2,292.3],[174.7,299.5],[185,305]]],[1,[[75,130],[85,67.5]]]],"lines":[5]},{"ms":800,"run":[],"lines":[],"ball":[[185,245],[285,67.5]],"held":[1,1]}],"read":[1150,2226,1150,1984,1150,2842,3064]}</script>
+  </div>
+  </div>
+</section>
+
+<section class="sp-section pe-lessons" id="lessons">
+  <div class="container">
+    <div class="section-header">
+      <h2>Five Free Lessons</h2>
+      <p>One for each sport, 45 minutes, age 8 to 12 (UK Years 4 to 7, US Grades 3 to 6). A <span class="whole">warm-up</span>, drills that move and a small game, with words for the children and a page to print.</p>
+    </div>
+    <div class="sports">
+      <a class="sport drill" href="/lessons/basketball/pass-and-move/"><svg class="upright" viewBox="0 0 370 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="floor" width="100%" height="100%"/><g transform="translate(137.5 245)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/><text class="label" x="0" y="-16" text-anchor="middle">cone 1</text></g><g transform="translate(325 62.5)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/><text class="label" x="0" y="-16" text-anchor="middle">cone 2</text></g><g transform="translate(45 62.5)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/><text class="label" x="0" y="-16" text-anchor="middle">cone 3</text></g><g data-a="0" class="pass"><path class="way" d="M198.3,221.5 L265.4,102.3"/><path class="head" d="M271.3,91.9 L270.4,108.6 L257.4,101.3z"/><g transform="translate(233.3 159.3)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-a="1" class="run"><path class="way" d="M209.6,233.8 L216.3,230.8 L230.3,224.4 L244.6,217.4 L258.2,210.1 L270.3,202.5 L280,195 L287.5,186.7 L293.8,177.3 L299.1,167.1 L303.4,156.9 L307.1,147 L310.1,138 L310.7,136.2"/><path class="head" d="M315,125 L316.8,141.7 L302.7,136.4z"/></g><g data-a="2" class="pass"><path class="way" d="M258,67.5 L125,67.5"/><path class="head" d="M113,67.5 L128,60 L128,75z"/><g transform="translate(188.4 67.5)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">2</text></g></g><g data-a="3" class="run"><path class="way" d="M260.5,78.8 L255.3,81.3 L241.9,87.5 L227.6,93.8 L213,100 L198.7,105.5 L185,110 L171,113.7 L155.6,117.1 L139.6,120 L123.8,122.7 L108.6,125 L95,126.9 L86.9,128.1"/><path class="head" d="M75,130 L88.7,120.3 L91,135.1z"/></g><g data-a="4" class="pass"><path class="way" d="M98.3,91 L165.4,210.2"/><path class="head" d="M171.3,220.6 L157.4,211.2 L170.4,203.9z"/><g transform="translate(133.3 153.2)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">3</text></g></g><g data-a="5" class="run"><path class="way" d="M63.2,83.4 L58.4,86.9 L50.5,93.8 L43.4,101.6 L38,110.3 L35,120 L33.9,131.2 L33.6,144.3 L34.5,158.6 L36.6,173.6 L40,188.8 L45,203.6 L51.6,217.5 L60,230 L71.7,241.6 L87.1,253 L105,264 L124.1,274.4 L142.9,283.9 L160.2,292.3 L174.4,299.3"/><path class="head" d="M185,305 L168.2,304.6 L175.2,291.4z"/></g><g data-ball="" data-size="1" transform="translate(213 262)"><g class="ball" transform="translate(0 0)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/>
+      <path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/>
+      <path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/>
+      <path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/>
+      <path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/>
+    </svg></g></g><g data-t="0"><g transform="translate(185 245)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text></g></g><g data-t="1"><g transform="translate(285 67.5)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="2"><g transform="translate(85 67.5)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="3"><g transform="translate(185 305)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text></g></g></svg><span><b>Basketball:</b> Pass and Move</span></a>
+      <a class="sport drill" href="/lessons/football/stop-look-pass/"><svg class="upright" viewBox="0 0 350 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="floor" width="100%" height="100%"/><g transform="translate(47.5 170)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/></g><g transform="translate(122.5 170)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/></g><g transform="translate(227.5 170)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/></g><g transform="translate(302.5 170)"><path class="cone" d="M-12,10 L-9,6 L-3,-11 L3,-11 L9,6 L12,10z"/><path class="cone-b" d="M-6.6,-1 L-4.8,-6 L4.8,-6 L6.6,-1z"/></g><g data-a="0" class="pass"><path class="way" d="M85,258 L85,95"/><path class="head" d="M85,83 L92.5,98 L77.5,98z"/><g transform="translate(85 174)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-a="1" class="pass"><path class="way" d="M265,258 L265,95"/><path class="head" d="M265,83 L272.5,98 L257.5,98z"/><g transform="translate(265 174)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-ball="" data-size="1" transform="translate(113 302)"><g class="ball" transform="translate(0 0)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="white" stroke="#222" stroke-width="1.5"/>
+      <polygon points="12,2 14.5,7.5 12,10 9.5,7.5" fill="#111"/>
+      <polygon points="19,9 20,14 16.5,15.5 14,12 16,8" fill="#111"/>
+      <polygon points="18,18 14.5,21 11.5,19.5 12.5,15.5 16,15.5" fill="#111"/>
+      <polygon points="9.5,19.5 6,21 4.5,17 7.5,15 10.5,15.5" fill="#111"/>
+      <polygon points="4.5,9 8.5,8 10,11.5 7.5,15 4,13.5" fill="#111"/>
+    </svg></g></g><g data-t="4"><g transform="translate(293 302)"><g class="ball" transform="translate(0 0)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="white" stroke="#222" stroke-width="1.5"/>
+      <polygon points="12,2 14.5,7.5 12,10 9.5,7.5" fill="#111"/>
+      <polygon points="19,9 20,14 16.5,15.5 14,12 16,8" fill="#111"/>
+      <polygon points="18,18 14.5,21 11.5,19.5 12.5,15.5 16,15.5" fill="#111"/>
+      <polygon points="9.5,19.5 6,21 4.5,17 7.5,15 10.5,15.5" fill="#111"/>
+      <polygon points="4.5,9 8.5,8 10,11.5 7.5,15 4,13.5" fill="#111"/>
+    </svg></g></g></g><g data-t="0"><g transform="translate(85 285)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text></g></g><g data-t="1"><g transform="translate(85 55)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="2"><g transform="translate(265 285)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="3"><g transform="translate(265 55)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text></g></g></svg><span><b>Football (soccer):</b> Stop, Look, Pass</span></a>
+      <a class="sport drill" href="/lessons/volleyball/catch-throw-move/"><svg class="lying" viewBox="0 0 550 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="floor" width="100%" height="100%"/><g transform="translate(550 0) rotate(90)"><rect class="court" x="25" y="25" width="200" height="500"/><path class="net" d="M10,275 L240,275"/><path class="net-b" d="M10,275 L240,275"/><circle class="post" cx="10" cy="275" r="6"/><circle class="post" cx="240" cy="275" r="6"/><g data-a="0" class="pass"><path class="way" d="M125,353 L125,210"/><path class="head" d="M125,198 L132.5,213 L117.5,213z"/><g transform="translate(125 278.6) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-a="1" class="run"><path class="way" d="M101.6,393.4 L97.2,395.9 L88.6,401.4 L80.8,407.3 L74.4,413.5 L70,420 L67.8,427.4 L67.1,436 L67.7,445.4 L69.1,455 L70.9,464.3 L72.7,472.7 L72.8,473.2"/><path class="head" d="M75,485 L64.8,471.7 L79.5,468.9z"/><g transform="translate(67.6 429.7) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">2</text></g></g><g data-a="2" class="run"><path class="way" d="M148.4,456.6 L153.4,453.7 L162.1,448.2 L169.9,442.3 L176.1,436.2 L180,430 L181.4,423 L180.8,415 L178.8,406.3 L175.9,397.5 L172.6,389 L169.3,381.2 L169.3,381.2"/><path class="head" d="M165,370 L177.5,381.2 L163.5,386.7z"/></g><g data-a="3" class="pass"><path class="way" d="M130.3,196.5 L157.2,330.8"/><path class="head" d="M159.5,342.5 L149.2,329.3 L163.9,326.4z"/><g transform="translate(142 254.9) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">3</text></g></g><g data-a="4" class="run"><path class="way" d="M148.4,156.6 L152.8,154.1 L161.4,148.6 L169.2,142.7 L175.6,136.5 L180,130 L182.2,122.6 L182.9,114 L182.3,104.6 L180.9,95 L179.1,85.7 L177.3,77.3 L177.2,76.8"/><path class="head" d="M175,65 L185.2,78.3 L170.5,81.1z"/><g transform="translate(182.4 120.3) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">4</text></g></g><g data-a="5" class="run"><path class="way" d="M101.6,93.4 L96.6,96.3 L87.9,101.8 L80.1,107.7 L73.9,113.8 L70,120 L68.6,127 L69.2,135 L71.2,143.7 L74.1,152.5 L77.4,161 L80.7,168.7 L80.7,168.8"/><path class="head" d="M85,180 L72.5,168.8 L86.5,163.3z"/></g><g data-ball="" data-size="1" transform="translate(153 397)"><g class="ball" transform="translate(0 0) rotate(-90)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="white" stroke="#AAA" stroke-width="1.5"/>
+      <path d="M12 1 Q19 5,22 12" stroke="#1B73E8" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M22 12 Q19 19,12 23" stroke="#E84040" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M12 23 Q5 19,2 12" stroke="#F5A623" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M2 12 Q5 5,12 1" stroke="#1B73E8" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg></g></g><g data-t="0"><g transform="translate(125 380) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text></g></g><g data-t="1"><g transform="translate(125 470) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="2"><g transform="translate(125 170) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="3"><g transform="translate(125 80) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text></g></g></g></svg><span><b>Volleyball:</b> Catch, Throw, Move</span></a>
+      <a class="sport drill" href="/lessons/tennis/racket-and-ball/"><svg class="lying" viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="floor" width="100%" height="100%"/><g transform="translate(500 0) rotate(90)"><rect class="court" x="50" y="-25" width="200" height="550"/><path class="net" d="M30,250 L270,250"/><path class="net-b" d="M30,250 L270,250"/><circle class="post" cx="30" cy="250" r="6"/><circle class="post" cx="270" cy="250" r="6"/><g data-a="0" class="pass"><path class="way" d="M105,323 L105,135"/><path class="head" d="M105,123 L112.5,138 L97.5,138z"/><g transform="translate(105 227) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-a="1" class="pass"><path class="way" d="M215,177 L215,365"/><path class="head" d="M215,377 L207.5,362 L222.5,362z"/><g transform="translate(215 273) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-a="2" class="pass"><path class="way" d="M101.8,121.8 L79.7,310.3"/><path class="head" d="M78.3,322.2 L72.6,306.4 L87.5,308.2z"/><g transform="translate(92.4 202) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">2</text></g></g><g data-a="3" class="pass"><path class="way" d="M211.8,378.2 L189.7,189.7"/><path class="head" d="M188.3,177.8 L197.5,191.8 L182.6,193.6z"/><g transform="translate(202.4 298) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">2</text></g></g><g data-a="4" class="pass"><path class="way" d="M75,323 L75,140"/><path class="head" d="M75,128 L82.5,143 L67.5,143z"/><g transform="translate(75 229.4) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">3</text></g></g><g data-a="5" class="pass"><path class="way" d="M185,177 L185,360"/><path class="head" d="M185,372 L177.5,357 L192.5,357z"/><g transform="translate(185 270.6) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">3</text></g></g><g data-ball="" data-size="1" transform="translate(133 367)"><g class="ball" transform="translate(0 0) rotate(-90)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="#C6E847" stroke="#9BAF1A" stroke-width="1.5"/>
+      <path d="M2 9 Q8 12,12 12 Q16 12,22 9" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M2 15 Q8 12,12 12 Q16 12,22 15" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg></g></g><g data-t="4"><g transform="translate(243 167)"><g class="ball" transform="translate(0 0) rotate(-90)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="#C6E847" stroke="#9BAF1A" stroke-width="1.5"/>
+      <path d="M2 9 Q8 12,12 12 Q16 12,22 9" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M2 15 Q8 12,12 12 Q16 12,22 15" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg></g></g></g><g data-t="0"><g transform="translate(105 350) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text></g></g><g data-t="1"><g transform="translate(105 95) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="2"><g transform="translate(215 405) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="3"><g transform="translate(215 150) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text></g></g></g></svg><span><b>Tennis:</b> Racket and Ball</span></a>
+      <a class="sport drill" href="/lessons/pickleball/paddle-and-kitchen/"><svg class="lying" viewBox="0 0 410 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="floor" width="100%" height="100%"/><g transform="translate(410 0) rotate(90)"><rect class="court" x="50" y="-70" width="200" height="550"/><rect class="zone" x="50" y="105" width="200" height="100"/><rect class="zone" x="50" y="205" width="200" height="100"/><path class="net" d="M30,205 L270,205"/><path class="net-b" d="M30,205 L270,205"/><circle class="post" cx="30" cy="205" r="6"/><circle class="post" cx="270" cy="205" r="6"/><g transform="translate(277.5 155) rotate(-90)"><text class="label" y="5" text-anchor="middle">kitchen</text></g><g transform="translate(277.5 255) rotate(-90)"><text class="label" y="5" text-anchor="middle">kitchen</text></g><g data-a="0" class="pass"><path class="way" d="M105,313 L105,110"/><path class="head" d="M105,98 L112.5,113 L97.5,113z"/><g transform="translate(105 209.8) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-a="1" class="pass"><path class="way" d="M215,97 L215,300"/><path class="head" d="M215,312 L207.5,297 L222.5,297z"/><g transform="translate(215 200.2) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">1</text></g></g><g data-a="2" class="pass"><path class="way" d="M102,96.8 L79.4,300.2"/><path class="head" d="M78.1,312.2 L72.3,296.4 L87.2,298.1z"/><g transform="translate(86.2 239) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">2</text></g></g><g data-a="3" class="pass"><path class="way" d="M212,313.2 L189.4,109.8"/><path class="head" d="M188.1,97.8 L197.2,111.9 L182.3,113.6z"/><g transform="translate(196.2 171) rotate(-90)"><circle class="no" r="11"/><text class="no-t" y="5" text-anchor="middle">2</text></g></g><g data-ball="" data-size="1" transform="translate(133 357)"><g class="ball" transform="translate(0 0) rotate(-90)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#F7E32C" stroke="#333" stroke-width="1.5"/><circle cx="12" cy="12" r="1.55" fill="#333"/><circle cx="12" cy="5.6" r="1.55" fill="#333"/><circle cx="17.6" cy="8.8" r="1.55" fill="#333"/><circle cx="17.6" cy="15.2" r="1.55" fill="#333"/><circle cx="12" cy="18.4" r="1.55" fill="#333"/><circle cx="6.4" cy="15.2" r="1.55" fill="#333"/><circle cx="6.4" cy="8.8" r="1.55" fill="#333"/></svg></g></g><g data-t="4"><g transform="translate(243 87)"><g class="ball" transform="translate(0 0) rotate(-90)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#F7E32C" stroke="#333" stroke-width="1.5"/><circle cx="12" cy="12" r="1.55" fill="#333"/><circle cx="12" cy="5.6" r="1.55" fill="#333"/><circle cx="17.6" cy="8.8" r="1.55" fill="#333"/><circle cx="17.6" cy="15.2" r="1.55" fill="#333"/><circle cx="12" cy="18.4" r="1.55" fill="#333"/><circle cx="6.4" cy="15.2" r="1.55" fill="#333"/><circle cx="6.4" cy="8.8" r="1.55" fill="#333"/></svg></g></g></g><g data-t="0"><g transform="translate(105 340) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text></g></g><g data-t="1"><g transform="translate(105 70) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="2"><g transform="translate(215 340) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="3"><g transform="translate(215 70) rotate(-90)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text></g></g></g></svg><span><b>Pickleball:</b> Paddle and Kitchen</span></a>
+    </div>
+    <p class="pe-all"><a class="btn btn-ghost" href="/lessons/">See All 20 Lessons</a> <span>The other 15 come with Pro.</span></p>
   </div>
 </section>
 
 <section class="sp-section pe-courts">
   <div class="container">
-    <p>Or open one of these courts now:</p>
+    <p>Look at every court. The first one you use stays free.</p>
     <div class="sports">
-      <a class="sport" href="/app?court=basketball_half"><img src="/assets/courts/basketball_half.svg" width="150" height="90" alt=""><span>Basketball</span></a>
-      <a class="sport" href="/app?court=volleyball"><img src="/assets/courts/volleyball.svg" width="150" height="90" alt=""><span>Volleyball</span></a>
-      <a class="sport" href="/app?court=football_full"><img src="/assets/courts/football_full.svg" width="150" height="90" alt=""><span>Football / Soccer</span></a>
-      <a class="sport" href="/app?court=netball"><img src="/assets/courts/netball.svg" width="150" height="90" alt=""><span>Netball</span></a>
-      <a class="sport" href="/app?court=handball"><img src="/assets/courts/handball.svg" width="150" height="90" alt=""><span>Handball</span></a>
-      <a class="sport" href="/app?court=badminton_singles"><img src="/assets/courts/badminton_singles.svg" width="150" height="90" alt=""><span>Badminton</span></a>
+      <a class="sport" href="/app?court=basketball_half" data-us="basketball_half|Basketball"><img src="/assets/courts/basketball_half.svg" width="150" height="90" alt="" loading="lazy"><span>Basketball</span></a>
+      <a class="sport" href="/app?court=volleyball" data-us="football_full|Soccer"><img src="/assets/courts/volleyball.svg" width="150" height="90" alt="" loading="lazy"><span>Volleyball</span></a>
+      <a class="sport" href="/app?court=football_full" data-us="volleyball|Volleyball"><img src="/assets/courts/football_full.svg" width="150" height="90" alt="" loading="lazy"><span>Football / Soccer</span></a>
+      <a class="sport" href="/app?court=netball" data-us="pickleball|Pickleball"><img src="/assets/courts/netball.svg" width="150" height="90" alt="" loading="lazy"><span>Netball</span></a>
+      <a class="sport" href="/app?court=rugby_union" data-us="american_football|American Football"><img src="/assets/courts/rugby_union.svg" width="150" height="90" alt="" loading="lazy"><span>Rugby</span></a>
+      <a class="sport" href="/app?court=badminton_singles" data-us="badminton_singles|Badminton"><img src="/assets/courts/badminton_singles.svg" width="150" height="90" alt="" loading="lazy"><span>Badminton</span></a>
     </div>
-    <p><a href="/sports/">See all 33 sports</a></p>
+    <p><a href="/sports/">See all 34 sports</a></p>
   </div>
 </section>
 
@@ -442,7 +555,7 @@
     <div class="container">
       <div class="section-header">
         <h2>Ready-Made Plays for Your Next Class</h2>
-        <p>Watch six plays move, step by step, free. You can change the ones on your free court.</p>
+        <p>225 ready-made plays in 34 sports, at least five in each. Watch these six plays move, step by step, free. You can change the ones on your free court.</p>
       </div>
       <div class="plays-grid">
         <div class="play-card">
@@ -590,30 +703,32 @@
       <div class="plan">
         <h3 class="plan-name">Free</h3>
         <p class="price"><b id="free-price">€0</b></p>
-        <a href="/app?courts=1" class="btn btn-ghost">Start Drawing Free</a>
+        <a href="/app?courts=pe" class="btn btn-ghost">Start Drawing Free</a>
         <ul>
           <li>One court of your choice. Basketball and football: half and full court.</li>
           <li>3 saved plays</li>
           <li>1 session: plan your lesson, start it on court, send it by link</li>
-          <li>Watch 2 plays in each of 15 sports move, step by step</li>
+          <li>Watch 2 plays in each of 34 sports move, step by step</li>
           <li>Every ready-made play to open</li>
           <li>Share a one-step play by link</li>
           <li>Pictures with a small CourtDraw mark</li>
+          <li>5 ready-made PE lessons</li>
           <li>Match Day and Match Chart</li>
         </ul>
       </div>
-      <div class="plan pro">
+      <div class="plan pro" id="pro-plan">
         <h3 class="plan-name">Pro</h3>
         <p class="price" id="pro-price"><b>€6</b> / month</p>
         <a href="/login.html?checkout=proMonthly" class="btn btn-primary" id="btn-pro-plan">Start 7-Day Free Trial</a>
         <ul>
           <li>All 38 courts</li>
-          <li>Watch all 122 plays move, step by step</li>
+          <li>Watch all 225 plays move, step by step</li>
           <li>Unlimited sessions</li>
           <li>Unlimited saved plays</li>
-          <li>Change every ready-made play</li>
+          <li>Change every ready-made play, at least five per sport</li>
           <li>Animate your own plays, up to 5 steps</li>
           <li>Pictures without the mark, and PDF</li>
+          <li>All 20 ready-made PE lessons</li>
         </ul>
       </div>
       <div class="plan">
@@ -665,8 +780,8 @@
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Ready for Your Next Class?</h2>
-    <p>Free on one court. No account, no card.</p>
-    <a href="/app?courts=1" class="btn btn-primary btn-lg">Draw Your First Play</a>
+    <p>Five lessons and one court are free. No account, no card.</p>
+    <a href="/app?courts=pe" class="btn btn-primary btn-lg">Draw Your First Play</a>
   </div>
 </section>
 
@@ -691,7 +806,7 @@
 </svg></div>
           CourtDraw
         </a>
-        <p>The tactics board for every coach. Draw plays for 33 sports in your browser — free, fast, and offline-ready.</p>
+        <p>The tactics board for every coach. Draw plays for 34 sports in your browser — free, fast, and offline-ready.</p>
       </div>
       <div class="footer-col">
         <h3>Sports</h3>
@@ -746,7 +861,7 @@ addEventListener('load', function () {
   s.src = '/src/play-motion.js';
   s.onload = function () {
     var motion = playMotion({ moves: moves, read: moves.read, svgs: [].slice.call(picture.querySelectorAll('[data-moves]')), show: function (now) {
-      says.forEach(function (p, i) { p.classList.toggle('now', i === now.at); });
+      says.forEach(function (p, i) { p.classList.toggle('now', now.at >= p.dataset.from && now.at <= p.dataset.to); });
       again.classList.toggle('on', now.over && !now.playing);
     } });
     picture.classList.add('ready');
@@ -808,6 +923,10 @@ addEventListener('load', function () {
       ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
       ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone));
     if (country) { currentCurrency = COUNTRY_TO_CURRENCY[country[0]]; renderPricing(); }
+    // The courts of American schools. Without this script the other six stay.
+    if (country && country[0] === 'US') document.querySelectorAll('.pe-courts .sport').forEach(a => {
+      const [id, name] = a.dataset.us.split('|'); a.href = '/app?court=' + id; a.querySelector('img').src = '/assets/courts/' + id + '.svg'; a.querySelector('span').textContent = name;
+    });
   })();
 </script>
 
