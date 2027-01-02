@@ -20,6 +20,8 @@
 const admin = require('firebase-admin');
 const { realLoadCount } = require('./_play-count');
 const { isOldPlay } = require('./_old-plays');
+const { authorKey } = require('./_author-key');
+const { SORRY } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -103,8 +105,8 @@ exports.handler = async (event) => {
       } else {
         authorName = p._rawAuthorName || 'Coach';
       }
-      const { _rawAuthorName, ...rest } = p;
-      return { ...rest, authorName };
+      const { _rawAuthorName, authorUid, ...rest } = p;
+      return { ...rest, authorName, authorKey: authorKey(authorUid) };
     });
 
     return {
@@ -118,6 +120,6 @@ exports.handler = async (event) => {
 
   } catch (err) {
     console.error('get-community-plays error:', err);
-    return { statusCode: 500, body: 'Internal error: ' + (err.message || String(err)) };
+    return { statusCode: 500, body: SORRY };
   }
 };

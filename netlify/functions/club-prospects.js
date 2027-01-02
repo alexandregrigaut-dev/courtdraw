@@ -51,6 +51,7 @@
  */
 
 const admin = require('firebase-admin');
+const { SORRY } = require('./_answers');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -238,7 +239,7 @@ exports.handler = async (event) => {
     } while (pageToken);
   } catch (err) {
     console.error('club-prospects failed:', err.message);
-    return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
+    return { statusCode: 500, body: JSON.stringify({ error: SORRY }) };
   }
 
   const sharedDomains = [];

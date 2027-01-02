@@ -29,6 +29,7 @@
 // upgrade must not be able to change the API version we speak.
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2026-09-30.endive' });
 const { db, adminAuth } = require('./_admin-init');
+const { SORRY } = require('./_answers');
 
 const iso = (unixSeconds) =>
   typeof unixSeconds === 'number' && unixSeconds > 0
@@ -140,7 +141,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 500,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ error: e.message, counts, partial: true }, null, 2),
+      body: JSON.stringify({ error: SORRY, counts, partial: true }, null, 2),
     };
   }
 

@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <!-- The code of the club comes behind the # of the invitation. It is taken out of the address before anything else reads that, and kept for this tab, so that it is still there after signing in by email. -->
+  <script>(function(){
+    var found = /^#code=([A-Za-z0-9]{4,8})$/.exec(location.hash), club = new URLSearchParams(location.search).get('c'), kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem('courtdraw_club_invite')); } catch (e) {}
+    if (found) {
+      kept = { club: club, code: found[1].toUpperCase() };
+      try { sessionStorage.setItem('courtdraw_club_invite', JSON.stringify(kept)); } catch (e) {}
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    window.__inviteCode = kept && kept.club === club ? kept.code : '';
+  })();</script>
   <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
   <script src="/src/privacy-choice.js"></script>
@@ -104,7 +115,7 @@ body.pc-centered > .card { margin-top: 24px; }
 <div class="card" id="code-card" style="display:none">
   <div class="club-icon">🔑</div>
   <div class="card-title">Enter Club Code</div>
-  <div class="card-sub">Type the 6-character code your Club Admin shared with you, then sign in to join.</div>
+  <div class="card-sub" id="code-sub">Type the 6-character code your Club Admin shared with you, then sign in to join.</div>
   <input type="text" id="code-input" placeholder="ABC123"
     maxlength="8" autocapitalize="characters" spellcheck="false"
     style="width:100%;padding:14px 18px;border-radius:10px;
@@ -165,6 +176,17 @@ body.pc-centered > .card { margin-top: 24px; }
     emailLink.href = `/login.html?next=${encodeURIComponent(location.href)}`;
   }
 
+  // An invitation carries the code of the club. When it has none, or an older
+  // one, the coach types it here.
+  let clubName = '';
+  function askForCode(why) {
+    document.getElementById('code-sub').textContent = `${why} Type the club code to join ${clubName || 'the club'}: your Club Admin has it.`;
+    const link = document.getElementById('code-email-link');
+    if (link && emailLink) link.href = emailLink.href;
+    if (link && auth.currentUser) link.style.display = 'none';
+    show('code-card');
+  }
+
   // No club ID in URL → show the manual code entry card
   if (!clubId) {
     show('code-card');
@@ -176,8 +198,10 @@ body.pc-centered > .card { margin-top: 24px; }
       .then(async res => {
         if (!res.ok) { show('invalid-card'); return; }
         const club = await res.json();
-        document.getElementById('club-name-display').textContent = club.clubName || 'Club Library';
-        show('join-card');
+        clubName = club.clubName || '';
+        document.getElementById('club-name-display').textContent = clubName || 'Club Library';
+        if (window.__inviteCode) show('join-card');
+        else askForCode("You're invited!");
 
         // Check if already signed in
         onAuthStateChanged(auth, async user => {
@@ -192,6 +216,7 @@ body.pc-centered > .card { margin-top: 24px; }
               if (btn) btn.innerHTML = 'Join Club Library';
               const emailLink = document.getElementById('email-signin-link');
               if (emailLink) emailLink.style.display = 'none';
+              document.getElementById('code-email-link').style.display = 'none';
             }
           } catch { /* already showing join-card, that's fine */ }
         });
@@ -294,12 +319,20 @@ body.pc-centered > .card { margin-top: 24px; }
       const res = await fetch('/.netlify/functions/join-club', {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clubId })
+        body: JSON.stringify({ clubId, code: window.__inviteCode })
       });
 
       if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || 'Failed to join club');
+        const { error, needCode } = await res.json().catch(() => ({}));
+        if (needCode) {
+          try { sessionStorage.removeItem('courtdraw_club_invite'); } catch {}
+          btn.disabled = false;
+          btn.textContent = 'Join Club Library';
+          status.textContent = '';
+          askForCode('This link is from before your club got a new code.');
+          return;
+        }
+        throw new Error(error);
       }
 
       show('success-card');

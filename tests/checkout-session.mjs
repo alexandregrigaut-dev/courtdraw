@@ -147,6 +147,12 @@ const post = (body, { auth = 'Bearer tok' } = {}) => handler({
   body: JSON.stringify(body),
 });
 
+async function postAndLog(body) {
+  const was = console.error; let log = '';
+  console.error = (...a) => { log += a.join(' ') + '\n'; };
+  try { return { res: await post(body), get log() { return log; } }; } finally { console.error = was; }
+}
+
 // ── The regression ────────────────────────────────────────────────────────────
 
 test('a signed-in coach can actually reach Stripe', async () => {
@@ -241,15 +247,14 @@ test('a rejected token is refused', async () => {
 test('a Stripe failure is reported, not swallowed as success', async () => {
   // How this bug reached a customer: the function did report it correctly. The
   // browser turned the 500 into a toast and GA4 recorded nothing, so nobody
-  // saw it — but the status and Stripe's own message must keep coming back, or
-  // the next breakage is invisible too. The customer who reported this one read
-  // the message out of his browser console; that is the only reason we know.
+  // saw it. The status must keep coming back, and Stripe's own message must be
+  // in the log, where we look; the browser gets a sentence for a person.
   resetWorld();
   stripeFailsWith = 'Some future parameter is no longer supported';
-  const res = await post({ priceId: 'price_pro_m' });
+  const { res, log } = await postAndLog({ priceId: 'price_pro_m' });
   assert(res.statusCode === 500, `a Stripe rejection must surface as 500, got ${res.statusCode}`);
-  assert(JSON.parse(res.body).error === 'Some future parameter is no longer supported',
-    `Stripe's message must reach the browser, got ${res.body}`);
+  assert(log.includes(stripeFailsWith), `Stripe's message must be in the log, got ${log}`);
+  assert(/^[A-Z].*\.$/.test(JSON.parse(res.body).error) && !res.body.includes(stripeFailsWith), res.body);
 });
 
 test('a missing priceId is a bad request', async () => {
@@ -331,10 +336,10 @@ test('any other Stripe error is reported, not retried', async () => {
   resetWorld();
   userDoc = { plan: 'free', stripeCustomerId: 'cus_existing' };
   stripeFailsWith = 'Your card was declined';
-  const res = await post({ priceId: 'price_pro_m' });
+  const { res, log } = await postAndLog({ priceId: 'price_pro_m' });
   assert(res.statusCode === 500, `expected 500, got ${res.statusCode}`);
   assert(createCalls.length === 1, `must not retry, got ${createCalls.length} attempts`);
-  assert(JSON.parse(res.body).error === 'Your card was declined', 'the real message must survive');
+  assert(log.includes('Your card was declined'), 'the real message must be in the log');
 });
 
 // ── Every Stripe client speaks a pinned API version ───────────────────────────

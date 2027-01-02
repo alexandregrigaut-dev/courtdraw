@@ -1,6 +1,7 @@
 // Returns all coach notes / comments for a club tactic.
 // Access: any member of the club that owns the tactic.
 const admin = require('firebase-admin');
+const { SORRY } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -67,6 +68,6 @@ exports.handler = async (event) => {
     };
   } catch (err) {
     console.error('get-tactic-comments error:', err);
-    return { statusCode: 500, body: 'Internal error: ' + (err.message || String(err)) };
+    return { statusCode: 500, body: SORRY };
   }
 };

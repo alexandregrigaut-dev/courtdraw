@@ -1544,7 +1544,7 @@ test('login.html reports the real code too', async () => {
 
 // join-club.html creates accounts too, and has two buttons that do it.
 for (const [card, url, before] of [
-  ['invite', '/join-club.html?c=club_1', null],
+  ['invite', '/join-club.html?c=club_1#code=ABC123', null],
   ['code',   '/join-club.html', p => p.fill('#code-input', 'ABC123')],
 ]) {
   const btn = card === 'invite' ? '#join-btn' : '#code-card .btn-accent';

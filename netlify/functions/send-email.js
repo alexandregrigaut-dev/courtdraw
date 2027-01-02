@@ -17,6 +17,7 @@ const { recordEmailFailure } = require('./_email-budget');
 const LIBRARY = require('../../tactics-library.js');   // the emails count the ready-made plays here
 const COUNTS = require('./_counts.js');                 // courts and Match Day sports, written by scripts/sync-plays.mjs
 const SETTINGS = require('./_email-settings');
+const { SORRY } = require('./_answers');
 const librarySports = () => new Set(LIBRARY.map(play => play.sport)).size;
 
 const FROM     = 'CourtDraw <hello@courtdraw.app>';
@@ -823,7 +824,8 @@ exports.handler = async (event) => {
     if (refused) return refused;
     return { statusCode: 200, body: JSON.stringify({ sent: true }) };
   } catch (err) {
-    return { statusCode: 500, body: `Email error: ${err.message}` };
+    console.error(`[email] ${template} could not be sent:`, err);
+    return { statusCode: 500, body: SORRY };
   }
 };
 

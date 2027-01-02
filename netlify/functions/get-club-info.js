@@ -24,6 +24,7 @@ exports.handler = async (event) => {
       body: JSON.stringify({ clubId, clubName: d.clubName || d.name || 'Club Library' })
     };
   } catch (e) {
+    console.error('get-club-info error:', e);
     return { statusCode: 500, body: 'Server error' };
   }
 };

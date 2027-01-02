@@ -45,6 +45,7 @@ const db = admin.firestore();
 
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
 const { hasPaidPlan, hasSession, mustRest, LAST_SENT } = require('./_email-people');
+const { SORRY } = require('./_answers');
 
 const DAY_MS    = 24 * 60 * 60 * 1000;
 const NO_PLAYS_AGE    = 14 * DAY_MS;   // how old the account must be for each
@@ -168,6 +169,6 @@ exports.handler = async () => {
     return { statusCode: 200, body: JSON.stringify({ processed, sent, skipped }) };
   } catch (err) {
     console.error('[reengagement] Fatal error:', err.message);
-    return { statusCode: 500, body: err.message };
+    return { statusCode: 500, body: SORRY };
   }
 };

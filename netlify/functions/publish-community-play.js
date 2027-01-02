@@ -28,11 +28,12 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 const { validatePlay, LIMITS } = require('./_play-validate');
+const { guarded } = require('./_answers');
 
 // The name usernames are given in set-username.js.
 const validUsername = (v) => typeof v === 'string' && /^[a-z0-9_]{3,30}$/.test(v);
 
-exports.handler = async (event) => {
+exports.handler = guarded('publish-community-play', async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
@@ -94,7 +95,7 @@ exports.handler = async (event) => {
     console.error('publish-community-play error:', err);
     return { statusCode: 500, body: 'Something went wrong on our side. Please try again.' };
   }
-};
+});
 
 function _tacticTypeToCat(tacticType) {
   const map = { offensive: 'Offense', defensive: 'Defense', set_play: 'Set Play', transition: 'Transition', other: 'Other' };

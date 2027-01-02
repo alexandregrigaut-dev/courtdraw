@@ -51,6 +51,10 @@ Module._load = function (request) {
   if (request === 'firebase-admin') {
     return { apps: [{}], credential: { cert: () => ({}) }, firestore: store, auth: () => ({
       verifyIdToken: async (t) => { if (t !== 'good') throw new Error('bad token'); return account; },
+      getUserByEmail: async (email) => {
+        if (email.startsWith('nobody')) throw Object.assign(new Error('none'), { code: 'auth/user-not-found' });
+        return { uid: 'u1', email };
+      },
       generatePasswordResetLink: async (email) => {
         if (email.startsWith('nobody')) throw Object.assign(new Error('none'), { code: 'auth/user-not-found' });
         return 'https://example.com/__/auth/action?mode=resetPassword&oobCode=x';

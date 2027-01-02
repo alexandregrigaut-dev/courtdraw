@@ -49,13 +49,7 @@ const PLAN_BY_PRICE = {
 // happens and the sequence degrades to one notice plus the final.
 const DUNNING_NOTICE_ATTEMPTS = new Set([1, 5]);
 
-// Generate a 6-char alphanumeric club join code (no ambiguous chars)
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function generateClubCode() {
-  return Array.from({ length: 6 }, () =>
-    CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]
-  ).join('');
-}
+const { generateClubCode } = require('./_club-code');
 
 // Returns true when send-email accepted the mail, false otherwise. It never
 // throws, and that is deliberate rather than lazy.

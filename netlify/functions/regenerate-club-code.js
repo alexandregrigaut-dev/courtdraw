@@ -14,16 +14,10 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-// Characters chosen to avoid visual ambiguity (no 0/O, 1/I/L)
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const { generateClubCode } = require('./_club-code');
+const { guarded } = require('./_answers');
 
-function generateCode() {
-  return Array.from({ length: 6 }, () =>
-    CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]
-  ).join('');
-}
-
-exports.handler = async (event) => {
+exports.handler = guarded('regenerate-club-code', async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
@@ -47,7 +41,7 @@ exports.handler = async (event) => {
   }
 
   const clubId  = userData.clubId || ('club_' + uid);
-  const newCode = generateCode();
+  const newCode = generateClubCode();
 
   await db.collection('clubs').doc(clubId).update({ clubCode: newCode });
 
@@ -55,4 +49,4 @@ exports.handler = async (event) => {
     statusCode: 200,
     body: JSON.stringify({ ok: true, clubCode: newCode })
   };
-};
+});

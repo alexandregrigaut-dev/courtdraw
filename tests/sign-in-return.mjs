@@ -127,7 +127,7 @@ test('email, a new account and Google all follow the same rule', async () => {
 });
 
 test('a club invitation comes back to the same invitation', async () => {
-  const v = await visit('/join-club.html?c=club_1&from=team');
+  const v = await visit('/join-club.html?c=club_1&from=team#code=ABC123');
   await v.page.click('#email-signin-link');
   await v.page.fill('#signin-email', 'coach@example.com');
   await v.page.fill('#signin-password', 'password1');

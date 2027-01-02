@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const { guarded } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -10,7 +11,7 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-exports.handler = async (event) => {
+exports.handler = guarded('leave-club', async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
 
   const authHeader = event.headers.authorization || '';
@@ -51,4 +52,4 @@ exports.handler = async (event) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ok: true })
   };
-};
+});

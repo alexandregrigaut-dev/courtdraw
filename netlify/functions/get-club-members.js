@@ -3,6 +3,7 @@
 // Reads the clubs/{clubId}/members subcollection, then enriches each
 // entry with the user's email and join date from their Firestore profile.
 const admin = require('firebase-admin');
+const { guarded } = require('./_answers');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -15,7 +16,7 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-exports.handler = async (event) => {
+exports.handler = guarded('get-club-members', async (event) => {
   if (event.httpMethod !== 'GET') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
@@ -98,4 +99,4 @@ exports.handler = async (event) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ members, clubId, clubName, logoUrl })
   };
-};
+});

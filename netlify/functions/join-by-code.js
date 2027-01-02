@@ -14,8 +14,10 @@ if (!admin.apps.length) {
   });
 }
 const db = admin.firestore();
+const { guarded } = require('./_answers');
+const { normalizeCode, mayTryCode, TOO_MANY } = require('./_club-code');
 
-exports.handler = async (event) => {
+exports.handler = guarded('join-by-code', async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
@@ -44,7 +46,8 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'Enter a valid club code.' }) };
   }
 
-  const normalized = code.trim().toUpperCase();
+  const normalized = normalizeCode(code);
+  if (!await mayTryCode(db, event, uid)) return TOO_MANY;
 
   // Look up the club by its code (indexed single-field equality query)
   const clubsSnap = await db.collection('clubs')
@@ -112,4 +115,4 @@ exports.handler = async (event) => {
     statusCode: 200,
     body: JSON.stringify({ ok: true, clubId, clubName: resolvedClubName })
   };
-};
+});

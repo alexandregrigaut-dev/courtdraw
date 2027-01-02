@@ -3,6 +3,7 @@
 // to any hosting service and pastes the URL here.
 // Only the club owner can update the logo.
 const admin = require('firebase-admin');
+const { guarded } = require('./_answers');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -20,7 +21,7 @@ function isValidUrl(s) {
   try { return /^https?:\/\/.+/.test(s); } catch { return false; }
 }
 
-exports.handler = async (event) => {
+exports.handler = guarded('update-club-logo', async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
@@ -68,4 +69,4 @@ exports.handler = async (event) => {
     statusCode: 200,
     body: JSON.stringify({ ok: true })
   };
-};
+});

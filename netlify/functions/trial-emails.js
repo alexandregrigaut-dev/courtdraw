@@ -32,6 +32,7 @@ const db = admin.firestore();
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
 const { hasSession, mustRest, LAST_SENT } = require('./_email-people');
 const { trialFacts } = require('./_trial-facts');
+const { SORRY } = require('./_answers');
 
 const DAYS = [2, 3];
 const dayOf = ms => Math.floor(ms / 864e5);   // UTC
@@ -87,6 +88,6 @@ exports.handler = async () => {
     return { statusCode: 200, body: JSON.stringify({ sent, skipped }) };
   } catch (err) {
     console.error('Trial emails:', err.message);
-    return { statusCode: 500, body: err.message };
+    return { statusCode: 500, body: SORRY };
   }
 };

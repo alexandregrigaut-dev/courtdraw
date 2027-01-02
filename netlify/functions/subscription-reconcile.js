@@ -48,6 +48,7 @@ const db = admin.firestore();
 // Pinned on purpose — see the note in create-checkout-session.js. An SDK
 // upgrade must not be able to change the API version we speak.
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2026-09-30.endive' });
+const { SORRY } = require('./_answers');
 
 // A subscription in any of these states still entitles the customer to
 // access. past_due and unpaid are deliberately included: nothing in this app
@@ -173,7 +174,7 @@ exports.handler = async (event) => {
     } while (pageToken);
   } catch (err) {
     console.error('subscription-reconcile failed:', err.message);
-    return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
+    return { statusCode: 500, body: JSON.stringify({ error: SORRY }) };
   }
 
   const report = {

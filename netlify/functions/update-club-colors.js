@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const { guarded } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -10,7 +11,7 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-exports.handler = async (event) => {
+exports.handler = guarded('update-club-colors', async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
   const authHeader = event.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
@@ -35,4 +36,4 @@ exports.handler = async (event) => {
   if (teamColorB) update.teamColorB = teamColorB;
   await db.collection('clubs').doc(clubId).update(update);
   return { statusCode: 200, body: JSON.stringify({ ok: true }) };
-};
+});

@@ -6,12 +6,13 @@ const { Resend } = require('resend');
 const { db, adminAuth } = require('./_admin-init');
 const { recordEmailFailure } = require('./_email-budget');
 const { WITHDRAWAL_ON, customerStatus, requestId, buildRequest, publicView, sendEmails } = require('./_withdrawal');
+const { guarded } = require('./_answers');
 
 const answer = (statusCode, body) => ({
   statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body),
 });
 
-exports.handler = async (event) => {
+exports.handler = guarded('withdraw', async (event) => {
   if (!WITHDRAWAL_ON) return answer(404, { error: 'not_found' });
   if (event.httpMethod !== 'GET' && event.httpMethod !== 'POST') return answer(405, { error: 'method' });
 
@@ -54,4 +55,4 @@ exports.handler = async (event) => {
       (kind, code) => recordEmailFailure(db, `withdrawal_${kind}`, code));
   } catch (e) { console.error('[withdrawal] could not save the email result:', e.message); }
   return answer(200, { request: publicView(ref.id, request) });
-};
+});
