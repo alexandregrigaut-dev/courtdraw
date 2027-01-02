@@ -1,5 +1,6 @@
 const admin = require('firebase-admin');
 const { guarded } = require('./_answers');
+const { leavePlace } = require('./_club-place');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -27,25 +28,15 @@ exports.handler = guarded('leave-club', async (event) => {
   const userSnap = await db.collection('users').doc(uid).get();
   const userData = userSnap.exists ? userSnap.data() : {};
 
-  if (!userData.clubId) {
+  // Somebody with a club of their own leaves the other one.
+  const clubId = userData.memberOfClubId || userData.clubId;
+  if (!clubId) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Not a member of any club' }) };
   }
-  if (userData.plan === 'club') {
+  if (userData.plan === 'club' && !userData.memberOfClubId) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Club owners cannot leave their own club. Cancel your subscription to close the club.' }) };
   }
-
-  const clubId = userData.clubId;
-  const FieldValue = admin.firestore.FieldValue;
-
-  // Strip club membership from user doc
-  await db.collection('users').doc(uid).update({
-    clubId:     FieldValue.delete(),
-    clubMember: FieldValue.delete(),
-    clubName:   FieldValue.delete(),
-  });
-
-  // Remove from club's members sub-collection
-  await db.collection('clubs').doc(clubId).collection('members').doc(uid).delete();
+  await leavePlace(admin, uid, clubId);
 
   return {
     statusCode: 200,

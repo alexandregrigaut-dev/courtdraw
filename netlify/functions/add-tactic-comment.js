@@ -3,6 +3,7 @@
 // Limits: text max 500 chars; 50 comments per tactic.
 const admin = require('firebase-admin');
 const { SORRY } = require('./_answers');
+const { clubOf } = require('./_club-place');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -34,8 +35,7 @@ exports.handler = async (event) => {
     const userSnap = await db.collection('users').doc(uid).get();
     const userData = userSnap.exists ? userSnap.data() : {};
     const hasAccess = userData.plan === 'club' || userData.clubMember === true;
-    const clubId    = userData.memberOfClubId || userData.clubId ||
-                      (userData.plan === 'club' ? 'club_' + uid : null);
+    const clubId    = clubOf(userData, uid);
     if (!hasAccess || !clubId) return { statusCode: 403, body: 'Club access required' };
 
     let tacticId, text;

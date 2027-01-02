@@ -4,6 +4,7 @@
 //   - Club members (coaches) can delete only tactics they authored (authorUid === uid).
 const admin = require('firebase-admin');
 const { SORRY } = require('./_answers');
+const { clubOf } = require('./_club-place');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -31,11 +32,10 @@ exports.handler = async (event) => {
     const userData = userSnap.exists ? userSnap.data() : {};
 
     // Resolve which club this user belongs to (mirrors save-club-tactic / get-club-tactics)
-    const clubId = userData.memberOfClubId || userData.clubId ||
-                   (userData.plan === 'club' ? 'club_' + uid : null);
+    const clubId = clubOf(userData, uid);
     // isOwner: has club plan AND is not acting as a member of another club
-    const isOwner  = userData.plan === 'club' && !userData.memberOfClubId;
-    const isMember = userData.clubMember === true || isOwner;
+    const isOwner  = userData.plan === 'club' && clubId !== userData.memberOfClubId;
+    const isMember = userData.clubMember === true || userData.plan === 'club';
     if (!isMember || !clubId) return { statusCode: 403, body: 'Club access required' };
 
     let tacticId;

@@ -74,7 +74,7 @@ exports.handler = guarded('join-by-code', async (event) => {
   const userData = userSnap.exists ? userSnap.data() : {};
 
   // Already a member of this club — idempotent OK
-  if (userData.clubId === clubId) {
+  if (userData.clubId === clubId || (userData.clubId && userData.memberOfClubId === clubId)) {
     return {
       statusCode: 200,
       body: JSON.stringify({ ok: true, alreadyMember: true, clubId,
@@ -83,7 +83,7 @@ exports.handler = guarded('join-by-code', async (event) => {
   }
 
   // Club-plan owners can be members of another club, but we don't overwrite their primary clubId
-  const isClubOwner = userData.plan === 'club' && userData.clubId && userData.clubId !== clubId;
+  const isClubOwner = userData.plan === 'club';
 
   // Enforce 10-seat cap (owners joining as cross-club members also count toward the cap)
   const membersSnap = await db.collection('clubs').doc(clubId).collection('members').get();
@@ -96,8 +96,8 @@ exports.handler = guarded('join-by-code', async (event) => {
   const resolvedClubName = clubData.clubName || clubData.name || '';
 
   const update = isClubOwner
-    ? { memberOfClubId: clubId }
-    : { clubId, ...(resolvedClubName && { clubName: resolvedClubName }) };
+    ? { clubId: userData.clubId || 'club_' + uid, memberOfClubId: clubId }
+    : { clubId, memberOfClubId: admin.firestore.FieldValue.delete(), ...(resolvedClubName && { clubName: resolvedClubName }) };
 
   // Grant club-member library access to free/pro users
   if (!isClubOwner && (!userData.plan || userData.plan === 'free' || userData.plan === 'pro')) {

@@ -870,7 +870,7 @@ header {
 
   // ── Kick member ───────────────────────────────────────────────────────────
   async function kickMember(memberUid, email, cardEl) {
-    if (!confirm(`Remove ${email} from your club?\n\nThey will lose access to the shared library and club features immediately.`)) return;
+    if (!confirm(`Remove ${email} from your club?\n\nThey will lose access to the shared library and club features immediately. Your club gets a new code, so the invite links you sent before will stop working.`)) return;
     const btn = cardEl.querySelector('.btn-danger');
     btn.disabled = true; btn.textContent = 'Removing…';
     try {
@@ -881,6 +881,11 @@ header {
         body: JSON.stringify({ memberUid })
       });
       if (!res.ok) throw new Error(await res.text());
+      const { clubCode } = await res.json();
+      if (clubCode) {
+        setCodeDisplay(clubCode);
+        showStatus('code-copy-status', '✓ New code. The invite links you sent before no longer work.', false, 20000);
+      }
       // Animate out
       cardEl.style.transition = 'opacity .25s, transform .25s';
       cardEl.style.opacity = '0'; cardEl.style.transform = 'translateX(24px)';

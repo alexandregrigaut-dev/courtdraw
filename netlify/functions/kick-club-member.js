@@ -1,5 +1,7 @@
 const admin = require('firebase-admin');
 const { guarded } = require('./_answers');
+const { generateClubCode } = require('./_club-code');
+const { leavePlace } = require('./_club-place');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -28,34 +30,25 @@ exports.handler = guarded('kick-club-member', async (event) => {
   const adminSnap = await db.collection('users').doc(uid).get();
   const adminData = adminSnap.exists ? adminSnap.data() : {};
   if (adminData.plan !== 'club') return { statusCode: 403, body: 'Club owner access required' };
-  const clubId = adminData.clubId;
-  if (!clubId) return { statusCode: 400, body: 'Admin has no clubId' };
+  const clubId = adminData.clubId || 'club_' + uid;
 
   let memberUid;
   try { ({ memberUid } = JSON.parse(event.body || '{}')); }
   catch { return { statusCode: 400, body: 'Bad JSON' }; }
-  if (!memberUid) return { statusCode: 400, body: 'Missing memberUid' };
+  if (typeof memberUid !== 'string' || !/^[\w-]+$/.test(memberUid)) return { statusCode: 400, body: 'Missing memberUid' };
 
   // Verify the member actually belongs to this club
   const memberRef = db.collection('clubs').doc(clubId).collection('members').doc(memberUid);
   const memberSnap = await memberRef.get();
   if (!memberSnap.exists) return { statusCode: 404, body: 'Member not found in this club' };
 
-  const FieldValue = admin.firestore.FieldValue;
-
-  // Strip club membership from the user document
-  await db.collection('users').doc(memberUid).update({
-    clubId:     FieldValue.delete(),
-    clubMember: FieldValue.delete(),
-    clubName:   FieldValue.delete(),
-  });
-
-  // Remove from club's members sub-collection
-  await memberRef.delete();
+  // The club gets a new code with it: the links sent before carry the old one.
+  const clubCode = generateClubCode();
+  await leavePlace(admin, memberUid, clubId, batch => batch.update(db.collection('clubs').doc(clubId), { clubCode }));
 
   return {
     statusCode: 200,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ok: true })
+    body: JSON.stringify({ ok: true, clubCode })
   };
 });

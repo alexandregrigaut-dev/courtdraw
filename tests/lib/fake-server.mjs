@@ -41,7 +41,7 @@ function list(at, tests = [], max = Infinity) {
 }
 // One change after the other, as the real one promises.
 let line = Promise.resolve();
-const db = { collection: c => list(c), batch: () => ({ set() {}, update() {}, delete() {}, async commit() { check(); } }),
+const db = { collection: c => list(c), batch: () => { const all = []; return { set: (r, d, o) => all.push(() => r.set(d, o)), update: (r, d) => all.push(() => r.update(d)), delete: r => all.push(() => r.delete()), async commit() { check(); const was = structuredClone(world.docs); try { for (const f of all) await f(); } catch (e) { world.docs = was; throw e; } } }; },
   runTransaction(f) { const mine = line.then(() => f({ get: r => r.get(), set: (r, d, o) => write(r.path, d, o && o.merge), update: (r, d) => write(r.path, d, true), delete: r => { delete world.docs[r.path]; } })); line = mine.catch(() => {}); return mine; } };
 const auth = { async verifyIdToken(t) { if (!/^token-/.test(t)) throw new Error('bad token'); return { uid: t.slice(6), email: `${t.slice(6)}@example.com` }; },
   async getUserByEmail(e) { check(); const a = world.accounts[e]; if (!a) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' }); return a; },
