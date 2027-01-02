@@ -229,7 +229,7 @@
     .nav-hamburger svg { display: block; }
     .nav-mobile-menu {
       display: none; flex-direction: column;
-      background: rgba(10,22,40,0.97); backdrop-filter: blur(16px);
+      background: #0a1628;
       border-bottom: 1px solid var(--border);
       padding: 16px 20px 24px;
       position: absolute; top: 64px; left: 0; right: 0; z-index: 99;
@@ -403,7 +403,7 @@
     .acct-btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
     /* ── The page ── */
-    section[id] { scroll-margin-top: 76px; }
+    section[id], #features { scroll-margin-top: 76px; }
     h1, h2 { line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
     h2 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); }
     .part { padding: 36px 0; border-top: 1px solid var(--border); }
@@ -412,6 +412,7 @@
     .part > .container > p { color: #cbd5e1; margin-top: 10px; text-wrap: balance; }
     .part a:not(.btn, .sport, .play) { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .middle { margin-top: 24px; text-align: center; }
+    @media (max-width: 379px) { #plays .middle .btn { padding-left: 12px; padding-right: 12px; } }
     .btn { justify-content: center; min-height: 48px; padding: 12px 26px; font-size: 1rem; }
     a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 
@@ -784,7 +785,7 @@
         <a class="play" href="/plays/american-football/double-slants/"><img src="/assets/plays/amfootball_double_slants.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Double Slants</strong><span>American Football</span></a>
       <!-- /plays -->
     </div>
-    <div class="middle"><a href="/plays/" class="btn btn-ghost">See All Plays</a></div>
+    <div class="middle"><a href="/plays/" class="btn btn-ghost">See All Plays</a> <a style="display:inline-block;padding:12px 0 12px 12px;white-space:nowrap" href="/what-would-you-play/">Take the Quiz</a></div>
   </div>
 </section>
 
@@ -800,6 +801,7 @@
 </section>
 
 <!-- The pictures are taken by scripts/app-pictures.mjs. On a phone the cards are a row to swipe. -->
+<div id="features"></div><!-- the other pages link to /#features -->
 <section class="part dark" id="can" data-marketing>
   <div class="container">
     <h2>What You Can Do With CourtDraw</h2>
