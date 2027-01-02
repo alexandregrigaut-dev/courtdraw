@@ -136,7 +136,7 @@
   const ICONS = { warmup: '🔥', finish: '💬' };
   const board = {
     escHtml: v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), sessionsKey: () => 'courtdraw_lesson_sessions',
-    blockPlay: p => (p.libraryId ? p : null), blockName: p => p.name, mayWatch: () => true, planUnknown: () => false,
+    blockPlay: p => (p.libraryId ? p : null), blockName: p => p.name, blockWords: p => p.note || '', mayWatch: () => true, planUnknown: () => false,
     stepsOf: id => ({ inApp: true, free: true, href: id }), _stepsPage: async id => Number(id.slice(7)), stepsFrom: i => ({ moves: parts[i].moves, read: parts[i].read, drawings: copies(i) }),
     fitDrawing, showToast: () => {}, screenOf: () => document.fullscreenElement || document.webkitFullscreenElement, sessionBuilder: { iconOf: kind => ICONS[kind] || '' },
     setPageColor: () => {},   // this page has the color of the class view
