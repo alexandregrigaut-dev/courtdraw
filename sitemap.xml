@@ -542,7 +542,7 @@
   <!-- plays: scripts/play-pages.mjs -->
   <url>
     <loc>https://courtdraw.app/plays/</loc>
-    <lastmod>2027-01-07</lastmod>
+    <lastmod>2027-01-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1953,6 +1953,66 @@
   <url>
     <loc>https://courtdraw.app/plays/pickleball/lob-recovery-switch-sides/</loc>
     <lastmod>2027-01-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/basketball/floppy-set/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/basketball/dribble-hand-off-into-drive/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/football/pressing-trap-sideline/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/football/zonal-defence-corner/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/volleyball/perimeter-defense/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/tennis/lob-return-net/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/padel/bajada-off-glass/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/handball/5-1-defence/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/american-football/four-verticals/</loc>
+    <lastmod>2027-01-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/plays/ice-hockey/power-play-drop-pass/</loc>
+    <lastmod>2027-01-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
