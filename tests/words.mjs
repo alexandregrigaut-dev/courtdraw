@@ -88,8 +88,8 @@ test('the year at the end of every page is the one of sync-plays.mjs, which writ
   const walk = dir => { for (const f of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) { const at = path.posix.join(dir, f.name); if (/^(node_modules|tests|netlify|match-day|\.)/.test(f.name)) continue; if (f.isDirectory()) walk(at); else if (/\.html$|^generate-.*\.(js|py)$/.test(f.name)) for (const m of read(at).matchAll(/(?:©|&copy;) *(\d{4})/g)) { n++; if (+m[1] !== YEAR) out.push(`${at}: ${m[1]}`); } } };
   walk('.'); none(out); assert(n > 130, `only ${n} pages`); assert(counted('<p>© 2026 CourtDraw. Season 2026, 3 plays.</p>', []) === `<p>© ${YEAR} CourtDraw. Season 2026, 3 plays.</p>`, 'more than the footer changes');
 });
-test('the privacy page says that training sessions are copied to the account', () => {
-  assert(read('privacy.html').includes('When you are signed in, your training sessions are copied to our database too, so that you find them on your other devices.'), 'it does not');
+test('the privacy page says that training sessions are copied to the account with Pro or Club', () => {
+  assert(read('privacy.html').includes('When you are signed in and have Pro or Club, your training sessions are copied to our database too, so that you find them on your other devices.'), 'it does not');
 });
 test('the privacy page says where the reference of an ad goes', () => {
   assert(read('privacy.html').includes('If you come from an ad, its reference in the address goes with you to our next page. We do not save it in our database. Google Analytics and Meta get it only if you accept. If you sign in with Google, Google Firebase receives the address of the page, including this reference.'), 'it does not');

@@ -1,0 +1,209 @@
+{
+  "name": "Three Touches",
+  "sport": "volleyball",
+  "no": 4,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "We play the ball three times, then over the net.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). A net or a rope along the whole hall, 2 metres high.",
+  "equipment": ["15 light volleyballs or soft balls (12 are enough)", "24 cones", "Net or rope, with ribbons so that everybody sees it"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Swing and Hit",
+      "minutes": 6,
+      "text": "Two children share one ball, 4 metres apart. Hold the ball low in one hand. Swing the other arm straight from behind, let the ball go and hit it with the open hand. The partner catches it.",
+      "drawing": { "size": [9, 6.6], "players": { "A": [1.5, 5.5], "B": [2.7, 1.5], "C": [7.5, 1.1], "D": [6.3, 5.1] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C hit the ball underarm (US: underhand) to the partner.",
+          "say": "Swing and hit underarm.",
+          "moves": [{ "pass": { "A": "B", "C": "D" } }]
+        },
+        {
+          "text": "B and D catch it, and the pair walks to another place.",
+          "say": "Catch it. Find a new place.",
+          "moves": [{ "run": { "B": [[3.5, 2], [4, 3.1]], "D": [[5.6, 4.5], [5.1, 3.6]], "A": [[1.1, 4.5], [1, 3.5]], "C": [[8, 2.1], [8.1, 3.1]] } }]
+        },
+        {
+          "text": "Now B and D hit.",
+          "say": "Now B and D hit.",
+          "moves": [{ "pass": { "B": "A", "D": "C" } }]
+        }
+      ],
+      "rules": ["One foot in front: the foot on the side of the hand that holds the ball."],
+      "easier": "Throw the ball underarm with one hand.",
+      "harder": "One step further apart after each catch.",
+      "fewerBalls": "Groups of four share one.",
+      "safety": "Hit only when your partner looks at you.",
+      "class": "Hold it low. Swing straight. Hit it."
+    },
+    {
+      "kind": "drill",
+      "name": "Serve over the Net",
+      "minutes": 8,
+      "text": "A lane 4 metres wide and 10 metres long across the net. Two children on each side, two balls. Start 3 metres from the net.",
+      "drawing": {
+        "size": [5, 11],
+        "court": [0.5, 0.5, 4, 10],
+        "net": [0.2, 5.5, 4.8, 5.5],
+        "players": { "A": [1.4, 8.5], "B": [3.6, 8.5], "C": [3.6, 2.5], "D": [1.4, 2.5] },
+        "ball": ["A", "C"]
+      },
+      "steps": [
+        {
+          "text": "A and C serve underarm over the net.",
+          "say": "Serve underarm.",
+          "moves": [{ "pass": { "A": "D", "C": "B" } }]
+        },
+        {
+          "text": "D and B catch the ball and serve it back.",
+          "say": "Catch it and serve back.",
+          "moves": [{ "pass": { "D": "A", "B": "C" }, "arrow": false }]
+        },
+        {
+          "text": "Two good serves: one step back, up to the back line.",
+          "say": "Two good ones: one step back.",
+          "moves": [{ "shift": { "A": [1.4, 9.7], "B": [3.6, 9.7], "C": [3.6, 1.3], "D": [1.4, 1.3] } }]
+        }
+      ],
+      "rules": ["Let the ball go before you hit it."],
+      "words": "Look at the ball. Swing straight. Follow with your hand.",
+      "easier": "2 metres from the net.",
+      "harder": "Serve to the left or right of your partner.",
+      "five": "Three on one side. They take turns.",
+      "safety": "Serve only when the other side looks. Six lanes side by side along the net, 4 metres wide.",
+      "sheet": "A lane of 4 x 10 metres, two children on each side, two balls. Serve underarm over the net, the partner catches and serves back. Two good serves: one step back."
+    },
+    {
+      "kind": "drill",
+      "name": "Serve, Table, Window",
+      "minutes": 9,
+      "text": "The same lane. A serves underarm. B stands at the back, C and D stand at the net.",
+      "drawing": {
+        "size": [5, 11],
+        "court": [0.5, 0.5, 4, 10],
+        "net": [0.2, 5.5, 4.8, 5.5],
+        "players": { "A": [2.5, 1.6], "B": [2.3, 9], "C": [3.8, 6.9], "D": [1.2, 6.8] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A serves underarm to B.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "One: B plays with the forearms to C.",
+          "say": "One: forearms, to C.",
+          "moves": [{ "pass": "C" }]
+        },
+        {
+          "text": "Two: C plays high with the fingertips to D.",
+          "say": "Two: fingertips, high to D.",
+          "moves": [{ "pass": "D" }]
+        },
+        {
+          "text": "Three: D plays over the net to A. B, C and D move one place on.",
+          "say": "Three: D plays over the net.",
+          "moves": [
+            { "pass": "A" },
+            { "shift": { "D": [[0.9, 8], [1.2, 9.4]], "C": [2.5, 6.8], "B": [[3.5, 8.9], [3.8, 8]] } },
+            { "shift": { "D": [2.3, 9], "C": [1.2, 6.8], "B": [3.8, 6.9] } }
+          ]
+        }
+      ],
+      "rules": ["Count together: “One, two, three!” After six balls another child serves."],
+      "words": "Table. Window. Over.",
+      "easier": "A throws, and C may catch first.",
+      "harder": "A serves to the left or right of B.",
+      "five": "Two children serve in turn.",
+      "safety": "One arm's length from the net. Nobody touches it.",
+      "sheet": "The same lane. A serves underarm. B plays with the forearms to C, C plays high with the fingertips to D, D plays over the net. Then move one place on."
+    },
+    {
+      "kind": "drill",
+      "name": "Keep It Going",
+      "minutes": 8,
+      "text": "The same lane, two against two, but all four are one team. How often does the ball go over the net? Up to three touches on each side, and one may be a catch.",
+      "drawing": {
+        "size": [5, 11],
+        "court": [0.5, 0.5, 4, 10],
+        "net": [0.2, 5.5, 4.8, 5.5],
+        "players": { "A": [1.5, 8.6], "B": [3.6, 6.9], "C": [3.4, 2.6], "D": [1.3, 4.1] },
+        "ball": "C"
+      },
+      "steps": [
+        { "text": "C plays over the net to A.", "moves": [{ "pass": "A" }] },
+        { "text": "A plays to B at the net.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "B plays high. A comes to the net.",
+          "say": "B plays high. A comes.",
+          "moves": [{ "pass": "A", "run": { "A": [1.4, 7] } }]
+        },
+        {
+          "text": "A plays over to C. Count together: one, two, three ...",
+          "say": "A plays over. Count together.",
+          "moves": [{ "pass": "C", "shift": { "B": [[3.9, 8], [3.4, 8.8]] } }]
+        }
+      ],
+      "words": "High balls give you time.",
+      "easier": "Two catches on each side.",
+      "harder": "No catch. Three touches every time.",
+      "five": "Three on one side.",
+      "safety": "Look up, but stop before the net. Call “Mine!”",
+      "sheet": "The same lane, two on each side, all four are one team. How often does the ball go over the net? Up to three touches on each side, one may be a catch."
+    },
+    {
+      "kind": "game",
+      "name": "Mini Volleyball",
+      "minutes": 11,
+      "text": "Three courts side by side, each 7 metres wide and 12 metres long, with the net in the middle. Group plays against group. Four against four, with an underarm serve and up to three touches.",
+      "drawing": {
+        "size": [8.4, 14],
+        "court": [0.7, 1.5, 7, 12],
+        "net": [0.3, 7.5, 8.1, 7.5],
+        "players": { "A": [2.4, 11.6], "B": [6, 11.6], "C": [1.8, 8.9], "D": [6, 8.9], "X1": [4.2, 0.7], "X2": [6.2, 3.3], "X3": [2.2, 5.6], "X4": [6, 6] },
+        "ball": "X1"
+      },
+      "steps": [
+        { "text": "X serves underarm to A.", "moves": [{ "pass": "A" }] },
+        {
+          "text": "One: A plays with the forearms to D at the net.",
+          "say": "One: forearms, to D.",
+          "moves": [{ "pass": "D" }]
+        },
+        {
+          "text": "Two: D plays high with the fingertips to C.",
+          "say": "Two: fingertips, high to C.",
+          "moves": [{ "pass": "C" }]
+        },
+        {
+          "text": "Three: C plays over the net. X must run.",
+          "say": "Three: C plays it over.",
+          "moves": [{ "pass": "X2", "run": { "X2": [4.4, 3.9] } }]
+        }
+      ],
+      "rules": [
+        "Serve underarm, from the back line. It does not reach? Come closer.",
+        "Up to three touches, never two in a row by the same child. In the first round one catch is allowed.",
+        "Every mistake is one point for the other team, whoever served.",
+        "You win the ball back: everybody moves one place on, like a clock, and a new child serves. Three serves in a row at most.",
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+      ],
+      "easier": "Throw the ball in instead of the serve.",
+      "harder": "Three touches: two points.",
+      "five": "The fifth child waits behind the back line and comes in when the team moves on.",
+      "safety": "Call “Mine!” Nobody touches the net or runs under it.",
+      "class": "One, two, three, and over the net.",
+      "sheet": "Three courts of 7 x 12 metres, four against four. Serve underarm, up to three touches, never two in a row by the same child. Win the ball back: everybody moves one place on."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “Which touch was the most important one, and why?” and “What did you call to your team?” Then balls, cones and net away together.",
+      "class": "“Which touch was the most important one, and why?” “What did you call to your team?”",
+      "sheet": "In a circle: “Which touch was the most important one, and why?” “What did you call to your team?” Then balls, cones and net away together."
+    }
+  ]
+}

@@ -81,7 +81,7 @@ async function started(page) {
 }
 const again = async (page, address = '/app?court=basketball_half') => { await page.goto(BASE + address); await started(page); };
 const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width === 1440 ? 'click' : 'tap']();
-const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start session"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
+const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start training"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
 const list = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open').waitFor(); };
 
 const steps = { ...own(13, 'Give and move', 'basketball_half'), phases: [0.3, 0.6, 0.45].map(x => ({ objects: [], tokens: [{ team: 'blue', label: '1', pct: [x, 0.5] }, { team: 'red', label: '2', pct: [0.5, 0.4] }, { team: 'ball', label: '', pct: [x + 0.02, 0.5] }] })) };
@@ -152,7 +152,7 @@ test('back to a block: its minutes go on where they were', async () => {
 for (const how of ['Exit', 'the back gesture', 'Escape', 'Finish']) test(`${how} brings the own board back untouched`, async () => {
   const { ctx, page } = await opened(how === 'Escape' ? 'computer' : 'iPhone', how === 'Finish' ? { storage: at(4) } : {}); await page.evaluate(() => { state.objects.push({ type: 'line', color: '#fff', lineWidth: 4, points: [[100, 100], [300, 300]] }); saveCurrentPhase(); syncCanvas(); }); const before = await board(page), length = await page.evaluate(() => history.length);
   await start(page); if (how !== 'Finish') { await next(page); await next(page); await drawn(page); } how === 'Exit' ? await press(page, '.sr-exit') : how === 'Finish' ? (await next(page), await next(page)) : how === 'Escape' ? await page.keyboard.press('Escape') : await page.goBack(); await page.waitForFunction(() => !document.querySelector('#session-run.open'));
-  same(await board(page), before, 'the board'); assert(!await page.locator('.modal-backdrop.open').count(), 'a window is open'); assert(!await page.evaluate(() => history.state?.sessionRun), 'a step too many for the back gesture'); assert(await page.evaluate(() => locks.every(l => l.released)), 'the screen stays awake'); assert(new URL(page.url()).pathname === '/app', page.url()); same(page.wrong, [], 'errors'); await ctx.close();
+  same(await board(page), before, 'the board'); assert(!await page.locator('.modal-backdrop.open').count(), 'a window is open'); await page.waitForFunction(() => !history.state?.sessionRun, null, { timeout: 3000 }).catch(() => { throw new Error('a step too many for the back gesture'); }); assert(await page.evaluate(() => locks.every(l => l.released)), 'the screen stays awake'); assert(new URL(page.url()).pathname === '/app', page.url()); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('the end of the full screen is Exit, but not when a call or another app ended it', async () => {
   const { ctx, page } = await opened('Android phone'); await start(page); if (!await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 2000 }).catch(() => null)) return ctx.close();   // no full screen here, as on an iPhone

@@ -272,7 +272,10 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
 #btn-pro-library::before, #btn-sessions::before { content: ''; position: absolute; inset: -4px 0; }   /* 44px for a finger */
 @media (max-width: 379px), (max-width: 600px) and (max-height: 500px) { #court-and-plays { gap: 6px; } #btn-pro-library, #btn-sessions { padding: 0 10px; } }
 @media (max-width: 379px) { #btn-sessions .icon { display: none; } }
+@media (max-width: 799px) { .chip-more { display: none; } }
 @media (min-width: 600px) and (max-width: 719px) { #court-and-plays { gap: 6px; } #btn-sessions { width: 40px; padding: 0; justify-content: center; } #btn-sessions .icon { font-size: 17px; } #btn-sessions .icon + span { display: none; } #btn-pro-library { padding: 0 11px; } }
+@media (min-width: 600px) and (max-width: 767px) { .chip-sport { display: none; } #app-header { gap: 4px; } #app-header .header-right { gap: 0; } #court-and-plays { gap: 4px; } #court-name-chip { padding-left: 9px; padding-right: 9px; } #btn-pro-library { padding: 0 9px; } }
+@media (min-width: 600px) and (max-width: 639px) { #logo-wrap > svg { display: none; } #app-header { padding-left: 8px; padding-right: 8px; } #court-name-chip, #btn-pro-library { padding-left: 6px; padding-right: 6px; } }   /* the court name needs the room */
 @media (max-width: 600px) and (max-height: 500px) { #btn-sessions { width: 40px; justify-content: center; } #btn-sessions .icon { font-size: 17px; } #btn-sessions .icon + span { display: none; } #pro-badge { padding: 3px 7px !important; } }
 #btn-pro-library.is-new::after { content: 'New'; padding: 0 6px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 10px; line-height: 16px; }
 @media (max-width: 379px), (max-width: 600px) and (max-height: 500px), (min-width: 600px) and (max-width: 819px) { #btn-pro-library.is-new::after { content: ''; padding: 0; width: 8px; height: 8px; } }   /* the court name needs the room */
@@ -852,7 +855,7 @@ body.portrait-mode .bs-words { flex: 1; }
 /* A play they cannot watch yet: its drawing, and its first step moves, again and again. */
 .pw-back { height: auto; margin: 0 -24px; width: auto; border-radius: 0; }
 .pw-back > svg { height: clamp(120px, 27.5vh, 230px); }
-.pw-hero.long .pw-back > svg { height: clamp(112px, 19vh, 230px); }   /* many sentences: the trial button stays on the first screen */
+@media (max-width: 600px) and (max-height: 620px) { .pw-back > svg { height: 96px; } .pw-hero .pw-step { margin: 3px 0 5px; } }   /* the line about the card stays in view, also below the cookie question */
 .pw-step { margin: 8px 0 10px; min-height: 36px; text-wrap: balance; font-size: 13px; line-height: 18px; color: #cbd5e1; }
 .pw-hero:not(.play) .pw-step { display: none; }
 .pw-hero.play .pw-hero-icon { display: none; }
@@ -2211,11 +2214,13 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
   border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;
 }
 #community-lib-header h2 { flex: 1; font-size: 17px; font-weight: 700; margin: 0; }
+.comm-lessons { margin: -12px 0; padding: 13px 4px; color: #93c5fd; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 #plays-to-session { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 5px 20px; flex-shrink: 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; line-height: 1.35; }
 #plays-to-session button { min-height: 44px; padding: 0 14px; flex-shrink: 0; border-radius: 10px; border: 1px solid #60a5fa; background: none; color: #dbeafe; font: inherit; font-weight: 700; }
 body.may-animate #plays-to-session .one-free { display: none; }
 /* On its side a phone has no row for it: it stands beside the title, and the list keeps its height. */
-@media (max-height: 500px) { #community-lib-panel { position: relative; } #plays-to-session { position: absolute; top: 0; right: 60px; height: 48px; max-width: calc(100% - 140px); padding: 0 !important; border: 0; font-size: 13px; line-height: 1.25; text-align: right; } }
+@media (max-height: 500px) { #community-lib-panel { position: relative; } #plays-to-session { position: absolute; top: 0; right: 184px; height: 48px; max-width: calc(100% - 264px); padding: 0 !important; border: 0; font-size: 13px; line-height: 1.25; text-align: right; } }
+@media (max-height: 500px) and (max-width: 640px) { #plays-to-session > span { font-size: 0; } #plays-to-session .one-free { font-size: 13px; } }   /* the button says the rest */
 .comm-close-btn {
   background: none; border: none; color: rgba(255,255,255,0.55); font-size: 20px;
   cursor: pointer; padding: 4px 8px; border-radius: 6px; line-height: 1; flex-shrink: 0;
@@ -2506,7 +2511,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <div id="court-and-plays">
     <button id="court-name-chip" onclick="openCourtPicker()">&nbsp;</button>
     <button id="btn-pro-library" aria-label="Plays" title="Ready-made plays, step by step" onclick="openCommunityLibrary()"><svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M0 0v12l11-6z"/></svg>Plays</button>
-    <button id="btn-sessions" title="Training Sessions" onclick="openSessionBuilder()"><span class="icon" aria-hidden="true">📅</span><span>Sessions</span></button>
+    <button id="btn-sessions" title="Your trainings" onclick="openSessionBuilder()"><span class="icon" aria-hidden="true">📅</span><span>Training</span></button>
   </div>
   <span id="author-credit" role="status" aria-live="polite">
     by <span id="author-credit-name"></span>
@@ -2804,7 +2809,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <span class="modal-title">My Saved Plays</span>
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-library')">✕</button>
     </div>
-    <button id="library-to-session" onclick="closeModal('modal-library'); openSessionBuilder('plan')"><span aria-hidden="true">📅</span>Plan a training session</button>
+    <button id="library-to-session" onclick="closeModal('modal-library'); openSessionBuilder('plan')"><span aria-hidden="true">📅</span>Plan a training</button>
     <div id="library-search-row">
       <input type="search" id="library-search" placeholder="🔍 Search plays, tags, notes…" oninput="renderLibrary()" autocomplete="off">
     </div>
@@ -2918,7 +2923,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <img src="/assets/tools/match-day.webp" width="480" height="640" alt="" loading="lazy">
         <div>
           <strong><img src="/match-day/app/icons/small-v2.svg" width="32" height="32" alt="" loading="lazy">Match Day</strong>
-          <p>Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.</p>
+          <p>Set the line-up, get a fair substitution plan, print or share it. For 12 team sports.</p>
           <a class="btn-accent" id="ft-match-day-link" href="/match-day/" target="_blank" rel="noopener" onclick="openedTool('match_day', 'board')">Open Match Day</a>
         </div>
       </div>
@@ -2969,24 +2974,24 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 <div class="modal-backdrop" id="modal-session">
   <div class="modal-sheet">
     <div class="modal-header">
-      <span class="modal-title" id="session-modal-title">Training Sessions</span>
+      <span class="modal-title" id="session-modal-title">Your trainings</span>
       <button class="modal-close" aria-label="Close" onclick="closeSessionModal()">✕</button>
     </div>
     <!-- List view -->
     <div id="session-list-view" style="display:flex;flex-direction:column;flex:1;min-height:0;">
       <div style="padding:12px 20px 6px;flex-shrink:0;">
-        <button class="btn-accent" style="width:100%;padding:12px;" onclick="openNewSession()">＋ New Session<b class="pro-mark">Pro</b></button>
+        <button class="btn-accent" style="width:100%;padding:12px;" onclick="openNewSession()">＋ New training<b class="pro-mark">Pro</b></button>
       </div>
       <div id="session-list-body" style="flex:1;overflow-y:auto;padding:8px 20px 20px;"></div>
     </div>
     <!-- Edit view -->
     <div id="session-edit-view" style="display:none;flex-direction:column;flex:1;min-height:0;">
       <div style="padding:12px 20px 8px;border-bottom:1px solid var(--border);flex-shrink:0;">
-        <input type="text" id="session-name-input" placeholder="Session name, e.g. Tuesday Training…" maxlength="50"
+        <input type="text" id="session-name-input" placeholder="Name, e.g. Tuesday Training…" maxlength="50"
           style="width:100%;padding:10px 14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:16px;font-family:inherit;outline:none;">
       </div>
       <div id="session-edit-scroll" style="flex:1;overflow-y:auto;padding:10px 20px;">
-        <div class="session-sec-label">Plays in Session</div>
+        <div class="session-sec-label">Plays in the training</div>
         <div id="session-plays-list"></div>
         <div class="session-sec-label" style="margin-top:14px;">Add Plays from Library</div>
         <input type="search" id="session-pick-search" placeholder="Search…" autocomplete="off"
@@ -2995,7 +3000,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <div id="session-pick-list"></div>
       </div>
       <div style="padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;">
-        <button class="btn-accent" style="flex:1;padding:12px;" onclick="saveSessionDraft()">Save Session</button>
+        <button class="btn-accent" style="flex:1;padding:12px;" onclick="saveSessionDraft()">Save training</button>
         <button onclick="showSessionListView()" style="padding:12px 16px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;">Back</button>
       </div>
     </div>
@@ -3113,6 +3118,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <div class="pw-cell" data-feature="session">
           <span class="pw-check">✓</span>
           <div><div class="pw-feat"><span class="pw-icon">📅 </span>Unlimited training sessions</div><div class="pw-feat-sub">the whole season, on all your devices</div></div>
+        </div>
+        <div class="pw-cell" data-feature="lessons">
+          <span class="pw-check">✓</span>
+          <div><div class="pw-feat"><span class="pw-icon">🏫 </span>All 20 ready-made PE lessons</div><div class="pw-feat-sub">watch them, show them to the class, print them</div></div>
         </div>
         <div class="pw-cell" data-feature="saves">
           <span class="pw-check">✓</span>
@@ -3410,7 +3419,8 @@ const COURT_EMOJI = {
 
 function setCourtChip(court) {
   const emoji = COURT_EMOJI[court.id] || '🏟';
-  document.getElementById('court-name-chip').textContent = `${emoji} ${court.name} ▾`;
+  const more = (/ \/ [^ (]+| Football$/.exec(court.id === 'australian_rules' || court.name.includes('/') ? court.name : '') || [''])[0];   // left out where the bar is narrow
+  document.getElementById('court-name-chip').innerHTML = `<span class="chip-sport">${emoji} </span>${more ? court.name.replace(more, `<span class="chip-more">${more}</span>`) : court.name} ▾`;
   document.title = `${emoji} ${court.name} — CourtDraw`;
   // Every path that sets a court runs through here — startup, the picker and
   // the share view — so this is the one place the card has to be decided.
@@ -6552,29 +6562,37 @@ function openCourtPicker() {
   openModal('modal-court-picker');
 }
 
+// From the page for PE teachers (/app?courts=pe), before the first court is used:
+// the question in their words, and the sports of a school first.
+const FOR_SCHOOL = new URLSearchParams(location.search).get('courts') === 'pe';
+const SCHOOL_COURTS = ['basketball_half', 'basketball_full', 'football_full', 'football_half', 'volleyball', 'netball', 'badminton_singles', 'badminton_doubles', 'tennis_singles', 'tennis_doubles'];
+
 function renderCourtGrid(filter) {
   const container = document.getElementById('court-grid-container');
   container.innerHTML = '';
-  if (!state.isPro && !state.isClub && !state.freeCourt) {
+  const choosing = !state.isPro && !state.isClub && !state.freeCourt, school = choosing && FOR_SCHOOL;
+  if (choosing) {
     const banner = document.createElement('div');
     banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
-    banner.innerHTML = '<strong>What sport do you coach?</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 34 sports with Pro. The Whiteboard is always free for everyone.';
+    banner.innerHTML = `<strong>${school ? 'What do you teach?' : 'What sport do you coach?'}</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 34 sports with Pro. The Whiteboard is always free for everyone.`;
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
   const grouped = {};
   for (const c of COURTS) {
     if (q && !c.name.toLowerCase().includes(q)) continue;
-    if (!grouped[c.category]) grouped[c.category] = [];
-    grouped[c.category].push(c);
+    const cat = school && SCHOOL_COURTS.includes(c.id) ? 'school' : c.category;
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push(c);
   }
-  const catOrder = ['field','racket','indoor','beach','ice','other'];
+  grouped.school?.sort((a, b) => SCHOOL_COURTS.indexOf(a.id) - SCHOOL_COURTS.indexOf(b.id));
+  const catOrder = ['school','field','racket','indoor','beach','ice','other'];
   let total = 0;
   for (const cat of catOrder) {
     if (!grouped[cat] || !grouped[cat].length) continue;
     const section = document.createElement('div');
     section.className = 'court-category';
-    section.innerHTML = `<div class="cat-label">${CATEGORIES[cat]}</div>`;
+    section.innerHTML = `<div class="cat-label">${CATEGORIES[cat] || 'At School'}</div>`;
     const grid = document.createElement('div');
     grid.className = 'court-grid';
     for (const c of grouped[cat]) {
@@ -7201,7 +7219,7 @@ function withSessionScript(then, quiet) {
   const s = document.createElement('script');
   s.src = '/src/sessions.js';
   s.onload = then;
-  s.onerror = () => { s.remove(); if (!quiet) showToast('Training Sessions did not load. Check your connection.', 4000); };
+  s.onerror = () => { s.remove(); if (!quiet) showToast('Your trainings did not load. Check your connection.', 4000); };
   document.head.appendChild(s);
 }
 // The link of a session, opened where the board is open: the top of this page takes it out of the address.
@@ -7259,10 +7277,31 @@ function trainingHere(mine) {   // mine: only what the window of the sessions wo
   else if (!mine && !window.__signInKnown) try { all = ['guest', ...new Set(Object.keys(localStorage).map(k => k.match(/^courtdraw_session(?:s|_draft)_(.+)$/)?.[1]).filter(w => w && w !== 'guest'))]; } catch {}
   for (const who of all) {
     let draft = null; try { draft = JSON.parse(localStorage.getItem(of('session_draft', who))); } catch {}
-    const last = draft?.plays?.length ? draft : storedPlays(of('sessions', who)).filter(s => s?.plays).sort((a, b) => playTime(b) - playTime(a))[0];
+    const going = mine && storedPlays(of('sessions', who)).find(s => s?.plays && onCourtAt(s));
+    const last = going || (draft?.plays?.length ? draft : storedPlays(of('sessions', who)).filter(s => s?.plays).sort((a, b) => playTime(b) - playTime(a))[0]);
     if (last) return { ...last, unsaved: last === draft, own: storedPlays(who === 'guest' ? GUEST_TACTICS_KEY : of('tactics', who)) };
   }
   return null;
+}
+// How far it was on court when the page was closed, for some hours (src/session-run.js keeps
+// it); null at its first block, or when the training was changed since.
+function onCourtAt(s) {
+  const user = window.__currentUser;
+  try {
+    const r = JSON.parse(localStorage.getItem(`courtdraw_session_run_${user ? user.uid : 'guest'}`));
+    return r && r.id === s.id && r.ts === s.ts && r.at > 0 && Date.now() - r.t < 4 * 3600e3 && s.plays[r.at] && Array.isArray(r.spent) ? `Go on at block ${r.at + 1} of ${s.plays.length}` : null;
+  } catch { return null; }
+}
+// Straight to the court, from the line at the start.
+async function goOnWith(s) {
+  await planKnown();
+  withSessionScript(() => {
+    let n = 0; const wait = setInterval(() => {   // the part for the court comes after the window
+      if (!window.sessionRun && n++ < 100) return;
+      clearInterval(wait);
+      window.sessionRun ? sessionRun.start(s) : openSessionBuilder('plan');
+    }, 100);
+  });
 }
 // The court of its first play; null when it has only blocks without a drawing.
 function courtOfSession(s) {
@@ -7278,11 +7317,18 @@ function sayTraining() {
   const s = trainingHere(true), key = s && String(s.id);
   if (!s || [...document.querySelectorAll(WINDOWS)].some(isOpen)) return;
   try { if (sessionStorage.getItem('cd_training_said') === key) return; } catch {}
-  const name = (s.name || '').trim(), line = n => (n ? `Your training: <b>${escHtml(n)}</b>` : 'Your training is not finished yet.');
-  const said = sayInRow('training', [line(name), ...[20, 12].filter(n => name.length > n + 2).map(n => line(name.slice(0, n).trim() + '…'))], [['Open', () => openSessionBuilder('plan')], ['✕', () => {}]], 0, null);
+  const name = (s.name || '').trim(), goOn = !s.unsaved && onCourtAt(s), line = n => (n ? `Your training: <b>${escHtml(n)}</b>` : 'Your training is not finished yet.');
+  const said = sayInRow('training', [line(name), ...[20, 12].filter(n => name.length > n + 2).map(n => line(name.slice(0, n).trim() + '…')), 'Your training'], [goOn ? [goOn, () => goOnWith(s)] : ['Open', () => openSessionBuilder('plan')], ['✕', () => {}]], 0, null);
   if (!said) return;
   _askedTraining = null;
+  hideToolCard();
   document.querySelector('#board-strip > button:last-child').setAttribute('aria-label', 'Close');
+}
+// Whether this visit has the line: it stands there, was closed, or comes in a moment.
+function trainingIsSaid() {
+  if (_row?.kind === 'training') return true;
+  try { if (sessionStorage.getItem('cd_training_said')) return true; } catch {}
+  return !!_askedTraining && !hasBegun && !!trainingHere();
 }
 function trainingWasSaid() { const s = trainingHere(true); try { if (s) sessionStorage.setItem('cd_training_said', String(s.id)); } catch {} }
 
@@ -7290,7 +7336,8 @@ const mayAddSession = () => state.isPro || state.isClub || !state.savedSessions.
 const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today.';
 
 // `plan`: they come to plan one, so the session of their coach does not come first.
-// `how`: { sport, fresh: an empty one, again: the one that was open when the page was reloaded }.
+// `how`: { sport, fresh: an empty one, again: the one that was open when the page was reloaded,
+// put: ready-made plays that go into one }.
 function openSessionBuilder(plan, how) {
   try { localStorage.setItem('cd_sessions_opened', '1'); } catch {}
   markSessions();
@@ -7301,7 +7348,7 @@ function markSessions() {
   sayTraining();
   const isNew = (state.isPro || state.isClub) && !state.savedSessions.length && !document.body.classList.contains('share-view') && !localStorage.getItem('cd_sessions_opened');
   for (const id of ['btn-sessions', 'library-to-session']) document.getElementById(id).classList.toggle('is-new', isNew);
-  document.getElementById('btn-sessions').setAttribute('aria-label', isNew ? 'Sessions, new' : 'Sessions');
+  document.getElementById('btn-sessions').setAttribute('aria-label', isNew ? 'Training, new' : 'Training');
 }
 
 function closeSessionModal() { closeModal('modal-session'); }
@@ -7313,7 +7360,7 @@ function showSessionListView() {
   document.getElementById('session-list-view').style.display = 'flex';
   document.getElementById('session-edit-view').style.display = 'none';
   document.getElementById('modal-session').classList.remove('building');
-  document.getElementById('session-modal-title').textContent = 'Training Sessions';
+  document.getElementById('session-modal-title').textContent = 'Your trainings';
   renderSessionList();
 }
 
@@ -7321,7 +7368,7 @@ function showSessionEditView(title) {
   document.getElementById('session-list-view').style.display = 'none';
   const ev = document.getElementById('session-edit-view');
   ev.style.display = 'flex';
-  document.getElementById('session-modal-title').textContent = title || 'New Session';
+  document.getElementById('session-modal-title').textContent = title || 'New training';
 }
 
 // ── List view ────────────────────────────────
@@ -7332,7 +7379,7 @@ function renderSessionList() {
   box.classList.toggle('may-add', !!mayAddSession());
   const e = escHtml;
   if (!sessions.length && !fromCoach) {
-    body.innerHTML = `<div class="empty-state"><div class="es-icon">📅</div><h3>No sessions yet</h3><p>Put plays, a warm-up and breaks together, with minutes and notes.</p></div>`;
+    body.innerHTML = `<div class="empty-state"><div class="es-icon">📅</div><h3>No trainings yet</h3><p>Put plays, a warm-up and breaks together, with minutes and notes.</p></div>`;
     return;
   }
   body.innerHTML = '';
@@ -7349,12 +7396,12 @@ function renderSessionList() {
         <div class="session-row-name">${e(s.name)}</div>
         <div class="session-row-meta">${count} ${what}${count !== 1 ? 's' : ''}${totalMin ? ' · ' + totalMin + ' min' : ''} · ${new Date(s.ts).toLocaleDateString()}</div>
       </div>
-      <button class="spi-move" title="Present session" style="color:var(--accent-text);border-color:var(--accent);">▶</button>
-      <button class="spi-move" title="Edit session">✏</button>
-      <button class="spi-remove" title="Delete session">✕</button>`;
-    row.querySelector('[title="Present session"]').addEventListener('click', () => { closeSessionModal(); presentSession(i); });
-    row.querySelector('[title="Edit session"]').addEventListener('click', () => editSession(i));
-    row.querySelector('[title="Delete session"]').addEventListener('click', () => deleteSession(i));
+      <button class="spi-move" title="Present training" style="color:var(--accent-text);border-color:var(--accent);">▶</button>
+      <button class="spi-move" title="Edit training">✏</button>
+      <button class="spi-remove" title="Delete training">✕</button>`;
+    row.querySelector('[title="Present training"]').addEventListener('click', () => { closeSessionModal(); presentSession(i); });
+    row.querySelector('[title="Edit training"]').addEventListener('click', () => editSession(i));
+    row.querySelector('[title="Delete training"]').addEventListener('click', () => deleteSession(i));
     window.sessionBuilder?.row(row, s);
     body.appendChild(row);
   }
@@ -7369,17 +7416,17 @@ function coachRow(s) {
       <div class="session-row-name">${escHtml(s.name)}</div>
       <div class="session-row-meta">${+s.blocks} block${+s.blocks === 1 ? '' : 's'}${+s.min ? ` · ${+s.min} min` : ''}</div>
     </div>
-    <button class="spi-move sb-start fc-open">Open the session</button>
+    <button class="spi-move sb-start fc-open">Open the training</button>
     <button class="spi-remove fc-remove" title="Remove from this device" aria-label="Remove from this device">✕</button>`;
   row.querySelector('.fc-open').onclick = () => {
     if (!window.sessionShare) return showToast('One moment, still loading.');
     closeSessionModal(); sessionShare.open(s.link);
   };
   row.querySelector('.fc-remove').onclick = () => {
-    if (!confirm('Remove this session from this device? With the link of your coach you can open it again.')) return;
+    if (!confirm('Remove this training from this device? With the link of your coach you can open it again.')) return;
     try { localStorage.removeItem(COACH_SESSION); } catch {}
     renderSessionList();
-    showToast('Session removed.');
+    showToast('Training removed.');
   };
   return row;
 }
@@ -7456,7 +7503,7 @@ function renderSessionPickList() {
 }
 
 function addPlayToSession(tacticId) {
-  if (_sessionDraft.plays.length >= 20) { showToast('Max 20 plays per session.'); return; }
+  if (_sessionDraft.plays.length >= 20) { showToast('Max 20 plays per training.'); return; }
   _sessionDraft.plays.push({ tacticId, duration: 0 });
   renderSessionPlaysList();
 }
@@ -7476,8 +7523,8 @@ function moveSessionPlay(j, dir) {
 
 function saveSessionDraft() {
   const name = document.getElementById('session-name-input').value.trim();
-  if (!name) { showToast('Please give your session a name.'); document.getElementById('session-name-input').focus(); return; }
-  if (!_sessionDraft.plays.length) { showToast('Add at least one play to the session.'); return; }
+  if (!name) { showToast('Please give your training a name.'); document.getElementById('session-name-input').focus(); return; }
+  if (!_sessionDraft.plays.length) { showToast('Add at least one play to the training.'); return; }
   storeSession(name);
 }
 // `more` is what the second version keeps besides: the target.
@@ -7503,20 +7550,20 @@ function countSession(what, session) {
 }
 
 function deleteSession(i) {
-  if (!confirm('Delete this session? This cannot be undone.')) return;
+  if (!confirm('Delete this training? This cannot be undone.')) return;
   const [gone] = state.savedSessions.splice(i, 1);
   _deletedPlays.add(sessionDocId(gone));
   keepSession(gone, true);
   if (typeof window.__trackSessionSaved === 'function') window.__trackSessionSaved(state.savedSessions.length);
   renderSessionList();
-  showToast('Session deleted.');
+  showToast('Training deleted.');
 }
 
 // ── Present mode ─────────────────────────────
 function presentSession(i) {
   _presentSession = state.savedSessions[i];
   _presentPlayIdx = 0;
-  if (!_presentSession || !_presentSession.plays.length) { showToast('This session has no plays.'); return; }
+  if (!_presentSession || !_presentSession.plays.length) { showToast('This training has no plays.'); return; }
   const before = drawingAtRisk();
   _loadSessionPlay(_presentPlayIdx);
   offerBack(before, `"${_presentSession.name}" is on the board.`);
@@ -7576,7 +7623,7 @@ function exitSessionPresent() {
 }
 
 // ── Export session as PDF ────────────────────
-// The page itself is made in src/session-print.js, which comes with the sessions window.
+// The page itself is made in src/session-print.js, which comes with the window of the trainings.
 function exportSessionPDF(session = _presentSession) {
   if (!session?.plays.length) return;
   if (!window.printSession) return showToast('One moment, still loading.');
@@ -7702,7 +7749,7 @@ const FEATURE_PREVIEWS = {
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
   tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
   rating:    { icon: '⭐', title: 'Play Ratings',               desc: 'Rate your plays 1–5 stars to flag your best work. Filter your library by rating to find your go-to plays in seconds.' },
-  session:   { icon: '📅', title: 'Plan the Whole Season', desc: 'You have your free training. With Pro you plan the whole season: as many sessions as you like, on all your devices, and every ready-made play moves.', moves: true, runs: true, why: SECOND_SESSION },
+  session:   { icon: '📅', title: 'Plan the Whole Season', desc: 'You have your free training. With Pro you plan the whole season: as many trainings as you like, on all your devices, and every ready-made play moves.', moves: true, runs: true, why: SECOND_SESSION },
 };
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
@@ -7851,7 +7898,7 @@ function showPaywall([icon, title], reason, first) {
   document.getElementById('paywall-hero-icon').textContent  = icon;
   document.getElementById('paywall-hero-title').textContent = title;
   document.getElementById('paywall-reason').textContent     = reason;
-  document.querySelector('.pw-hero').classList.remove('play', 'long');
+  document.querySelector('.pw-hero').classList.remove('play');
   document.querySelector('.pw-free-box').hidden = true;
   stopIn(document.querySelector('.pw-back'));
   listFeatures(first);
@@ -7864,7 +7911,7 @@ function showPaywall([icon, title], reason, first) {
 function listFeatures(first) {
   const grid = document.querySelector('#modal-paywall .pw-grid'), tile = k => grid.querySelector(`[data-feature="${k}"]`);
   const large = [...new Set([tile(first) ? first : 'courts', 'courts', 'watch', 'animation'])];
-  const small = ['plays', 'clip', 'video', 'session', 'saves', 'export'].filter(k => !large.includes(k)), odd = small.length % 2;
+  const small = ['plays', 'clip', 'video', 'session', 'lessons', 'saves', 'export'].filter(k => !large.includes(k)), odd = small.length % 2;
   const shown = [...large, ...small, ...(odd ? ['publish'] : [])];
   for (const e of [...grid.children]) { e.hidden = !shown.includes(e.dataset.feature); e.classList.toggle('wide', large.includes(e.dataset.feature)); }
   grid.prepend(...shown.map(tile));
@@ -8744,7 +8791,8 @@ function maybeShowToolCard(courtId) {
 
   // A shared play opened by a stranger is somebody else's board, not a place
   // to advertise. And two stacked messages would cover the board.
-  const blocked = document.body.classList.contains('share-view') || _mcGaveWay || document.querySelector(OTHER_MESSAGES);
+  // On a visit that speaks of their own training it stays away too.
+  const blocked = document.body.classList.contains('share-view') || _mcGaveWay || trainingIsSaid() || document.querySelector(OTHER_MESSAGES);
 
   if (!_laterVisit || !tool || toolCardDismissed(tool) || seenOften(tool) || blocked) { hideToolCard(); return; }
 
@@ -11279,11 +11327,15 @@ function init() {
   // ?sessions=1, the address in our e-mails: the sessions open for everybody, with and
   // without an account. Who has one waits for their plan, so that their list comes first.
   const _training = trainingHere();
-  const _wantsSessions = _query.get('sessions') === '1';
+  // ?training=1&add=<play>,<play>: the same with these ready-made plays in a training, from
+  // the pages of the plays.
+  const _addThem = _query.get('training') === '1' ? (_query.get('add') || '').split(',').filter(Boolean).slice(0, 20) : null;
+  const _wantsSessions = _query.get('sessions') === '1' || !!_addThem;
   if (_wantsSessions) onceThePlayersAreThere.push(async () => {
     await planKnown();
     history.replaceState(null, '', adKept(location.pathname));   // not again when they reload
-    whenHandIsFree(() => openSessionBuilder('plan'));
+    if (_addThem?.length && !_libraryPlays().length) await loadOwnPlays();
+    whenHandIsFree(() => openSessionBuilder('plan', _addThem ? { put: _addThem } : undefined));
   });
   // Deep-link: load a specific play queued from the /community public page
   if (new URLSearchParams(location.search).get('loadplay') === '1') {
@@ -11407,7 +11459,7 @@ function init() {
   });
 
   const _urlCourt = new URLSearchParams(location.search).get('court');
-  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || (!window.sharedSession && courtOfSession(_training)) || FIRST_BOARD);
+  const startCourtId = sharedBoard ? state.courtId : ((_ownPlay && _ownPlay.courtId) || _urlCourt || state.freeCourt || (!window.sharedSession && courtOfSession(_addThem?.length ? { plays: _addThem.map(libraryId => ({ libraryId })) } : _training)) || FIRST_BOARD);
   const court = COURTS.find(c => c.id === startCourtId) || COURTS[0];
   state.courtId = court.id;
   state.courtChosen = _namedCourt || !!_ownPlay;
@@ -12069,9 +12121,12 @@ async function firstStepIn(box, line, play) {
     };
     mine.motion = window.playMotion({ moves, svgs: [svg], show: s => { if (s.ended) mine.again = setTimeout(run, 2000); } });
     if (mine.motion.still || beats.length < 2) return;
-    const now = beats[0].length;   // a pass and a run at the same time are two sentences
-    line.textContent = `Step${now > 1 ? `s 1 ${now > 2 ? 'to' : 'and'} ${now}` : ' 1'} of ${says.length}: ${beats[0].map(s => s.text.trim()).join(' ')}`;
-    line.parentElement.classList.toggle('long', line.textContent.length > 200);
+    // A pass and a run at the same time are two sentences. Of a whole team that moves at
+    // once, the ones that leave the button on the screen of a small phone.
+    const all = beats[0].map(s => s.text.trim());
+    while (all.length > 1 && all.join(' ').length > 165) all.pop();
+    const now = all.length;
+    line.textContent = `Step${now > 1 ? `s 1 ${now > 2 ? 'to' : 'and'} ${now}` : ' 1'} of ${says.length}: ${all.join(' ')}`;
     mine.again = setTimeout(run, 700);
   } catch { /* the drawing stays */ }
 }
@@ -12215,7 +12270,7 @@ async function openPlayById(id) {
 function loadOwnPlays() {
   return new Promise(done => {
     const s = document.createElement('script');
-    s.src = document.querySelector('script[src*="tactics-library.js"]').src;
+    s.src = document.querySelector('script[src*="tactics-library.js"]').src + '&again=' + Date.now();   // WebKit does not ask again for an address that failed once
     s.onload = s.onerror = done;
     document.head.appendChild(s);
   });
@@ -13096,6 +13151,7 @@ atStart(init);
   <div id="community-lib-panel">
     <div id="community-lib-header">
       <h2>Plays</h2>
+      <a class="comm-lessons" href="/lessons/" target="_blank" rel="noopener">PE lessons →</a>
       <button class="comm-close-btn" onclick="closeCommunityLibrary()" aria-label="Close">✕</button>
     </div>
     <div id="plays-to-session"><span>Plan a training with these plays.<span class="one-free"> One is free.</span></span><button onclick="planWithPlays()">Plan a training</button></div>

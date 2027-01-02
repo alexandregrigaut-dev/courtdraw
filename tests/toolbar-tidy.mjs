@@ -227,7 +227,7 @@ test('the toolbar begins with the same buttons on every size, and Sessions is no
 });
 test('the My Plays window has one quiet line to plan a training session, on every screen', async () => {
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'Duo', 'phone on its side', 'computer']) for (const plan of ['', 'isPro', 'isClub']) { const { ctx, page } = await open(size, '/app?court=football_full', { plan }); await page.evaluate(() => { state.savedTactics = [{ id: 1, name: 'Corner', courtId: 'football_full', ts: 1, tokens: [], objects: [] }]; openLibrary(); }); await page.locator('#modal-library.open').waitFor(); await page.waitForTimeout(350);
-    const line = page.locator('#library-to-session'); same((await line.innerText()).replace(/\s+/g, ' ').trim(), '📅 Plan a training session', `${size} ${plan}`); same(await page.locator('#btn-sessions .icon').textContent(), '📅', 'the same icon');
+    const line = page.locator('#library-to-session'); same((await line.innerText()).replace(/\s+/g, ' ').trim(), '📅 Plan a training', `${size} ${plan}`); same(await page.locator('#btn-sessions .icon').textContent(), '📅', 'the same icon');
     const b = await line.boundingBox(), first = await page.locator('.tactic-row').first().boundingBox(), [w, h] = SCREENS[size]; assert(b.height >= 44 && b.height < 60 && b.x >= 0 && b.x + b.width <= w && b.y + b.height <= first.y + 1 && first.y < h - 44, `${size}: ${JSON.stringify([b, first])}`);
     await line.click(); await page.locator('#modal-session.open').waitFor(); assert(!await page.locator('#modal-library.open').count(), 'two windows'); same(page.wrong, [], 'errors'); await ctx.close(); }
 });

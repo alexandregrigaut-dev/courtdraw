@@ -87,7 +87,7 @@ test('no public page, no text in the app and no e-mail names another number', ()
 });
 // A page that comes from another branch brings the old number along, and nothing clashes.
 test('the board is for the same number of sports on every page (the terms wait for their own day)', () => {
-  none(files().filter(f => /\.html$|^llms\.txt$/.test(f) && f !== 'terms.html' && !/^(docs|scripts)\//.test(f)).flatMap(f => [...read(f).matchAll(/\b(3\d) sports\b/g)].filter(m => +m[1] !== IN).map(m => `${f}: ${m[0]}`)));
+  none(files().filter(f => /\.html$|^llms\.txt$/.test(f) && f !== 'terms.html' && !/^(docs|scripts)\//.test(f)).flatMap(f => [...read(f).matchAll(/\b(3\d) sports\b|sports directory\]\([^)]*\) for all (\d+)/g)].filter(m => +(m[1] || m[2]) !== IN).map(m => `${f}: ${m[0]}`)));
 });
 test('the e-mails count when they are sent: no number of plays is typed in', () => {
   const t = read('netlify/functions/send-email.js'); none([...t.matchAll(/\b\d{2,}\b (?:ready-made )?plays\b|plays (?:in|across) \d+/g)].map(m => m[0]));
