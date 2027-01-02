@@ -109,7 +109,7 @@ test('app: every play with a page has the link, no other play has one', async ()
   const { ctx, page } = await open('/app'); await community(page);
   const seen = [];
   for (let more = true; more;) {
-    seen.push(...await page.$$eval('.comm-card', cs => cs.map(c => { const a = c.querySelectorAll('.comm-steps'); return { name: c.querySelector('.comm-card-name').textContent, by: c.querySelector('.comm-author').textContent, n: a.length, href: a[0]?.getAttribute('href'), words: a[0]?.querySelector('span').textContent, label: a[0]?.getAttribute('aria-label'), target: a[0]?.target, rel: a[0]?.rel }; })));
+    seen.push(...await page.$$eval('#community-lib-grid > .comm-card', cs => cs.map(c => { const a = c.querySelectorAll('.comm-steps'); return { name: c.querySelector('.comm-card-name').textContent, by: c.querySelector('.comm-author').textContent, n: a.length, href: a[0]?.getAttribute('href'), words: a[0]?.querySelector('span').textContent, label: a[0]?.getAttribute('aria-label'), target: a[0]?.target, rel: a[0]?.rel }; })));
     more = await page.evaluate(() => { const b = document.querySelector('#community-lib-pagination .comm-pag-btn:last-child'); if (!b || b.disabled || getComputedStyle(document.getElementById('community-lib-pagination')).display === 'none') return false; b.click(); return true; });
   }
   assert(seen.length === LIBRARY.length + PLAYS.length, `${seen.length} cards`);
@@ -126,9 +126,9 @@ test('app: every play with a page has the link, no other play has one', async ()
   await ctx.close();
 });
 
-// "Which play is missing?": the way to tell us, an e-mail the coach writes, nothing else.
-const MISSING = 'Which play is missing? Tell us your sport and the play, and we may draw it next.', MAIL = 'mailto:hello@courtdraw.app?subject=A%20play%20is%20missing';
-test('/plays/ ends with the question which play is missing', async () => {
+// "Missing a play?": the way to tell us, an e-mail the coach writes, nothing else.
+const MISSING = 'Missing a play? Tell us.', MAIL = 'mailto:hello@courtdraw.app?subject=A%20play%20is%20missing';   // and the sport: tests/new-this-week.mjs
+test('/plays/ ends with the question whether a play is missing', async () => {
   for (const size of ['small phone', 'iPad', 'computer']) {
     const [width, height] = SCREENS[size], page = await browser.newPage({ viewport: { width, height } }); await page.route(u => u.origin !== BASE, r => r.abort()); await page.goto(BASE + '/plays/');
     const s = await page.evaluate(() => { const last = document.querySelector('main').innerText.trim().split('\n').pop(), a = [...document.querySelectorAll('main a[href^="mailto:"]')]; return { last, n: a.length, href: a[0]?.getAttribute('href'), forms: document.querySelectorAll('main form, main input').length, h: a[0]?.getBoundingClientRect().height, wide: document.documentElement.scrollWidth - innerWidth }; });
@@ -148,7 +148,7 @@ for (const size of Object.keys(SCREENS)) test(`app, ${size}: the library ends wi
   assert(a1.length > 2 && a1.length === a2.length && a1.every((r, i) => r.every((v, k) => Math.abs(v - a2[i][k]) < .6)), `${JSON.stringify(a1)} and ${JSON.stringify(a2)}`);
   const a = line.locator('a'); await a.scrollIntoViewIfNeeded();
   const s = await line.evaluate(e => { const a = e.querySelector('a'), r = a.getBoundingClientRect(), g = e.parentNode; return { words: e.innerText.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'), last: g.lastElementChild === e, h: r.height, wide: g.scrollWidth - g.clientWidth, px: parseFloat(getComputedStyle(e).fontSize), hit: a.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2)) }; });
-  assert(s.words === MISSING && s.href === MAIL && s.last && s.h >= 44 && s.wide <= 0 && s.px >= 12 && s.hit, JSON.stringify(s));
+  assert(s.words === MISSING && s.href.startsWith(MAIL) && s.last && s.h >= 44 && s.wide <= 0 && s.px >= 12 && s.hit, JSON.stringify(s));
   // No play of this kind: there the question fits too. The plays of a club are its own.
   await page.evaluate(() => { commLibState.sport = 'Nothing'; commLibState.page = 0; renderCommunityGrid(); }); assert(await line.count() === 1, 'not under an empty list');
   await page.evaluate(() => { _commClubPlays = []; commLibState.tab = 'club'; commLibState.sport = 'All'; renderCommunityGrid(); }); assert(!await line.count(), 'in the plays of the club');

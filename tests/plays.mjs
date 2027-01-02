@@ -307,7 +307,7 @@ test('on its way the ball touches no opponent who stands still', () => {
 test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card', () => {
   let n = 0;
   for (const f of [...every().map(([f]) => f), ...[...new Set(ALL.map(p => p.sport))].map(s => `${s}-tactics-board/index.html`)])
-    for (const h of all(read(f), /(<(?:h1|h2|h3|h4)\b[^>]*>[\s\S]*?<\/h\d>|<div class="play-card-name">[\s\S]*?<\/div>)/g)) for (const [part, open] of h.replace(/href="[^"]*"/g, '').matchAll(/(<span style="white-space:nowrap">)?\d-(?:on-)?\d(?:-\d)*/g)) { n++; assert(open, `${f}: ${part} in ${h.slice(0, 160)}`); }
+    for (const h of all(read(f), /(<(?:h1|h2|h3|h4)\b[^>]*>[\s\S]*?<\/h\d>|<div class="play-card-name">[\s\S]*?<\/div>)/g)) for (const [part, open] of h.replace(/(?:href|data-day)="[^"]*"/g, '').matchAll(/(<span style="white-space:nowrap">)?\d-(?:on-)?\d(?:-\d)*/g)) { n++; assert(open, `${f}: ${part} in ${h.slice(0, 160)}`); }
   assert(n >= 6, `only ${n} found`);
 });
 test('a serve is not called a pass: every drawing names its lines in the words of its sport', () => {
@@ -318,14 +318,16 @@ test('a serve is not called a pass: every drawing names its lines in the words o
     assert(said.replace(/\s/g, '') === want, `${p.id}: "${said}" instead of ${want}`);
   }
 });
+// The row of the newest plays over the list shows some of them once more: tests/new-this-week.mjs.
+const listOnly = h => h.replace(/ {4}<div class="pl-fresh"[\s\S]*?\n {4}<\/div>\n/, '');
 test('the list has the plays of one sport next to each other', () => {
-  const order = all(read('plays/index.html'), /class="play-card" data-sport="([^"]*)"/g); assert(order.length === ALL.length, `${order.length} cards`);
+  const order = all(listOnly(read('plays/index.html')), /class="play-card" data-sport="([^"]*)"/g); assert(order.length === ALL.length, `${order.length} cards`);
   assert(order.filter((s, i) => s !== order[i - 1]).length === new Set(order).size, order.join());
 });
 test('the pictures on the cards are small files of their own that wait until they are needed', () => {
   const dir = 'assets/plays/cards', want = new Set();
   for (const [f] of every()) {
-    const m = mainOf(read(f)), boards = all(m, /class="play-card-board"[^>]*>([\s\S]*?)<\/a>/g); assert(boards.length === (f === 'plays/index.html' ? ALL.length : Math.min(3, PLAYS_OF(ALL.find(p => file(p) === f)).length - 1)), `${f}: ${boards.length}`);
+    const m = listOnly(mainOf(read(f))), boards = all(m, /class="play-card-board"[^>]*>([\s\S]*?)<\/a>/g); assert(boards.length === (f === 'plays/index.html' ? ALL.length : Math.min(3, PLAYS_OF(ALL.find(p => file(p) === f)).length - 1)), `${f}: ${boards.length}`);
     for (const b of boards) { const src = (b.match(/^<img src="\/(assets\/plays\/cards\/[a-z0-9_]+\.svg)" alt="" width="1000" height="600" loading="lazy" decoding="async">$/) || [])[1]; assert(src && there(src), `${f}: ${b.slice(0, 120)}`); want.add(src); }
   }
   const files = fs.readdirSync(path.join(ROOT, dir)); assert(files.length === want.size, `${files.length} files, ${want.size} used`);
@@ -475,7 +477,7 @@ test('5-on-4 and 2-3 do not break over two lines on any width', async () => {
   await ctx.close();
 });
 test('the list can be narrowed to one sport, and is whole without JavaScript', async () => {
-  const seen = page => page.locator('.play-card:visible').count(), { ctx, page } = await open(SMALL, '/plays/'), choose = page.locator('#pl-sport');
+  const seen = page => page.locator('.pl-list .play-card:visible').count(), { ctx, page } = await open(SMALL, '/plays/'), choose = page.locator('#pl-sport');
   const box = await choose.boundingBox(), size = await choose.evaluate(e => parseFloat(getComputedStyle(e).fontSize)); assert(box.height >= 44 && size >= 16, `${box.height} px high, ${size} px text`);
   assert(await page.locator('label[for="pl-sport"]').isVisible() && await seen(page) === ALL.length, 'at the start');
   const sports = await choose.evaluate(e => [...e.options].map(o => [o.value, o.text])); assert(sports.length === new Set(ALL.map(p => p.sport)).size + 1, JSON.stringify(sports));
@@ -554,7 +556,7 @@ test('it fits every screen: nothing to push sideways, buttons for a thumb, the p
     for (const [id, at] of pages) {
       // The width of the screen, not of the page: a phone makes the page wider when something sticks out.
       await page.goto(BASE + at); if (size === SMALL) await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' }); const s = await page.evaluate(W => { const box = q => { const e = [...document.querySelectorAll(q)].find(e => e.getClientRects().length); const r = e && e.getBoundingClientRect(); return r && [r.left, r.top, r.width, r.height]; };
-        return { over: document.documentElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter(e => !e.closest('svg') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1).map(e => `${e.tagName} ${e.className}`).slice(0, 4).join(', '), board: box('.pl-board'), play: box('#pl-play, #pl-watch'), step: box('#pl-step, #pl-watch'), go: box('.pl-go'), text: Math.min(...[...document.querySelectorAll('main p, main li')].map(e => parseFloat(getComputedStyle(e).fontSize))) }; }, size[0]);
+        return { over: document.documentElement.scrollWidth - W, wide: [...document.querySelectorAll('body *')].filter(e => !e.closest('svg, .pl-fresh > div:last-child') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1).map(e => `${e.tagName} ${e.className}`).slice(0, 4).join(', '), board: box('.pl-board'), play: box('#pl-play, #pl-watch'), step: box('#pl-step, #pl-watch'), go: box('.pl-go'), text: Math.min(...[...document.querySelectorAll('main p, main li')].map(e => parseFloat(getComputedStyle(e).fontSize))) }; }, size[0]);
       assert(s.over <= 0 && !s.wide, `${at} at ${size}: ${s.over} px too wide, ${s.wide}`); assert(s.text >= 13, `${at}: ${s.text} px text`);
       if (!id) continue;
       for (const b of [s.play, s.step, s.go]) assert(b[2] >= 44 && b[3] >= 44, `${at} at ${size}: a button of ${b.slice(2)}`);
