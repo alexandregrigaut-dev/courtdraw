@@ -76,9 +76,10 @@ test('the manifest is one of its own, and the icons have new names; the first na
   for (const [f, text] of files(ROOT)) { const asked = text.match(/\/icons\/[\w.-]+/g); assert(asked.length > 3 && asked.every(x => x.includes('-v2')), `${f} asks for ${asked.filter(x => !x.includes('-v2'))}`); assert(!text.includes('/assets/icons/'), `${f} shows the icon of CourtDraw`);
     const shown = [...text.matchAll(/<img src="[^"]*\/icons\/([\w.-]+)" alt="" width="(\d+)"/g)].map(m => `${m[1]} ${m[2]}`); same(shown, ['small-v2.svg 34', ...(f.endsWith('install.html') ? ['icon-v2.svg 96'] : [])], `${f}: the small one beside the name, the large one on the help`); }
 });
-test('the logo is not the one of CourtDraw, and needs no font', () => {
+test('the logo is not the one of CourtDraw, has the court at the same place, and needs no font', () => {
   const ours = read('assets/icons/icon.svg'), blue = ours.match(/#[0-9a-f]{6}/g).filter(c => c !== '#ffffff'); assert(blue.length >= 2, blue.join());
   for (const f of ['icon-v2.svg', 'small-v2.svg']) { const svg = read(`${ICONS}/${f}`); assert(svg.includes('fill="#16a34a"') && !blue.some(c => svg.includes(c)) && !/<text|font/.test(svg), f); }
+  const court = '<rect x="36" y="154" width="440" height="204" rx="2"'; for (const f of ['assets/icons/icon.svg', `${ICONS}/icon-v2.svg`, `${ICONS}/small-v2.svg`, 'assets/tools/match-chart-small.svg']) assert(read(f).includes(court), `${f}: the court has another size or place`);
 });
 test('every size is made from the same drawing', async b => {
   const p = await b.newPage(); const data = (f, type) => `data:${type};base64,${fs.readFileSync(path.join(ROOT, ICONS, f)).toString('base64')}`;
