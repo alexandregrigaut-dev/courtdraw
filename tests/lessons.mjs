@@ -427,7 +427,9 @@ test('"Print" gives one page, on A4 and on Letter, with every drawing', async ()
   await page.evaluate(() => { window.print = () => { window.printed = true; }; }); await page.click('#print'); assert(await page.evaluate(() => window.printed), 'nothing is printed');
   await page.emulateMedia({ media: 'print' }); same(await page.locator('.sheet svg[role="img"]').count(), 5, 'drawings'); assert(!await page.locator('.screen').isVisible(), 'the page is printed too');
   // The sheet on the paper, with room left for a browser that has wider margins.
-  for (const [paper, w, h] of [['A4', 210, 297], ['Letter', 215.9, 279.4]]) { await page.setViewportSize({ width: Math.floor((w - 22) * 96 / 25.4), height: 900 }); const high = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height * 25.4 / 96); assert(high < h - 20 - 12, `${paper}: ${Math.round(high)} mm of ${h - 20}`); }
+  for (const [paper, w, h] of [['A4', 210, 297], ['Letter', 215.9, 279.4]]) { const width = Math.floor((w - 22) * 96 / 25.4); await page.setViewportSize({ width, height: 900 });
+    await page.waitForFunction(w => document.documentElement.clientWidth === w, width);   // WebKit takes the new width a moment later, and on a narrower paper the sheet is higher
+    const high = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height * 25.4 / 96); assert(high < h - 20 - 12, `${paper}: ${Math.round(high)} mm of ${h - 20}`); }
   if (browser.browserType().name() === 'chromium') for (const format of ['A4', 'Letter']) { const pdf = (await page.pdf({ format })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `pages on ${format}`); }
   await close(o);
 });
