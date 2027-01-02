@@ -7166,6 +7166,8 @@ window.addEventListener('hashchange', () => { if (/^#session=/.test(location.has
 const blockPlay = p => (p.play ? asOwnerSawIt(p.play) : p.libraryId ? _libraryPlays().find(t => t.id === p.libraryId)
   : p.tacticId ? asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId)) : null);
 const blockName = p => blockPlay(p)?.name || p.name || (p.kind ? 'Block' : '(deleted play)');
+// What is said about it: the note of the coach, else the own sentence of a ready-made play.
+const blockWords = p => p.note || (p.libraryId && blockPlay(p)?.description) || '';
 
 // Storage helpers
 function sessionsKey() {
@@ -7677,14 +7679,15 @@ function showFeaturePreview(featureKey, paywallReason, source) {
 }
 
 // A whole training to run once, on the screen that a session by link has. Nothing of it
-// is kept, and at its end it leads back to the empty session.
+// is kept, and at its end it leads to a copy of it, as the start of an own one.
 async function tryExample() {
   for (let i = 0; i < 60 && !window.sessionExample; i++) await new Promise(r => setTimeout(r, 100));   // its second file
   if (!document.querySelector('#modal-session.open.building')) return;   // closed since, or pressed twice
   if (!window.sessionExample) return showToast('The example did not load. Check your connection.', 4000);
   try { gtag('event', 'button_use', { button: 'session_example', event_category: 'engagement' }); } catch {}
   closeSessionModal();
-  sessionRun.start(sessionExample(), true, { act: () => openSessionBuilder('plan') });
+  const example = sessionExample();
+  sessionRun.start(example, true, { act: () => sessionBuilder.openCopy(example) });
 }
 
 // A box with a ready-made play that moves, over and over until it is pressed:
