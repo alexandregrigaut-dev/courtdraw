@@ -101,7 +101,7 @@ test('it opens the plays of the sport of the court, ours before those of the coa
   const cards = []; // page by page, as many as there are
   for (let k = 0, before = ''; k < 20; k++) { await page.evaluate(n => { commLibState.page = n; renderCommunityGrid(); }, k); const now = await page.locator('.comm-card .comm-card-name').allTextContents(); if (now.join() === before) break; cards.push(...now); before = now.join(); }
   same(new Set(cards).size, cards.length, 'a play twice'); assert(cards.length > 3 && cards.at(-1).trim() === 'A Coach Play', cards.join());
-  for (const [court, sport] of [['padel', 'Padel'], ['football_full', 'Football'], ['rugby_union', 'Rugby'], ['ice_hockey', 'Ice Hockey'], ['futsal', 'Futsal'], ['squash', 'All'], ['whiteboard', 'All']]) for (const plan of [false, true]) same(await page.evaluate(([c, p]) => { closeCommunityLibrary(); state.isPro = p; state.courtId = c; openCommunityLibrary(); return commLibState.sport; }, [court, plan]), sport, court);
+  for (const [court, sport] of [['padel', 'Padel'], ['football_full', 'Football'], ['rugby_union', 'Rugby'], ['ice_hockey', 'Ice Hockey'], ['futsal', 'Futsal'], ['squash', 'Squash'], ['whiteboard', 'All']]) for (const plan of [false, true]) same(await page.evaluate(([c, p]) => { closeCommunityLibrary(); state.isPro = p; state.courtId = c; openCommunityLibrary(); return commLibState.sport; }, [court, plan]), sport, court);
   assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 test('"New" stands on it until it has been opened once', async () => {
@@ -132,15 +132,15 @@ test('the use of a button is counted with its name, after consent only', async (
 });
 
 // ── The paywall ──
-const COURTS_TILE = 'WIDE 🏟 All 38 courts', WATCH = `WIDE 👀 Watch all ${NUMBER} plays move`, ANIMATE = 'WIDE ▶️ Animate your own plays', SMALL = [`Change all ${NUMBER} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saves', 'Clean pictures and PDF'], PUBLISH = 'Publish to the library';
+const COURTS_TILE = 'WIDE 🏟 All 38 courts', WATCH = `WIDE 👀 Watch all ${NUMBER} plays move`, ANIMATE = 'WIDE ▶️ All your own plays move', SMALL = [`Change all ${NUMBER} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saves', 'Clean pictures and PDF'], PUBLISH = 'Publish to the library';
 const wall = page => page.evaluate(() => { const cells = [...document.querySelectorAll('#modal-paywall .pw-cell')].filter(c => c.getClientRects().length).map(c => { const b = c.getBoundingClientRect(); return { name: c.querySelector('.pw-feat').innerText.trim(), wide: b.width > c.parentNode.clientWidth * .8, t: b.top, l: b.left }; }), small = cells.filter(c => !c.wide).length;
   return { title: document.getElementById('paywall-hero-title').textContent, why: document.getElementById('paywall-reason').textContent, list: [...cells].sort((a, b) => a.t - b.t || a.l - b.l).map(c => (c.wide ? 'WIDE ' : '') + c.name), read: cells.map(c => (c.wide ? 'WIDE ' : '') + c.name), even: small % 2 === 0, also: !!document.getElementById('pw-also').getClientRects().length }; });
 const WALLS = {
   'the Upgrade button': [() => openPaywall(null, 'upgrade_badge'), 'Every Court, and Plays That Move', []],
   'a locked court': [() => openCourtPaywall('Basketball', 'ice_hockey'), 'Unlock Ice Hockey', []],
-  'the play button': [() => { showFeaturePreview('animation'); skipFeaturePreview(); }, 'Animate Your Own Plays', 'animation'],
-  'the play window': [() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }, 'Animate Your Own Plays', 'animation'],
-  'a play in steps to share': [() => openPaywall('Sharing a play with more than one phase is a Pro feature.', 'share_phases'), 'Animate Your Own Plays', 'animation'],
+  'the play button': [() => { showFeaturePreview('animation'); skipFeaturePreview(); }, 'Animate All Your Own Plays', 'animation'],
+  'the play window': [() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }, 'Animate All Your Own Plays', 'animation'],
+  'a third step': [() => askForSteps(3), 'Step 3 comes with Pro', 'animation'],
   'the saves': [() => openPaywall('You have used all 3 free saves.', 'save_cap'), 'Save as Many Plays as You Like', 'Unlimited saves'],
   'a video': [() => { showFeaturePreview('video', 'This is a Pro feature, with a sentence of its own.'); skipFeaturePreview(); }, 'Draw on Match Video and Photos', 'Draw on match video and photos'],
   'a session': [() => { showFeaturePreview('session', 'This is a Pro feature, with a sentence of its own.'); skipFeaturePreview(); }, 'Plan the Whole Season', 'Unlimited training sessions'],

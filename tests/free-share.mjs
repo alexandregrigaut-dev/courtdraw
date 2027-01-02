@@ -119,7 +119,7 @@ const encode = play => Buffer.from(encodeURIComponent(JSON.stringify(play)), 'la
 const TOKENS = [{ team: 'blue', label: '7', pct: [0.3, 0.4] }, { team: 'red', label: '9', pct: [0.98, 0.5] }, { team: 'red', label: '4', pct: [0.5, 0.98] }];
 const PLAY = { courtId: 'padel', objects: [{ type: 'arrow', color: '#ffffff', lineWidth: 3, points: [[120, 90], [640, 420]] }], tokens: TOKENS };
 const LINK = '/s?p=' + encodeURIComponent(encode(PLAY));
-const LINE = 'Link ready. With Pro your play moves, phase by phase.', COPIED = 'Link copied, paste it anywhere. With Pro your play moves, phase by phase.';
+const LINE = 'Link ready. With Pro all your plays move, in up to 5 steps.', COPIED = 'Link copied, paste it anywhere. With Pro all your plays move, in up to 5 steps.';
 
 // ── Who may share what ───────────────────────────────────────────────────────
 test('a play on the free court is shared without an account or a plan', async () => {
@@ -152,18 +152,18 @@ test('a court they may not use is not shared', async () => {
   await ctx.close();
 });
 
-test('a play with more than one phase stays Pro, and so does the animation', async () => {
+test('a play with more than two steps stays Pro, and so does its animation', async () => {
   const { ctx, page } = await open(PHONE);
-  await page.evaluate(() => { state.phases.push(JSON.parse(JSON.stringify(state.phases[0]))); updatePhaseUI(); });
+  await page.evaluate(() => { for (let i = 0; i < 2; i++) state.phases.push(JSON.parse(JSON.stringify(state.phases[0]))); updatePhaseUI(); });
   await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
   assert(await isOpen(page, 'modal-paywall') && !(await read(page, 'shared')).length && !(await read(page, 'copied')).length, 'shared for free');
-  assert(/more than one phase/i.test(await page.textContent('#paywall-reason')), 'it does not say why');
-  assert((await events(page, 'paywall_shown'))[0].source === 'share_phases');
+  assert(/^Your free play has two steps\. With Pro all your plays move, in up to 5 steps\.$/.test(await page.textContent('#paywall-reason')), 'it does not say why');
+  assert((await events(page, 'paywall_shown'))[0].source === 'step_3');
   await page.evaluate(() => { closeModal('modal-paywall'); toggleAnimation(); });
-  assert(await isOpen(page, 'modal-feature-preview'), 'the animation is free');
-  await page.evaluate(() => { closeModal('modal-feature-preview'); addPhase(); });
-  assert(await isOpen(page, 'modal-feature-preview') && await page.evaluate(() => state.phases.length) === 2, 'adding a phase is free');
-  await page.evaluate(() => closeModal('modal-feature-preview')); await plan(page, 'club'); await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
+  assert(await isOpen(page, 'modal-paywall'), 'the animation is free');
+  await page.evaluate(() => { closeModal('modal-paywall'); addPhase(); });
+  assert(await isOpen(page, 'modal-paywall') && await page.evaluate(() => state.phases.length) === 3, 'adding a phase is free');
+  await page.evaluate(() => closeModal('modal-paywall')); await plan(page, 'club'); await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
   assert((await read(page, 'shared')).length === 1, 'Club cannot share it');
   await ctx.close();
 });
@@ -336,9 +336,9 @@ test('the plans on the homepage: share links are free, and Pro says what it adds
   const cards = text('index.html').split('<h3 class="plan-name">').slice(1);
   assert(cards.length === 3, `${cards.length} plans`);
   const [free, pro] = cards.map(c => c.slice(0, c.indexOf('</ul>')));
-  assert(/<li>Share a one-step play by link<\/li>/.test(free), 'not in the Free list');
+  assert(/<li>Share your plays by link<\/li>/.test(free), 'not in the Free list');
   assert(!/share(able)? (board )?link|share a play/i.test(pro), 'still in the Pro list');
-  for (const [what, words] of [['courts', /All 38 courts/], ['saves', /Unlimited saved plays/], ['phases', /Animate your own plays, up to 5 steps/], ['watermark and PDF', /Pictures without the mark, and PDF/]]) assert(words.test(pro), `Pro does not say: ${what}`);
+  for (const [what, words] of [['courts', /All 38 courts/], ['saves', /Unlimited saved plays/], ['phases', /All your own plays move, up to 5 steps/], ['watermark and PDF', /Pictures without the mark, and PDF/]]) assert(words.test(pro), `Pro does not say: ${what}`);
   assert(!/Shareable board links/.test(text('index.html')), 'the account card still lists it');
 });
 

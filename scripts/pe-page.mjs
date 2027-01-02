@@ -30,7 +30,7 @@ const lettered = play => { let n = 0; return { ...play, tokens: play.tokens.map(
 // A teacher plans a lesson, not a training.
 const SESSION = '1 session: plan your lesson, start it on court, send it by link';
 // What Pro adds, for a teacher.
-const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
+const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play, at least five per sport', ANIMATE, 'Pictures without the mark, and PDF'];
 const LESSONS_LINE = 'All 20 ready-made PE lessons';
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
@@ -38,7 +38,7 @@ const STEPS = [
   ['Next time', 'Open the saved play again. Three plays are free. With a free account you also find them on your other devices.']];
 const FAQ = [
   ['Do I have to install anything?', 'No, CourtDraw runs in the browser of a phone, tablet, laptop or Chromebook. If your school blocks new websites, ask IT to allow courtdraw.app.'],
-  ['Do my students need an account?', 'No. You can share a play with one step by link, and it opens without an account.'],
+  ['Do my students need an account?', 'No. You share your plays by link, also the one that moves for free, and they open without an account.'],
   ['Can I use it on a projector?', 'Yes. Open the board on the computer that is connected to it and press Full screen.'],
   ['Does it work in a gym without internet?', 'Yes, if you have opened it once on that device with a connection. After that, the board also opens without one. Opening a link that somebody sent you still needs internet.'],
   ['Do I have to enter names of students?', 'No. Players are circles with a short label, such as GK or 7.']];
@@ -210,7 +210,7 @@ ${STEPS.map(([h, p], i) => `        <li><div class="how-num">${i + 1}</div><div>
   </div>
 </section>
 
-${list('Ready-Made Plays for Your Next Class', PLAYS.map(id => plays.find(p => p.id === id)), 'Watch six plays move, step by step, free. You can change the ones on your free court.')}
+${list('Ready-Made Plays for Your Next Class', PLAYS.map(id => plays.find(p => p.id === id)), '225 ready-made plays in 34 sports, at least five in each. Watch these six plays move, step by step, free. You can change the ones on your free court.')}
 
 <section class="sp-section">
   <div class="container pe-two">

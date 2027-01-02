@@ -2,7 +2,7 @@
 // scripts/generate-seo-pages.js
 // Generates all per-sport SEO landing pages for CourtDraw.
 // Run: node scripts/generate-seo-pages.js
-// Output: <slug>-tactics-board/index.html (×33 pages) + sports/index.html + sitemap.xml update.
+// Output: <slug>-tactics-board/index.html (×34 pages) + sports/index.html + sitemap.xml update.
 
 'use strict';
 const fs = require('fs');
@@ -102,8 +102,8 @@ const SPORTS = [
 <li><strong>Lob over the net player</strong> — positioning and recovery when the opponents attack with a lob.</li>
 </ul>
 
-<h2>Animate Your Own Plays with Pro</h2>
-<p>With Pro, CourtDraw's phase system lets you build a play step by step — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams.</p>
+<h2>Animate Your Own Plays</h2>
+<p>One play of your own moves for free, in two steps. With Pro you build every play step by step, in up to 5 steps — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams.</p>
 <p>Plays from the tactics library can be loaded directly into the board, changed, and saved to your own library. Every saved tactic is available offline, so you can coach courtside without a wifi connection.</p>`,
     faqSport: 'tennis',
   },
@@ -126,7 +126,7 @@ const SPORTS = [
 
 <h2>Net Dominance</h2>
 <p>Winning padel pairs spend the majority of each point at or near the net. The goal is to move forward after every opportunity and force the opponents to lob or play defensively from the back glass. Diagramming net domination shows players exactly where to stand — both partners roughly 1.5–2 metres from the net, slightly offset so each covers their side diagonal — and how to shift laterally to cover a cross-court dink or a lob that lands short.</p>
-<p>When you diagram the <strong>4-2 net squeeze</strong> on CourtDraw, you can show how both players press forward as the opponent plays a defensive ball, closing the available angle to just the lob or the chiquita. Show this in two steps, or as an animation with Pro: first the opponents' ball, then the net pair's advance.</p>
+<p>When you diagram the <strong>4-2 net squeeze</strong> on CourtDraw, you can show how both players press forward as the opponent plays a defensive ball, closing the available angle to just the lob or the chiquita. Show this in two steps and press Play: first the opponents' ball, then the net pair's advance.</p>
 
 <h2>The Bandeja and the Víbora</h2>
 <p>Two of padel's signature shots — the <strong>bandeja</strong> and the <strong>víbora</strong> — are fundamentally tactical rather than just technical. The bandeja is a controlled overhead hit with sidespin that lands deep in the opponent's court and bounces into the side glass; it maintains net position while neutralising a lob. The víbora is a more aggressive version hit with more wrist snap and a sharper angle toward the side glass.</p>
@@ -1024,13 +1024,13 @@ const SPORTS = [
     metaDesc: 'Free online Australian rules football tactics board for coaches. Draw zone defence, stoppage patterns, forward structure, and kick-in plays.',
     h1: 'Australian Rules Football Tactics Board',
     emoji: '🏈',
-    courtIds: [['australian_rules', 'AFL Oval']],
+    courtIds: [['australian_rules', 'Australian Rules Oval']],
     primaryCourtId: 'australian_rules',
     family: 'football',
     plays: false,
-    intro: `<p>Australian rules football's giant oval and 18-player teams make it hard to see the whole ground from the boundary. CourtDraw's AFL board gives coaches an accurate oval view for drawing the setup at the centre, forward structure, and zone-defence patterns before training — so that everybody knows their place in the structure.</p>`,
+    intro: `<p>Australian rules football's giant oval and 18-player teams make it hard to see the whole ground from the boundary. CourtDraw's Australian rules board gives coaches an accurate oval view for drawing the setup at the centre, forward structure, and zone-defence patterns before training — so that everybody knows their place in the structure.</p><p>Many people call the game footy or AFL, after its biggest league. CourtDraw has no connection with the league.</p>`,
     body: `<h2>Setup at the Centre</h2>
-<p>Every quarter starts in the centre, and so does the play after every goal. In the AFL the umpire now throws the ball up instead of bouncing it; the setup stays the same. Each team has four players in the centre square, and the others wait outside it. Draw yours:</p>
+<p>Every quarter starts in the centre, and so does the play after every goal. At the top level the umpire now throws the ball up instead of bouncing it; the setup stays the same. Each team has four players in the centre square, and the others wait outside it. Draw yours:</p>
 <ul>
 <li>Where the ruck wants to tap the ball</li>
 <li>Where the rover, the ruck-rover and the centre start, and who goes to the ball first</li>
@@ -1044,7 +1044,7 @@ const SPORTS = [
 <li><strong>Goal-square position</strong> — the designated player who positions for a snap or a loose ball in the goal square during a pack contest.</li>
 </ul>
 <h2>Zone Defence</h2>
-<p>Zone defence in AFL — players covering areas of the ground rather than man-marking opponents — asks for one picture that all 18 know:</p>
+<p>Zone defence in this game — players covering areas of the ground rather than man-marking opponents — asks for one picture that all 18 know:</p>
 <ul>
 <li><strong>Spread zone</strong> — half-back line and midfielders form a curtain across the centre of the ground; diagram the individual zone responsibilities and the triggers for breaking the zone to chase the ball.</li>
 <li><strong>Forward press</strong> — applying zone pressure in the forward fifty to stop the opposition running the ball out of defence; show the triggering moments (when to press vs when to recover).</li>
@@ -1162,7 +1162,7 @@ const SPORTS = [
     primaryCourtId: 'roller_hockey',
     family: 'hockey',
     plays: false,
-    intro: `<p>Roller hockey's 4-a-side format (on a hard floor instead of ice) creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>`,
+    intro: `<p>Roller hockey here is rink hockey: quad skates, a ball, four players and a goalkeeper on each side, on a hard floor instead of ice. This format creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>`,
     body: `<h2>4v4 Tactical Principles</h2>
 <p>Roller hockey is typically played 4v4 (excluding goalkeepers), which makes spacing and positional responsibility even more critical than in ice hockey's 5v5 format. With fewer players, every positional error creates an immediate scoring chance. Diagram the standard positional alignment:</p>
 <ul>
@@ -1175,7 +1175,7 @@ const SPORTS = [
 <p>Because the boards in roller hockey don't always have the same rebound properties as ice, breakout plays must account for board work being less predictable. Diagram breakout options that minimise board reliance:</p>
 <ul>
 <li><strong>Short passing breakout</strong> — goalkeeper to the nearest defender, quick pass to the opposite winger, long outlet to the breaking forward.</li>
-<li><strong>Power skate (carry-out)</strong> — a defender carries the puck out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
+<li><strong>Power skate (carry-out)</strong> — a defender carries the ball out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
 </ul>
 <p>Show the support positions for each breakout option: where the non-primary receivers position to receive a secondary pass if the first option is covered.</p>
 
@@ -1183,7 +1183,7 @@ const SPORTS = [
 <p>A 4v3 power play in roller hockey creates significant scoring pressure. The most effective formation places one player at the top of the zone (point) and two players in the half-space flanking the goal, with the fourth player near the net:</p>
 <ul>
 <li>Diagram the rotation when the point player moves in — the half-wall player should rise to cover the vacated point position.</li>
-<li>Show the primary shooting option (point shot or half-wall one-timer) and the screening position in front of the goalkeeper.</li>
+<li>Show the primary shooting option (point shot or a shot from the half-wall with the first touch) and who goes for the rebound. Without the ball nobody may stop in the small half circle of the goalkeeper.</li>
 <li>Diagram the transition when possession is lost on the power play — who sprints back first and which player covers the goalkeeper on a potential breakaway.</li>
 </ul>
 
@@ -1437,7 +1437,7 @@ function buildPage(sport) {
           {
             '@type': 'Question',
             name: `Is there a free ${sport.faqSport} tactics board?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate all your own plays in up to 5 steps, and makes PDFs and pictures without our mark.` },
           },
           {
             '@type': 'Question',
@@ -1731,7 +1731,7 @@ ${playsSection}
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place & Draw</h3>
-        <p>${arrows ? `The players are on the court already: drag them where you need them. Draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add zones and text.` : 'Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations.'} With Pro you animate your own plays, up to 5 steps.</p>
+        <p>${arrows ? `The players are on the court already: drag them where you need them. Draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add zones and text.` : 'Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations.'} One play of your own moves for free, in two steps. With Pro all your own plays move, in up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
@@ -1757,7 +1757,7 @@ ${playsSection}
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free ${sport.faqSport} tactics board?</h3>
-        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate all your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>

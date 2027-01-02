@@ -210,7 +210,7 @@ test('half and full court: every other sport stays one court', async () => {
 
 test('half and full court: the first drawing gives both and says so, and the list says it before', async () => {
   const LINE = 'Basketball and football: half and full court.';
-  for (const [court, words] of [['basketball_half', /^Yours, free\. Send or keep it:/], ['padel', /^Yours, free\. Send or keep it:/]]) {
+  for (const [court, words] of [['basketball_half', /^Yours, free\. Make it move:/], ['padel', /^Yours, free\. Make it move:/]]) {
     const { ctx, page } = await open(`/app?court=${court}`, 'phone', { ...ANSWERED, cd_welcomed: '1' });
     await cards(page); assert((await page.locator('#court-grid-container').textContent()).includes(LINE), 'the list does not say it'); await page.evaluate(() => closeModal('modal-court-picker'));
     await drawLine(page); await page.waitForTimeout(1000);

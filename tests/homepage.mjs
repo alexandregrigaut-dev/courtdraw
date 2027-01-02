@@ -69,16 +69,16 @@ test('the button opens the list of courts at once, without a welcome window', as
 test('every sport button opens its own court', async () => {
   const WANT = { Basketball: 'basketball_half', 'Football / Soccer': 'football_full', Volleyball: 'volleyball', Futsal: 'futsal', 'American Football': 'american_football', Tennis: 'tennis_singles', Padel: 'padel' };
   const { ctx, page } = await open(PHONE), got = await page.evaluate(() => [...document.querySelectorAll('.pick a')].map(a => [a.textContent.trim(), a.getAttribute('href'), a.getBoundingClientRect().height, a.getBoundingClientRect().top]));
-  assert(JSON.stringify(got.map(g => [g[0], g[1]])) === JSON.stringify([...Object.entries(WANT).map(([n, c]) => [n, `/app?court=${c}`]), ['All 33 sports', '#sports']]), JSON.stringify(got)); assert(got.every(g => g[2] >= 40 && g[3] === got[0][3]), 'one row, high enough to tap');
+  assert(JSON.stringify(got.map(g => [g[0], g[1]])) === JSON.stringify([...Object.entries(WANT).map(([n, c]) => [n, `/app?court=${c}`]), ['All 34 sports', '#sports']]), JSON.stringify(got)); assert(got.every(g => g[2] >= 40 && g[3] === got[0][3]), 'one row, high enough to tap');
   await page.goto(BASE + '/app?court=futsal'); await page.waitForTimeout(900); assert(await page.evaluate(() => state.courtId === 'futsal' && !document.querySelector('.modal-backdrop.open')), 'the court'); await ctx.close();
 });
 test('every sport page and every part of the site is a normal link', () => {
   const html = read('index.html'), href = new Set([...html.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(m => m[1])), pages = fs.readdirSync(ROOT).filter(d => d.endsWith('-tactics-board'));
   const missing = [...pages.map(p => `/${p}/`), '/sports/', '/guides/', '/community', '/compare/', '/clubs/', '#faq', '#pricing', '/privacy.html', '/terms.html', '/withdraw'].filter(h => !href.has(h)); assert(pages.length > 30 && !missing.length, `missing: ${missing}`);
-  assert((html.match(/class="sport"/g) || []).length === 33, 'sports'); for (const [, src] of html.matchAll(/<img[^>]*src="([^"]*)"/g)) assert(fs.existsSync(path.join(ROOT, src)), `no picture ${src}`); assert(![...html.matchAll(/<img\b[^>]*>/g)].some(m => !/width="\d+" height="\d+"/.test(m[0]) || !/loading="lazy"/.test(m[0])), 'a picture without a size');
+  assert((html.match(/class="sport"/g) || []).length === 34, 'sports'); for (const [, src] of html.matchAll(/<img[^>]*src="([^"]*)"/g)) assert(fs.existsSync(path.join(ROOT, src)), `no picture ${src}`); assert(![...html.matchAll(/<img\b[^>]*>/g)].some(m => !/width="\d+" height="\d+"/.test(m[0]) || !/loading="lazy"/.test(m[0])), 'a picture without a size');
 }, true);
 test('twelve sports are open, the others fold out, also without JavaScript', async () => {
-  for (const js of [true, false]) { const { ctx, page } = await open(PHONE, { js }); const n = () => page.locator('.sport:visible').count(); assert(await n() === 12, `${await n()} at first`); await page.click('#sports summary'); assert(await n() === 33, `${await n()} after a tap`);
+  for (const js of [true, false]) { const { ctx, page } = await open(PHONE, { js }); const n = () => page.locator('.sport:visible').count(); assert(await n() === 12, `${await n()} at first`); await page.click('#sports summary'); assert(await n() === 34, `${await n()} after a tap`);
     assert(!await page.locator('.faq details[open]').count(), 'answers are folded'); await page.locator('.faq summary').first().click(); assert(await page.locator('.faq details[open] p').first().isVisible(), 'the answer'); await ctx.close(); }
 });
 test('the page can be read without JavaScript', async () => {

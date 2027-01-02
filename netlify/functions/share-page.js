@@ -139,7 +139,7 @@ exports.handler = async (event) => {
   const phases = Array.isArray(play.phases) ? play.phases.length : 0;
   const title = `${name} — CourtDraw`;
   const description = phases > 1
-    ? `${what} in ${phases} phases, drawn on CourtDraw. Open it, edit it, or build your own — free.`
+    ? `${what} in ${phases} steps, drawn on CourtDraw. Open it, edit it, or build your own — free.`
     : `${what} drawn on CourtDraw. Open it, edit it, or build your own — free.`;
 
   const svg = bothSvgs(play, { title: name });
@@ -155,14 +155,14 @@ exports.handler = async (event) => {
     title,
     description,
     bodyHtml: `<h1>${esc(name)}</h1>
-<p class="sub">${phases > 1 ? `${phases} phases · ` : ''}Shared from CourtDraw</p>
+<p class="sub">${phases > 1 ? `${phases} steps · ` : ''}Shared from CourtDraw</p>
 <div class="board">${svg}</div>
 <a class="cta" href="${esc(appUrl)}">Open this play in CourtDraw →</a>
-<a class="ghost" href="${esc(startUrl)}">Draw your own, free →</a>
+<a class="ghost" href="${esc(startUrl)}">${phases > 1 ? 'Make your own play move, free' : 'Draw your own, free'} →</a>
 <details>
   <summary>Embed this play on your club site</summary>
   <code>&lt;iframe src="${esc(embedUrl)}" width="100%" height="480" style="border:0;border-radius:12px" title="${esc(name)}"&gt;&lt;/iframe&gt;</code>
 </details>
-<p class="foot">A tactics board for 33 sports, free to start · <a href="/">courtdraw.app</a></p>`,
+<p class="foot">A tactics board for 34 sports, free to start · <a href="/">courtdraw.app</a></p>`,
   });
 };

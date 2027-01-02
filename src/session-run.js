@@ -129,9 +129,9 @@
     if (!steps?.inApp || !mayWatch(id)) return null;   // without Pro, a play of Pro is its drawing
     return pages[id] ||= _stepsPage(steps.href).then(stepsFrom).catch(() => null);
   }
-  // Without Pro a play of Pro stands still, and so does an own one in steps. One that a
-  // coach sent by link moves. Why it stands is said once it is known who is looking.
-  const stands = p => (p.libraryId ? !!window.stepsOf?.(p.libraryId)?.inApp && !mayWatch(p.libraryId) : !run.shared && blockPlay(p)?.phases?.length > 1 && !state.isPro && !state.isClub);
+  // Without Pro a play of Pro stands still, and so does an own one in steps, except the
+  // one that moves for free. One that a coach sent by link moves. Why it stands is said once it is known who is looking.
+  const stands = p => (p.libraryId ? !!window.stepsOf?.(p.libraryId)?.inApp && !mayWatch(p.libraryId) : !run.shared && blockPlay(p)?.phases?.length > 1 && !state.isPro && !state.isClub && !movesForFree(p.tacticId));
   const forPro = p => !!(window.__signInKnown && !planUnknown() && stands(p));
   function moving(steps) {
     const me = { ...steps, drawing: null };

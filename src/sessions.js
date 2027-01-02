@@ -253,9 +253,9 @@ span.sb-name { padding: 0 4px; }
   };
   const own = () => [...state.savedTactics].reverse().map(t => ({ key: 'tacticId', t: asOwnerSawIt(t), sport: sportOf(t.courtId), what: 'My play' }));
   const ready = () => _libraryPlays().map(t => ({ key: 'libraryId', t, sport: t.sport, what: `${t.sport} · ${t.category}` }));
-  // Without Pro: which ready-made ones move on court, in the colours of the list of plays.
+  // Without Pro: which ones move on court, in the words and colours of the list of plays.
   // Nothing while the plan is not known, and for one that has no steps here.
-  const moving = p => (p.key !== 'libraryId' || state.isPro || state.isClub || planUnknown() || !window.stepsOf?.(p.t.id)?.inApp ? '' : stepsOf(p.t.id).free ? 'Moves, free' : 'Moves with Pro');
+  const moving = (p, mark) => (p.key === 'tacticId' ? mark(p.t) : p.key !== 'libraryId' || state.isPro || state.isClub || planUnknown() || !window.stepsOf?.(p.t.id)?.inApp ? '' : stepsOf(p.t.id).free ? 'Moves, free' : 'Moves with Pro');
   const seen = 'IntersectionObserver' in window ? new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { seen.unobserve(x.target); x.target.draw(); } }), { root: $('.sb-add'), rootMargin: '300px' }) : null;
   function fillSports() {
     const all = [...new Set([...sports(), ...own().map(p => p.sport)])].filter(Boolean);
@@ -266,9 +266,10 @@ span.sb-name { padding: 0 4px; }
   function find() {
     const words = $('.sb-search').value.trim().toLowerCase(), named = [...own(), ...ready()].filter(p => `${p.t.name} ${p.t.tags || ''}`.toLowerCase().includes(words)), hits = named.filter(p => !sport || p.sport === sport);
     seen?.disconnect(); found.innerHTML = '';
+    const mark = moveMarks();
     for (const p of hits) {
       const b = document.createElement('button');
-      const m = moving(p);
+      const m = moving(p, mark);
       b.className = 'sb-play'; b.entry = p; b.setAttribute('aria-label', `Add ${p.t.name}${m ? `. ${m}` : ''}`);
       b.innerHTML = `<span class="sb-pic" aria-hidden="true"></span><span class="sb-what"><b>${e(p.t.name)}</b><small>${e(p.what)}${m ? `<i${m === 'Moves, free' ? '' : ' class="pro"'}>${m}</i>` : ''}</small></span><span class="sb-plus" aria-hidden="true"></span>`;
       const pic = b.firstChild; pic.draw = () => { pic.innerHTML = thumb(p.t); };

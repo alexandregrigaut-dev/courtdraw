@@ -50,7 +50,7 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const PLAYS = require(path.join(ROOT, 'tactics-library.js')), { PLAY_PAGES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}`);
-const CAN = [['Animate Your Own Plays', 'Pro'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Free'], ['Print or PDF', 'Pro']];
+const CAN = [['Animate Your Own Plays', 'Free'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Free'], ['Print or PDF', 'Pro']];
 const ADS = { '/basketball-tactics-board/': ['basketball_pick_and_roll', '/plays/#basketball'], '/football-tactics-board/': ['football_overlap_left', '/plays/#football']};   // the page for PE teachers begins with a drill of a lesson: tests/pe-page.mjs
 
 let browser;
@@ -73,8 +73,17 @@ const events = (page, name) => page.evaluate(n => (window.dataLayer || []).map(a
 
 test('the parts of the homepage stand in the order of use, light and dark in turn', async () => {
   const { ctx, page } = await open('computer', '/');
-  same(await page.evaluate(() => [...document.querySelectorAll('section.part')].map(s => s.querySelector('h2').textContent)), ['Watch Plays Move, Step by Step', 'How It Works', 'What You Can Do With CourtDraw', 'A Tactics Board for 33 Sports', 'Two Free Tools for the Match', 'Free for One Court. Pro for All of Them.', 'One Plan for Your Whole Staff', 'Questions', 'Draw Your First Play'], 'the parts');
+  same(await page.evaluate(() => [...document.querySelectorAll('section.part')].map(s => s.querySelector('h2').textContent)), [`${PLAYS.length} Plays, Step by Step`, 'How It Works', 'What You Can Do With CourtDraw', 'A Tactics Board for 34 Sports', 'Two Free Tools for the Match', 'Free for One Court. Pro for All of Them.', 'One Plan for Your Whole Staff', 'Questions', 'Draw Your First Play'], 'the parts');
   assert(await page.evaluate(() => [...document.querySelectorAll('section.part')].every((s, i, all) => !i || s.classList.contains('dark') !== all[i - 1].classList.contains('dark'))), 'two alike beside each other'); assert(await page.evaluate(() => document.querySelector('.pick').getBoundingClientRect().top < document.getElementById('plays').getBoundingClientRect().top), 'what do you coach'); await ctx.close();
+});
+test('on a computer five plays of a sport stand three and two, the two in the middle', async () => {
+  const count = {}; for (const p of PLAYS) count[p.sport] = (count[p.sport] || 0) + 1;
+  const { SPORTS } = require(path.join(ROOT, 'scripts/play-pages-data.js')), five = Object.keys(SPORTS).filter(s => count[SPORTS[s]] === 5); assert(five.length, 'no sport with five plays');
+  const { ctx, page } = await open('computer', '/'), wrong = [];
+  for (const s of five) for (const width of [1440, 1000]) { await page.setViewportSize({ width, height: 900 }); await page.goto(`${BASE}/${s}-tactics-board/`, { waitUntil: 'domcontentloaded' });
+    const { all, mid } = await page.evaluate(() => { const g = document.querySelector('.plays-grid').getBoundingClientRect(); return { mid: g.left + g.width / 2, all: [...document.querySelectorAll('.plays-grid > *')].map(c => { const b = c.getBoundingClientRect(); return [Math.round(b.top), b.left, b.right]; }) }; }), rows = [...new Set(all.map(c => c[0]))].map(t => all.filter(c => c[0] === t));
+    if (rows.map(r => r.length).join() !== '3,2' || rows.some(r => Math.abs((r[0][1] + r.at(-1)[2]) / 2 - mid) > 1)) wrong.push(`${s} ${width}: ${rows.map(r => r.length)}`); }
+  same(wrong, [], 'the cards'); await ctx.close();
 });
 for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${size}: six things to do, each with a picture of the app and "Free" or "Pro"`, async () => {
   const { ctx, page } = await open(size, '/');  await page.locator('#can').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
@@ -104,7 +113,7 @@ for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${siz
   same(is, { tap: true, beside: true, longer: 0, first: true, wide: 0 }, 'the link'); await ctx.close();
 });
 test('the Pro list has the order of the paywall and the same things', async () => {
-  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
+  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'All your own plays move, up to 5 steps', `Change all ${PLAYS.length} ready-made plays, at least five in every sport`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
 });
 for (const [at, [id, more]] of Object.entries(ADS)) {
   test(`${at} begins with a play that moves, with the sentence of the step and the way to more plays`, async () => {
