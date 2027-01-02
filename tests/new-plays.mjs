@@ -154,7 +154,16 @@ test('the ball is never more than a third under its own player, however narrow i
 test('the labels can be read in the watch window of a small phone too, or the two who stand too close are named', () => {
   const at = (team, label, x, y) => ({ team, label, pct: [x / 1000, y / 600] }), play = (...tokens) => ({ courtId: 'rugby_union', tokens, objects: [{ type: 'arrow', color: '#fbbf24', points: [tokens[0].pct, tokens.at(-1).pct].map(([x, y]) => [x * 1000, y * 600]) }] }), beats = [{ steps: [{ do: [0] }] }];
   // The window of a phone 375 wide has 350 for the height of the court, the page has 385.
-  const field = play(at('blue', '10', 80, 300), at('red', '8', 146, 300), at('red', '15', 920, 300)), a = cutOf(field, { beats }); assert(!a.small, JSON.stringify(a)); assert(/blue 10 and red 8 62/.test(cutOf(play(at('blue', '10', 80, 300), at('red', '8', 142, 300), at('red', '15', 920, 300)), { beats }).small), '62 apart is too close');
+  const field = play(at('blue', '10', 80, 300), at('red', '8', 146, 300), at('red', '15', 920, 300)), a = cutOf(field, { beats }); assert(!a.small, JSON.stringify(a)); const near = play(at('blue', '10', 80, 300), at('red', '8', 142, 300), at('red', '15', 920, 300)), full = [{ steps: [{ do: [0], say: 'x'.repeat(117) }] }]; same(cutOf(near, { beats }).small, '', '62 apart, few words'); assert(/step 1 has 120 letters, \d+ fit/.test(cutOf(near, { beats: full }).small), cutOf(near, { beats: full }).small);
+});
+test('a step with too many letters is named, with how many fit, and a long name too', () => {
+  // The window keeps room for the longest step: what the words take, the court loses.
+  const at = (team, label, x, y) => ({ team, label, pct: [x / 1000, y / 600] }), play = (...tokens) => ({ courtId: 'rugby_union', tokens, objects: [{ type: 'arrow', color: '#fbbf24', points: [tokens[0].pct, tokens.at(-1).pct].map(([x, y]) => [x * 1000, y * 600]) }] }), beats = [{ steps: [{ do: [0] }] }];
+  const wide = play(at('blue', '10', 80, 300), at('red', '8', 200, 300), at('red', '15', 920, 300)), steps = (...n) => n.map(l => ({ steps: [{ do: [0], say: 'x'.repeat(l - 3) }] })), say = (n, name = 'Short Name') => cutOf(wide, { beats: steps(...n), name }).small;
+  same(say([40, 60]), '', 'short steps'); const m = say([40, 330]).match(/step 2 has 330 letters, (\d+) fit/); assert(m && +m[1] >= 100 && +m[1] <= 200, say([40, 330])); same(say([40, +m[1]]), '', 'as many as it says');
+  const two = say([40, +m[1]], 'A Name That Needs Two Lines There'); assert(/the name has 33 letters, 24 fit on one line/.test(two), two);
+  const half = play(at('blue', '10', 80, 300), at('red', '8', 200, 300), at('red', '15', 460, 300)); same(cutOf(half, { beats: steps(250), name: 'Short Name' }).small, '', 'half a court has room for more words');
+  const near = play(at('blue', '10', 80, 300), at('red', '8', 141, 300), at('red', '15', 920, 300)), both = cutOf(near, { beats: steps(40, 125), name: 'Short Name' }).small; assert(/step 2 has 125 letters, \d+ fit.*or 6\d apart is enough: blue 10 and red 8 61/.test(both), both);
 });
 test('the sitemap says when a play is new, and the scripts have the number of the plays', async () => {
   const map = file('sitemap.xml'), { PLAY_PAGES, UPDATED, addressOf } = dataOf(NOW.data), day = PLAY_PAGES.map(p => p.since || UPDATED).sort().at(-1), on = at => map.match(new RegExp(`<loc>https://courtdraw.app${at}</loc>\\s*<lastmod>([^<]*)`))[1];

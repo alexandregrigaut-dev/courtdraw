@@ -12,6 +12,10 @@
 // It can run again for the same day as often as needed: the plays of that day are
 // written anew. --text shows the plain text of a file, --sheet-only draws the sheets again.
 //
+// For whoever writes the plays: --check --day 2027-01-14 <file>... only reads and measures, and writes nothing. It
+// says which step has too many letters for a small phone, and how many fit. To start with: a name has up to 24
+// letters; a step up to 115 where the play needs the whole court, up to 250 where half a court is enough.
+//
 // What only the builder decides stands in the document too, one line for a play. All of it is optional:
 //   16. For the builder: address far-wing; show 60-540; ball 22,-22; soon 2; move 250,420 > 252,410
 //     address  the end of the address, if not the words of the name      show    the part of the court
@@ -131,17 +135,27 @@ function partOf(play) {
 
 // The same, or closer where the labels would be too small on a phone; and who stands too close if that is not enough.
 // Room for the board [width, height] and the smallest label: the page, as in "nobody covers anybody" of tests/plays.mjs,
-// and the window of the app, as in "every play is on one screen" of tests/watch-window.mjs.
-const BOARDS = [[270, 329, 9, 1], [341, 385, 10.5, 1], [555, 420, 11, 0], [296, 312, 9, 1], [351, 350, 10, 1]];
+// and the window of the app, as in "every play is on one screen" of tests/watch-window.mjs. There the words of the
+// longest step and a name on two lines take their room from the court: measured over every play of the library,
+// and a little less than the 9 and 10 px asked for, because a line of words is not always full.
+const BOARDS = [[270, 329, 9, 1], [341, 385, 10.5, 1], [555, 420, 11, 0]], NAME = 24;
+const words = (letters, ...lines) => letters > 130 ? 18.8 * Math.ceil(letters / lines[2]) : letters > lines[1] ? 84 : letters > lines[0] ? 63 : 42;
+const boards = (letters, name) => { const two = name > NAME ? 14 : 0; return [...BOARDS, [296, 396 - two - words(letters, 55, 95, 40), 8.87, 1], [351, 419 - two - words(letters, 70, 115, 44), 9.85, 1]]; };
 export function cutOf(play, page) {
   const moves = movesOf(page, play), looks = looksOf(play, moves), at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), all = [...at, ...play.objects.flatMap(o => o.points)], ten = v => Math.round(v / 10) * 10;
-  const long = Math.max(...play.tokens.map(t => t.label.length)), least = show => { const [, , w, h] = closeSvg(play, { show }).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number); return Math.min(...BOARDS.map(([W, H, px, phone]) => (long > 2 ? 16 : 20) * (phone ? looks.upright : looks.lying) * (phone ? Math.min(W / h, H / w) : Math.min(W / w, H / h)) / px)); };
+  const long = Math.max(...play.tokens.map(t => t.label.length)), steps = page.beats.map(b => b.steps.reduce((n, s) => n + (s.say || '').length + 3, 0)), most = Math.max(...steps), name = (page.name || '').length, least = (show, letters = most, title = name) => { const [, , w, h] = closeSvg(play, { show }).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number); return Math.min(...boards(letters, title).map(([W, H, px, phone]) => (long > 2 ? 16 : 20) * (phone ? looks.upright : looks.lying) * (phone ? Math.min(W / h, H / w) : Math.min(W / w, H / h)) / px)); };
   const [x, y] = [0, 1].map(k => [Math.max(k ? 30 : 40, ten(Math.min(...all.map(p => p[k])) - 75)), Math.min(k ? 570 : 960, ten(Math.max(...all.map(p => p[k])) + 75))]), cuts = [partOf(play), x, [...x, ...y]], show = page.show || [...cuts.filter(c => least(c) >= 1.005), ...cuts.sort((a, b) => least(b) - least(a))][0];
   if (least(show) >= 1) return { show, small: '' };
+  // What the writer can do: fewer letters in a step, or a shorter name. What the builder can do: players further apart.
+  const fit = title => { let n = 40; while (n < most && least(show, n + 1, title) >= 1) n++; return least(show, n, title) >= 1 ? n : 0; }, tell = [];
+  if (name > NAME && fit(NAME) > fit(name)) tell.push(`the name has ${name} letters, ${NAME} fit on one line`);
+  const room = fit(NAME); if (room) steps.forEach((n, i) => { if (n > room && least(show, n, NAME) < 1) tell.push(`step ${i + 1} has ${n} letters, ${room} fit`); });
+  if (room > 130) return { show, small: `the labels are too small on a phone: ${tell.join(', ')}` };   // with more letters than that no distance helps
   const close = {}, who = t => `${play.tokens[t].team} ${play.tokens[t].label}`; for (const b of [{ run: [] }, ...moves.beats]) { for (const [t, way] of b.run) at[t] = way.at(-1); at.forEach((a, i) => at.forEach((c, j) => { if (i < j) close[`${who(i)} and ${who(j)}`] = Math.min(close[`${who(i)} and ${who(j)}`] ?? Infinity, far(a, c)); })); }
-  const need = Math.ceil(48 * looks.upright / least(show)), last = moves.beats.filter(b => b.ball).at(-1), end = last && !last.held[1] ? at.map((a, t) => [far(a, last.ball.at(-1)), who(t)]).sort((a, b) => a[0] - b[0])[0] : [99], room = Math.ceil(27 * looks.upright / least(show));   // looksOf keeps the ball of a shot off the label of whoever stands there
-  if (end[0] < room) close[`the shot ends ${Math.floor(end[0])} from ${end[1]}, ${room} is enough`] = 0;
-  return { show, small: `the labels are too small on a phone, ${need} apart is enough: ${Object.entries(close).filter(([, d]) => d < need).sort((a, b) => a[1] - b[1]).map(([w, d]) => d ? `${w} ${Math.floor(d)}` : w).join(', ') || 'use a shorter part of the court'}` };
+  const need = Math.ceil(48 * looks.upright / least(show, room ? 110 : 40, NAME)), last = moves.beats.filter(b => b.ball).at(-1), end = last && !last.held[1] ? at.map((a, t) => [far(a, last.ball.at(-1)), who(t)]).sort((a, b) => a[0] - b[0])[0] : [99], free = Math.ceil(27 * looks.upright / least(show, room ? 110 : 40, NAME));   // looksOf keeps the ball of a shot off the label of whoever stands there
+  if (end[0] < free) close[`the shot ends ${Math.floor(end[0])} from ${end[1]}, ${free} is enough`] = 0;
+  const apart = `${need} apart is enough: ${Object.entries(close).filter(([, d]) => d < need).sort((a, b) => a[1] - b[1]).map(([w, d]) => d ? `${w} ${Math.floor(d)}` : w).join(', ') || 'use a shorter part of the court'}`;
+  return { show, small: tell.length ? `the labels are too small on a phone: ${tell.join(', ')}${need < 66 && Object.values(close).some(d => d < need) ? `, or ${apart}` : ''}` : `the labels are too small on a phone, ${apart}` };
 }
 
 export function write({ library, data }, plays, day) {
@@ -162,7 +176,7 @@ export function write({ library, data }, plays, day) {
   const { build } = BUILD, notes = [], made = head.map(p => {
     const row = [p.id, p.sportName, p.court, p.name, p.kind, p.words, p.players.map(x => x.join(':')).join('; '), p.beats.flat().map(m => `${m.kind}:${m.team}:${m.way}`).join('; ')].join(' | '); rows.push(row);
     const play = JSON.parse(build(row, [], []).match(/^(\{.*\})$/m)[1]); let n = 0;
-    const beats = p.beats.map((b, i) => ({ ...(p.choice.soon?.includes(i + 1) && { soon: true }), steps: b.map(m => ({ do: [n++], say: m.say })) })), { show, small } = cutOf(play, { id: p.id, sport: p.sport, beats, show: p.choice.show, larger: p.choice.larger }), page = { id: p.id, sport: p.sport, beats, ...(show && { show }) }; if (small) notes.push(`${p.id}: ${small}`);
+    const beats = p.beats.map((b, i) => ({ ...(p.choice.soon?.includes(i + 1) && { soon: true }), steps: b.map(m => ({ do: [n++], say: m.say })) })), { show, small } = cutOf(play, { id: p.id, name: p.name, sport: p.sport, beats, show: p.choice.show, larger: p.choice.larger }), page = { id: p.id, sport: p.sport, beats, ...(show && { show }) }; if (small) notes.push(`${p.id}: ${small}`);
     const pair = p.choice.pair && ([...kept, ...head].find(x => x.sport === p.sport && x.slug === p.choice.pair && x.id !== p.id) || (() => { throw new Error(`${p.name}: there is no other play /plays/${p.sport}/${p.choice.pair}/`); })());
     const moves = movesOf({ ...page, larger: p.choice.larger }, play), [x, y, w, h] = closeSvg(play, { show }).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number);
     const beside = p.choice.beside || ballBeside(play, moves, looksOf(play, moves).upright, [x, y, x + w, y + h]), mates = [...kept, ...head].filter(x => x.sport === p.sport && x.id !== p.id), from = head.indexOf(p) % mates.length, related = [...mates.slice(from), ...mates.slice(0, from)].slice(0, 3);
@@ -214,7 +228,7 @@ export async function sheets(ids, folder, name, size = 5) {
 // ── The command ──
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), take = k => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; }, flag = k => { const i = args.indexOf(k); return i >= 0 && !!args.splice(i, 1); };
-  const day = take('--day'), folder = take('--sheets'), only = flag('--sheet-only'), show = flag('--text'), files = args;
+  const day = take('--day'), folder = take('--sheets'), only = flag('--sheet-only'), show = flag('--text'), check = flag('--check'), files = args;
   try {
     if (!files.length && !only) throw new Error('which file? node scripts/new-plays.mjs --day 2027-01-14 <file>...');
     if (show) { for (const f of files) console.log(plain(fs.readFileSync(f, 'utf8'))); process.exit(0); }
@@ -223,6 +237,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (only) ids = dataOf(fs.readFileSync(D, 'utf8')).PLAY_PAGES.filter(p => p.since === day).map(p => p.id);
     else {
       const plays = files.flatMap(f => { try { return read(plain(fs.readFileSync(f, 'utf8'))); } catch (e) { throw new Error(`${path.basename(f)}: ${e.message}`); } }), out = write({ library: fs.readFileSync(L, 'utf8'), data: fs.readFileSync(D, 'utf8') }, plays, day); ids = out.ids;
+      if (check) { console.log(`${ids.length} plays read, nothing written${out.notes.map(n => `\n  ! ${n}`).join('') || '\nevery name and every step fits'}`); process.exit(0); }
       fs.writeFileSync(L, out.library); fs.writeFileSync(D, out.data);
       for (const p of out.gone) { fs.rmSync(at(`plays/${p.sport}/${p.slug}`), { recursive: true, force: true }); fs.rmSync(at(`assets/plays/cards/${p.id}.svg`), { force: true }); }
       console.log(`${ids.length} plays for ${day}:\n${ids.map(i => `  ${i}`).join('\n')}${out.gone.length ? `\nno longer there: ${out.gone.map(p => p.id).join(', ')}` : ''}${out.notes.map(n => `\n  ! ${n}`).join('')}`);
