@@ -1,0 +1,843 @@
+{
+ "name": "Two Against One",
+ "sport": "handball",
+ "no": 3,
+ "age": "8 to 12",
+ "group": "24 to 30 children",
+ "minutes": 45,
+ "goal": "I run at the defender. When the defender comes, I pass.",
+ "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). No goals needed.",
+ "equipment": [
+  "15 soft handballs, size 0 or 1 (12 are enough)",
+  "36 cones (24 are enough if the hall has lines)",
+  "Bibs (pinnies) for three groups"
+ ],
+ "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+ "times": "Each time includes explaining and changing over.",
+ "tight": true,
+ "parts": [
+  {
+   "kind": "warmup",
+   "name": "The Ball Saves You",
+   "minutes": 6,
+   "text": "Two groups play together in one third of the hall, with two balls and two defenders, X. X wants to touch somebody with one hand. But nobody may touch the child with the ball. So pass to whoever needs it.",
+   "drawing": {
+    "size": [
+     9,
+     6.6
+    ],
+    "players": {
+     "A": [
+      1.6,
+      1.5
+     ],
+     "B": [
+      6.2,
+      4.9
+     ],
+     "C": [
+      7.6,
+      1.4
+     ],
+     "D": [
+      2,
+      5.2
+     ],
+     "X": [
+      7.9,
+      5.2
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "X runs after B. B calls “Ball!”",
+     "moves": [
+      {
+       "run": {
+        "B": [
+         [
+          4.9,
+          5
+         ],
+         [
+          4.1,
+          4.1
+         ]
+        ],
+        "X": [
+         [
+          6.8,
+          5.4
+         ],
+         [
+          5.7,
+          4.8
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A passes to B. Now X may not touch B.",
+     "say": "A passes. Now B is safe.",
+     "moves": [
+      {
+       "pass": "B"
+      }
+     ]
+    },
+    {
+     "text": "X runs after C. Now C needs the ball, and B passes.",
+     "say": "X runs after C. Who helps?",
+     "moves": [
+      {
+       "run": {
+        "X": [
+         [
+          6.5,
+          3.9
+         ],
+         [
+          6.9,
+          2.9
+         ]
+        ],
+        "C": [
+         [
+          7.3,
+          0.8
+         ],
+         [
+          5.4,
+          1
+         ]
+        ]
+       }
+      },
+      {
+       "pass": "C"
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Touched? Then you are X, and the old X plays on.",
+    "With the ball: three seconds, then pass."
+   ],
+   "easier": "X may only walk fast.",
+   "harder": "Only one ball.",
+   "fewerBalls": "One ball for each third of the hall.",
+   "safety": "Touch with an open hand on the shoulder or the arm. No pushing. Look up before you run.",
+   "class": "Who has the ball is safe. Pass to help!"
+  },
+  {
+   "kind": "drill",
+   "name": "X Comes, You Pass",
+   "minutes": 8,
+   "text": "A field 8 metres long and 3.5 metres wide. A and B attack. X is the defender and stands in the middle. D catches behind the far line.",
+   "drawing": {
+    "size": [
+     4.5,
+     11
+    ],
+    "court": [
+     0.5,
+     1.5,
+     3.5,
+     8
+    ],
+    "cones": [
+     [
+      0.5,
+      1.5
+     ],
+     [
+      4.0,
+      1.5
+     ],
+     [
+      0.5,
+      9.5
+     ],
+     [
+      4.0,
+      9.5
+     ]
+    ],
+    "players": {
+     "A": [
+      1.2,
+      8.9
+     ],
+     "B": [
+      3.39,
+      8.9
+     ],
+     "X": [
+      2.43,
+      5.3
+     ],
+     "D": [
+      2.25,
+      0.8
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A takes three steps, straight at X. X comes to A.",
+     "say": "A runs at X, and X comes.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         1.46,
+         7.1
+        ],
+        "X": [
+         1.64,
+         5.8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "At once A passes to B, who runs along.",
+     "say": "A passes to B at once.",
+     "moves": [
+      {
+       "pass": "B",
+       "run": {
+        "B": [
+         3.48,
+         6.1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B takes three steps and throws to D behind the line: one point.",
+     "say": "B takes three steps and throws to D.",
+     "moves": [
+      {
+       "run": {
+        "B": [
+         3.3,
+         3.9
+        ]
+       }
+      },
+      {
+       "pass": "D"
+      }
+     ]
+    },
+    {
+     "text": "Everybody moves on: A to B, B to X, X to D. D brings the ball back and is A.",
+     "say": "Everybody moves on one place.",
+     "moves": [
+      {
+       "shift": {
+        "B": [
+         [
+          2.95,
+          4.6
+         ],
+         [
+          2.43,
+          5.3
+         ]
+        ],
+        "X": [
+         [
+          1.38,
+          4
+         ],
+         [
+          1.46,
+          2
+         ],
+         [
+          2.25,
+          0.8
+         ]
+        ],
+        "D": [
+         [
+          3.3,
+          1.6
+         ]
+        ]
+       }
+      },
+      {
+       "shift": {
+        "A": [
+         [
+          2.16,
+          8
+         ],
+         [
+          3.39,
+          8.9
+         ]
+        ],
+        "D": [
+         [
+          3.82,
+          3.4
+         ],
+         [
+          3.74,
+          7
+         ],
+         [
+          2.34,
+          7.4
+         ],
+         [
+          1.2,
+          8.9
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "In this drill X always comes to the child with the ball."
+   ],
+   "words": "Run at X. X comes? Pass.",
+   "easier": "X stands still with arms down.",
+   "harder": "X may also try to catch the pass.",
+   "five": "Two children stand behind the far line and take turns.",
+   "safety": "Six fields side by side across the hall, one big step apart. X stands in front of A with arms up and does not push.",
+   "sheet": "A field of 8 x 3.5 metres. A runs at X. X comes, so A passes to B. B takes three steps and throws to D behind the far line. Then everybody moves on one place."
+  },
+  {
+   "kind": "drill",
+   "name": "X Decides",
+   "minutes": 8,
+   "text": "The same field, the same start. But now X decides: come to A, or stay with B? A must look. If X comes, A passes. If X stays with B, A goes alone. The drawing shows the second case.",
+   "drawing": {
+    "size": [
+     4.5,
+     11
+    ],
+    "court": [
+     0.5,
+     1.5,
+     3.5,
+     8
+    ],
+    "cones": [
+     [
+      0.5,
+      1.5
+     ],
+     [
+      4.0,
+      1.5
+     ],
+     [
+      0.5,
+      9.5
+     ],
+     [
+      4.0,
+      9.5
+     ]
+    ],
+    "players": {
+     "A": [
+      1.2,
+      8.9
+     ],
+     "B": [
+      3.39,
+      8.9
+     ],
+     "X": [
+      2.34,
+      5.3
+     ],
+     "D": [
+      2.25,
+      0.8
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A runs at X and looks. B runs along.",
+     "say": "A runs at X and looks.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         1.29,
+         7.1
+        ],
+        "B": [
+         3.39,
+         7.1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "X goes to B. So A keeps the ball and takes the free way.",
+     "say": "X goes to B. A goes alone.",
+     "moves": [
+      {
+       "run": {
+        "X": [
+         3.3,
+         5.7
+        ]
+       }
+      },
+      {
+       "run": {
+        "A": [
+         1.2,
+         4.6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A throws to D behind the line: one point.",
+     "moves": [
+      {
+       "pass": "D"
+      }
+     ]
+    },
+    {
+     "text": "A and B walk back to the start, and D passes the ball back to A.",
+     "say": "Back to the start.",
+     "moves": [
+      {
+       "pass": "A",
+       "arrow": false,
+       "shift": {
+        "A": [
+         [
+          1.11,
+          6.5
+         ],
+         [
+          1.2,
+          8.9
+         ]
+        ],
+        "B": [
+         3.39,
+         8.9
+        ],
+        "X": [
+         2.34,
+         5.3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "X gets a point for every ball that X touches.",
+    "After four attacks change the jobs: A to B, B to X, X to D, D to A."
+   ],
+   "words": "Look at X. X comes: pass. X stays: go.",
+   "easier": "X decides early and says it.",
+   "harder": "X pretends to go to one side first.",
+   "five": "Two children stand behind the far line and take turns.",
+   "safety": "X plays the ball with an open hand, never the arm. Nobody runs into X.",
+   "sheet": "The same field. X decides: come to A or stay with B. If X comes, A passes. If X stays, A goes alone and throws to D behind the line. Four attacks, then change the jobs."
+  },
+  {
+   "kind": "drill",
+   "name": "Throw and Defend",
+   "minutes": 9,
+   "text": "The same field, and now it never stops. Whoever throws is the next defender. D catches and attacks the other way, together with X.",
+   "drawing": {
+    "size": [
+     4.5,
+     11
+    ],
+    "court": [
+     0.5,
+     1.5,
+     3.5,
+     8
+    ],
+    "cones": [
+     [
+      0.5,
+      1.5
+     ],
+     [
+      4.0,
+      1.5
+     ],
+     [
+      0.5,
+      9.5
+     ],
+     [
+      4.0,
+      9.5
+     ]
+    ],
+    "players": {
+     "A": [
+      1.2,
+      8.7
+     ],
+     "B": [
+      3.39,
+      8.7
+     ],
+     "X": [
+      2.45,
+      5.3
+     ],
+     "D": [
+      2.25,
+      0.8
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A runs at X, X comes, and A passes to B.",
+     "say": "X comes. A passes to B.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         1.38,
+         7
+        ]
+       },
+       "shift": {
+        "X": [
+         1.64,
+         5.7
+        ]
+       }
+      },
+      {
+       "pass": "B",
+       "run": {
+        "B": [
+         3.48,
+         5.9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B throws to D. A goes back behind the line at the start.",
+     "say": "B throws to D. A goes back.",
+     "moves": [
+      {
+       "pass": "D"
+      },
+      {
+       "shift": {
+        "A": [
+         2.25,
+         10.2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Now D and X attack the other way. B is the defender.",
+     "say": "D and X attack. B defends.",
+     "moves": [
+      {
+       "run": {
+        "D": [
+         3.3,
+         2.9
+        ],
+        "X": [
+         1.11,
+         5.1
+        ]
+       },
+       "shift": {
+        "B": [
+         2.69,
+         5.7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B comes to D. D passes to X, who throws to A. Then A and B attack again.",
+     "say": "D passes to X, and X throws to A.",
+     "moves": [
+      {
+       "pass": "X",
+       "run": {
+        "X": [
+         1.11,
+         6.4
+        ],
+        "B": [
+         2.95,
+         4.9
+        ]
+       }
+      },
+      {
+       "pass": "A",
+       "shift": {
+        "D": [
+         2.25,
+         0.8
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "After the throw: turn round at once and defend."
+   ],
+   "words": "Throw, turn, defend!",
+   "easier": "Wait until everybody is in place, then start the way back.",
+   "harder": "The attack has six seconds.",
+   "five": "Two children stand behind the far line. They take turns with D.",
+   "safety": "D starts only when the thrower has turned round. No contact from the side or from behind. A short break after two minutes.",
+   "sheet": "A and B attack X, and the child who throws is the next defender. D catches behind the far line and attacks the other way with X. Who does not throw goes behind the line and catches next."
+  },
+  {
+   "kind": "game",
+   "name": "Touch the Line",
+   "minutes": 11,
+   "text": "Three courts side by side, each about 9 by 12 metres, with a goal of two cones, 2 metres wide, at each end. Group plays against group. If you lose the ball or throw at the goal, you first run back and touch your own end line. So the other team has one child more.",
+   "drawing": {
+    "size": [
+     10,
+     15
+    ],
+    "court": [
+     0.5,
+     1.5,
+     9,
+     12
+    ],
+    "zones": [
+     [
+      0.5,
+      1.5,
+      9,
+      3
+     ],
+     [
+      0.5,
+      10.5,
+      9,
+      3
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       1.9,
+       3
+      ],
+      "text": "goal area"
+     },
+     {
+      "at": [
+       1.9,
+       12
+      ],
+      "text": "goal area"
+     }
+    ],
+    "cones": [
+     [
+      4,
+      1.5
+     ],
+     [
+      6,
+      1.5
+     ],
+     [
+      4,
+      13.5
+     ],
+     [
+      6,
+      13.5
+     ]
+    ],
+    "players": {
+     "A": [
+      3.2,
+      8.3
+     ],
+     "B": [
+      7.5,
+      7.7
+     ],
+     "C": [
+      1.4,
+      6.4
+     ],
+     "D": [
+      5.2,
+      9.7
+     ],
+     "X1": [
+      5.6,
+      6.9
+     ],
+     "X2": [
+      2.8,
+      6.1
+     ],
+     "X3": [
+      6.2,
+      5.1
+     ],
+     "X4": [
+      4.5,
+      5.1
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A has just won the ball. The X who lost it runs back to the end line.",
+     "say": "X lost the ball and runs back.",
+     "moves": [
+      {
+       "run": {
+        "X1": [
+         [
+          7.5,
+          6.2
+         ],
+         [
+          8.6,
+          4.2
+         ],
+         [
+          8.1,
+          1.7
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A runs at the next X, and X comes.",
+     "say": "A runs at X, and X comes.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         3.9,
+         7.3
+        ]
+       },
+       "shift": {
+        "X2": [
+         3.2,
+         5.9
+        ],
+        "X4": [
+         4.9,
+         5.7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A passes to B, who is free.",
+     "say": "A passes to B, who is free.",
+     "moves": [
+      {
+       "pass": "B",
+       "shift": {
+        "X3": [
+         5.9,
+         4.9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B takes three steps and throws low through the goal: one point. X fetches the ball.",
+     "say": "B throws low: one point.",
+     "moves": [
+      {
+       "run": {
+        "B": [
+         7.5,
+         5.2
+        ]
+       }
+      },
+      {
+       "pass": "X1",
+       "run": {
+        "X1": [
+         5.3,
+         0.9
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "A goal counts when the ball goes between the cones, lower than your hip. There is no goalkeeper.",
+    "The goal area is 3 metres deep. Nobody runs into it to attack or to defend. You may cross it at the side to touch your line.",
+    "With the ball: three steps at most, then pass, bounce or throw.",
+    "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+   ],
+   "easier": "The child who lost the ball counts to five at the end line.",
+   "harder": "A goal counts double when all four have had the ball.",
+   "five": "One team has five? One child changes in after every point.",
+   "safety": "Run back along the side of the court, not through the middle. No contact from the side or from behind. Leave 1.5 metres behind each goal.",
+   "class": "Lost it? Touch your line first. Won it? Go!",
+   "sheet": "Three courts of about 9 by 12 metres, group against group. Who loses the ball or throws at the goal first touches the own end line. So the attack has one child more. Throw low between the cones, from outside the goal area."
+  },
+  {
+   "kind": "finish",
+   "name": "Finish",
+   "minutes": 3,
+   "text": "Children sit in a circle. Two questions: “How did you know when to pass?” and “When did you keep the ball?” Then balls and cones away together.",
+   "class": "“How did you know when to pass?” “When did you keep the ball?”",
+   "sheet": "In a circle: “How did you know when to pass?” “When did you keep the ball?” Then balls and cones away together."
+  }
+ ]
+}

@@ -1,0 +1,730 @@
+{
+ "name": "Play Doubles",
+ "sport": "badminton",
+ "no": 4,
+ "age": "8 to 12",
+ "group": "24 to 30 children",
+ "minutes": 45,
+ "goal": "We serve, we call the shuttle, and we cover the court together.",
+ "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle, 1.30 m high. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope: between this line and the rope is the front zone. Behind it a line in the middle makes a right half and a left half.",
+ "equipment": [
+  "One racket for each child",
+  "30 plastic shuttles (12 are enough)",
+  "Rope of 28 m with ribbons, 1.30 m high (1.55 m for tall children), held up in the middle by a post",
+  "Tape or chalk for the front zones (two long lines across all six courts) and a short middle line behind them",
+  "24 cones for the corners"
+ ],
+ "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
+ "times": "Each time includes explaining and changing over.",
+ "tight": true,
+ "parts": [
+  {
+   "kind": "warmup",
+   "name": "Side by Side, One Behind",
+   "minutes": 6,
+   "text": "Partners stand on one side of the rope. You call “Side!” and they stand side by side. You call “One behind!” and one goes to the front, the other one to the back. A and C carry a shuttle on the racket.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "players": {
+     "A": [
+      2,
+      10.2
+     ],
+     "B": [
+      4,
+      10.2
+     ],
+     "C": [
+      4,
+      4.2
+     ],
+     "D": [
+      2,
+      4.2
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "“One behind!” A and C go to the back, B and D to the front.",
+     "say": "“One behind!”",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         3,
+         11.8
+        ],
+        "B": [
+         3,
+         8.8
+        ],
+        "C": [
+         3,
+         2.6
+        ],
+        "D": [
+         3,
+         5.6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "“Side!” They stand side by side again.",
+     "say": "“Side!”",
+     "moves": [
+      {
+       "shift": {
+        "A": [
+         2,
+         10.2
+        ],
+        "B": [
+         4,
+         10.2
+        ],
+        "C": [
+         4,
+         4.2
+        ],
+        "D": [
+         2,
+         4.2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "The partner gets the shuttle, and it starts again.",
+     "say": "Give the shuttle to your partner.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       },
+       "arrow": false
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Side by side: everybody has one half. One behind the other: one plays short, one plays long."
+   ],
+   "easier": "Without a racket.",
+   "harder": "Call faster and faster.",
+   "fewerBalls": "Do it without a shuttle.",
+   "safety": "Nobody runs or ducks under the rope: walk round the end. Look at your partner before you move. Carry the racket low.",
+   "class": "“Side!” or “One behind!” Move together.",
+   "sheet": "You call “Side!”: partners stand side by side. You call “One behind!”: one goes to the front, the other one to the back. One of them carries the shuttle on the racket."
+  },
+  {
+   "kind": "drill",
+   "name": "Serve Across",
+   "minutes": 8,
+   "text": "Each side has a right half and a left half. Serve underarm (US: underhand) from your half into the half across from you, behind the front zone. Hit the shuttle lower than your waist.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "zones": [
+     [
+      1,
+      5.2,
+      4,
+      2
+     ],
+     [
+      1,
+      7.2,
+      4,
+      2
+     ],
+     [
+      2.99,
+      1.7,
+      0.02,
+      3.5
+     ],
+     [
+      2.99,
+      9.2,
+      0.02,
+      3.5
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       5.6,
+       6.2
+      ],
+      "text": "front",
+      "along": true
+     },
+     {
+      "at": [
+       5.6,
+       8.2
+      ],
+      "text": "front",
+      "along": true
+     }
+    ],
+    "players": {
+     "A": [
+      4,
+      10
+     ],
+     "B": [
+      2,
+      10
+     ],
+     "C": [
+      4,
+      4.4
+     ],
+     "D": [
+      2,
+      4.4
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A serves from the right half across to D, who catches it.",
+     "say": "A serves across to D.",
+     "moves": [
+      {
+       "pass": "D"
+      }
+     ]
+    },
+    {
+     "text": "D throws the shuttle to C beside. Now C serves.",
+     "say": "D throws it to C.",
+     "moves": [
+      {
+       "pass": "C"
+      }
+     ]
+    },
+    {
+     "text": "C serves across to B, who catches it and throws it to A.",
+     "say": "C serves across to B, then A is next.",
+     "moves": [
+      {
+       "pass": "B"
+      },
+      {
+       "pass": "A",
+       "arrow": false
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Both feet stay on the floor until the shuttle is away.",
+    "After two minutes change the halves."
+   ],
+   "words": "Let it fall. Hit it low. Across!",
+   "easier": "Serve from the line of the front zone.",
+   "harder": "Aim at a cone in the other half.",
+   "five": "The fifth child changes in after every four serves.",
+   "safety": "Serve only when the child across calls “Ready!”",
+   "sheet": "Serve underarm into the half across, behind the front zone. Hit the shuttle lower than the waist, both feet on the floor. A serves to D, C serves to B."
+  },
+  {
+   "kind": "drill",
+   "name": "Mine!",
+   "minutes": 8,
+   "text": "A and B stand side by side. C and D hit the shuttle high, often into the middle. Who takes it? Call “Mine!” and the partner makes room.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "zones": [
+     [
+      1,
+      5.2,
+      4,
+      2
+     ],
+     [
+      1,
+      7.2,
+      4,
+      2
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       5.6,
+       6.2
+      ],
+      "text": "front",
+      "along": true
+     },
+     {
+      "at": [
+       5.6,
+       8.2
+      ],
+      "text": "front",
+      "along": true
+     }
+    ],
+    "players": {
+     "A": [
+      2,
+      10.4
+     ],
+     "B": [
+      4,
+      10.4
+     ],
+     "C": [
+      4,
+      4.2
+     ],
+     "D": [
+      2,
+      4.2
+     ]
+    },
+    "ball": "D"
+   },
+   "steps": [
+    {
+     "text": "D hits it high into the middle. B calls “Mine!” and A makes room.",
+     "say": "B calls “Mine!” A makes room.",
+     "moves": [
+      {
+       "pass": "B",
+       "run": {
+        "B": [
+         3.4,
+         10.8
+        ]
+       },
+       "shift": {
+        "A": [
+         1.4,
+         11.3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B hits it back to C, and both go back to their places.",
+     "say": "B hits it to C. Back to your places.",
+     "moves": [
+      {
+       "pass": "C"
+      },
+      {
+       "shift": {
+        "A": [
+         2,
+         10.4
+        ],
+        "B": [
+         4,
+         10.4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "C hits it into the middle. This time A calls “Mine!” and hits it to D.",
+     "say": "Next one: A calls “Mine!”",
+     "moves": [
+      {
+       "pass": "A",
+       "run": {
+        "A": [
+         2.6,
+         10.8
+        ]
+       },
+       "shift": {
+        "B": [
+         4.6,
+         11.3
+        ]
+       }
+      },
+      {
+       "pass": "D",
+       "arrow": false,
+       "shift": {
+        "A": [
+         2,
+         10.4
+        ],
+        "B": [
+         4,
+         10.4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Call before the shuttle is over the rope. After eight shuttles change the jobs."
+   ],
+   "words": "Call early and loud. One hits, one makes room.",
+   "easier": "C and D throw the shuttle.",
+   "harder": "C and D play to the sides too.",
+   "five": "Three on the other side hit in turns.",
+   "safety": "Only the child who called swings. A left-handed child stands on the left: then both rackets are on the outside.",
+   "sheet": "C and D hit high into the middle. A or B calls “Mine!” early and hits it back, the other one makes room. After eight shuttles change the jobs."
+  },
+  {
+   "kind": "drill",
+   "name": "Attack and Defend",
+   "minutes": 9,
+   "text": "A high shuttle comes to you: stand one behind the other and attack. You had to hit it high yourself: stand side by side and defend. A and B practise it, C and D help.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "zones": [
+     [
+      1,
+      5.2,
+      4,
+      2
+     ],
+     [
+      1,
+      7.2,
+      4,
+      2
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       5.6,
+       6.2
+      ],
+      "text": "front",
+      "along": true
+     },
+     {
+      "at": [
+       5.6,
+       8.2
+      ],
+      "text": "front",
+      "along": true
+     }
+    ],
+    "players": {
+     "A": [
+      2,
+      10.4
+     ],
+     "B": [
+      4,
+      10.4
+     ],
+     "C": [
+      1.8,
+      4.6
+     ],
+     "D": [
+      4.2,
+      3.2
+     ]
+    },
+    "ball": "D"
+   },
+   "steps": [
+    {
+     "text": "D hits high to A. A goes back, and B goes to the front: one behind the other.",
+     "say": "High to A: one behind the other.",
+     "moves": [
+      {
+       "pass": "A",
+       "run": {
+        "A": [
+         2.3,
+         11.7
+        ],
+        "B": [
+         4,
+         8.7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A hits it above the head, flat over the rope, to C.",
+     "say": "A hits it flat to C.",
+     "moves": [
+      {
+       "pass": "C"
+      }
+     ]
+    },
+    {
+     "text": "C plays it short to B. B hits it high to D, and A and B stand side by side.",
+     "say": "B hits it high: side by side!",
+     "moves": [
+      {
+       "pass": "B"
+      },
+      {
+       "pass": "D",
+       "shift": {
+        "A": [
+         2,
+         10.4
+        ],
+        "B": [
+         4,
+         10.4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "After two minutes change the pairs."
+   ],
+   "words": "High for us: one behind. High for them: side!",
+   "easier": "Walk through it without a shuttle.",
+   "harder": "Play on freely after the third hit.",
+   "five": "The fifth child calls “Side!” or “One behind!”",
+   "safety": "No hard hits at somebody. The child in front keeps the racket up.",
+   "sheet": "D hits high to A: A goes back, B to the front. A hits flat to C, C plays short to B. B hits it high to D, and A and B stand side by side again."
+  },
+  {
+   "kind": "game",
+   "name": "Real Doubles",
+   "minutes": 11,
+   "text": "Two against two with the real score: every rally gives one point, whoever served. Play to fifteen. Two rounds: when you call the end, the team that leads has won.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "zones": [
+     [
+      1,
+      5.2,
+      4,
+      2
+     ],
+     [
+      1,
+      7.2,
+      4,
+      2
+     ],
+     [
+      2.99,
+      1.7,
+      0.02,
+      3.5
+     ],
+     [
+      2.99,
+      9.2,
+      0.02,
+      3.5
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       5.6,
+       6.2
+      ],
+      "text": "front",
+      "along": true
+     },
+     {
+      "at": [
+       5.6,
+       8.2
+      ],
+      "text": "front",
+      "along": true
+     }
+    ],
+    "players": {
+     "A": [
+      4,
+      10
+     ],
+     "B": [
+      2,
+      11
+     ],
+     "X1": [
+      2,
+      4.2
+     ],
+     "X2": [
+      4,
+      3
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "The score is 0 to 0, so A serves from the right half, across to X.",
+     "say": "A serves from the right, across.",
+     "moves": [
+      {
+       "pass": "X1"
+      }
+     ]
+    },
+    {
+     "text": "X hits it back. B calls “Mine!” and hits it where nobody is: one point.",
+     "say": "B calls “Mine!”: one point.",
+     "moves": [
+      {
+       "pass": "B"
+      },
+      {
+       "pass": "X2",
+       "run": {
+        "X2": [
+         4.2,
+         4.9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A has won a point and serves again, now from the left half.",
+     "say": "Point? A serves again from the left.",
+     "moves": [
+      {
+       "pass": "A",
+       "arrow": false,
+       "shift": {
+        "A": [
+         2,
+         10
+        ],
+        "B": [
+         4,
+         11
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Your score is even (0, 2, 4): serve from the right. Your score is odd (1, 3, 5): serve from the left.",
+    "You win the rally: one point, and the same child serves again. You lose it: the other team gets the point and the serve.",
+    "Serve underarm, across, behind the front zone. After that the whole court counts.",
+    "One hit on each side. Into the rope or outside: a mistake.",
+    "Play two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."
+   ],
+   "easier": "Serve from any place, as often as you need.",
+   "harder": "At 14 to 14 you need two points more than the others.",
+   "five": "The fifth child counts and comes in after every third point.",
+   "safety": "Call “Mine!” Stop when a shuttle from another court lies on the floor.",
+   "class": "Every rally is one point. Even: right. Odd: left.",
+   "sheet": "Two against two to fifteen. Every rally is one point. Serve underarm across: even score from the right, odd score from the left. Win the rally and serve again."
+  },
+  {
+   "kind": "finish",
+   "name": "Finish",
+   "minutes": 3,
+   "text": "Children sit in a circle, rackets on the floor. Two questions: “When do you stand side by side?” and “How did you and your partner help each other?” Then shuttles and rackets away and tape off together.",
+   "class": "“When do you stand side by side?” “How did you and your partner help each other?”",
+   "sheet": "In a circle: “When do you stand side by side?” “How did you and your partner help each other?” Then everything away together."
+  }
+ ]
+}

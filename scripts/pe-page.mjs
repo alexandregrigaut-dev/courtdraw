@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { movingDevice, picture } from './ad-pages.mjs';
-import { DRILL_SCRIPT, drawingStyle, freeLessons, LIVE, movingDrill, PROMISE } from './lesson-pages.mjs';
+import { DRILL_SCRIPT, drawingStyle, FREE, freeLessons, inWords, LIVE, movingDrill, PROMISE } from './lesson-pages.mjs';
 import { ANIMATE, WATCH } from './plan-words.mjs';
 import { movingPicture } from './moving-picture.mjs';
 import { COUNTRIES } from './visitor-price.mjs';
@@ -18,7 +18,7 @@ const BOARD = '/app?courts=pe', ADDRESS = 'https://courtdraw.app/pe-teachers/', 
 const TITLE = 'Tactics Board for PE Teachers | CourtDraw';
 const ABOUT = 'One board for the sports you teach: %%COURTS%% courts and pitches for %%SPORTS%% sports. Show the class where to stand and where to move. Free on one court, no account needed.';
 const LINE = LIVE ? PROMISE : 'Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.';
-const UNDER = LIVE ? 'Five lessons and one court are free. No account, no card.' : 'Free on one court. No account, no card.';
+const UNDER = LIVE ? `${inWords(FREE)} lessons and one court are free. No account, no card.` : 'Free on one court. No account, no card.';
 export const PE_COURTS = [['basketball_half', 'Basketball'], ['volleyball', 'Volleyball'], ['football_full', 'Football / Soccer'], ['netball', 'Netball'], ['rugby_union', 'Rugby'], ['badminton_singles', 'Badminton']];
 // The same six places in the United States.
 export const US_COURTS = [['basketball_half', 'Basketball'], ['football_full', 'Soccer'], ['volleyball', 'Volleyball'], ['pickleball', 'Pickleball'], ['american_football', 'American Football'], ['badminton_singles', 'Badminton']];
@@ -31,7 +31,7 @@ const lettered = play => { let n = 0; return { ...play, tokens: play.tokens.map(
 const SESSION = '1 session: plan your lesson, start it on court, send it by link';
 // What Pro adds, for a teacher.
 const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
-const LESSONS_LINE = 'All 20 ready-made PE lessons';
+const LESSONS = 4 * FREE, LESSONS_LINE = `All ${LESSONS} ready-made PE lessons`;   // four of every sport
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
   ['In class', 'Hold up the tablet or put the board on the big screen, and move the players while you explain.'],
@@ -65,8 +65,8 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
     @media (max-width: 680px) { .ad-hero { padding-top: 24px; } .ad-hero .under { order: 0; } .ad-hero .device { margin-top: 12px; } }
     @media (min-width: 681px) { .pe-send { display: none; } }
     @media (min-width: 1000px) { .pe-go { justify-content: flex-start; } }
-    /* Five lessons: two rows on a phone, the last one wide; one row from a tablet on. */
-    #lessons { padding-top: 32px; scroll-margin-top: 64px; } .ad-hero:has(+ .pe-lessons) { padding-bottom: 16px; } .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2, .pe-lessons p { text-wrap: balance; } .pe-lessons h2 { margin-bottom: 10px; line-height: 1.2; } .pe-lessons .section-header p { color: #cbd5e1; line-height: 1.5; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 2; } .pe-lessons .sport:nth-child(n + 4) { grid-column: span 3; }
+    /* Seven lessons: on a phone two in a row and the last one wide; four and three on a tablet, one row on a computer. */
+    #lessons { padding-top: 32px; scroll-margin-top: 64px; } .ad-hero:has(+ .pe-lessons) { padding-bottom: 16px; } .pe-lessons .section-header { margin-bottom: 24px; } .pe-lessons h2, .pe-lessons p { text-wrap: balance; } .pe-lessons h2 { margin-bottom: 10px; line-height: 1.2; } .pe-lessons .section-header p { color: #cbd5e1; line-height: 1.5; } .pe-lessons .sports { grid-template-columns: repeat(6, 1fr); } .pe-lessons .sport { grid-column: span 3; } .pe-lessons .sport:last-child { grid-column: 1 / -1; }
     .pe-lessons .sport span { flex-direction: column; justify-content: flex-start; min-height: 58px; padding: 8px 6px; font-size: 0.875rem; } .pe-lessons .sport b { color: #93c5fd; font-size: 0.8rem; }
     .pe-all { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 20px; } .pe-all span { color: #cbd5e1; }
     /* Who comes from a lesson for the price of Pro (#pro-plan) sees that plan first, also on a phone, with Monthly and Yearly above it. */
@@ -82,8 +82,9 @@ const STYLE = `    /* the page for PE teachers: scripts/pe-page.mjs */
     .play-card-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
     .plan .btn { justify-content: center; min-height: 48px; padding: 12px 26px; font-size: 1rem; }
     .middle { margin-top: 24px; text-align: center; color: #cbd5e1; }
-    @media (min-width: 700px) { .sports { grid-template-columns: repeat(6, 1fr); gap: 12px; } .pe-lessons .sports { grid-template-columns: repeat(5, 1fr); } .pe-lessons .sport:nth-child(n) { grid-column: auto; } }
+    @media (min-width: 700px) { .sports { grid-template-columns: repeat(6, 1fr); gap: 12px; } .pe-lessons .sports { grid-template-columns: repeat(12, 1fr); } .pe-lessons .sport { grid-column: span 3; } .pe-lessons .sport:nth-child(n + 5) { grid-column: span 4; } }
     @media (min-width: 1000px) {
+      .pe-lessons .sports { grid-template-columns: repeat(7, 1fr); } .pe-lessons .sport:nth-child(n) { grid-column: auto; }
       .plays-grid { grid-template-columns: repeat(3, 1fr); }
       .pe-two { grid-template-columns: 1fr 1fr; align-items: center; gap: 56px; }
       .pe-two .device .wide { height: auto; width: 480px; }
@@ -131,15 +132,15 @@ const SEND = `<button type="button" class="pe-send" hidden><span aria-live="poli
       </script>`;
 
 // The block of the free lessons, each with a picture of its first drill. The names of the sports.
-const SPORT = { basketball: 'Basketball', football: 'Football (soccer)', volleyball: 'Volleyball', tennis: 'Tennis', pickleball: 'Pickleball' };
+const SPORT = { basketball: 'Basketball', football: 'Football (soccer)', volleyball: 'Volleyball', handball: 'Handball', badminton: 'Badminton', tennis: 'Tennis', pickleball: 'Pickleball' };
 function lessons(root, free, esc) {
   const all = Object.keys(SPORT).flatMap(dir => fs.readdirSync(path.join(root, 'lessons/data', dir)).map(f => JSON.parse(fs.readFileSync(path.join(root, 'lessons/data', dir, f), 'utf8'))));
   const one = key => { const [v, ...more] = new Set(all.map(l => l[key])); if (more.length) throw new Error(`pe-page: the lessons differ in ${key}`); return v; };
-  if (all.length !== 20 || free.length !== 5) throw new Error('pe-page: the headline says 20 lessons, five of them free');
+  if (all.length !== LESSONS || free.length !== FREE) throw new Error('pe-page: the headline says another number of lessons');
   return `<section class="sp-section pe-lessons" id="lessons">
   <div class="container">
     <div class="section-header">
-      <h2>Five Free Lessons</h2>
+      <h2>${inWords(FREE)} Free Lessons</h2>
       <p>One for each sport, ${one('minutes')} minutes, age ${one('age')} (UK Years 4 to 7, US Grades 3 to 6). A <span class="whole">warm-up</span>, drills that move and a small game, with words for the children and a page to print.</p>
     </div>
     <div class="sports">
@@ -178,9 +179,9 @@ export function pePage(root, basketball, home, plays, list, { esc, playToSvg, co
 <section class="sp-hero ad-hero">
   <div class="container">
     <div>
-      <h1>${LIVE ? '20 PE Lessons, Ready to Teach' : 'The Sports You Teach in PE, on One Board'}</h1>
+      <h1>${LIVE ? `${LESSONS} PE Lessons, Ready to Teach` : 'The Sports You Teach in PE, on One Board'}</h1>
       <p class="line">${LINE}</p>
-      ${LIVE ? `<div class="pe-go"><a href="${drill.at}" class="btn btn-primary">Open a free lesson</a> <a href="/lessons/" class="btn btn-ghost">All 20 lessons</a></div>` : button('Draw a play, free')}
+      ${LIVE ? `<div class="pe-go"><a href="${drill.at}" class="btn btn-primary">Open a free lesson</a> <a href="/lessons/" class="btn btn-ghost">All ${LESSONS} lessons</a></div>` : button('Draw a play, free')}
       <p class="under" style="margin-top:12px;">${UNDER}</p>
       ${SEND}
     </div>

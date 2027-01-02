@@ -1,0 +1,768 @@
+{
+ "name": "Catch and Throw on the Run",
+ "sport": "handball",
+ "no": 1,
+ "age": "8 to 12",
+ "group": "24 to 30 children",
+ "minutes": 45,
+ "goal": "I catch the ball while I run, and I pass it on at once.",
+ "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). No goals needed.",
+ "equipment": [
+  "15 soft handballs, size 0 or 1 (12 are enough)",
+  "24 cones",
+  "Bibs (pinnies) for three groups"
+ ],
+ "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+ "times": "Each time includes explaining and changing over.",
+ "tight": true,
+ "parts": [
+  {
+   "kind": "warmup",
+   "name": "Count Your Catches",
+   "minutes": 6,
+   "text": "Two children share one ball and jog anywhere in the hall. Pass the ball overarm, over the shoulder. Then run into a space before you get it back.",
+   "drawing": {
+    "size": [
+     9,
+     6.6
+    ],
+    "players": {
+     "A": [
+      1.3,
+      5.4
+     ],
+     "B": [
+      3.5,
+      3.6
+     ],
+     "C": [
+      7.7,
+      1.2
+     ],
+     "D": [
+      5.6,
+      2.9
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and C pass to their partners, who are jogging.",
+     "say": "Pass to your partner.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       },
+       "run": {
+        "B": [
+         3.9,
+         2.2
+        ],
+        "D": [
+         5.2,
+         4.4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A and C run into a space.",
+     "say": "Run into a space.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         [
+          1,
+          3.9
+         ],
+         [
+          1.5,
+          2.1
+         ]
+        ],
+        "C": [
+         [
+          8.1,
+          2.7
+         ],
+         [
+          7.6,
+          4.6
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "They get the ball back in the run.",
+     "say": "Get the ball back in the run.",
+     "moves": [
+      {
+       "pass": {
+        "B": "A",
+        "D": "C"
+       },
+       "run": {
+        "A": [
+         2.1,
+         1
+        ],
+        "C": [
+         6.9,
+         5.6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Count your catches out loud. When the ball falls, start again at one."
+   ],
+   "easier": "Walk.",
+   "harder": "Pass with your other hand.",
+   "fewerBalls": "Groups of four share one.",
+   "safety": "Pass only when your partner looks at you. Look up before you run.",
+   "class": "Look, pass, run. Count your catches."
+  },
+  {
+   "kind": "drill",
+   "name": "High Elbow",
+   "minutes": 8,
+   "text": "Two pairs, one ball for each pair. The partners stand 4 metres apart. Put one foot in front, lift your elbow as high as your shoulder and pass overarm.",
+   "drawing": {
+    "size": [
+     7,
+     6.6
+    ],
+    "players": {
+     "A": [
+      1.7,
+      5.3
+     ],
+     "B": [
+      1.7,
+      1.3
+     ],
+     "C": [
+      5.3,
+      5.3
+     ],
+     "D": [
+      5.3,
+      1.3
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and C step forward with one foot and pass overarm.",
+     "say": "Elbow up. Step. Pass.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       }
+      }
+     ]
+    },
+    {
+     "text": "B and D catch the ball with both hands and pass it back.",
+     "say": "Catch with two hands. Pass it back.",
+     "moves": [
+      {
+       "pass": {
+        "B": "A",
+        "D": "C"
+       },
+       "arrow": false
+      }
+     ]
+    },
+    {
+     "text": "Three good catches in a row: both take one step back. Then start again.",
+     "say": "Three good ones: one step back.",
+     "moves": [
+      {
+       "shift": {
+        "A": [
+         1.7,
+         5.9
+        ],
+        "B": [
+         1.7,
+         0.7
+        ],
+        "C": [
+         5.3,
+         5.9
+        ],
+        "D": [
+         5.3,
+         0.7
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "You pass with the right hand: left foot in front. You pass with the left hand: right foot in front."
+   ],
+   "words": "Show ten fingers. Elbow up. Step and pass.",
+   "easier": "3 metres, and the ball may bounce once.",
+   "harder": "Pass a little to the left or right of your partner.",
+   "five": "Three stand in a triangle with one ball.",
+   "safety": "All pairs stand in two long rows and pass across the hall, 2 metres from pair to pair. If the ball rolls away, wait until nobody passes.",
+   "sheet": "Partners 4 metres apart, one ball for two. One foot in front, elbow as high as the shoulder, pass overarm. The partner catches with both hands. Three good catches: one step back."
+  },
+  {
+   "kind": "drill",
+   "name": "Meet the Ball",
+   "minutes": 9,
+   "text": "A lane 8 metres long with a cone at each end. C stands at the top with the ball, D behind C. A stands at the bottom, B behind A. Run towards the ball and catch it while you run.",
+   "drawing": {
+    "size": [
+     4.4,
+     11.2
+    ],
+    "cones": [
+     [
+      1.6,
+      9.4
+     ],
+     [
+      2.8,
+      1.6
+     ]
+    ],
+    "players": {
+     "A": [
+      2.8,
+      9
+     ],
+     "B": [
+      2.8,
+      10.4
+     ],
+     "C": [
+      1.6,
+      2.1
+     ],
+     "D": [
+      1.6,
+      0.8
+     ]
+    },
+    "ball": "C"
+   },
+   "steps": [
+    {
+     "text": "A runs towards C. C passes, and A catches the ball in the run.",
+     "say": "A runs and catches C's pass.",
+     "moves": [
+      {
+       "pass": "A",
+       "run": {
+        "A": [
+         2.9,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "C runs down on the outside. D steps forward and gets the pass from A.",
+     "say": "C runs down. A passes to D.",
+     "moves": [
+      {
+       "run": {
+        "C": [
+         [
+          0.9,
+          3.4
+         ],
+         [
+          0.7,
+          5.4
+         ],
+         [
+          0.8,
+          7.6
+         ]
+        ],
+        "A": [
+         3.3,
+         4.4
+        ]
+       },
+       "shift": {
+        "D": [
+         1.6,
+         2.1
+        ]
+       }
+      },
+      {
+       "pass": "D"
+      }
+     ]
+    },
+    {
+     "text": "A runs on and stands behind D. C stands behind B. Now B runs, and it starts again.",
+     "say": "A runs on behind D. B is next.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         [
+          3.7,
+          2.4
+         ],
+         [
+          3.3,
+          0.9
+         ],
+         [
+          1.6,
+          0.8
+         ]
+        ]
+       },
+       "shift": {
+        "C": [
+         [
+          0.8,
+          9.7
+         ],
+         [
+          2.8,
+          10.4
+         ]
+        ],
+        "B": [
+         2.8,
+         9
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Everybody runs on the right. So nobody meets in the middle."
+   ],
+   "words": "Run. Hands open. Catch, pass, run on.",
+   "easier": "Walk, or stop before you catch.",
+   "harder": "Pass before you take a third step.",
+   "five": "Three at the end without the ball.",
+   "safety": "Six lanes side by side across the hall, 3 metres wide, 1.5 metres apart. Keep right.",
+   "sheet": "A lane of 8 metres, two children at each end, the ball at the top. Run towards the ball, catch it in the run, pass to the next child at the top and run on. Who passed first runs to the other end."
+  },
+  {
+   "kind": "drill",
+   "name": "Side by Side",
+   "minutes": 8,
+   "text": "A lane 8 metres long with a cone at each end, and a ball for each pair. A and B run side by side, about 2.5 metres apart. C and D wait behind them.",
+   "drawing": {
+    "size": [
+     6.4,
+     12
+    ],
+    "cones": [
+     [
+      3.2,
+      1.6
+     ],
+     [
+      3.2,
+      9.6
+     ]
+    ],
+    "players": {
+     "A": [
+      1.9,
+      9.6
+     ],
+     "B": [
+      4.5,
+      9.6
+     ],
+     "C": [
+      1.9,
+      11.1
+     ],
+     "D": [
+      4.5,
+      11.1
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and B start together. A passes in front of B.",
+     "say": "A passes in front of B.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B"
+       },
+       "run": {
+        "A": [
+         1.9,
+         7.4
+        ],
+        "B": [
+         4.5,
+         6.8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B catches the ball in the run and passes in front of A.",
+     "say": "B passes in front of A.",
+     "moves": [
+      {
+       "pass": {
+        "B": "A"
+       },
+       "run": {
+        "A": [
+         1.9,
+         4.2
+        ],
+        "B": [
+         4.5,
+         4.6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "At the far cone they turn and jog back on the right, one behind the other. C and D step forward.",
+     "say": "Jog back on the right, one behind the other.",
+     "moves": [
+      {
+       "run": {
+        "B": [
+         [
+          4.6,
+          3
+         ],
+         [
+          5.3,
+          3
+         ],
+         [
+          5.5,
+          5.8
+         ]
+        ],
+        "A": [
+         [
+          2.2,
+          2.7
+         ],
+         [
+          4.2,
+          2
+         ],
+         [
+          5.5,
+          3.2
+         ]
+        ]
+       },
+       "shift": {
+        "C": [
+         1.9,
+         9.6
+        ],
+        "D": [
+         4.5,
+         9.6
+        ]
+       }
+      },
+      {
+       "shift": {
+        "B": [
+         [
+          5.5,
+          9.8
+         ],
+         [
+          4.6,
+          11.2
+         ],
+         [
+          1.9,
+          11.1
+         ]
+        ],
+        "A": [
+         [
+          5.5,
+          9.6
+         ],
+         [
+          4.5,
+          11.1
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Pass to the place where your partner will be."
+   ],
+   "words": "Pass in front of your partner, never behind.",
+   "easier": "Jog slowly, 2 metres apart.",
+   "harder": "Four passes before the far cone.",
+   "five": "Three run side by side. The ball goes from one side over the middle to the other.",
+   "safety": "Six lanes side by side, all in the same direction. Turn at the cone, well before the wall. Come back only on the right, one behind the other.",
+   "sheet": "A lane of 8 metres, two pairs, a ball for each pair. Run side by side and pass in front of your partner. Turn at the far cone and jog back on the right, one behind the other. The next pair starts."
+  },
+  {
+   "kind": "game",
+   "name": "Wall Ball",
+   "minutes": 11,
+   "text": "Three courts side by side, each 9 metres wide, from wall to wall. Cones mark a goal area 3 metres deep in front of both walls. Group plays against group. Throw the ball against the other team's wall: one point.",
+   "drawing": {
+    "size": [
+     10,
+     15
+    ],
+    "court": [
+     0.5,
+     0.5,
+     9,
+     14
+    ],
+    "zones": [
+     [
+      0.5,
+      0.5,
+      9,
+      3
+     ],
+     [
+      0.5,
+      11.5,
+      9,
+      3
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       7.6,
+       2
+      ],
+      "text": "goal area"
+     },
+     {
+      "at": [
+       1.9,
+       13
+      ],
+      "text": "goal area"
+     },
+     {
+      "at": [
+       5,
+       0.25
+      ],
+      "text": "wall",
+      "across": true
+     },
+     {
+      "at": [
+       5,
+       14.75
+      ],
+      "text": "wall",
+      "across": true
+     }
+    ],
+    "cones": [
+     [
+      0.5,
+      3.5
+     ],
+     [
+      9.5,
+      3.5
+     ],
+     [
+      0.5,
+      11.5
+     ],
+     [
+      9.5,
+      11.5
+     ]
+    ],
+    "players": {
+     "A": [
+      3.2,
+      10.4
+     ],
+     "B": [
+      7.6,
+      9
+     ],
+     "C": [
+      1.7,
+      7
+     ],
+     "D": [
+      6.3,
+      6.3
+     ],
+     "X1": [
+      3.9,
+      8.9
+     ],
+     "X2": [
+      7.5,
+      7.1
+     ],
+     "X3": [
+      3.1,
+      5.6
+     ],
+     "X4": [
+      5.5,
+      4.5
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "One: A passes to B.",
+     "moves": [
+      {
+       "pass": "B"
+      }
+     ]
+    },
+    {
+     "text": "Two: A runs into a space, and B passes back.",
+     "say": "Two: A runs and gets it back.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         [
+          4.3,
+          10.9
+         ],
+         [
+          5.5,
+          10.2
+         ]
+        ]
+       },
+       "shift": {
+        "X1": [
+         5.3,
+         8.4
+        ]
+       }
+      },
+      {
+       "pass": "A"
+      }
+     ]
+    },
+    {
+     "text": "Three: A passes to C at the side.",
+     "say": "Three: A passes to C.",
+     "moves": [
+      {
+       "pass": "C",
+       "run": {
+        "C": [
+         1.5,
+         5.7
+        ]
+       },
+       "shift": {
+        "X3": [
+         3.2,
+         4.6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "C throws the ball against the wall: one point. X fetches the ball and starts again.",
+     "say": "C throws at the wall: one point.",
+     "moves": [
+      {
+       "pass": "X3",
+       "off": [
+        1.5,
+        0.5
+       ],
+       "run": {
+        "X3": [
+         3.2,
+         1.8
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Three passes first, then you may throw at the wall.",
+    "With the ball: three steps at most, then pass or throw. No bouncing today.",
+    "Nobody runs into a goal area. Only the team that defends there may fetch the ball.",
+    "The ball on the floor belongs to the team that gets it first.",
+    "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+   ],
+   "easier": "X stays one big step away from the child with the ball.",
+   "harder": "Everybody in the team catches the ball once before the throw.",
+   "five": "One team has five? One child changes in after every point.",
+   "safety": "Throw lower than your head. Nobody pushes, holds or pulls the ball out of somebody's hands. Ball from another court: stop, give it back, go on.",
+   "class": "Three passes, then throw at the wall.",
+   "sheet": "Three courts from wall to wall, group against group. Three passes, then throw the ball against the other team's wall: one point. Three steps at most with the ball. Nobody runs into the goal area, 3 metres in front of each wall."
+  },
+  {
+   "kind": "finish",
+   "name": "Finish",
+   "minutes": 3,
+   "text": "Children sit in a circle. Two questions: “Where must the ball go when your partner is running?” and “What do your hands do before you catch?” Then balls and cones away together.",
+   "class": "“Where must the ball go when your partner runs?” “What do your hands do before you catch?”",
+   "sheet": "In a circle: “Where must the ball go when your partner is running?” “What do your hands do before you catch?” Then balls and cones away together."
+  }
+ ]
+}

@@ -1,0 +1,578 @@
+{
+ "name": "Racket and Shuttle",
+ "sport": "badminton",
+ "no": 1,
+ "age": "8 to 12",
+ "group": "24 to 30 children",
+ "minutes": 45,
+ "goal": "I look at the shuttle and hit it up to my partner.",
+ "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle, 1.30 m high. Six small courts of 4 x 11 m side by side, half a metre apart.",
+ "equipment": [
+  "One racket for each child",
+  "30 plastic shuttles (12 are enough)",
+  "Rope of 28 m with ribbons, 1.30 m high (1.55 m for tall children), held up in the middle by a post",
+  "24 cones for the corners"
+ ],
+ "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
+ "times": "Each time includes explaining and changing over.",
+ "tight": true,
+ "parts": [
+  {
+   "kind": "warmup",
+   "name": "The Waiter",
+   "minutes": 6,
+   "text": "Everybody has a racket, two children share one shuttle. Hold the racket as if you shake hands with it. Carry the shuttle on the racket, like a waiter with a glass, and bring it to your partner.",
+   "drawing": {
+    "size": [
+     9,
+     6.6
+    ],
+    "players": {
+     "A": [
+      1.3,
+      5.5
+     ],
+     "B": [
+      3.4,
+      1.5
+     ],
+     "C": [
+      7.8,
+      1.1
+     ],
+     "D": [
+      5.7,
+      5
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and C carry the shuttle on the racket to their partners.",
+     "say": "Carry it to your partner.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         [
+          1.3,
+          3.9
+         ],
+         [
+          2.3,
+          2.5
+         ]
+        ],
+        "C": [
+         [
+          7.8,
+          2.7
+         ],
+         [
+          6.8,
+          4
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "They let it roll onto the partner's racket. No hands!",
+     "say": "Let it roll over. No hands!",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       }
+      }
+     ]
+    },
+    {
+     "text": "B and D walk on and tap the shuttle up softly. A and C find a new place.",
+     "say": "Walk on and tap it up.",
+     "moves": [
+      {
+       "run": {
+        "B": [
+         [
+          4.3,
+          1.2
+         ],
+         [
+          4.7,
+          2.4
+         ]
+        ],
+        "D": [
+         [
+          4.9,
+          5.4
+         ],
+         [
+          4.3,
+          4.2
+         ]
+        ],
+        "A": [
+         1.2,
+         1.2
+        ],
+        "C": [
+         7.8,
+         5.4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "How many taps before the shuttle falls? Count out loud."
+   ],
+   "easier": "Only carry it.",
+   "harder": "Turn the racket after every tap: one side, the other side.",
+   "fewerBalls": "Groups of four share one.",
+   "safety": "Hang the rope up only after the warm-up. Look where you go. Stay two big steps away from every other racket.",
+   "class": "Shake hands with your racket. Carry the shuttle."
+  },
+  {
+   "kind": "drill",
+   "name": "Throw, Hit, Catch",
+   "minutes": 8,
+   "text": "Two pairs, one shuttle for each pair, one pair on each side of the rope. The partners stand 3 metres apart and do not play over the rope. One throws the shuttle up in a high curve, the other one hits it back underarm (US: underhand).",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "players": {
+     "A": [
+      3,
+      12
+     ],
+     "B": [
+      3,
+      9
+     ],
+     "C": [
+      3,
+      2.4
+     ],
+     "D": [
+      3,
+      5.4
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and C throw the shuttle in a high curve, cork first.",
+     "say": "Throw it in a high curve.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       }
+      }
+     ]
+    },
+    {
+     "text": "B and D hit it up softly, and A and C catch it with the hand.",
+     "say": "Hit it up softly. Catch it.",
+     "moves": [
+      {
+       "pass": {
+        "B": "A",
+        "D": "C"
+       },
+       "arrow": false
+      }
+     ]
+    },
+    {
+     "text": "After five good hits change the jobs: now B and D throw.",
+     "say": "Five good ones: change.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       },
+       "arrow": false
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "The one who throws has put the racket on the floor behind the back."
+   ],
+   "words": "Look at the cork. Soft hand. Hit it up.",
+   "easier": "Hit a balloon, or stand 2 metres apart.",
+   "harder": "Both hit: how many times in a row?",
+   "five": "Three stand in a triangle with one shuttle.",
+   "safety": "One pair on each side of the rope, in the middle of the court. Only the child who hits has a racket in the hand.",
+   "sheet": "Partners 3 metres apart. One throws the shuttle in a high curve, the other one hits it up softly underarm, the first one catches it. After five good hits change the jobs."
+  },
+  {
+   "kind": "drill",
+   "name": "Over the Rope",
+   "minutes": 9,
+   "text": "Two children on each side of the rope, 2.5 metres away from it. A plays with D, B plays with C. To start, hold the shuttle at the feathers, let it fall and hit it underarm.",
+   "drawing": {
+    "size": [
+     6,
+     8.4
+    ],
+    "court": [
+     1,
+     -1.3,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     4.2,
+     5.4,
+     4.2
+    ],
+    "players": {
+     "A": [
+      1.8,
+      6.7
+     ],
+     "B": [
+      4.2,
+      6.7
+     ],
+     "C": [
+      4.2,
+      1.7
+     ],
+     "D": [
+      1.8,
+      1.7
+     ]
+    },
+    "ball": [
+     "A",
+     "B"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and B let the shuttle fall and hit it high over the rope.",
+     "say": "Let it fall. Hit it high.",
+     "moves": [
+      {
+       "pass": {
+        "A": "D",
+        "B": "C"
+       }
+      }
+     ]
+    },
+    {
+     "text": "D and C hit it back. How many times does it go over?",
+     "say": "Hit it back. Count together.",
+     "moves": [
+      {
+       "pass": {
+        "D": "A",
+        "C": "B"
+       },
+       "arrow": false
+      }
+     ]
+    },
+    {
+     "text": "Six hits in a row: all take one step back and start again.",
+     "say": "Six in a row: one step back.",
+     "moves": [
+      {
+       "shift": {
+        "A": [
+         1.8,
+         7.6
+        ],
+        "B": [
+         4.2,
+         7.6
+        ],
+        "C": [
+         4.2,
+         0.8
+        ],
+        "D": [
+         1.8,
+         0.8
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "words": "High is good. High gives you time.",
+   "easier": "Catch the shuttle first, then hit it.",
+   "harder": "After each hit touch the floor with one hand.",
+   "five": "The fifth child comes in when a shuttle falls.",
+   "safety": "Nobody runs or ducks under the rope: walk round the end. 2 metres from racket to racket. Stands a left-handed child next to you? Leave one more step. Pick up every shuttle at once, so that nobody steps on it.",
+   "sheet": "Two on each side of the rope, two shuttles. Let the shuttle fall, hit it high underarm, and the partner hits it back. Six hits in a row: one step back."
+  },
+  {
+   "kind": "drill",
+   "name": "Hit and Change",
+   "minutes": 8,
+   "text": "One shuttle for the whole group. A and C are in front, B and D stand 2.5 metres behind them. Hit once, then go behind your partner. All four are one team.",
+   "drawing": {
+    "size": [
+     6,
+     12.6
+    ],
+    "court": [
+     1,
+     0.8,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     6.3,
+     5.4,
+     6.3
+    ],
+    "players": {
+     "A": [
+      3,
+      8.6
+     ],
+     "B": [
+      3,
+      11.3
+     ],
+     "C": [
+      3,
+      4
+     ],
+     "D": [
+      3,
+      1.3
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A hits the shuttle high over the rope to C.",
+     "moves": [
+      {
+       "pass": "C"
+      }
+     ]
+    },
+    {
+     "text": "A goes back on the right side. B steps forward.",
+     "say": "A goes back. B steps forward.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         [
+          4.5,
+          9.4
+         ],
+         [
+          4.6,
+          10.6
+         ]
+        ]
+       },
+       "shift": {
+        "B": [
+         2.8,
+         8.6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "C hits it back to B and goes back on the right side too.",
+     "say": "C hits it back and goes back too.",
+     "moves": [
+      {
+       "pass": "B",
+       "shift": {
+        "A": [
+         3.2,
+         11.3
+        ]
+       }
+      },
+      {
+       "run": {
+        "C": [
+         [
+          1.5,
+          3.2
+         ],
+         [
+          1.4,
+          2
+         ]
+        ]
+       },
+       "shift": {
+        "D": [
+         3.2,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B hits to D, and so it goes on. Count together.",
+     "say": "B hits to D. Count together.",
+     "moves": [
+      {
+       "pass": "D",
+       "arrow": false,
+       "shift": {
+        "C": [
+         2.8,
+         1.3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "words": "Hit it high, then go!",
+   "easier": "Two hits each, then change.",
+   "harder": "Two groups count at the same time: who gets to twenty first?",
+   "five": "Three on the side where the shuttle starts.",
+   "safety": "Wait 2.5 metres behind, and step forward only when your partner has gone to the side. Carry the racket low when you walk.",
+   "sheet": "One shuttle for four. Hit it high over the rope, go back on the right side and stand behind your partner, who steps forward. How many hits before the shuttle falls?"
+  },
+  {
+   "kind": "game",
+   "name": "Land It",
+   "minutes": 11,
+   "text": "Two against two over the rope. The shuttle falls on the floor on the other side, inside the court: one point for you.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "players": {
+     "A": [
+      1.9,
+      10.4
+     ],
+     "B": [
+      4.1,
+      10.4
+     ],
+     "X1": [
+      4.1,
+      4
+     ],
+     "X2": [
+      1.9,
+      4
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A starts with a high hit underarm.",
+     "say": "A starts with a high hit.",
+     "moves": [
+      {
+       "pass": "X1"
+      }
+     ]
+    },
+    {
+     "text": "X hits it back to B.",
+     "moves": [
+      {
+       "pass": "B"
+      }
+     ]
+    },
+    {
+     "text": "B sees a space at the back and hits it there. X runs, but the shuttle falls: one point.",
+     "say": "B hits it into the space: one point.",
+     "moves": [
+      {
+       "pass": "X2",
+       "run": {
+        "X2": [
+         2.2,
+         2.4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Start from behind the middle of your side, always with a high hit underarm.",
+    "Into the rope, under it or outside the court: one point for the other team.",
+    "One hit on each side. Who wins the point starts next. Take turns.",
+    "Play two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."
+   ],
+   "easier": "You may catch the shuttle once and then hit it.",
+   "harder": "The same child may not hit twice in a row.",
+   "five": "The fifth child counts and comes in after every third point.",
+   "safety": "Call “Mine!” and the other one makes room. Stop the game when a shuttle from another court lies on the floor.",
+   "class": "Hit it where nobody stands.",
+   "sheet": "Two against two. Start with a high hit underarm. The shuttle falls on the floor on the other side: one point. Into the rope or outside: one point for the others."
+  },
+  {
+   "kind": "finish",
+   "name": "Finish",
+   "minutes": 3,
+   "text": "Children sit in a circle, rackets on the floor. Two questions: “Where did you look when you hit the shuttle?” and “Why is a high shuttle good for your partner?” Then shuttles and rackets away together.",
+   "class": "“Where did you look when you hit?” “Why is a high shuttle good for your partner?”",
+   "sheet": "In a circle: “Where did you look when you hit the shuttle?” “Why is a high shuttle good for your partner?” Then shuttles and rackets away together."
+  }
+ ]
+}
