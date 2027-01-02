@@ -156,6 +156,19 @@ test('it goes into the free training of the same sport, at its end, and what was
 });
 test('it goes into the training that is not finished', async () => {
   const draft = { id: null, name: '', target: 60, plays: HANDS.plays }, { ctx, page } = await open({ storage: { courtdraw_session_draft_guest: JSON.stringify(draft) }, address: into(BREAK) }); await building(page); same((await blocks(page)).length, 3, 'the blocks'); same(JSON.parse(await page.evaluate(() => localStorage.getItem('courtdraw_session_draft_guest'))).plays.length, 3, 'kept'); await ctx.close();
+  const o = await open(); await sessionsButton(o.page); await building(o.page); await o.page.fill('.sb-title', 'Friday U12'); await ready(o.page, into(BREAK)); await building(o.page); same([await o.page.inputValue('.sb-title'), await blocks(o.page)], ['Friday U12', [byId(BREAK).name]], 'only its name was there'); await o.ctx.close();
+});
+// The example, run to its end, open as a copy.
+const copyOfExample = async page => { await press(page, named(page, 'Try an example')); await page.locator('#session-run.open').waitFor(); for (let i = 0; i < 5; i++) { const at = await page.textContent('.sr-at'); await press(page, '.sr-next'); if (i < 4) await page.waitForFunction(a => document.querySelector('.sr-at').textContent !== a, at); } await building(page); await page.locator('.sb-copy').waitFor(); };
+test('it goes into the copy of the example: no block and no name is lost, and the example stays as it is', async () => {
+  const FLEX = 'basketball_flex', example = page => page.evaluate(() => JSON.stringify(sessionExample().plays)), told = page => page.evaluate(() => ({ blocks: [...document.querySelectorAll('.sb-block')].map(b => [b.querySelector('.sb-name').value ?? b.querySelector('.sb-name').textContent, b.querySelector('.sb-min').value, b.querySelector('.sb-note')?.value || '']), name: document.querySelector('.sb-title').value, target: document.querySelector('.sb-target').value, copy: !document.querySelector('.sb-copy').hidden }));
+  for (const size of ['iPhone', 'computer']) for (const changed of [false, true]) { const what = `${size}, ${changed ? 'changed' : 'as it came'}`, { ctx, page } = await open({ size }); await sessionsButton(page); await building(page); await page.fill('.sb-title', 'Friday U12'); await copyOfExample(page);
+    const made = await example(page); if (changed) await page.locator('.sb-note').first().fill('With the ball'); const was = await told(page); same([was.blocks.length, was.name, was.copy], [4, 'Friday U12', !changed], `${what}: the copy`);
+    if (!changed) { await ready(page, '/app?court=basketball_half'); await building(page); same(await told(page), was, `${what}: after a reload`); }
+    await page.goto(BASE + addressOf(PLAY_PAGES.find(p => p.id === FLEX))); await press(page, 'main a[href*="training=1"]'); await page.waitForURL(/\/app/); await building(page); await page.waitForFunction(() => document.getElementById('toast').classList.contains('show'));
+    same([await told(page), await toast(page)], [{ ...was, blocks: [...was.blocks, [byId(FLEX).name, '10', '']], copy: false }, `“${byId(FLEX).name}” is in your training.`], `${what}: the play came`);
+    await page.evaluate(() => switchCourt('basketball_half')); same(await example(page), made, `${what}: the example`); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same(JSON.parse(await stored(page)).map(s => [s.name, s.plays.length]), [['Friday U12', 5]], `${what}: saved`); same(page.wrong, [], 'errors'); await ctx.close(); }
+  const { ctx, page } = await open(); await sessionsButton(page); await building(page); await copyOfExample(page); const was = await told(page); await ready(page, into(BREAK)); await building(page); await page.waitForFunction(() => document.getElementById('toast').classList.contains('show')); same([await told(page), await toast(page)], [was, `Save this training first. Then “${byId(BREAK).name}” can go into a new one.`], 'a play of another sport'); await ctx.close();
 });
 test('another sport or no room: the usual window about a second training, and nothing is changed', async () => {
   const full = session(32, 'Full', Array.from({ length: 20 }, () => HANDS.plays[1]));
@@ -179,7 +192,7 @@ test('every play has the line, once, with its own play', async () => {
 });
 test('the line opens the training from a free page, a Pro page and a page of rotations, is counted, and fits', async () => {
   for (const size of SIZES) for (const id of [BREAK, HORNS, 'volleyball_51_rotation']) { const { ctx, page } = await open({ size, storage: WELCOME }); await page.goto(BASE + addressOf(PLAY_PAGES.find(p => p.id === id))); const a = page.locator('main a[href*="training=1"]');
-    await page.evaluate(() => { window.gtag = (...x) => sessionStorage.setItem('t_told', JSON.stringify(x)); }); await a.scrollIntoViewIfNeeded(); const b = await a.boundingBox(); assert(b.height >= 44 && b.x >= 0 && b.x + b.width <= SCREENS[size][0], `${size} ${id}: ${JSON.stringify(b)}`);
+    await page.evaluate(() => { window.gtag = (...x) => { if (x[1] === 'button_use') sessionStorage.setItem('t_told', JSON.stringify(x)); }; }); await a.scrollIntoViewIfNeeded(); const b = await a.boundingBox(); assert(b.height >= 44 && b.x >= 0 && b.x + b.width <= SCREENS[size][0], `${size} ${id}: ${JSON.stringify(b)}`);
     await press(page, a); await page.waitForURL(/\/app/); await building(page); same([await blocks(page), JSON.parse(await page.evaluate(() => sessionStorage.getItem('t_told')))], [[byId(id).name], ['event', 'button_use', { button: 'play_to_training', play_id: id }]], `${size} ${id}`); await ctx.close(); }
 });
 

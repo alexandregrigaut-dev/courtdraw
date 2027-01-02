@@ -11,7 +11,7 @@
   const TARGETS = [30, 45, 60, 75, 90, 120], MOST = 20, e = escHtml;
   const box = document.getElementById('modal-session'), $ = q => view.querySelector(q);
   // What is being built: id of the saved session or null, name, target, plays.
-  let now = null, first = '', noteOpen = new Set(), sport = null, wanted = null;   // wanted: the sport they come from
+  let now = null, copied = false, first = '', noteOpen = new Set(), sport = null, wanted = null;   // wanted: the sport they come from
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #modal-session.sb .session-row .spi-move, #modal-session.sb .session-row .spi-remove { width: 44px; height: 44px; padding: 0; font-size: 15px; border-radius: 9px; }
@@ -62,6 +62,9 @@ span.sb-name { padding: 0 4px; }
 .sb-time span { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 11px; line-height: 1.1; pointer-events: none; }
 #session-build-view .sb-note { display: block; width: 100%; margin-top: 5px; padding: 8px 10px; font-weight: 400; line-height: 1.35; resize: none; }
 .sb-none { padding: 26px 12px; text-align: center; font-size: 15px; line-height: 1.5; } .sb-none p { margin: 10px 0 0; font-weight: 700; }
+.sb-own { margin: 5px 5px 2px; font-size: 13px; line-height: 1.35; color: var(--text2); overflow-wrap: anywhere; }
+.sb-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: 0 0 6px; font-size: 14px; } .sb-copy[hidden], .sb-own[hidden] { display: none; }
+#session-build-view .sb-copy button { padding: 0; font-size: 14px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 #session-build-view .sb-try { display: block; margin: 16px auto 0; padding: 0 18px; font-size: 16px; border: 1px solid var(--accent); background: none; }
 .sb-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 6px; margin-bottom: 14px; }
 .sb-kinds button { display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 14px; background: var(--surface2); border: 1px solid var(--border); text-align: left; }
@@ -100,7 +103,7 @@ span.sb-name { padding: 0 4px; }
 /* A phone on its side has the width for a block on one line. */
 @media (max-height: 500px) and (min-width: 560px) and (max-width: 759px) {
   .sb-block { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .sb-row { display: contents; }
-  .sb-name { flex: 1 1 60px; } .sb-row > .sb-plusmin { margin-right: 0; } .sb-out { order: 1; } #session-build-view .sb-note { order: 2; margin-top: 0; }
+  .sb-name { flex: 1 1 60px; } .sb-row > .sb-plusmin { margin-right: 0; } .sb-out { order: 1; } .sb-own { order: 2; flex: 1 0 100%; margin: 0 5px; } #session-build-view .sb-note { order: 2; margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sb-line i, .sb-moving .sb-block:not(.held) { transition: none; } }
 </style>`);
@@ -111,7 +114,7 @@ span.sb-name { padding: 0 4px; }
       <div class="sb-line" aria-hidden="true"><i></i></div>
     </div>
     <div class="sb-body">
-      <div class="sb-plan"><ol></ol></div>
+      <div class="sb-plan"><p class="sb-copy" hidden>This is a copy of the example. Change what you like. <button>Start empty</button></p><ol></ol></div>
       <div class="sb-add">
         <p class="sb-label">Blocks without a drawing</p>
         <div class="sb-kinds">${KINDS.map(([k, name, , icon]) => `<button data-kind="${k}" aria-label="Add ${name}"><span aria-hidden="true">${icon}</span>${name}</button>`).join('')}</div>
@@ -139,7 +142,12 @@ span.sb-name { padding: 0 4px; }
   const minutes = v => { const n = parseInt(v, 10); return n > 0 ? Math.min(n, 999) : 0; };
   const thumb = t => renderTacticThumb(t.phases?.[0] ? { ...t, ...t.phases[0], courtId: t.courtId } : t);
 
+  // A copy of the example that is open and not changed is no draft; the tab keeps it, for a
+  // reload or a way over the page of a play.
+  const readCopy = () => { try { const d = sessionStorage.getItem('cd_building') === 'new' && !readDraft()?.plays.length && JSON.parse(sessionStorage.getItem('cd_copy')); return Array.isArray(d?.plays) ? d : null; } catch { return null; } };
   function total() {
+    const copy = copied && !changed(); $('.sb-copy').hidden = !copy;
+    try { copy ? sessionStorage.setItem('cd_copy', JSON.stringify(now)) : sessionStorage.removeItem('cd_copy'); } catch {}
     const sum = now.plays.reduce((n, p) => n + (p.duration || 0), 0), left = now.target - sum;
     $('.sb-sum').textContent = sum;
     $('.sb-of').textContent = now.target ? 'of' : 'min,';
@@ -170,7 +178,7 @@ span.sb-name { padding: 0 4px; }
       <button class="sb-out">✕</button></div>
       <div class="sb-row"><button class="sb-less">−</button><span class="sb-time"><input type="number" class="sb-min" inputmode="numeric" min="1" max="999" placeholder="–"><span aria-hidden="true">min</span></span><button class="sb-plusmin">+</button>
       <button class="sb-write${hasNote ? ' on' : ''}" aria-expanded="${hasNote}">📝</button><button class="sb-up"${i ? '' : ' disabled'}>↑</button><button class="sb-down"${i < last ? '' : ' disabled'}>↓</button></div>
-      ${hasNote ? '<textarea class="sb-note" rows="2" maxlength="300" placeholder="Short note"></textarea>' : ''}`;
+      ${p.libraryId && play ? `<p class="sb-own"${p.note ? ' hidden' : ''}>${e(play.description)}</p>` : ''}${hasNote ? '<textarea class="sb-note" rows="2" maxlength="300" placeholder="Short note"></textarea>' : ''}`;
     const q = s => li.querySelector(s), min = q('.sb-min'), name = q('input.sb-name'), note = q('.sb-note');
     const label = () => { const n = blockName(p); for (const [s, words] of [['.sb-out', `Remove ${n}`], ['.sb-less', `Fewer minutes for ${n}`], ['.sb-plusmin', `More minutes for ${n}`], ['.sb-min', `Minutes for ${n}`], ['.sb-write', `Note for ${n}`], ['.sb-up', `Move ${n} up`], ['.sb-down', `Move ${n} down`], ['.sb-note', `Note for ${n}, text`]]) q(s)?.setAttribute('aria-label', words); };
     label();
@@ -181,7 +189,7 @@ span.sb-name { padding: 0 4px; }
     q('.sb-less').onclick = () => step(n => (n > 5 ? Math.ceil(n / 5) * 5 - 5 : Math.max(1, n - 1)));
     q('.sb-plusmin').onclick = () => step(n => (!n ? 5 : n < 5 ? n + 1 : Math.min(999, Math.floor(n / 5) * 5 + 5)));
     if (name) { name.value = p.name; name.oninput = () => { p.name = name.value; label(); keep(); }; }
-    if (note) { note.value = p.note || ''; note.oninput = () => { if (note.value) p.note = note.value; else delete p.note; keep(); }; }
+    if (note) { note.value = p.note || ''; note.oninput = () => { if (note.value) p.note = note.value; else delete p.note; const own = q('.sb-own'); if (own) own.hidden = !!p.note; keep(); }; }
     q('.sb-write').onclick = () => { if (!note) noteOpen.add(p); if (note && !p.note) { noteOpen.delete(p); render({ at: i, on: '.sb-write' }); } else if (note) note.focus(); else render({ at: i, on: '.sb-note' }); };
     q('.sb-out').onclick = () => { now.plays.splice(i, 1); render({ at: Math.min(i, now.plays.length - 1), on: '.sb-out' }); keep(); };
     q('.sb-up').onclick = () => move(i, i - 1, '.sb-up');
@@ -322,7 +330,13 @@ span.sb-name { padding: 0 4px; }
   }
   const showList = () => { view.style.display = 'none'; showSessionListView(); };
   const asDraft = s => (s ? { id: s.id, name: s.name || '', target: s.target || 0, plays: JSON.parse(JSON.stringify(s.plays || [])) } : { id: null, name: '', target: 60, plays: [], day: today() });   // without a name it keeps the one of the day it was begun
-  const edit = s => { const d = asDraft(s); first = same(d); show(d); };
+  const edit = s => { const d = asDraft(s); first = same(d); copied = false; show(d); };
+  // After the example: its blocks, to change. What its first note says about notes stays there.
+  function openCopy(example) {
+    const plays = example.plays.map(p => ({ ...p, note: p.note.replace(/ Your notes .*/, '') })), d = { ...asDraft(null), name: readDraft()?.name || '', target: plays.reduce((n, p) => n + p.duration, 0), plays };
+    showCopy(d); openModal('modal-session');
+  }
+  const showCopy = d => { first = same(d); copied = true; show(d); };
   // Ready-made plays from their pages. They go into what is not finished, or into the free
   // training, when that has their sport and room; else into a new one. Where no new one may be
   // made, the window about a second training comes. Nothing that is there is taken out.
@@ -332,18 +346,19 @@ span.sb-name { padding: 0 4px; }
     const sportsIn = s => s.plays.map(p => (p.libraryId ? _libraryPlays().find(t => t.id === p.libraryId)?.sport : p.tacticId ? sportOf(blockPlay(p)?.courtId) : null)).filter(Boolean);
     const missing = s => plays.filter(t => !s.plays.some(p => p.libraryId === t.id)), takes = s => (!sportsIn(s).length || plays.every(t => sportsIn(s).includes(t.sport))) && s.plays.length + missing(s).length <= MOST;
     const called = plays.length > 1 ? 'These plays' : `“${plays[0].name}”`, fill = old => {
-      if (!old) edit(null);
+      if (!old) { const d = readDraft(), name = d?.id === null && d.name; edit(null); if (name) $('.sb-title').value = now.name = name; }   // a name alone is kept too
       sport = plays[0].sport;
       const more = missing(now); now.plays.push(...more.map(t => ({ libraryId: t.id, duration: 10 })));
       fillSports(); find(); render(); keep(); openModal('modal-session');
       plan.scrollTop = plan.scrollHeight;
       if (old) showToast(`${called} ${plays.length > 1 ? 'are' : 'is'} in your training.`);
     };
-    const draft = readDraft(), may = mayAddSession(), old = !draft?.plays.length && !may && [...state.savedSessions].sort((a, b) => playTime(b) - playTime(a)).find(takes);
+    const copy = readCopy(), draft = copy || readDraft(), may = mayAddSession(), old = !draft?.plays.length && !may && [...state.savedSessions].sort((a, b) => playTime(b) - playTime(a)).find(takes);
     if (draft?.plays.length) {
-      if (takes(draft)) { open(true); return fill(true); }
+      const back = () => (copy ? (showCopy(copy), openModal('modal-session')) : open(true));
+      if (takes(draft)) { back(); return fill(true); }
       if (!may) return showFeaturePreview('session');
-      open(true); return showToast(`Save this training first. Then ${called.replace('These', 'these')} can go into a new one.`, 6000);
+      back(); return showToast(`Save this training first. Then ${called.replace('These', 'these')} can go into a new one.`, 6000);
     }
     if (old) { edit(old); return fill(true); }
     return may ? fill() : showFeaturePreview('session');
@@ -352,9 +367,11 @@ span.sb-name { padding: 0 4px; }
     if (how?.put) return put(how.put);
     const draft = readDraft(), again = how.again && state.savedSessions.find(s => String(s.id) === how.again);
     wanted = how.sport || null;
-    if (draft) {
+    const copy = how.again === 'new' && readCopy();
+    if (copy) showCopy(copy);
+    else if (draft) {
       const from = state.savedSessions.find(s => s.id === draft.id);
-      first = same(asDraft(from)); show({ ...asDraft(from), ...draft, id: from ? from.id : null });
+      first = same(asDraft(from)); copied = false; show({ ...asDraft(from), ...draft, id: from ? from.id : null });
     } else if (again) edit(again);
     else if (own && isFirst() || (how.fresh || how.again === 'new') && mayAddSession()) edit(null);
     else showList();
@@ -380,8 +397,9 @@ span.sb-name { padding: 0 4px; }
   $('.sb-more').onclick = () => { view.classList.add('adding'); $('.sb-add').scrollTop = 0; };
   $('.sb-done').onclick = () => { view.classList.remove('adding'); plan.scrollTop = plan.scrollHeight; };
   $('.sb-save').onclick = save;
+  $('.sb-copy button').onclick = () => { open(true); list.querySelector('button')?.focus(); };   // as it was before the example
   $('.sb-back').onclick = () => { if (changed() && !confirm('Leave without saving? Your changes are lost.')) return; dropDraft(); showList(); };
 
   box.classList.add('sb');
-  window.sessionBuilder = { open, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
+  window.sessionBuilder = { open, openCopy, edit, row, sportOf, iconOf: kind => KINDS.find(k => k[0] === kind)?.[3] || '✏️' };
 })();

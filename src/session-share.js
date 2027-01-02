@@ -96,7 +96,7 @@
     const min = minutesOf(session), n = session.plays.length;
     document.body.insertAdjacentHTML('beforeend', `<div id="session-cover" role="dialog" aria-modal="true" aria-labelledby="sc-name" tabindex="-1"><div class="sc-in">
   <div class="sc-head"><div><p class="sc-from">Your coach sent you this training</p><h2 id="sc-name">${e(session.name)}</h2><p class="sc-sum">${n} block${n > 1 ? 's' : ''}${min ? ` · ${min} min` : ''}</p></div><button type="button" class="sc-close" aria-label="Close and go to the board">✕</button></div>
-  <ol class="sc-list" tabindex="0" aria-label="Blocks">${session.plays.map((p, i) => `<li><span class="sc-no">${i + 1}</span><span class="sc-name">${e(blockName(p))}</span><span class="sc-min">${p.duration ? `${p.duration} min` : ''}</span>${p.note ? `<span class="sc-note">${e(p.note)}</span>` : ''}</li>`).join('')}</ol>
+  <ol class="sc-list" tabindex="0" aria-label="Blocks">${session.plays.map((p, i) => `<li><span class="sc-no">${i + 1}</span><span class="sc-name">${e(blockName(p))}</span><span class="sc-min">${p.duration ? `${p.duration} min` : ''}</span>${blockWords(p) ? `<span class="sc-note">${e(blockWords(p))}</span>` : ''}</li>`).join('')}</ol>
   <button type="button" class="sc-start">▶ Start training</button></div></div>`);
     const box = document.getElementById('session-cover');
     box.querySelector('.sc-close').onclick = () => {
