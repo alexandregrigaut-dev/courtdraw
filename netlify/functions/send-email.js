@@ -512,7 +512,7 @@ const templates = {
       body: `We have received your cancellation request. Your ${planName} access will remain active until <strong>${endDate}</strong>, after which your account will move to the Free plan.<br><br>
              Changed your mind? You can reactivate your subscription at any time before that date.`,
       ctaText: 'Manage subscription',
-      ctaUrl: `${APP_URL}/courtdraw-app.html`,
+      ctaUrl: `${APP_URL}/courtdraw-app.html?billing=1`,
       footerNote: `You're receiving this because you cancelled your CourtDraw ${planName} subscription.`
     };
     return buildEmail(email, `Your CourtDraw ${planName} subscription will end soon`, data);
@@ -596,7 +596,7 @@ const templates = {
     title: 'Plan your next training',
     parts: [
       'You have watched the plays move? Now take one to the court.',
-      'Open Training Sessions and choose a play, yours or a ready-made one. Add a warm-up and a game, and give each block its minutes.',
+      'Open Training and choose a play, yours or a ready-made one. Add a warm-up and a game, and give each block its minutes.',
       'On court you press Start. The phone shows what you do now, how much time is left and what comes next.',
     ],
     button: 'Plan my training', url: inApp('?sessions=1'), ...trialRuns(facts),
@@ -702,7 +702,7 @@ const templates = {
     subject: 'Plan the training once, then press Start',
     title: 'Your next training, ready for the court',
     parts: [
-      'Open Training Sessions and choose your plays: your own, ready-made ones, or both. Add a warm-up and breaks, and give each block its minutes.',
+      'Open Training and choose your plays: your own, ready-made ones, or both. Add a warm-up and breaks, and give each block its minutes.',
       'On court you press Start. The screen shows what you do now, how much time is left and what comes next.',
       'You can also send the session by link, for example to your assistant.',
     ],
@@ -714,7 +714,7 @@ const templates = {
     subject: 'See a training run before you plan one',
     title: 'Try the example first',
     parts: [
-      'Open Training Sessions and press "Try an example". You see a warm-up, two plays that move and a game, one after the other, with the clock.',
+      'Open Training and press "Try an example". You see a warm-up, two plays that move and a game, one after the other, with the clock.',
       'Nothing of the example is kept, so you can press everything.',
       'Then make your own. One session is free.',
     ],

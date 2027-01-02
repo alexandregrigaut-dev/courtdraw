@@ -1076,14 +1076,13 @@ test('and everything below the fold can be reached', async () => {
   await ctx.close();
 });
 
-test('the trial terms name the plan and its price separately', async () => {
+test('the trial terms name the price, and the day of the first payment', async () => {
   // "7-day free Pro, monthly trial" came from pasting the plan label into the
   // sentence, and read as though the trial were monthly.
   const { ctx, page } = await open('', { ua: UA.safari, width: 390 });
   await openSignIn(page);
   const sub = await page.locator('#paywall-signin-sub').innerText();
-  assert(/7-day free Pro trial/.test(sub), `expected "7-day free Pro trial", got: ${sub}`);
-  assert(/\u20ac6 on \d+ \w+ \d{4}, then every month/.test(sub), `expected the monthly price, got: ${sub}`);
+  assert(/^\u20ac0 today\. \u20ac6 every month from \d+ \w+ \d{4}, unless you cancel before/.test(sub), `expected the monthly price, got: ${sub}`);
   assert(!/Pro, monthly trial/.test(sub), 'the old wording must be gone');
   await ctx.close();
 });
@@ -1098,10 +1097,7 @@ for (const [plan, want] of [['proYearly', '\u20ac49 every year'], ['club', '\u20
     }, plan);
     await page.waitForTimeout(700);
     const sub = await page.locator('#paywall-signin-sub').innerText();
-    const name = plan === 'club' ? 'Club' : 'Pro';
-    assert(new RegExp(`7-day free ${name} trial`).test(sub), `expected the ${name} trial, got: ${sub}`);
-    const [price, every] = want.split(' every ');
-    assert(new RegExp(`${price} on \\d+ \\w+ \\d{4}, then every ${every}`).test(sub), `expected ${want}, got: ${sub}`);
+    assert(new RegExp(`^\u20ac0 today\\. ${want} from \\d+ \\w+ \\d{4}, unless you cancel before`).test(sub), `expected ${want}, got: ${sub}`);
     await ctx.close();
   });
 }

@@ -81,7 +81,7 @@ async function started(page) {
 }
 const again = async (page, address = '/app?court=basketball_half') => { await page.goto(BASE + address); await started(page); };
 const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width === 1440 ? 'click' : 'tap']();
-const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start session"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
+const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start training"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
 const list = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open').waitFor(); };
 
 const steps = { ...own(13, 'Give and move', 'basketball_half'), phases: [0.3, 0.6, 0.45].map(x => ({ objects: [], tokens: [{ team: 'blue', label: '1', pct: [x, 0.5] }, { team: 'red', label: '2', pct: [0.5, 0.4] }, { team: 'ball', label: '', pct: [x + 0.02, 0.5] }] })) };
@@ -164,13 +164,13 @@ for (const size of Object.keys(SCREENS)) test(`the session that came by link is 
   await go(page); await ctx.close();
 });
 for (const size of ['smallest phone', 'iPhone', 'iPad']) test(`the buttons of a session in the list are all there, ${size}`, async () => {
-  const { ctx, page } = await opened(size); await list(page); const b = await page.evaluate(() => [...document.querySelectorAll('.session-row button')].map(b => { const r = b.getBoundingClientRect(); return [b.title, r.left, r.top, r.right, r.bottom]; })); same(b.map(x => x[0]), ['Start session', 'Share by link', 'Print or PDF', 'Edit session', 'Delete session'], 'buttons');
+  const { ctx, page } = await opened(size); await list(page); const b = await page.evaluate(() => [...document.querySelectorAll('.session-row button')].map(b => { const r = b.getBoundingClientRect(); return [b.title, r.left, r.top, r.right, r.bottom]; })); same(b.map(x => x[0]), ['Start training', 'Share by link', 'Print or PDF', 'Edit training', 'Delete training'], 'buttons');
   for (const x of b) assert(Math.abs(x[2] - b[0][2]) < 1, `${x[0]} on another line: ${JSON.stringify(b)}`); const cut = await page.locator('.sb-start').first().evaluate(e => [e.scrollWidth - e.clientWidth, e.getClientRects().length]); same(cut, [0, 1], 'the word Start');
   b.forEach((x, i) => { assert(x[1] >= 0 && x[3] <= SCREENS[size][0] && x[3] - x[1] >= 44 && x[4] - x[2] >= 44, `${x}`); b.slice(i + 1).forEach(y => assert(!(x[1] < y[3] && y[1] < x[3] && x[2] < y[4] && y[2] < x[4]), `${x[0]} over ${y[0]}`)); }); await ctx.close();
 });
-test('the PDF starts with the whole session on one page, and has no page for a block without a drawing', async () => {
-  const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('table').waitFor(); const first = await sheet.locator('section').first().innerText(); for (const t of ['Tuesday U14', '30 min', 'Flex Offense', '10 min', 'Slowly first', 'Water break', '2 min', 'First to 7', 'Losers fetch the balls']) assert(first.includes(t), `${t}: ${first}`);
-  same(await sheet.locator('section').count(), 4, 'pages'); same(await sheet.locator('section h1').allInnerTexts(), ['Tuesday U14', '1. Flex Offense · 10 min', '3. Give and move', '4. Thumbs up · 8 min'], 'pages'); await ctx.close();
+test('the print is the whole session in order, with a picture for every play', async () => {
+  const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('main li').first().waitFor(); const all = await sheet.locator('main').innerText(); for (const t of ['Tuesday U14', '30 min', 'Flex Offense', '10 min', 'Slowly first', 'Water break', '2 min', 'First to 7', 'Losers fetch the balls']) assert(all.includes(t), `${t}: ${all}`);
+  same(await sheet.evaluate(() => [...document.querySelectorAll('main li')].map(li => [li.querySelector('h2, strong').textContent, li.querySelectorAll('svg').length])), [['Flex Offense', 1], ['Water break', 0], ['Give and move', 1], ['Thumbs up', 1], ['First to 7', 0]], 'blocks'); await ctx.close();
 });
 
 test('the privacy page says what a link contains', () => {
@@ -178,17 +178,17 @@ test('the privacy page says what a link contains', () => {
   assert(page.includes('CourtDraw also stores what it needs to work in your browser: your sign-in, your plays and unfinished drawing, the last training session a coach sent you by link, your settings, and which notices you have closed.'), 'what the browser keeps');
 });
 
-// ── "From your coach": the last session that came by link is found again under Sessions ──
+// ── "From your coach": the last session that came by link is found again under Training ──
 const received = page => page.evaluate(() => { const r = document.querySelector('#session-list-body .from-coach'), t = q => r?.querySelector(q)?.textContent.trim() || ''; return r ? [t('.fc-from'), t('.session-row-name'), t('.session-row-meta'), [...r.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent.trim()).join()] : null; });
 const sessions = async page => { await page.evaluate(() => openSessionBuilder()); await page.waitForFunction(() => document.querySelector('.modal-backdrop.open')); await page.waitForTimeout(150); return page.evaluate(() => document.querySelector('.modal-backdrop.open').id); };
 const closed = async page => { await press(page, '.sc-close'); await page.waitForFunction(() => !document.querySelector('#session-cover.open')); };
 const KEPT = 'courtdraw_coach_session';
-test('without Pro: the session is found again under Sessions, opens as from the link, and goes on where it was', async () => {
+test('without Pro: the session is found again under Training, opens as from the link, and goes on where it was', async () => {
   const { link } = await linkOf();
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer', 'iPhone on its side', 'smallest phone on its side']) {
     const { ctx, page } = await visit(size, link); await go(page); await next(page); await press(page, '.sr-exit'); await page.waitForFunction(() => !document.querySelector('#session-run.open')); await closed(page);
-    assert(/under Sessions/.test(await page.locator('#toast').textContent()), 'nobody says where it is'); await again(page); same(await sessions(page), 'modal-session', size);
-    same(await received(page), ['From your coach', 'Tuesday U14', '5 blocks · 30 min', 'Open the session,Remove from this device'], size);
+    assert(/under Training/.test(await page.locator('#toast').textContent()), 'nobody says where it is'); await again(page); same(await sessions(page), 'modal-session', size);
+    same(await received(page), ['From your coach', 'Tuesday U14', '5 blocks · 30 min', 'Open the training,Remove from this device'], size);
     const fits = await page.evaluate(() => [...document.querySelectorAll('.from-coach button, #session-list-view .btn-accent')].map(b => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })); assert(fits.length === 3 && fits.every(Boolean), `${size}: ${fits}`); assert(await page.evaluate(() => document.querySelector('.from-coach').getBoundingClientRect().bottom < document.querySelector('#session-list-view .btn-accent').getBoundingClientRect().top) && !await page.locator('#session-list-view .pro-mark').isVisible(), `${size}: the session of the coach is not first`);
     await press(page, '.fc-open'); await page.locator('#session-cover.open').waitFor(); same((await cover(page)).blocks.length, 5, 'blocks'); await go(page); same((await says(page)).at, '2 of 5', 'where it was'); same(page.wrong, [], 'errors'); await ctx.close();
   }
@@ -222,7 +222,7 @@ test('with Pro and Club it stands above the own ones, and their own link is not 
 test('something strange in its place, a name with code in it, and a browser that keeps nothing', async () => {
   for (const v of ['{', '[]', '{"link":"javascript:alert(1)","name":"x"}', '{"link":5}']) { const { ctx, page } = await open('iPhone', { ...NOBODY, storage: { ...NOBODY.storage, [KEPT]: v } }); same(await sessions(page), 'modal-session', v); assert(!await page.locator('.from-coach').count(), v); same(page.wrong, [], v); await ctx.close(); }
   const { link } = await linkOf([{ ...FULL, name: '<img src=x onerror=boom()>' }]); const { ctx, page } = await visit('iPhone', link); await closed(page); await sessions(page); same((await received(page))[1], '<img src=x onerror=boom()>', 'the name'); same(await page.locator('#session-list-body img').count(), 0, 'an image'); same(page.wrong, [], 'errors'); await ctx.close();
-  const full = await visit('iPhone', link, { before: c => c.addInitScript(k => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (n, v) { if (n === k) throw new Error('full'); return set.call(this, n, v); }; }, KEPT) }); await closed(full.page); assert(!/under Sessions/.test(await full.page.locator('#toast').textContent()), 'it promises what it did not keep'); same(full.page.wrong, [], 'errors'); await full.ctx.close();
+  const full = await visit('iPhone', link, { before: c => c.addInitScript(k => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (n, v) { if (n === k) throw new Error('full'); return set.call(this, n, v); }; }, KEPT) }); await closed(full.page); assert(!/under Training/.test(await full.page.locator('#toast').textContent()), 'it promises what it did not keep'); same(full.page.wrong, [], 'errors'); await full.ctx.close();
 });
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));

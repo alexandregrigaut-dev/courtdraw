@@ -100,6 +100,8 @@ const STYLE = `    /* the pages of single plays: scripts/play-pages.mjs */
     #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
     @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
+    .pl-train { margin-top: 4px; }
+    .pl-train a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
     .pl-free a { display: inline-flex; align-items: center; gap: 0.28em; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
@@ -273,6 +275,7 @@ ${list}
         <div class="pl-open">
           <a href="/app?play=${page.id}" class="btn btn-primary btn-lg ${c.go}" onclick="gtag('event', 'play_page_open', { play_id: '${page.id}' })">Open Rotation 1 on the board</a>
           <p>Free, no account needed</p>
+          ${free ? intoTraining(page.id) : ''}
         </div>
       </div>
     </div>
@@ -333,6 +336,8 @@ ${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = 
   </div>
 </section>`;
 
+// Into a training: the builder opens with this play in it. The sport comes from the play.
+const intoTraining = id => `<p class="pl-train"><a href="/app?training=1&add=${id}" onclick="gtag('event', 'button_use', { button: 'play_to_training', play_id: '${id}' })">Put this play into a training, free</a></p>`;
 // The drawing, the steps and the button.
 function gridOf(page, play) {
   const moves = movesOf(page, play);
@@ -347,7 +352,8 @@ function gridOf(page, play) {
           ${moves4all(page) ? `<button type="button" class="btn" id="pl-play">Play</button>
           <button type="button" class="btn btn-ghost" id="pl-step">Step</button>` : `<a class="btn" id="pl-watch" href="/app?play=${page.id}&watch=1" aria-label="Watch it move in CourtDraw, part of Pro"><span>Watch it move in CourtDraw</span><b class="pl-pro">Pro</b></a>`}
           <p class="pl-lines">${lines.map(([k, w]) => `<span class="${k}">${w}</span>`).join('')}</p>
-        </div>${moves4all(page) ? '' : `
+        </div>
+        ${intoTraining(page.id)}${moves4all(page) ? '' : `
         <p class="pl-free">Free to watch: ${PLAY_PAGES.filter(p => p.sport === page.sport && moves4all(p)).map(p => `<a href="${addressOf(p)}">${heading(p.name)}</a>`).join(' ')}</p>`}
       </div>
       <div class="pl-side">
@@ -392,6 +398,7 @@ const listMain = byId => `<main>
   <div class="container">
     <h1>${LIST.h1}</h1>
     <p class="pl-when">${LIST.line}</p>
+    <p class="pl-links" style="margin-top:0">Quiz: <a style="display:inline-block;padding:12px 0" href="/what-would-you-play/">What would you play?</a></p>
     <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (${PLAY_PAGES.length})</option>${sportsOf().map(s => `<option value="${s}">${SPORTS[s]} (${PLAY_PAGES.filter(p => p.sport === s).length})</option>`).join('')}</select></p>
     <script>(function () {
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
