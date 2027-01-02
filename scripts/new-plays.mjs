@@ -26,7 +26,7 @@
 //                    nor a line of library-plays.txt at the end
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -248,7 +248,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!ids.length) throw new Error(`no plays of ${day}`);
     console.log(`the sheets:\n${(await sheets(ids, folder || path.dirname(path.resolve(files[0] || '.')), `new-plays-${day}`)).map(f => `  ${f}`).join('\n')}`);
     let red = 0;
-    if (!only) for (const [t, only, ENGINES = 'none'] of [['library-plays'], ['plays'], ['new-plays'], ['session-example', 'on court the sentence of every play', 'chromium'], ['watch-window', 'every play is on one screen', 'chromium']]) { try { execFileSync(process.execPath, [at(`tests/${t}.mjs`), ...(only ? [only] : [])], { cwd: ROOT, env: { ...process.env, ENGINES, SINCE: day }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); console.log(`tests/${t}.mjs: all right`); } catch (e) { red++; console.log(`tests/${t}.mjs:\n${String(e.stdout).split('\n').filter((l, i, a) => /^ {2}✗/.test(l) || /^ {2}✗/.test(a[i - 1] || '')).join('\n')}`); } }
+    // Two at a time. Safari breaks the lines of words a little differently: where its browser is installed, the window is looked at there too.
+    const safari = fs.existsSync(require('playwright').webkit.executablePath()), look = ([t, part, ENGINES = 'none']) => new Promise(done => execFile(process.execPath, [at(`tests/${t}.mjs`), ...(part ? [part] : [])], { cwd: ROOT, env: { ...process.env, ENGINES, SINCE: day }, encoding: 'utf8', maxBuffer: 1e8 }, (e, out) => {
+      if (e) red++; console.log(`tests/${t}.mjs:${e ? `\n${out.split('\n').filter((l, i, a) => /^ {2}✗/.test(l) || /^ {2}✗/.test(a[i - 1] || '')).join('\n')}` : ' all right'}`); done(); }));
+    if (!only) await Promise.all([[['watch-window', 'every play is on one screen', safari ? 'chromium,webkit' : 'chromium']], [['library-plays'], ['plays'], ['new-plays'], ['session-example', 'on court the sentence of every play', 'chromium'], ['session-print', 'small numbers in the order of the steps', 'chromium']]].map(async tests => { for (const t of tests) await look(t); }));
+    if (!only && !safari) console.log('without WebKit here: GitHub looks at the window in Safari');
     console.log(`${Math.round((Date.now() - started) / 1000)} s${red ? ', but there is something to repair' : ''}`); process.exit(red ? 1 : 0);
   } catch (e) { console.error(e.message); process.exit(1); }
 }
