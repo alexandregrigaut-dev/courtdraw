@@ -104,10 +104,11 @@ const quoted = s => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const dataOf = text => { const m = { exports: {} }; new Function('module', 'exports', 'require', text)(m, m.exports, require); return m.exports; };
 
 // Where the ball lies beside its player: the usual place, or the first one where it lies
+// at least 28 away (nearer, more than a third of it is under the player),
 // on nobody and passes by everybody who stands still.
 const aside = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0; return far(p, [a[0] + t * d[0], a[1] + t * d[1]]); };
 export function ballBeside(play, moves, size = 1, [x1, y1, x2, y2] = [-Infinity, -Infinity, Infinity, Infinity]) {
-  const at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), places = [[22, 22], [22, -22], [-22, 22], [-22, -22], [0, 31], [0, -31], [31, 0], [-31, 0], ...[31, 27, 24].flatMap(r => Array.from({ length: 24 }, (_, i) => [r * Math.cos(i * Math.PI / 12), r * Math.sin(i * Math.PI / 12)].map(Math.round)))], room = places.map(() => [Infinity, Infinity]); let ball = moves.ball, held = 1;   // at rest, and on the way
+  const at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), places = [[22, 22], [22, -22], [-22, 22], [-22, -22], [0, 31], [0, -31], [31, 0], [-31, 0], ...[31, 28].flatMap(r => Array.from({ length: 24 }, (_, i) => [r * Math.cos(i * Math.PI / 12), r * Math.sin(i * Math.PI / 12)].map(Math.round)))], room = places.map(() => [Infinity, Infinity]); let ball = moves.ball, held = 1;   // at rest, and on the way
   const keep = (i, k, d) => { room[i][k] = Math.min(room[i][k], d / size); };
   for (const b of [{ run: [] }, ...moves.beats]) {
     const runs = new Set(b.run.map(([t]) => t)), from = b.ball && b.held[0] ? at.map((a, t) => [far(a, b.ball[0]), t]).sort((a, c) => a[0] - c[0])[0][1] : -1;
@@ -129,12 +130,13 @@ function partOf(play) {
 }
 
 // The same, or closer where the labels would be too small on a phone; and who stands too close if that is not enough.
-// Room for the board [width, height] and the smallest label, as in "nobody covers anybody" of tests/plays.mjs.
-const BOARDS = [[270, 329, 9, 1], [341, 385, 10.5, 1], [555, 420, 11, 0]];
+// Room for the board [width, height] and the smallest label: the page, as in "nobody covers anybody" of tests/plays.mjs,
+// and the window of the app, as in "every play is on one screen" of tests/watch-window.mjs.
+const BOARDS = [[270, 329, 9, 1], [341, 385, 10.5, 1], [555, 420, 11, 0], [296, 312, 9, 1], [351, 350, 10, 1]];
 export function cutOf(play, page) {
   const moves = movesOf(page, play), looks = looksOf(play, moves), at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), all = [...at, ...play.objects.flatMap(o => o.points)], ten = v => Math.round(v / 10) * 10;
   const long = Math.max(...play.tokens.map(t => t.label.length)), least = show => { const [, , w, h] = closeSvg(play, { show }).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number); return Math.min(...BOARDS.map(([W, H, px, phone]) => (long > 2 ? 16 : 20) * (phone ? looks.upright : looks.lying) * (phone ? Math.min(W / h, H / w) : Math.min(W / w, H / h)) / px)); };
-  const [x, y] = [0, 1].map(k => [Math.max(k ? 30 : 40, ten(Math.min(...all.map(p => p[k])) - 75)), Math.min(k ? 570 : 960, ten(Math.max(...all.map(p => p[k])) + 75))]), cuts = [partOf(play), x, [...x, ...y]], show = page.show || [...cuts.filter(c => least(c) >= 1.03), ...cuts.sort((a, b) => least(b) - least(a))][0];
+  const [x, y] = [0, 1].map(k => [Math.max(k ? 30 : 40, ten(Math.min(...all.map(p => p[k])) - 75)), Math.min(k ? 570 : 960, ten(Math.max(...all.map(p => p[k])) + 75))]), cuts = [partOf(play), x, [...x, ...y]], show = page.show || [...cuts.filter(c => least(c) >= 1.005), ...cuts.sort((a, b) => least(b) - least(a))][0];
   if (least(show) >= 1) return { show, small: '' };
   const close = {}, who = t => `${play.tokens[t].team} ${play.tokens[t].label}`; for (const b of [{ run: [] }, ...moves.beats]) { for (const [t, way] of b.run) at[t] = way.at(-1); at.forEach((a, i) => at.forEach((c, j) => { if (i < j) close[`${who(i)} and ${who(j)}`] = Math.min(close[`${who(i)} and ${who(j)}`] ?? Infinity, far(a, c)); })); }
   const need = Math.ceil(48 * looks.upright / least(show)), last = moves.beats.filter(b => b.ball).at(-1), end = last && !last.held[1] ? at.map((a, t) => [far(a, last.ball.at(-1)), who(t)]).sort((a, b) => a[0] - b[0])[0] : [99], room = Math.ceil(27 * looks.upright / least(show));   // looksOf keeps the ball of a shot off the label of whoever stands there
@@ -231,7 +233,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!ids.length) throw new Error(`no plays of ${day}`);
     console.log(`the sheets:\n${(await sheets(ids, folder || path.dirname(path.resolve(files[0] || '.')), `new-plays-${day}`)).map(f => `  ${f}`).join('\n')}`);
     let red = 0;
-    if (!only) for (const t of ['library-plays', 'plays']) { try { execFileSync(process.execPath, [at(`tests/${t}.mjs`)], { cwd: ROOT, env: { ...process.env, ENGINES: 'none' }, encoding: 'utf8' }); console.log(`tests/${t}.mjs: all right`); } catch (e) { red++; console.log(`tests/${t}.mjs:\n${String(e.stdout).split('\n').filter((l, i, a) => /^ {2}✗/.test(l) || /^ {2}✗/.test(a[i - 1] || '')).join('\n')}`); } }
+    if (!only) for (const [t, only, ENGINES = 'none'] of [['library-plays'], ['plays'], ['new-plays'], ['session-example', 'on court the sentence of every play', 'chromium'], ['watch-window', 'every play is on one screen', 'chromium']]) { try { execFileSync(process.execPath, [at(`tests/${t}.mjs`), ...(only ? [only] : [])], { cwd: ROOT, env: { ...process.env, ENGINES, SINCE: day }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); console.log(`tests/${t}.mjs: all right`); } catch (e) { red++; console.log(`tests/${t}.mjs:\n${String(e.stdout).split('\n').filter((l, i, a) => /^ {2}✗/.test(l) || /^ {2}✗/.test(a[i - 1] || '')).join('\n')}`); } }
     console.log(`${Math.round((Date.now() - started) / 1000)} s${red ? ', but there is something to repair' : ''}`); process.exit(red ? 1 : 0);
   } catch (e) { console.error(e.message); process.exit(1); }
 }
