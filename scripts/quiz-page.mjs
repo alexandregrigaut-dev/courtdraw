@@ -15,8 +15,8 @@ import { FOLLOW_ROW } from './follow-links.mjs';
 import { boards, movesOf } from './play-pages.mjs';
 import { own } from './moving-picture.mjs';
 
-// Turn this on when /lessons/ is live: the results then have a third button.
-export const LESSONS = false;
+// The results have a third button, to the free lessons: /lessons/ shows only those at #free.
+export const LESSONS = true;
 export const QUIZ_FILE = 'what-would-you-play/index.html', ADDRESS = 'https://courtdraw.app/what-would-you-play/';
 const TITLE = 'What Would You Play? A Quiz for Coaches | CourtDraw', DESCRIPTION = 'Five moments from five sports. The picture stops, and you decide. Then you watch the play move. Free, no account.';
 export const START = ['What would you play?', 'Five moments from five sports. The picture stops, and you decide. Then you watch the play move.', 'It takes about two minutes. No account needed.'];
@@ -167,7 +167,7 @@ ${all.map(question).join('\n')}
   <div class="buttons">
     <button type="button" class="btn" id="send">Send it to a coach</button>
     <a class="btn ghost" id="board" href="/app?play=${all.at(-1).play}">Open this play on the board<small></small></a>${LESSONS ? `
-    <a class="btn ghost" id="lessons" href="/lessons/">Get a free lesson</a>` : ''}
+    <a class="btn ghost" id="lessons" href="/lessons/#free">Get a free lesson</a>` : ''}
   </div>
   <p id="sent" role="status"></p>
 </section>

@@ -1,0 +1,214 @@
+{
+  "name": "Play Doubles",
+  "sport": "pickleball",
+  "no": 4,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "We move side by side, and we call the ball.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
+  "equipment": ["One paddle for each child", "15 pickleballs (12 are enough)", "Rope of 28 m with ribbons, 86 to 90 cm high, or six small nets", "Tape or chalk for the kitchen lines", "Chalk or tape for a middle line behind each kitchen", "24 cones for the corners"],
+  "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "On a String",
+      "minutes": 6,
+      "text": "Partners stand side by side, as if a string of 2 metres holds them together. A and B move, C and D do the same on the other side of the rope.",
+      "drawing": {
+        "size": [6, 14.4],
+        "court": [1, 1.7, 4, 11],
+        "zones": [[1, 5.2, 4, 2], [1, 7.2, 4, 2]],
+        "labels": [{"at": [5.6, 6.2], "text": "kitchen", "along": true}, {"at": [5.6, 8.2], "text": "kitchen", "along": true}],
+        "net": [0.6, 7.2, 5.4, 7.2],
+        "players": {"A": [2, 10], "B": [4.2, 10], "C": [4.2, 4.4], "D": [2, 4.4]},
+        "ball": ["A", "C"]
+      },
+      "steps": [
+        {
+          "text": "A goes to the side, and B goes too.",
+          "say": "A goes to the side, B goes too.",
+          "moves": [{"run": {"A": [1.6, 10.3], "B": [3.8, 10.3], "C": [4.5, 4.1], "D": [2.3, 4.1]}}]
+        },
+        {
+          "text": "Together back to the back line.",
+          "say": "Together to the back line.",
+          "moves": [{"run": {"A": [1.9, 12.4], "B": [4.1, 12.4], "C": [4.3, 2], "D": [2.1, 2]}}]
+        },
+        {
+          "text": "Together forward to the kitchen line.",
+          "say": "Together forward to the line.",
+          "moves": [{"run": {"A": [2.1, 10], "B": [4.3, 10], "C": [4.1, 4.4], "D": [1.9, 4.4]}}]
+        }
+      ],
+      "rules": ["The one with the ball leads. Change after one minute."],
+      "easier": "Hold a real string or a bib between you.",
+      "harder": "The leader changes direction without a sign.",
+      "fewerBalls": "Lead without a ball.",
+      "safety": "Small steps backwards. Stop behind the kitchen line.",
+      "class": "Side by side, always 2 metres apart."
+    },
+    {
+      "kind": "drill",
+      "name": "Mine!",
+      "minutes": 8,
+      "text": "A and B stand at the kitchen line with paddles. C and D stand at the other line and throw the ball between them.",
+      "drawing": {
+        "size": [6, 8.2],
+        "court": [1, -1.4, 4, 11],
+        "zones": [[1, 2.1, 4, 2], [1, 4.1, 4, 2]],
+        "labels": [{"at": [5.55, 3.1], "text": "kitchen", "along": true}, {"at": [5.55, 5.1], "text": "kitchen", "along": true}],
+        "net": [0.6, 4.1, 5.4, 4.1],
+        "players": {"A": [2, 6.8], "B": [4.2, 6.8], "C": [4.2, 1.4], "D": [2, 1.4]},
+        "ball": "D"
+      },
+      "steps": [
+        {
+          "text": "D throws into the middle. B calls “Mine!” and plays it to C.",
+          "say": "B calls “Mine!” and plays it.",
+          "moves": [{"pass": "B", "shift": {"B": [3.8, 6.4], "A": [1.5, 7]}}, {"pass": "C"}]
+        },
+        {
+          "text": "B goes back to the place, and A too.",
+          "say": "Back to your places.",
+          "moves": [{"shift": {"A": [2, 6.8], "B": [4.2, 6.8]}}]
+        },
+        {
+          "text": "C throws into the middle. This time A calls “Mine!”",
+          "say": "Next ball: A calls “Mine!”",
+          "moves": [{"pass": "A", "shift": {"A": [2.5, 6.4], "B": [4.6, 7]}}, {"pass": "D"}]
+        }
+      ],
+      "rules": ["Call before the ball is over the rope. After eight balls change the jobs."],
+      "words": "Call early and loud. One goes, one makes room.",
+      "easier": "Say before who takes the middle.",
+      "harder": "C and D play the ball with the paddle.",
+      "five": "Three children throw in turns.",
+      "safety": "Only the one who called swings. The other one makes room.",
+      "class": "Call early: “Mine!” The other makes room.",
+      "sheet": "Two at the kitchen line with paddles, two on the other side throw the ball between them. One calls “Mine!” and plays it, the other one makes room."
+    },
+    {
+      "kind": "drill",
+      "name": "Move Together",
+      "minutes": 9,
+      "text": "Now everybody has a paddle and stands at the kitchen line. Play dinks. When the ball goes to one side, both partners go there.",
+      "drawing": {
+        "size": [6, 8.2],
+        "court": [1, -1.4, 4, 11],
+        "zones": [[1, 2.1, 4, 2], [1, 4.1, 4, 2]],
+        "labels": [{"at": [5.55, 3.1], "text": "kitchen", "along": true}, {"at": [5.55, 5.1], "text": "kitchen", "along": true}],
+        "net": [0.6, 4.1, 5.4, 4.1],
+        "players": {"A": [2.1, 6.8], "B": [4.2, 6.8], "C": [4, 1.4], "D": [1.9, 1.4]},
+        "ball": "D"
+      },
+      "steps": [
+        {
+          "text": "D plays to the side of A. A goes there, and B closes the middle.",
+          "say": "Ball to the side: A and B go there.",
+          "moves": [{"pass": "A", "run": {"A": [1.6, 6.6], "B": [3.7, 6.8]}}]
+        },
+        {
+          "text": "A plays across to C. C and D move to that side.",
+          "say": "Across to C. C and D move too.",
+          "moves": [{"pass": "C", "run": {"C": [4.5, 1.5], "D": [2.4, 1.4]}}]
+        },
+        {
+          "text": "C plays to B, and everybody moves again.",
+          "say": "C plays to B. Move again.",
+          "moves": [{"pass": "B", "run": {"A": [2.3, 6.8], "B": [4.5, 6.8]}}]
+        }
+      ],
+      "words": "The ball goes left, we go left.",
+      "easier": "Catch the ball, then play it.",
+      "harder": "Who finds the gap in the middle?",
+      "five": "The fifth child comes in after every rally.",
+      "safety": "Stay 2 metres from your partner, also when you move."
+    },
+    {
+      "kind": "drill",
+      "name": "The Start of a Point",
+      "minutes": 8,
+      "text": "Where does everybody stand? A serves, and B stays at the back line too. C receives the serve. D already stands at the kitchen line.",
+      "drawing": {
+        "size": [6, 14.4],
+        "court": [1, 1.7, 4, 11],
+        "zones": [[1, 5.2, 4, 2], [1, 7.2, 4, 2], [2.99, 1.7, 0.02, 3.5], [2.99, 9.2, 0.02, 3.5]],
+        "labels": [{"at": [5.6, 6.2], "text": "kitchen", "along": true}, {"at": [5.6, 8.2], "text": "kitchen", "along": true}],
+        "net": [0.6, 7.2, 5.4, 7.2],
+        "players": {"A": [4.2, 13.5], "B": [2, 12.4], "C": [1.9, 2], "D": [4.2, 4.5]},
+        "ball": "A"
+      },
+      "steps": [
+        {"text": "A serves across to C. One bounce.", "say": "A serves across. One bounce.", "moves": [{"pass": "C"}]},
+        {
+          "text": "C hits it back long and runs to the line, next to D.",
+          "say": "C hits it back and runs to the line.",
+          "moves": [{"pass": "B"}, {"run": {"C": [2, 4.5]}}]
+        },
+        {
+          "text": "B lets it bounce and plays softly. Then A and B come forward together.",
+          "say": "B plays softly. Come forward together.",
+          "moves": [{"pass": "D"}, {"run": {"A": [4.2, 9.9], "B": [2, 9.9]}}]
+        }
+      ],
+      "rules": ["Play it three times, then the next child serves."],
+      "words": "Serve: stay back. Return: go to the line.",
+      "easier": "Walk through it without a ball first.",
+      "harder": "Play on until the point is over.",
+      "five": "The fifth child takes turns with A.",
+      "safety": "Nobody runs before the ball is over the rope.",
+      "sheet": "A serves, B stays back too. C hits it back after one bounce and runs to the line, next to D. B lets it bounce, plays softly, then A and B come forward together."
+    },
+    {
+      "kind": "game",
+      "name": "Real Pickleball",
+      "minutes": 11,
+      "text": "Two against two with the real score: only the team that serves can win points. Play to seven.",
+      "drawing": {
+        "size": [6, 14.4],
+        "court": [1, 1.7, 4, 11],
+        "zones": [[1, 5.2, 4, 2], [1, 7.2, 4, 2], [2.99, 1.7, 0.02, 3.5], [2.99, 9.2, 0.02, 3.5]],
+        "labels": [{"at": [5.6, 6.2], "text": "kitchen", "along": true}, {"at": [5.6, 8.2], "text": "kitchen", "along": true}],
+        "net": [0.6, 7.2, 5.4, 7.2],
+        "players": {"A": [4.2, 13.5], "B": [2, 12.4], "X1": [1.9, 2], "X2": [4.2, 4.5]},
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A serves from the right, across to X.",
+          "say": "A serves from the right.",
+          "moves": [{"pass": "X1"}]
+        },
+        {
+          "text": "After a point, the same child serves again, from the other side.",
+          "say": "Point? A serves again from the left.",
+          "moves": [{"pass": "B", "arrow": false}, {"shift": {"A": [2, 13.5], "B": [4.2, 12.4]}}]
+        },
+        {
+          "text": "After a mistake, the partner serves. After the next mistake, the other team serves.",
+          "say": "Mistake? Then the partner serves.",
+          "moves": [{"pass": "X2"}]
+        }
+      ],
+      "rules": ["At the very start, the first team has only one server.", "One try for the serve. It must land across, behind the kitchen.",
+        "After the serve the ball bounces once on each side. Then you may hit it in the air, but never with a foot in the kitchen or on its line.",
+        "A mistake: into the rope, outside the court, or two bounces.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
+      "easier": "Every ball gives a point.",
+      "harder": "Call the score before each serve: our points, your points, server one or two.",
+      "five": "The fifth child counts and comes in after every third point.",
+      "safety": "Call “Mine!” Stay 2 metres from your partner.",
+      "class": "Only the team that serves wins points. To seven.",
+      "sheet": "Two against two to seven points. Only the serving team wins points. After a point serve again from the other side. After a mistake the partner serves, then the other team."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle, paddles on the floor. Two questions: “Who takes the ball in the middle?” and “When do you go to the line?” Then balls and paddles away together.",
+      "class": "“Who takes the ball in the middle?” “When do you go to the line?”",
+      "sheet": "In a circle: “Who takes the ball in the middle?” “When do you go to the line?” Then balls and paddles away together."
+    }
+  ]
+}

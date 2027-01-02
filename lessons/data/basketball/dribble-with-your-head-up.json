@@ -1,0 +1,205 @@
+{
+  "name": "Dribble with Your Head Up",
+  "sport": "basketball",
+  "no": 2,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I dribble and look at the others, not at the ball.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). No baskets needed.",
+  "equipment": ["15 balls, size 5 (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "How Many Fingers?",
+      "minutes": 6,
+      "text": "Two children share one ball. One dribbles, the other stands somewhere in the hall and holds up some fingers. Dribble to somebody who stands, say the number out loud, and go on to the next one.",
+      "drawing": { "size": [9, 6.6], "players": { "A": [1.2, 5.3], "B": [3.2, 1.5], "C": [7.9, 1.3], "D": [6.3, 5.2] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A dribbles to B, C dribbles to D. They say how many fingers they see.",
+          "say": "Dribble and say the number.",
+          "moves": [{ "run": { "A": [[1.7, 3.9], [2.7, 3]], "C": [[7.7, 2.6], [6.8, 3.7]] } }]
+        },
+        {
+          "text": "They go on to the next child who stands.",
+          "say": "On to the next child.",
+          "moves": [{ "run": { "A": [[3.6, 4.2], [4.9, 4.9]], "C": [[5.9, 2.6], [4.7, 1.8]] } }]
+        },
+        {
+          "text": "On your call they give the ball to the child next to them. Now that child dribbles.",
+          "say": "On the call, give the ball away.",
+          "moves": [{ "pass": { "A": "D", "C": "B" } }]
+        }
+      ],
+      "rules": ["Call “Change!” every 40 seconds. Those who stand keep changing fingers."],
+      "easier": "Walk.",
+      "harder": "Dribble with the other hand.",
+      "fewerBalls": "Two stand for each child with a ball.",
+      "safety": "Look up before you run. Keep an arm's length from everybody.",
+      "class": "Dribble, look up, say the number."
+    },
+    {
+      "kind": "drill",
+      "name": "Two-Way Street",
+      "minutes": 8,
+      "text": "A street 8 metres long. Three cones are the middle line. Two children at each end. The first child at each end has a ball.",
+      "drawing": {
+        "size": [4.4, 11.4],
+        "cones": [[2.2, 3.7], [2.2, 5.7], [2.2, 7.7]],
+        "players": { "A": [2.2, 9.4], "B": [2.2, 10.7], "C": [2.2, 2], "D": [2.2, 0.7] },
+        "ball": ["A", "C"]
+      },
+      "steps": [
+        {
+          "text": "A and C dribble towards each other. Both keep to the right of the cones.",
+          "say": "A and C dribble, each on the right.",
+          "moves": [{ "run": { "A": [[3.3, 7.7], [3.5, 5.9], [3.6, 4.5]], "C": [[1.1, 3.7], [0.9, 5.5], [0.8, 6.9]] } }]
+        },
+        {
+          "text": "They stop and pass: A to D, C to B.",
+          "say": "Stop and pass.",
+          "moves": [{ "pass": { "A": "D", "C": "B" } }]
+        },
+        {
+          "text": "D and B step forward and go next. A and C stand behind them.",
+          "say": "D and B are next.",
+          "moves": [{ "shift": { "D": [2.2, 2], "B": [2.2, 9.4], "A": [[3.4, 1.8], [2.2, 0.7]], "C": [[1, 9.6], [2.2, 10.7]] } }]
+        }
+      ],
+      "words": "Push the ball down. Eyes up. Keep right.",
+      "easier": "Walk, one street after the other.",
+      "harder": "Switch hands at every cone. The next child shows fingers.",
+      "five": "Three at one end. That end starts.",
+      "safety": "Six streets side by side across the hall, 3 metres wide, 1.5 metres apart. Always keep right.",
+      "sheet": "A street of 8 metres, three cones in the middle, two children at each end. Both first children dribble at the same time and keep right. Stop, pass to the next child, stand behind."
+    },
+    {
+      "kind": "drill",
+      "name": "Past the Defender",
+      "minutes": 8,
+      "text": "A lane 8 metres long and 3 metres wide. X is the defender and may only move on the line in the middle. A has the ball at the bottom, D waits behind A, B waits at the top.",
+      "drawing": {
+        "size": [5, 10.7],
+        "court": [1, 1.5, 3, 8],
+        "zones": [[1, 5.2, 3, 0.6]],
+        "cones": [[0.8, 5.5], [4.2, 5.5]],
+        "players": { "A": [2.5, 8.8], "B": [2.5, 2], "X": [2.5, 5.5], "D": [2.5, 10.1] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A dribbles towards X and looks: which side is free?",
+          "say": "A dribbles and looks.",
+          "moves": [{ "run": { "A": [2.5, 7.1] } }]
+        },
+        {
+          "text": "X goes to one side. A dribbles past on the other side.",
+          "say": "A goes past on the free side.",
+          "moves": [{ "run": { "A": [[3.3, 6], [3.5, 5.1], [3.1, 4]] }, "shift": { "X": [1.7, 5.5] } }]
+        },
+        { "text": "A stops and passes to B.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "B comes back against X. A waits at the top.",
+          "say": "Now B comes back.",
+          "moves": [{ "shift": { "A": [[3.9, 2.9], [3.7, 1.4], [2.5, 0.7]], "X": [2.5, 5.5] }, "run": { "B": [1.9, 3.9] } }]
+        }
+      ],
+      "words": "Slow. Look. Go past fast.",
+      "easier": "X keeps the hands behind the back.",
+      "harder": "Switch hands just before X.",
+      "five": "Two wait behind A.",
+      "safety": "X stays on the line and plays the ball, never the arm. Change the defender after four runs.",
+      "sheet": "A lane of 8 x 3 metres. X defends the line in the middle and stays on it. Dribble past on the free side, stop, pass to the child at the other end. A new defender after four runs."
+    },
+    {
+      "kind": "drill",
+      "name": "Ball Hunt",
+      "minutes": 9,
+      "text": "A square of 6 by 6 metres. A and B each dribble a ball. Two X want to touch a ball with one hand.",
+      "drawing": {
+        "size": [7.4, 7.4],
+        "court": [0.7, 0.7, 6, 6],
+        "cones": [[0.7, 0.7], [6.7, 0.7], [0.7, 6.7], [6.7, 6.7]],
+        "players": { "A": [1.9, 5.8], "B": [5.6, 1.7], "X1": [4.1, 5.3], "X2": [3.4, 2] },
+        "ball": ["A", "B"]
+      },
+      "steps": [
+        {
+          "text": "X comes to A. A turns the back to X and dribbles away.",
+          "say": "X comes. A dribbles away.",
+          "moves": [{ "run": { "X1": [2.8, 5.1] } }, { "run": { "A": [[1.2, 4.7], [1.4, 3.3]] } }]
+        },
+        {
+          "text": "The other X comes to B. B looks up and sees a free corner.",
+          "say": "X comes to B. B looks up.",
+          "moves": [{ "run": { "X2": [4.4, 1.9] } }]
+        },
+        {
+          "text": "B dribbles into the free corner.",
+          "moves": [{ "run": { "B": [[6.1, 3.2], [5.9, 5.7]] } }]
+        }
+      ],
+      "rules": ["X touches the ball? Get it back and go on. Count how often it happens.", "After 45 seconds A and B change with the two X."],
+      "words": "Your body between the ball and X.",
+      "easier": "X may only walk.",
+      "harder": "Dribble only with the weaker hand.",
+      "five": "The fifth child stands at the side. Whoever needs help passes there and changes places.",
+      "safety": "At least 1 metre between the squares and to the walls. X plays the ball, never the arm.",
+      "class": "Keep your body between the ball and X.",
+      "sheet": "A square of 6 by 6 metres. A and B each dribble a ball, two X want to touch one. Change after 45 seconds."
+    },
+    {
+      "kind": "game",
+      "name": "Dribble Home",
+      "minutes": 11,
+      "text": "Three courts side by side, each about 8 by 12 metres, with an end zone 2 metres deep on both sides. Group plays against group with one ball.",
+      "drawing": {
+        "size": [9, 13],
+        "court": [0.5, 0.5, 8, 12],
+        "zones": [[0.5, 0.5, 8, 2], [0.5, 10.5, 8, 2]],
+        "labels": [{ "at": [1.92, 1.5], "text": "end zone" }, { "at": [1.92, 11.5], "text": "end zone" }],
+        "players": { "A": [2.81, 9.3], "B": [6.72, 8.2], "C": [1.48, 5.4], "D": [6.01, 4.6], "X1": [3.17, 7.3], "X2": [5.66, 6.5], "X3": [3.08, 4.3], "X4": [4.68, 3] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A looks up and passes to B, who is free.",
+          "say": "A looks up and passes to B.",
+          "moves": [{ "pass": "B" }]
+        },
+        {
+          "text": "B dribbles along the side, where nobody is.",
+          "say": "B dribbles where nobody is.",
+          "moves": [{ "run": { "B": [[7.61, 6.6], [7.7, 4.3]] }, "shift": { "X2": [6.19, 6] } }]
+        },
+        {
+          "text": "B dribbles into the end zone and stops on two feet: one point.",
+          "say": "B stops in the end zone: one point.",
+          "moves": [{ "run": { "B": [7.26, 1.5] }, "shift": { "X4": [5.57, 2.9] } }]
+        }
+      ],
+      "rules": [
+        "Score by dribbling into the other team's end zone and stopping there on two feet.",
+        "Dribble with one hand. If you take the ball in both hands, you must pass.",
+        "After a point the other team starts from its own end zone.",
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+      ],
+      "easier": "Nobody may take the ball from a child who stands still.",
+      "harder": "Two passes before a point counts.",
+      "safety": "Stop before the wall: leave 1.5 metres behind each end zone. Play the ball, never the arm.",
+      "class": "Dribble into the end zone and stop: one point.",
+      "sheet": "Three courts of about 8 by 12 metres, end zones 2 metres deep, group against group. Score by dribbling into the end zone and stopping on two feet. Ball in both hands: pass."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “What did you see when you looked up?” and “How did you get past the defender?” Then balls and cones away together.",
+      "class": "“What did you see when you looked up?” “How did you get past the defender?”",
+      "sheet": "In a circle: “What did you see when you looked up?” “How did you get past the defender?” Then balls and cones away together."
+    }
+  ]
+}

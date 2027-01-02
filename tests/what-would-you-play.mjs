@@ -21,7 +21,7 @@ const test = (name, fn, only) => tests.push({ name, fn, only }), read = f => fs.
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 const same = (got, want, msg) => assert(JSON.stringify(got) === JSON.stringify(want), `${msg}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
 
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p === '/app') p = '/courtdraw-app.html'; if (p.endsWith('/')) p += 'index.html';
   const f = path.join(ROOT, p);
@@ -43,7 +43,7 @@ test('the page is up to date, with its picture, in the sitemap and in llms.txt',
 test('the right answers stay B, C, A, C, B, and every word of the texts is on the page', () => {
   same(RIGHT.map(r => 'ABC'[r]).join(''), 'BCACB', 'right'); const words = page.replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   for (const t of [...START, ...QUESTIONS.flatMap(q => [q.sport, q.asks, ...q.answers, q.after, q.others])]) assert(words.includes(t), t);
-  same(RESULTS.map(r => r.from), [5, 3, 0], 'results'); assert(page.includes('/lessons/') === LESSONS, 'the lessons');
+  same(RESULTS.map(r => r.from), [5, 3, 0], 'results'); assert(page.includes('href="/lessons/#free">Get a free lesson<') === LESSONS, 'the lessons');
 });
 
 test('the five plays stop at the moment that the words describe', () => {
@@ -128,6 +128,14 @@ test('the Back button goes to the question before, from the first one to the sta
     await back(); same(await seen(), ['start', false, null], 'the start'); await p.click('#go'); for (let i = 1; i <= 5; i++) { same(await seen(), [`q${i}`, true, given[i - 1]], `again question ${i}`); await p.click(`#q${i} .next`); } same([await p.textContent('#h-result'), p.url(), (await events(p)).map(e => e[0])], [result, address, ['quiz_started', 'quiz_finished']], 'the same result, one address, counted once');
     await p.reload(); await p.waitForTimeout(100); same(await seen(), ['start', false, null], 'after a reload'); await back(); same(await seen(), ['start', false, null], 'and back: nothing is kept'); await p.click('#go'); await p.waitForSelector('#q1.stopped'); same(p.errors, [], 'errors'); await ctx.close(); }
   const { ctx, p } = await open(b, [390, 664]); await p.click('#go'); await p.waitForSelector('#q1.stopped'); await p.click('#q1 [data-answer="1"]'); await p.click('#q1 .next'); await p.waitForSelector('#q2.stopped'); await p.goBack(); await p.click('#q1 .next'); await p.waitForSelector('#q2.stopped:not(.answered)'); await p.click('#q2 [data-answer="2"]'); assert(await p.locator('#q2.answered').isVisible(), 'the next one can be answered'); await ctx.close();
+}, 'browser');
+
+if (LESSONS) test('the last button of the result leads to the free lessons, and only those are shown', async b => {
+  for (const size of [[320, 568], [390, 664], [844, 340], [820, 1180], [1366, 768]]) { const { ctx, p } = await open(b, size); await play(p, RIGHT);
+    const all = await p.locator('#result .buttons > *').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return { text: e.firstChild.textContent, high: r.height >= 44, wide: r.left >= 0 && r.right <= innerWidth, cut: e.scrollWidth > e.clientWidth + 1 }; }));
+    same(all.map(x => x.text), ['Send it to a coach', 'Open this play on the board', 'Get a free lesson'], `${size}`); assert(all.every(x => x.high && x.wide && !x.cut), `${size}: ${JSON.stringify(all)}`);
+    await p.click('#lessons'); await p.waitForURL(`${BASE}/lessons/#free`); await p.waitForSelector('main.only-free'); const shown = await p.evaluate(() => ({ chosen: document.querySelector('.sports [aria-current]').textContent, lessons: [...document.querySelectorAll('main .card')].filter(e => e.checkVisibility()).map(e => e.querySelector('.pro').textContent) }));
+    same(shown, { chosen: 'Free', lessons: ['Free', 'Free', 'Free', 'Free', 'Free'] }, `${size}, the lessons`); same(p.errors, [], 'errors'); await ctx.close(); }
 }, 'browser');
 
 test('the play moves, stops without the answer, and goes on, the same after a wrong one', async b => {
