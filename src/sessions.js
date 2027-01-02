@@ -19,7 +19,7 @@
 #modal-session.sb .session-row .sb-start { flex: 1 0 96px; font-size: 16px; background: var(--accent); color: var(--on-accent); } #modal-session.sb .btn-accent { min-height: 44px; }
 #modal-session.sb .session-row .sb-start.on { flex: 1 0 100%; font-size: 16px; }
 @media (max-width: 359px) { #modal-session.sb .session-row { gap: 3px; padding-left: 8px; padding-right: 8px; } #modal-session.sb .session-row .sb-start { flex-basis: 60px; padding: 0; font-size: 14px; white-space: nowrap; } }
-#modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
+#modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: 100%; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
 #modal-session.building .modal-header { padding: 4px 8px 4px 16px; }
 #session-build-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #session-build-view button { min-height: 44px; min-width: 44px; border-radius: 9px; font-weight: 700; color: var(--text); }
@@ -305,6 +305,7 @@ span.sb-name { padding: 0 4px; }
     pdf.className = 'spi-move'; pdf.title = 'Print or PDF'; pdf.textContent = '🖨';
     pdf.onclick = () => exportSessionPDF(s);
     old.replaceWith(start, link, pdf);
+    for (const [b, words] of [[link, `Share ${s.name} by link`], [pdf, `Print ${s.name} or save it as a PDF`], [el.querySelector('[title^="Edit"]'), `Edit ${s.name}`], [el.querySelector('.spi-remove'), `Delete ${s.name}`]]) b.setAttribute('aria-label', words);
     if (window.sessionShare) sessionShare.prepare(link, s); else waiting.push([link, s]);
   }
   for (const part of ['run', 'share', 'print']) {

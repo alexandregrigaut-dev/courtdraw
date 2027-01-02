@@ -234,6 +234,9 @@ test('on a play page the way into the app carries the Pro mark for a Pro play, a
   for (const [id, free] of [['basketball_horns', false], ['football_corner_near_post', false], ['basketball_pick_and_roll', true], ['volleyball_51_rotation', true]]) for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) { const { ctx, page } = await open(size, pageOf(id));
     const mark = page.locator('main .pl-pro'); same(await mark.count(), free ? 0 : 1, `${id}: marks`); if (!free) { same([await mark.innerText(), await page.locator('#pl-watch').getAttribute('aria-label')], ['Pro', 'Watch it move in CourtDraw, part of Pro'], 'its words'); const [m, b] = [await mark.boundingBox(), await page.locator('#pl-watch').boundingBox()]; assert(m.x > b.x && m.x + m.width < b.x + b.width && m.y > b.y && m.y + m.height < b.y + b.height && b.x + b.width <= SCREENS[size][0] && b.height <= 50, `${id} ${size}: ${JSON.stringify([m, b])}`); } await ctx.close(); }
 });
+test('the button on the pages of the sports opens the free play, and it moves, without an account', async () => {
+  for (const id of ['basketball_pick_and_roll', 'football_overlap_left', 'padel_lob_take_net']) { const { ctx, page } = await open('iPhone', `/app?play=${id}&watch=1`); await page.locator('#watch-window.open').waitFor(); await page.waitForFunction(() => document.querySelector('#watch-window svg, #watch-window canvas')); assert(!await page.locator('#modal-paywall.open').count(), `${id}: it asks for Pro`); assert((await page.locator('#watch-window').innerText()).includes(byId(id).name), id); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
+});
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
