@@ -71,7 +71,6 @@ test('the site says how many courts and sports the app really has', () => {
     // The library has plays in fewer sports than we have courts: "plays in 27 sports" says how many.
     for (const m of read(f).matchAll(/\b(\d+)(\+?)(?: |&nbsp;|<[^>]+>)*((?:[A-Za-z-]+ ){0,2}?)(sports?|courts?|pitch(?:es)?)\b/gi)) {
       const v = +m[1]; if (v < 25 || v > 60) continue;
-      if (f === 'terms.html' && m[0] === '33 sports') continue;   // A legal text: it changes only with its own approval. We have one sport more than it says.
       if (/^(sports?)$/i.test(m[4]) && v === n.sports && !m[2]) continue;
       if (/^(courts?)$/i.test(m[4]) && v === n.courts && !m[2]) continue;
       if (/^sports$/i.test(m[4]) && v === inLibrary && !m[2] && /\b(?:plays in (?:each of )?|two in each of )$/.test(read(f).slice(0, m.index))) continue;
