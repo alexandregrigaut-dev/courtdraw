@@ -115,6 +115,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://courtdraw.app/guides/how-to-design-a-basketball-play/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/guides/how-to-design-a-football-play/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://courtdraw.app/guides/one-tactics-board-multi-sport-club/</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
