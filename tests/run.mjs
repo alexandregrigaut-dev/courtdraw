@@ -7,8 +7,8 @@
  * Usage:  node tests/run.mjs [folder]     node tests/run.mjs --list
  *
  * GitHub runs the files in parts, side by side (.github/workflows/smoke.yml):
- *   node tests/run.mjs --part=2/7 --report=2.json     one part
- *   node tests/run.mjs --check=<folder> --parts=7     did the parts run everything once?
+ *   node tests/run.mjs --part=2/8 --report=2.json     one part
+ *   node tests/run.mjs --check=<folder> --parts=8     did the parts run everything once?
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -45,7 +45,8 @@ const SECONDS = {
 };
 const SMOKE_PIECES = 3;   // smoke.mjs reads which piece to run from PART
 
-// times.json has what the files really took there, the longest of several runs. It counts
+// times.json has what the files usually took there, the middle one of eight runs: the longest
+// says more about a slow machine than about the file, and the parts come out uneven. It counts
 // before the list above, which is for a new file until its time is measured.
 Object.assign(SECONDS, JSON.parse(fs.readFileSync(path.join(path.dirname(SELF), 'times.json'), 'utf8')));
 

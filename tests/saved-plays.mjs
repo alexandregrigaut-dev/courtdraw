@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { tried } from './lib/why.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -196,7 +197,7 @@ for (const engine of ['chromium', 'webkit']) {
   const queue = [...wanted];
   await Promise.all([1, 2, 3].map(async () => {
     for (let t; (t = queue.shift());) {
-      try { await t.fn(); passed++; console.log(`  ✓ [${engine}] ${t.name}`); }
+      try { await tried(t, engine, browser); passed++; console.log(`  ✓ [${engine}] ${t.name}`); }
       catch (e) { failed++; console.log(`  ✗ [${engine}] ${t.name}\n      ${e.message}`); }
     }
   }));

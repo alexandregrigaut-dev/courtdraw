@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { SPORTS } from '../match-day/teams.mjs';
+import { tried } from './lib/why.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -222,7 +223,7 @@ for (const engine of ['chromium', 'webkit']) {
   const queue = wanted.filter(t => !t.files || engine === 'chromium');
   await Promise.all([1, 2, 3].map(async () => {
     for (let t; (t = queue.shift());) {
-      try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
+      try { await tried(t, engine, browser); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
       catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
     }
   }));

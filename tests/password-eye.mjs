@@ -7,6 +7,7 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { tried } from './lib/why.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), pw = createRequire(import.meta.url)('playwright');
 const tests = [], test = (name, fn) => tests.push({ name, fn });
@@ -138,7 +139,7 @@ for (const engine of ['chromium', 'webkit']) {
   try { browser = await pw[engine].launch(); }
   catch (e) { if (process.env.CI || engine === 'chromium') throw e; console.log(`  – WebKit is not installed here: its ${wanted.length} tests did NOT run`); continue; }
   const queue = [...wanted];
-  await Promise.all([1, 2, 3].map(async () => { for (let t; (t = queue.shift());) try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; } catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; } }));
+  await Promise.all([1, 2, 3].map(async () => { for (let t; (t = queue.shift());) try { await tried(t, engine, browser); console.log(`  ✓ [${engine}] ${t.name}`); passed++; } catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; } }));
   await browser.close();
 }
 srv.close(); console.log(`\n${passed}/${passed + failed} passed`); process.exit(failed ? 1 : 0);

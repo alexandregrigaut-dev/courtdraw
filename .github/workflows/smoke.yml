@@ -1,6 +1,6 @@
 # Runs every file in tests/, on every pull request and on main.
 #
-# The files run in seven parts, side by side. tests/run.mjs decides which part a
+# The files run in eight parts, side by side. tests/run.mjs decides which part a
 # file goes to, so a new file needs no change here. The job "smoke" is the
 # result: it is green only if every part is, and if together they ran
 # everything once.
@@ -20,15 +20,15 @@ concurrency:
 
 jobs:
   tests:
-    name: tests (${{ matrix.part }} of 7)
+    name: tests (${{ matrix.part }} of 8)
     runs-on: ubuntu-latest
-    # A part takes about 15 minutes. The rest is room for a slow machine and a slow download.
-    # For one part more: its number in the list below, and the 7 in this file.
+    # A part takes about 16 minutes. The rest is room for a slow machine and a slow download.
+    # For one part more: its number in the list below, and the 8 in this file.
     timeout-minutes: 30
     strategy:
       fail-fast: false   # one red part must not hide the others
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
 
@@ -66,7 +66,7 @@ jobs:
           sudo rm -rf ~/ubuntu-packages/partial ~/ubuntu-packages/lock
 
       - name: Run this part
-        run: node tests/run.mjs --part=${{ matrix.part }}/7 --report=${{ matrix.part }}.json
+        run: node tests/run.mjs --part=${{ matrix.part }}/8 --report=${{ matrix.part }}.json
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -96,7 +96,7 @@ jobs:
           merge-multiple: true
 
       - name: Every file ran once, and passed
-        run: node tests/run.mjs --check=reports --parts=7
+        run: node tests/run.mjs --check=reports --parts=8
 
       - name: Every part is green
         if: always()

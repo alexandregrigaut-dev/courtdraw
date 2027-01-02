@@ -71,7 +71,7 @@ test('npm test starts it, for every file in tests/', () => {
 });
 
 // ── In parts ──
-const PARTS = 7;
+const PARTS = 8;
 const NAMES = ['a.mjs', 'b.mjs', 'c.mjs', 'd.mjs', 'paywall-recovery.mjs', 'smoke.mjs'];
 /** Runs the parts in a folder of their own, then the check. `change` gets the folder with the reports. */
 function inParts({ files = NAMES, body = {}, parts = PARTS, change = () => {} } = {}) {

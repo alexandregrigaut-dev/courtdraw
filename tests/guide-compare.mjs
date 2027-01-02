@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { DESCRIPTION, GUIDE_FILE, MAKERS, READ, TITLE, guidePage, plain, textsOf } from '../scripts/guide-compare.mjs';
+import { tried } from './lib/why.mjs';
 
 const require = createRequire(import.meta.url), ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function loadPlaywright() {
@@ -58,7 +59,7 @@ for (const x of run.filter(x => !x.only)) try { await x.fn(); say(1, x.name); } 
 for (const engine of run.some(x => x.only) ? (process.env.ENGINES || 'chromium,webkit').split(',').filter(e => e !== 'none') : []) {
   let b;
   try { b = await loadPlaywright()[engine].launch(); } catch (e) { if (process.env.CI) { say(0, engine, e); } else console.log(`  – ${engine} is not here`); continue; }
-  for (const x of run.filter(x => x.only)) try { await x.fn(b); say(1, `${engine}: ${x.name}`); } catch (e) { say(0, `${engine}: ${x.name}`, e); }
+  for (const x of run.filter(x => x.only)) try { await tried(x, engine, b, b); say(1, `${engine}: ${x.name}`); } catch (e) { say(0, `${engine}: ${x.name}`, e); }
   await b.close();
 }
 console.log(`\n${ran - bad}/${ran} passed`);

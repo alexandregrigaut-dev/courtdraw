@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { tried } from './lib/why.mjs';
 
 function loadPlaywright() {
   const require = createRequire(import.meta.url);
@@ -400,7 +401,7 @@ for (const engine of ['chromium', 'webkit']) {
   const queue = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let t; (t = queue.shift());) {
-      try { await t.fn(); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
+      try { await tried(t, engine, browser); console.log(`  ✓ [${engine}] ${t.name}`); passed++; }
       catch (e) { console.log(`  ✗ [${engine}] ${t.name}\n      ${String(e.message).split('\n')[0]}`); failed++; }
     }
   }));
