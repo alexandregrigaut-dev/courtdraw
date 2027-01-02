@@ -90,7 +90,7 @@ const undo = page => page.evaluate(() => undo()), redo = page => page.evaluate((
 
 test('"Players" stands right after Select, on the screen without scrolling, and "Add" is gone', async () => {
   for (const size of [...PHONES, ...SIDEWAYS, ...TABLETS, [1440, 900]]) {
-    const { ctx, page } = await open(size); await page.evaluate(() => window._showPtChrome?.()); await page.waitForTimeout(300);
+    const { ctx, page } = await open(size); await page.evaluate(() => window._showPtChrome?.()); await page.waitForTimeout(300); await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));   // the bars have slid in
     const r = await page.evaluate(() => { const b = document.getElementById('btn-players'), box = b.getBoundingClientRect(), hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
       return { after: b.previousElementSibling.dataset.tool, words: b.textContent.trim(), hit: b.contains(hit), in: box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight, add: [...document.querySelectorAll('#toolbar button')].some(e => /\bAdd\b/.test(e.textContent)) }; });
     assert(r.after === 'select' && /Players$/.test(r.words) && r.hit && r.in && !r.add, `${size}: ${JSON.stringify(r)}`); await ctx.close();

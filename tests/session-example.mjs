@@ -83,7 +83,7 @@ async function started(page) {
 }
 const again = async (page, address = '/app?court=basketball_half') => { await page.goto(BASE + address); await started(page); };
 const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width > 1200 ? 'click' : 'tap']();
-const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start session"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
+const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start training"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
 const list = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open').waitFor(); };
 
 const steps = { ...own(13, 'Give and move', 'basketball_half'), phases: [0.3, 0.6, 0.45].map(x => ({ objects: [], tokens: [{ team: 'blue', label: '1', pct: [x, 0.5] }, { team: 'red', label: '2', pct: [0.5, 0.4] }, { team: 'ball', label: '', pct: [x + 0.02, 0.5] }] })) };

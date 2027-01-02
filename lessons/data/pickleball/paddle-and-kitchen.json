@@ -1,0 +1,225 @@
+{
+  "name": "Paddle and Kitchen",
+  "sport": "pickleball",
+  "no": 1,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I play the ball softly into the kitchen, and I know when I may step in.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m from the rope; the space up to this line is the kitchen.",
+  "equipment": ["One paddle for each child", "30 pickleballs (15 are enough)", "Rope of 28 m with ribbons, 86 to 90 cm high, or six small nets", "Tape or chalk for the kitchen lines", "24 cones for the corners"],
+  "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Tap and Walk",
+      "minutes": 6,
+      "text": "Everybody has a paddle and a ball. Hold the paddle low at the handle, as if you shake its hand. Walk on both sides of the rope, always 2 metres from the next child.",
+      "drawing": {
+        "size": [9, 6.6],
+        "players": {"A": [1.3, 5.3], "B": [3.6, 3.6], "C": [7.6, 1.3], "D": [5.6, 4.9]},
+        "ball": ["A", "B", "C", "D"]
+      },
+      "steps": [
+        {
+          "text": "Walk with the ball on the paddle.",
+          "moves": [
+            {
+              "run": {
+                "A": [[0.9, 3.8], [1.4, 2.3]],
+                "B": [[4.3, 2.5], [4.1, 1.2]],
+                "C": [[7.9, 2.6], [7.5, 4]],
+                "D": [[4.6, 5.7], [3.4, 5.5]]
+              }
+            }
+          ]
+        },
+        {
+          "text": "Walk and tap the ball up, not higher than your eyes.",
+          "say": "Tap it up, not higher than your eyes.",
+          "moves": [{"run": {"A": [2.6, 1.3], "B": [5.6, 1.4], "C": [6.9, 5.3], "D": [2, 4.9]}}]
+        },
+        {
+          "text": "Turn the paddle: one tap with this side, one with the other.",
+          "say": "Turn the paddle after each tap.",
+          "moves": [{"run": {"A": [2.9, 3], "B": [5.5, 3.1], "C": [4.9, 5.6], "D": [1, 3.6]}}]
+        }
+      ],
+      "rules": ["On “Freeze!” everybody stands still with the ball on the paddle."],
+      "easier": "Stand still.",
+      "harder": "Let the ball fall, one bounce, and tap it up again.",
+      "fewerBalls": "Two children share a paddle and a ball and change every 30 seconds.",
+      "safety": "Nobody swings the paddle. Walk after a ball that rolls away.",
+      "class": "Keep the ball close to your paddle."
+    },
+    {
+      "kind": "drill",
+      "name": "Throw and Push",
+      "minutes": 8,
+      "text": "The 2 metres next to the rope are the kitchen. Two pairs on each small court, everybody one step behind the kitchen line. A and D throw, B and C have a paddle.",
+      "drawing": {
+        "size": [6, 8.2],
+        "court": [1, -1.4, 4, 11],
+        "zones": [[1, 2.1, 4, 2], [1, 4.1, 4, 2]],
+        "labels": [{"at": [5.55, 3.1], "text": "kitchen", "along": true}, {"at": [5.55, 5.1], "text": "kitchen", "along": true}],
+        "net": [0.6, 4.1, 5.4, 4.1],
+        "players": {"A": [2.1, 6.8], "B": [2.1, 1.4], "C": [4.3, 6.8], "D": [4.3, 1.4]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D throw softly underarm (US: underhand). The ball bounces in the kitchen.",
+          "say": "Throw softly. It bounces in the kitchen.",
+          "moves": [{"pass": {"A": "B", "D": "C"}}]
+        },
+        {
+          "text": "B and C push it back, just over the rope.",
+          "say": "B and C push it back softly.",
+          "moves": [{"pass": {"B": "A", "C": "D"}, "shift": {"A": [1.5, 6.8], "D": [3.7, 1.4]}}]
+        },
+        {
+          "text": "A and D catch it after one bounce and throw again.",
+          "say": "Catch after one bounce. Again.",
+          "moves": [{"pass": {"A": "B", "D": "C"}, "shift": {"B": [1.5, 1.4], "C": [3.7, 6.8]}, "arrow": false}]
+        }
+      ],
+      "rules": ["After six balls change the jobs: throw or push."],
+      "words": "Paddle in front. Small push. No swing.",
+      "easier": "B and C first catch the ball with both hands.",
+      "harder": "The ball must land in the kitchen on the other side too.",
+      "five": "Two children take turns with the paddle.",
+      "safety": "Throw only when your partner looks at you.",
+      "sheet": "Pairs across the rope, one step behind the kitchen lines. Throw softly, the ball bounces in the kitchen, push it back just over the rope. Change after six balls."
+    },
+    {
+      "kind": "drill",
+      "name": "Soft Rally",
+      "minutes": 8,
+      "text": "The same places, now everybody has a paddle. A soft ball from kitchen to kitchen is called a dink.",
+      "drawing": {
+        "size": [6, 8.2],
+        "court": [1, -1.4, 4, 11],
+        "zones": [[1, 2.1, 4, 2], [1, 4.1, 4, 2]],
+        "labels": [{"at": [5.55, 3.1], "text": "kitchen", "along": true}, {"at": [5.55, 5.1], "text": "kitchen", "along": true}],
+        "net": [0.6, 4.1, 5.4, 4.1],
+        "players": {"A": [2.1, 6.8], "B": [2.1, 1.4], "C": [4.3, 6.8], "D": [4.3, 1.4]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D let the ball fall, one bounce, and push it over the rope.",
+          "say": "Let it fall, one bounce, push.",
+          "moves": [{"pass": {"A": "B", "D": "C"}}]
+        },
+        {
+          "text": "It bounces in the kitchen. B and C push it back.",
+          "say": "One bounce. B and C push it back.",
+          "moves": [
+            {"pass": {"B": "A", "C": "D"}, "shift": {"A": [1.5, 6.8], "D": [3.7, 1.4]}},
+            {"shift": {"B": [1.5, 1.4], "C": [3.7, 6.8]}}
+          ]
+        },
+        {
+          "text": "Go on and count: how many in a row?",
+          "say": "Go on: how many in a row?",
+          "moves": [{"pass": {"A": "B", "D": "C"}, "arrow": false}]
+        }
+      ],
+      "words": "Low to high. Just over the rope.",
+      "easier": "Catch the ball, then push it.",
+      "harder": "Play across instead of straight.",
+      "five": "Two children on one side take turns.",
+      "safety": "Small pushes only. Say “Stop!” when a ball comes from another court.",
+      "sheet": "Pairs across the rope with paddles. Push the ball softly from kitchen to kitchen, one bounce each time. Count how many in a row."
+    },
+    {
+      "kind": "drill",
+      "name": "In and Out",
+      "minutes": 9,
+      "text": "Now the kitchen rule. You may step into the kitchen for a ball that bounces. You may not hit a ball in the air while you touch the kitchen or its line.",
+      "drawing": {
+        "size": [6, 8.2],
+        "court": [1, -1.4, 4, 11],
+        "zones": [[1, 2.1, 4, 2], [1, 4.1, 4, 2]],
+        "labels": [{"at": [5.55, 3.1], "text": "kitchen", "along": true}, {"at": [5.55, 5.1], "text": "kitchen", "along": true}],
+        "net": [0.6, 4.1, 5.4, 4.1],
+        "players": {"A": [2.1, 6.8], "B": [2.1, 1.2], "C": [4.3, 7], "D": [4.3, 1.4]},
+        "ball": ["A", "D"]
+      },
+      "steps": [
+        {
+          "text": "A and D play a short ball. B and C step in after the bounce and push it back.",
+          "say": "Short ball: step in and push it back.",
+          "moves": [
+            {"pass": {"A": "B", "D": "C"}, "run": {"B": [2.1, 2.8], "C": [4.3, 5.4]}},
+            {"pass": {"B": "A", "C": "D"}, "arrow": false}
+          ]
+        },
+        {
+          "text": "At once they step back out, with both feet.",
+          "say": "Back out with both feet.",
+          "moves": [{"shift": {"A": [1.6, 6.8], "D": [3.8, 1.4]}, "run": {"B": [1.6, 1.2], "C": [3.8, 7]}}]
+        },
+        {
+          "text": "Next ball a little higher. Behind the line they may hit it in the air.",
+          "say": "Higher ball: hit it behind the line.",
+          "moves": [{"pass": {"A": "B", "D": "C"}}, {"pass": {"B": "A", "C": "D"}, "arrow": false}]
+        }
+      ],
+      "words": "Bounce: step in. Air: stay out.",
+      "easier": "Throw the ball instead of playing it.",
+      "harder": "Do not say which ball comes.",
+      "five": "Two children on one side take turns.",
+      "safety": "Stop before the rope. Whoever steps in looks at the ball and at the rope.",
+      "sheet": "Short ball: step into the kitchen after the bounce, push it back, step out with both feet. Higher ball: stay behind the line and hit it in the air."
+    },
+    {
+      "kind": "game",
+      "name": "Kitchen Game",
+      "minutes": 11,
+      "text": "Two against two. Only the two kitchens count, 4 by 2 metres on each side. Everybody starts behind the kitchen line.",
+      "drawing": {
+        "size": [6, 8.2],
+        "court": [1, -1.4, 4, 11],
+        "zones": [[1, 2.1, 4, 2], [1, 4.1, 4, 2]],
+        "labels": [{"at": [5.55, 3.1], "text": "kitchen", "along": true}, {"at": [5.55, 5.1], "text": "kitchen", "along": true}],
+        "net": [0.6, 4.1, 5.4, 4.1],
+        "players": {"A": [2, 6.8], "B": [4.2, 6.8], "X1": [2, 1.4], "X2": [4.2, 1.4]},
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A lets the ball fall, one bounce, and pushes it across into the other kitchen.",
+          "say": "A pushes the ball across.",
+          "moves": [{"pass": "X2"}]
+        },
+        {
+          "text": "X steps in and pushes it back.",
+          "say": "X steps in and pushes it back.",
+          "moves": [{"pass": "B", "shift": {"X2": [4.1, 1.6]}}]
+        },
+        {
+          "text": "B plays to the free corner. Two bounces: one point.",
+          "say": "B finds the free corner: one point.",
+          "moves": [{"pass": "X1", "run": {"X1": [1.5, 2.9]}}]
+        }
+      ],
+      "rules": ["Every ball must bounce once in a kitchen. Nobody hits it in the air.", "Two bounces, into the rope or outside the kitchen: one point for the others.", "The team that lost the point starts.", "Two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."],
+      "easier": "Two bounces are allowed.",
+      "harder": "Left and right partner hit in turns.",
+      "five": "The fifth child counts and comes in after every third point.",
+      "safety": "Call “Mine!” Step out again after every ball.",
+      "class": "Softly into the kitchen. One bounce.",
+      "sheet": "Two against two, only the kitchens count. Every ball bounces once in the kitchen. Two bounces, into the rope or outside: one point for the others."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle, paddles on the floor. Two questions: “When may you step into the kitchen?” and “How do you make the ball soft?” Then balls and paddles away together.",
+      "class": "“When may you step into the kitchen?” “How do you make the ball soft?”",
+      "sheet": "In a circle: “When may you step into the kitchen?” “How do you make the ball soft?” Then balls and paddles away together."
+    }
+  ]
+}
