@@ -178,6 +178,8 @@
     #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
     @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
+    .pl-train { margin-top: 4px; }
+    .pl-train a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
     .pl-free a { display: inline-flex; align-items: center; gap: 0.28em; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
@@ -332,6 +334,7 @@
           <button type="button" class="btn btn-ghost" id="pl-step">Step</button>
           <p class="pl-lines"><span class="run">Run</span><span class="pass">Pass</span><span class="shot">Shot</span></p>
         </div>
+        <p class="pl-train"><a href="/app?training=1&add=korfball_shooting_drill" onclick="gtag('event', 'button_use', { button: 'play_to_training', play_id: 'korfball_shooting_drill' })">Put this play into a training, free</a></p>
       </div>
       <div class="pl-side">
         <h2>Step by Step</h2>

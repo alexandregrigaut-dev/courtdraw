@@ -1,0 +1,206 @@
+{
+  "name": "Three Against Three",
+  "sport": "basketball",
+  "no": 4,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I pass, I move, I help my team to a good shot.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). No baskets needed.",
+  "equipment": ["15 balls, size 5 (8 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Listen and Play",
+      "minutes": 6,
+      "text": "Four children share one ball and move anywhere in the hall. You call what they do: “Pass!”, “Dribble!” or “Stop!”",
+      "drawing": { "size": [9, 6.6], "players": { "A": [1.5, 5], "B": [4, 3.4], "C": [7.6, 5.1], "D": [6.7, 1.3] }, "ball": "A" },
+      "steps": [
+        {
+          "text": "“Pass!” A passes to B and runs into a space.",
+          "say": "“Pass!” Then run.",
+          "moves": [{ "pass": "B" }, { "run": { "A": [[1.3, 3.3], [2.1, 1.4]] } }]
+        },
+        {
+          "text": "“Dribble!” B dribbles with the head up.",
+          "say": "“Dribble!” Head up.",
+          "moves": [{ "run": { "B": [[4.4, 4.5], [5.1, 5.4]] } }]
+        },
+        {
+          "text": "“Stop!” B lands on two feet and looks for a partner.",
+          "say": "“Stop!” Two feet, then pass.",
+          "moves": [{ "pass": "D" }]
+        }
+      ],
+      "easier": "Walk.",
+      "harder": "Two balls for each group.",
+      "safety": "Look up before you run. Keep an arm's length from everybody.",
+      "class": "“Pass!” “Dribble!” “Stop!” Listen and play."
+    },
+    {
+      "kind": "drill",
+      "name": "Fill the Empty Place",
+      "minutes": 8,
+      "text": "Three cones in a triangle, 4 to 5 metres apart, in front of a target. The target is a cone line or a wall. A, B and C stand at the cones. X walks in the middle.",
+      "drawing": {
+        "size": [7.4, 7],
+        "zones": [[2.6, 0.3, 2.2, 0.5]],
+        "labels": [{ "at": [3.7, 0.55], "text": "target" }],
+        "cones": [[3.7, 6.5], [0.6, 2.3], [6.8, 2.3]],
+        "players": { "A": [3.7, 5.7], "B": [1.2, 3], "C": [6.2, 3], "X": [3.5, 3.9] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A passes to B.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "A runs past X to the target.",
+          "moves": [{ "run": { "A": [[4.7, 4.5], [4.6, 2.7], [3.9, 1.6]] }, "shift": { "X": [2.9, 3.7] } }]
+        },
+        {
+          "text": "A's place is empty. C runs there.",
+          "say": "C runs to the empty place.",
+          "moves": [{ "run": { "C": [[5.5, 4.7], [3.7, 5.7]] } }]
+        },
+        {
+          "text": "B passes to C, and A goes to C's old place. Start again.",
+          "say": "B passes to C. Start again.",
+          "moves": [{ "pass": "C", "arrow": false, "shift": { "A": [6.2, 3] } }]
+        }
+      ],
+      "rules": ["B may also pass to A at the target, when A is free."],
+      "words": "Pass. Run to the target. Fill the gap.",
+      "easier": "Without X.",
+      "harder": "X may catch the ball.",
+      "five": "One more child waits beside A and changes with X after one minute.",
+      "safety": "Three triangles along each side of the hall, 1.5 metres apart. X only walks.",
+      "sheet": "Three cones in a triangle in front of a target. Pass, run to the target, and another child fills the empty place. X walks in the middle."
+    },
+    {
+      "kind": "drill",
+      "name": "Two Against One",
+      "minutes": 8,
+      "text": "A field 7 metres long and 5 metres wide. A and B attack, X defends, D catches the shot behind the far line.",
+      "drawing": { "size": [6, 9.6], "court": [0.5, 1.8, 5, 7], "players": { "A": [1.5, 8.1], "B": [4.6, 8.1], "X": [3, 5.1], "D": [3, 0.9] }, "ball": "A" },
+      "steps": [
+        {
+          "text": "A dribbles straight at X.",
+          "moves": [{ "run": { "A": [2, 6.4] }, "shift": { "X": [2.5, 5.1] } }]
+        },
+        {
+          "text": "X comes, so A passes to B, who runs along.",
+          "say": "X comes. A passes to B.",
+          "moves": [{ "pass": "B", "run": { "B": [4.8, 5.6] } }]
+        },
+        {
+          "text": "B stops on two feet and shoots high to D.",
+          "say": "B stops and shoots to D.",
+          "moves": [{ "run": { "B": [4.5, 3.6] } }, { "pass": "D" }]
+        },
+        {
+          "text": "Everybody moves on: A to B, B to X, X to D. D brings the ball back and is A.",
+          "say": "Everybody moves on one place.",
+          "moves": [{ "shift": { "A": [[3.2, 7.1], [4.6, 8.1]], "B": [3.2, 5.1], "X": [[1.9, 3.3], [3, 0.9]], "D": [[0.9, 2], [0.6, 5], [1.5, 8.1]] } }]
+        }
+      ],
+      "rules": ["If X stays with B, A goes alone to the line and shoots."],
+      "words": "Go to X. X comes? Pass.",
+      "easier": "X stands still with arms down.",
+      "harder": "One dribble, then you must decide.",
+      "five": "Two children catch. They bring the ball back together.",
+      "safety": "Three fields along the hall, two across, 1.5 metres apart. X plays the ball, never the arm.",
+      "sheet": "A field of 7 x 5 metres. A dribbles at X. When X comes, pass to B. B stops and shoots high to D. Then everybody moves on one place."
+    },
+    {
+      "kind": "drill",
+      "name": "Two Against Two",
+      "minutes": 8,
+      "text": "A field 8 metres long and 6 metres wide with an end zone. A and B attack, two X defend. Catch a pass in the end zone: one point.",
+      "drawing": {
+        "size": [7, 9.4],
+        "court": [0.5, 0.7, 6, 8],
+        "zones": [[0.5, 0.7, 6, 1.7]],
+        "labels": [{ "at": [5.4, 1.5], "text": "end zone" }],
+        "players": { "A": [2, 7.9], "B": [5.6, 7.5], "X1": [2.6, 6], "X2": [4.8, 5] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "B runs at X and then quickly away to the side. Now B is free.",
+          "say": "B runs at X, then quickly away.",
+          "moves": [{ "run": { "B": [[5, 6.2], [6, 5.6]] } }]
+        },
+        { "text": "A passes to B.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "A runs past the other X into the end zone.",
+          "say": "A runs into the end zone.",
+          "moves": [{ "run": { "A": [[1.1, 6.2], [1.3, 3.6], [2.2, 1.7]] }, "shift": { "X2": [6, 4.4], "X1": [2.5, 4.9] } }]
+        },
+        { "text": "B passes to A: one point.", "moves": [{ "pass": "A" }] }
+      ],
+      "rules": ["When X wins the ball or the attack ends, the teams change jobs. The new attackers start from the line opposite the end zone."],
+      "words": "Run at X. Then away. Show your hands.",
+      "easier": "The two X keep their arms down.",
+      "harder": "No dribbling at all.",
+      "five": "The fifth child stands at the side and always plays with the team that has the ball.",
+      "safety": "Three fields along the hall, two across, at least 1 metre apart. Short turns of one minute.",
+      "sheet": "A field of 8 x 6 metres with an end zone. Run at X, then quickly away, and get the pass. Catch a pass in the end zone: one point."
+    },
+    {
+      "kind": "game",
+      "name": "Three Against Three",
+      "minutes": 12,
+      "text": "Three courts side by side, each about 8 by 12 metres, with an end zone 2 metres deep on both sides. Three children of each team play. The fourth is the captain in the far end zone and catches the shots.",
+      "drawing": {
+        "size": [9, 13],
+        "court": [0.5, 0.5, 8, 12],
+        "zones": [[0.5, 0.5, 8, 2], [0.5, 10.5, 8, 2]],
+        "labels": [{ "at": [1.92, 1.5], "text": "end zone" }, { "at": [1.92, 11.5], "text": "end zone" }],
+        "players": { "A": [4.5, 9.4], "B": [1.66, 6.6], "C": [7.34, 6.6], "D": [4.68, 1.4], "X1": [4.41, 7.6], "X2": [2.72, 4.5], "X3": [6.37, 5.4], "X4": [4.5, 11.5] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A passes to B and runs past X.",
+          "say": "A passes and runs past X.",
+          "moves": [{ "pass": "B" }, { "run": { "A": [[5.48, 8.4], [5.39, 6.6], [4.59, 4.6]] }, "shift": { "X1": [3.7, 7.4] } }]
+        },
+        {
+          "text": "C fills the empty place.",
+          "moves": [{ "run": { "C": [[6.9, 8.2], [5.3, 9.2]] } }]
+        },
+        {
+          "text": "B passes to A, who stops on two feet.",
+          "say": "B passes to A. Stop on two feet.",
+          "moves": [{ "pass": "A" }]
+        },
+        {
+          "text": "A shoots high to captain D: one point.",
+          "say": "A shoots to D: one point.",
+          "moves": [{ "pass": "D" }]
+        }
+      ],
+      "rules": [
+        "A shot from two feet that the captain catches above the head is one point. If you have side baskets, use them instead.",
+        "After a point the shooter is the new captain, and the other team starts from its own end zone.",
+        "Dribble with one hand. Ball in both hands: pass or shoot.",
+        "Play three rounds of 3 minutes. After each round, one group from each court moves to the next court."
+      ],
+      "easier": "X may not take the ball out of two hands.",
+      "harder": "Everybody touches the ball before the shot.",
+      "five": "Two captains.",
+      "safety": "Leave 1.5 metres behind each end zone. No pushing, no holding.",
+      "class": "Pass, move, shoot to your captain.",
+      "sheet": "Three courts of about 8 by 12 metres. Three against three, the fourth child is the captain in the far end zone. A shot from two feet that the captain catches is one point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “How did you get free?” and “When was it better to pass than to dribble?” Then balls and cones away together.",
+      "class": "“How did you get free?” “When was it better to pass than to dribble?”",
+      "sheet": "In a circle: “How did you get free?” “When was it better to pass than to dribble?” Then balls and cones away together."
+    }
+  ]
+}
