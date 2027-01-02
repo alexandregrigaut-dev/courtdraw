@@ -33,6 +33,7 @@ const cases = {
   'a test that passes runs once': async () => assert.deepEqual(await go('webkit', 1), { runs: 1, error: null, said: '' }),
   'WebKit stopped drawing: once more, and it says so': async () => { const r = await go('webkit', 1, late);
     assert.equal(r.runs, 2); assert.equal(r.error, null); assert.match(r.said, /stopped drawing.*a tap/s); assert.match(r.said, /"frames":1/); },
+  'Playwright also writes the time with decimals': async () => { const r = await go('webkit', 1, () => { throw new Error('locator.scrollIntoViewIfNeeded: Timeout 7982.637000000002ms exceeded.\nCall log:\n  - waiting for element to be stable'); }); assert.equal(r.runs, 2); assert.equal(r.error, null); },
   'it hangs again: red': async () => { const r = await go('webkit', 1, late, late, late); assert.equal(r.runs, 2); assert.match(r.error, /Timeout.*to be stable.*"frames":1/s); },
   'the second time something is wrong: red': async () => { const r = await go('webkit', 1, late, () => { throw new Error('the animation is free'); }); assert.equal(r.runs, 2); assert.equal(r.error, 'the animation is free'); },
   'the page still draws: red at once, with what the tap waited for': async () => { const r = await go('webkit', 60, late); assert.equal(r.runs, 1); assert.match(r.error, /to be stable/); },
