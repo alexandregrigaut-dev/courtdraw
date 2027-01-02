@@ -3,10 +3,10 @@
 //
 // Answers 404 until scripts/withdrawal-on.js has switched it on.
 const { Resend } = require('resend');
+const { guarded } = require('./_answers');
 const { db, adminAuth } = require('./_admin-init');
 const { recordEmailFailure } = require('./_email-budget');
 const { WITHDRAWAL_ON, customerStatus, requestId, buildRequest, publicView, sendEmails } = require('./_withdrawal');
-const { guarded } = require('./_answers');
 
 const answer = (statusCode, body) => ({
   statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body),

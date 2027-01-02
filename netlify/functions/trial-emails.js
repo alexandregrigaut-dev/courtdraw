@@ -29,10 +29,10 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
+const { SORRY } = require('./_answers');
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
 const { hasSession, mustRest, LAST_SENT } = require('./_email-people');
 const { trialFacts } = require('./_trial-facts');
-const { SORRY } = require('./_answers');
 
 const DAYS = [2, 3];
 const dayOf = ms => Math.floor(ms / 864e5);   // UTC
