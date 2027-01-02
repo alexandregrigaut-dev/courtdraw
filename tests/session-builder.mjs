@@ -62,7 +62,7 @@ const own = (id, name, courtId) => ({ id, name, courtId, tags: '', notes: '', po
 const PLAYS = [own(11, 'Thumbs up', 'basketball_half'), own(12, 'Serve and stay', 'tennis_singles')];
 const OLD = { id: 5, name: 'Monday', plays: [{ tacticId: 11, duration: 10 }, { tacticId: 12, duration: 0 }], ts: 1000 };
 async function open(size = 'computer', { address = '/app?court=basketball_half', plan = 'isPro', theme = 'dark', sessions = [], storage = {}, before = () => {} } = {}) {
-  const [width, height] = SCREENS[size], touch = size !== 'computer';
+  const [width, height] = SCREENS[size] || size, touch = width < 1300;
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
     { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
@@ -79,7 +79,7 @@ async function started(page) {
   await page.evaluate(p => { if (p) state[p] = true; }, page.plan);
 }
 const again = async (page, address = '/app?court=basketball_half') => { await page.goto(BASE + address); await started(page); };
-const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width === 1440 ? 'click' : 'tap']();
+const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width > 1300 ? 'click' : 'tap']();
 const list = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open').waitFor(); };
 const fresh = async page => { await list(page); await press(page, '#session-list-view .btn-accent'); await page.locator('#session-build-view').waitFor(); };
 const adding = page => page.evaluate(() => !!document.querySelector('.sb-add').getClientRects().length);
@@ -227,6 +227,17 @@ for (const [size, [w, h]] of Object.entries(SCREENS)) test(`nothing cut off, eve
     same(await flaws(), [], `the list, ${theme}`); await press(page, '[title="Edit session"]'); await page.locator('.sb-block').first().waitFor(); same(await flaws(), [], `the session, ${theme}`);
     const room = await page.evaluate(() => document.querySelector('.sb-plan').clientHeight); assert(room >= (h < 400 ? 130 : 240), `${room} px for the blocks`); await toAdd(page); same(await flaws(), [], `adding, ${theme}`);
     assert(await page.locator('.sb-total').isVisible(), 'the total is away while adding'); await ctx.close();
+  }
+});
+// The question about cookies stands above the window on a first visit, until it is answered.
+test('on a first visit the window ends on the screen, below the question about cookies: Back, Add and Save can be pressed', async () => {
+  for (const size of [[320, 568], [390, 664], [600, 900], [768, 1024], [820, 1180], [844, 390], [1366, 768], [1440, 900]]) {
+    const { ctx, page } = await open(size, { plan: null, storage: { courtdraw_privacy_choice: '' } }); await page.evaluate(() => openSessionBuilder());
+    await page.locator('#modal-session.open').waitFor(); if (!await page.locator('#session-build-view').isVisible()) await press(page, '#session-list-view .btn-accent'); await page.locator('#session-build-view').waitFor();
+    const bad = () => page.evaluate(() => [...document.querySelectorAll('.sb-foot button')].filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) ? '' : `${b.textContent} from ${Math.round(r.top)} to ${Math.round(r.bottom)}`; }).filter(Boolean));
+    assert(await page.evaluate(() => document.body.classList.contains('pc-on')), `${size}: no question`); same(await bad(), [], `${size}, the plan`);
+    await add(page, 'Warm-up'); same(await bad(), [], `${size}, adding`); await toPlan(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await kept(page)).length, 1, `${size}: saved`);
+    same(page.wrong, [], `${size}: errors`); await ctx.close();
   }
 });
 let passed = 0, failed = 0;

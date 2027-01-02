@@ -3,10 +3,11 @@
 // pages and a few files. All of them are kept at the first visit, so that it
 // opens on a pitch without a connection.
 //
-// Another file or another icon: raise the number.
-const NAME = 'match-day-v2';
+// Another file or another icon: raise the number. The first names of the icons are
+// not kept: no page asks for them any more.
+const NAME = 'match-day-v3';
 const ASKED_FIRST = ['/', '/install', '/src/privacy-choice.js'];      // an update is never held back
-const KEPT = [...ASKED_FIRST, '/manifest.json', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png'];
+const KEPT = [...ASKED_FIRST, '/manifest.json', '/icons/icon-v2.svg', '/icons/small-v2.svg', '/icons/icon-v2-192.png', '/icons/icon-v2-512.png', '/icons/maskable-v2-512.png', '/icons/apple-touch-icon-v2.png', '/icons/favicon-v2-32.png'];
 const PATIENCE = 3000;      // a weak signal on a pitch is worse than none
 
 self.addEventListener('install', event => {

@@ -510,7 +510,8 @@
     .tools { display: grid; gap: 14px; margin-top: 24px; }
     .tool { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); }
     .tool img { width: 100%; height: auto; border-radius: 10px; }
-    .tool h3 { font-size: 1.1rem; margin-bottom: 4px; }
+    .tool h3 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; margin-bottom: 4px; }
+    .tool h3 img { flex: none; width: 32px; margin: -2px 0; border-radius: 0; }
     .tool p { color: #cbd5e1; font-size: 0.97rem; line-height: 1.45; margin-bottom: 12px; }
     .tool .btn { padding: 11px 12px; text-align: center; }
     @media (max-width: 379px) { .tool { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 12px; } .tool .btn { padding: 11px 8px; font-size: 0.92rem; } }
@@ -873,7 +874,7 @@
       <div class="tool">
         <img src="/assets/tools/match-day.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <h3>Match Day</h3>
+          <h3><img src="/match-day/app/icons/small-v2.svg" width="32" height="32" alt="" loading="lazy">Match Day</h3>
           <p>Set the line-up, get a fair substitution plan, print or share it. For 12 team sports.</p>
           <a class="btn btn-ghost" href="/match-day/" onclick="openedTool('match_day', 'homepage')">Open Match Day</a>
         </div>
@@ -881,7 +882,7 @@
       <div class="tool">
         <img src="/assets/tools/match-chart.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <h3>Match Chart</h3>
+          <h3><img src="/assets/tools/match-chart-small.svg" width="32" height="32" alt="" loading="lazy">Match Chart</h3>
           <p>Chart a tennis match point by point and send the numbers to the coach.</p>
           <a class="btn btn-ghost" href="/match-chart" rel="noreferrer" onclick="openedTool('match_chart', 'homepage')">Open Match Chart</a>
         </div>
