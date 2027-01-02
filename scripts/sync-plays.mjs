@@ -74,8 +74,8 @@ export async function files(root) {
   const home = homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'));
   const pe = pePage(root, out.find(([f]) => f === AD.Basketball.file)[1], home[0][1], plays, (title, own, line) => list('', own, esc, playToSvg, line, title), require('./netlify/functions/_play-render.js'));
   // Head, menu and footer come from a sport page that is not in AD: those have a first screen of their own.
-  const plain = out.find(([f]) => f.startsWith('badminton')); if (Object.values(AD).some(a => a.file === plain[0])) throw new Error('sync-plays: take the frame of the play pages from another sport');
-  const pages = playPages(root, plain[1]);
+  const PLAIN = 'squash-tactics-board/index.html'; if (Object.values(AD).some(a => a.file === PLAIN)) throw new Error('sync-plays: take the frame of the play pages from another sport');
+  const pages = playPages(root, read(PLAIN));
   // The emails are sent from the server, which has neither the app nor the Match Day page: these two numbers go along.
   const COURT_SVGS = require('./src/court-svgs.js'), { SPORTS } = await import(pathToFileURL(path.join(root, 'match-day/teams.mjs')));
   const counts = `// Made by scripts/sync-plays.mjs for the emails. The plays and their sports are counted when an email is sent.\nmodule.exports = { courts: ${Object.keys(COURT_SVGS).filter(id => id !== 'whiteboard').length}, matchDaySports: ${Object.keys(SPORTS).length} };\n`;

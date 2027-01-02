@@ -89,11 +89,10 @@ function ballSvg(courtId) {
       <circle cx="9.5" cy="9.5" r="2" fill="rgba(255,255,255,0.7)"/>
     </svg>`,
     handball: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="12" cy="12" r="11" fill="#C85420" stroke="#222" stroke-width="1.5"/>
-      <path d="M12 1 Q17 5,17 12 Q17 19,12 23" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/>
-      <path d="M12 1 Q7 5,7 12 Q7 19,12 23" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/>
-      <path d="M2 9 Q12 11,22 9" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/>
-      <path d="M2 15 Q12 13,22 15" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" fill="none"/>
+      <circle cx="12" cy="12" r="11" fill="white" stroke="#0B2A6B" stroke-width="1.5"/>
+      <polygon points="12,7.6 16.2,10.6 14.6,15.5 9.4,15.5 7.8,10.6" fill="#1D4ED8"/>
+      <path d="M12 7.6 V4.2 M16.2 10.6 L19.3 12.1 M14.6 15.5 L15.2 18.3 M9.4 15.5 L8.8 18.3 M7.8 10.6 L4.7 12.1" stroke="#1D4ED8" stroke-width="0.8"/>
+      <path d="M8.3 1.9 L12 4.2 L15.7 1.9 Q12 0.6,8.3 1.9 Z M22.4 9.1 L19.3 12.1 L20.3 16.3 Q23.4 12.9,22.4 9.1 Z M16.6 21.5 L15.2 18.3 L19 17.6 Q18.2 20.2,16.6 21.5 Z M7.4 21.5 L8.8 18.3 L5 17.6 Q5.8 20.2,7.4 21.5 Z M1.6 9.1 L4.7 12.1 L3.7 16.3 Q0.6 12.9,1.6 9.1 Z" fill="#1D4ED8"/>
     </svg>`,
   };
   return svgs[type] || svgs.soccer;

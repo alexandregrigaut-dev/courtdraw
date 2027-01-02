@@ -1,5 +1,5 @@
 // Who an automatic email is for, and when. Shared by drip-emails.js,
-// reengagement-emails.js and weekly-digest.js. Nothing here sends anything.
+// reengagement-emails.js, weekly-digest.js and trial-emails.js. Nothing here sends anything.
 
 const HOUR = 60 * 60 * 1000;
 
@@ -11,6 +11,9 @@ const hasPaidPlan = (user = {}) =>
 // Every checkout starts with a trial, so anybody who completed one has had it.
 const hadTrial = (user = {}) =>
   !!(user.isTrialing || user.trialStartedAt || user.trialEndsAt || user.trialConverted || user.subscribedAt || user.stripeCustomerId);
+
+// In a trial now, as the checkout wrote it down.
+const inTrial = (user = {}, now = Date.now()) => user.isTrialing === true && Date.parse(user.trialEndsAt) > now;
 
 const hasSession = (user = {}) => Number(user.sessionsCount) > 0;
 
@@ -29,4 +32,4 @@ function mustRest(user, now) {
   return now - Math.max(...dates) < REST;
 }
 
-module.exports = { hasPaidPlan, hadTrial, hasSession, mustRest, LAST_SENT };
+module.exports = { hasPaidPlan, hadTrial, inTrial, hasSession, mustRest, LAST_SENT };
