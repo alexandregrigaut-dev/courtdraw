@@ -91,7 +91,7 @@ test('a play and the one it answers link to each other, first of all', () => {
   const t = FORM.replace('15. Rule:', '16. For the builder: pair 2-1-2-zone-defence\n15. Rule:'), out = write(NOW, read(t), DAY), { PLAY_PAGES } = dataOf(out.data), p = PLAY_PAGES.at(-1), other = PLAY_PAGES.find(x => x.sport === 'floorball' && x.slug === '2-1-2-zone-defence');
   same([p.pair, relatedOf(p, PLAY_PAGES)[0], relatedOf(other, PLAY_PAGES)[0]], [other.id, other.id, p.id], 'the links');
   for (const x of [p, other]) { const r = relatedOf(x, PLAY_PAGES); assert(r.length === 3 && new Set(r).size === 3 && !r.includes(x.id), `${x.id}: ${r}`); }
-  for (const x of PLAY_PAGES) if (x !== other && x !== p) same(relatedOf(x, PLAY_PAGES), x.related, x.id);
+  const before = dataOf(NOW.data).PLAY_PAGES; for (const x of before) if (x.id !== other.id) same(relatedOf(x, PLAY_PAGES), relatedOf(x, before), `${x.id}: a new pair changes only its own two`);
   same(write(out, read(t), DAY).data, out.data, 'written again');
   fails(() => write(NOW, read(t.replace('pair 2-1-2-zone-defence', 'pair 9-9-9')), DAY), /Far Wing and Back Again: .*9-9-9/);
 });
