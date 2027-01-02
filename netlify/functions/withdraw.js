@@ -5,7 +5,7 @@
 const { Resend } = require('resend');
 const { db, adminAuth } = require('./_admin-init');
 const { recordEmailFailure } = require('./_email-budget');
-const { WITHDRAWAL_ON, customerStatus, requestId, buildRequest, publicView, sendEmails } = require('./_withdrawal');
+const { WITHDRAWAL_ON, customerStatus, yearlySince, yearOnly, requestId, buildRequest, publicView, sendEmails } = require('./_withdrawal');
 
 const answer = (statusCode, body) => ({
   statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body),
@@ -29,7 +29,8 @@ exports.handler = async (event) => {
   if (event.httpMethod === 'GET') {
     const snap = status.customer ? await ref.get() : null;
     return answer(200, {
-      ...status, email: email || null, plan: user.plan || 'free', subscribedAt: user.subscribedAt || null,
+      ...status, email: email || null, plan: user.plan || 'free', subscribedAt: user.subscribedAt || null, yearlySince: yearlySince(user), yearlyPaid: (yearlySince(user) && user.yearlyPaid) || null,
+      yearOnly: yearOnly({ yearlySince: yearlySince(user), subscribedAt: user.subscribedAt, at: new Date().toISOString() }),
       request: snap && snap.exists ? publicView(ref.id, snap.data()) : null,
     });
   }

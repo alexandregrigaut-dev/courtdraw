@@ -52,4 +52,12 @@ function trialFacts(sub, { changed = false } = {}) {
   };
 }
 
-module.exports = { formatMoney, formatDate, trialFacts };
+// After the change from monthly to yearly: what was paid, and the 14 days from that
+// day. `rest` is what was left of the month, and only there when the sum adds up.
+function yearlyFacts(sub, since, invoice) {
+  const rest = ((invoice.lines && invoice.lines.data) || []).reduce((sum, l) => sum - Math.min(l.amount, 0), 0);
+  return { ...trialFacts(sub), withdrawDate: formatDate(Date.parse(since) / 1000 + WITHDRAWAL_DAYS * DAY), paid: formatMoney(invoice.amount_paid, invoice.currency),
+    rest: rest && sub.items.data[0].price.unit_amount - rest === invoice.amount_paid ? formatMoney(rest, invoice.currency) : '' };
+}
+
+module.exports = { formatMoney, formatDate, trialFacts, yearlyFacts };

@@ -28,8 +28,19 @@ function customerStatus(user = {}) {
   return PLAN_NAMES[user.plan] ? { customer: true } : { customer: false, why: 'none' };
 }
 
-// One request per subscription: a new purchase has a new start date.
-const requestId = (uid, user) => `${uid}_${String(user.subscribedAt || 'unknown').replace(/\W/g, '')}`;
+// Who changed from monthly to yearly has 14 days from that day (webhook.js writes it
+// down). A subscription bought after that has its own start, and the change is over.
+const yearlySince = user => (user.yearlySince && !(Date.parse(user.subscribedAt) > Date.parse(user.yearlySince)) ? user.yearlySince : null);
+
+// One request per subscription, and one after a change to yearly: each has its own start.
+const requestId = (uid, user) => `${uid}_${String(yearlySince(user) || user.subscribedAt || 'unknown').replace(/\W/g, '')}`;
+
+// Only the yearly payment goes back once the first 14 days of the subscription are
+// over, with the three days more that withdraw.html gives, or when nobody knows their start.
+const yearOnly = r => !!r.yearlySince && !(Date.parse(r.at) - Date.parse(r.subscribedAt) < 18 * 864e5);
+const refund = r => (yearOnly(r)
+  ? `If you withdraw within 14 days of the change to yearly, we cancel your subscription and refund ${r.yearlyPaid ? `the ${r.yearlyPaid} you paid for the year` : 'your yearly payment in full'}. We write to you when that is done.`
+  : 'If you withdraw within the 14-day period, we cancel your subscription and refund everything you paid for it. We write to you when that is done.');
 
 function buildRequest(uid, email, user, name) {
   return {
@@ -37,13 +48,15 @@ function buildRequest(uid, email, user, name) {
     plan: user.plan || 'free',
     stripeCustomerId: user.stripeCustomerId || null,
     subscribedAt: user.subscribedAt || null,
+    yearlySince: yearlySince(user),
+    yearlyPaid: (yearlySince(user) && user.yearlyPaid) || null,
     trialEndsAt: user.trialEndsAt || null,
     at: new Date().toISOString(),
     pending: true, customerEmailSent: false, ownerEmailSent: false,
   };
 }
 
-const publicView = (id, r) => ({ id, at: r.at, when: when(r.at), emailSent: r.customerEmailSent === true });
+const publicView = (id, r) => ({ id, at: r.at, when: when(r.at), emailSent: r.customerEmailSent === true, yearOnly: yearOnly(r), yearlyPaid: r.yearlyPaid || null });
 
 // ── The emails ────────────────────────────────────────────────────────────────
 
@@ -65,7 +78,7 @@ ${after.map(p => `<p>${esc(p)}</p>`).join('\n')}
   };
 }
 
-const contract = r => planName(r.plan) + (r.subscribedAt ? `, started on ${day(r.subscribedAt)}` : '');
+const contract = r => planName(r.plan) + (r.subscribedAt ? `, started on ${day(r.subscribedAt)}` : '') + (r.yearlySince ? `, yearly since ${day(r.yearlySince)}` : '');
 
 // The acknowledgement the customer keeps.
 function customerEmail(id, r) {
@@ -73,16 +86,17 @@ function customerEmail(id, r) {
     ['We received your withdrawal. Please keep this email.'],
     [['Received', when(r.at)], ['Name', r.name], ['Account', r.email], ['Contract', contract(r)],
      ['Your statement', `I withdraw from my contract for ${planName(r.plan)}.`], ['Reference', id]],
-    ['If you withdraw within the 14-day period, we cancel your subscription and refund everything you paid for it. We write to you when that is done.',
+    [refund(r),
      'If you did not ask for this, reply to this email.']);
 }
 
 function ownerEmail(id, r) {
-  const from = r.subscribedAt ? Math.floor((Date.parse(r.at) - Date.parse(r.subscribedAt)) / 864e5) : null;
+  const days = start => Math.floor((Date.parse(r.at) - Date.parse(start)) / 864e5), from = r.subscribedAt ? days(r.subscribedAt) : null;
   return message(OWNER, `Withdrawal request: ${planName(r.plan)}`,
     ['A customer has withdrawn. Nothing has been cancelled or refunded: please do both in Stripe.'],
     [['Received', when(r.at)], ['Name', r.name], ['Account', r.email], ['Contract', contract(r)],
      ['Days since the subscription started', from === null ? 'unknown' : from],
+     ...(r.yearlySince ? [['Days since the change to yearly', days(r.yearlySince)], ['To refund', yearOnly(r) ? `${r.yearlyPaid ? `${r.yearlyPaid}, the` : 'The'} yearly payment of ${day(r.yearlySince)}` : 'Everything that was paid for the subscription']] : []),
      ['Trial ends', r.trialEndsAt ? day(r.trialEndsAt) : 'unknown'],
      ['Refund due by', day(Date.parse(r.at) + 14 * 864e5)],
      ['Stripe', r.stripeCustomerId ? `https://dashboard.stripe.com/customers/${r.stripeCustomerId}` : 'no Stripe customer on this account'],
@@ -110,4 +124,4 @@ async function sendEmails(resend, ref, r, onRefused) {
   await ref.update({ customerEmailSent: r.customerEmailSent, ownerEmailSent: r.ownerEmailSent, pending: r.pending });
 }
 
-module.exports = { WITHDRAWAL_ON, customerStatus, requestId, buildRequest, publicView, sendEmails };
+module.exports = { WITHDRAWAL_ON, customerStatus, yearlySince, yearOnly, requestId, buildRequest, publicView, sendEmails };

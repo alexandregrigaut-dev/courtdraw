@@ -16,7 +16,7 @@ const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(
 
 const secs = iso => Date.parse(iso) / 1000, RealDate = Date, DAY = 86400;
 const START = secs('2027-01-10T10:00:00Z'), END = secs('2027-02-10T10:00:00Z'), NOW = '2027-01-20T10:00:00Z', YEAR_ON = secs('2028-01-20T10:00:00Z');
-let clock, users, subs, calls, card, mails, extra, lost;
+let clock, users, subs, calls, card, mails, letters, extra, lost, bill;
 globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [clock])); } static now() { return clock; } };
 
 const PRICES = { price_month: [600, 'month'], price_year: [4900, 'year'], price_club: [9900, 'year'] };
@@ -51,18 +51,19 @@ Module._load = function (request) {
     },
     invoices: {
       createPreview: async p => { calls.push(['preview', p]); return invoice(p); },
-      retrieve: async id => ({ id, object: 'invoice', status: 'open', billing_reason: 'subscription_update', hosted_invoice_url: 'https://invoice.stripe.com/i/acct_1/test_1' }),
+      retrieve: async id => bill ? { ...structuredClone(bill), id } : ({ id, object: 'invoice', status: 'open', billing_reason: 'subscription_update', hosted_invoice_url: 'https://invoice.stripe.com/i/acct_1/test_1' }),
       voidInvoice: async id => { calls.push(['void', id]); subs[0].pending_update = null; return { id, status: 'void' }; },
     },
   });
+  if (request === 'resend') return { Resend: class { emails = { send: async m => { letters.push(m); return { data: { id: 'e' }, error: null }; } }; } };
   if (request !== 'firebase-admin') return load.apply(this, arguments);
-  const ref = id => ({ id, get: async () => ({ exists: !!users[id], data: () => structuredClone(users[id]) }), update: async p => Object.assign(users[id], p), set: async p => Object.assign(users[id], p) });
+  const ref = id => ({ id, get: async () => ({ exists: !!users[id], data: () => structuredClone(users[id]) }), update: async p => Object.assign(users[id], p), set: async p => Object.assign(users[id] ??= {}, p) });
   return { apps: [{}], credential: { cert: () => ({}) }, auth: () => ({ verifyIdToken: async t => { if (t !== 'good') throw new Error('bad'); return { uid: 'u1', email: 'coach@x.com' }; } }),
     firestore: Object.assign(() => ({ collection: () => ({ doc: ref, where: (f, _, v) => ({ limit: () => ({ get: async () => { const docs = Object.keys(users).filter(id => users[id][f] === v).map(id => ({ id, data: () => structuredClone(users[id]), ref: ref(id) })); return { empty: !docs.length, docs }; } }) }) }) }), { FieldValue: { delete: () => null } }) };
 };
-globalThis.fetch = async (_, { body }) => { mails.push(JSON.parse(body).template); return { ok: true, status: 200, text: async () => '' }; };
-const { handler } = require(path.join(ROOT, 'netlify/functions/change-to-yearly.js')), webhook = require(path.join(ROOT, 'netlify/functions/webhook.js')).handler;
-function world(...list) { clock = RealDate.parse(NOW); users = { u1: { email: 'coach@x.com', plan: 'pro', stripeCustomerId: 'cus_1' } }; subs = list.length ? list : [subscription()]; calls = []; mails = []; card = 'good'; extra = 0; lost = false; }
+globalThis.fetch = async (_, { body }) => { mails.push(JSON.parse(body).template); await send({ httpMethod: 'POST', headers: { 'x-internal-secret': 's' }, body }); return { ok: true, status: 200, text: async () => '' }; };
+const { handler } = require(path.join(ROOT, 'netlify/functions/change-to-yearly.js')), webhook = require(path.join(ROOT, 'netlify/functions/webhook.js')).handler, send = require(path.join(ROOT, 'netlify/functions/send-email.js')).handler;
+function world(...list) { clock = RealDate.parse(NOW); users = { u1: { email: 'coach@x.com', plan: 'pro', stripeCustomerId: 'cus_1' } }; subs = list.length ? list : [subscription()]; calls = []; mails = []; letters = []; bill = null; card = 'good'; extra = 0; lost = false; }
 const ask = async (body, token = 'good') => { const r = await handler({ httpMethod: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(body) }); return r.statusCode === 200 ? JSON.parse(r.body) : r.statusCode; };
 const did = what => calls.filter(([w]) => w === what);
 
@@ -134,9 +135,35 @@ test('the emails about a renewal stay as they are', async () => {
   world(subscription({ status: 'past_due' })); await failed({ billing_reason: 'subscription_cycle' }); same(mails, ['paymentFailedFinal'], 'renewal');
   world(subscription({ status: 'past_due' })); await failed(); same(mails, ['paymentFailedFinal'], 'a change that left the plan unpaid');
 });
-test('paid: still Pro, and no welcome again', async () => {
-  world(); await webhook({ headers: { 'stripe-signature': 's' }, body: JSON.stringify({ id: 'evt_2', type: 'customer.subscription.updated', created: clock / 1000, data: { object: subscription({}, 'price_year'), previous_attributes: { items: { data: [{ id: 'si_1', price: price('price_month') }] }, billing_cycle_anchor: START } } }) });
-  same([mails, users.u1.plan], [[], 'pro'], 'after');
+// Stripe says it when the payment is in: the new price, a year from now on, and what was there before.
+const changed = ({ from = 'price_month', to = 'price_year', over = {} } = {}) => { const s = subscription({ latest_invoice: 'in_1', ...over }, to); Object.assign(s.items.data[0], { current_period_start: secs(NOW), current_period_end: YEAR_ON });
+  return webhook({ headers: { 'stripe-signature': 's' }, body: JSON.stringify({ id: 'evt_2', type: 'customer.subscription.updated', created: clock / 1000, data: { object: s, previous_attributes: { items: { data: [{ id: 'si_1', price: price(from) }] }, billing_cycle_anchor: START } } }) }); };
+const paidBill = (more = {}) => { const b = invoice({ subscription_details: { proration_date: secs(NOW) } }); return { ...b, status: 'paid', amount_paid: b.amount_due, ...more }; };
+test('paid: still Pro, no welcome again, and one email with the payment, the price and the 14 days, word for word', async () => {
+  world(); bill = paidBill(); await changed(); same([mails, users.u1.plan, users.u1.yearlySince, users.u1.yearlyPaid], [['yearlyStarted'], 'pro', '2027-01-20T10:00:00.000Z', '€44.94'], 'after');
+  const [m] = letters, flat = s => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]*>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
+  same([m.to, m.subject], ['coach@x.com', 'Your CourtDraw Pro plan is now yearly'], 'to');
+  const SAYS = ['You are on the yearly plan', 'Thank you. Your payment of €44.94 is in, and your year starts today. That is €49 for the year, less €4.06 for what was left of your month.', 'Everything you saved is still there, and nothing changes in the app.',
+    'YOUR SUBSCRIPTION', 'Plan: CourtDraw Pro', 'Price: €49 every year', 'Next payment: 20 January 2028', 'To cancel: in the app, account menu, Manage billing. You keep Pro until the end of the time you paid for.',
+    'Until 3 February 2027 you can also withdraw from the contract, without giving a reason, and get a full refund of the yearly payment:', "You're receiving this because you changed your CourtDraw Pro plan to yearly."];
+  for (const [what, text] of [['html', flat(m.html)], ['text', m.text.replace(/\s+/g, ' ')]]) { let at = 0; for (const s of SAYS) { const i = text.indexOf(s, at); assert(i >= 0, `${what}: ${s}\n${text}`); at = i; } assert(!/undefined|null|NaN/.test(text), what); }
+  assert(m.html.includes('href="https://courtdraw.app/withdraw"') && m.text.includes('https://courtdraw.app/withdraw'), 'the way to withdraw');
+});
+test('told twice by Stripe it is one email, and a later change gets its own', async () => {
+  world(); bill = paidBill(); await changed(); await changed(); same(mails, ['yearlyStarted'], 'twice');
+  users.u1.yearlySince = '2026-01-20T10:00:00.000Z'; await changed(); same([mails.length, users.u1.yearlySince], [2, '2027-01-20T10:00:00.000Z'], 'later');
+});
+test('something else on the invoice: what was paid, without a sum that does not add up', async () => {
+  world(); extra = -200; bill = paidBill(); await changed(); assert(letters[0].text.includes('Your payment of €42.94 is in, and your year starts today.') && !letters[0].text.includes('less €'), letters[0].text);
+});
+test('no answer from Stripe about the invoice: nothing is said, and Stripe tells us again until it is known', async () => {
+  world(); bill = { get status() { throw new Error('no connection'); } }; let threw = false; try { await changed(); } catch { threw = true; }
+  same([threw, mails, users.u1.yearlySince], [true, [], undefined], 'no answer'); bill = paidBill(); await changed(); same([mails, users.u1.yearlySince, users.u1.yearlyPaid], [['yearlyStarted'], '2027-01-20T10:00:00.000Z', '€44.94'], 'told again');
+});
+test('an invoice that is still open: no email that says it is paid', async () => { world(); await changed(); same([mails, users.u1.yearlySince], [[], '2027-01-20T10:00:00.000Z'], 'after'); });
+test('no such email for any other change', async () => {
+  for (const [what, o] of [['in the trial', { over: { status: 'trialing', trial_end: END } }], ['unpaid', { over: { status: 'past_due' } }], ['yearly before', { from: 'price_year' }], ['back to monthly', { from: 'price_year', to: 'price_month' }], ['to Club', { to: 'price_club' }]]) {
+    world(); bill = paidBill(); await changed(o); assert(!mails.includes('yearlyStarted') && !users.u1.yearlySince, `${what}: ${mails}`); }
 });
 
 let passed = 0;

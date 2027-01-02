@@ -129,7 +129,7 @@
 
   <form id="step-form" method="post" hidden novalidate>
     <h1 tabindex="-1">Withdraw from contract</h1>
-    <p>You can withdraw from your Pro or Club subscription within 14 days, without giving a reason. You then get a full refund. <a href="/terms#withdrawal">Read the terms</a>.</p>
+    <p><span id="form-says">You can withdraw from your Pro or Club subscription within 14 days, without giving a reason. You then get a full refund.</span> <a href="/terms#withdrawal">Read the terms</a>.</p>
     <div class="card">
       <dl><dt>Contract</dt><dd id="contract"></dd></dl>
       <label for="email">Account, and where we send the confirmation</label>
@@ -144,7 +144,7 @@
 
   <section id="step-late" hidden>
     <h1 tabindex="-1">Withdraw from contract</h1>
-    <p>This form is for the first 14 days of a subscription. Yours started on <span id="late-start"></span>.</p>
+    <p id="late-says"></p>
     <p>To stop the next payment, use Manage billing in the app. You keep your plan until the end of the period.</p>
   </section>
 
@@ -173,7 +173,7 @@
       </dl>
       <p id="done-sent">We sent a confirmation to <strong class="mail"></strong>.</p>
       <p id="done-late">The confirmation email to <strong class="mail"></strong> has not gone out yet. We keep trying. Please keep a picture of this page.</p>
-      <p>If you withdraw within the 14-day period, we cancel your subscription and refund everything you paid for it. We write to you when that is done.</p>
+      <p>If you withdraw within <span id="done-days">the 14-day period</span>, we cancel your subscription and refund <span id="done-back">everything you paid for it</span>. We write to you when that is done.</p>
     </div>
     <a class="btn plain" href="/app">Back to the app</a>
   </section>
@@ -235,6 +235,7 @@
     $('done-id').textContent = request.id;
     $('done-sent').hidden = !request.emailSent;
     $('done-late').hidden = request.emailSent;
+    if (request.yearOnly) { $('done-days').textContent = '14 days of the change to yearly'; $('done-back').textContent = request.yearlyPaid ? `the ${request.yearlyPaid} you paid for the year` : 'your yearly payment in full'; }
     show('done');
   }
 
@@ -267,9 +268,12 @@
     else {
       const me = await call('GET');
       const plan = { pro: 'CourtDraw Pro', club: 'CourtDraw Club' }[me.plan] || 'CourtDraw subscription';
-      const start = me.subscribedAt ? new Date(me.subscribedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-      contract = plan + (start ? ', started on ' + start : '');
-      $('late-start').textContent = start;
+      const day = iso => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+      const start = day(me.subscribedAt), yearly = day(me.yearlySince);   // the day they changed from monthly
+      contract = plan + (start ? ', started on ' + start : '') + (yearly ? ', yearly since ' + yearly : '');
+      const until = me.yearlySince ? day(Date.parse(me.yearlySince) + 14 * 864e5) : '';
+      if (me.yearOnly) $('form-says').textContent = `You changed to yearly on ${yearly}. You can withdraw until ${until}, without giving a reason. You then get a full refund of ${me.yearlyPaid ? `the ${me.yearlyPaid} you paid for the year` : 'your yearly payment'}.`;
+      $('late-says').textContent = yearly ? `This form is for the first 14 days after a change to yearly. Yours was on ${yearly}, so the last day was ${until}.` : `This form is for the first 14 days of a subscription. Yours started on ${start}.`;
       $('contract').textContent = $('c-contract').textContent = contract;
       $('c-plan').textContent = plan;
       $('email').value = $('c-email').textContent = me.email || '';
@@ -279,7 +283,7 @@
         : 'There is no Pro or Club subscription on ' + (me.email || 'this account') + '. If you subscribed with another account, sign out and sign in with that one.';
       if (!me.customer) show('none', false);
       else if (me.request) done(me.request);
-      else show(after14Days(me.subscribedAt) ? 'late' : 'form', false);
+      else show(after14Days(me.yearlySince || me.subscribedAt) ? 'late' : 'form', false);
     }
   } catch (e) { console.error(e); show('error', false); }
 </script>

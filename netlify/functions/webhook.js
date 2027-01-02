@@ -6,7 +6,7 @@ const { sendGa4Event } = require('./_ga4');
 const { recordEmailFailure } = require('./_email-budget');
 const { highestLivePlan, isEnding } = require('./_subscription-state');
 const { linkCustomer, reportSecondSubscription } = require('./_two-subscriptions');
-const { formatMoney, formatDate, trialFacts } = require('./_trial-facts');
+const { formatMoney, formatDate, trialFacts, yearlyFacts } = require('./_trial-facts');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -535,6 +535,27 @@ exports.handler = async (event) => {
             }
           }
         }
+      }
+    }
+
+    // 5. From monthly to yearly (change-to-yearly.js). Stripe puts the new price on
+    //    only when the payment is in. The 14 days to withdraw count from here, so
+    //    the day and what was paid are written down for withdraw.js.
+    const now = sub.items && sub.items.data && sub.items.data[0], before = prev.items && prev.items.data && prev.items.data[0];
+    if (sub.status === 'active' && before && before.price && before.price.id === process.env.STRIPE_PRICE_ID_PRO_MONTHLY
+      && now && now.price && now.price.id === process.env.STRIPE_PRICE_ID_PRO_YEARLY) {
+      const snap = await db.collection('users').where('stripeCustomerId', '==', sub.customer).limit(1).get();
+      const since = new Date((now.current_period_start || stripeEvent.created) * 1000).toISOString();
+      if (!snap.empty && snap.docs[0].data().yearlySince !== since) {   // told twice: one email
+        const userData = snap.docs[0].data();
+        // No answer from Stripe is an error here: it sends the event again, and then
+        // the amount is known. Nothing is written down or said before that.
+        const invoice = await stripe.invoices.retrieve(sub.latest_invoice);
+        const paid = invoice.status === 'paid', facts = yearlyFacts(sub, since, invoice);
+        await snap.docs[0].ref.update({ yearlySince: since, yearlyPaid: paid ? facts.paid : null });
+        if (!paid) console.error(`[yearly] ${sub.id}: the invoice is ${invoice.status}, no email`);
+        const userEmail = paid && await resolveUserEmail(userData, sub.customer);
+        if (userEmail) await sendEmail('yearlyStarted', userEmail, { facts });
       }
     }
 
