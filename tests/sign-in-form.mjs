@@ -68,7 +68,7 @@ async function open(firebase, query = '') {
   const page = await ctx.newPage();
   page.on('request', r => { if (r.isNavigationRequest()) seen.addresses.push(r.method() + ' ' + r.url().replace(BASE, '')); });
   await page.goto(BASE + '/login.html' + query, { waitUntil: 'commit' });
-  await page.waitForSelector('#signin-btn');
+  await page.waitForSelector('#signin-btn', { state: 'attached' });
   return { ctx, page, seen };
 }
 const signIn = async (page, email = 'coach@example.test') => { await page.fill('#signin-email', email); await page.fill('#signin-password', 'example-1'); await page.press('#signin-password', 'Enter'); };
@@ -140,6 +140,18 @@ for (const [name, link] of [['at the top', 'main .card > a:first-of-type'], ['be
 test('no link of this page has a handler that the live page would break', async () => {
   const html = fs.readFileSync(path.join(ROOT, 'login.html'), 'utf8'), bad = (html.match(/<a\s[^>]*>/g) || []).filter(t => /\son\w+="[^"]*'/.test(t)); assert(!bad.length, bad.map(t => t.slice(0, 60)).join());
   const { ctx, page } = await open('never'); for (const sel of ['main .card > a:first-of-type', '.club-code']) { const look = () => page.locator(sel).evaluate(e => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderColor, c.color].join(); }), before = await look(); await page.hover(sel); await page.waitForTimeout(300); assert(await look() !== before, `${sel} does not answer to the pointer`); } await ctx.close();
+});
+
+// Who chose a plan comes here to buy it: no way around the account, Google first, as in the app.
+test('with a chosen plan: Google above the form, all of it on the first screen of a phone, and no way without an account', async () => {
+  const login = fs.readFileSync(path.join(ROOT, 'login.html'), 'utf8'), plans = [...login.match(/const PLANS = new Map\(([\s\S]*?)\);/)[1].matchAll(/\['(\w+)',/g)].map(m => m[1]); assert(plans.length === 4, plans.join());
+  for (const plan of plans) for (const [width, height] of [[390, 664], [360, 640], [820, 1180]]) {
+    const { ctx, page } = await open(0, `?checkout=${plan}`); await page.setViewportSize({ width, height }); await page.waitForFunction(() => /Google/.test(document.getElementById('google-btn').textContent) && /trial/.test(document.querySelector('h1').textContent));
+    for (const tab of ['signup', 'signin']) { await page.click(`#tab-${tab}`); const at = await page.evaluate(t => ['google-btn', `${t}-email`, `${t}-password`, `${t}-btn`].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.height > 40 ? [r.top, r.bottom] : [NaN, NaN]; }).flat(), tab);
+      assert(at.every((y, i) => y > (at[i - 1] ?? 0) && y <= height), `${plan}, ${width}, ${tab}: ${at.map(Math.round)}`); assert(!await page.locator('text=Continue without account').first().isVisible() && !await page.locator('.btn-guest').isVisible(), 'the way without an account'); assert(await page.locator('.divider:visible').count() === 1, 'one line with "or"'); }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'too wide'); await ctx.close();
+  }
+  for (const query of ['', '?mode=signup', '?checkout=other']) { const { ctx, page } = await open(0, query); await page.waitForTimeout(300); const [form, google] = await page.evaluate(() => ['form-signin', 'google-btn'].map(id => [...document.querySelectorAll('.card *')].indexOf(document.getElementById(id)))); assert(google > form && await page.locator('.just-draw').isVisible() && await page.locator('.btn-guest').isVisible(), `${query}: the page as it was`); await ctx.close(); }
 });
 
 let passed = 0, failed = 0;

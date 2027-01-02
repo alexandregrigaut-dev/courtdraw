@@ -40,6 +40,9 @@
     for (const i of moving) seen.observe(boardOf(i));
   }
 
+  // In the browser inside Facebook or Instagram "Print" may do nothing: there the lesson goes
+  // to the computer first.
+  if (window.sendLink?.inApp) { const word = $('#print').firstChild; word.data = word.data.replace('Print', 'Send to my computer to print'); }
   if (lesson.locked) return locked();
   // For who has no Pro the buttons lead to what Pro gives. Nobody is told to pay before it
   // is known what they have, or when it could not be found out.
@@ -133,10 +136,11 @@
   const ICONS = { warmup: '🔥', finish: '💬' };
   const board = {
     escHtml: v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), sessionsKey: () => 'courtdraw_lesson_sessions',
-    blockPlay: p => (p.libraryId ? p : null), blockName: p => p.name, mayWatch: () => true, planUnknown: () => false,
+    blockPlay: p => (p.libraryId ? p : null), blockName: p => p.name, blockWords: p => p.note || '', mayWatch: () => true, planUnknown: () => false,
     stepsOf: id => ({ inApp: true, free: true, href: id }), _stepsPage: async id => Number(id.slice(7)), stepsFrom: i => ({ moves: parts[i].moves, read: parts[i].read, drawings: copies(i) }),
     fitDrawing, showToast: () => {}, screenOf: () => document.fullscreenElement || document.webkitFullscreenElement, sessionBuilder: { iconOf: kind => ICONS[kind] || '' },
     setPageColor: () => {},   // this page has the color of the class view
+    countSession: () => {},   // a lesson is not one of their training sessions
   };
   // On a large screen the sentence of the step that moves stands beside the drawing, as in the film.
   let view = null;
@@ -149,7 +153,11 @@
     const s = document.createElement('script');
     s.src = '/src/session-run.js'; s.onload = () => {
       const move = window.playMotion; window.playMotion = o => move(o.svgs[0].closest('.sr-stage') ? sayStep(o) : o);
-      $('#session-run .sr-name').insertAdjacentHTML('afterend', '<p class="sr-step"></p>'); done();
+      $('#session-run .sr-name').insertAdjacentHTML('afterend', '<p class="sr-step"></p>');
+      // However it closes, the button that opened it has the focus again.
+      const box = $('#session-run'); let open = false;
+      new MutationObserver(() => { const was = open; open = box.classList.contains('open'); if (was && !open) $('#show').focus(); }).observe(box, { attributes: true, attributeFilter: ['class'] });
+      done();
     }; s.onerror = () => { view = null; s.remove(); failed(); };
     document.body.append(s);
   });
@@ -157,12 +165,17 @@
     rest();
     try { if (!window.sessionRun) await classView(); } catch { return alert('The class view did not load. Check your connection.'); }
     const plays = parts.map((p, i) => ({ kind: p.kind, name: p.title, duration: p.minutes, note: p.class, ...(p.moves && { kind: '', libraryId: `lesson-${i}` }) }));
-    sessionRun.start({ id: 'lesson', ts: 0, name: lesson.name, plays }, false, { word: 'Close', act: () => $('#show').focus() });
+    sessionRun.start({ id: 'lesson', ts: 0, name: lesson.name, plays }, false, {});   // not a training of theirs: nothing is kept, and the last button closes it
   };
   // Loaded before it is asked for: the whole screen opens only right after a tap.
   const early = () => setTimeout(() => classView().catch(() => {}), 300);
   if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
 
   // ── Print ──
-  $('#print').onclick = () => { rest(); window.print(); };
+  const print = $('#print');
+  print.onclick = () => { rest(); window.print(); };
+  if (window.sendLink?.inApp) sendLink({ button: print, url: `https://courtdraw.app${location.pathname}`, title: lesson.name, say: text => {
+    if (!$('.plan-says')) $('.do').insertAdjacentHTML('afterend', '<p class="plan-says" role="status"></p>');
+    $('.plan-says').textContent = text;
+  } });
 })();
