@@ -30,7 +30,7 @@ function watch(browser) {
 const look = () => new Promise(done => {
   let frames = 0; const count = () => { frames++; requestAnimationFrame(count); }; count();
   setTimeout(() => done(JSON.stringify({
-    frames, seen: document.visibilityState, least: window.__least?.() ?? null, focus: document.hasFocus(), size: [innerWidth, innerHeight],
+    frames, seen: document.visibilityState, least: window.__least?.() ?? null, focus: document.hasFocus(), size: [innerWidth, innerHeight], at: location.pathname + location.search.slice(0, 60), share: document.body.classList.contains('share-view'),
     open: [...document.querySelectorAll('.open, .visible')].map(e => e.id || e.className).slice(0, 12),
     moving: document.getAnimations().map(a => `${a.effect?.target?.id || a.effect?.target?.className} ${a.playState}`).slice(0, 12),
   })), 1000);
