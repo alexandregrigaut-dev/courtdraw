@@ -147,7 +147,7 @@ test('with a plan in the address Google stands first, both ways are on the first
     assert(JSON.stringify(before) === JSON.stringify(at), `${what}: it moved: ${JSON.stringify([before, at])}`);
     assert(at.google && at.google.bottom < at.tabs.top && at.tabs.bottom < at.mail.top && at.google.high >= 44 && at.mail.high >= 44 && at.go.high >= 44, `${what}: ${JSON.stringify(at)}`);
     if (size[0] < 500) assert(at.go.bottom <= size[1] && at.says.top >= 0, `${what}: below the first screen: ${JSON.stringify(at)}`);
-    assert(says.endsWith(TAIL) && /€0 today/.test(says) && /about £/.test(says) && at.guest, `${what}: ${says}`);
+    assert(says.endsWith(TAIL) && /€0 today/.test(says) && /about £/.test(says) && !at.guest && !at.skip, `${what}: ${says}`);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${what}: too wide`);
     await page.evaluate(() => document.getElementById('google-btn').focus()); await page.keyboard.press('Tab'); assert(['tab-signin', 'tab-signup'].includes(await page.evaluate(() => document.activeElement.id)) || browser.browserType().name() === 'webkit', `${what}: the order by keyboard`);
     assert(await page.evaluate(() => [...document.querySelectorAll('#form-signup input')].every(i => i.labels?.length || i.getAttribute('aria-label') || i.closest('.terms-row'))), `${what}: a field without a name`); await ctx.close();

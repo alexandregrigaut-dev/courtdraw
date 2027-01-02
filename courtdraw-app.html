@@ -8008,7 +8008,7 @@ function openCourtPaywall(freeName, wanted = state.courtId) {
     attempted_court: wanted || '',
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
-  const name = courtWords(wanted), low = t => (/^(American|Australian|Gaelic)/.test(t) ? t : t[0].toLowerCase() + t.slice(1));
+  const name = courtWords(wanted), low = t => (/^(American|Australian|Gaelic)/.test(t) ? t : t.toLowerCase());
   showPaywall(['🏟', `Draw on the ${name} Court`], `${freeName ? courtWords(freeName) : 'Your first court'} stays yours, free. Pro opens ${low(name)} and all other courts.`, 'courts');
   sayThen(`the ${name} court`);
   // That court on top: the first step of a free play, or only its players.
