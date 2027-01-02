@@ -544,7 +544,8 @@ body.portrait-mode .bs-words { flex: 1; }
 #court-search:focus { border-color: var(--accent); }
 .ft-tool { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; padding: 12px; margin-bottom: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; }
 .ft-tool img { width: 100%; height: auto; border-radius: 8px; }
-.ft-tool strong { font-size: 16px; }
+.ft-tool strong { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.ft-tool strong img { flex: none; width: 32px; border-radius: 0; }
 .ft-tool p { margin: 2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--text2); }
 .ft-tool a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; text-decoration: none; }
 #follow-list p { margin-bottom: 12px; font-size: 14px; color: var(--text2); }
@@ -2905,7 +2906,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="ft-tool" id="ft-match-day">
         <img src="/assets/tools/match-day.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <strong>Match Day</strong>
+          <strong><img src="/match-day/app/icons/small-v2.svg" width="32" height="32" alt="" loading="lazy">Match Day</strong>
           <p>Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.</p>
           <a class="btn-accent" id="ft-match-day-link" href="/match-day/" target="_blank" rel="noopener" onclick="openedTool('match_day', 'board')">Open Match Day</a>
         </div>
@@ -2913,7 +2914,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="ft-tool" id="ft-match-chart">
         <img src="/assets/tools/match-chart.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <strong>Match Chart</strong>
+          <strong><img src="/assets/tools/match-chart-small.svg" width="32" height="32" alt="" loading="lazy">Match Chart</strong>
           <p>Chart a tennis match point by point and send the numbers to the coach.</p>
           <a class="btn-accent" href="/match-chart" target="_blank" rel="noopener noreferrer" onclick="openedTool('match_chart', 'board')">Open Match Chart</a>
         </div>
