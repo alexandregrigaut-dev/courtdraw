@@ -113,6 +113,7 @@
     .sp-hero-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .sp-hero-fine { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
     .breadcrumb { padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
     .breadcrumb-nav { display: block; }
     .bc-list { list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }
     .bc-list li + li::before { content: '/'; color: var(--border2); }
@@ -177,6 +178,8 @@
     #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
     .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
     @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
+    .pl-train { margin-top: 4px; }
+    .pl-train a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
     .pl-free a { display: inline-flex; align-items: center; gap: 0.28em; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
@@ -344,6 +347,7 @@
           <a class="btn" id="pl-watch" href="/app?play=football_build_up&watch=1" aria-label="Watch it move in CourtDraw, part of Pro"><span>Watch it move in CourtDraw</span><b class="pl-pro">Pro</b></a>
           <p class="pl-lines"><span class="run">Run</span><span class="pass">Pass</span></p>
         </div>
+        <p class="pl-train"><a href="/app?training=1&add=football_build_up" onclick="gtag('event', 'button_use', { button: 'play_to_training', play_id: 'football_build_up' })">Put this play into a training, free</a></p>
         <p class="pl-free">Free to watch: <a href="/plays/football/overlapping-full-back/">Overlapping Full-Back</a> <a href="/plays/football/give-and-go/">Give-and-Go (One-Two)</a></p>
       </div>
       <div class="pl-side">
@@ -433,7 +437,7 @@
 </svg></div>
           CourtDraw
         </a>
-        <p>The tactics board for every coach. Draw plays for 33 sports in your browser — free, fast, and offline-ready.</p>
+        <p>The tactics board for every coach. Draw plays for 34 sports in your browser — free, fast, and offline-ready.</p>
       </div>
       <div class="footer-col">
         <h3>Sports</h3>

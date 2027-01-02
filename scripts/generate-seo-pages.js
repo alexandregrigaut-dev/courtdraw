@@ -2,7 +2,7 @@
 // scripts/generate-seo-pages.js
 // Generates all per-sport SEO landing pages for CourtDraw.
 // Run: node scripts/generate-seo-pages.js
-// Output: <slug>-tactics-board/index.html (×33 pages) + sports/index.html + sitemap.xml update.
+// Output: <slug>-tactics-board/index.html (×34 pages) + sports/index.html + sitemap.xml update.
 
 'use strict';
 const fs = require('fs');
@@ -268,37 +268,34 @@ const SPORTS = [
     name: 'Table Tennis',
     primaryKeyword: 'table tennis tactics board',
     title: 'Table Tennis Tactics Board — Draw Plays | CourtDraw',
-    metaDesc: 'Free online table tennis tactics board for coaches. Draw serve patterns, loop-kill setups, backhand flick tactics, and footwork patterns. Works on iPad.',
+    metaDesc: 'Free online table tennis tactics board for coaches. Draw serve patterns, loop-kill setups, backhand flick tactics, and footwork patterns.',
     h1: 'Table Tennis Tactics Board',
     emoji: '🏓',
     courtIds: [['table_tennis', 'Table Tennis Court']],
     primaryCourtId: 'table_tennis',
     family: 'racquet',
     plays: false,
-    intro: `<p>Table tennis tactics happen at a pace where spoken coaching can't keep up. Before and after each session, CourtDraw lets you diagram serve patterns, explain why the cross-table pendulum serve opens a forehand loop opportunity, and show the footwork triangle that lets players cover both wings efficiently. Visual coaching closes the gap between knowing a tactic and executing it.</p>`,
+    intro: `<p>Table tennis tactics happen at a pace where spoken coaching can't keep up. Before and after each session, CourtDraw lets you diagram serve patterns, show where the return of a pendulum serve usually goes, and show the footwork triangle that lets players cover both wings efficiently.</p>`,
     body: `<h2>Serve and Service Return Tactics</h2>
-<p>In table tennis, roughly 40% of points are determined directly by the serve and the first two or three shots. A coach who doesn't diagram serve patterns is leaving points on the table. The three key serves to illustrate:</p>
+<p>Many rallies in table tennis are short, so the serve and the next two shots deserve their own drawing. Three serves to start with, for a right-hander against a right-hander:</p>
 <ul>
-<li><strong>Pendulum serve</strong> — sidespin serve using a pendulum swing motion, contact from right-to-left producing heavy left-sidespin; returners must adjust blade angle and aim toward the server's backhand to cancel the spin.</li>
-<li><strong>Reverse pendulum</strong> — identical windup but contact from left-to-right producing reverse sidespin; returners expecting the pendulum are caught completely off guard.</li>
-<li><strong>Short push to the crossover point</strong> — targeting the opponent's crossover zone (elbow) with a short, heavy backspin serve forces a cramped response.</li>
+<li><strong>Pendulum serve</strong> — a sidespin serve, usually from the backhand corner. The spin pulls the return towards the server's backhand, so the returner aims more to the server's forehand side.</li>
+<li><strong>Reverse pendulum</strong> — the same start with the opposite sidespin, so the return drifts to the other side. Draw both next to each other.</li>
+<li><strong>Short backspin serve</strong> — it would bounce twice on the other side, so the returner has to step in over the table and can hardly attack it.</li>
 </ul>
 <p>Diagram each serve's contact point, the resulting spin direction (arrows on the board), the likely return direction, and how the server should position for the third ball attack.</p>
-
 <h2>Third Ball Attack</h2>
-<p>The <strong>third ball attack</strong> is table tennis's equivalent of padel's net domination principle — it's the tactical framework that justifies serve selection. After a serve designed to elicit a specific return, the server loops or drives the third ball (their second shot) at the predetermined target. Draw the serve, the anticipated return trajectory, and the third ball placement in one connected diagram. Players immediately understand why the serve type and target are chosen together.</p>
-
+<p>The <strong>third ball attack</strong> is the reason to choose one serve and not another. After a serve designed to elicit a specific return, the server loops or drives the third ball at the predetermined target. Draw the serve, the anticipated return trajectory, and the third ball placement in one connected diagram.</p>
 <h2>Forehand Loop and Loop-Kill Sequences</h2>
-<p>The loop — a heavy topspin stroke that accelerates off the table edge — is modern table tennis's dominant attacking stroke. Coaching the loop tactically means showing when to loop and where to aim:</p>
+<p>The loop, a stroke with heavy topspin that dips onto the table and kicks forward after the bounce, is modern table tennis's dominant attacking stroke. Coaching the loop tactically means showing when to loop and where to aim:</p>
 <ul>
-<li><strong>Opening loop</strong> — looping the first backspin ball, usually targeting the wide backhand or the crossover point at medium pace to establish the rally.</li>
+<li><strong>Opening loop</strong> — looping the first backspin ball, to the wide backhand or at the elbow, with more spin than speed.</li>
 <li><strong>Accelerating loop (kill)</strong> — following the opening loop with a faster, flatter loop aimed at the same side or crossing over to the wide forehand.</li>
 <li><strong>Loop vs block pattern</strong> — diagram the looper's footwork positioning and the blocker's counter-strategy of redirecting at sharp angles.</li>
 </ul>
-
 <h2>Footwork and Coverage</h2>
-<p>Show the <strong>two-step side shuffle</strong> and the <strong>in-out footwork</strong> (forward for short balls, backward for long) as positioning arrows from the ready position. Players who see the footwork pattern mapped on a court understand the concept far more quickly than those who only hear "stay low and balanced."</p>
-<p>Diagram the <strong>coverage triangle</strong>: a player's optimal ready position covers the backhand side, the crossover zone, and the forehand side with roughly equal time to reach each. Moving this triangle forward (aggressive) versus backward (defensive) completely changes the tactical nature of a player's game.</p>`,
+<p>Show the <strong>two-step side shuffle</strong> and the <strong>in-out footwork</strong> (forward for short balls, backward for long) as positioning arrows from the ready position. A drawing shows the length and the direction of each step, which "stay low and balanced" does not.</p>
+<p>Diagram the <strong>coverage triangle</strong>: a player's optimal ready position covers the backhand side, the crossover zone, and the forehand side with roughly equal time to reach each. Moving this triangle forward (aggressive) versus backward (defensive) changes which shots a player can take early.</p>`,
     faqSport: 'table tennis',
   },
 
@@ -307,37 +304,33 @@ const SPORTS = [
     name: 'Racquetball',
     primaryKeyword: 'racquetball tactics board',
     title: 'Racquetball Tactics Board — Draw Plays | CourtDraw',
-    metaDesc: 'Free online racquetball tactics board for coaches. Draw ceiling ball patterns, pinch shots, Z-ball strategy, and center-court control. Works on iPad.',
+    metaDesc: 'Free online racquetball tactics board for coaches. Draw ceiling ball patterns, pinch shots, Z-ball strategy, and center-court control.',
     h1: 'Racquetball Tactics Board',
     emoji: '🎾',
     courtIds: [['racquetball', 'Racquetball Court']],
     primaryCourtId: 'racquetball',
     family: 'racquet',
     plays: false,
-    intro: `<p>Racquetball's four walls make tactical instruction uniquely complex — shots change direction twice before landing, and verbal description of a pinch-to-back-wall pattern leaves players guessing. CourtDraw's racquetball board lets you diagram wall interactions, show the ideal landing zones for kill shots and ceiling balls, and map the center-court position that controls every rally.</p>`,
+    intro: `<p>Racquetball's four walls make tactical instruction uniquely complex — a pinch touches two walls before it comes back, and that is hard to follow in words. CourtDraw's racquetball board lets you diagram wall interactions, show where kill shots and ceiling balls come down, and map the center-court position that controls every rally.</p>`,
     body: `<h2>Center Court Control</h2>
-<p>The <strong>center court position</strong> in racquetball — roughly five feet behind the short line in the middle of the court — is the tactical equivalent of squash's T-position. From here, a player can reach any corner of the court in the fewest possible steps. Every shot in racquetball should either be hit from center court or should force the opponent out of center court so you can occupy it. Draw this zone on CourtDraw and it immediately clarifies why players should return there after every exchange.</p>
-
+<p>The <strong>center court position</strong> in racquetball — roughly five feet behind the short line in the middle of the court — is the tactical equivalent of squash's T-position. From here, a player can reach any corner of the court in the fewest possible steps. Every shot should either be hit from center court or force the opponent out of center court so you can occupy it. Draw this zone on CourtDraw and it immediately clarifies why players should return there after every exchange.</p>
 <h2>Kill Shots and Pinch Shots</h2>
-<p>The <strong>kill shot</strong> — aimed at the front wall as low as possible so it barely rebounds and "dies" before the opponent can retrieve it — is racquetball's most decisive weapon. Coaches should diagram the three main kill shot types:</p>
+<p>The <strong>kill shot</strong> — aimed at the front wall as low as possible so it barely rebounds and dies before the opponent can retrieve it — is racquetball's most decisive weapon:</p>
 <ul>
 <li><strong>Straight kill</strong> — front wall target just above the floor, rebounding straight back along the same wall.</li>
 <li><strong>Cross-court kill</strong> — angled into the opposite side of the front wall to die in the opposite corner.</li>
-<li><strong>Pinch shot</strong> — aimed at the side wall near the front corner so it hits side wall first, then front wall at a very low height; the resulting short, low rebound is almost impossible to retrieve.</li>
+<li><strong>Pinch shot</strong> — aimed at the side wall near the front corner so it hits side wall first, then front wall at a very low height; the ball comes back short and low, away from an opponent who waits behind you.</li>
 </ul>
-<p>For each, diagram the contact point, the wall target (including the specific height), and the expected rebound path. Players who see this geometry beat players who only heard about it.</p>
-
+<p>For each, diagram the contact point, the place on the wall, and the way the ball comes back. The board shows the court from above, so add the height as a text.</p>
 <h2>Ceiling Ball Strategy</h2>
-<p>The <strong>ceiling ball</strong> is racquetball's defensive reset — hit high onto the ceiling so it bounces off the front wall and dies deep in the back court, forcing the opponent away from center court. It's the tactical equivalent of squash's length drive and serves the same purpose: prevent the opponent from attacking while you reclaim center position.</p>
-<p>Diagram the ceiling contact point (just past the front wall), the arc, and the intended landing zone in the back corners. Show how a ceiling ball aimed at the backhand corner creates a left-to-right footwork obligation for the opponent, while you recover to center court.</p>
-
+<p>The <strong>ceiling ball</strong> is racquetball's defensive reset — hit high onto the ceiling close to the front wall, so that it drops off the front wall, bounces high and comes down deep in the back court, forcing the opponent away from center court. Draw the point on the ceiling (just before the front wall), the bounce and the intended landing zone in the back corners. Draw the way your opponent has to run from center court to the backhand corner.</p>
 <h2>Z-Ball and Around-the-Wall Ball</h2>
-<p>Two advanced shots create unexpected rebound patterns that opponents struggle to read:</p>
+<p>Two advanced shots create unexpected rebound patterns:</p>
 <ul>
-<li><strong>Z-ball</strong> — hit high into the front wall near one corner, rebounds to the side wall, crosses the court, and hits the opposite side wall before dying near the back wall. The angled path is very difficult to anticipate.</li>
-<li><strong>Around-the-wall ball (AWB)</strong> — similar to the Z-ball but hit higher; rebounds from the front wall to the side wall, across the ceiling, and into the back corner.</li>
+<li><strong>Z-ball</strong> — hit high into the front wall near one corner, rebounds to the side wall, crosses the court, and reaches the opposite side wall near the back. It comes off that wall almost parallel to the back wall.</li>
+<li><strong>Around-the-wall ball (AWB)</strong> — hit high onto one side wall first, then the front wall, then the other side wall. It bounces in mid-court and ends in the back corner.</li>
 </ul>
-<p>These shots are most effective as passing shots when an opponent is camped at center court. Diagram the wall contact sequence and the final landing zone so players understand the geometry before attempting them in a game.</p>`,
+<p>Both are defensive shots: they move the opponent out of center court and give you time to take it. Diagram the wall contact sequence and the final landing zone so players know the path before they try it in a game.</p>`,
     faqSport: 'racquetball',
   },
 
@@ -353,29 +346,26 @@ const SPORTS = [
     primaryCourtId: 'beach_tennis',
     family: 'racquet',
     plays: false,
-    intro: `<p>Beach tennis combines the 2v2 geometry of padel with the speed of tennis on sand — where footing is unpredictable and overheads dominate. CourtDraw's beach tennis board lets you diagram the net positioning battle, show the lob-over-the-net-player pattern, and explain smash placement before your players set foot on the sand.</p>`,
+    intro: `<p>Beach tennis combines the 2v2 geometry of padel with the speed of tennis on sand — where the ball must not bounce and every step costs more. CourtDraw's beach tennis board lets you diagram the net positioning battle, show the lob-over-the-net-player pattern, and explain smash placement before your players set foot on the sand.</p>`,
     body: `<h2>Net Domination on Sand</h2>
-<p>Like padel, beach tennis rewards the pair that controls the net. With no walls to exploit, the net position is even more decisive — every exchange either keeps the net team attacking or forces them back with a successful lob. Coaching the net approach on sand requires diagramming different footwork patterns because lunges and splits behave differently on an unstable surface. Show players the shorter, choppier steps needed to maintain balance while pressing forward.</p>
-
+<p>Like padel, beach tennis rewards the pair that controls the net. The ball is played before it bounces, so every exchange either keeps the net team attacking or forces them back with a successful lob. Coaching the net approach on sand requires diagramming different footwork patterns because nobody pushes off as quickly in sand. Show players the shorter, choppier steps needed to maintain balance while pressing forward.</p>
 <h2>Overhead and Smash Placement</h2>
-<p>The overhead smash is the most decisive shot in beach tennis and the one that most differentiates advanced pairs. Diagram the three primary smash targets:</p>
+<p>The overhead smash is the most decisive shot in beach tennis. Diagram the three primary smash targets:</p>
 <ul>
 <li><strong>Body smash</strong> — aimed at the body of the opponent closer to the ball, forcing a cramped defensive block.</li>
-<li><strong>Wide angle smash</strong> — aimed sharply cross-court beyond the sideline; effective when both opponents are stacked centrally.</li>
+<li><strong>Wide angle smash</strong> — aimed sharply cross-court, close to the sideline; effective when both opponents are stacked centrally.</li>
 <li><strong>Down the middle</strong> — aimed between the two opponents to exploit the communication gap; most effective when the opponents' positioning is wide.</li>
 </ul>
-<p>For each, also draw the expected defensive response and how the smashing pair should follow up. A well-placed body smash usually produces a short, floating reply that invites a second, more aggressive smash.</p>
-
-<h2>Lob Defense and Reset</h2>
+<p>For each, also draw the expected defensive response and how the smashing pair should follow up.</p>
+<h2>Lob Defence and Reset</h2>
 <p>When pinned at the baseline by an aggressive net pair, the lob is the primary escape route. Teach players the two lob options:</p>
 <ul>
-<li><strong>Central deep lob</strong> — safest option; lands between the opponents and forces them both to move back, giving the defensive team time to advance.</li>
+<li><strong>Central deep lob</strong> — safest option; lands between the opponents and forces them both to move back.</li>
 <li><strong>Cross-court lob</strong> — more aggressive; if the net player crosses to intercept, it opens the down-the-line lane for a passing shot.</li>
 </ul>
-<p>Diagram both lob types and the simultaneous forward movement the lobbing pair should make while the opponents retreat. The timing of this advance is crucial: move as soon as the lob clears the net players' reach.</p>
-
+<p>Diagram both lob types and the simultaneous forward movement the lobbing pair should make while the opponents retreat.</p>
 <h2>Serve Patterns</h2>
-<p>In beach tennis, serve selection focuses on placement over spin because the no-bounce rule (the ball may not bounce before being struck by the returning team) means every rally starts at the net. Diagram the three serve zones — wide, body, and T — and show how the serving pair should position immediately after serving to cover the likely return angles. Players who anticipate the return direction will reach the net first and take the initiative for the rally.</p>`,
+<p>The ball may not bounce in the rally, and there is no second serve. So a serve needs a clear target. Draw three: wide, at the body, and between the two receivers. Then show how the serving pair should position immediately after serving to cover the likely return angles. The pair that reads the return gets to the net first.</p>`,
     faqSport: 'beach tennis',
   },
 
@@ -384,31 +374,27 @@ const SPORTS = [
     name: 'Padbol',
     primaryKeyword: 'padbol tactics board',
     title: 'Padbol Tactics Board — Draw & Share Plays | CourtDraw',
-    metaDesc: 'Free online padbol tactics board for coaches. Draw 2v2 positioning, wall-play combinations, and net attack patterns for this exciting padel-football hybrid.',
+    metaDesc: 'Free online padbol tactics board for coaches. Draw 2v2 positioning, wall-play combinations, and net attack patterns for this padel-football hybrid.',
     h1: 'Padbol Tactics Board',
     emoji: '🎾',
     courtIds: [['padbol', 'Padbol Court']],
     primaryCourtId: 'padbol',
     family: 'racquet',
     plays: false,
-    intro: `<p>Padbol merges the glass-wall geometry of padel with foot and body striking, creating a unique 2v2 game where positioning and wall-reading are as important as technique. CourtDraw's padbol board helps coaches diagram the net dominance principles, explain the wall rebound angles unique to padbol's smaller court, and plan training drills before the session starts.</p>`,
+    intro: `<p>Padbol merges the glass-wall geometry of padel with foot and body striking, creating a unique 2v2 game where positioning and wall-reading are as important as technique. CourtDraw's padbol board helps coaches diagram net dominance principles, show how the ball comes off the walls of a smaller court, and plan training drills before the session starts.</p>`,
     body: `<h2>Padbol Court and Positioning</h2>
-<p>The padbol court is smaller than a padel court and fully enclosed with glass walls and a metallic grid. The shorter distances make net dominance even more critical — the team at the net can volley almost anything before it reaches the back glass. Position diagrams on CourtDraw help players understand the key positioning principles: both players in the attacking formation should be roughly 1–1.5 metres from the net, covering the width of the court without leaving the central gap unprotected.</p>
-
+<p>The padbol court is smaller than a padel court and fully enclosed with glass walls and a metallic grid. The distances are short, so a pair at the net reaches most balls before they get to the back glass. Position diagrams on CourtDraw help players understand the key positioning principles: both players in the attacking formation stand close to the net and next to each other, covering the width of the court without leaving the central gap unprotected.</p>
 <h2>Wall Combinations</h2>
-<p>Padbol's back and side glass walls create rebound combinations that are almost impossible to explain without a diagram. A ball struck at a side glass at a 45-degree angle will rebound across the court and, if hit with the right pace, reach the opposite back glass — forcing both opponents to choose who tracks the cross-court rebound. Draw these angles on CourtDraw's board so players understand the geometry before trying to execute it at pace.</p>
-<p>Key combinations to diagram:</p>
+<p>Padbol's back and side glass walls send the ball back at the angle it came in. Draw the way in and the way out, and three combinations become clear:</p>
 <ul>
-<li><strong>Side glass to back glass</strong> — attacking ball struck at the side glass to redirect into the back corner.</li>
+<li><strong>Side glass to back glass</strong> — an attacking ball that bounces, touches the side glass and runs into the back corner.</li>
 <li><strong>Back glass cross-court</strong> — defensive ball off the back glass redirected across the court with angle to wrong-foot the net players.</li>
-<li><strong>Lob over the net to back glass</strong> — when pressed, a lob that lands near the back glass and bounces unpredictably gives the lobbing team time to advance.</li>
+<li><strong>Lob over the net to back glass</strong> — when pressed, a lob that comes down near the back glass gives the lobbing team time to move up.</li>
 </ul>
-
 <h2>Net Attack Patterns</h2>
-<p>The attacking formation in padbol — both players at the net, volleying aggressively — is won or lost on communication. Draw the coverage zones for each player: the right-net player covers their half plus the central corridor, the left-net player mirrors. When an opponent's ball is coming cross-court, the near-net player calls and attacks while the partner holds position to cover the rebound. Diagram this communication on the board and players start making the calls automatically in matches.</p>
-
+<p>The attacking formation in padbol — both players at the net, volleying aggressively — is won or lost on communication. Draw the coverage zones for each player: the right-net player covers their half plus the central corridor, the left-net player mirrors. When an opponent's ball is coming cross-court, the near-net player calls and attacks while the partner holds position to cover the rebound. Draw who calls and who covers, then practise it with the call.</p>
 <h2>Training Drills on the Board</h2>
-<p>Because padbol is a relatively new sport, many coaches are also learning the tactical concepts alongside their players. CourtDraw is ideal for planning drills before the session: draw the feeding position, the movement paths, and the target zones for each drill. Players who see the drill diagrammed before they execute it make fewer positioning errors and need less corrective coaching mid-drill.</p>`,
+<p>Because padbol is a relatively new sport, many coaches are also learning the tactical concepts alongside their players. CourtDraw is ideal for planning drills before the session: draw the feeding position, the movement paths, and the target zones for each drill. Show it before the first ball, and everybody starts from the right place.</p>`,
     faqSport: 'padbol',
   },
 
@@ -460,37 +446,34 @@ const SPORTS = [
     name: 'Beach Handball',
     primaryKeyword: 'beach handball tactics board',
     title: 'Beach Handball Tactics Board — Draw Plays | CourtDraw',
-    metaDesc: 'Free online beach handball tactics board for coaches. Draw 2-1 defense setups, spin shot positions, and fast-break patterns on sand. Works on iPad.',
+    metaDesc: 'Free online beach handball tactics board for coaches. Draw the 2-1 defence, spin shots, in-flight goals and fast breaks on sand.',
     h1: 'Beach Handball Tactics Board',
     emoji: '🤾',
     courtIds: [['beach_handball', 'Beach Handball Court']],
     primaryCourtId: 'beach_handball',
     family: 'hand',
     plays: false,
-    intro: `<p>Beach handball's smaller court and double-point scoring for spectacular plays — spin shots, 360s, inflight goals — creates a tactical environment very different from indoor handball. CourtDraw's beach handball board helps coaches design the fast, dynamic plays and set pieces that score double and plan the defensive rotations needed to shut down quick transitions on a compact sand court.</p>`,
+    intro: `<p>Beach handball's smaller court and double-point scoring for spectacular plays — spin shots, 360s, inflight goals — makes it a different game from indoor handball. CourtDraw's beach handball board helps coaches design the fast, dynamic plays and set pieces that score double and plan the defensive rotations needed to shut down quick transitions on a compact sand court.</p>`,
     body: `<h2>Beach Handball's Unique Rules</h2>
-<p>Before diagramming tactics, make sure your players understand the double-point scoring system: any goal scored with a spin shot, 360-degree movement, in-flight (caught and thrown before landing), or from the goalkeeper constitutes a spectacular goal worth two points. This completely changes the tactical calculus — attacking teams should actively seek double-point opportunities, not just the easiest shot.</p>
+<p>Before diagramming tactics, make sure your players understand the double-point scoring system: a goal from a spin shot, an in-flight goal (caught and thrown before landing) and a goal by the goalkeeper are worth two points. So the attack looks for these first, and the defence has to know who is about to try one.</p>
 <p>Diagram the positioning and movement required for each spectacular goal type:</p>
 <ul>
 <li><strong>Spin shot setup</strong> — show the approach angle, the body rotation, and the release point that makes a spin shot legal and effective.</li>
 <li><strong>In-flight goal</strong> — map the pass-and-catch-in-the-air sequence; the timing of the jump and throw must be precisely rehearsed.</li>
-<li><strong>Goalkeeper goal</strong> — the goalkeeper's transition from defense to an attacking goalscoring position; show their movement path and the passing combination that sets them up.</li>
+<li><strong>Goalkeeper goal</strong> — the goalkeeper comes up as the fourth attacker, and three defenders face four. Show the run, the pass that finds the free player, and the way back.</li>
 </ul>
-
-<h2>Defense on a Compact Court</h2>
-<p>The beach handball court (27×12m) is roughly half the size of an indoor court, giving defenders much less time to react to incoming plays. The standard defensive alignment is a <strong>2-1 zone</strong> — two defenders flanking the goalkeeper area, one defender covering the front zone. Diagram the spacing responsibilities, the lateral slide triggers, and how the zone adjusts when the ball goes wide to the corner.</p>
-<p>Against teams that favor spin shots, the defending player must stay tight without fouling — a balance that requires specific positioning: arms up, body balanced, and one step closer to the thrower than the standard gap to reduce the spinning space.</p>
-
+<h2>Defence on a Compact Court</h2>
+<p>The beach handball court (27 x 12 m) has less than half the area of an indoor court, and a team defends with three players and the goalkeeper. One shape is the <strong>2-1 zone</strong>: two defenders at the goal area line, one in front of them. Diagram the spacing responsibilities, the lateral slide triggers, and how the zone adjusts when the ball goes wide to the corner.</p>
+<p>Against teams that favour spin shots, the defending player must stay tight without fouling — a balance that requires specific positioning: arms up, body balanced, and one step closer to the thrower than the standard gap.</p>
 <h2>Fast Break and Counter-Attack</h2>
-<p>Given the court's small size, fast breaks in beach handball are even more explosive than in the indoor game. A goalkeeper who catches a thrown ball and immediately targets a sprinting forward with a long pass can create a 1v1 or 2v1 situation in under three seconds. Diagram:</p>
+<p>Given the court's small size, a fast break is over in two or three passes. Diagram:</p>
 <ul>
 <li>The goalkeeper's outlet pass options (right wing vs left wing vs central forward)</li>
-<li>The forward's run line to receive without a step violation</li>
+<li>The line on which the first runner receives the ball</li>
 <li>The finishing shot type recommended based on the defensive positioning</li>
 </ul>
-
 <h2>Set Plays and Free Throws</h2>
-<p>Set plays from free throws are critical in beach handball because the compact court means even a marginal advantage in positioning creates a quality shot. Design a three-player combination: one player sets a screen for the thrower, one cuts behind the screen to receive the pass, and the third occupies the goalkeeper's angle. Draw all three players' movements simultaneously on CourtDraw so the coordination becomes clear before the players walk through it on court.</p>`,
+<p>A free throw gives you a moment to start together. Design a three-player combination: one player sets a screen for the thrower, one cuts behind the screen to receive the pass, and the third occupies the goalkeeper's angle. Draw all three players' movements simultaneously on CourtDraw so the coordination becomes clear before the players walk through it on court.</p>`,
     faqSport: 'beach handball',
   },
 
@@ -571,32 +554,29 @@ const SPORTS = [
     name: 'Korfball',
     primaryKeyword: 'korfball tactics board',
     title: 'Korfball Tactics Board — Draw & Share Plays | CourtDraw',
-    metaDesc: 'Free online korfball tactics board for coaches. Draw defender-dodging patterns, post play, penalty shot positions, and zone transitions. Works on iPad.',
+    metaDesc: 'Free online korfball tactics board for coaches. Draw how a player gets free, feeding at the post, penalties, and the change of zones.',
     h1: 'Korfball Tactics Board',
     emoji: '🏐',
     courtIds: [['korfball', 'Korfball Court']],
     primaryCourtId: 'korfball',
     family: 'hand',
     plays: false,
-    intro: `<p>Korfball's mixed-gender 8v8 format and fixed zone system create unique tactical challenges rarely found in other sports. The court splits into two identical zones — each with four attackers and four defenders who swap roles after two goals — and coaching the timing of that zone transition alongside attacking combination plays demands clear visual diagrams. CourtDraw's korfball board covers both zones with accurate post positions so you can map every tactical concept precisely.</p>`,
+    intro: `<p>Korfball's mixed-gender 8v8 format and fixed zone system create unique tactical challenges rarely found in other sports. The court splits into two identical zones — each with four attackers and four defenders who swap roles after two goals — and the attack changes completely when they do. CourtDraw's korfball board covers both zones with accurate post positions.</p>`,
     body: `<h2>The Korfball System</h2>
-<p>Understanding korfball's fundamental structure is the starting point for all tactical coaching. The court is divided into two equal zones, one at each end, each containing a post (the target). Four players from each team are assigned to each zone — one team's attackers in one zone, the other team's attackers in the other. After every two goals scored (by either team), all players switch zones, meaning attackers become defenders and vice versa. This zone-switching requirement makes tactical flexibility essential.</p>
-
+<p>The court is divided into two equal zones, one at each end, each containing a post. Four players from each team are assigned to each zone. After every two goals scored (by either team), all players switch zones, meaning attackers become defenders and vice versa. This zone-switching requirement makes tactical flexibility essential.</p>
 <h2>Attacking Patterns</h2>
-<p>In the attacking zone, your four players (two female, two male in mixed korfball) must create shooting opportunities against four defenders. The key attacking principles:</p>
+<p>In the attacking zone, your four players must create shooting opportunities against four defenders:</p>
 <ul>
-<li><strong>Defender-dodging</strong> — the fundamental 1v1 move in korfball; the attacker must get the defender's back to the post to create a legal shooting position (you cannot shoot with a defender directly between you and the post who is within reach). Show the approach angle, the step-across body movement, and the resulting shooting position.</li>
-<li><strong>Penalty shot</strong> — awarded when a defender illegally obstructs a clear shot; diagram the positioning requirements for a penalty (2.5m in front of the post, one attempt).</li>
-<li><strong>Post play</strong> — a player positioned close behind the post can receive a pass and take a near-post shot; show the route around the post and the ideal reception angle.</li>
-<li><strong>Support and combination</strong> — two attackers creating a screen for the third; show the movement of all four attackers simultaneously to demonstrate how combinations open individual shooting lanes.</li>
+<li><strong>Getting free</strong> — a shot does not count as free while a defender is within arm's length, nearer to the post, facing the attacker and trying to block. Draw the run that breaks one of these: away from the post for a long shot, or past the defender for a running-in shot.</li>
+<li><strong>Penalty shot</strong> — taken from the penalty spot in front of the post, without a defender. Draw where the other players wait and who goes for the rebound.</li>
+<li><strong>Post play</strong> — a player close to the post receives the ball and feeds the runners. Draw the run past the feeder and the place of the shot.</li>
+<li><strong>Support and combination</strong> — one attacker feeds, one is ready for the rebound, two look for the shot. Draw all four, because each run opens or closes the space of the next.</li>
 </ul>
-
 <h2>Defensive Positioning</h2>
-<p>Korfball defense requires man-to-man coverage within the zone. The key defensive principle is that a defender must position between their assigned attacker and the post, staying close enough to constitute "defending" (within arm's reach). Diagram the correct defensive angle — slightly to one side so the attacker cannot step through cleanly — and show how the defender adjusts as the ball moves.</p>
-<p>When defending against the post play, show how the defending player must go around the same side of the post as the attacker to stay in legal defending position, and how this creates a potential scoring lane if they go the wrong way.</p>
-
+<p>Korfball defence requires man-to-man coverage within the zone. The key defensive principle is that a defender must position between their assigned attacker and the post, within arm's length and facing the attacker. Men defend men and women defend women. Show how the defender adjusts as the ball moves.</p>
+<p>When the ball goes to a feeder at the post, show on which side the defender follows the runner. On the wrong side, the runner is between the defender and the post, and the shot is free.</p>
 <h2>Zone Transition</h2>
-<p>The two-goal zone switch is a distinctive tactical moment. Diagram the communication and positioning protocol: which players cross first, how to communicate the switch mid-play, and the initial positioning each player should take in the new zone. Teams that transition quickly and decisively often score in the first thirty seconds after a switch because the newly attacking players are more aggressive while the newly defensive players are still orienting.</p>`,
+<p>The two-goal zone switch is a distinctive tactical moment. Draw two pictures: where your four stand when they attack, and where the same four stand when they defend. Then everybody knows their first opponent and their first place after the change.</p>`,
     faqSport: 'korfball',
   },
 
@@ -605,36 +585,33 @@ const SPORTS = [
     name: 'Water Polo',
     primaryKeyword: 'water polo tactics board',
     title: 'Water Polo Tactics Board — Draw Plays | CourtDraw',
-    metaDesc: 'Free online water polo tactics board for coaches. Draw 3D positioning, 6v5 power play sets, man-up offences, and goalkeeper angles. Works on iPad.',
+    metaDesc: 'Free online water polo tactics board for coaches. Draw 6v5 power play sets, man-up offences, 2-metre player positioning, and goalkeeper angles.',
     h1: 'Water Polo Tactics Board',
     emoji: '🏊',
     courtIds: [['water_polo', 'Water Polo Pool']],
     primaryCourtId: 'water_polo',
     family: 'hand',
     plays: false,
-    intro: `<p>Water polo coaching without a tactics board means miming movement patterns on the pool deck and hoping players transpose it to three dimensions in the water. CourtDraw's water polo board gives you an overhead pool view where you can diagram the 6v5 power-play arc, show the 2-metre player positioning, draw driving lanes, and plan counter-attack patterns before players enter the water.</p>`,
+    intro: `<p>Players in the water see heads and arms, not the shape of the attack. CourtDraw's water polo board gives you an overhead pool view where you can diagram the 6v5 power play, show the 2-metre player positioning, draw driving lanes, and plan counter-attack patterns before players enter the water.</p>`,
     body: `<h2>Man-Up (6v5) Power Play</h2>
-<p>The exclusion foul and resulting man-up is the most tactically structured situation in water polo. Elite teams run rehearsed power-play sets that create high-percentage shooting positions before the excluded defender returns. The standard <strong>arc formation</strong> — six attackers forming a semi-circle around the goal — is the starting point:</p>
+<p>The exclusion foul and resulting man-up is the most tactically structured situation in water polo. A rehearsed set finds the free player before the excluded defender comes back. Three things to draw:</p>
 <ul>
-<li><strong>1-3-2 formation</strong> — centre forward (2-metre player) at the post, three wide players, two guards at the top; ball moves quickly to exploit any gap in the five-player defence.</li>
-<li><strong>Point-to-post combination</strong> — ball begins at the "1" (top of the arc), swings quickly to the "2" position wide, then a quick drive to the 2-metre player who shoots from inside the 2-metre area.</li>
-<li><strong>Skip pass</strong> — bypassing the near-side defenders by passing directly across the top of the arc to the opposite weak side; diagram the ball path and the intended shooter's positioning before receiving.</li>
+<li><strong>4-2 formation</strong> — four players along the 2-metre line (two at the posts, two wide) and two further out. Five defenders cannot cover all six, so the ball moves until one is free.</li>
+<li><strong>Point-to-post combination</strong> — the ball goes from an outside player to the wing and quickly on to the post. Check the 2-metre rule of your competition: it says where a player may wait for the ball there.</li>
+<li><strong>Skip pass</strong> — bypassing the near-side defenders by passing straight across to the far side; diagram the ball path and the intended shooter's positioning before receiving.</li>
 </ul>
-<p>Diagram these man-up plays showing the numbered positions, ball movement arrows, player drives, and shooting positions. The power play lasts 20 seconds — every player must know their role immediately.</p>
-
+<p>The power play is over in seconds, so everybody has to know their first place and their first pass.</p>
 <h2>6v6 Half-Court Offence</h2>
-<p>In even-strength situations, water polo offence is built around the 2-metre player (also called the centre forward or "hole set"). The 2-metre player operates just in front of the goal in the exclusion zone and represents the highest-percentage scoring position on the field. Diagram:</p>
+<p>In even-strength situations, water polo offence is built around the 2-metre player. Diagram:</p>
 <ul>
-<li><strong>Drive and kick-out</strong> — a wide player drives hard toward the 2-metre area to draw the opposing 2-metre defender out of position; if the 2-metre player gets behind them, an immediate pass creates a shooting opportunity.</li>
-<li><strong>Cross attack</strong> — two wing players exchange positions simultaneously to create mismatches in the resulting defensive recovery.</li>
-<li><strong>Weak-side attack</strong> — when the ball is on one wing, the opposite wing drives unseen to the 2-metre area; a skip pass across the pool creates a point-blank shooting position before the defence can recover.</li>
+<li><strong>Drive and kick-out</strong> — a wide player drives hard towards the goal and draws the defender away from the 2-metre player; the ball goes to whoever is left alone.</li>
+<li><strong>Cross attack</strong> — two wing players exchange positions simultaneously so that their defenders have to swap or follow.</li>
+<li><strong>Weak-side attack</strong> — when the ball is on one wing, the opposite wing drives unseen to the 2-metre area; a pass across the pool finds them before the defence has moved over.</li>
 </ul>
-
 <h2>Counter-Attack</h2>
-<p>Water polo's counter-attack is among the most explosive in any team sport — a goalkeeper throw to a sprinting forward can create a 2v1 or 1v0 situation in two seconds. Diagram the goalkeeper's outlet throw options, the sprinting lanes for the two forwards, and the trailing player's responsibility to cover a turnover. Teams that have rehearsed counter-attack roles score a disproportionate share of their goals from this situation.</p>
-
+<p>A goalkeeper's throw to a player who swims first can turn defence into 2v1 or 1v0. Diagram the goalkeeper's outlet throw options, the sprinting lanes for the two forwards, and the trailing player's responsibility to cover a turnover.</p>
 <h2>Goalkeeper Positioning</h2>
-<p>The goalkeeper's angle positioning — moving off the line to reduce the visible scoring area — is a teachable tactical skill. Diagram the goalkeeper's optimal position for shots from different angles: further off the line for the top of the arc (wider angle), closer to the line for shots from the wings (narrower angle). Showing this geometry on a bird's-eye view gives goalkeepers a reference frame they can apply automatically during the game.</p>`,
+<p>The goalkeeper's angle positioning — moving off the line to reduce the visible scoring area — is a teachable tactical skill. Diagram the goalkeeper's optimal position for shots from different angles: further off the line for the top of the arc (wider angle), closer to the line for shots from the wings (narrower angle). From above, a goalkeeper sees how much of the goal is open from each place.</p>`,
     faqSport: 'water polo',
   },
 
@@ -724,17 +701,16 @@ const SPORTS = [
     name: 'Fistball',
     primaryKeyword: 'fistball tactics board',
     title: 'Fistball Tactics Board — Draw & Share Plays | CourtDraw',
-    metaDesc: 'Free online fistball tactics board for coaches. Draw 5v5 attack patterns, jump serve tactics, libero coverage systems, and back-line defense setups.',
+    metaDesc: 'Free online fistball tactics board for coaches. Draw 5v5 attack patterns, serve targets, who receives, and how the back line covers the court.',
     h1: 'Fistball Tactics Board',
     emoji: '🏐',
     courtIds: [['fistball', 'Fistball Court']],
     primaryCourtId: 'fistball',
     family: 'volley',
     plays: false,
-    intro: `<p>Fistball's 5v5 format with a three-touch limit (one player may touch the ball up to three consecutive times) and one bounce allowed per side creates tactical patterns unlike any other net sport. CourtDraw's fistball board helps coaches design attack combinations, diagram serve-and-receive positioning, and show defensive coverage responsibilities for both the deep and front-court zones.</p>`,
+    intro: `<p>Fistball's 5v5 format with a three-touch limit and one bounce allowed before each of them gives a team more time than volleyball does. CourtDraw's fistball board helps coaches design attack combinations, diagram serve-and-receive positioning, and show defensive coverage responsibilities for both the deep and front-court zones.</p>`,
     body: `<h2>Fistball Basics for Tactical Coaching</h2>
-<p>Fistball is played with a closed fist or forearm on a rectangular court divided by a net. Each team gets up to three contacts before the ball must cross the net, and one bounce per contact is allowed (touching the ground). The three-contact pattern — typically receive, set, attack — parallels volleyball but the bounce option creates additional strategic depth: a controlled bounce can reset a difficult receive and allow a higher-quality set and attack sequence.</p>
-
+<p>Fistball is played with the fist or the forearm on a 50 x 20 metre court, divided by a ribbon or a net. Each team gets up to three contacts before the ball must cross the net, and the ball may bounce once before each contact. The three-contact pattern — typically receive, set, attack — parallels volleyball but the bounce option creates additional strategic depth: a controlled bounce can reset a difficult receive and allow a higher-quality set and attack sequence.</p>
 <h2>Attack Patterns</h2>
 <p>Five players on the court means attack assignments must be clearly defined. The standard attack formation uses one player as the primary hitter positioned just behind the net to attack high sets, with two secondary attackers available from deeper positions. Diagram:</p>
 <ul>
@@ -742,17 +718,15 @@ const SPORTS = [
 <li><strong>Back-court power attack</strong> — deep player receives the set and attacks with a high-arcing power shot aimed beyond the opponent's defenders.</li>
 <li><strong>Cross-court attack</strong> — diagonal attack to expose the defensive gap when the opponent's coverage is weighted toward one side.</li>
 </ul>
-
 <h2>Serve and Receive</h2>
-<p>The serve in fistball is a jump or standing punch aimed to make accurate receive difficult. The jump serve from the baseline with spin is the most advanced option. Show target zones:</p>
+<p>The serve is struck from behind the service line, standing or with a jump. Show target zones:</p>
 <ul>
 <li><strong>Short serve</strong> — low over the net, bouncing close to the net to force a difficult reach-forward receive.</li>
 <li><strong>Deep line serve</strong> — deep to a corner, forcing the back-court player to travel maximum distance.</li>
 <li><strong>Body serve</strong> — aimed at the receiver's dominant arm to force an awkward contact.</li>
 </ul>
 <p>The receive formation — typically two deep players and two mid-court players with one near the net — should be diagrammed showing which player calls for the ball and which back player provides secondary support.</p>
-
-<h2>Defense</h2>
+<h2>Defence</h2>
 <p>With five players defending, coverage is primarily man-zone: each player covers an assigned zone but can assist the adjacent player's zone when the ball is clearly heading there. Diagram the coverage responsibility for each position, the communication protocol between the front-court players and the deep players, and the specific defensive positioning adjustments required when the opponent has a strong cross-court attack.</p>`,
     faqSport: 'fistball',
   },
@@ -853,33 +827,30 @@ const SPORTS = [
     name: 'Beach Soccer',
     primaryKeyword: 'beach soccer tactics board',
     title: 'Beach Soccer Tactics Board — Draw Plays | CourtDraw',
-    metaDesc: 'Free online beach soccer tactics board for coaches. Draw volley finishing patterns, high-ball strategy, overhead kick setups, and pressing on sand. Works on iPad.',
+    metaDesc: 'Free online beach soccer tactics board for coaches. Draw attacks, high balls and volleys, free kicks without a wall, and pressing on sand.',
     h1: 'Beach Soccer Tactics Board',
     emoji: '⚽',
     courtIds: [['beach_soccer', 'Beach Soccer Pitch']],
     primaryCourtId: 'beach_soccer',
     family: 'football',
     plays: false,
-    intro: `<p>Beach soccer's spectacular scoring — volleys, overhead kicks, scissor shots — demands a tactical understanding of high-ball play, aerial positioning, and sand-specific movement. CourtDraw's beach soccer board helps coaches diagram the 5v5 attacking patterns, plan free kick routines that set up overhead kick finishes, and show the defensive positioning required against a fast, vertical game on sand.</p>`,
+    intro: `<p>Beach soccer's spectacular scoring — volleys, overhead kicks, scissor shots — demands a tactical understanding of high-ball play, aerial positioning, and sand-specific movement. CourtDraw's beach soccer board helps coaches diagram the 5v5 attacking patterns, plan free kicks, and show the defensive positioning required against a fast, vertical game on sand.</p>`,
     body: `<h2>High-Ball and Aerial Play</h2>
-<p>Unlike grass football, beach soccer rewards spectacular technique — goals scored by volley, overhead kick, or bicycle kick count as any other goal, and the combination of sand (which limits running speed) and the no-bounce preference creates a naturally aerial game. Every tactical system in beach soccer must account for aerial duels:</p>
+<p>The ball does not roll well on sand, so teams keep it in the air. Plan for that:</p>
 <ul>
 <li><strong>Pivot aerial target</strong> — the front player jumps for high balls and flicks them down to arriving teammates; diagram the jumping position, flick direction, and the supporting runners' lanes.</li>
 <li><strong>Overhead kick sequence</strong> — a lofted pass into a specific zone where the attacker can position for an overhead kick; diagram the passer's position, the target aerial zone, and the two secondary positions covering the rebound.</li>
 <li><strong>Volley from wide delivery</strong> — a wide player delivers a cross; the central player jumps for a volley finish; diagram the cross trajectory and the striker's run to the correct aerial contact point.</li>
 </ul>
-
 <h2>5v5 Attack Patterns</h2>
-<p>With five players and no offside rule, beach soccer attack is fluid and vertical. The standard formation (1 GK + 4 outfield) uses positional principles rather than fixed formations:</p>
+<p>With five players and no offside rule, beach soccer attack is fluid and vertical:</p>
 <ul>
 <li><strong>Overloading the central channel</strong> — three players driving through the middle simultaneously, forcing the defence to choose; diagram the three runs and the goalkeeper's outlet pass to the centre player.</li>
-<li><strong>Wide-and-cross</strong> — a player makes a wide run to the touchline; a long pass creates a 1v1 with the central defender; the cross is aimed at the back post for an attacking run by two teammates.</li>
-<li><strong>Goalkeeper counter-throw</strong> — the goalkeeper's long throw directly to a striker running in behind the defence is one of beach soccer's most effective transition plays; diagram the striker's run angle and the timing of the release.</li>
+<li><strong>Wide-and-cross</strong> — a player makes a wide run to the touchline; a long pass gives them the space to control the ball; the cross is aimed at the back post for an attacking run by two teammates.</li>
+<li><strong>Goalkeeper counter-throw</strong> — the goalkeeper's long throw directly to a striker running in behind the defence; diagram the striker's run angle and the timing of the release.</li>
 </ul>
-
 <h2>Free Kicks and Set Pieces</h2>
-<p>Free kicks in beach soccer are among the most entertaining set pieces in sport — specialists can curl, dip, and rainbow the ball over walls with extraordinary precision. As a coach, diagram the wall position, the fake run to distract the wall, and the intended ball flight path. Also show the secondary option: a pass around the wall to a player who volleys first-time while the goalkeeper is committed to the direct shot.</p>
-
+<p>A beach soccer free kick is direct, and a wall is not allowed. So nearly every one is a chance to shoot. Draw the line from the ball to the goal, where your other players wait for the rebound, and who stays back. Against you, draw where the goalkeeper stands and who covers the rebound.</p>
 <h2>Pressing on Sand</h2>
 <p>Because footing is less secure on sand, pressing in beach soccer is more targeted than in grass football. Show the pressing trigger (usually a loose heavy touch) and the compact pressing shape that cuts off the lateral pass while allowing the ball carrier to only play forward into a waiting defender. Sand reduces acceleration, meaning a player who commits to a press has less recovery ability — diagram the cover positions carefully to avoid being caught on a turnover.</p>`,
     faqSport: 'beach soccer',
@@ -936,36 +907,33 @@ const SPORTS = [
     name: 'Rugby League',
     primaryKeyword: 'rugby league tactics board',
     title: 'Rugby League Tactics Board — Draw & Share Plays | CourtDraw',
-    metaDesc: 'Free online rugby league tactics board for coaches. Draw six-tackle sets, kick on last, dummy-half plays, and backline attack patterns. Works on iPad.',
+    metaDesc: 'Free online rugby league tactics board for coaches. Draw six-tackle sets, kick on last, dummy-half plays, and backline attack patterns.',
     h1: 'Rugby League Tactics Board',
     emoji: '🏉',
     courtIds: [['rugby_league', 'Rugby League Pitch']],
     primaryCourtId: 'rugby_league',
     family: 'football',
     plays: false,
-    intro: `<p>Rugby league's six-tackle possession structure creates a very different tactical environment from union — every set of six is a managed sequence of play, a kick return, and a defensive reset. CourtDraw's rugby league board helps coaches design dummy-half plays, diagram the kick-on-last game plan, and draw defensive line spacing before the session, so players arrive understanding the week's tactical focus without spending the entire training session on whiteboard talk.</p>`,
+    intro: `<p>Rugby league's six-tackle possession structure creates a very different tactical environment from union — every set of six is a managed sequence of play, a kick return, and a defensive reset. CourtDraw's rugby league board helps coaches design dummy-half plays, show what you do on the last tackle, and draw defensive line spacing before the session, so players arrive understanding the week's tactical focus.</p>`,
     body: `<h2>Six-Tackle Structure</h2>
-<p>Every set of six tackles in rugby league should be a planned sequence, not a series of individual decisions. Coaches diagram the six tackles as a progression:</p>
+<p>Every set of six tackles in rugby league should be a planned sequence. Coaches diagram the six tackles as a progression:</p>
 <ul>
 <li><strong>Tackles 1–3 (territory phase)</strong> — use the first three tackles to gain ground and reset field position; show the carry lanes for each carry and the dummy-half's position after each play-the-ball.</li>
-<li><strong>Tackles 4–5 (attack build)</strong> — set up the attacking opportunity with a structured move — a wide carry, a dummy-half run, or a backline attack — on tackle 4, with the 5th tackle setting the platform for the kick.</li>
-<li><strong>Tackle 6 (kick game)</strong> — the grubber, chip, or bomb on the last tackle; diagram the kick type, the target zone, and the four chasing players' sprint lanes.</li>
+<li><strong>Tackles 4–5 (attack build)</strong> — a wide carry, a dummy-half run or a backline move. The fifth tackle also decides where the last play starts.</li>
+<li><strong>The last play (kick game)</strong> — after the fifth tackle you kick, or you hand the ball over at the sixth. Draw the grubber, the chip or the bomb: the kick type, the target zone, and the lanes of the chasers.</li>
 </ul>
-
 <h2>Dummy-Half Plays</h2>
-<p>The dummy-half (the player who picks up the ball from the play-the-ball) has two options: distribute immediately or run. Dummy-half runs are most effective when the defence is out of line or the dummy-half has a clear gap to the side of the ruck. Show on CourtDraw the defensive trigger that creates the run opportunity and the lane the dummy-half should target.</p>
-<p>The <strong>dummy-half play</strong> on tackle 3 or 4 — rather than waiting for the standard carry — is especially effective when the defence has settled into a flat line and the gap is between the marker and the first defender. Diagram this in two steps (phases are part of Pro): the carry into contact on tackle 3, the dummy-half spotting the gap, and the run on the resulting play-the-ball.</li>
-
+<p>The dummy-half (the player who picks up the ball from the play-the-ball) can pass, run or kick. Dummy-half runs are most effective when the defence is out of line or the dummy-half has a clear gap to the side of the ruck. Show on CourtDraw the defensive trigger that creates the run opportunity and the lane the dummy-half should target.</p>
+<p>The <strong>dummy-half play</strong> on tackle 3 or 4 works when the markers are slow to get square and the first defender has moved too wide. Diagram this in two steps (phases are part of Pro): the carry into contact on tackle 3, the dummy-half spotting the gap, and the run on the resulting play-the-ball.</p>
 <h2>Kick Game</h2>
-<p>The kick on the last tackle is the most analysed decision in professional rugby league. Three main options:</p>
+<p>Three kicks for the last play:</p>
 <ul>
 <li><strong>Grubber</strong> — low-bouncing kick along the ground; aimed at the corner or the space behind the defensive line; diagram the target zone and the two chasers' sprint lines.</li>
-<li><strong>Bomb (up-and-under)</strong> — high kick into a contest zone; most effective in the rain or against teams with weak aerial ability; show the target landing zone and the two contesters' approach paths.</li>
+<li><strong>Bomb (up-and-under)</strong> — high kick into a contest zone; it asks the catcher to jump in traffic; show the target landing zone and the two contesters' approach paths.</li>
 <li><strong>Chip over the line</strong> — short kick over the first line of defence for a chasing player to regather; diagram the trajectory and the chasing player's starting position relative to the kick.</li>
 </ul>
-
 <h2>Defensive Line Spacing</h2>
-<p>Rugby league defence is a line — 13 players closing the width of the field in coordination. Show the standard defensive alignment (one marker, two flanking the ruck, line defence across the width) and the communication protocols when the line must shift for a wide attack. The most common defensive error — gaps forming between adjacent defenders — is corrected more effectively with a visual diagram than with verbal instruction.</p>`,
+<p>The defence stands ten metres back from the play-the-ball, except the markers. Show your shape: up to two markers, the defenders beside the ruck, the line across the field and the full-back behind it. Then show how the line moves, and who calls it, when the attack goes wide. A gap between two neighbours is easy to see from above.</p>`,
     faqSport: 'rugby league',
   },
 
@@ -974,38 +942,35 @@ const SPORTS = [
     name: 'Gaelic Football',
     primaryKeyword: 'gaelic football tactics board',
     title: 'Gaelic Football Tactics Board — Draw Plays | CourtDraw',
-    metaDesc: 'Free online gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, attacking half-forward play, and set piece routines. Works on iPad.',
+    metaDesc: 'Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces.',
     h1: 'Gaelic Football Tactics Board',
     emoji: '⛳',
     courtIds: [['gaelic_football', 'GAA Pitch']],
     primaryCourtId: 'gaelic_football',
     family: 'football',
     plays: false,
-    intro: `<p>Gaelic football's unique blend of skill — hand-passing, solo-running, and point-scoring from distance — creates tactical patterns unlike any other football code. The kickout contest, the sweeper system debate, and the half-forward line's dual attack-defense role are all coaching challenges that benefit enormously from visual diagrams. CourtDraw's Gaelic football board gives you an accurate GAA pitch view to diagram every tactical concept before your players leave the dressing room.</p>`,
+    intro: `<p>Gaelic football's unique blend of skill — hand-passing, solo-running, and point-scoring from distance — gives the game its own patterns. The kickout contest, the sweeper system debate, and the half-forward line's dual attack-defence role are all easier to explain with a drawing. CourtDraw's Gaelic football board gives you an accurate GAA pitch view to diagram every tactical concept before your players leave the dressing room.</p>`,
     body: `<h2>Kickout Strategy</h2>
-<p>The kickout is one of the most contested moments in Gaelic football. A short kickout (under 45m) is safe but limits attacking momentum; a long kickout (to the half-forward or full-forward line) is ambitious but rewards teams with superior aerial ability. Diagram two approaches:</p>
+<p>The kickout is one of the most contested moments in Gaelic football. In the men's game it now has to travel beyond the 40-metre arc; in the women's game a shorter one is still allowed. So most kickouts are a contest or a run into space. Draw two:</p>
 <ul>
-<li><strong>Short kickout pattern</strong> — goalkeeper to the corner-backs who recycle through the half-backs; show the positioning of the defending team and how the short kickout draws them forward before switching to a long delivery to the forward line.</li>
+<li><strong>Kickout into space</strong> — one runner pulls a marker away, a half-back or midfielder runs into the space just beyond the arc. Draw both runs and the moment of the kick.</li>
 <li><strong>Targeted long kickout</strong> — goalkeeper targets a specific half-forward who makes a lead run into a chosen zone; show the runner's path and the two secondary runners who contest the loose ball if the first recipient is disrupted.</li>
 </ul>
-
 <h2>Sweeper System</h2>
-<p>The sweeper system — placing one player as a deep defender covering the space behind the main defensive line — has been a defining tactical debate in Gaelic football for the past decade. Diagram it from both the defending team's perspective and the attacking team's response:</p>
+<p>The sweeper system — placing one player as a deep defender covering the space behind the main defensive line — needs one player who is free. The men's rules now ask a team to keep three players in the other half, so check who that is. Draw it from both sides:</p>
 <ul>
 <li><strong>Defensive sweeper position</strong> — where the sweeper positions relative to the full-back line, how they communicate position changes based on ball location, and the space they protect.</li>
 <li><strong>Attacking against the sweeper</strong> — drawing the sweeper by circulating the ball wide, then playing a ball into the space the sweeper vacated when they pressed across.</li>
 </ul>
-
 <h2>Half-Forward Play</h2>
-<p>The half-forward line is Gaelic football's most versatile sector — responsible for winning kickouts, initiating attacks, and tracking back to support the midfield when the team is under pressure. Show players how to:</p>
+<p>The half-forward line is the busiest one on the pitch: responsible for winning kickouts, initiating attacks, and tracking back to support the midfield when the team is under pressure. Show players how to:</p>
 <ul>
 <li>Position to receive a kickout and immediately transition to attack</li>
 <li>Support runs from half-forward into the full-forward line</li>
 <li>The pressing shape when the opponents are kicking out</li>
 </ul>
-
 <h2>Point-Scoring and Shot Selection</h2>
-<p>Because Gaelic football rewards both goals (3 points) and points (1 point from between the posts above the bar), the decision between shooting for a point and going for goal is a key tactical choice. Diagram the zones from which a point attempt is high-percentage versus when driving forward for a goal attempt is preferred. Show the goalkeeper positioning that makes a low goal-bound shot more or less likely to succeed, and how attackers should approach based on what the score differential requires.</p>`,
+<p>A goal is worth three points and a ball over the bar one. From on or outside the 40-metre arc a point can count two, where that rule is in force. Draw the zones in which your players shoot for a point, go for two, or carry on for a goal. Show the goalkeeper positioning that makes a low goal-bound shot more or less likely to succeed, and how attackers should approach based on what the score differential requires.</p>`,
     faqSport: 'gaelic football',
   },
 
@@ -1056,39 +1021,36 @@ const SPORTS = [
     name: 'Australian Rules Football',
     primaryKeyword: 'australian rules football tactics board',
     title: 'Australian Rules Tactics Board — Draw Plays | CourtDraw',
-    metaDesc: 'Free online Australian rules football tactics board for coaches. Draw zone defence, stoppage patterns, forward structure, and kick-in plays. Works on iPad.',
+    metaDesc: 'Free online Australian rules football tactics board for coaches. Draw zone defence, stoppage patterns, forward structure, and kick-in plays.',
     h1: 'Australian Rules Football Tactics Board',
     emoji: '🏈',
-    courtIds: [['australian_rules', 'AFL Oval']],
+    courtIds: [['australian_rules', 'Australian Rules Oval']],
     primaryCourtId: 'australian_rules',
     family: 'football',
     plays: false,
-    intro: `<p>Australian rules football's giant oval and 18-player teams create a tactical environment unlike any other sport. CourtDraw's AFL board gives coaches an accurate oval view for diagramming centre-bounce positioning, forward structure, and zone-defence patterns before training — bringing a level of visual tactical preparation that was previously only available at elite club level.</p>`,
-    body: `<h2>Centre Bounce Setup</h2>
-<p>The centre bounce is AFL's equivalent of a set piece — 36 players position themselves across the oval before the umpire bounces the ball at centre, creating a structured contest. The four players in the centre square (two ruckmen and two followers) contest the bounce while the remaining 28 position to best receive the cleared ball. Diagram your setup:</p>
+    intro: `<p>Australian rules football's giant oval and 18-player teams make it hard to see the whole ground from the boundary. CourtDraw's Australian rules board gives coaches an accurate oval view for drawing the setup at the centre, forward structure, and zone-defence patterns before training — so that everybody knows their place in the structure.</p><p>Many people call the game footy or AFL, after its biggest league. CourtDraw has no connection with the league.</p>`,
+    body: `<h2>Setup at the Centre</h2>
+<p>Every quarter starts in the centre, and so does the play after every goal. At the top level the umpire now throws the ball up instead of bouncing it; the setup stays the same. Each team has four players in the centre square, and the others wait outside it. Draw yours:</p>
 <ul>
-<li>The ruckman's jump target direction (favouring the right or left based on wind and your player's strength)</li>
-<li>The two followers' starting positions and movement path to contest the second ball</li>
-<li>The midfielders' "wings" positions and the half-forward's position as the first receiver out of the stoppage</li>
+<li>Where the ruck wants to tap the ball</li>
+<li>Where the rover, the ruck-rover and the centre start, and who goes to the ball first</li>
+<li>Where the two wings wait outside the square, and which half-forward is the first target</li>
 </ul>
-
 <h2>Forward Structure</h2>
-<p>The forward fifty is where games are won and lost. Show players the standard forward structure — two key forwards in the forward pockets, one tall centre-forward as the marking target, and two forward flanks creating lead and contest options:</p>
+<p>The forward line has six places: full-forward and centre half-forward as the tall targets, two flanks and two pockets for the ground ball. Draw how they move for each other:</p>
 <ul>
-<li><strong>Lead patterns</strong> — the centre-forward's lead away from the ball to create a marking position; the timing of the lead relative to the midfielder's entry into the fifty.</li>
+<li><strong>Lead patterns</strong> — the full-forward leads towards the kicker into space that the others have left; draw the timing of the lead relative to the midfielder's entry into the fifty.</li>
 <li><strong>Second-effort pack position</strong> — when the key forward contests a mark they won't win, where they position to receive the spill.</li>
 <li><strong>Goal-square position</strong> — the designated player who positions for a snap or a loose ball in the goal square during a pack contest.</li>
 </ul>
-
 <h2>Zone Defence</h2>
-<p>Zone defence in AFL — players covering areas of the ground rather than man-marking opponents — has become increasingly common, particularly across the half-forward line to stop teams breaking from defence:</p>
+<p>Zone defence in this game — players covering areas of the ground rather than man-marking opponents — asks for one picture that all 18 know:</p>
 <ul>
 <li><strong>Spread zone</strong> — half-back line and midfielders form a curtain across the centre of the ground; diagram the individual zone responsibilities and the triggers for breaking the zone to chase the ball.</li>
 <li><strong>Forward press</strong> — applying zone pressure in the forward fifty to stop the opposition running the ball out of defence; show the triggering moments (when to press vs when to recover).</li>
 </ul>
-
 <h2>Kick-In Plays</h2>
-<p>After a behind is scored, the defending team kicks in from the goal square. The kick-in is a strategic opportunity — the ball can be played to a specific target immediately rather than kicked long into a contest. Diagram the kick-in options: short to the goal square pocket, medium-range to a leading defender, or long to a full-back who has led forward. Show the positioning of the kicking team and how the forward press from the opposition affects the choice.</p>`,
+<p>After a behind is scored, a defender brings the ball back into play from the goal square. The kick-in is a strategic opportunity — the ball can be played to a specific target immediately rather than kicked long into a contest. Diagram the kick-in options: short to a back pocket, to a defender who leads into space, or long down the line to a tall player. Show the positioning of the kicking team and how the forward press from the opposition affects the choice.</p>`,
     faqSport: 'australian rules football',
   },
 
@@ -1200,7 +1162,7 @@ const SPORTS = [
     primaryCourtId: 'roller_hockey',
     family: 'hockey',
     plays: false,
-    intro: `<p>Roller hockey's 4-a-side format (on a hard floor instead of ice) creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>`,
+    intro: `<p>Roller hockey here is rink hockey: quad skates, a ball, four players and a goalkeeper on each side, on a hard floor instead of ice. This format creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>`,
     body: `<h2>4v4 Tactical Principles</h2>
 <p>Roller hockey is typically played 4v4 (excluding goalkeepers), which makes spacing and positional responsibility even more critical than in ice hockey's 5v5 format. With fewer players, every positional error creates an immediate scoring chance. Diagram the standard positional alignment:</p>
 <ul>
@@ -1213,7 +1175,7 @@ const SPORTS = [
 <p>Because the boards in roller hockey don't always have the same rebound properties as ice, breakout plays must account for board work being less predictable. Diagram breakout options that minimise board reliance:</p>
 <ul>
 <li><strong>Short passing breakout</strong> — goalkeeper to the nearest defender, quick pass to the opposite winger, long outlet to the breaking forward.</li>
-<li><strong>Power skate (carry-out)</strong> — a defender carries the puck out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
+<li><strong>Power skate (carry-out)</strong> — a defender carries the ball out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
 </ul>
 <p>Show the support positions for each breakout option: where the non-primary receivers position to receive a secondary pass if the first option is covered.</p>
 
@@ -1221,7 +1183,7 @@ const SPORTS = [
 <p>A 4v3 power play in roller hockey creates significant scoring pressure. The most effective formation places one player at the top of the zone (point) and two players in the half-space flanking the goal, with the fourth player near the net:</p>
 <ul>
 <li>Diagram the rotation when the point player moves in — the half-wall player should rise to cover the vacated point position.</li>
-<li>Show the primary shooting option (point shot or half-wall one-timer) and the screening position in front of the goalkeeper.</li>
+<li>Show the primary shooting option (point shot or a shot from the half-wall with the first touch) and who goes for the rebound. Without the ball nobody may stop in the small half circle of the goalkeeper.</li>
 <li>Diagram the transition when possession is lost on the power play — who sprints back first and which player covers the goalkeeper on a potential breakaway.</li>
 </ul>
 
@@ -1236,38 +1198,35 @@ const SPORTS = [
     name: 'Indoor Hockey',
     primaryKeyword: 'indoor hockey tactics board',
     title: 'Indoor Hockey Tactics Board — Draw Plays | CourtDraw',
-    metaDesc: 'Free online indoor hockey tactics board for coaches. Draw 6v6 formations, penalty corner plays, board-work combinations, and fast-break patterns. Works on iPad.',
+    metaDesc: 'Free online indoor hockey tactics board for coaches. Draw 6v6 formations, penalty corner plays, board-work combinations, and fast-break patterns.',
     h1: 'Indoor Hockey Tactics Board',
     emoji: '🏑',
     courtIds: [['indoor_hockey', 'Indoor Hockey Court']],
     primaryCourtId: 'indoor_hockey',
     family: 'hockey',
     plays: false,
-    intro: `<p>Indoor hockey's smaller court, board-work, and faster tempo demand a different tactical vocabulary from field hockey. The six-player format creates unique 1v1 and 2v2 combinations, and the penalty corner — even more critical in indoor hockey than field hockey — requires meticulous rehearsal. CourtDraw's indoor hockey board helps coaches diagram all of this precisely before training begins.</p>`,
+    intro: `<p>Indoor hockey's smaller court, board-work, and faster tempo demand a different tactical vocabulary from field hockey. The six-player format creates unique 1v1 and 2v2 combinations, and the penalty corner — one of the best chances to score — needs rehearsal. CourtDraw's indoor hockey board helps coaches diagram all of this precisely before training begins.</p>`,
     body: `<h2>Indoor vs Field Hockey Tactics</h2>
-<p>Indoor hockey shares rules and skills with field hockey but the tactical environment is completely different. The court is roughly one-quarter the size, played 6v6 (including goalkeeper), with boards along the sides instead of sideline throw-ins. Board work — using the side and back boards to keep the ball in play — is an essential skill that requires tactical coaching: show players which board angles create attacking opportunities versus which ones gift possession to the opponent.</p>
-
+<p>Indoor hockey shares rules and skills with field hockey but the tactical environment is completely different. The court has about a fifth of the area, and a team usually has six players including the goalkeeper, with boards along the two sides. There are none behind the goals. Board work, using the side boards to play the ball past an opponent, is an essential skill that requires tactical coaching: show players which board angles create attacking opportunities versus which ones gift possession to the opponent.</p>
 <h2>Penalty Corner in Indoor Hockey</h2>
-<p>Indoor hockey penalty corners are even more decisive than field hockey corners because the shorter distance from the injection point to the circle creates a more immediate shooting opportunity. Diagram the injection sequence showing:</p>
+<p>The way from the back line to the top of the circle is short, so an indoor penalty corner is over quickly. Draw it in this order:</p>
 <ul>
 <li>The injector's push into the top of the D</li>
 <li>The stopper's position and the required trap quality</li>
-<li>The shooter's run and the two alternative shot options (direct shot vs pass-to-shooter)</li>
-<li>The defensive response — one player rushing the stopper, one the shooter, the rest retreating to the goal line</li>
+<li>The shooter's run and the two alternative shot options (direct shot, or a pass to a second shooter)</li>
+<li>The defensive response — who runs out to the shooter, who covers the pass, and where the goalkeeper stands</li>
 </ul>
-
 <h2>6v6 Formations</h2>
-<p>The standard indoor hockey formation is 1-2-2 (goalkeeper, two defenders, two midfielders, two forwards) but variations exist. Draw the formation and show the specific coverage responsibilities for each position:</p>
+<p>One indoor hockey formation is 2-2-1 in front of the goalkeeper: two defenders, two midfielders, one forward. Draw the formation and show the specific coverage responsibilities for each position:</p>
 <ul>
 <li><strong>Defenders</strong> — one covers the centre, one covers the shooting circle approach; show the switch when the ball moves from side to side.</li>
 <li><strong>Midfielders</strong> — responsible for pressing high and recovering quickly; diagram the pressing trigger and the recovery path.</li>
-<li><strong>Forwards</strong> — one presses the ball carrier, one covers the central passing option; show the co-ordination between the two forwards when pressing.</li>
+<li><strong>Forward</strong> — presses the ball carrier to one side; show which midfielder steps up behind to close the pass through the middle.</li>
 </ul>
-
 <h2>Board Work and Transition</h2>
-<p>Playing the ball off the board at the right angle is a key indoor hockey skill. Show players the geometric principles: a ball struck at 45 degrees rebounds at 45 degrees; played harder toward the end boards, it wraps around into the circle. Diagram the two most common board-work plays:</p>
+<p>Playing the ball off the board at the right angle is a key indoor hockey skill. Show players the geometric principles: the ball leaves the board at the angle it came in. In indoor hockey it is pushed, not hit. Diagram the two most common board-work plays:</p>
 <ul>
-<li><strong>Circle wrap</strong> — board pass to the end wall, ball wraps around into the circle for a running attacker.</li>
+<li><strong>Board pass into the circle</strong> — push the ball onto the side board so that it comes off in front of a teammate who runs into the circle.</li>
 <li><strong>Side board and follow</strong> — play the ball off the side board and follow the rebound; the board controls direction while the player controls timing.</li>
 </ul>`,
     faqSport: 'indoor hockey',
@@ -1278,44 +1237,41 @@ const SPORTS = [
     name: 'Floorball',
     primaryKeyword: 'floorball tactics board',
     title: 'Floorball Tactics Board — Draw & Share Plays | CourtDraw',
-    metaDesc: 'Free online floorball tactics board for coaches. Draw 5v5 formations, power-play sets, forecheck patterns, and defensive zone coverage. Works on iPad.',
+    metaDesc: 'Free online floorball tactics board for coaches. Draw 5v5 formations, power-play sets, forecheck patterns, and defensive zone coverage.',
     h1: 'Floorball Tactics Board',
     emoji: '🏒',
     courtIds: [['floorball', 'Floorball Court']],
     primaryCourtId: 'floorball',
     family: 'hockey',
     plays: false,
-    intro: `<p>Floorball's 6v6 format (five outfield players plus goalkeeper) on a 40x20m court creates a high-speed game where tactical preparation is the difference between a reactive team and a cohesive one. CourtDraw's floorball board lets coaches design the 2-2-1 pressing system, plan the power-play overload, and diagram the fast break patterns that exploit defensive transitions before players arrive at training.</p>`,
+    intro: `<p>Floorball's 6v6 format (five outfield players plus goalkeeper) on a 40x20m court leaves little time to think, so the shape has to be clear before the game. CourtDraw's floorball board lets coaches draw the 2-1-2 and the press, plan the power-play overload, and diagram the fast break patterns that exploit defensive transitions before players arrive at training.</p>`,
     body: `<h2>Formation and Positioning</h2>
-<p>The standard floorball formation is 2-2-1: two defenders, two midfielders, one forward. But the game's speed means positions are fluid — midfielders frequently press forward into attack and defenders push up to support the build-up. Diagram the formation not as fixed positions but as a dynamic shape:</p>
+<p>A common floorball formation is 2-1-2: two defenders, a centre and two wings. Draw what it looks like in three moments:</p>
 <ul>
-<li>When in possession in the opponents' half: forward at the top, both midfielders supporting wide, both defenders at the halfway line or slightly into the opponent's half.</li>
-<li>When defending in your own half: forward presses from the front, midfielders compact the central channel, defenders protect the circle approach.</li>
-<li>The transition position: both midfielders recover quickly when possession is lost; diagram their recovery paths relative to the ball position.</li>
+<li>When in possession in the opponents' half: the wings wide and high, the centre between them, both defenders just over the centre line.</li>
+<li>When defending in your own half: the wings close the way to the middle, the centre helps in front of goal, the defenders protect the space in front of the goalkeeper.</li>
+<li>The transition position: the centre and the wings run back when the ball is lost; draw their paths relative to the ball position.</li>
 </ul>
-
 <h2>Power Play (5v4)</h2>
-<p>A floorball power play lasts two minutes and typically uses a 1-3-1 or 2-3 formation. The key principle is to create a high-percentage shot quickly rather than circulating indefinitely:</p>
+<p>A floorball power play lasts two minutes and gives you one player more. Two shapes to draw:</p>
 <ul>
-<li><strong>1-3-1 formation</strong> — one player at the top, three across the middle (two half-wall, one in the hole), one in front of the goal. Diagram the rotation when the top player moves to shoot — the near half-wall covers the vacated position.</li>
+<li><strong>1-3-1 formation</strong> — one player at the top, three across the middle, one in front of the goal. Diagram the rotation when the top player moves to shoot.</li>
 <li><strong>2-3 overload</strong> — two players high, three low; aims to create quick one-timers from the corners. Show the cross-court pass for the one-timer and the position in front of the goal for the rebound.</li>
 </ul>
-
 <h2>Fast Break</h2>
-<p>Floorball's most exciting and productive transitions come from fast breaks — quick counter-attacks before the opponent's defence resets. Show the two most common scenarios:</p>
+<p>A fast break is an attack before the other team is back. Two to draw:</p>
 <ul>
 <li><strong>2v1 breakaway</strong> — two attackers vs one defender; the attacker with the ball draws the defender and passes at the last moment to the open teammate for a tap-in.</li>
-<li><strong>Goalkeeper outlet</strong> — goalkeeper catches or stops the ball and immediately outlets with a long throw or kick to a forward breaking the other way before the opponent has transitioned.</li>
+<li><strong>Goalkeeper outlet</strong> — goalkeeper catches or stops the ball and throws it out to a wing who is already running. The throw has to touch the floor before the centre line.</li>
 </ul>
-
 <h2>Defensive Zone</h2>
-<p>Defending the shooting circle is floorball's most critical defensive moment. Show the circle coverage positions for the five outfield players when the opponent is in possession near the circle:</p>
+<p>The space in front of the goal comes first. Show where your five stand when the other team has the ball near it:</p>
 <ul>
-<li>Two defenders inside the circle approach, one covering the centre and one the side</li>
-<li>Two midfielders pressing the wide players to prevent the cross</li>
-<li>The forward pressing the highest ball carrier to delay the attack</li>
+<li>Two defenders in front of the goal, one on the side of the ball and one in the middle</li>
+<li>The centre close to them, ready for the player who comes free</li>
+<li>The wings in front of the shooters, to block the shot from distance</li>
 </ul>
-<p>Also diagram the penalty shot rules — awarded after a clear scoring opportunity is fouled — and the goalkeeper's positioning and technique for facing a penalty shot.</p>`,
+<p>Also diagram the penalty shot rules — awarded when a foul stops a clear chance to score — and the goalkeeper's positioning and technique for facing a penalty shot.</p>`,
     faqSport: 'floorball',
   },
 
@@ -1324,39 +1280,36 @@ const SPORTS = [
     name: 'Hurling / Camogie',
     primaryKeyword: 'hurling tactics board',
     title: 'Hurling Tactics Board — Draw & Share Plays | CourtDraw',
-    metaDesc: 'Free online hurling and camogie tactics board for coaches. Draw puckout strategies, half-back sweeper systems, forward line positioning, and sideline plays. Works on iPad.',
+    metaDesc: 'Free online GAA hurling and camogie tactics board. Draw puckout strategies, sweeper systems, forward line positioning, and sideline cuts.',
     h1: 'Hurling Tactics Board',
     emoji: '🏑',
     courtIds: [['hurling', 'Hurling Pitch']],
     primaryCourtId: 'hurling',
     family: 'hockey',
     plays: false,
-    intro: `<p>Hurling is played at pace too fast for players to consciously process tactical decisions during a game — tactical patterns must be rehearsed until they're automatic. CourtDraw's hurling board gives coaches an accurate pitch view for diagramming puckout patterns, half-back attacking plays, and 15-player positional systems that apply equally to hurling and camogie. Share plays before the match — players arrive with the game plan already visualised.</p>`,
+    intro: `<p>A hurling ball crosses half the pitch in one stroke, so players have to know where to run before it is struck. CourtDraw's hurling board gives coaches an accurate pitch view for diagramming puckout patterns, half-back attacking plays, and 15-player positional systems that apply equally to hurling and camogie. Share plays before the match — players arrive with the game plan already visualised.</p>`,
     body: `<h2>Puckout Strategy</h2>
-<p>The puckout is one of hurling's most tactical moments — equivalent to a goalkeeper distribution in football. Short puckouts (to the backs or midfielders) invite pressure; long puckouts (to the half-forwards or full-forwards) require aerial superiority. Diagram two puckout patterns:</p>
+<p>Every puckout is a chance to start with the ball. A short one to a back is easy to win and brings the forwards onto you. A long one to the half-forwards gains ground and has to be won in the air. Diagram two puckout patterns:</p>
 <ul>
 <li><strong>Short puckout loop</strong> — goalkeeper to corner back, corner back to centre-back who has broken forward; centre-back to midfielder who has positioned in the half-forward zone. Show the positioning of all players and the decoy runs that create this opening.</li>
 <li><strong>Long puckout target</strong> — goalkeeper targets a specific half-forward who has timed their run to meet the ball at a precise landing zone; show the half-forward's run, the two other half-forwards creating the option space, and the remaining forwards clearing for the incoming ball.</li>
 </ul>
-
 <h2>Half-Back Sweeper</h2>
-<p>The sweeper system — a half-back who drops behind the midfield line to clog the space between the half-forward and full-back lines — has transformed tactical hurling over the past decade. Diagram the sweeper's positioning responsibilities:</p>
+<p>The sweeper system — a free defender between the half-back line and the full-back line — protects the space in front of the full-backs. Diagram the sweeper's positioning responsibilities:</p>
 <ul>
-<li>Central position covering the corridor between midfielders</li>
+<li>A central place in front of the full-back line</li>
 <li>Lateral adjustment when the ball is on the wing (must track across without losing the central channel)</li>
 <li>The trigger for breaking forward — when the opposition defence is committed and the sweeper can join the attack</li>
 </ul>
 <p>Also diagram the attacking team's response to the sweeper: drawing the sweeper out of position by overloading one side and then switching quickly to the vacated space.</p>
-
 <h2>Forward Line Positioning</h2>
 <p>Six forward positions in hurling — full-forward, two corner-forwards, and three half-forwards — create a layered attacking structure. The tactical challenge is ensuring the forwards offer depth and width while the half-forwards track back to contest midfield when possession is lost.</p>
 <ul>
 <li><strong>Full-forward as target</strong> — the centre full-forward's role in winning aerial contests and laying off to incoming corner-forwards; diagram their position relative to the full-back and the two corner-forward entry angles.</li>
 <li><strong>Half-forward press</strong> — when the opposition is playing short from their goalkeeper, the half-forwards push up to the half-way to contest; diagram the press triggers and the transition when the ball is cleared.</li>
 </ul>
-
 <h2>Sideline and Free-Puck Routines</h2>
-<p>Frees and sideline cuts offer set-play opportunities in hurling that coaches should rehearse as structured combinations. A sideline cut aimed at the half-forward line with a running half-back available behind gives the taker two options; diagram both and the defensive shape that determines which is taken. Show players the two key variables in free-taking: the number of runners and their starting positions relative to the taker, and the decoy runs that manipulate the defensive wall before the ball is struck.</p>`,
+<p>Frees and sideline cuts offer set-play opportunities in hurling that coaches should rehearse as structured combinations. A sideline cut aimed at the half-forward line with a running half-back available behind gives the taker two options; diagram both and the defensive shape that determines which is taken. For a free near goal, draw who stays in front of goal for the rebound and who keeps the space outside.</p>`,
     faqSport: 'hurling',
   },
 
@@ -1435,6 +1388,21 @@ const ARROWS = {
   'squash': ['shots', 'runs'],
   'beach-volleyball': ['passes and attacks', 'runs'],
   'roller-hockey': ['passes and shots', 'runs'],
+  'table-tennis': ['shots', 'footwork'],
+  'racquetball': ['shots', 'runs'],
+  'beach-tennis': ['shots', 'runs'],
+  'padbol': ['shots', 'runs'],
+  'fistball': ['passes and attacks', 'runs'],
+  'korfball': ['passes and shots', 'runs'],
+  'water-polo': ['passes and shots', 'swims'],
+  'rugby-league': ['passes and kicks', 'runs'],
+  'gaelic-football': ['passes and shots', 'runs'],
+  'hurling': ['passes and shots', 'runs'],
+  'australian-rules': ['kicks and handballs', 'runs'],
+  'beach-soccer': ['passes and shots', 'runs'],
+  'floorball': ['passes and shots', 'runs'],
+  'indoor-hockey': ['passes and shots', 'runs'],
+  'beach-handball': ['passes and shots', 'runs'],
 };
 
 function buildPage(sport) {
@@ -1469,17 +1437,17 @@ function buildPage(sport) {
           {
             '@type': 'Question',
             name: `Is there a free ${sport.faqSport} tactics board?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Yes — CourtDraw is completely free to start. Open the ${sport.name} tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.` },
           },
           {
             '@type': 'Question',
             name: `How do I draw ${sport.faqSport} plays online?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Open CourtDraw, select the ${sport.name} court, and use the drawing tools ${arrows ? `to drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'to drag player tokens, draw arrows (solid for passes/runs, dashed for off-ball movement), and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag the players, draw solid arrows for passes and dashed arrows for runs, and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.` },
           },
           {
             '@type': 'Question',
             name: `Does the ${sport.faqSport} tactics board work on iPad and offline?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.` },
           },
         ],
       },
@@ -1732,7 +1700,7 @@ function buildPage(sport) {
       <a href="/courtdraw-app.html?court=${sport.primaryCourtId}" class="btn btn-primary btn-lg">Start Drawing ${sport.name} Free →</a>
       <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
     </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <p class="sp-hero-fine">Free on one court. No download, no account, no card.</p>
   </div>
 </section>
 
@@ -1752,13 +1720,13 @@ ${playsSection}
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>${arrows ? 'From the first drag to a shared play in 60 seconds' : 'From blank court to shared play in 60 seconds'}</h2>
+      <h2>${arrows ? 'Draw It, Save It, Send It' : 'Draw It, Save It, Send It'}</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
         <h3>Choose ${sport.name}</h3>
-        <p>Open CourtDraw and select the ${sport.name} court. The board loads instantly in your browser — no install, no account required.</p>
+        <p>Open CourtDraw and select the ${sport.name} court. It opens in your browser, with nothing to install and no account needed.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
@@ -1768,7 +1736,7 @@ ${playsSection}
       <div class="how-step">
         <div class="how-num">3</div>
         <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <p>Name your play and save it. Free keeps 3 plays, Pro has no limit.</p>
       </div>
       <div class="how-step">
         <div class="how-num">4</div>
@@ -1789,15 +1757,15 @@ ${playsSection}
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free ${sport.faqSport} tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the ${sport.name} board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all %%SPORTS%% sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>
-        <p>Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add'} circles and zones for areas. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the ${sport.name} court, and use the drawing tools: ${arrows ? `drag the players, draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add` : 'drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add'} circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -1821,9 +1789,9 @@ ${playsSection}
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Start Drawing <span class="gradient-text">${sport.name} Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
+    <p>Free on one court. No download, no account, no card.</p>
     <a href="/courtdraw-app.html?court=${sport.primaryCourtId}" class="btn btn-primary btn-lg">Open ${sport.name} Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 
@@ -2043,7 +2011,7 @@ function buildHubPage() {
 <div class="hub-cta">
   <div class="container">
     <h2>Start Drawing for Free</h2>
-    <p>No account required. Works on iPad offline.</p>
+    <p>Free on one court. No account needed.</p>
     <a href="/courtdraw-app.html" class="btn btn-primary">Open CourtDraw →</a>
   </div>
 </div>
@@ -2134,7 +2102,7 @@ ${sportUrls}
 let generated = 0;
 
 // These two are written by scripts/ad-pages.mjs.
-const AD_PAGES = ['basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football', 'field-hockey', 'padel', 'tennis'];
+const AD_PAGES = ['basketball', 'football', 'futsal', 'volleyball', 'handball', 'ice-hockey', 'netball', 'rugby-union', 'american-football', 'field-hockey', 'padel', 'tennis', 'pickleball', 'badminton', 'lacrosse'];
 for (const sport of SPORTS) {
   if (AD_PAGES.includes(sport.slug)) continue;
   const dir = path.join(BASE, `${sport.slug}-tactics-board`);

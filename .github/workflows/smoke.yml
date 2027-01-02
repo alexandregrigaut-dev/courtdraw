@@ -1,6 +1,6 @@
 # Runs every file in tests/, on every pull request and on main.
 #
-# The files run in five parts, side by side. tests/run.mjs decides which part a
+# The files run in seven parts, side by side. tests/run.mjs decides which part a
 # file goes to, so a new file needs no change here. The job "smoke" is the
 # result: it is green only if every part is, and if together they ran
 # everything once.
@@ -11,16 +11,24 @@ on:
   push:
     branches: [main]
 
+# A new commit on a pull request stops the run of the commit before it, so that the
+# machines are free for the newest one. A run on main has a group of its own, because
+# no two runs have the same id: it is never stopped and never waits for another one.
+concurrency:
+  group: smoke-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   tests:
-    name: tests (${{ matrix.part }} of 5)
+    name: tests (${{ matrix.part }} of 7)
     runs-on: ubuntu-latest
-    # A part takes about 15 minutes. The rest is room for a slow download.
-    timeout-minutes: 25
+    # A part takes about 15 minutes. The rest is room for a slow machine and a slow download.
+    # For one part more: its number in the list below, and the 7 in this file.
+    timeout-minutes: 30
     strategy:
       fail-fast: false   # one red part must not hide the others
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
 
@@ -58,7 +66,7 @@ jobs:
           sudo rm -rf ~/ubuntu-packages/partial ~/ubuntu-packages/lock
 
       - name: Run this part
-        run: node tests/run.mjs --part=${{ matrix.part }}/5 --report=${{ matrix.part }}.json
+        run: node tests/run.mjs --part=${{ matrix.part }}/7 --report=${{ matrix.part }}.json
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -70,7 +78,9 @@ jobs:
 
   smoke:
     needs: tests
-    if: always()
+    # Also when a part has failed: a job that is skipped counts as passed. Only a run that
+    # was stopped ends without it, or its last job would hold up the run of the new commit.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -86,7 +96,7 @@ jobs:
           merge-multiple: true
 
       - name: Every file ran once, and passed
-        run: node tests/run.mjs --check=reports --parts=5
+        run: node tests/run.mjs --check=reports --parts=7
 
       - name: Every part is green
         if: always()

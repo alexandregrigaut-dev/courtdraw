@@ -1,0 +1,193 @@
+{
+  "name": "Catch, Throw, Move",
+  "sport": "volleyball",
+  "no": 1,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "First I run to the ball. Then I catch it.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). A net or a rope along the whole hall, 2 metres high.",
+  "equipment": ["15 light volleyballs or soft balls (12 are enough)", "24 cones", "Net or rope, with ribbons so that everybody sees it"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Under the Ball",
+      "minutes": 6,
+      "text": "Two children share one ball. One throws it high into a space. The partner runs there and catches it above the forehead, with both feet still.",
+      "drawing": { "size": [9, 6.6], "players": { "A": [1.3, 5.3], "B": [4, 4.9], "C": [7.7, 1.3], "D": [5, 1.7] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C throw high. B and D run under the ball and catch it.",
+          "say": "Throw high. Run under the ball.",
+          "moves": [{ "pass": { "A": "B", "C": "D" }, "run": { "B": [[3.6, 3.7], [2.5, 2.9]], "D": [[5.4, 2.9], [6.5, 3.7]] } }]
+        },
+        {
+          "text": "They stand still like a statue.",
+          "say": "Stand still like a statue.",
+          "moves": [{ "shift": { "A": [1.2, 4.4], "C": [7.8, 2.2] } }]
+        },
+        {
+          "text": "They throw back into another space. Now A and C run.",
+          "say": "Now A and C run.",
+          "moves": [{ "pass": { "B": "A", "D": "C" }, "run": { "A": [[0.9, 3], [1.1, 1.3]], "C": [[8.1, 3.6], [7.9, 5.3]] } }]
+        }
+      ],
+      "easier": "Let the ball bounce once.",
+      "harder": "Clap before you catch.",
+      "fewerBalls": "Groups of four share one.",
+      "safety": "Look around before you run. A ball near another pair: let it go.",
+      "class": "Run under the ball. Stand still. Catch it."
+    },
+    {
+      "kind": "drill",
+      "name": "Throw and Change",
+      "minutes": 8,
+      "text": "A lane 4 metres wide and 10 metres long across the net. Two children on each side. Throw with both hands from above the head.",
+      "drawing": {
+        "size": [5, 11],
+        "court": [0.5, 0.5, 4, 10],
+        "net": [0.2, 5.5, 4.8, 5.5],
+        "players": { "A": [2.5, 7.6], "B": [2.5, 9.4], "C": [2.5, 3.4], "D": [2.5, 1.6] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A throws high over the net to C.", "moves": [{ "pass": "C" }] },
+        {
+          "text": "A runs to the back, and B comes forward.",
+          "moves": [{ "run": { "A": [[1.4, 8.4], [1.5, 9.7]], "B": [[3.6, 8.6], [3.3, 7.4]] } }]
+        },
+        { "text": "C throws over to B.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "C runs to the back, and D comes forward.",
+          "moves": [{ "run": { "C": [[3.6, 2.6], [3.5, 1.3]], "D": [[1.4, 2.4], [1.7, 3.6]] } }]
+        }
+      ],
+      "words": "Throw high. Run at once.",
+      "easier": "2 metres from the net, or a lighter ball.",
+      "harder": "After the throw touch the back line first.",
+      "five": "Three children on one side.",
+      "safety": "Six lanes side by side along the net, 4 metres wide. Nobody runs under the net.",
+      "sheet": "A lane of 4 x 10 metres, two children on each side of the net. Throw high over the net, then run to the back. The partner comes forward."
+    },
+    {
+      "kind": "drill",
+      "name": "Back, Net, Over",
+      "minutes": 8,
+      "text": "The same lane. On each side one child stands at the back and one at the net. The ball goes from the back to the net and then over.",
+      "drawing": {
+        "size": [5, 11],
+        "court": [0.5, 0.5, 4, 10],
+        "net": [0.2, 5.5, 4.8, 5.5],
+        "players": { "A": [1.6, 9], "B": [3.5, 8.3], "C": [1.8, 1.9], "D": [3.5, 4.1] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A throws over the net to C at the back.",
+          "say": "A throws to C at the back.",
+          "moves": [{ "pass": "C" }]
+        },
+        { "text": "C throws to D at the net.", "moves": [{ "pass": "D" }] },
+        {
+          "text": "B runs to the net, and D throws over to A.",
+          "moves": [{ "pass": "A", "run": { "B": [3.6, 6.8] } }]
+        },
+        {
+          "text": "Now A throws to B at the net, and C and D change places. Then B throws over, and it starts again.",
+          "say": "A to B, and B throws over. Again!",
+          "moves": [{ "pass": "B", "shift": { "C": [[3, 2.5], [3.5, 4.1]], "D": [[2, 3.6], [1.8, 1.9]] } }, { "pass": "D" }]
+        }
+      ],
+      "words": "Back. Net. Over.",
+      "easier": "Walk, and say “back, net, over” together.",
+      "harder": "The child at the net jumps and throws.",
+      "five": "Three on one side: back, middle, net.",
+      "safety": "One arm's length from the net. Nobody touches it.",
+      "sheet": "The same lane, one child at the back and one at the net on each side. Catch at the back, throw to the net, throw over. Then change places."
+    },
+    {
+      "kind": "drill",
+      "name": "Two Against Two",
+      "minutes": 9,
+      "text": "The same lane, now for points. Throw the ball where nobody stands. If it touches the floor on the other side, you get one point.",
+      "drawing": {
+        "size": [5, 11],
+        "court": [0.5, 0.5, 4, 10],
+        "net": [0.2, 5.5, 4.8, 5.5],
+        "players": { "A": [1.5, 8.6], "B": [3.5, 6.9], "X1": [1.5, 3.6], "X2": [3.4, 2.1] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A throws to B at the net.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "B looks and throws into the space. X must run.",
+          "say": "B throws into the space.",
+          "moves": [{ "pass": "X1", "run": { "X1": [3.8, 4.1] } }]
+        },
+        {
+          "text": "X catches and passes to the partner.",
+          "say": "X catches it and passes.",
+          "moves": [{ "pass": "X2" }]
+        },
+        {
+          "text": "X throws over, and A runs to the ball.",
+          "moves": [{ "pass": "A", "run": { "A": [1.4, 6.9] } }]
+        }
+      ],
+      "rules": ["No steps with the ball. Two throws on each side at most."],
+      "words": "Look first. Where is nobody?",
+      "easier": "The ball may bounce once.",
+      "harder": "Throw within three seconds.",
+      "five": "Two against three. Change after one minute.",
+      "safety": "Call “Mine!” before you catch. No hard throws at somebody.",
+      "sheet": "The same lane, two against two. Throw over the net where nobody stands. Ball on the floor on the other side: one point. No steps with the ball."
+    },
+    {
+      "kind": "game",
+      "name": "Catch Volleyball",
+      "minutes": 11,
+      "text": "Three courts side by side, each 7 metres wide and 12 metres long, with the net in the middle. Group plays against group. Everybody catches and throws.",
+      "drawing": {
+        "size": [8.4, 13],
+        "court": [0.7, 0.5, 7, 12],
+        "net": [0.3, 6.5, 8.1, 6.5],
+        "players": { "A": [2.4, 11], "B": [5.9, 10.6], "C": [2.3, 8.3], "D": [6, 8], "X1": [5.8, 2], "X2": [2.4, 2.3], "X3": [5.9, 5], "X4": [2.5, 4.8] },
+        "ball": "X1"
+      },
+      "steps": [
+        {
+          "text": "X throws over the net, and B runs to the ball.",
+          "say": "X throws over. B runs.",
+          "moves": [{ "pass": "B", "run": { "B": [4.4, 10.3] } }]
+        },
+        { "text": "B throws to D at the net.", "moves": [{ "pass": "D" }] },
+        {
+          "text": "D throws into a space. X must run.",
+          "say": "D throws into a space.",
+          "moves": [{ "pass": "X2", "run": { "X2": [4.1, 3.4] } }]
+        }
+      ],
+      "rules": [
+        "Ball on the floor on the other side: one point. Ball outside or in the net: one point for the others.",
+        "Up to three throws on your side. No steps with the ball.",
+        "The winners throw first. Then the team moves one place on, like a clock.",
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+      ],
+      "easier": "The ball may bounce once.",
+      "harder": "Exactly three throws on your side.",
+      "safety": "Call “Mine!” Nobody touches the net or runs under it.",
+      "class": "Throw over the net where nobody stands.",
+      "sheet": "Three courts of 7 x 12 metres, group against group. Catch and throw, up to three throws on your side, no steps with the ball. Ball on the floor on the other side: one point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “How did you get under the ball in time?” and “Where did you throw to make a point?” Then balls and cones away together.",
+      "class": "“How did you get under the ball in time?” “Where did you throw to make a point?”",
+      "sheet": "In a circle: “How did you get under the ball in time?” “Where did you throw to make a point?” Then balls and cones away together."
+    }
+  ]
+}

@@ -1,3 +1,3 @@
-// The sentences about the Lessons in the automatic emails. Off until the Lessons
-// are open to everybody: then true, in the same deploy as the Lessons.
-module.exports = { lessons: false };
+// The sentences about the Lessons in the automatic emails. On since the Lessons
+// are open to everybody; false takes them out again.
+module.exports = { lessons: true };

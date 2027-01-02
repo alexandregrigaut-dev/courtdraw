@@ -8,19 +8,19 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GAA &amp; Gaelic Football Tactics Board — Draw Plays | CourtDraw</title>
-  <meta name="description" content="Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces. Works on iPad." />
+  <meta name="description" content="Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces." />
   <link rel="canonical" href="https://courtdraw.app/gaelic-football-tactics-board/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/gaelic-football-tactics-board/" />
   <meta property="og:title" content="GAA &amp; Gaelic Football Tactics Board — Draw Plays | CourtDraw" />
-  <meta property="og:description" content="Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces. Works on iPad." />
+  <meta property="og:description" content="Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces." />
   <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GAA &amp; Gaelic Football Tactics Board — Draw Plays | CourtDraw" />
-  <meta name="twitter:description" content="Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces. Works on iPad." />
+  <meta name="twitter:description" content="Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces." />
   <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
@@ -46,7 +46,7 @@
         "price": "0",
         "priceCurrency": "EUR"
       },
-      "description": "Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces. Works on iPad."
+      "description": "Free online GAA and Gaelic football tactics board for coaches. Draw kickout strategies, sweeper systems, half-forward play, and set pieces."
     },
     {
       "@type": "BreadcrumbList",
@@ -79,7 +79,7 @@
           "name": "Is there a free gaelic football tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Gaelic Football tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark."
           }
         },
         {
@@ -87,7 +87,7 @@
           "name": "How do I draw gaelic football plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Gaelic Football court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open CourtDraw, select the Gaelic Football court, and use the drawing tools: drag the players, draw solid arrows for passes and shots and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro."
           }
         },
         {
@@ -95,7 +95,7 @@
           "name": "Does the gaelic football tactics board work on iPad and offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -159,6 +159,7 @@
     .sp-hero-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .sp-hero-fine { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
     .breadcrumb { padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
     .breadcrumb-nav { display: block; }
     .bc-list { list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }
     .bc-list li + li::before { content: '/'; color: var(--border2); }
@@ -187,6 +188,7 @@
     .how-step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
     .how-step p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
     .plays-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    @media (min-width: 900px) { .plays-grid.five { grid-template-columns: repeat(6, 1fr); } .five > * { grid-column: span 2; } .five > :nth-child(4) { grid-column: 2 / span 2; } }
     .play-card { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; transition: border-color .18s; }
     .play-card:hover { border-color: var(--accent); }
     .play-card-board { display: block; aspect-ratio: 5 / 3; overflow: hidden; margin: -24px -24px 18px; border-radius: var(--radius) var(--radius) 0 0; }
@@ -261,7 +263,7 @@
     </div>
     <h1>Gaelic Football Tactics Board</h1>
     <div class="sp-hero-sub">
-      <p>Gaelic football's unique blend of skill — hand-passing, solo-running, and point-scoring from distance — creates tactical patterns unlike any other football code. The kickout contest, the sweeper system debate, and the half-forward line's dual attack-defense role are all coaching challenges that benefit enormously from visual diagrams. CourtDraw's Gaelic football board gives you an accurate GAA pitch view to diagram every tactical concept before your players leave the dressing room.</p>
+      <p>Gaelic football's unique blend of skill — hand-passing, solo-running, and point-scoring from distance — gives the game its own patterns. The kickout contest, the sweeper system debate, and the half-forward line's dual attack-defence role are all easier to explain with a drawing. CourtDraw's Gaelic football board gives you an accurate GAA pitch view to diagram every tactical concept before your players leave the dressing room.</p>
     </div>
     
     
@@ -269,34 +271,202 @@
       <a href="/courtdraw-app.html?court=gaelic_football" class="btn btn-primary btn-lg">Start Drawing Gaelic Football Free →</a>
       <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
     </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <p class="sp-hero-fine">Free on one court. No download, no account, no card.</p>
   </div>
 </section>
+
+<section class="sp-section sp-plays">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
+        <h2 class="gradient-text">Ready-Made Gaelic Football Plays</h2>
+        <p>Open every play free, and watch 2 of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.</p>
+      </div>
+      <div class="plays-grid five">
+        <div class="play-card">
+          <a href="/app?play=gaelic_two_pointer" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-Pointer from the Arc, Gaelic Football" width="100%"><title>Two-Pointer from the Arc, Gaelic Football</title><rect width="1000" height="600" fill="#1a3a2a"/>
+      <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
+      <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="350" y1="60" x2="350" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="650" y1="60" x2="650" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M214,111 A218,218 0 0,1 214,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <path d="M786,111 A218,218 0 0,0 786,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="165" cy="300" r="3" fill="white"/>
+      <circle cx="835" cy="300" r="3" fill="white"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="500" y1="245" x2="500" y2="60" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="500" y1="355" x2="500" y2="540" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">GAELIC FOOTBALL</text><defs><marker id="p1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M383,300 L334,153" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m1)" stroke-linecap="round"/><defs><marker id="p1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M383,300 L258,278" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m2)" stroke-linecap="round"/><defs><marker id="p1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M337,311 L274,322" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m3)" stroke-linecap="round"/><defs><marker id="p1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M334,153 L334,224" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m4)" stroke-linecap="round"/><defs><marker id="p1-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M290,169 L296,207" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m5)" stroke-linecap="round"/><defs><marker id="p1-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M383,376 L307,265" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m6)" stroke-linecap="round"/><defs><marker id="p1-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M432,360 L405,245 L361,169 L320,161" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m7)" stroke-linecap="round"/><defs><marker id="p1-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M334,224 L320,161" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m8)" stroke-linecap="round"/><defs><marker id="p1-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M320,161 L105,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p1-m9)" stroke-linecap="round"/><circle cx="383" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="383" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">HF</text><circle cx="334" cy="153" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="334" y="161" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">WF</text><circle cx="432" cy="360" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="432" y="368" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">MF</text><circle cx="181" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="181" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">FF</text><circle cx="337" cy="310.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="337" y="318.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">1</text><circle cx="290" cy="169.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="290" y="177.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">2</text><circle cx="383" cy="376.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="383" y="384.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">3</text><circle cx="181" cy="343.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="181" y="351.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">FB</text><circle cx="124" cy="322.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="124" y="330.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></svg></a>
+          <div class="play-card-name"><a href="/plays/gaelic-football/two-pointer/" style="color:inherit;text-decoration:none;">Two-Pointer from the Arc</a></div>
+          <p class="play-card-desc">A wing forward draws two defenders along the 40 m arc and gives the ball back to a runner who kicks from outside it; use it against a team that waits deep.</p>
+          <a href="/app?play=gaelic_two_pointer" class="play-load-btn" aria-label="Open this play: Two-Pointer from the Arc">Open this play →</a>
+          <a href="/plays/gaelic-football/two-pointer/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Two-Pointer from the Arc, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=gaelic_kick_out" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kick-Out to the Free Side, Gaelic Football" width="100%"><title>Kick-Out to the Free Side, Gaelic Football</title><rect width="1000" height="600" fill="#1a3a2a"/>
+      <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
+      <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="350" y1="60" x2="350" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="650" y1="60" x2="650" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M214,111 A218,218 0 0,1 214,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <path d="M786,111 A218,218 0 0,0 786,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="165" cy="300" r="3" fill="white"/>
+      <circle cx="835" cy="300" r="3" fill="white"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="500" y1="245" x2="500" y2="60" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="500" y1="355" x2="500" y2="540" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">GAELIC FOOTBALL</text><defs><marker id="p2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M372,267 L399,158" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m1)" stroke-linecap="round"/><defs><marker id="p2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M437,300 L486,207" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m2)" stroke-linecap="round"/><defs><marker id="p2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M413,256 L442,164" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m3)" stroke-linecap="round"/><defs><marker id="p2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M481,311 L519,245" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m4)" stroke-linecap="round"/><defs><marker id="p2-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M372,333 L369,295 L388,436" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m5)" stroke-linecap="round"/><defs><marker id="p2-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M416,346 L416,295" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m6)" stroke-linecap="round"/><defs><marker id="p2-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M214,300 L388,436" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m7)" stroke-linecap="round"/><defs><marker id="p2-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M296,202 L334,289 L427,387" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m8)" stroke-linecap="round"/><defs><marker id="p2-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M339,191 L372,333" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m9)" stroke-linecap="round"/><defs><marker id="p2-m10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M388,436 L427,387" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m10)" stroke-linecap="round"/><defs><marker id="p2-m11" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M427,387 L519,387" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m11)" stroke-linecap="round"/><circle cx="214" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="214" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="372" cy="267" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="372" y="275" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">MF1</text><circle cx="372" cy="333.00000000000006" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="372" y="341.00000000000006" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">MF2</text><circle cx="437" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="437" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">HF</text><circle cx="296" cy="202.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="296" y="210.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">HB</text><circle cx="413" cy="256.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="413" y="264.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">1</text><circle cx="416" cy="346.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="416" y="354.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">2</text><circle cx="481" cy="310.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="481" y="318.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">3</text><circle cx="339" cy="190.98000000000002" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="339" y="198.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">4</text></svg></a>
+          <div class="play-card-name"><a href="/plays/gaelic-football/kick-out/" style="color:inherit;text-decoration:none;">Kick-Out to the Free Side</a></div>
+          <p class="play-card-desc">Two players pull their markers to one side, a third turns away to the other and catches the kick-out alone; use it when red marks man to man.</p>
+          <a href="/app?play=gaelic_kick_out" class="play-load-btn" aria-label="Open this play: Kick-Out to the Free Side">Open this play →</a>
+          <a href="/plays/gaelic-football/kick-out/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Kick-Out to the Free Side, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=gaelic_kick_pass" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kick Pass to the Full-Forward, Gaelic Football" width="100%"><title>Kick Pass to the Full-Forward, Gaelic Football</title><rect width="1000" height="600" fill="#1a3a2a"/>
+      <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
+      <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="350" y1="60" x2="350" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="650" y1="60" x2="650" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M214,111 A218,218 0 0,1 214,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <path d="M786,111 A218,218 0 0,0 786,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="165" cy="300" r="3" fill="white"/>
+      <circle cx="835" cy="300" r="3" fill="white"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="500" y1="245" x2="500" y2="60" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="500" y1="355" x2="500" y2="540" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">GAELIC FOOTBALL</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M187,256 L274,202" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M149,235 L228,202" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M187,355 L225,431" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M149,376 L181,415" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m4)" stroke-linecap="round"/><defs><marker id="p3-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M421,278 L274,202" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m5)" stroke-linecap="round"/><defs><marker id="p3-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M476,355 L350,355" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m6)" stroke-linecap="round"/><defs><marker id="p3-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M350,355 L258,278" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m7)" stroke-linecap="round"/><defs><marker id="p3-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M274,202 L258,278" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m8)" stroke-linecap="round"/><defs><marker id="p3-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M258,278 L179,278" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m9)" stroke-linecap="round"/><defs><marker id="p3-m10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M113,300 L131,314" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m10)" stroke-linecap="round"/><defs><marker id="p3-m11" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M179,278 L105,285" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p3-m11)" stroke-linecap="round"/><circle cx="421" cy="277.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="421" y="285.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">HF</text><circle cx="476" cy="355.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="476" y="363.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">HB</text><circle cx="187" cy="256.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="187" y="264.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F1</text><circle cx="187" cy="355.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="187" y="363.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">F2</text><circle cx="367" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="367" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">1</text><circle cx="149" cy="235.01999999999998" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="149" y="243.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">2</text><circle cx="149" cy="376.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="149" y="384.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">3</text><circle cx="113" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="113" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></svg></a>
+          <div class="play-card-name"><a href="/plays/gaelic-football/kick-pass-attack/" style="color:inherit;text-decoration:none;">Kick Pass to the Full-Forward</a></div>
+          <p class="play-card-desc">The full-forward comes out to a long kick and lays the ball off to a half-back who runs through at full speed; use it when red has few defenders near the goal.</p>
+          <a href="/app?play=gaelic_kick_pass" class="play-load-btn" aria-label="Open this play: Kick Pass to the Full-Forward">Open this play →</a>
+          <a href="/plays/gaelic-football/kick-pass-attack/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Kick Pass to the Full-Forward, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=gaelic_zonal_arc" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zonal Defence on the Arc, Gaelic Football" width="100%"><title>Zonal Defence on the Arc, Gaelic Football</title><rect width="1000" height="600" fill="#1a3a2a"/>
+      <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
+      <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="350" y1="60" x2="350" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="650" y1="60" x2="650" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M214,111 A218,218 0 0,1 214,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <path d="M786,111 A218,218 0 0,0 786,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="165" cy="300" r="3" fill="white"/>
+      <circle cx="835" cy="300" r="3" fill="white"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="500" y1="245" x2="500" y2="60" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="500" y1="355" x2="500" y2="540" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">GAELIC FOOTBALL</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M372,300 L331,169" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M241,158 L290,161" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M301,245 L296,218" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M301,355 L307,300" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M241,442 L279,376" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m5)" stroke-linecap="round"/><defs><marker id="p4-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M331,169 L268,196" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m6)" stroke-linecap="round"/><defs><marker id="p4-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M290,161 L271,145" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m7)" stroke-linecap="round"/><defs><marker id="p4-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M296,218 L271,239" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m8)" stroke-linecap="round"/><defs><marker id="p4-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M170,300 L222,207" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m9)" stroke-linecap="round"/><defs><marker id="p4-m10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M268,196 L318,251" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m10)" stroke-linecap="round"/><defs><marker id="p4-m11" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M307,300 L318,251" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m11)" stroke-linecap="round"/><defs><marker id="p4-m12" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M318,251 L388,207" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m12)" stroke-linecap="round"/><circle cx="241" cy="157.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="241" y="165.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D1</text><circle cx="301" cy="244.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="301" y="252.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D2</text><circle cx="301" cy="355.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="301" y="363.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D3</text><circle cx="241" cy="442.02000000000004" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="241" y="450.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D4</text><circle cx="170" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="170" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">FB</text><circle cx="116" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="116" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="331" cy="169.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="331" y="177.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">R1</text><circle cx="372" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="372" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">R2</text><circle cx="331" cy="430.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="331" y="438.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">R3</text></svg></a>
+          <div class="play-card-name"><a href="/plays/gaelic-football/zonal-defence/" style="color:inherit;text-decoration:none;">Zonal Defence on the Arc</a></div>
+          <p class="play-card-desc">Four defenders guard the 40 m arc, one goes out to the ball and the others slide across behind; use it when your players lose the runs of their opponents.</p>
+          <a href="/app?play=gaelic_zonal_arc" class="play-load-btn" aria-label="Open this play: Zonal Defence on the Arc">Open this play →</a>
+          <a href="/plays/gaelic-football/zonal-defence/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Zonal Defence on the Arc, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=gaelic_relay" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Solo and Hand-Pass Relay, Gaelic Football" width="100%"><title>Solo and Hand-Pass Relay, Gaelic Football</title><rect width="1000" height="600" fill="#1a3a2a"/>
+      <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
+      <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="350" y1="60" x2="350" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="650" y1="60" x2="650" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M214,111 A218,218 0 0,1 214,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <path d="M786,111 A218,218 0 0,0 786,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="165" cy="300" r="3" fill="white"/>
+      <circle cx="835" cy="300" r="3" fill="white"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="500" y1="245" x2="500" y2="60" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="500" y1="355" x2="500" y2="540" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
+      <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">GAELIC FOOTBALL</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M192,224 L244,224" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M244,224 L290,224" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M323,224 L290,224" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M290,224 L236,224" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M244,224 L279,169 L345,169 L367,224" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m5)" stroke-linecap="round"/><defs><marker id="p5-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M367,224 L323,224" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m6)" stroke-linecap="round"/><defs><marker id="p5-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M236,224 L192,224" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m7)" stroke-linecap="round"/><defs><marker id="p5-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M149,224 L192,224" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m8)" stroke-linecap="round"/><circle cx="192" cy="223.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="192" y="231.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="149" cy="223.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="149" y="231.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="323" cy="223.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="323" y="231.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="367" cy="223.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="367" y="231.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/gaelic-football/hand-pass-relay/" style="color:inherit;text-decoration:none;">Solo and Hand-Pass Relay</a></div>
+          <p class="play-card-desc">Two small groups face each other, run with the ball, pass it by hand and change sides; use it as a first drill for children, because everybody moves.</p>
+          <a href="/app?play=gaelic_relay" class="play-load-btn" aria-label="Open this play: Solo and Hand-Pass Relay">Open this play →</a>
+          <a href="/plays/gaelic-football/hand-pass-relay/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Solo and Hand-Pass Relay, step by step">Step by step →</a>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>
+    </div>
+  </section>
 
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
       <h2>Kickout Strategy</h2>
-<p>The kickout is one of the most contested moments in Gaelic football. A short kickout (under 45m) is safe but limits attacking momentum; a long kickout (to the half-forward or full-forward line) is ambitious but rewards teams with superior aerial ability. Diagram two approaches:</p>
+<p>The kickout is one of the most contested moments in Gaelic football. In the men's game it now has to travel beyond the 40-metre arc; in the women's game a shorter one is still allowed. So most kickouts are a contest or a run into space. Draw two:</p>
 <ul>
-<li><strong>Short kickout pattern</strong> — goalkeeper to the corner-backs who recycle through the half-backs; show the positioning of the defending team and how the short kickout draws them forward before switching to a long delivery to the forward line.</li>
+<li><strong>Kickout into space</strong> — one runner pulls a marker away, a half-back or midfielder runs into the space just beyond the arc. Draw both runs and the moment of the kick.</li>
 <li><strong>Targeted long kickout</strong> — goalkeeper targets a specific half-forward who makes a lead run into a chosen zone; show the runner's path and the two secondary runners who contest the loose ball if the first recipient is disrupted.</li>
 </ul>
 <h2>Sweeper System</h2>
-<p>The sweeper system — placing one player as a deep defender covering the space behind the main defensive line — has been a defining tactical debate in Gaelic football. Diagram it from both perspectives:</p>
+<p>The sweeper system — placing one player as a deep defender covering the space behind the main defensive line — needs one player who is free. The men's rules now ask a team to keep three players in the other half, so check who that is. Draw it from both sides:</p>
 <ul>
 <li><strong>Defensive sweeper position</strong> — where the sweeper positions relative to the full-back line, how they communicate position changes based on ball location, and the space they protect.</li>
 <li><strong>Attacking against the sweeper</strong> — drawing the sweeper by circulating the ball wide, then playing a ball into the space the sweeper vacated when they pressed across.</li>
 </ul>
 <h2>Half-Forward Play</h2>
-<p>The half-forward line is Gaelic football's most versatile sector — responsible for winning kickouts, initiating attacks, and tracking back to support the midfield when the team is under pressure. Show players how to:</p>
+<p>The half-forward line is the busiest one on the pitch: responsible for winning kickouts, initiating attacks, and tracking back to support the midfield when the team is under pressure. Show players how to:</p>
 <ul>
 <li>Position to receive a kickout and immediately transition to attack</li>
 <li>Support runs from half-forward into the full-forward line</li>
 <li>The pressing shape when the opponents are kicking out</li>
 </ul>
 <h2>Point-Scoring and Shot Selection</h2>
-<p>Because Gaelic football rewards both goals (3 points) and points (1 point from between the posts above the bar), the decision between shooting for a point and going for goal is a key tactical choice. Diagram the zones from which a point attempt is high-percentage versus when driving forward for a goal attempt is preferred. Show the goalkeeper positioning that makes a low goal-bound shot more or less likely to succeed, and how attackers should approach based on what the score differential requires.</p>
+<p>A goal is worth three points and a ball over the bar one. From on or outside the 40-metre arc a point can count two, where that rule is in force. Draw the zones in which your players shoot for a point, go for two, or carry on for a goal. Show the goalkeeper positioning that makes a low goal-bound shot more or less likely to succeed, and how attackers should approach based on what the score differential requires.</p>
     </div>
   </div>
 </section>
@@ -307,23 +477,23 @@
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>Draw It, Save It, Send It</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
         <h3>Choose Gaelic Football</h3>
-        <p>Open CourtDraw and select the Gaelic Football court. The board loads instantly in your browser — no install, no account required.</p>
+        <p>Open CourtDraw and select the Gaelic Football court. It opens in your browser, with nothing to install and no account needed.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
+        <p>The players are on the court already: drag them where you need them. Draw solid arrows for passes and shots and dashed arrows for runs, and add zones and text. With Pro you animate your own plays, up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
         <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <p>Name your play and save it. Free keeps 3 plays, Pro has no limit.</p>
       </div>
       <div class="how-step">
         <div class="how-num">4</div>
@@ -343,15 +513,15 @@
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free gaelic football tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Gaelic Football board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw gaelic football plays online?</h3>
-        <p>Open CourtDraw, select the Gaelic Football court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the Gaelic Football court, and use the drawing tools: drag the players, draw solid arrows for passes and shots and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -369,7 +539,7 @@
       <a href="/rugby-union-tactics-board/" class="related-link">Rugby Union Tactics Board</a>
       <a href="/tennis-tactics-board/" class="related-link">Tennis Tactics Board</a>
       <a href="/" class="related-link">← CourtDraw Home</a>
-      <a href="/sports/" class="related-link">All 33 Sports →</a>
+      <a href="/sports/" class="related-link">All 34 Sports →</a>
     </div>
   </div>
 </section>
@@ -390,21 +560,12 @@
 </section>
 
 
-<section class="sp-section" style="background:linear-gradient(135deg,rgba(29,78,216,0.08),rgba(59,130,246,0.04));border-top:1px solid rgba(59,130,246,0.2);border-bottom:1px solid rgba(59,130,246,0.2);padding:56px 0;">
-  <div class="container" style="text-align:center;">
-    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
-    <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 106 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
-    <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
-  </div>
-</section>
-
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Start Drawing <span class="gradient-text">Gaelic Football Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
+    <p>Free on one court. No download, no account, no card.</p>
     <a href="/courtdraw-app.html?court=gaelic_football" class="btn btn-primary btn-lg">Open Gaelic Football Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 
@@ -429,7 +590,7 @@
 </svg></div>
           CourtDraw
         </a>
-        <p>The tactics board for every coach. Draw plays for 33 sports in your browser — free, fast, and offline-ready.</p>
+        <p>The tactics board for every coach. Draw plays for 34 sports in your browser — free, fast, and offline-ready.</p>
       </div>
       <div class="footer-col">
         <h3>Sports</h3>
