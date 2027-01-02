@@ -31,6 +31,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://courtdraw.app/what-would-you-play/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://courtdraw.app/match-day/</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
@@ -109,6 +115,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://courtdraw.app/guides/how-to-design-a-basketball-play/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://courtdraw.app/guides/how-to-design-a-football-play/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://courtdraw.app/guides/one-tactics-board-multi-sport-club/</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -164,7 +182,7 @@
   </url>
   <url>
     <loc>https://courtdraw.app/guides/best-tactics-board-apps/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

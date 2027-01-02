@@ -167,6 +167,11 @@ test('club page on a phone: the buttons beside the fields stay in their box', as
   const v = await visitor(PHONE, { storage: LOOK({}) }); club(v); await v.go('/club-admin.html'); await v.page.waitForFunction(() => document.getElementById('admin-content')?.checkVisibility());
   same(await v.page.evaluate(() => [...document.querySelectorAll('.field-row button')].filter(b => b.getBoundingClientRect().right > b.closest('.card').getBoundingClientRect().right - 8).map(b => b.textContent)), []); await v.ctx.close();
 });
+test('the line about the end of the trial names no charge to somebody who has cancelled, and does when it was taken back', async () => {
+  const record = { plan: 'pro', username: 'c', isTrialing: true, trialEndsAt: new Date(Date.now() + 2 * 86400000 - 60000).toISOString(), trialAmount: 600, trialCurrency: 'EUR' };
+  for (const [ends, says] of [[record.trialEndsAt, 'Your Pro trial ends in 2 days. You cancelled it, so nothing is charged.'], [null, 'Your Pro trial ends in 2 days, then €6 will be charged. Cancel before then and nothing is charged.']]) {
+    const v = await visitor(PHONE, { record: { ...record, planEndsAt: ends } }); await v.go('/app?court=padel'); await v.page.locator('#trial-banner.show').waitFor(); const text = (await v.page.locator('#trial-banner-text').innerText()).replace(/€6\.00/, '€6'); assert(text === says, text); assert(!v.errors.length, v.errors.join()); await v.ctx.close(); }
+});
 test('the club page signs in to the same project as the other pages', async () => {
   const [a, b] = ['src/firebase.js', 'src/firebase-session.js'].map(f => Object.fromEntries([...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/(apiKey|projectId|appId):\s+"([^"]+)"/g)].map(m => [m[1], m[2]]))); same(Object.keys(a).length, 3); same(a, b);
 });

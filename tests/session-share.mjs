@@ -168,9 +168,9 @@ for (const size of ['smallest phone', 'iPhone', 'iPad']) test(`the buttons of a 
   for (const x of b) assert(Math.abs(x[2] - b[0][2]) < 1, `${x[0]} on another line: ${JSON.stringify(b)}`); const cut = await page.locator('.sb-start').first().evaluate(e => [e.scrollWidth - e.clientWidth, e.getClientRects().length]); same(cut, [0, 1], 'the word Start');
   b.forEach((x, i) => { assert(x[1] >= 0 && x[3] <= SCREENS[size][0] && x[3] - x[1] >= 44 && x[4] - x[2] >= 44, `${x}`); b.slice(i + 1).forEach(y => assert(!(x[1] < y[3] && y[1] < x[3] && x[2] < y[4] && y[2] < x[4]), `${x[0]} over ${y[0]}`)); }); await ctx.close();
 });
-test('the PDF starts with the whole session on one page, and has no page for a block without a drawing', async () => {
-  const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('table').waitFor(); const first = await sheet.locator('section').first().innerText(); for (const t of ['Tuesday U14', '30 min', 'Flex Offense', '10 min', 'Slowly first', 'Water break', '2 min', 'First to 7', 'Losers fetch the balls']) assert(first.includes(t), `${t}: ${first}`);
-  same(await sheet.locator('section').count(), 4, 'pages'); same(await sheet.locator('section h1').allInnerTexts(), ['Tuesday U14', '1. Flex Offense · 10 min', '3. Give and move', '4. Thumbs up · 8 min'], 'pages'); await ctx.close();
+test('the print is the whole session in order, with a picture for every play', async () => {
+  const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('main li').first().waitFor(); const all = await sheet.locator('main').innerText(); for (const t of ['Tuesday U14', '30 min', 'Flex Offense', '10 min', 'Slowly first', 'Water break', '2 min', 'First to 7', 'Losers fetch the balls']) assert(all.includes(t), `${t}: ${all}`);
+  same(await sheet.evaluate(() => [...document.querySelectorAll('main li')].map(li => [li.querySelector('h2, strong').textContent, li.querySelectorAll('svg').length])), [['Flex Offense', 1], ['Water break', 0], ['Give and move', 1], ['Thumbs up', 1], ['First to 7', 0]], 'blocks'); await ctx.close();
 });
 
 test('the privacy page says what a link contains', () => {

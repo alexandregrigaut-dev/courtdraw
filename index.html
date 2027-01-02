@@ -503,12 +503,15 @@
     .thing > div { position: relative; padding: 12px 14px 14px; }
     .thing h3 { font-size: 1rem; line-height: 1.25; padding-right: 48px; margin-bottom: 4px; }
     .thing p { color: #cbd5e1; font-size: 0.92rem; line-height: 1.4; }
+    .thing-go { color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+    .thing-go::after { content: ''; position: absolute; inset: -400px 0 0; z-index: 1; }   /* the whole card, picture too */
     .mark { position: absolute; right: 12px; top: 12px; padding: 0 8px; border-radius: 100px; background: #2563eb; color: #fff; font-size: 0.78rem; font-weight: 700; line-height: 20px; }
     .mark.free { background: #14532d; color: #bbf7d0; }
     .tools { display: grid; gap: 14px; margin-top: 24px; }
     .tool { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); }
     .tool img { width: 100%; height: auto; border-radius: 10px; }
-    .tool h3 { font-size: 1.1rem; margin-bottom: 4px; }
+    .tool h3 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; margin-bottom: 4px; }
+    .tool h3 img { flex: none; width: 32px; margin: -2px 0; border-radius: 0; }
     .tool p { color: #cbd5e1; font-size: 0.97rem; line-height: 1.45; margin-bottom: 12px; }
     .tool .btn { padding: 11px 12px; text-align: center; }
     /* One link. On a phone it is a low card: the page stays short. */
@@ -816,7 +819,7 @@
       <div class="thing"><img src="/assets/can/link.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Send a Play by Link</h3><p>One step is free. It opens without an account.</p><span class="mark free">Free</span></div></div>
       <div class="thing"><img src="/assets/can/clip.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Save It as a Video Clip</h3><p>Your steps as a short video, to send or post.</p><span class="mark">Pro</span></div></div>
       <div class="thing"><img src="/assets/can/media.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Draw on Match Video and Photos</h3><p>Open your own video or photo and draw on it.</p><span class="mark">Pro</span></div></div>
-      <div class="thing"><img src="/assets/can/session.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Plan a Training Session</h3><p>Plays, warm-up, breaks. Start it on court. One is free.</p><span class="mark free">Free</span></div></div>
+      <div class="thing"><img src="/assets/can/session.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Plan a Training Session</h3><p>Plays, warm-up, breaks. Start it on court. <a class="thing-go" href="/app?sessions=1">Plan one, free</a></p><span class="mark free">Free</span></div></div>
       <div class="thing"><img src="/assets/can/print.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Print or PDF</h3><p>On paper for your team, without our mark.</p><span class="mark">Pro</span></div></div>
     </div>
   </div>
@@ -881,7 +884,7 @@
       <div class="tool">
         <img src="/assets/tools/match-day.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <h3>Match Day</h3>
+          <h3><img src="/match-day/app/icons/small-v2.svg" width="32" height="32" alt="" loading="lazy">Match Day</h3>
           <p>Set the line-up, get a fair substitution plan, print or share it. For 12 team sports.</p>
           <a class="btn btn-ghost" href="/match-day/" onclick="openedTool('match_day', 'homepage')">Open Match Day</a>
         </div>
@@ -889,7 +892,7 @@
       <div class="tool">
         <img src="/assets/tools/match-chart.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <h3>Match Chart</h3>
+          <h3><img src="/assets/tools/match-chart-small.svg" width="32" height="32" alt="" loading="lazy">Match Chart</h3>
           <p>Chart a tennis match point by point and send the numbers to the coach.</p>
           <a class="btn btn-ghost" href="/match-chart" rel="noreferrer" onclick="openedTool('match_chart', 'homepage')">Open Match Chart</a>
         </div>

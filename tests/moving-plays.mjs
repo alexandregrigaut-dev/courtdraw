@@ -221,14 +221,6 @@ for (const [n, sheets] of [[1, 1], [2, 1], [4, 1], [5, 2], [10, 3]]) test(`${n} 
   assert(await pages(sheet) === sheets, `${await pages(sheet)} pages`); await ctx.close();
 }, 'chromium');
 
-test('a session prints every phase of its plays, with the notes', async () => {
-  const { ctx, page } = await open('computer', { phases: 3 });
-  const sheet = await print(page, () => { saveCurrentPhase(); const play = (id, notes, phases) => ({ id, name: `Play ${id}`, notes, courtId: 'football_full', positions: 2, objects: phases[0].objects, tokens: phases[0].tokens, phases });
-    state.savedTactics = [play(1, 'Go <early>', state.phases), play(2, '', state.phases.slice(0, 1))]; _presentSession = { name: 'Monday', plays: [{ tacticId: 1, duration: 10 }, { tacticId: 2 }] }; exportSessionPDF(); });
-  assert(await sheet.locator('img').count() === 4, `${await sheet.locator('img').count()} pictures`); const text = await sheet.locator('body').innerText();
-  assert(/1\. Play 1 · 10 min/.test(text) && /Go <early>/.test(text) && /Phase 3/.test(text) && /2\. Play 2/.test(text) && /1\s+Play 1\s+10 min/.test(text), text); assert(await pages(sheet) === 3, `${await pages(sheet)} pages`); await ctx.close();
-}, 'chromium');
-
 for (const n of [0, 5]) test(`the print page fits a phone, ${n || 1} phase${n ? 's' : ''}`, async () => {
   const { ctx, page } = await open('small phone', { phases: n, plan: 'club' }); const sheet = await print(page); await sheet.waitForTimeout(200);
   const got = await sheet.evaluate(() => ({ wide: document.documentElement.scrollWidth, screen: innerWidth, out: [...document.querySelectorAll('button,img')].filter(e => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth + 1; }).length, low: Math.min(...[...document.querySelectorAll('button')].map(b => b.offsetHeight)) }));

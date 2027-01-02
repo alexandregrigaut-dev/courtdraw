@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Written by scripts/quiz-page.mjs: change the texts there, or the files in what-would-you-play/, then run it. -->
+  <!-- Google Analytics loads only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <script src="/src/privacy-choice.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Would You Play? A Quiz for Coaches | CourtDraw</title>
+  <meta name="description" content="Five moments from five sports. The picture stops, and you decide. Then you watch the play move. Free, no account." />
+  <link rel="canonical" href="https://courtdraw.app/what-would-you-play/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CourtDraw" />
+  <meta property="og:url" content="https://courtdraw.app/what-would-you-play/" />
+  <meta property="og:title" content="What would you play?" />
+  <meta property="og:description" content="Five moments from five sports. The picture stops, and you decide. Then you watch the play move. Free, no account." />
+  <meta property="og:image" content="https://courtdraw.app/what-would-you-play/share-54c7ecc1.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="What would you play? A basketball play that has stopped, and three answers" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <meta name="theme-color" content="#0a1628" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #0a1628; --bg2: #0d1f3c; --line: #3b5273; --text: #f1f5f9; --soft: #cbd5e1; --blue: #2563eb; --light: #93c5fd; --good: #4ade80; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; touch-action: manipulation; }
+a { color: var(--light); }
+:focus-visible { outline: 3px solid var(--light); outline-offset: 2px; }
+h1:focus, h2:focus, .after:focus { outline: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { padding: 0 14px; }
+.top a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: var(--text); font-weight: 800; letter-spacing: -0.02em; text-decoration: none; }
+.top svg { width: 26px; height: 26px; }
+.btn { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 8px 22px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+.btn.ghost { background: none; border: 1.5px solid var(--line); }
+.btn small { font-size: 0.8125rem; font-weight: 500; color: var(--soft); }
+footer { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; padding: 10px 14px 20px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 0.9375rem; }
+
+/* ── Start and result ── */
+#start, #result { max-width: 520px; margin: 0 auto; padding: 20px 16px 28px; }
+h1, #result h2 { font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+#result h2 { font-size: clamp(1.375rem, 6vw, 2rem); }
+#start p, #result p { margin-top: 12px; color: var(--soft); font-size: 1.0625rem; }
+#start .quiet { font-size: 0.9375rem; }
+#start .btn { margin-top: 22px; }
+.courts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 22px; }
+.courts img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; border-radius: 6px; background: #122440; object-fit: cover; }
+.plays { list-style: none; margin: 16px 0; border-top: 1px solid var(--line); }
+.plays li { border-bottom: 1px solid var(--line); }
+.plays a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; color: var(--text); font-weight: 600; text-decoration: none; }
+.plays a span { flex: none; width: 92px; color: var(--soft); font-size: 0.875rem; font-weight: 500; }
+.plays .right a::after { content: '✓'; margin-left: auto; color: var(--good); font-weight: 800; }
+.buttons { display: grid; gap: 10px; }
+
+/* ── A question: the court takes what the words leave ── */
+/* --above: what stands over it, the bar and, on a first visit, the question about cookies. */
+.question { display: flex; flex-direction: column; min-height: calc(100vh - var(--above, 44px)); min-height: calc(100dvh - var(--above, 44px)); }
+.court { position: relative; flex: 1 0 150px; overflow: hidden; }
+/* 5px above and below: a player at the edge is never cut. */
+.court > svg { position: absolute; inset: 5px 0; width: 100%; height: calc(100% - 10px); overflow: visible; }
+.court [data-t] > g > * { transform: scale(var(--grow, 1)); }
+.court .later { visibility: hidden; }
+/* Both states in one place, so that the court keeps its size. */
+.panel { display: grid; padding: 10px 14px 12px; }
+.ask, .after { grid-area: 1 / 1; }
+.after, .answered .ask, .question:not(.stopped) .answers { visibility: hidden; }
+.answered .after { visibility: visible; }
+.after { display: flex; flex-direction: column; }
+.ask { display: flex; flex-direction: column; }
+.panel h2 { font-size: 0.875rem; font-weight: 700; color: var(--light); }
+.panel h2 span { margin-right: 6px; color: var(--soft); font-weight: 500; }
+.panel p { font-size: 0.9375rem; line-height: 1.38; }
+.answers { display: grid; gap: 6px; margin-top: auto; padding-top: 8px; }
+.answers button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 12px 3px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg2); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; text-align: left; }
+.answers b, .after li b { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--blue); color: #fff; font-size: 0.875rem; }
+@media (hover: hover) { .answers button:hover { border-color: var(--light); } }
+.after ul { display: grid; gap: 4px; margin-bottom: 6px; list-style: none; }
+.after li { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 0.875rem; line-height: 1.25; }
+.after li b { width: 22px; height: 22px; border-radius: 6px; background: var(--line); font-size: 0.75rem; }
+.after .right { color: var(--text); font-weight: 700; }
+.after .right b { background: #15803d; }
+.after .right i::before { content: '✓'; color: var(--good); font-style: normal; }
+.after em { flex: none; margin-left: auto; color: var(--soft); font-size: 0.75rem; font-style: normal; font-weight: 500; }
+.after .others { margin: 5px 0 8px; color: var(--soft); font-size: 0.875rem; }
+.after .next { margin-top: auto; }
+
+@media (min-width: 600px) {
+  .panel { width: 100%; max-width: 680px; margin: 0 auto; padding: 18px 20px 24px; }
+  .panel p { font-size: 1.125rem; } .panel h2 { margin-bottom: 4px; font-size: 1rem; } .answers { gap: 10px; padding-top: 16px; } .answers button { min-height: 52px; font-size: 1.0625rem; }
+  .after li { font-size: 1rem; } .after li b { width: 28px; height: 28px; font-size: 0.875rem; } .after ul { gap: 8px; margin-bottom: 12px; } .after .others { margin: 10px 0 18px; font-size: 1rem; } .after em { font-size: 0.875rem; }
+  #start, #result { padding-top: 48px; }
+}
+/* Beside each other: a computer, a tablet on its side, a phone on its side. */
+@media (min-width: 1000px), (min-width: 560px) and (max-height: 500px) {
+  .question { flex-direction: row; }
+  .court { flex: 1 1 0; margin-left: 14px; border-radius: 14px; }
+  .panel { flex: 0 0 42%; align-content: center; max-width: 480px; margin: 0; }
+}
+@media (min-width: 1000px) { .court { margin: 0 0 24px 24px; } .panel { padding: 24px 32px; } }
+@media (max-height: 500px) { .panel p { font-size: 0.9375rem; line-height: 1.3; } .panel { flex-basis: 50%; padding: 4px 14px; } .answers { gap: 5px; padding-top: 5px; } .answers button { min-height: 44px; font-size: 0.9375rem; } .after .others { font-size: 0.875rem; margin: 5px 0 8px; } }
+/* The smallest phones: the bar leaves its place to the court. */
+@media (max-height: 600px) { [data-at="question"] .top { display: none; } }
+  </style>
+</head>
+<body>
+<header class="top"><a href="/" aria-label="CourtDraw, home"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="28" height="28" rx="6" fill="#3b82f6"/>
+          <rect x="2" y="8.5" width="24" height="11" rx="1" fill="#1d4ed8"/>
+          <rect x="2" y="8.5" width="24" height="11" rx="1" stroke="white" stroke-width="0.9"/>
+          <line x1="14" y1="8.5" x2="14" y2="19.5" stroke="white" stroke-width="0.9"/>
+          <line x1="7.5" y1="9.8" x2="7.5" y2="18.2" stroke="white" stroke-width="0.75"/>
+          <line x1="20.5" y1="9.8" x2="20.5" y2="18.2" stroke="white" stroke-width="0.75"/>
+          <line x1="2" y1="9.8" x2="26" y2="9.8" stroke="white" stroke-width="0.75"/>
+          <line x1="2" y1="18.2" x2="26" y2="18.2" stroke="white" stroke-width="0.75"/>
+          <line x1="7.5" y1="14" x2="20.5" y2="14" stroke="white" stroke-width="0.75"/>
+          <line x1="2" y1="14" x2="2.7" y2="14" stroke="white" stroke-width="0.75"/>
+          <line x1="26" y1="14" x2="25.3" y2="14" stroke="white" stroke-width="0.75"/>
+        </svg><span>CourtDraw</span></a></header>
+<main>
+<section id="start">
+  <div class="courts" aria-hidden="true"><img src="/assets/courts/basketball_half.svg" alt="" width="150" height="90"><img src="/assets/courts/football_full.svg" alt="" width="150" height="90"><img src="/assets/courts/volleyball.svg" alt="" width="150" height="90"><img src="/assets/courts/tennis_singles.svg" alt="" width="150" height="90"><img src="/assets/courts/pickleball.svg" alt="" width="150" height="90"></div>
+  <h1 tabindex="-1">What would you play?</h1>
+  <p>Five moments from five sports. The picture stops, and you decide. Then you watch the play move.</p>
+  <p class="quiet">It takes about two minutes. No account needed.</p>
+  <button type="button" class="btn" id="go">Start</button>
+  <noscript><p>The plays need JavaScript to move. You can read them here:</p></noscript>
+</section>
+<section class="question" id="q1" data-play="basketball_pick_and_roll" aria-labelledby="h1" hidden>
+  <div class="court"><svg class="upright" viewBox="40 246 520 508" data-room="40 246 520 508" style="--least:252px;background:#3a2010" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#3a2010"/><rect x="276" y="70" width="448" height="460" fill="#8B5e3c"/><rect x="276" y="70" width="448" height="460" fill="none" stroke="white" stroke-width="3"/><line x1="276" y1="70" x2="276" y2="530" stroke="white" stroke-width="3"/><rect x="276" y="225" width="178" height="150" fill="rgba(255,255,255,0.07)" stroke="white" stroke-width="2"/><path d="M454,245 A55,55 0 0,1 454,355" fill="none" stroke="white" stroke-width="2"/><circle cx="324" cy="300" r="8" fill="none" stroke="white" stroke-width="1.5"/><path d="M276,98 H369 A207,207 0 0,1 369,502 H276" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="q1-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M462,190 L530,250" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q1-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="q1-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M580,300 L545,190 L455,165" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q1-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="q1-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M530,250 L385,290" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q1-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="q1-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M455,165 L385,290" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#q1-u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="q1-u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M385,290 L333,300" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#q1-u5)" stroke-linecap="round"/></g><g data-t="5"><g class="player" transform="translate(528 304.97999999999996) rotate(-90) scale(1.08)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text></g></g><g data-t="6"><g class="player" transform="translate(393 160.01999999999998) rotate(-90) scale(1.08)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="2"><g class="player" transform="translate(505 94.98) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SG</text></g></g><g data-t="3"><g class="player" transform="translate(500 505.02) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">SF</text></g></g><g data-t="4"><g class="player" transform="translate(330 505.02) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PF</text></g></g><g data-t="0"><g class="player" transform="translate(580 300) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">PG</text><circle class="ring" r="30" fill="none" stroke="#facc15" stroke-width="5"/><text class="you" x="52" y="12" text-anchor="middle" fill="#fff" stroke="#0a1628" stroke-width="5" paint-order="stroke" font-size="20" font-weight="800" font-family="system-ui">You</text></g></g><g data-t="1"><g class="player" transform="translate(462 190.01999999999998) rotate(-90) scale(1.08)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-ball="" data-size="1.08" transform="translate(610.2 330.2)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.08)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#E06010" stroke="#111" stroke-width="1.5"/><path d="M1 12 Q6 8,12 8 Q18 8,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M1 12 Q6 16,12 16 Q18 16,23 12" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q16 6,16 12 Q16 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/><path d="M12 1 Q8 6,8 12 Q8 18,12 23" stroke="#111" stroke-width="1.5" fill="none"/></svg></g></g></g></svg></div>
+  <div class="panel">
+    <div class="ask">
+      <h2 id="h1" tabindex="-1"><span>1 of 5</span> Basketball</h2>
+      <p>You have the ball. Your defender is stuck behind the screen, their center is now in front of you, and your own center is just turning to the hoop.</p>
+      <div class="answers"><button type="button" data-answer="0"><b>A</b><span>Pull up and shoot at once</span></button><button type="button" data-answer="1"><b>B</b><span>Pass to your center on the way to the hoop</span></button><button type="button" data-answer="2"><b>C</b><span>Swing the ball out to a wing</span></button></div>
+    </div>
+    <div class="after" tabindex="-1" role="group" aria-label="Answer">
+      <ul><li data-given="0" hidden><b>A</b><span>Pull up and shoot at once</span><em hidden>Your answer</em></li><li data-given="1" class="right"><b>B</b><span>Pass to your center on the way to the hoop</span><i><span class="unseen">Right answer</span></i><em hidden>Your answer</em></li><li data-given="2" hidden><b>C</b><span>Swing the ball out to a wing</span><em hidden>Your answer</em></li></ul>
+      <p>Both defenders are busy with you for a moment, so your center is free on the way to the hoop.</p>
+      <p class="others"><b>Not wrong:</b> The pull-up is right when their center stays back. The pass to a wing is right when a helper leaves a shooter to stop the roll.</p>
+      <button type="button" class="btn next">Next</button>
+    </div>
+  </div>
+</section>
+<section class="question" id="q2" data-play="football_overlap_left" aria-labelledby="h2" hidden>
+  <div class="court"><svg class="upright" viewBox="40 100 430 420" data-room="30 100 540 800" style="--least:271px;background:#1a3a2a" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#1a3a2a"/><rect x="130" y="60" width="740" height="480" fill="#2d6a4f"/><rect x="130" y="60" width="740" height="480" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="65" fill="none" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="4" fill="white"/><rect x="130" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="754" y="158" width="116" height="284" fill="none" stroke="white" stroke-width="2"/><rect x="130" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><rect x="831" y="235" width="39" height="130" fill="none" stroke="white" stroke-width="2"/><circle cx="208" cy="300" r="5" fill="white"/><circle cx="792" cy="300" r="5" fill="white"/><path d="M246,247 A65,65 0 0,1 246,353" fill="none" stroke="white" stroke-width="2"/><path d="M754,247 A65,65 0 0,0 754,353" fill="none" stroke="white" stroke-width="2"/><path d="M130,60 A10,10 0 0,1 140,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,60 A10,10 0 0,0 860,70" fill="none" stroke="white" stroke-width="1.5"/><path d="M130,540 A10,10 0 0,0 140,530" fill="none" stroke="white" stroke-width="1.5"/><path d="M870,540 A10,10 0 0,1 860,530" fill="none" stroke="white" stroke-width="1.5"/><g data-a="0"><defs><marker id="q2-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M470,485 L350,518 L215,505" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q2-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="q2-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M360,435 L215,505" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#q2-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="q2-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M310,290 L185,315" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q2-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="q2-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M215,505 L185,315" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#q2-u4)" stroke-linecap="round"/></g><g data-t="3"><g class="player" transform="translate(288 408.00000000000006) rotate(-90) scale(0.83)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">RB</text></g></g><g data-t="4"><g class="player" transform="translate(243 349.98) rotate(-90) scale(0.83)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="5"><g class="player" transform="translate(235 255) rotate(-90) scale(0.83)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">CB</text></g></g><g data-t="6"><g class="player" transform="translate(148 300) rotate(-90) scale(0.83)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="1"><g class="player" transform="translate(360 435) rotate(-90) scale(0.83)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">LW</text><circle class="ring" r="30" fill="none" stroke="#facc15" stroke-width="5"/><text class="you" x="0" y="50" text-anchor="middle" fill="#fff" stroke="#0a1628" stroke-width="5" paint-order="stroke" font-size="20" font-weight="800" font-family="system-ui">You</text></g></g><g data-t="0"><g class="player" transform="translate(470 484.98) rotate(-90) scale(0.83)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">LB</text></g></g><g data-t="2"><g class="player" transform="translate(310 289.98) rotate(-90) scale(0.83)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">ST</text></g></g><g data-ball="" data-size="0.83" transform="translate(336.8 411.8)"><g class="ball" transform="translate(0 0) rotate(-90) scale(0.83)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="white" stroke="#222" stroke-width="1.5"/><polygon points="12,2 14.5,7.5 12,10 9.5,7.5" fill="#111"/><polygon points="19,9 20,14 16.5,15.5 14,12 16,8" fill="#111"/><polygon points="18,18 14.5,21 11.5,19.5 12.5,15.5 16,15.5" fill="#111"/><polygon points="9.5,19.5 6,21 4.5,17 7.5,15 10.5,15.5" fill="#111"/><polygon points="4.5,9 8.5,8 10,11.5 7.5,15 4,13.5" fill="#111"/></svg></g></g></g></svg></div>
+  <div class="panel">
+    <div class="ask">
+      <h2 id="h2" tabindex="-1"><span>2 of 5</span> Football</h2>
+      <p>You are the left winger with the ball. Their full-back stands in front of you, and your own full-back is sprinting past you on the outside.</p>
+      <div class="answers"><button type="button" data-answer="0"><b>A</b><span>Cut inside and shoot</span></button><button type="button" data-answer="1"><b>B</b><span>Play it back and build again</span></button><button type="button" data-answer="2"><b>C</b><span>Pass into the space in front of your full-back</span></button></div>
+    </div>
+    <div class="after" tabindex="-1" role="group" aria-label="Answer">
+      <ul><li data-given="0" hidden><b>A</b><span>Cut inside and shoot</span><em hidden>Your answer</em></li><li data-given="1" hidden><b>B</b><span>Play it back and build again</span><em hidden>Your answer</em></li><li data-given="2" class="right"><b>C</b><span>Pass into the space in front of your full-back</span><i><span class="unseen">Right answer</span></i><em hidden>Your answer</em></li></ul>
+      <p>Their full-back is alone against two, and your runner is already at full speed.</p>
+      <p class="others"><b>Not wrong:</b> Cutting inside is right when the defender follows the runner. Going back is right when the run comes too late.</p>
+      <button type="button" class="btn next">Next</button>
+    </div>
+  </div>
+</section>
+<section class="question" id="q3" data-play="volleyball_pass_set_hit" aria-labelledby="h3" hidden>
+  <div class="court"><svg class="upright" viewBox="74 178.6 451 667.4" data-room="55 40 490 920" style="--least:392px;background:#2a1a0e" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#2a1a0e"/><rect x="70" y="85" width="860" height="430" fill="#5a3a2e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2" stroke-dasharray="6,4"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4,4"/><circle cx="490" cy="300" r="5" fill="white"/><circle cx="510" cy="300" r="5" fill="white"/><g data-a="0"><defs><marker id="q3-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M810,260 L540,265" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#q3-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="q3-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M540,265 L555,480" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#q3-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="q3-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M680,490 L555,480" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q3-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="q3-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M555,480 L265,115" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#q3-u4)" stroke-linecap="round"/></g><g data-t="4"><g class="player" transform="translate(455 480) rotate(-90) scale(1.14)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="system-ui">OPP</text></g></g><g data-t="5"><g class="player" transform="translate(455 424.98) rotate(-90) scale(1.14)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">MB</text></g></g><g data-t="6"><g class="player" transform="translate(210 270) rotate(-90) scale(1.14)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">L</text></g></g><g data-t="0"><g class="player" transform="translate(810 259.98) rotate(-90) scale(1.14)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">L</text></g></g><g data-t="1"><g class="player" transform="translate(540 265.02) rotate(-90) scale(1.14)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">S</text></g></g><g data-t="3"><g class="player" transform="translate(600 330) rotate(-90) scale(1.14)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">MB</text></g></g><g data-t="2"><g class="player" transform="translate(680 490.02) rotate(-90) scale(1.14)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">OH</text><circle class="ring" r="30" fill="none" stroke="#facc15" stroke-width="5"/><text class="you" x="0" y="50" text-anchor="middle" fill="#fff" stroke="#0a1628" stroke-width="5" paint-order="stroke" font-size="20" font-weight="800" font-family="system-ui">You</text></g></g><g data-ball="" data-size="1.14" transform="translate(778.1 228.1)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.14)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="white" stroke="#AAA" stroke-width="1.5"/><path d="M12 1 Q19 5,22 12" stroke="#1B73E8" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M22 12 Q19 19,12 23" stroke="#E84040" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 23 Q5 19,2 12" stroke="#F5A623" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M2 12 Q5 5,12 1" stroke="#1B73E8" stroke-width="2" fill="none" stroke-linecap="round"/></svg></g></g></g></svg></div>
+  <div class="panel">
+    <div class="ask">
+      <h2 id="h3" tabindex="-1"><span>3 of 5</span> Volleyball</h2>
+      <p>You are in the air on the left side. Two blockers close the line, and their libero waits deep in the middle.</p>
+      <div class="answers"><button type="button" data-answer="0"><b>A</b><span>Hit cross-court, past the blockers</span></button><button type="button" data-answer="1"><b>B</b><span>Hit hard down the line</span></button><button type="button" data-answer="2"><b>C</b><span>Roll it softly deep into the middle</span></button></div>
+    </div>
+    <div class="after" tabindex="-1" role="group" aria-label="Answer">
+      <ul><li data-given="0" class="right"><b>A</b><span>Hit cross-court, past the blockers</span><i><span class="unseen">Right answer</span></i><em hidden>Your answer</em></li><li data-given="1" hidden><b>B</b><span>Hit hard down the line</span><em hidden>Your answer</em></li><li data-given="2" hidden><b>C</b><span>Roll it softly deep into the middle</span><em hidden>Your answer</em></li></ul>
+      <p>The block stands in front of the line, and the far corner of the court is empty.</p>
+      <p class="others"><b>Not wrong:</b> Down the line is right when the block leaves it open. The soft ball is right when nobody waits behind the block.</p>
+      <button type="button" class="btn next">Next</button>
+    </div>
+  </div>
+</section>
+<section class="question" id="q4" data-play="tennis_serve_wide" aria-labelledby="h4" hidden>
+  <div class="court"><svg class="upright" viewBox="86 40 393 936.4" data-room="86 40 393 936.4" style="--least:372px;background:#0f2040" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0f2040"/><rect x="70" y="151" width="860" height="298" fill="#1d4ed8"/><rect x="70" y="151" width="860" height="298" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="151" x2="500" y2="449" stroke="white" stroke-width="6"/><line x1="268" y1="151" x2="268" y2="449" stroke="white" stroke-width="2"/><line x1="732" y1="151" x2="732" y2="449" stroke="white" stroke-width="2"/><line x1="268" y1="300" x2="732" y2="300" stroke="white" stroke-width="2"/><line x1="70" y1="295" x2="70" y2="305" stroke="white" stroke-width="3"/><line x1="930" y1="295" x2="930" y2="305" stroke="white" stroke-width="3"/><g data-a="0"><defs><marker id="q4-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M940,275 L300,435" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#q4-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="q4-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M85,395 L120,478" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q4-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="q4-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M120,478 L760,235" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#q4-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="q4-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M940,275 L770,238" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q4-u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="q4-u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M770,238 L120,175" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#q4-u5)" stroke-linecap="round"/></g><g data-t="1"><g class="player" transform="translate(85 394.98) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B</text></g></g><g data-t="0"><g class="player" transform="translate(940 274.98) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A</text><circle class="ring" r="30" fill="none" stroke="#facc15" stroke-width="5"/><text class="you" x="0" y="50" text-anchor="middle" fill="#fff" stroke="#0a1628" stroke-width="5" paint-order="stroke" font-size="20" font-weight="800" font-family="system-ui">You</text></g></g><g data-ball="" data-size="1.35" transform="translate(902.2 237.2)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.35)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#C6E847" stroke="#9BAF1A" stroke-width="1.5"/><path d="M2 9 Q8 12,12 12 Q16 12,22 9" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M2 15 Q8 12,12 12 Q16 12,22 15" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></g></g></g></svg></div>
+  <div class="panel">
+    <div class="ask">
+      <h2 id="h4" tabindex="-1"><span>4 of 5</span> Tennis</h2>
+      <p>Your wide serve has pulled the other player off the court. The return comes back to the middle, and you are stepping in.</p>
+      <div class="answers"><button type="button" data-answer="0"><b>A</b><span>Behind the other player, into the same corner</span></button><button type="button" data-answer="1"><b>B</b><span>A drop shot</span></button><button type="button" data-answer="2"><b>C</b><span>Into the open side, well inside the line</span></button></div>
+    </div>
+    <div class="after" tabindex="-1" role="group" aria-label="Answer">
+      <ul><li data-given="0" hidden><b>A</b><span>Behind the other player, into the same corner</span><em hidden>Your answer</em></li><li data-given="1" hidden><b>B</b><span>A drop shot</span><em hidden>Your answer</em></li><li data-given="2" class="right"><b>C</b><span>Into the open side, well inside the line</span><i><span class="unseen">Right answer</span></i><em hidden>Your answer</em></li></ul>
+      <p>The other player has the whole court to run, so you need the space and not the line.</p>
+      <p class="others"><b>Not wrong:</b> Going behind is right when the other player already sprints back. The drop shot is right when they wait deep behind the baseline.</p>
+      <button type="button" class="btn next">Next</button>
+    </div>
+  </div>
+</section>
+<section class="question" id="q5" data-play="pickleball_third_shot_drop" aria-labelledby="h5" hidden>
+  <div class="court"><svg class="upright" viewBox="74 40 452 920" data-room="74 40 452 920" style="--least:365px;background:#0d2233" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/><rect x="70" y="104" width="860" height="392" fill="#1a4a6e"/><rect x="70" y="104" width="860" height="392" fill="none" stroke="white" stroke-width="3"/><line x1="500" y1="104" x2="500" y2="496" stroke="white" stroke-width="3"/><line x1="363" y1="104" x2="363" y2="496" stroke="white" stroke-width="2"/><line x1="637" y1="104" x2="637" y2="496" stroke="white" stroke-width="2"/><rect x="363" y="104" width="274" height="392" fill="rgba(255,255,255,0.06)"/><line x1="70" y1="300" x2="363" y2="300" stroke="white" stroke-width="2"/><line x1="637" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="q5-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M915,200 L415,375" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#q5-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="q5-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M915,200 L655,200" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q5-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="q5-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M915,400 L655,400" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#q5-u3)" stroke-linecap="round"/></g><g data-t="2"><g class="player" transform="translate(345 400.02) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B1</text></g></g><g data-t="3"><g class="player" transform="translate(345 199.98) rotate(-90) scale(1.35)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">B2</text></g></g><g data-t="0"><g class="player" transform="translate(915 400.02) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A1</text></g></g><g data-t="1"><g class="player" transform="translate(915 199.98) rotate(-90) scale(1.35)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">A2</text><circle class="ring" r="30" fill="none" stroke="#facc15" stroke-width="5"/><text class="you" x="52" y="7" text-anchor="middle" fill="#fff" stroke="#0a1628" stroke-width="5" paint-order="stroke" font-size="20" font-weight="800" font-family="system-ui">You</text></g></g><g data-ball="" data-size="1.35" transform="translate(877.2 162.2)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.35)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#C6E847" stroke="#9BAF1A" stroke-width="1.5"/><path d="M2 9 Q8 12,12 12 Q16 12,22 9" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M2 15 Q8 12,12 12 Q16 12,22 15" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></g></g></g></svg></div>
+  <div class="panel">
+    <div class="ask">
+      <h2 id="h5" tabindex="-1"><span>5 of 5</span> Pickleball</h2>
+      <p>You served, and a deep return has bounced in front of you. You and your partner are at the baseline, both opponents are at the kitchen line.</p>
+      <div class="answers"><button type="button" data-answer="0"><b>A</b><span>Drive it hard at them</span></button><button type="button" data-answer="1"><b>B</b><span>Drop it softly into the kitchen</span></button><button type="button" data-answer="2"><b>C</b><span>Lob it over them</span></button></div>
+    </div>
+    <div class="after" tabindex="-1" role="group" aria-label="Answer">
+      <ul><li data-given="0" hidden><b>A</b><span>Drive it hard at them</span><em hidden>Your answer</em></li><li data-given="1" class="right"><b>B</b><span>Drop it softly into the kitchen</span><i><span class="unseen">Right answer</span></i><em hidden>Your answer</em></li><li data-given="2" hidden><b>C</b><span>Lob it over them</span><em hidden>Your answer</em></li></ul>
+      <p>They have to hit a low ball up, and that gives you two the time to come to the kitchen line.</p>
+      <p class="others"><b>Not wrong:</b> The drive is right when the return is short or sits up high. The lob is right when they lean over the kitchen line, and it is a surprise, not a habit.</p>
+      <button type="button" class="btn next">Next</button>
+    </div>
+  </div>
+</section>
+<section id="result" aria-labelledby="h-result" hidden>
+  <h2 id="h-result" tabindex="-1"></h2>
+  <p id="result-text"></p>
+  <ul class="plays"><li data-of="0"><a href="/plays/basketball/pick-and-roll/"><span>Basketball</span> Pick and Roll</a></li><li data-of="1"><a href="/plays/football/overlapping-full-back/"><span>Football</span> Overlapping Full-Back</a></li><li data-of="2"><a href="/plays/volleyball/pass-set-hit/"><span>Volleyball</span> Pass, Set, Hit</a></li><li data-of="3"><a href="/plays/tennis/wide-serve/"><span>Tennis</span> Wide Serve and Open Court</a></li><li data-of="4"><a href="/plays/pickleball/third-shot-drop/"><span>Pickleball</span> Third Shot Drop</a></li></ul>
+  <div class="buttons">
+    <button type="button" class="btn" id="send">Send it to a coach</button>
+    <a class="btn ghost" id="board" href="/app?play=pickleball_third_shot_drop">Open this play on the board<small></small></a>
+  </div>
+  <p id="sent" role="status"></p>
+</section>
+</main>
+<footer><a href="/">CourtDraw</a><a href="/plays/">All plays</a><a href="/privacy">Privacy</a><a href="/withdraw">Withdraw from contract</a><a href="/privacy#cookies" data-cookie-settings>Cookie settings</a><!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow --></footer>
+<script type="application/json" id="quiz-data">{"questions":[{"play":"basketball_pick_and_roll","stop":2,"right":1,"grow":1.06,"moves":{"ball":[580,300],"beside":[28,28],"beats":[{"ms":900,"run":[[1,[[462,190.02],[530,250]]]],"lines":[0]},{"ms":1606,"run":[[0,[[580,300],[545,190],[455,165]]]],"lines":[1],"ball":[[580,300],[545,190],[455,165]],"held":[1,1]},{"ms":1157,"run":[[1,[[530,250],[385,290]]]],"lines":[2,3],"ball":[[455,165],[385,290]],"held":[1,1]},{"ms":900,"run":[],"lines":[4],"ball":[[385,290],[333,300]],"held":[1,0]}]}},{"play":"football_overlap_left","stop":1,"right":2,"grow":1,"moves":{"ball":[360,435],"beside":[-28,-28],"beats":[{"ms":957,"run":[[0,[[470,484.98],[350,518]]]],"lines":[0]},{"ms":1043,"run":[[0,[[350,518],[215,505]]]],"lines":[0,1],"ball":[[360,435],[215,505]],"held":[1,1]},{"ms":981,"run":[[2,[[310,289.98],[185,315]]]],"lines":[3,2],"ball":[[215,505],[185,315]],"held":[1,1]}]}},{"play":"volleyball_pass_set_hit","stop":2,"right":0,"grow":1.06,"moves":{"ball":[810,259.98],"beside":[-28,-28],"beats":[{"ms":1000,"run":[],"lines":[0],"ball":[[810,259.98],[540,265]],"held":[1,1]},{"ms":965,"run":[[2,[[680,490.02],[555,480]]]],"lines":[1,2],"ball":[[540,265],[555,480]],"held":[1,1]},{"ms":1727,"run":[],"lines":[3],"ball":[[555,480],[265,115]],"held":[1,0]}]}},{"play":"tennis_serve_wide","stop":3,"right":2,"grow":13.32,"moves":{"ball":[940,274.98],"beside":[-28,-28],"beats":[{"ms":2200,"run":[],"lines":[0],"ball":[[940,274.98],[300,435]],"held":[1,0]},{"ms":900,"run":[[1,[[85,394.98],[120,478]]]],"lines":[1],"soon":true},{"ms":2200,"run":[[0,[[940,274.98],[770,238]]]],"lines":[2,3],"ball":[[300,435],[120,478],[760,235]],"held":[0,1]},{"ms":2200,"run":[],"lines":[4],"ball":[[760,235],[770,238],[120,175]],"held":[1,0]}]}},{"play":"pickleball_third_shot_drop","stop":0,"right":1,"grow":3.85,"moves":{"ball":[915,199.98],"beside":[-28,-28],"beats":[{"ms":1962,"run":[],"lines":[0],"ball":[[915,199.98],[415,375]],"held":[1,0]},{"ms":2000,"run":[[1,[[915,199.98],[655,200]]],[0,[[915,400.02],[655,400]]]],"lines":[1,2],"soon":true}]}}],"results":[{"from":5,"head":"{score} out of 5. You found the right answer in all five sports.","text":"Now find a coach who can do the same.","send":"I got {score} out of 5. What would you play? courtdraw.app/what-would-you-play"},{"from":3,"head":"{score} out of 5. You see the game, also in sports that are not yours.","text":"Which one caught you out? Watch it once more, then pass the quiz on.","send":"I got {score} out of 5. What would you play? courtdraw.app/what-would-you-play"},{"from":0,"head":"{score} out of 5. Five sports in two minutes is a lot.","text":"Watch the five plays once more. Then send the quiz to another coach and see how they do.","send":"Five moments, five sports. What would you play? courtdraw.app/what-would-you-play"}]}</script>
+<script src="/src/play-motion.js" defer></script>
+<script type="module">
+const $ = id => document.getElementById(id), { questions, results } = JSON.parse($('quiz-data').textContent);
+const given = [];
+let at = -1, motion = null, timers = [];
+
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function show(id, focus) {
+  for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id;
+  document.body.dataset.at = id[0] === 'q' ? 'question' : id;
+  scrollTo(0, 0); focus.focus({ preventScroll: true });
+}
+function fit() {
+  if (at < 0 || at >= questions.length) return;
+  const top = Math.round($(`q${at + 1}`).getBoundingClientRect().top + scrollY); $(`q${at + 1}`).style.setProperty('--above', `${top}px`);
+  const panel = $(`q${at + 1}`).querySelector('.panel'), rows = [...panel.querySelectorAll('[data-given]')], was = rows.map(li => [li.hidden, li.lastChild.hidden]);
+  panel.style.minHeight = '';
+  const heights = rows.map((_, mine) => { rows.forEach((li, i) => { li.hidden = i !== mine && i !== questions[at].right; li.lastChild.hidden = i !== mine; }); return panel.offsetHeight; });
+  rows.forEach((li, i) => { [li.hidden, li.lastChild.hidden] = was[i]; });
+  panel.style.minHeight = `${Math.max(...heights)}px`;
+  const box = $(`q${at + 1}`).querySelector('.court'), { clientWidth: w, clientHeight } = box, h = clientHeight - 10;   // the 5px above and below, see quiz.css
+  const svg = box.querySelector('.upright'), [, , x, y] = svg.getAttribute('viewBox').split(' ').map(Number), size = Math.min(w / x, h / y) * svg.querySelector('[data-ball]').dataset.size; box.style.background = svg.style.background;
+  box.style.setProperty('--grow', Math.min(questions[at].grow, Math.max(1, 13 / (22 * size))));
+}
+addEventListener('resize', fit); new ResizeObserver(fit).observe(document.body, { box: 'border-box' }); document.fonts?.ready.then(fit);
+function rest() { timers.forEach(clearTimeout); timers = []; if (motion && motion.playing()) motion.stop(); }
+function ask(k) {
+  at = k; rest();
+  const q = questions[k], box = $(`q${k + 1}`), svgs = [...box.querySelectorAll('.court > svg')];
+  if (k < given.length) {   // back at one that is answered: the whole play once more
+    show(box.id, box.querySelector('.after')); fit(); motion = window.playMotion({ moves: q.moves, svgs, show() {} });
+    if (motion.still) for (let i = 0; i < q.moves.beats.length; i++) motion.next(); else motion.play();
+    return;
+  }
+  show(box.id, box.querySelector('h2')); fit();
+  const hidden = new Set(q.moves.beats.slice(q.stop).flatMap(b => b.lines));
+  for (const a of hidden) for (const s of svgs) s.querySelector(`[data-a="${a}"]`).classList.add('later');
+  let stopped = false;
+  const stop = () => { if (stopped) return; stopped = true; if (motion.playing()) motion.stop(); box.classList.add('stopped'); };
+  motion = window.playMotion({ moves: q.moves, svgs, show: now => { if (!stopped && motion && now.playing && now.at >= q.stop) stop(); } });
+  if (motion.still || !q.stop) { for (let i = 0; i < q.stop; i++) motion.next(); return stop(); }
+  motion.play();
+  later(stop, q.moves.beats.slice(0, q.stop).reduce((n, b) => n + b.ms + 350, 1500));
+}
+function answer(choice) {
+  const q = questions[at], box = $(`q${at + 1}`); if (given.length > at || !box.classList.contains('stopped')) return;
+  given.push(choice);
+  for (const li of box.querySelectorAll('[data-given]')) { const mine = Number(li.dataset.given) === choice; if (mine) li.hidden = false; li.querySelector('em').hidden = !mine; }
+  box.querySelectorAll('.later').forEach(g => g.classList.remove('later'));
+  box.classList.add('answered'); box.querySelector('.after').focus({ preventScroll: true });
+  if (!motion.still) return motion.play();
+  q.moves.beats.slice(q.stop).forEach((_, i) => (i ? later(motion.next, i * 1500) : motion.next()));
+}
+let line = '';
+const counted = new Set();   // going back and on again is not another quiz
+function count(what, more) { if (!counted.has(what)) { counted.add(what); gtag('event', what, ...(more ? [more] : [])); } }
+function finish() {
+  at = questions.length; rest();
+  const ok = given.map((a, i) => a === questions[i].right), score = ok.filter(Boolean).length, say = text => text.replace('{score}', score), r = results.find(x => score >= x.from);
+  $('h-result').textContent = say(r.head); $('result-text').textContent = r.text; line = say(r.send);
+  for (const li of document.querySelectorAll('[data-of]')) li.classList.toggle('right', ok[li.dataset.of]);
+  const open = ok.includes(false) ? ok.indexOf(false) : ok.length - 1;
+  $('board').href = `/app?play=${questions[open].play}`; $('board').querySelector('small').textContent = document.querySelector(`[data-of="${open}"] a`).lastChild.textContent.trim();
+  show('result', $('h-result')); count('quiz_finished', { right: score });
+}
+async function send() {
+  const sent = () => gtag('event', 'quiz_sent');
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) try { await navigator.share({ text: line }); return sent(); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(line); $('sent').textContent = 'Copied. Paste it into a message.'; } catch { $('sent').textContent = line; }
+  sent();
+}
+function go(k) { if (k < 0) { rest(); at = -1; show('start', document.querySelector('h1')); } else if (k < questions.length) ask(k); else finish(); }
+function on(k) { history.pushState({ at: k }, ''); go(k); }
+history.replaceState({ at: -1 }, '');
+addEventListener('popstate', e => { const k = e.state?.at ?? -1; go(k <= given.length ? k : -1); });   // after a reload there are no answers
+
+$('go').addEventListener('click', () => { count('quiz_started'); on(0); });
+$('send').addEventListener('click', send);
+document.querySelector('main').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.answer) answer(Number(b.dataset.answer)); else if (b.classList.contains('next')) on(at + 1);
+});
+</script>
+</body>
+</html>

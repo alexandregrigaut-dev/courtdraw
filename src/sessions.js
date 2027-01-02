@@ -11,14 +11,14 @@
   const TARGETS = [30, 45, 60, 75, 90, 120], MOST = 20, e = escHtml;
   const box = document.getElementById('modal-session'), $ = q => view.querySelector(q);
   // What is being built: id of the saved session or null, name, target, plays.
-  let now = null, first = '', noteOpen = new Set(), sport = null;
+  let now = null, first = '', noteOpen = new Set(), sport = null, wanted = null;   // wanted: the sport they come from
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #modal-session.sb .session-row .spi-move, #modal-session.sb .session-row .spi-remove { width: 44px; height: 44px; padding: 0; font-size: 15px; border-radius: 9px; }
 #modal-session.sb .session-row { gap: 6px; flex-wrap: wrap; } #modal-session.sb .session-row-info { flex: 1 0 100%; } #modal-session.sb .session-row-name { font-size: 16px; } #modal-session.sb .session-row-meta { font-size: 13px; }
 #modal-session.sb .session-row .sb-start { flex: 1 0 96px; font-size: 16px; background: var(--accent); color: var(--on-accent); } #modal-session.sb .btn-accent { min-height: 44px; }
 @media (max-width: 359px) { #modal-session.sb .session-row { gap: 3px; padding-left: 8px; padding-right: 8px; } #modal-session.sb .session-row .sb-start { flex-basis: 60px; padding: 0; font-size: 14px; white-space: nowrap; } }
-#modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
+#modal-session.building .modal-sheet { height: 100vh; height: 100dvh; max-height: 100%; border-radius: 0; max-width: none; padding-top: env(safe-area-inset-top); }
 #modal-session.building .modal-header { padding: 4px 8px 4px 16px; }
 #session-build-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #session-build-view button { min-height: 44px; min-width: 44px; border-radius: 9px; font-weight: 700; color: var(--text); }
@@ -60,7 +60,7 @@ span.sb-name { padding: 0 4px; }
 .sb-min::-webkit-inner-spin-button, .sb-min::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .sb-time span { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 11px; line-height: 1.1; pointer-events: none; }
 #session-build-view .sb-note { display: block; width: 100%; margin-top: 5px; padding: 8px 10px; font-weight: 400; line-height: 1.35; resize: none; }
-.sb-none { padding: 26px 12px; text-align: center; font-size: 15px; line-height: 1.5; }
+.sb-none { padding: 26px 12px; text-align: center; font-size: 15px; line-height: 1.5; } .sb-none p { margin: 10px 0 0; font-weight: 700; }
 #session-build-view .sb-try { display: block; margin: 16px auto 0; padding: 0 18px; font-size: 16px; border: 1px solid var(--accent); background: none; }
 .sb-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 6px; margin-bottom: 14px; }
 .sb-kinds button { display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 14px; background: var(--surface2); border: 1px solid var(--border); text-align: left; }
@@ -72,6 +72,7 @@ span.sb-name { padding: 0 4px; }
 .sb-play .sb-what { flex: 1; min-width: 0; }
 .sb-play b { display: block; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
 .sb-play small { display: block; font-size: 12px; font-weight: 500; margin-top: 2px; }
+.sb-play small i { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; background: #14532d; color: #dcfce7; font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; white-space: nowrap; } .sb-play small i.pro { background: #1d4ed8; color: #fff; }
 .sb-play .sb-plus { font-size: 20px; min-width: 28px; text-align: center; white-space: nowrap; }
 .sb-play.in { border-color: var(--accent) !important; }
 .sb-play.in .sb-plus { font-size: 14px; }
@@ -151,7 +152,7 @@ span.sb-name { padding: 0 4px; }
   const isFirst = () => !state.isPro && !state.isClub && !state.savedSessions.length;
   function render(focus) {
     list.innerHTML = now.plays.length ? '' : '<li class="sb-none">Nothing in this session yet.<br>Add a warm-up, plays and breaks.</li>';
-    if (!now.plays.length && isFirst()) { list.firstChild.insertAdjacentHTML('beforeend', '<button class="sb-try">▶ Try an example</button>'); list.querySelector('.sb-try').onclick = tryExample; }
+    if (!now.plays.length && isFirst()) { list.firstChild.insertAdjacentHTML('beforeend', `<p>Your first training is free${window.__currentUser ? '' : ', no account needed'}.</p><button class="sb-try">▶ Try an example</button>`); list.querySelector('.sb-try').onclick = tryExample; }
     now.plays.forEach((p, i) => list.append(block(p, i)));
     total(); marks();
     if (!focus) return;
@@ -243,6 +244,9 @@ span.sb-name { padding: 0 4px; }
   };
   const own = () => [...state.savedTactics].reverse().map(t => ({ key: 'tacticId', t: asOwnerSawIt(t), sport: sportOf(t.courtId), what: 'My play' }));
   const ready = () => _libraryPlays().map(t => ({ key: 'libraryId', t, sport: t.sport, what: `${t.sport} · ${t.category}` }));
+  // Without Pro: which ready-made ones move on court, in the colours of the list of plays.
+  // Nothing while the plan is not known, and for one that has no steps here.
+  const moving = p => (p.key !== 'libraryId' || state.isPro || state.isClub || planUnknown() || !window.stepsOf?.(p.t.id)?.inApp ? '' : stepsOf(p.t.id).free ? 'Moves, free' : 'Moves with Pro');
   const seen = 'IntersectionObserver' in window ? new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { seen.unobserve(x.target); x.target.draw(); } }), { root: $('.sb-add'), rootMargin: '300px' }) : null;
   function fillSports() {
     const all = [...new Set([...sports(), ...own().map(p => p.sport)])].filter(Boolean);
@@ -255,8 +259,9 @@ span.sb-name { padding: 0 4px; }
     seen?.disconnect(); found.innerHTML = '';
     for (const p of hits) {
       const b = document.createElement('button');
-      b.className = 'sb-play'; b.entry = p; b.setAttribute('aria-label', `Add ${p.t.name}`);
-      b.innerHTML = `<span class="sb-pic" aria-hidden="true"></span><span class="sb-what"><b>${e(p.t.name)}</b><small>${e(p.what)}</small></span><span class="sb-plus" aria-hidden="true"></span>`;
+      const m = moving(p);
+      b.className = 'sb-play'; b.entry = p; b.setAttribute('aria-label', `Add ${p.t.name}${m ? `. ${m}` : ''}`);
+      b.innerHTML = `<span class="sb-pic" aria-hidden="true"></span><span class="sb-what"><b>${e(p.t.name)}</b><small>${e(p.what)}${m ? `<i${m === 'Moves, free' ? '' : ' class="pro"'}>${m}</i>` : ''}</small></span><span class="sb-plus" aria-hidden="true"></span>`;
       const pic = b.firstChild; pic.draw = () => { pic.innerHTML = thumb(p.t); };
       seen ? seen.observe(pic) : pic.draw();
       b.onclick = () => add({ [p.key]: p.t.id, duration: 10 });
@@ -293,7 +298,7 @@ span.sb-name { padding: 0 4px; }
     old.replaceWith(start, link, pdf);
     if (window.sessionShare) sessionShare.prepare(link, s); else waiting.push([link, s]);
   }
-  for (const part of ['run', 'share']) {
+  for (const part of ['run', 'share', 'print']) {
     const more = document.createElement('script');
     more.src = `/src/session-${part}.js`;
     if (part === 'share') more.onload = () => { for (const [b, s] of waiting.splice(0)) sessionShare.prepare(b, s); };
@@ -302,7 +307,8 @@ span.sb-name { padding: 0 4px; }
 
   // ── The window ──
   function show(draft) {
-    now = draft; noteOpen = new Set(); sport = null;
+    now = draft; noteOpen = new Set(); sport = wanted; wanted = null;
+    sessionIsOpen(now.id === null ? 'new' : String(now.id));
     document.getElementById('session-list-view').style.display = 'none';
     document.getElementById('session-edit-view').style.display = 'none';
     view.style.display = ''; view.classList.remove('adding'); box.classList.add('building');
@@ -316,12 +322,14 @@ span.sb-name { padding: 0 4px; }
   const showList = () => { view.style.display = 'none'; showSessionListView(); };
   const asDraft = s => (s ? { id: s.id, name: s.name || '', target: s.target || 0, plays: JSON.parse(JSON.stringify(s.plays || [])) } : { id: null, name: '', target: 60, plays: [] });
   const edit = s => { const d = asDraft(s); first = JSON.stringify(d); show(d); };
-  function open(own) {
-    const draft = readDraft();
+  function open(own, how = {}) {
+    const draft = readDraft(), again = how.again && state.savedSessions.find(s => String(s.id) === how.again);
+    wanted = how.sport || null;
     if (draft) {
       const from = state.savedSessions.find(s => s.id === draft.id);
       first = JSON.stringify(asDraft(from)); show({ ...asDraft(from), ...draft, id: from ? from.id : null });
-    } else if (own && isFirst()) edit(null);
+    } else if (again) edit(again);
+    else if (own && isFirst() || (how.fresh || how.again === 'new') && mayAddSession()) edit(null);
     else showList();
     openModal('modal-session');
   }
