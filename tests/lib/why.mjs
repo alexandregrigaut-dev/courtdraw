@@ -37,7 +37,7 @@ const look = () => new Promise(done => {
 });
 async function why(error, browser) {
   const text = String(error.message), first = text.split('\n')[0];
-  if (!/Timeout \d+ms exceeded/.test(first)) return { text: first, frozen: false };
+  if (!/Timeout [\d.]+ms exceeded/.test(first)) return { text: first, frozen: false };
   const pages = browser.contexts().flatMap(c => c.pages());
   const seen = await Promise.all(pages.map(p => Promise.race([p.evaluate(look).catch(e => 'gone: ' + e.message.split('\n')[0]), new Promise(r => setTimeout(r, 4000, 'no answer in 4 s').unref())])));
   return {
