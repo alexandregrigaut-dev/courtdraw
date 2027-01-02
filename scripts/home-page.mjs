@@ -15,7 +15,7 @@ const SPORTS = [
   ['tennis', 'Tennis', 'tennis_singles'], ['padel', 'Padel', 'padel'], ['american-football', 'American Football', 'american_football'],
   ['futsal', 'Futsal', 'futsal'], ['handball', 'Handball', 'handball'], ['ice-hockey', 'Ice Hockey', 'ice_hockey'],
   ['rugby-union', 'Rugby Union', 'rugby_union'], ['pickleball', 'Pickleball', 'pickleball'], ['badminton', 'Badminton', 'badminton_singles'],
-  ['australian-rules', 'Australian Rules Football', 'australian_rules'], ['beach-handball', 'Beach Handball', 'beach_handball'], ['beach-soccer', 'Beach Soccer', 'beach_soccer'],
+  ['5-a-side', '5-a-side', 'futsal_mini'], ['australian-rules', 'Australian Rules Football', 'australian_rules'], ['beach-handball', 'Beach Handball', 'beach_handball'], ['beach-soccer', 'Beach Soccer', 'beach_soccer'],
   ['beach-tennis', 'Beach Tennis', 'beach_tennis'], ['beach-volleyball', 'Beach Volleyball', 'beach_volleyball'], ['field-hockey', 'Field Hockey', 'field_hockey'],
   ['fistball', 'Fistball', 'fistball'], ['floorball', 'Floorball', 'floorball'], ['gaelic-football', 'Gaelic Football', 'gaelic_football'],
   ['hurling', 'Hurling / Camogie', 'hurling'], ['indoor-hockey', 'Indoor Hockey', 'indoor_hockey'], ['korfball', 'Korfball', 'korfball'],
