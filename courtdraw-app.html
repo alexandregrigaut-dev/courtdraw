@@ -2200,6 +2200,10 @@ body.bars-fit #pwa-banner:not(.visible) { transform: translateY(100vh); }
 #community-lib-failed { padding: 10px 16px; font-size: 13px; color: #cbd5e1; text-align: center; }   /* the library is dark in both themes */
 #community-lib-failed button { background: none; border: none; padding: 6px; color: #93c5fd; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 #community-library-modal.open { display: flex; animation: fadein 0.18s ease; }
+.comm-soon { grid-column: 1 / -1; padding: 16px; border-radius: 12px; background: rgba(59,130,246,0.12); border: 1px solid rgba(96,165,250,0.35); }
+.comm-soon h3 { margin: 0 0 4px; font-size: 16px; color: #f1f5f9; }
+.comm-soon p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
+.comm-soon button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 #community-lib-panel {
   background: #0f1c35; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
   width: min(900px, 96vw); max-height: 88vh; max-height: 88dvh;
@@ -11743,6 +11747,25 @@ function _getCommCurrentPlays() {
   return [..._libraryPlays(), ...published];
 }
 
+// ── A court without a ready-made play ─────────────────────────────────────────
+// One card on top of the list. It goes by itself with the first play of the court.
+// Here stands when the plays of a court come, once that is fixed; all others: "soon".
+const PLAYS_COME = { water_polo: 'in January' };
+const _soonCounted = new Set();
+function playsOnTheWay() {
+  const id = state.courtId, { tab, sport, filter, page } = commLibState;
+  if (!window.TACTICS_LIBRARY || id === 'whiteboard' || tab === 'club' || page || filter !== 'All' || sport !== sportOfCourt()
+    || _getCommCurrentPlays().some(p => p.courtId === id)) return '';
+  if (window.__communityPlays && !_soonCounted.has(id)) { _soonCounted.add(id); countSoon('shown'); }
+  const name = COURTS.find(c => c.id === id).name.replace(' / ', ' and ');
+  // freeOne() comes with the free moving play: the note of a coach who has used theirs.
+  const moves = typeof freeOne === 'function' && !state.isPro && !state.isClub && !planUnknown() && !courtIsLocked(id) && !freeOne();
+  return `<div class="comm-soon"><h3>${escHtml(name[0] + name.slice(1).toLowerCase())} plays are on the way.</h3>
+    <p>The first ones come ${PLAYS_COME[id] || 'soon'}. Until then, draw your own${moves ? ': one play of yours moves for free.' : ', or look at how other sports do it.'}</p>
+    <button type="button" onclick="countSoon('draw'); closeCommunityLibrary()">Draw my own play</button></div>`;
+}
+function countSoon(what) { try { gtag('event', 'no_plays_yet_' + what, { event_category: 'engagement', court_id: state.courtId }); } catch {} }
+
 // ── Grid rendering ────────────────────────────────────────────────────────────
 
 function renderCommunityGrid() {
@@ -11822,7 +11845,7 @@ function renderCommunityGrid() {
 
   const currentUid = window.__currentUser && window.__currentUser.uid;
 
-  grid.innerHTML = slice.map((t, idx) => {
+  grid.innerHTML = playsOnTheWay() + slice.map((t, idx) => {
     const sport   = e(t.sport  || '');
     const cat     = e(t.category || '');
     const name    = e(t.name   || '');
