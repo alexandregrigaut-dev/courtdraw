@@ -1,6 +1,7 @@
 // Removes a community play from the public library.
 // Requires: Firebase ID token + must be the original author.
 const admin = require('firebase-admin');
+const { SORRY } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -38,6 +39,6 @@ exports.handler = async (event) => {
     return { statusCode: 200, body: JSON.stringify({ ok: true }) };
   } catch (err) {
     console.error('unpublish-community-play error:', err);
-    return { statusCode: 500, body: 'Internal error: ' + (err.message || String(err)) };
+    return { statusCode: 500, body: SORRY };
   }
 };

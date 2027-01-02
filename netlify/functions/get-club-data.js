@@ -2,6 +2,7 @@
 // Used by club-admin.html to load code, colors, logo, and name
 // without hitting client-side Firestore security rules.
 const admin = require('firebase-admin');
+const { guarded } = require('./_answers');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -14,7 +15,7 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-exports.handler = async (event) => {
+exports.handler = guarded('get-club-data', async (event) => {
   if (event.httpMethod !== 'GET') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
@@ -54,4 +55,4 @@ exports.handler = async (event) => {
       createdAt:  clubData.createdAt || null,
     })
   };
-};
+});

@@ -164,7 +164,7 @@ const events = (page, name) => page.evaluate(n => (window.dataLayer || [])
 // Every page with a Google button, and how someone reaches it.
 const PAGES = [
   { name: 'login.html', page: 'login', url: '/login.html', btn: '#google-btn', busy: /Preparing/ },
-  { name: 'the club invite', page: 'join_club', url: '/join-club.html?c=club_1', btn: '#join-btn', busy: /Preparing/ },
+  { name: 'the club invite', page: 'join_club', url: '/join-club.html?c=club_1#code=ABC123', btn: '#join-btn', busy: /Preparing/ },
   { name: 'the club code', page: 'join_club', url: '/join-club.html', btn: '#code-card .btn-accent', busy: /Preparing/,
     before: p => p.fill('#code-input', 'ABC123') },
   { name: 'the paywall', page: 'app', url: '/courtdraw-app.html', btn: '#paywall-google-btn', busy: /Preparing/,

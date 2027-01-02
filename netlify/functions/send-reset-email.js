@@ -13,6 +13,7 @@ if (!admin.apps.length) {
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const { recordEmailFailure } = require('./_email-budget');
+const { visitorMay, accountMay } = require('./_limits');
 const FROM    = 'CourtDraw <hello@courtdraw.app>';
 const APP_URL = process.env.PUBLIC_URL || 'https://courtdraw.app';
 
@@ -32,13 +33,20 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: 'Missing or invalid email' };
   }
 
-  // Always return 200 regardless of whether the account exists (security best practice)
+  // The same answer every time (don't reveal whether the account exists, or that
+  // somebody has asked too often), and it says the request was received, not that
+  // an email was sent.
+  const received = { statusCode: 200, body: JSON.stringify({ received: true }) };
+  if (!visitorMay(event, 'reset', 10, 60)) return received;
+
   try {
-    const resetLink = await admin.auth().generatePasswordResetLink(email.trim().toLowerCase());
+    const account = await admin.auth().getUserByEmail(email.trim().toLowerCase());
+    if (!await accountMay(admin.firestore(), 'reset', account.uid, 3, 60)) return received;
+    const resetLink = await admin.auth().generatePasswordResetLink(account.email);
 
     const { error } = (await resend.emails.send({
       from: FROM,
-      to: email,
+      to: account.email,
       subject: 'Reset your CourtDraw password',
       html: `<!DOCTYPE html>
 <html lang="en">
@@ -109,10 +117,5 @@ exports.handler = async (event) => {
     }
   }
 
-  // The same answer every time (don't reveal whether the account exists), and
-  // it says the request was received, not that an email was sent.
-  return {
-    statusCode: 200,
-    body: JSON.stringify({ received: true })
-  };
+  return received;
 };

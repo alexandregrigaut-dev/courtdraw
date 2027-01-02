@@ -23,6 +23,7 @@
 
 const admin = require('firebase-admin');
 const { realLoadCount } = require('./_play-count');
+const { SORRY } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -102,6 +103,6 @@ exports.handler = async (event) => {
 
   } catch (err) {
     console.error('get-author-plays error:', err);
-    return { statusCode: 500, body: 'Internal error: ' + (err.message || String(err)) };
+    return { statusCode: 500, body: SORRY };
   }
 };

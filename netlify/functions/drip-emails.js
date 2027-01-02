@@ -30,6 +30,7 @@ const db = admin.firestore();
 
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
 const { hasPaidPlan, hadTrial, hasSession } = require('./_email-people');
+const { SORRY } = require('./_answers');
 
 const DRIP_DAYS = [2, 5, 10];
 const DAY_MS    = 24 * 60 * 60 * 1000;
@@ -147,6 +148,6 @@ exports.handler = async () => {
     return { statusCode: 200, body: JSON.stringify({ processed, sent, skipped }) };
   } catch (err) {
     console.error('Drip function error:', err.message);
-    return { statusCode: 500, body: err.message };
+    return { statusCode: 500, body: SORRY };
   }
 };

@@ -29,6 +29,7 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
+const { SORRY } = require('./_answers');
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
 const { hasSession, mustRest, LAST_SENT } = require('./_email-people');
 const { trialFacts } = require('./_trial-facts');
@@ -87,6 +88,6 @@ exports.handler = async () => {
     return { statusCode: 200, body: JSON.stringify({ sent, skipped }) };
   } catch (err) {
     console.error('Trial emails:', err.message);
-    return { statusCode: 500, body: err.message };
+    return { statusCode: 500, body: SORRY };
   }
 };

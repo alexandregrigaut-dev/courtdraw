@@ -322,8 +322,8 @@ header {
           ondrop="handleLogoDrop(event)">
           <div style="font-size:28px;margin-bottom:8px;">🖼️</div>
           <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;">Drop your logo here</div>
-          <div style="font-size:12px;color:var(--muted);">or click to browse · PNG, JPG, SVG · max 1 MB</div>
-          <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/svg+xml" style="display:none" onchange="handleLogoFile(this.files[0])">
+          <div style="font-size:12px;color:var(--muted);">or click to browse · PNG, JPG, WebP, SVG · max 1 MB</div>
+          <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none" onchange="handleLogoFile(this.files[0])">
         </div>
 
         <!-- URL fallback -->
@@ -516,11 +516,7 @@ header {
       document.getElementById('admin-content').inert = false;
       keepClub(user.uid, club);
 
-      // Invite link
-      document.getElementById('invite-link').value =
-        location.origin + '/join-club.html?c=' + userClubId;
-
-      // Club code
+      // Club code, and the invite link with it
       if (club.clubCode) {
         setCodeDisplay(club.clubCode);
       } else {
@@ -558,6 +554,8 @@ header {
   // ── Club code ─────────────────────────────────────────────────────────────
   function setCodeDisplay(code) {
     document.getElementById('club-code-display').textContent = code;
+    // Behind the #, so that the code never leaves the browser of who opens the link.
+    document.getElementById('invite-link').value = `${location.origin}/join-club.html?c=${userClubId}#code=${code}`;
     showNumber('stat-code', code);
   }
 
@@ -572,7 +570,7 @@ header {
   window.regenCode = async () => {
     if (!currentUser) return;
     const existing = document.getElementById('club-code-display').textContent;
-    if (existing !== '——————' && !confirm('Generate a new club code? The old code will stop working.')) return;
+    if (existing !== '——————' && !confirm('Generate a new club code? The old code and the links you have sent will stop working. Coaches who are in your club already stay in.')) return;
     try {
       const token = await currentUser.getIdToken();
       const res   = await fetch('/api/regenerate-club-code', {
@@ -590,6 +588,7 @@ header {
   // ── Invite link ───────────────────────────────────────────────────────────
   window.copyInvite = () => {
     const val = document.getElementById('invite-link').value;
+    if (!val) return;
     navigator.clipboard.writeText(val)
       .then(() => showStatus('link-copy-status', '✓ Link copied!'))
       .catch(() => { document.getElementById('invite-link').select(); });
@@ -628,9 +627,9 @@ header {
 
   window.handleLogoFile = async (file) => {
     if (!file) return;
-    const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
+    const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml'];
     if (!allowed.includes(file.type)) {
-      showStatus('logo-status', '✗ Only PNG, JPG or SVG allowed.', true); return;
+      showStatus('logo-status', '✗ Only PNG, JPG, WebP or SVG allowed.', true); return;
     }
     if (file.size > 1048576) {
       showStatus('logo-status', '✗ File too large — max 1 MB.', true); return;

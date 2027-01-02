@@ -23,6 +23,7 @@
  */
 
 const admin = require('firebase-admin');
+const { guarded } = require('./_answers');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -63,7 +64,7 @@ function medianHours(hours) {
   return Math.round(value * 100) / 100;
 }
 
-exports.handler = async (event) => {
+exports.handler = guarded('activation-report', async (event) => {
   if (event.httpMethod !== 'GET') return { statusCode: 405, body: 'Method Not Allowed' };
 
   const secret = process.env.INTERNAL_SECRET;
@@ -226,4 +227,4 @@ exports.handler = async (event) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(report, null, 2),
   };
-};
+});

@@ -297,7 +297,7 @@ function clubServer(saveSrc, listSrc) {
     get: async () => ({ docs: docs.map((d, i) => ({ id: String(i), data: () => d })), empty: !docs.length }) };
   const db = { collection: name => ({ doc: () => ({ get: async () => snap(name === 'users' ? { plan: 'club', clubId: 'c1', clubRole: 'owner', username: 'coach' } : { ownerUid: 'u1', members: ['u1'] }), collection: () => tactics }) }), getAll: async () => [] };
   const admin = { apps: [1], auth: () => ({ verifyIdToken: async () => ({ uid: 'u1' }) }), firestore: Object.assign(() => db, { FieldValue: { serverTimestamp: () => 0 } }) };
-  const load = src => { const m = { exports: {} }; new Function('require', 'module', 'exports', 'process', src)((id) => (id === 'firebase-admin' ? admin : require(id)), m, m.exports, { env: {} }); return m.exports.handler; };
+  const load = src => { const m = { exports: {} }; new Function('require', 'module', 'exports', 'process', src)((id) => (id === 'firebase-admin' ? admin : require(id.startsWith('./') ? path.join(ROOT, 'netlify/functions', id) : id)), m, m.exports, { env: {} }); return m.exports.handler; };
   const call = async (h, method, body) => { const r = await h({ httpMethod: method, headers: { authorization: 'Bearer t', Authorization: 'Bearer t' }, body: body && JSON.stringify(body) }); assert(r.statusCode === 200, `${r.statusCode}: ${r.body}`); return JSON.parse(r.body); };
   return { save: b => call(load(saveSrc), 'POST', b), list: async () => { const r = await call(load(listSrc), 'GET'); return r.tactics || r; } };
 }

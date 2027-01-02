@@ -11875,7 +11875,7 @@ function renderCommunityGrid() {
 
   const e = escHtml;
 
-  const currentUid = window.__currentUser && window.__currentUser.uid;
+  const myKey = authorKeyOf(window.__currentUser && window.__currentUser.uid);
 
   grid.innerHTML = slice.map((t, idx) => {
     const sport   = e(t.sport  || '');
@@ -11885,7 +11885,7 @@ function renderCommunityGrid() {
     const sportBadge  = sport  ? `<span class="comm-sport-badge">${sport}</span>` : '';
     const catBadge    = cat    ? `<span class="comm-cat-badge">${cat}</span>`    : '';
     const thumbHtml   = `<div class="comm-card-thumb">${renderTacticThumb(t)}</div>`;
-    const isMyPlay    = t._source === 'published' && t.id && t.authorUid && t.authorUid === currentUid;
+    const isMyPlay    = t._source === 'published' && t.id && myKey && t.authorKey === myKey;
     const unpubBtn    = isMyPlay
       ? `<button class="comm-unpub-btn" onclick="event.stopPropagation();unpublishCommunityPlay(this.dataset.playId,this)" data-play-id="${e(t.id)}" title="Remove from Plays">Unpublish</button>`
       : '';
@@ -12216,6 +12216,21 @@ async function retryLibrary() {
   _renderCommSportTabs();
   _renderCommFilterBar();
   renderCommunityGrid();
+}
+
+// The list of plays names no account, only a key made from it: _author-key.js
+// makes the same one. Browsers make it a moment later, so the list is drawn again.
+const _authorKeys = {};
+function authorKeyOf(uid) {
+  if (!uid) return '';
+  if (_authorKeys[uid] === undefined) {
+    _authorKeys[uid] = '';
+    Promise.resolve().then(() => crypto.subtle.digest('SHA-256', new TextEncoder().encode('courtdraw-author:' + uid))).then(made => {
+      _authorKeys[uid] = Array.from(new Uint8Array(made), b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+      if (document.getElementById('community-library-modal')?.classList.contains('open')) renderCommunityGrid();
+    }).catch(() => {});
+  }
+  return _authorKeys[uid];
 }
 
 async function loadCommPlaysFromServer() {

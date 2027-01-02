@@ -10,8 +10,10 @@ if (!admin.apps.length) {
   });
 }
 const db = admin.firestore();
+const { guarded } = require('./_answers');
+const { normalizeCode, mayTryCode, TOO_MANY } = require('./_club-code');
 
-exports.handler = async (event) => {
+exports.handler = guarded('join-club', async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
@@ -28,14 +30,14 @@ exports.handler = async (event) => {
     return { statusCode: 401, body: 'Invalid token' };
   }
 
-  let clubId;
+  let clubId, code;
   try {
-    ({ clubId } = JSON.parse(event.body || '{}'));
+    ({ clubId, code } = JSON.parse(event.body || '{}'));
   } catch {
     return { statusCode: 400, body: 'Bad request' };
   }
 
-  if (!clubId || typeof clubId !== 'string' || !clubId.startsWith('club_')) {
+  if (!clubId || typeof clubId !== 'string' || !/^club_[\w-]+$/.test(clubId)) {
     return { statusCode: 400, body: 'Invalid club ID' };
   }
 
@@ -45,9 +47,28 @@ exports.handler = async (event) => {
     return { statusCode: 404, body: 'Club not found' };
   }
 
-  // Don't overwrite existing Club plan owners
   const userSnap = await db.collection('users').doc(uid).get();
   const userData = userSnap.exists ? userSnap.data() : {};
+  const clubData = clubSnap.data();
+  const answer = { ok: true, role: 'member', clubId, clubName: clubData.clubName || clubData.name || '' };
+
+  // Whoever belongs to the club already needs no code, and nothing changes.
+  if (clubData.ownerId === uid || userData.clubId === clubId || userData.memberOfClubId === clubId) {
+    return { statusCode: 200, body: JSON.stringify(answer) };
+  }
+
+  // The link carries the code of the club. When it has none, or an older one,
+  // the page asks for it.
+  const given = normalizeCode(code);
+  if (given && !await mayTryCode(db, event, uid)) return TOO_MANY;
+  if (!given || given !== clubData.clubCode) {
+    return {
+      statusCode: 403,
+      body: JSON.stringify({ needCode: true, error: 'Please type the club code. Your Club Admin has it.' })
+    };
+  }
+
+  // Don't overwrite existing Club plan owners
   if (userData.plan === 'club' && userData.clubId && userData.clubId !== clubId) {
     // User already owns a different club — don't overwrite, but allow joining as member
     await db.collection('users').doc(uid).update({ memberOfClubId: clubId });
@@ -57,19 +78,17 @@ exports.handler = async (event) => {
     };
   }
 
-  // Enforce 10-seat cap (skip if already a member — idempotent re-join)
-  if (userData.clubId !== clubId) {
-    const membersSnap = await db.collection('clubs').doc(clubId).collection('members').get();
-    if (membersSnap.size >= 10) {
-      return {
-        statusCode: 403,
-        body: JSON.stringify({ error: 'This club has reached its 10-coach limit. Ask your Club Admin to remove a coach before joining.' })
-      };
-    }
+  // Enforce 10-seat cap (not for somebody who has a seat already)
+  const membersSnap = await db.collection('clubs').doc(clubId).collection('members').get();
+  if (membersSnap.size >= 10 && !membersSnap.docs.some(d => d.id === uid)) {
+    return {
+      statusCode: 403,
+      body: JSON.stringify({ error: 'This club has reached its 10-coach limit. Ask your Club Admin to remove a coach before joining.' })
+    };
   }
 
   // Link user to club (member role — keeps whatever plan they have, adds clubId)
-  const resolvedClubName = clubSnap.data().clubName || clubSnap.data().name || '';
+  const resolvedClubName = answer.clubName;
   const update = { clubId };
   if (resolvedClubName) update.clubName = resolvedClubName; // denormalize so app can show club name
   if (!userData.plan || userData.plan === 'free' || userData.plan === 'pro') {
@@ -86,14 +105,5 @@ exports.handler = async (event) => {
     .collection('members').doc(uid)
     .set({ joinedAt: new Date().toISOString(), email: userData.email || '' }, { merge: true });
 
-  const clubData = clubSnap.data();
-  return {
-    statusCode: 200,
-    body: JSON.stringify({
-      ok: true,
-      role: 'member',
-      clubId,
-      clubName: clubData.clubName || clubData.name || ''
-    })
-  };
-};
+  return { statusCode: 200, body: JSON.stringify(answer) };
+});

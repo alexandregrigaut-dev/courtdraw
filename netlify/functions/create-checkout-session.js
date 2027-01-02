@@ -17,6 +17,7 @@ const { cancelPathFor } = require('./_checkout-return');
 const { highestLivePlan, coversRequested, findLiveSubscription } = require('./_subscription-state');
 const { keepOnePage } = require('./_open-checkout');
 const admin = require('firebase-admin');
+const { SORRY } = require('./_answers');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -36,6 +37,9 @@ const PLAN_BY_PRICE = {
   [process.env.STRIPE_PRICE_ID_PRO_YEARLY]:  'pro',
   [process.env.STRIPE_PRICE_ID_CLUB]:        'club'
 };
+
+// What can be bought. A setting that is missing is not a price.
+const OUR_PRICES = [process.env.STRIPE_PRICE_ID_PRO_MONTHLY, process.env.STRIPE_PRICE_ID_PRO_YEARLY, process.env.STRIPE_PRICE_ID_CLUB].filter(Boolean);
 
 // EUR value for each price — used by success.html to fire an accurate Meta Pixel Purchase event
 const VALUE_BY_PRICE = {
@@ -79,6 +83,9 @@ exports.handler = async (event) => {
   let priceId, gaClientId, analyticsConsent, returnTo;
   try { ({ priceId, gaClientId, analyticsConsent, returnTo } = JSON.parse(event.body || '{}')); } catch { return { statusCode: 400, body: 'Bad JSON' }; }
   if (!priceId) return { statusCode: 400, body: 'Missing priceId' };
+  if (!OUR_PRICES.includes(priceId)) {
+    return { statusCode: 400, body: JSON.stringify({ error: 'This plan is not available. Please reload the page and try again.' }) };
+  }
 
   // Where Stripe sends someone who backs out: an enum, never a caller path.
   // See _checkout-return.js for why that distinction matters.
@@ -294,7 +301,7 @@ exports.handler = async (event) => {
     const unknownCustomer = existingCustomerId && /no such customer/i.test(err.message || '');
     if (!unknownCustomer) {
       console.error('Stripe error:', err.message);
-      return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
+      return { statusCode: 500, body: JSON.stringify({ error: SORRY }) };
     }
     console.warn(`[checkout] Stripe does not recognise stored customer ${existingCustomerId}, retrying by email`);
     try {
@@ -304,7 +311,7 @@ exports.handler = async (event) => {
       });
     } catch (retryErr) {
       console.error('Stripe error:', retryErr.message);
-      return { statusCode: 500, body: JSON.stringify({ error: retryErr.message }) };
+      return { statusCode: 500, body: JSON.stringify({ error: SORRY }) };
     }
   }
 

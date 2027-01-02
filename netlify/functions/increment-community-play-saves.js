@@ -13,6 +13,8 @@ if (!admin.apps.length) {
   });
 }
 const db = admin.firestore();
+const { visitorMay } = require('./_limits');
+const { SORRY } = require('./_answers');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
@@ -21,6 +23,7 @@ exports.handler = async (event) => {
   try { ({ playId } = JSON.parse(event.body || '{}')); }
   catch { return { statusCode: 400, body: 'Bad JSON' }; }
   if (!playId || typeof playId !== 'string') return { statusCode: 400, body: 'Missing playId' };
+  if (!visitorMay(event, 'play-count', 30, 10)) return { statusCode: 429, body: 'Too many at once' };
 
   try {
     await db.collection('communityPlays').doc(playId)
@@ -32,6 +35,6 @@ exports.handler = async (event) => {
   } catch (err) {
     // 404 = play deleted between load and count — harmless
     console.error('increment-community-play-saves error:', err);
-    return { statusCode: 500, body: 'Internal error: ' + (err.message || String(err)) };
+    return { statusCode: 500, body: SORRY };
   }
 };

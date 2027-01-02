@@ -29,6 +29,7 @@
  */
 
 const admin = require('firebase-admin');
+const { SORRY } = require('./_answers');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -150,6 +151,6 @@ exports.handler = async (event) => {
     };
   } catch (err) {
     console.error('user-activation-stats error:', err.message);
-    return { statusCode: 500, body: err.message };
+    return { statusCode: 500, body: SORRY };
   }
 };

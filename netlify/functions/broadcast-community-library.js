@@ -20,6 +20,7 @@
  */
 
 const admin = require('firebase-admin');
+const { SORRY } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -137,6 +138,6 @@ exports.handler = async (event) => {
 
   } catch (err) {
     log(`Fatal: ${err.message}`);
-    return { statusCode: 500, body: err.message };
+    return { statusCode: 500, body: SORRY };
   }
 };

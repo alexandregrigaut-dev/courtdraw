@@ -2,6 +2,7 @@
 // upgrade must not be able to change the API version we speak.
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2026-09-30.endive' });
 const admin = require('firebase-admin');
+const { guarded } = require('./_answers');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -14,7 +15,7 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-exports.handler = async (event) => {
+exports.handler = guarded('create-portal-session', async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
@@ -50,4 +51,4 @@ exports.handler = async (event) => {
     statusCode: 200,
     body: JSON.stringify({ url: session.url })
   };
-};
+});

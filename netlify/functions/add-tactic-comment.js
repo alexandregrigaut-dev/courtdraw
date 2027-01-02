@@ -2,6 +2,7 @@
 // Access: any member of the club that owns the tactic.
 // Limits: text max 500 chars; 50 comments per tactic.
 const admin = require('firebase-admin');
+const { SORRY } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -75,6 +76,6 @@ exports.handler = async (event) => {
     };
   } catch (err) {
     console.error('add-tactic-comment error:', err);
-    return { statusCode: 500, body: 'Internal error: ' + (err.message || String(err)) };
+    return { statusCode: 500, body: SORRY };
   }
 };

@@ -1,6 +1,7 @@
 // Atomically increments the viewCount on a club tactic document.
 // Called fire-and-forget from the client each time a club tactic is loaded.
 const admin = require('firebase-admin');
+const { SORRY } = require('./_answers');
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -45,6 +46,6 @@ exports.handler = async (event) => {
   } catch (err) {
     // A 404 here means the tactic was deleted between load and count — harmless
     console.error('increment-tactic-views error:', err);
-    return { statusCode: 500, body: 'Internal error: ' + (err.message || String(err)) };
+    return { statusCode: 500, body: SORRY };
   }
 };

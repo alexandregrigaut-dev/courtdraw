@@ -45,6 +45,7 @@ const db = admin.firestore();
 
 const { remainingBulkBudget, recordBulkSend, DIGEST_PER_RUN } = require('./_email-budget');
 const { hasPaidPlan, inTrial, mustRest, LAST_SENT } = require('./_email-people');
+const { SORRY } = require('./_answers');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -180,6 +181,6 @@ exports.handler = async () => {
     return { statusCode: 200, body: JSON.stringify({ processed, sent, skipped }) };
   } catch (err) {
     console.error('Monthly digest error:', err.message);
-    return { statusCode: 500, body: err.message };
+    return { statusCode: 500, body: SORRY };
   }
 };

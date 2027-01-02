@@ -38,6 +38,7 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 
 const { remainingBulkBudget, recordBulkSend } = require('./_email-budget');
+const { guarded } = require('./_answers');
 
 const BATCH_SIZE  = 5;
 const BATCH_DELAY = 200; // ms between batches
@@ -58,7 +59,7 @@ async function sendOne(email) {
   if (!res.ok) throw new Error(`send-email ${res.status}`);
 }
 
-exports.handler = async (event) => {
+exports.handler = guarded('broadcast-checkout-outage', async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
 
   // Header auth only. This both reads the whole user base and sends mail to
@@ -159,4 +160,4 @@ exports.handler = async (event) => {
   // Counts only. The response must never carry addresses: it is read off a
   // terminal and pasted around.
   return { statusCode: 200, body: JSON.stringify(stats, null, 2) };
-};
+});
