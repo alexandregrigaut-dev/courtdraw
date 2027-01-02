@@ -618,7 +618,7 @@ body.portrait-mode .bs-words { flex: 1; }
 
 /* Point 2: upgrade toast with CTA */
 #toast.upgrade-toast {
-  white-space: normal; max-width: 340px; text-align: left;
+  white-space: normal; max-width: min(340px, calc(100vw - 32px)); text-align: left;
   padding: 12px 14px 12px 16px; line-height: 1.4;
 }
 .upgrade-toast-body { display: flex; align-items: flex-start; gap: 10px; }
@@ -644,11 +644,17 @@ body.portrait-mode .bs-words { flex: 1; }
   justify-content: center; flex-wrap: wrap;
   pointer-events: none;
 }
-#return-visitor-banner.visible { display: flex; animation: slideDown 0.3s ease; }
-@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+#return-visitor-banner.visible { display: flex; animation: noteIn 0.3s ease; }   /* not from above: it would pass over the header */
+@keyframes noteIn { from { opacity: 0; } }
 #return-visitor-banner p { color: #fff; font-size: 13px; font-weight: 600; margin: 0; }
 #return-visitor-banner .rv-cta { background: #fff; color: #1d4ed8; border: none; border-radius: 8px; padding: 5px 14px; font-size: 12px; font-weight: 800; cursor: pointer; pointer-events: auto; }
-#return-visitor-banner .rv-dismiss { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1; pointer-events: auto; }
+#return-visitor-banner .rv-cta[hidden] { display: none; }
+#return-visitor-banner .rv-dismiss { position: relative; background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1; pointer-events: auto; }
+#return-visitor-banner .rv-dismiss::after { content: ''; position: absolute; inset: -13px -10px; }   /* 44px for a finger */
+.session-inside { display: flex; gap: 8px; margin: 0 0 12px; }
+.toast-cta + .toast-cta.plain { background: none; border: 1px solid currentColor; color: inherit; margin-left: 8px; }
+[data-theme="dark"] .toast-cta:has(+ .plain) { background: #fff; color: #1e3a8a; }
+.session-inside .toast-cta { flex: 1; min-height: 44px; margin: 0; font-size: 14px; }
 
 /* Point 7: feature preview modal */
 #modal-feature-preview .modal-sheet { max-width: 400px; }
@@ -662,9 +668,8 @@ body.portrait-mode .bs-words { flex: 1; }
 .fp-play.on { display: block; }
 .fp-play.on + .fp-icon { display: none; }
 .fp-play > svg { display: block; width: 100%; height: 100%; }
-.fp-play.runs { height: clamp(156px, calc(100vh - 460px), 280px); padding: 8px; background: #0a1628; color: #fff; }
+.fp-play.runs { height: clamp(140px, 24vh, 280px); padding: 8px; background: #0a1628; color: #fff; }
 .fp-play.runs.on { display: flex; flex-direction: column; gap: 6px; }
-@media (min-width: 640px) and (min-height: 501px) { #modal-feature-preview:has(.fp-play.runs) .modal-sheet { max-height: 94vh; max-height: 94dvh; } .fp-play.runs { height: clamp(150px, calc(94vh - 440px), 280px); } }
 .fp-play.runs > svg { flex: 1; height: auto; min-height: 0; border-radius: 6px; }
 .fp-run { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; text-align: left; line-height: 1.3; }
 .fp-name, .fp-next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -674,8 +679,6 @@ body.portrait-mode .bs-words { flex: 1; }
   #modal-feature-preview:has(.fp-play.on) .modal-sheet { max-width: 640px; }
   .fp-body:has(.fp-play.on) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 20px; padding: 8px 20px 16px; text-align: left; }
   .fp-body:has(.fp-play.on) .fp-play { grid-row: 1 / 5; height: min(200px, 50vh); margin: 0; }
-  #modal-feature-preview:has(.fp-play.runs.on) .modal-sheet { max-height: 98vh; max-height: 98dvh; } #modal-feature-preview:has(.fp-play.runs.on) .modal-header { padding-top: 2px; padding-bottom: 2px; }
-  .fp-body .fp-play.runs.on { height: min(210px, 56vh); } .fp-play.runs.on ~ .fp-desc { line-height: 1.45; }
   .fp-body:has(.fp-play.on) .fp-title { grid-area: 1 / 2; align-self: end; } .fp-body:has(.fp-play.on) .fp-desc { grid-area: 2 / 2; margin-bottom: 14px; } .fp-body:has(.fp-play.on) .fp-cta { grid-area: 3 / 2; } .fp-body:has(.fp-play.on) .fp-small { grid-area: 4 / 2; align-self: start; }
 }
 .fp-desc { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
@@ -854,12 +857,12 @@ body.portrait-mode .bs-words { flex: 1; }
 }
 /* A play they cannot watch yet: its drawing, and its first step moves, again and again. */
 .pw-back { height: auto; margin: 0 -24px; width: auto; border-radius: 0; }
-.pw-back > svg { height: clamp(120px, 27.5vh, 230px); }
-@media (max-width: 600px) and (max-height: 620px) { .pw-back > svg { height: 96px; } .pw-hero .pw-step { margin: 3px 0 5px; } }   /* the line about the card stays in view, also below the cookie question */
-.pw-hero.long .pw-back > svg { height: clamp(112px, 19vh, 230px); }   /* many sentences: the trial button stays on the first screen */
+.pw-back > svg { height: clamp(96px, 18.5vh, 200px); }
 .pw-step { margin: 8px 0 10px; min-height: 36px; text-wrap: balance; font-size: 13px; line-height: 18px; color: #cbd5e1; }
 .pw-hero:not(.play) .pw-step { display: none; }
-.pw-hero.play .pw-hero-icon { display: none; }
+.pw-hero.play .pw-hero-icon, .pw-hero:has(.pw-back.on) .pw-hero-icon { display: none; }
+.pw-hero:not(.play) .pw-back.on { margin-bottom: 12px; }
+@media (max-height: 500px) { .pw-hero:not(.play) .pw-back.on { display: none; } }
 .pw-hero.play .pw-hero-reason { color: #fff; }
 @media (max-height: 500px) { .pw-back > svg { height: 112px; } .pw-step { margin: 4px 0 6px; } }
 .pw-free-box { padding: 0 16px 12px; text-align: center; }
@@ -881,7 +884,7 @@ body.portrait-mode .bs-words { flex: 1; }
   letter-spacing: -0.025em; margin: 0 0 6px; text-wrap: balance;
 }
 .pw-hero-reason {
-  color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin: 0;
+  text-wrap: balance; color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin: 0;
 }
 
 .pw-grid {
@@ -912,10 +915,25 @@ body.portrait-mode .bs-words { flex: 1; }
   margin: 0 16px 16px; border-radius: 0;
 }
 
+.pw-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 16px 10px; }
+.pw-pick { position: relative; display: flex; cursor: pointer; }
+.pw-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pw-pick-card { flex: 1; min-width: 0; padding: 7px 10px; border: 2px solid rgba(255,255,255,0.28); border-radius: 12px; background: rgba(255,255,255,0.04); color: #f1f5f9; }
+.pw-pick-name { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 700; }
+.pw-tick { flex: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.55); border-radius: 50%; font-style: normal; }
+.pw-save { margin-left: auto; padding: 0 5px; border-radius: 5px; background: #14532d; color: #dcfce7; font-size: 10px; line-height: 17px; white-space: nowrap; }
+.pw-pick-price { display: block; font-size: 12px; line-height: 23px; white-space: nowrap; } .pw-pick-price b { font-weight: 500; }
+.pw-pick-price strong { font-size: 19px; font-weight: 900; }
+.pw-pick-month { display: block; font-size: 11.5px; line-height: 15px; color: #e2e8f0; }
+@media (max-width: 345px) { .pw-pick-card { padding: 7px; } .pw-pick-name { gap: 4px; font-size: 12px; } .pw-save { padding: 0 3px; font-size: 9.5px; } .pw-tick { width: 16px; height: 16px; } .pw-pick input:checked + .pw-pick-card .pw-tick::after { line-height: 12px; } }
+.pw-pick input:checked + .pw-pick-card { border-color: #93c5fd; background: rgba(59,130,246,0.22); }
+.pw-pick input:checked + .pw-pick-card .pw-tick { border-color: #fff; background: #fff; }
+.pw-tick::after { content: ''; display: block; } .pw-pick input:checked + .pw-pick-card .pw-tick::after { content: '✓'; color: #1e3a8a; font-size: 12px; font-weight: 900; line-height: 14px; text-align: center; }
+.pw-pick input:focus-visible + .pw-pick-card, .pw-picks.keys input:focus + .pw-pick-card { outline: 3px solid #fff; outline-offset: 2px; }
 .pw-cta-primary {
   display: block; width: calc(100% - 32px); margin: 0 16px 8px;
   background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
-  border: none; border-radius: 14px; padding: 15px 18px;
+  border: none; border-radius: 14px; padding: 14px 18px;
   cursor: pointer; text-align: left; color: #fff;
   transition: filter 0.15s, transform 0.12s; font-family: inherit;
   box-shadow: 0 4px 20px rgba(29,78,216,0.4);
@@ -932,13 +950,22 @@ body.portrait-mode .bs-words { flex: 1; }
 }
 .pw-cta-sub { font-size: 11.5px; color: rgba(255,255,255,0.9); margin-top: 5px; }
 .pw-card-line { margin: 0 20px 12px; text-align: center; font-size: 13px; line-height: 1.4; color: #e2e8f0; text-wrap: balance; }
-#modal-paywall .modal-header { padding: 6px 14px 4px 20px; }
+#modal-paywall .modal-header { padding: 0 14px 0 20px; }
+/* A short phone: the drawing goes up behind the X, so that the line about the card stays in view, also below the cookie question. */
+@media (max-width: 600px) and (max-height: 620px) {
+  .pw-back > svg { height: 92px; } .pw-back.runs { height: 92px; padding: 6px 20px; } .pw-back.runs.on { flex-direction: row; align-items: center; gap: 12px; } .pw-back.runs > svg { flex: none; width: 133px; height: 80px; } .pw-back.runs > .fp-run { flex: 1; }
+  @media (max-width: 350px) { .pw-back.runs { padding: 6px 12px; } .pw-back.runs > svg { width: 110px; } } .pw-hero.play .pw-step { margin: 3px 0 4px; } .pw-hero.play { padding-bottom: 10px; }
+  #modal-paywall:has(.pw-hero.play):not(:has(.signin-mode)) .modal-header { position: relative; z-index: 2; margin-bottom: -44px; pointer-events: none; }
+  #modal-paywall:has(.pw-hero.play):not(:has(.signin-mode)) .modal-close { pointer-events: auto; border-radius: 22px; background: rgba(10,22,40,0.72); color: #f1f5f9; }
+  #modal-paywall .modal-sheet { overflow: hidden; }
+}
 .pw-to-plans { display: none; min-height: 44px; margin-left: -8px; padding: 0 8px; font-size: 14px; font-weight: 600; color: #93c5fd; }
 #modal-paywall:has(.signin-mode) .pw-to-plans { display: block; }
 .pw-signin-title:focus { outline: none; }   /* it is read there, there is nothing to press */
 /* Inline sign-in, shown inside the paywall instead of navigating away. */
 .pw-signin-head { text-align: center; margin: 4px 0 14px; }
 .pw-signin-title { font-size: 1.05rem; font-weight: 700; color: #f1f5f9; }
+.pw-then { margin: 4px 0 0; font-size: 14px; line-height: 1.35; font-weight: 600; color: #93c5fd; } .pw-then:empty { display: none; }
 .pw-signin-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
 .pw-signin-alt { text-align: center; font-size: 12px; margin-top: 12px; color: var(--muted); }
 .pw-signin-alt a { color: #60a5fa; text-decoration: none; }
@@ -980,19 +1007,20 @@ body.portrait-mode .bs-words { flex: 1; }
 .modal-body.signin-mode > .pw-free-box,
 .modal-body.signin-mode > .pw-club-note,
 .modal-body.signin-mode > .pw-cta-primary,
+.modal-body.signin-mode > .pw-picks,
 .modal-body.signin-mode > .pw-sec-row { display: none; }
 
 .pw-sec-row {
-  display: grid; grid-template-columns: 1fr 1fr;
+  display: grid; grid-template-columns: 1fr;
   gap: 8px; padding: 0 16px 20px;
 }
 .pw-sec-btn {
   background: rgba(255,255,255,0.04);
   border: 1.5px solid rgba(255,255,255,0.1);
-  border-radius: 12px; padding: 12px 14px;
+  border-radius: 12px; padding: 10px 14px;
   cursor: pointer; text-align: left; font-family: inherit;
   color: #f1f5f9; transition: border-color 0.15s, background 0.15s;
-  display: flex; flex-direction: column; gap: 3px;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 10px;
 }
 .pw-sec-btn:hover { border-color: rgba(96,165,250,0.45); background: rgba(255,255,255,0.07); }
 .pw-sec-name { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.75); }
@@ -1061,7 +1089,9 @@ body.portrait-mode .bs-words { flex: 1; }
   .welcome-sub, .welcome-steps { margin-bottom: 14px; }
   .welcome-cta { margin-bottom: 8px; }
   .pw-hero { padding-bottom: 14px; }
-  .pw-hero-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 18px; margin-bottom: 8px; }
+  #modal-paywall .modal-sheet { max-height: 100%; }
+  .pw-hero-icon { display: none; }
+  .pw-pick-card { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 4px 10px; } .pw-pick-name { flex: 1 0 100%; }
 }
 
 .paywall-hero { text-align: center; padding: 8px 0 16px; }
@@ -3025,7 +3055,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       </button>
       <button onclick="closeModal('modal-pro-upgrade'); startCheckout('club');"
         style="width:100%;padding:13px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;">
-        ⬆ <span>Try Club Free — 7 days <span style="font-size:12px;font-weight:500;">· shared library, team colors, your name and logo on the full screen · €99/yr for up to 10 coaches — about what two Pro plans cost</span></span>
+        ⬆ <span>Try Club Free — 7 days <span style="font-size:12px;font-weight:500;">· shared library, team colors, your name and logo on the full screen · <span data-price="club">€99</span> a year for up to 10 coaches — about what two Pro plans cost</span></span>
       </button>
     </div>
   </div>
@@ -3040,7 +3070,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <div class="modal-body">
 
       <div class="pw-hero">
-        <div class="fp-play pw-back" aria-hidden="true"></div>
+        <div class="fp-play pw-back" aria-hidden="true" onclick="pressMoving(this)"></div>
         <p class="pw-step" role="status"></p>
         <div class="pw-hero-icon" id="paywall-hero-icon">⚡</div>
         <h2 id="paywall-hero-title">Unlock Everything</h2>
@@ -3049,31 +3079,32 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
       <!-- The plans come first and the feature list under them: below the list,
            the trial button sat past the fold on a phone. -->
-      <button class="pw-cta-primary" onclick="startCheckout('proMonthly')">
+      <div class="pw-picks" role="radiogroup" aria-label="Pro plan" onkeydown="this.classList.add('keys')" onpointerdown="this.classList.remove('keys')">
+        <label class="pw-pick"><input type="radio" name="pw-plan" value="proYearly" onchange="sayPicked()">
+          <span class="pw-pick-card"><span class="pw-pick-name"><i class="pw-tick" aria-hidden="true"></i>Yearly <b class="pw-save">Save 32%</b></span>
+            <span class="pw-pick-price"><b data-price="proYearly">€49</b></span> <span class="pw-pick-month">about €4 a month</span></span></label>
+        <label class="pw-pick"><input type="radio" name="pw-plan" value="proMonthly" onchange="sayPicked()">
+          <span class="pw-pick-card"><span class="pw-pick-name"><i class="pw-tick" aria-hidden="true"></i>Monthly</span>
+            <span class="pw-pick-price"><b data-price="proMonthly">€6</b></span></span></label>
+      </div>
+      <button class="pw-cta-primary" onclick="startPicked()">
         <div class="pw-cta-row">
           <span class="pw-cta-text">Start 7-Day Free Trial →</span>
           <span class="pw-trial-badge">Free</span>
         </div>
-        <div class="pw-cta-sub">Pro Monthly</div>
       </button>
-      <p class="pw-card-line">You need a card. €0 today, then €6 every month after 7 days. Cancel anytime. We e-mail you 3 days before.</p>
+      <p class="pw-card-line">You need a card. €0 today, then €49 every year after 7 days. Cancel anytime. We e-mail you 3 days before.</p>
 
       <div class="pw-free-box" hidden><button type="button" id="pw-drawing">Open the drawing, free</button><p>Free to watch now</p><div id="pw-free"></div></div>
 
       <div class="pw-sec-row">
-        <button class="pw-sec-btn" onclick="startCheckout('proYearly')">
-          <div class="pw-sec-name">Pro Yearly</div>
-          <div class="pw-sec-price">€49<small>/yr</small></div>
-          <div class="pw-sec-terms" data-trial-terms="proYearly">7 days free, then €49 every year</div>
-          <div class="pw-sec-badge">Save 32%</div>
-        </button>
         <button class="pw-sec-btn" onclick="startCheckout('club')">
           <div class="pw-sec-name">Club ✦</div>
-          <div class="pw-sec-price">€99<small>/yr</small></div>
+          <div class="pw-sec-price"><span data-price="club">€99</span><small> a year</small></div>
           <div class="pw-sec-terms" data-trial-terms="club">7 days free, then €99 every year</div>
           <div class="pw-sec-badge club-badge">€10/coach/yr</div>
         </button>
-        <p class="pw-price-note">€0 today. The trial starts with a card. Cancel before it ends and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.</p>
+        <p class="pw-price-note">€0 today. The trial starts with a card. Cancel before it ends and you pay nothing: account menu, Manage billing. What you saved stays in your account. The payment page shows the price in your currency.</p>
         <p class="pw-made-by">CourtDraw is made by a tennis coach.</p>
       </div>
 
@@ -3108,7 +3139,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="session">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Unlimited training sessions</div><div class="pw-feat-sub">the whole season, on all your devices</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Unlimited trainings</div><div class="pw-feat-sub">the whole season, on all your devices</div></div>
         </div>
         <div class="pw-cell" data-feature="lessons">
           <span class="pw-check">✓</span>
@@ -3147,6 +3178,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div id="paywall-signin" hidden>
         <div class="pw-signin-head">
           <div class="pw-signin-title" role="heading" aria-level="2" tabindex="-1">Two short steps: <span style="display:inline-block">your account, then your card</span></div>
+          <p class="pw-then"></p>
           <div class="pw-signin-sub" id="paywall-signin-sub">
             €0 today. Your board stays as it is.
           </div>
@@ -6119,7 +6151,7 @@ document.getElementById('board-area').addEventListener('pointerdown', () => {
 }, true);
 
 // ── "Watch it move" ──
-// On a play of ours that stands still, for fingers: the button that lets it move,
+// On a play of ours that stands still: the button that lets it move,
 // where it hides no player and no line. The Play button under it does the same.
 let _cueTimer = null, _cuePlay = null;
 function watchCueSoon() {
@@ -6131,7 +6163,7 @@ function watchCueSoon() {
 function watchFromCourt() { if (_cuePlay) watchPlay(_cuePlay, 'board'); }
 function placeWatchCue() {
   if (_handDown) return watchCueSoon();
-  const el = document.getElementById('watch-cue'), play = window.matchMedia('(pointer: coarse)').matches && !playersSheetOpen() && isStartView() && _stepsOnBoard();
+  const el = document.getElementById('watch-cue'), play = !playersSheetOpen() && isStartView() && _stepsOnBoard();
   _cuePlay = play ? play.id : null;
   el.hidden = !play;
   if (!play) return;
@@ -7015,6 +7047,14 @@ function setLibFilter(tag) {
 
 // `update`: the play that is open takes what is on the board now. It keeps its
 // id and its name, and costs no free save.
+// Facebook and Instagram open links in a browser of their own, with a storage of its own.
+const INSIDE_APP = 'Saved, but only inside this app. Send yourself the link, or make a free account.';
+function addSignIn(share) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = share.className + ' plain'; b.textContent = 'Sign in';
+  b.onclick = () => { window.location.href = signInPage(); };
+  share.after(b);
+}
 function saveTactic(update = false) {
   stopAnimation();
   const old = update ? openPlay() : null;
@@ -7067,14 +7107,19 @@ function saveTactic(update = false) {
   boardIsKept();
   claimFreeCourt();
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-  const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
+  const insideApp = !old && !_saveUid && paywallInAppBrowser();   // said after every new play: the browser of the phone never sees it
+  const guestNote = !old && !_saveUid && (insideApp || firstTime('cd_guest_note'));
   if (!old) gtag('event', 'play_saved', {
     event_category: 'engagement',
     save_number: nonTutorialCount,
     court_id: state.courtId,
     signed_in: !!window.__currentUser,
   });
-  if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
+  if (insideApp) setTimeout(() => {
+    showUpgradeToast(INSIDE_APP, 'Share', () => shareBoard(), 20000);
+    addSignIn(document.getElementById('toast-cta-btn'));
+  }, 1200);
+  else if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
     window.location.href = signInPage();
   }, 12000), 1200);
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
@@ -7324,7 +7369,7 @@ function trainingIsSaid() {
 function trainingWasSaid() { const s = trainingHere(true); try { if (s) sessionStorage.setItem('cd_training_said', String(s.id)); } catch {} }
 
 const mayAddSession = () => state.isPro || state.isClub || !state.savedSessions.length || planUnknown();
-const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today.';
+const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today. Your free training stays, with or without Pro.';
 
 // `plan`: they come to plan one, so the session of their coach does not come first.
 // `how`: { sport, fresh: an empty one, again: the one that was open when the page was reloaded,
@@ -7374,7 +7419,16 @@ function renderSessionList() {
     return;
   }
   body.innerHTML = '';
-  if (sessions.length === 1 && !state.isPro && !state.isClub && !planUnknown()) body.innerHTML = '<p class="session-free">Your free training. Change it as often as you like. It is kept on this device.</p>';
+  if (sessions.length === 1 && !state.isPro && !state.isClub && !planUnknown()) {
+    const inside = !window.__currentUser && paywallInAppBrowser();
+    body.innerHTML = `<p class="session-free">Your free training. Change it as often as you like. ${inside ? INSIDE_APP : 'It is kept on this device.'}</p>`;
+    if (inside) {
+      body.insertAdjacentHTML('beforeend', '<div class="session-inside"><button type="button" class="toast-cta">Share</button></div>');
+      const share = body.querySelector('.session-inside button');
+      share.onclick = () => body.querySelector('.session-row [title="Share by link"]')?.click();
+      addSignIn(share);
+    }
+  }
   if (fromCoach) body.append(coachRow(fromCoach));
   for (let i = sessions.length - 1; i >= 0; i--) {
     const s = sessions[i];
@@ -7679,9 +7733,15 @@ let _returnNote = '', _returnTimer = null;   // in this visit: 'no', 'due' or 's
 const _afterReturnNote = [];
 function checkReturnVisitor() {
   if (_returnNote || state.isPro || state.isClub || localStorage.getItem('cd_return_prompt_shown')) return;
-  const count = parseInt(localStorage.getItem('cd_visit_count') || '0', 10) + 1;
-  localStorage.setItem('cd_visit_count', count);
   _returnNote = 'no';                        // counted: once a visit
+  // The same visit goes on for half an hour after the last page: a reload, or the way from
+  // a page of ours to the board and back, is not a coach who came back.
+  const last = Number(localStorage.getItem('cd_visit_at')) || 0, again = Math.abs(Date.now() - last) < 30 * 60000;
+  localStorage.setItem('cd_visit_at', Date.now());
+  const before = parseInt(localStorage.getItem('cd_visit_count') || '0', 10);
+  if (again && before) return;
+  const count = before + 1;
+  localStorage.setItem('cd_visit_count', count);
   if (count < 2 || count > 3) return;
   _returnNote = 'due';
   setTimeout(() => { if (!hasBegun) returnNoteSoon(count, () => !hasBegun); }, 5000);
@@ -7709,13 +7769,16 @@ function showReturnNote(visit) {
   const limit = FREE_SAVES;
   let msg;
   if (saved === 0) {
-    msg = 'You have ' + limit + ' free saves waiting — start building your playbook.';
+    msg = 'Your first ' + limit + ' plays are free to save.';
   } else if (saved >= limit) {
     msg = 'You\'ve hit your ' + limit + '-play limit. Go unlimited with a 7-day free trial.';
   } else {
     msg = 'You\'ve saved ' + saved + ' of your ' + limit + ' free plays — unlock unlimited with a 7-day free trial.';
   }
   document.getElementById('rv-message').textContent = msg;
+  const note = document.getElementById('return-visitor-banner');
+  note.querySelector('.rv-cta').hidden = saved === 0;   // nothing to sell to somebody who has saved nothing
+  note.style.top = Math.max(0, document.getElementById('app-header').getBoundingClientRect().bottom) + 'px';   // the sport and Plays stay free
   document.getElementById('return-visitor-banner').classList.add('visible');
   gtag('event', 'return_visitor_prompt_shown', { event_category: 'engagement', visit, saves: saved });
 }
@@ -7738,9 +7801,8 @@ const FEATURE_PREVIEWS = {
     why: 'Your play in steps, as a video clip to send to your team or to post. Pro also opens all 38 courts.' },
   export:    { icon: '🖼',  title: 'Clean Export — No Watermark', desc: 'Export your play as a high-resolution PNG or PDF with no watermark — ready for presentations, WhatsApp, or your club app.' },
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
-  tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
+  tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 training". Filter your library by tag to find plays instantly.' },
   rating:    { icon: '⭐', title: 'Play Ratings',               desc: 'Rate your plays 1–5 stars to flag your best work. Filter your library by rating to find your go-to plays in seconds.' },
-  session:   { icon: '📅', title: 'Plan the Whole Season', desc: 'You have your free training. With Pro you plan the whole season: as many trainings as you like, on all your devices, and every ready-made play moves.', moves: true, runs: true, why: SECOND_SESSION },
 };
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
@@ -7757,7 +7819,6 @@ function showFeaturePreview(featureKey, paywallReason, source) {
   document.getElementById('fp-title').textContent = preview.title;
   document.getElementById('fp-desc').textContent = preview.desc;
   const box = document.getElementById('fp-play');
-  box.classList.toggle('runs', !!preview.runs);   // a session on court, small: the play with its minutes
   (preview.moves ? moveIn : stopIn)(box);
   openModal('modal-feature-preview');
 }
@@ -7889,13 +7950,20 @@ function showPaywall([icon, title], reason, first) {
   document.getElementById('paywall-hero-icon').textContent  = icon;
   document.getElementById('paywall-hero-title').textContent = title;
   document.getElementById('paywall-reason').textContent     = reason;
-  document.querySelector('.pw-hero').classList.remove('play', 'long');
+  document.querySelector('#modal-paywall .pw-cta-text').textContent = `${first === 'session' ? 'Try Pro 7 Days Free' : 'Start 7-Day Free Trial'} →`;
+  document.querySelector('.pw-hero').classList.remove('play');
   document.querySelector('.pw-free-box').hidden = true;
-  stopIn(document.querySelector('.pw-back'));
+  const top = document.querySelector('.pw-back');
+  stopIn(top);
+  top.classList.toggle('runs', first === 'session');
+  sayThen('');
   listFeatures(first);
   paywallShowPlans();
   openModal('modal-paywall');
 }
+
+// What they came for, in the account step too: a play or a court by its name.
+function sayThen(what) { document.querySelector('.pw-then').textContent = what && `Then: ${what}`; }
 
 // The feature they came from first and large, then the courts, the plays that move
 // and the animation, then the others. The last tile only fills a row that would stay half empty.
@@ -7920,14 +7988,16 @@ function openPaywall(reason, source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   const key = String(source || '').replace('feature:', ''), first = PAYWALL_FEATURE[key] || key;
-  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || 'Pro opens all 38 courts and lets you animate your own plays, in up to 5 steps.', first);
-  moveIn(document.querySelector('#modal-paywall .pw-play'));
+  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || (first === 'session' ? SECOND_SESSION : 'Pro opens all 38 courts and lets you animate your own plays, in up to 5 steps.'), first);
+  // For a second training one on court stands on top: a play that moves, with its minutes.
+  moveIn(document.querySelector(first === 'session' ? '.pw-back' : '#modal-paywall .pw-play'));
 }
 
+// "Tennis (Singles)" in a sentence: "Tennis Singles". A court by its id, or a name.
+const courtWords = c => (COURTS.find(x => x.id === c)?.name || c).replace(/ \((.*)\)/, ' $1').replace(/ ?\/ .*?(?= Full$| Half$|$)/, '').trim();
 function openCourtPaywall(freeName, wanted = state.courtId) {
   // Softer, invitation-framed variant shown when a user taps a locked court.
   _lastPaywallSource = 'locked_court';
-  const sport = freeName || 'your sport';
   // This opens the paywall modal directly rather than via openPaywall(), so it
   // has to report for itself — without this it was the one wall we couldn't see.
   gtag('event', 'paywall_shown', {
@@ -7938,9 +8008,15 @@ function openCourtPaywall(freeName, wanted = state.courtId) {
     attempted_court: wanted || '',
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
-  showPaywall(['🏟', `Unlock ${COURTS.find(c => c.id === wanted)?.name || 'All 38 Courts'}`],
-    `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}. Want all 34 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.`, 'courts');
-  moveIn(document.querySelector('#modal-paywall .pw-play'), wanted);
+  const name = courtWords(wanted), low = t => (/^(American|Australian|Gaelic)/.test(t) ? t : t[0].toLowerCase() + t.slice(1));
+  showPaywall(['🏟', `Draw on the ${name} Court`], `${freeName ? courtWords(freeName) : 'Your first court'} stays yours, free. Pro opens ${low(name)} and all other courts.`, 'courts');
+  sayThen(`the ${name} court`);
+  // That court on top: the first step of a free play, or only its players.
+  const top = document.querySelector('.pw-back'), play = _libraryPlays().find(p => p.courtId === wanted && stepsOf(p.id)?.inApp && stepsOf(p.id).free);
+  if (play) return firstStepIn(top, document.createElement('p'), play);
+  top.innerHTML = renderTacticThumb({ courtId: wanted, objects: [], tokens: window.__getDefaultTokens?.(wanted) || [] });
+  top.style.background = top.querySelector('rect')?.getAttribute('fill') || '';
+  top.classList.add('on');
 }
 
 // GA4 keeps its client id in the _ga cookie as GA<n>.<n>.<id1>.<id2>; the
@@ -8092,8 +8168,9 @@ function paywallShowPlans() {
   document.querySelectorAll('#modal-paywall [data-trial-terms]').forEach(el => {
     el.textContent = `free until ${firstPaymentDate()}, then ${PLAN_TRIAL_TERMS[el.dataset.trialTerms].then}`;
   });
-  document.querySelector('.pw-card-line').textContent = `You need a card. €0 today, then ${PLAN_TRIAL_TERMS.proMonthly.then} from ${firstPaymentDate()}. Cancel anytime. We e-mail you 3 days before.`;
-  document.querySelector('.pw-price-note').textContent = `€0 today. The trial starts with a card. Cancel before ${firstPaymentDate()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`;
+  document.querySelector(`.pw-pick [value="${FIRST_PLAN}"]`).checked = true;
+  sayPicked();
+  document.querySelector('.pw-price-note').textContent = `€0 today. The trial starts with a card. Cancel before ${firstPaymentDate()} and you pay nothing: account menu, Manage billing. What you saved stays in your account. The payment page shows the price in your currency.`;
   const panel = document.getElementById('paywall-signin');
   if (!panel) return;
   const body = panel.closest('.modal-body');
@@ -8199,6 +8276,18 @@ let _paywallMode = 'signup';          // 'signup' | 'signin'
 let _paywallPlan = null;              // the plan they picked, for the resume
 let _paywallSource = 'direct';
 
+// prices: made by scripts/sync-plays.mjs from the homepage (scripts/app-prices.mjs)
+const priceOf = (() => {
+  const euro = {"proMonthly":"€6","proYearly":"€49","club":"€99"}, about = {"US":{"proMonthly":"$7","proYearly":"$59","club":"$109"},"GB":{"proMonthly":"£5","proYearly":"£45","club":"£85"},"AU":{"proMonthly":"A$10","proYearly":"A$89","club":"A$169"},"CA":{"proMonthly":"C$9","proYearly":"C$79","club":"C$149"},"NZ":{"proMonthly":"A$10","proYearly":"A$89","club":"A$169"}};
+  let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
+  const country = [
+      ['GB', /^(GB|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
+      ['US', /^(US\/.+|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/],
+      ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
+      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone));
+  return plan => euro[plan] + (country ? ` (about ${about[country[0]][plan]})` : '');
+})();
+// /prices
 const PLAN_LABELS = {
   proMonthly: 'Pro, monthly',
   proYearly:  'Pro, yearly',
@@ -8212,11 +8301,29 @@ const PLAN_LABELS = {
 // sentence, and read as though the trial were monthly. The name of the plan
 // and its price are two separate facts, so they are two separate phrases.
 const PLAN_TRIAL_TERMS = {
-  proMonthly: { name: 'Pro',  then: '\u20ac6 every month' },
-  proYearly:  { name: 'Pro',  then: '\u20ac49 every year' },
-  pro:        { name: 'Pro',  then: '\u20ac6 every month' },
-  club:       { name: 'Club', then: '\u20ac99 every year' },
+  proMonthly: { name: 'Pro',  then: `${priceOf('proMonthly')} every month` },
+  proYearly:  { name: 'Pro',  then: `${priceOf('proYearly')} every year` },
+  pro:        { name: 'Pro',  then: `${priceOf('proMonthly')} every month` },
+  club:       { name: 'Club', then: `${priceOf('club')} every year` },
 };
+for (const el of document.querySelectorAll('[data-price]')) {
+  const [euro, about] = priceOf(el.dataset.price).split(/ (?=\()/);
+  el.innerHTML = el.closest('.pw-pick') ? `<strong>${euro}</strong>${about ? ` ${about}` : ''}` : priceOf(el.dataset.price);
+}
+
+// The plan that stands first in the Pro window and is chosen when it opens. To turn the
+// order back, write 'proMonthly' here; nothing else has to change.
+const FIRST_PLAN = 'proYearly';
+{ const first = document.querySelector(`.pw-pick [value="${FIRST_PLAN}"]`).parentElement; first.parentElement.prepend(first); }
+const pickedPlan = () => document.querySelector('[name="pw-plan"]:checked')?.value || FIRST_PLAN;
+function sayPicked() {
+  document.querySelector('.pw-card-line').textContent = `You need a card. €0 today, then ${PLAN_TRIAL_TERMS[pickedPlan()].then} from ${firstPaymentDate()}. Cancel anytime. We e-mail you 3 days before.`;
+}
+function startPicked() {
+  const plan = pickedPlan();
+  gtag('event', 'plan_selected', { plan: plan === 'proYearly' ? 'yearly' : 'monthly', source: _lastPaywallSource, event_category: 'ecommerce' });
+  startCheckout(plan);
+}
 
 // The first payment of a trial that starts now. The trial is 7 days, as set in
 // create-checkout-session.js; login.html works out the same date.
@@ -8471,6 +8578,7 @@ function paywallClosed() {
   window.hidePasswords?.();
   forgetPendingCheckout();
   _paywallPlan = null;
+  sayThen('');
 }
 
 // Checkout and billing open at Stripe. On a bad connection the answer may never
@@ -10436,6 +10544,8 @@ function windowChanged(w) {
     if (at === document.body || w.contains(at)) (under ? under.firstElementChild : _focusBefore).focus({ preventScroll: true });
     if (!under) _focusBefore = null;
   }
+  // "Watch it move" finds no place under a window: it looks again when the last one is gone.
+  if (!isOpen(w) && !openWindow() && !_row && document.getElementById('watch-cue').hidden) watchCueSoon();
 }
 atStart(() => {
   const watch = new MutationObserver(list => new Set(list.map(m => m.target)).forEach(windowChanged));
@@ -12008,11 +12118,15 @@ function _loadMotion() {
   });
 }
 
-// The page of a play, and the script that moves it.
+// The page of a play, and the script that moves it. The answer waits for a task of its own:
+// it may come while the browser tells observers of a new size, and what is written then
+// makes it report a "ResizeObserver loop".
 async function _stepsPage(href) {
   const [res] = await Promise.all([fetch(href, { signal: AbortSignal.timeout?.(15000) }), _loadMotion()]);
   if (!res.ok) throw new Error(res.status);
-  return new DOMParser().parseFromString(await res.text(), 'text/html');
+  const text = await res.text();
+  await new Promise(go => setTimeout(go));
+  return new DOMParser().parseFromString(text, 'text/html');
 }
 
 // What moves in it: the movements, the sentences of every beat, how long each beat
@@ -12055,6 +12169,7 @@ function askToWatch(id, place) {
   if (place === 'community') document.getElementById('community-library-modal').classList.remove('open');
   openPaywall(`Pro moves all ${_libraryPlays().length} plays, step by step. You can open this one as a drawing for free.`, 'library_play');
   document.getElementById('paywall-hero-title').textContent = `Watch “${play.name}” Move`;
+  sayThen(play.name);
   document.querySelector('.pw-hero').classList.add('play');
   stopIn(document.querySelector('#modal-paywall .pw-play'));
   firstStepIn(document.querySelector('.pw-back'), document.querySelector('.pw-step'), play);
@@ -12109,7 +12224,6 @@ async function firstStepIn(box, line, play) {
     while (all.length > 1 && all.join(' ').length > 165) all.pop();
     const now = all.length;
     line.textContent = `Step${now > 1 ? `s 1 ${now > 2 ? 'to' : 'and'} ${now}` : ' 1'} of ${says.length}: ${all.join(' ')}`;
-    line.parentElement.classList.toggle('long', line.textContent.length > 200);
     mine.again = setTimeout(run, 700);
   } catch { /* the drawing stays */ }
 }

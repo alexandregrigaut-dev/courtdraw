@@ -51,9 +51,9 @@ const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(
 
 let browser;
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
-async function open(size, address, { still = false, js = true, choice = 'no', storage = {}, theme = 'dark', plan = '', before } = {}) {
+async function open(size, address, { still = false, js = true, choice = 'no', storage = {}, theme = 'dark', plan = '', ua, before } = {}) {
   const [width, height] = SCREENS[size], touch = size !== 'computer';
-  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: still ? 'reduce' : 'no-preference', javaScriptEnabled: js });
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: still ? 'reduce' : 'no-preference', javaScriptEnabled: js, ...(ua && { userAgent: ua }) });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
     { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice, at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', courtdraw_free_court: 'basketball_half', ...storage });
   await ctx.route(u => u.origin !== BASE, r => r.abort());
@@ -72,7 +72,7 @@ Object.assign(SCREENS, { 'small Android': [360, 640], Duo: [951, 586] });
 const PHONES = ['small Android', 'iPhone'], FROM = new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 // Every reason that opens the window, as the app opens it.
 const REASONS = {
-  'a play that moves': () => watchPlay('basketball_horns', 'board'), 'a court': () => openCourtPaywall('Basketball', 'volleyball'), 'a second training': () => openPaywall('You have your free training. With Pro you plan the whole season. €0 today.', 'session_second'),
+  'a play that moves': () => watchPlay('basketball_horns', 'board'), 'a court': () => openCourtPaywall('Basketball', 'volleyball'), 'a second training': () => openPaywall('You have your free training. With Pro you plan the whole season. €0 today. Your free training stays, with or without Pro.', 'session_second'),
   'a fourth play': () => openPaywall('You have used your 3 free saves. With Pro you save as many plays as you like.', 'save_cap'), export: () => openPaywall('Pro gives you clean pictures and PDF.', 'export'), 'a second step': () => openPaywall('', 'phase_animation'), 'the button at the top': () => openPaywall('', 'header'),
 };
 const seen = (page, list) => page.evaluate(list => { const sheet = document.querySelector('#modal-paywall .modal-sheet').getBoundingClientRect(); return list.map(q => { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (!e) return `${q} is not there`; const r = e.getBoundingClientRect(), on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
@@ -93,15 +93,14 @@ for (const size of PHONES) test(`${size}: from every reason, Google, both fields
 });
 test('the account step says the price, the day and the e-mail in few words, for every plan', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half');
-  for (const [button, pays] of [['.modal-body > .pw-cta-primary', '€6 every month'], ['.pw-sec-btn:nth-child(1)', '€49 every year'], ['.pw-sec-btn:nth-child(2)', '€99 every year']]) {
-    await ask(page, REASONS.export); await start(page, button); same([(await page.locator('.pw-signin-title').textContent()).replace(/\s+/g, ' '), (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' ').trim()], ['Two short steps: your account, then your card', `€0 today. ${pays} from ${FROM}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`], button); await page.evaluate(() => closeModal('modal-paywall')); }
+  for (const [button, pays, plan] of [['.modal-body > .pw-cta-primary', '€49 every year'], ['.modal-body > .pw-cta-primary', '€6 every month', 'Monthly'], ['.pw-sec-btn', '€99 every year']]) {
+    await ask(page, REASONS.export); if (plan) await page.locator('.pw-pick', { hasText: plan }).tap(); await start(page, button); same([(await page.locator('.pw-signin-title').textContent()).replace(/\s+/g, ' '), (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' ').trim()], ['Two short steps: your account, then your card', `€0 today. ${pays} from ${FROM}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`], button); await page.evaluate(() => closeModal('modal-paywall')); }
   await ctx.close();
 });
 for (const size of PHONES) test(`${size}: under the trial button it says that a card is needed, on the first screen and only once`, async () => {
   const { ctx, page } = await open(size, '/app?court=basketball_half'), wrong = [];
   for (const [name, why] of Object.entries(REASONS)) { await ask(page, why); if (name === 'a play that moves') await page.waitForFunction(() => document.querySelector('.pw-step').textContent);
-    same((await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '), `You need a card. €0 today, then €6 every month from ${FROM}. Cancel anytime. We e-mail you 3 days before.`, name); wrong.push(...(await seen(page, ['.modal-body > .pw-cta-primary', '.pw-card-line'])).map(w => `${name}: ${w}`));
-    same(await page.locator('#modal-paywall .modal-body > .pw-cta-primary .pw-cta-sub').innerText(), 'Pro Monthly', `${name}: the button`);
+    same((await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '), `You need a card. €0 today, then €49 every year from ${FROM}. Cancel anytime. We e-mail you 3 days before.`, name); wrong.push(...(await seen(page, ['.modal-body > .pw-cta-primary', '.pw-card-line'])).map(w => `${name}: ${w}`));
     const at = await page.evaluate(() => [document.querySelector('.modal-body > .pw-cta-primary'), document.querySelector('.pw-card-line'), document.querySelector('.pw-free-box')].map(e => Math.round(e.getBoundingClientRect().top))); if (name === 'a play that moves') assert(at[0] < at[1] && at[1] < at[2], `the order: ${at}`);
     await page.evaluate(() => closeModal('modal-paywall')); }
   same(wrong, [], 'not seen'); await ctx.close();
@@ -118,6 +117,28 @@ test('each step is counted once, with the reason of the window', async () => {
   await ctx.close();
 });
 
+test('a second court: its name, what stays free, and that court on top, moving where a play of it is free', async () => {
+  for (const size of ['small Android', 'iPhone', 'iPad', 'computer']) for (const [free, id, title, why, moves] of [['Basketball', 'volleyball', 'Draw on the Volleyball Court', 'Basketball stays yours, free. Pro opens volleyball and all other courts.', true], ['Tennis (Singles)', 'american_football', 'Draw on the American Football Court', 'Tennis Singles stays yours, free. Pro opens American Football and all other courts.', true], ['Football / Soccer', 'squash', 'Draw on the Squash Court', 'Football stays yours, free. Pro opens squash and all other courts.', false]]) {
+    const { ctx, page } = await open(size, '/app?court=basketball_half'); await page.evaluate(([f, i]) => openCourtPaywall(f, i), [free, id]); await page.locator('#modal-paywall.open').waitFor(); same([await page.textContent('#paywall-hero-title'), await page.textContent('#paywall-reason')], [title, why], id);
+    const at = () => page.evaluate(() => document.querySelector('.pw-back > svg')?.innerHTML || ''), a = await at(); assert(a && await page.locator('.pw-back > svg').isVisible() && !await page.locator('#paywall-hero-icon').isVisible(), `${size}, ${id}: no picture`);
+    if (moves) { await page.waitForFunction(() => document.querySelector('.pw-back [data-ball]')); const b = await at(); for (let k = 0; k < 60 && await at() === b; k++) await page.waitForTimeout(100); assert(await at() !== b, `${id} stands still`); } else { await page.waitForTimeout(600); same(await at(), a, 'another court'); }
+    same([await page.evaluate(() => document.querySelector('.pw-step').getClientRects().length), await seen(page, ['.pw-pick', '.modal-body > .pw-cta-primary', '.pw-card-line'])], [0, []], `${size}, ${id}`); same(page.wrong, [], 'errors'); await ctx.close(); }
+});
+// An iPhone inside Instagram, before the cookie question is answered: the smallest screen most people from our ads have.
+for (const where of ['Instagram', 'Safari']) test(`390x560 in ${where}, the cookie question open: from every reason the line about the card and the whole account step are in view`, async () => {
+  SCREENS.short = [390, 560]; const { ctx, page } = await open('short', '/app?court=basketball_half', { storage: { courtdraw_privacy_choice: '' }, ua: where === 'Instagram' ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0 (iPhone15,2; iOS 18_5)' : undefined }), wrong = []; await page.locator('#pc-bar').waitFor();
+  for (const [name, why] of Object.entries(REASONS)) {
+    await ask(page, why); await page.waitForTimeout(700); const high = await page.evaluate(() => document.querySelector('.pw-back')?.getBoundingClientRect().height || 0); if (high > 93) wrong.push(`${name}: the picture is ${Math.round(high)} high`);
+    wrong.push(...(await seen(page, ['.modal-body > .pw-cta-primary', '.pw-card-line'])).map(w => `${name}: ${w}`)); await start(page); await page.waitForTimeout(200);
+    wrong.push(...(await seen(page, ['.pw-to-plans', '.pw-signin-title', '#paywall-signin-sub', ...(where === 'Safari' ? ['#paywall-google-btn'] : []), '#paywall-email', '#paywall-password', '#paywall-email-btn', ...(/moves|court/.test(name) ? ['.pw-then'] : [])])).map(w => `${name}, account: ${w}`)); await page.evaluate(() => closeModal('modal-paywall')); }
+  same(wrong, [], 'not seen'); same(page.wrong, [], 'errors'); await ctx.close();
+});
+test('the account step names the play or the court they came for, and nothing else', async () => {
+  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'), then = () => page.evaluate(() => { const e = document.querySelector('.pw-then'); return e?.getClientRects().length ? e.textContent : ''; });
+  for (const [why, line] of [[() => watchPlay('basketball_spain', 'board'), 'Then: Spain Pick and Roll'], [() => openCourtPaywall('Basketball', 'volleyball'), 'Then: the Volleyball court'], [() => openCourtPaywall('Basketball', 'tennis_singles'), 'Then: the Tennis Singles court'], [REASONS['a second training'], ''], [REASONS['the button at the top'], '']]) {
+    await ask(page, why); same(await then(), '', 'among the plans'); await start(page); same(await then(), line, String(why)); await page.evaluate(() => closeModal('modal-paywall')); }
+  await ask(page, REASONS['a court']); await page.evaluate(() => { closeModal('modal-paywall'); startCheckout('club'); }); await page.locator('#paywall-signin').waitFor(); same(await then(), '', 'a court they have left'); await ctx.close();
+});
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {

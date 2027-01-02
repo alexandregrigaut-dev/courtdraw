@@ -31,6 +31,7 @@ const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
+const same = (got, want, what) => assert(got === want, `${what}: ${got}`);
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json',
                '.svg':'image/svg+xml', '.png':'image/png' };
 const server = http.createServer((req, res) => {
@@ -137,8 +138,15 @@ const touchBoard = async page => { await page.waitForSelector('.player-token'); 
 test('a returning coach: an untouched board gets the note after 5 seconds, a first visit does not', async () => {
   const page = await open({ visits: 1 });
   assert(!(await note(page)).on, 'too early'); await noteComes(page);
-  const n = await note(page); assert(n.used && n.says === 'You have 3 free saves waiting — start building your playbook.', JSON.stringify(n));
+  const n = await note(page); assert(n.used && n.says === 'Your first 3 plays are free to save.', JSON.stringify(n)); assert(!await page.locator(NOTE + ' .rv-cta').isVisible(), 'it sells before anything is saved');
+  for (const q of ['#court-name-chip', '#btn-pro-library']) assert(await page.evaluate(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) && r.bottom <= document.getElementById('return-visitor-banner').getBoundingClientRect().top + 1; }, q), `${q} is covered`);
+  await tap(page, NOTE + ' .rv-dismiss'); assert(!(await note(page)).on, 'its X');
   const first = await open(); await first.waitForTimeout(1800); assert(!(await note(first)).on, 'on the first visit');
+});
+
+test('a reload, or the way over another page of ours, is still the same visit; an hour later is the next one', async () => {
+  const page = await open(); for (let i = 0; i < 3; i++) { await page.reload(); await page.waitForTimeout(1900); assert(!(await note(page)).on, `after reload ${i + 1}`); }
+  same(await page.evaluate(() => localStorage.getItem('cd_visit_count')), '1', 'visits'); await page.evaluate(() => localStorage.setItem('cd_visit_at', Date.now() - 3600000)); await page.reload(); await noteComes(page);
 });
 
 test('a returning coach who has begun and saves nothing sees no note, and it is not used up', async () => {
@@ -186,7 +194,7 @@ test('Pro and Club never get the note', async () => {
 
 test('what the note promises is what the paywall offers', async () => {
   const page = await open(); const offer = await page.evaluate(() => [FREE_SAVES, document.querySelector('#modal-paywall .pw-cta-text').textContent, document.querySelector('#modal-paywall .pw-card-line').textContent, ...[...document.querySelectorAll('#modal-paywall [data-trial-terms]')].map(e => e.textContent)]);
-  assert(offer[0] === 3 && /7-Day Free Trial/.test(offer[1]) && /€0 today, then €6 every month/.test(offer[2]) && offer.length === 5 && offer.slice(3).every(t => /^7 days free/.test(t)), offer.join(' | '));
+  assert(offer[0] === 3 && /7-Day Free Trial/.test(offer[1]) && /€0 today, then €49 every year/.test(offer[2]) && offer.length === 4 && offer.slice(3).every(t => /^7 days free/.test(t)), offer.join(' | '));
 });
 
 test('it does not come when they have drawn on since the save, and comes after the next one', async () => {

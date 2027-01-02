@@ -28,9 +28,9 @@ const TOP = 'basketball_give_and_go', TOP_WORDS = ['A passes to B, a teammate at
 // And its letters, on this page only: A and B play together, X defends.
 const lettered = play => { let n = 0; return { ...play, tokens: play.tokens.map(t => ({ ...t, label: t.team === 'red' ? 'X' : 'AB'[n++] })) }; };
 // A teacher plans a lesson, not a training.
-const SESSION = '1 session: plan your lesson, start it on court, send it by link';
+const SESSION = '1 training: plan your lesson, start it on court, send it by link';
 // What Pro adds, for a teacher.
-const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play, at least five per sport', ANIMATE, 'Pictures without the mark, and PDF'];
+const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited trainings', 'Unlimited saved plays', 'Change every ready-made play, at least five per sport', ANIMATE, 'Pictures without the mark, and PDF'];
 const LESSONS_LINE = 'All 20 ready-made PE lessons';
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],

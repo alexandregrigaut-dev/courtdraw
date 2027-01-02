@@ -254,7 +254,7 @@ test('it gives the trial terms of the chosen plan, and its headline names the ca
 const SERVER = fs.readFileSync(path.join(ROOT, 'netlify/functions/create-checkout-session.js'), 'utf8');
 const firstPayment = (plan) => new Date(Date.now() + 86400000 * SERVER.match(new RegExp(`const ${plan === 'club' ? 'CLUB' : 'PRO'}_TRIAL_DAYS\\s*= (\\d+)`))[1])
   .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const TERMS = `€0 today. The trial starts with a card. Cancel before ${firstPayment('proMonthly')} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`;
+const TERMS = `€0 today. The trial starts with a card. Cancel before ${firstPayment('proMonthly')} and you pay nothing: account menu, Manage billing. What you saved stays in your account. The payment page shows the price in your currency.`;
 const PAID = { proMonthly: '€6 every month', proYearly: '€49 every year', club: '€99 every year' };
 
 for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a locked court', () => openCourtPaywall('Tennis')]]) {
@@ -268,8 +268,8 @@ for (const [how, openIt] of [['the paywall', () => openPaywall('', 'test')], ['a
     const [under, over] = [await note.boundingBox(), await page.locator('#modal-paywall .pw-sec-btn').first().boundingBox()];
     assert(under.y >= over.y + over.height, 'the note stands under the plan buttons');
     for (const plan of Object.keys(PAID)) {
+      if (plan !== 'club') { await page.locator(`.pw-pick [value="${plan}"]`).check(); const line = (await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '); assert(line.startsWith(`You need a card. €0 today, then ${PAID[plan]} from ${firstPayment(plan)}.`), line); continue; }
       const said = (await page.locator(`#modal-paywall button[onclick="startCheckout('${plan}')"]`).innerText()).replace(/\s+/g, ' ');
-      if (plan === 'proMonthly') { const line = (await page.locator('.pw-card-line').innerText()).replace(/\s+/g, ' '); assert(line.startsWith(`You need a card. €0 today, then ${PAID[plan]} from ${firstPayment(plan)}.`), line); continue; }
       assert(said.toLowerCase().includes(`free until ${firstPayment(plan)}, then ${PAID[plan]}`.toLowerCase()), `${plan}: ${said}`);
     }
     await ctx.close();
@@ -295,7 +295,7 @@ test('on a 390x760 phone the main button needs no scrolling', async () => {
   await inView('#paywall-google-btn'); await inView('#paywall-email-btn');
   await page.evaluate(() => { closeModal('modal-paywall'); openCourtPaywall('Tennis'); });
   await page.waitForTimeout(500);
-  await inView(`#modal-paywall button[onclick="startCheckout('proMonthly')"]`);
+  await inView('#modal-paywall .modal-body > .pw-cta-primary');
   await page.goto(`${base}/login.html?checkout=proYearly`, { waitUntil: 'load' });
   await page.waitForTimeout(500);
   await inView('#signup-btn');

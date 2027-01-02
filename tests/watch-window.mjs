@@ -53,8 +53,8 @@ const { PLAY_PAGES, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.
 const PAGES = PLAY_PAGES.filter(p => p.beats), byId = id => LIBRARY.find(p => p.id === id), byPlay = id => PAGES.find(p => p.id === id);
 
 let browser;
-// Now and then WebKit reports "ResizeObserver loop" here, in this suite only, and why is
-// not known. When it does, the last things that happened in the page are printed: what was
+// WebKit reported "ResizeObserver loop" here now and then: the text of a play had arrived in
+// the middle of a round of observers (see the test below). If it comes back, the last things that happened in the page are printed: what was
 // told to whom, when the page of the play came and when its sentences were written.
 const order = c => c.addInitScript(() => {
   const Real = window.ResizeObserver, log = window.whatHappened = [], text = Response.prototype.text;
@@ -170,6 +170,14 @@ const watchObservers = c => c.addInitScript(() => { window.atOnce = []; const Re
 test('a window that changes its size is drawn again in the next frame, not from inside the observer', async () => {
   const { ctx, page } = await open('iPad', { still: true, before: watchObservers }); await watch(page, 'tennis_doubles_poach'); await page.setViewportSize({ width: 1180, height: 820 });
   await page.waitForFunction(() => document.querySelector('.ww-stage svg').classList.contains('lying')); const once = await page.evaluate(() => atOnce); assert(!once.length, `changed at once: ${once}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+});
+
+// The text of a play may arrive just while the browser tells an observer of a new size. What
+// is written then belongs to the same round, the stage gets smaller, and that is the error.
+test('a play whose text arrives while a size is being told is written after it, not in the middle', async () => {
+  const late = c => c.addInitScript(() => { const text = Response.prototype.text; Response.prototype.text = async function () { const t = await text.call(this), stage = document.querySelector('.ww-stage');
+    if (/\/plays\//.test(this.url) && stage) await new Promise(told => { const o = new ResizeObserver(() => { o.disconnect(); told(); }); o.observe(stage); }); return t; }; });
+  for (const size of ['iPad on its side', 'iPhone', 'computer']) { const { ctx, page } = await open(size, { still: true, before: late }); for (const id of ['tennis_doubles_poach', 'basketball_pick_and_roll']) { await watch(page, id); await page.waitForTimeout(150); await page.evaluate(() => closeWatch()); } const bad = await page.evaluate(() => window.atTheError?.slice(-6).join(' | ')); assert(!bad, `${size}: ${bad}`); assert(!page.wrong.length, `${size}: ${page.wrong.join()}`); await ctx.close(); }
 });
 
 // ── How it runs ──

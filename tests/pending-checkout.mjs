@@ -49,7 +49,7 @@ export const getAuth = () => ({ get currentUser() { return user(); }, authStateR
 export const onAuthStateChanged = (a, cb) => { cbs.push(cb); setTimeout(() => cb(user()), 0); return () => {}; };
 export const createUserWithEmailAndPassword = () => signIn('u1', true);
 export const signInWithEmailAndPassword = () => signIn('u1', false);
-export const signInWithPopup = () => signIn('u1', true);
+export const signInWithPopup = () => window.__never ? new Promise(() => {}) : signIn('u1', true);
 export const getAdditionalUserInfo = r => ({ isNewUser: r.isNew });
 export const signOut = async () => localStorage.removeItem('__user');
 export const setPersistence = async () => {}, sendPasswordResetEmail = async () => {}, updateProfile = async () => {};
@@ -107,7 +107,8 @@ const app = async page => {
 /** Open the paywall and tap a trial button on it, as a signed-out visitor. */
 async function pickPlan(page, label = 'proMonthly') {
   await page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap'));
-  await page.locator(`#modal-paywall [onclick*="startCheckout('${label}')"]`).first().click();
+  if (label !== 'club') await page.locator(`.pw-pick [value="${label}"]`).check();
+  await page.locator(`#modal-paywall [onclick="${label === 'club' ? "startCheckout('club')" : 'startPicked()'}"]`).click();
   await page.locator('#paywall-signin').waitFor({ state: 'visible' });
 }
 const CLOSE = {
@@ -286,7 +287,7 @@ const account = page => page.addInitScript(() => {
 });
 const toast = page => page.evaluate(() => { const t = document.getElementById('toast'); return t.classList.contains('show') ? t.innerText : ''; });
 const clicks = page => page.evaluate(() => (window.dataLayer || []).filter(e => e[1] === 'upgrade_cta_click').length);
-const trial = page => page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap')).then(() => page.locator(`#modal-paywall [onclick*="startCheckout('proMonthly')"]`).first().click());
+const trial = page => page.evaluate(() => openPaywall('All 3 free saves used.', 'save_cap')).then(() => page.locator('.pw-pick [value="proMonthly"]').check()).then(() => page.locator('#modal-paywall [onclick="startPicked()"]').click());
 
 for (const [what, how] of [['no answer', () => {}], ['an error', r => r.fulfill({ status: 500, body: '{}' })]]) {
   test(`checkout with ${what}: they are told, and Try again works`, async () => {
@@ -349,6 +350,20 @@ for (const how of ['email', 'Google']) test(`the account button, then signing in
   assert(await page.evaluate(() => state.objects.length) === 1, 'the drawing is not there');
 });
 
+// The plan stands in the address, so it is there again whatever the phone does with this page while Google's window is open.
+for (const [way, google] of [
+  ['Google answers', page => signUp(page, 'Google')],
+  ['the phone throws the page away while Google is open', async page => { await page.evaluate(() => { window.__never = true; }); await page.locator('#google-btn:not([disabled])').click(); await page.evaluate(() => localStorage.setItem('__user', JSON.stringify({ uid: 'u1', email: 'coach@example.com' }))); await page.reload(); }],
+  ['the page itself goes to Google and back', async page => { const here = page.url(); await page.goto('https://accounts.test/'); await page.goto(here, { waitUntil: 'commit' }); await page.evaluate(() => localStorage.setItem('__user', JSON.stringify({ uid: 'u1', email: 'coach@example.com' }))); await page.goto(here); }],
+]) test(`a plan, the play they wanted and the way back survive: ${way}`, async () => {
+  const play = '/app?play=basketball_pick_and_roll', { ctx, page, checkouts } = await visitor(), on = () => page.evaluate(() => [state.courtId, state.readyPlay?.id || state.readyPlay?.name].join());
+  await ctx.route('https://accounts.test/**', r => r.fulfill({ contentType: 'text/html', body: '<h1>GOOGLE</h1>' }));
+  await page.goto(`${base}/login.html?checkout=proYearly&next=${encodeURIComponent(play)}`); await page.locator('#google-btn:not([disabled])').waitFor();
+  assert(await page.evaluate(() => document.getElementById('google-btn').getBoundingClientRect().top < document.querySelector('.tabs').getBoundingClientRect().top), 'Google is not first');
+  const visited = []; page.on('framenavigated', f => visited.push(f.url().replace(base, ''))); await google(page);
+  await page.waitForURL('https://stripe.test/**', { timeout: 10000 }); assert(visited.includes(play), `by way of ${visited}`); assert(checkouts.length === 1 && checkouts[0] === PRICE.proYearly, `asked for ${checkouts}`);
+  await page.goto(`${base}/app`); await page.waitForFunction(() => document.querySelector('.player-token')); await wait(1300); assert((await on()).startsWith('basketball_half'), `after Stripe the board shows ${await on()}`); assert(checkouts.length === 1, 'a second checkout'); await ctx.close();
+});
 test('signing in from a shared play comes back to that play', async () => {
   const { page } = await visitor();
   const play = Buffer.from(encodeURIComponent(JSON.stringify({ courtId: 'padel', positions: 2, objects: [], tokens: [{ team: 'blue', label: 'A1', pct: [.5, .5] }] }))).toString('base64');
@@ -364,6 +379,7 @@ test('signing in from a shared play comes back to that play', async () => {
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/') p = '/index.html';
+  if (p === '/app') p = '/courtdraw-app.html';
   const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'text/plain' });
