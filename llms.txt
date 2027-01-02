@@ -36,7 +36,7 @@ CourtDraw works entirely in the browser as a Progressive Web App: it works offli
 
 ## Sport tactics boards
 
-Dedicated pages exist for each sport at `/<sport>-tactics-board/`, e.g. [football](https://courtdraw.app/football-tactics-board/), [basketball](https://courtdraw.app/basketball-tactics-board/), [tennis](https://courtdraw.app/tennis-tactics-board/). See the [full sports directory](https://courtdraw.app/sports/) for all 33.
+Dedicated pages exist for each sport at `/<sport>-tactics-board/`, e.g. [football](https://courtdraw.app/football-tactics-board/), [basketball](https://courtdraw.app/basketball-tactics-board/), [tennis](https://courtdraw.app/tennis-tactics-board/). See the [full sports directory](https://courtdraw.app/sports/) for all 34.
 
 ## Optional
 
