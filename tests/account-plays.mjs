@@ -281,6 +281,13 @@ test('sessions planned before this, or offline, are sent as well', async () => {
   const who = somebody(play('a')), d = await device(who, { ['courtdraw_sessions_coach' + _n]: JSON.stringify([{ id: 5, name: 'Old', plays: [], ts: 5 }]) });
   await net(d.page, 'off'); await plan(d.page, 'Offline'); await net(d.page, ''); const two = await device(who); same(await sessions(two.page), ['Offline', 'Old'], 'on the other device'); await d.ctx.close(); await two.ctx.close();
 });
+test('when Pro has ended, every play and every training of the account is still there, also on a new device', async () => {
+  const plays = ['a', 'bb', 'ccc', 'dddd', 'eeeee'].map(n => play(n)), who = somebody(...plays), session = n => ({ id: n, ts: T0 + n, name: 'Training ' + n, plays: [{ kind: 'warmup', name: 'Warm-up', duration: 10 }] });
+  for (const n of [1, 2, 3]) accounts[who]['session-' + n] = { id: 'session-' + n, ts: T0 + n, data: 'session-' + JSON.stringify(session(n)) };
+  const before = JSON.stringify(accounts[who]), { ctx, page } = await device(who, { t_plan: 'free' }); await page.waitForFunction(() => state.savedTactics.length === 5 && state.savedSessions.length === 3);
+  await page.evaluate(() => loadTactic(3)); await page.waitForTimeout(500); same(await page.evaluate(() => [state.openPlay.name, state.isPro]), ['dddd', false], 'a play does not open'); same(JSON.stringify(accounts[who]) === before, true, 'the account was not touched'); await ctx.close();
+});
+
 test('an app version from before sees no session among the plays', async () => {
   const who = somebody(play('a')), { ctx, page } = await device(who); await plan(page, 'Monday'); const docs = Object.values(accounts[who]); same(docs.length, 2, 'documents');
   same(docs.map(d => { try { return JSON.parse(d.data).name; } catch { return null; } }).filter(Boolean), ['a'], 'readable as plays'); same(docs.every(d => Object.keys(d).sort().join() === 'data,id,ts' && typeof d.ts === 'number'), true, 'the shape'); await ctx.close();

@@ -50,7 +50,7 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
 const PLAYS = require(path.join(ROOT, 'tactics-library.js')), { PLAY_PAGES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}`);
-const CAN = [['Animate Your Own Plays', 'Pro'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Free'], ['Print or PDF', 'Pro']];
+const CAN = [['Animate Your Own Plays', 'Free'], ['Send a Play by Link', 'Free'], ['Save It as a Video Clip', 'Pro'], ['Draw on Match Video and Photos', 'Pro'], ['Plan a Training Session', 'Free'], ['Print or PDF', 'Pro']];
 const ADS = { '/basketball-tactics-board/': ['basketball_pick_and_roll', '/plays/#basketball'], '/football-tactics-board/': ['football_overlap_left', '/plays/#football']};   // the page for PE teachers begins with a drill of a lesson: tests/pe-page.mjs
 
 let browser;
@@ -113,7 +113,7 @@ for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${siz
   same(is, { tap: true, beside: true, longer: 0, first: true, wide: 0 }, 'the link'); await ctx.close();
 });
 test('the Pro list has the order of the paywall and the same things', async () => {
-  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays, at least five in every sport`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
+  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'All your own plays move, up to 5 steps', `Change all ${PLAYS.length} ready-made plays, at least five in every sport`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
 });
 for (const [at, [id, more]] of Object.entries(ADS)) {
   test(`${at} begins with a play that moves, with the sentence of the step and the way to more plays`, async () => {

@@ -53,8 +53,8 @@ const { PLAY_PAGES, pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.
 const PAGES = PLAY_PAGES.filter(p => p.beats), byId = id => LIBRARY.find(p => p.id === id), byPlay = id => PAGES.find(p => p.id === id);
 
 let browser;
-// Now and then WebKit reports "ResizeObserver loop" here, in this suite only, and why is
-// not known. When it does, the last things that happened in the page are printed: what was
+// WebKit reported "ResizeObserver loop" here now and then: the text of a play had arrived in
+// the middle of a round of observers (see the test below). If it comes back, the last things that happened in the page are printed: what was
 // told to whom, when the page of the play came and when its sentences were written.
 const order = c => c.addInitScript(() => {
   const Real = window.ResizeObserver, log = window.whatHappened = [], text = Response.prototype.text;
@@ -172,6 +172,14 @@ test('a window that changes its size is drawn again in the next frame, not from 
   await page.waitForFunction(() => document.querySelector('.ww-stage svg').classList.contains('lying')); const once = await page.evaluate(() => atOnce); assert(!once.length, `changed at once: ${once}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 
+// The text of a play may arrive just while the browser tells an observer of a new size. What
+// is written then belongs to the same round, the stage gets smaller, and that is the error.
+test('a play whose text arrives while a size is being told is written after it, not in the middle', async () => {
+  const late = c => c.addInitScript(() => { const text = Response.prototype.text; Response.prototype.text = async function () { const t = await text.call(this), stage = document.querySelector('.ww-stage');
+    if (/\/plays\//.test(this.url) && stage) await new Promise(told => { const o = new ResizeObserver(() => { o.disconnect(); told(); }); o.observe(stage); }); return t; }; });
+  for (const size of ['iPad on its side', 'iPhone', 'computer']) { const { ctx, page } = await open(size, { still: true, before: late }); for (const id of ['tennis_doubles_poach', 'basketball_pick_and_roll']) { await watch(page, id); await page.waitForTimeout(150); await page.evaluate(() => closeWatch()); } const bad = await page.evaluate(() => window.atTheError?.slice(-6).join(' | ')); assert(!bad, `${size}: ${bad}`); assert(!page.wrong.length, `${size}: ${page.wrong.join()}`); await ctx.close(); }
+});
+
 // ── How it runs ──
 test('it plays by itself, one step at a time, with its numbers and sentences, to the end', async () => {
   const p = PAGES.find(x => x.id === 'tennis_doubles_poach'), { ctx, page } = await open('iPhone'); await watch(page, p.id);
@@ -272,10 +280,10 @@ for (const plan of ['', 'isPro', 'isClub']) test(`${plan || 'free'}: the play bu
   const changes = { 'a player moved': () => { state.tokenPositions[0].pct = [0.3, 0.3]; renderTokensFromState(); }, 'a line more': () => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); }, 'another name': () => { state.tokenPositions[0].label = 'X'; }, 'a line less': () => { state.objects.pop(); }, 'changed and saved': () => { state.objects.pop(); boardIsKept(); } };
   for (const [what, change] of Object.entries(changes)) {
     await onBoard(page, id); await page.evaluate(change); await page.waitForTimeout(50); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
-    assert(!a.window && !a.pro && (plan ? /^Add a second step to see it move: tap \+ Step\.$/ : /^Now draw where they finish, then press Play\.$/).test(a.toast), `${what}: ${JSON.stringify(a)}`); await page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
+    assert(!a.window && !a.pro && (plan ? /^Add a second step to see it move: tap \+ Step\.$/ : /^Now pull the players to where they finish, then press Play\.$/).test(a.toast), `${what}: ${JSON.stringify(a)}`); await page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
   }
   // A second phase: it plays, with Pro and as the one free moving play.
-  await onBoard(page, id); await page.evaluate(() => { saveCurrentPhase(); state.phases.push(phaseNow()); updatePhaseUI(); }); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
+  await onBoard(page, id); await page.evaluate(() => { saveCurrentPhase(); const two = phaseNow(); two.tokens[0].pct = [0.3, 0.3]; state.phases.push(two); updatePhaseUI(); }); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
   assert(!a.window && !a.pro && await page.evaluate(() => !!animInterval), `a phase more: ${JSON.stringify(a)}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 test('opened from the board, its button leads back to the board and says so', async () => {
@@ -288,7 +296,7 @@ test('an undone change, a reload and a saved copy are unchanged plays', async ()
   await page.waitForTimeout(900); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); if (!await page.evaluate(() => !!_stepsOnBoard())) await onBoard(page, id); await page.click('#btn-play-anim'); await ready(page); await ctx.close();
 });
 test('an empty board, and a play without steps, go on with step 2', async () => {
-  const { ctx, page } = await open('computer'); await page.locator('#board-area').click({ position: { x: 200, y: 200 } }); await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); const two = a => !a.pro && !a.window && a.toast === 'Now draw where they finish, then press Play.'; await page.click('#btn-play-anim'); assert(two(await asked(page)), 'an empty board');
+  const { ctx, page } = await open('computer'); await page.locator('#board-area').click({ position: { x: 200, y: 200 } }); await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); const two = a => !a.pro && !a.window && a.toast === 'Now pull the players to where they finish, then press Play.'; await page.click('#btn-play-anim'); assert(two(await asked(page)), 'an empty board');
   await page.evaluate(() => { document.getElementById('toast').classList.remove('show'); }); await onBoard(page, 'volleyball_51_rotation'); await page.evaluate(() => { state.freeCourt = state.courtId; }); await page.click('#btn-play-anim'); const a = await asked(page); assert(two(a), JSON.stringify(a)); await ctx.close();
 });
 

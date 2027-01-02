@@ -115,7 +115,7 @@ const fine = page => { const w = page.wrong; assert(!w.length, w.join(' | ')); }
 
 test('the first board says what to do in the row under the court, on every phone and tablet, also on a crowded court', async () => {
   for (const size of HAND) for (const c of ['basketball_full', 'futsal', 'rugby_union', 'football_full']) {
-    const { ctx, page } = await open(size, { court: c }); await rowSays(page, /^Pull a player to move it\. Start beside one to draw\.$/, `${size}, ${c}`);
+    const { ctx, page } = await open(size, { court: c }); await rowSays(page, ['narrowest phone', 'small phone'].includes(size) ? /^Pull a player( to move it\. Start beside one to draw|\. Draw beside one)\.$/ : /^Pull a player to move it\. Start beside one to draw\.$/, `${size}, ${c}`);
     if (c === 'futsal') { await page.evaluate(() => document.getElementById('board-area').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await settle(page); assert(!await row(page), `${size}: still there after the first touch`); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); assert(!await row(page), 'again on the second visit'); }
     fine(page); await ctx.close();
   }
@@ -128,20 +128,20 @@ test('what it says is true: a pull moves the player, a line that starts beside h
   const q = await page.locator('.player-token').first().boundingBox(); await go(q.x + q.width + 14, q.y + q.height / 2, 30, 40); assert((await at()).endsWith('1'), await at()); fine(page); await ctx.close();
 });
 
-test('after the first arrow Share and Save stand beside the message; nothing is covered and the court does not move', async () => {
+test('after the first arrow "+ Step", Share and Save stand beside the message; nothing is covered and the court does not move', async () => {
   for (const size of [...HAND, 'computer']) for (const c of ['basketball_full', 'handball']) {
     const { ctx, page } = await open(size, { court: c }), was = await court(page); await draw(page); const r = await rowSays(page, /free\./, `${size}, ${c}`);
-    assert(r.buttons.join() === 'Share,Save', r.buttons.join()); assert(await court(page) === was, `${size}: the court moved`); assert(!await page.evaluate(() => document.getElementById('toast').classList.contains('show')), 'also at the top');
+    assert(r.buttons.join() === '+ Step,Share,Save', r.buttons.join()); assert(await court(page) === was, `${size}: the court moved`); assert(!await page.evaluate(() => document.getElementById('toast').classList.contains('show')), 'also at the top');
     await draw(page, [320, 300], [520, 380]); assert(await row(page), `${size}: the second arrow closes it`); fine(page); await ctx.close();
   }
 });
 
 test('it goes away by itself after about eight seconds, and comes only once', async () => {
-  const { ctx, page } = await open('phone', { court: 'handball' }); await page.clock.install(); await draw(page); await page.clock.runFor(1500); assert((await row(page))?.buttons.length === 2, 'it did not come'); await page.clock.runFor(6000); assert(await row(page), 'gone too early'); await page.clock.runFor(2500); assert(!await row(page), 'it stays');
+  const { ctx, page } = await open('phone', { court: 'handball' }); await page.clock.install(); await draw(page); await page.clock.runFor(1500); assert((await row(page))?.buttons.length === 3, 'it did not come'); await page.clock.runFor(6000); assert(await row(page), 'gone too early'); await page.clock.runFor(2500); assert(!await row(page), 'it stays');
   await draw(page, [320, 300], [520, 380]); await page.clock.runFor(3000); assert(!await row(page), 'a second time'); await ctx.close();
 });
 
-test('its two buttons do what they say', async () => {
+test('Share and Save do what they say', async () => {
   let o = await open('phone', { court: 'handball' }); await sent(o.page); await draw(o.page); await rowSays(o.page, /free/, 'share'); await o.page.evaluate(() => { window.asked = 0; shareBoard = () => { asked++; }; }); await o.page.locator('#board-strip button', { hasText: 'Share' }).click(); assert(await o.page.evaluate(() => asked) === 1 && !await row(o.page), 'Share'); await o.ctx.close();
   o = await open('narrowest phone', { court: 'handball' }); await sent(o.page); await draw(o.page); await rowSays(o.page, /free/, 'save'); await o.page.locator('#board-strip button', { hasText: 'Save' }).click(); await o.page.locator('#modal-save-quick').waitFor(); assert(!await row(o.page), 'Save'); assert((await events(o.page, 'save_dialog_opened'))[0]?.source === 'message', JSON.stringify(await events(o.page, 'save_dialog_opened'))); await o.ctx.close();
 });
@@ -153,7 +153,7 @@ const AGAIN = /^(Half and full court are |This court is )?[Yy]ours, free\./;
 test('after the third arrow the line with Share and Save comes once more when the hand has rested for ten seconds', async () => {
   for (const size of [...HAND, 'computer']) for (const c of ['basketball_half', 'tennis_singles']) {
     const { ctx, page } = await open(size, { court: c }); await page.clock.install(); await sent(page); const box = await court(page); await three(page); await gone(page); assert(!await row(page), `${size}: the first one stays`);
-    await draw(page, [320, 320], [500, 420]); await page.clock.runFor(8500); assert(!await row(page), `${size}: too early`); await page.clock.runFor(3000); const r = await row(page); assert(r && AGAIN.test(r.words) && r.buttons.join() === 'Share,Save' && !r.bad, `${size}, ${c}: ${JSON.stringify(r)}`); assert(await court(page) === box, `${size}: the court moved`);
+    await draw(page, [320, 320], [500, 420]); await page.clock.runFor(8500); assert(!await row(page), `${size}: too early`); await page.clock.runFor(3000); const r = await row(page); assert(r && AGAIN.test(r.words) && r.buttons.join() === '+ Step,Share,Save' && !r.bad, `${size}, ${c}: ${JSON.stringify(r)}`); assert(await court(page) === box, `${size}: the court moved`);
     await page.clock.runFor(8500); assert(!await row(page), `${size}: it stays`); await draw(page, [320, 260], [500, 300]); await page.clock.runFor(30000); assert(!await row(page), `${size}: a third time`);
     const e = await events(page, 'share_line_again'); assert(e.length === 1 && e[0].objects_count === 4, JSON.stringify(e)); fine(page); await ctx.close();
   }
@@ -189,7 +189,7 @@ test('with the bars closed the message does not lie over the court', async () =>
 test('on a court that is not theirs they read it before the first touch, and unlock it there', async () => {
   for (const size of [...HAND, 'computer']) {
     const { ctx, page } = await open(size, { court: 'futsal', storage: { courtdraw_free_court: 'basketball_half' } }); const r = await rowSays(page, /^Your free court is Basketball\. Look around, or unlock Futsal\.$/, size); assert(r.buttons.join() === 'unlock Futsal', r.buttons.join());
-    await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); assert(/Unlock Futsal/.test(await page.locator('#paywall-hero-title').innerText()), 'another window'); fine(page); await ctx.close();
+    await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); assert(/Draw on the Futsal Court/.test(await page.locator('#paywall-hero-title').innerText()), 'another window'); fine(page); await ctx.close();
   }
   const { ctx, page } = await open('narrowest phone', { court: 'american_football', storage: { courtdraw_free_court: 'beach_volleyball' } }); await rowSays(page, /Beach Volleyball/, 'long names'); await ctx.close();
 });
@@ -207,10 +207,10 @@ test('that line goes with the first touch, comes again on the next foreign court
 });
 
 test('a play of ours has one button on the court that lets it move; it covers no player, no line and no bar', async () => {
-  await Promise.all(['narrowest phone', 'small phone', 'phone', 'tablet', 'phone sideways'].map(async size => {
+  await Promise.all(['narrowest phone', 'small phone', 'phone', 'tablet', 'phone sideways', 'computer'].map(async size => {
     const { ctx, page } = await open(size, { court: 'basketball_half' }), all = await page.evaluate(() => _libraryPlays().filter(t => stepsOf(t.id)?.inApp).map(t => t.id)), without = [];
     for (const id of all) {
-      await library(page, id); await page.waitForTimeout(420); await page.waitForFunction(() => !document.getElementById('watch-cue').hidden, null, { timeout: 500 }).catch(() => {}); const c = await cue(page); if (!c) { without.push(id); const r = await row(page); assert(r && !r.bad && r.buttons.join().startsWith('▶ Watch it move'), `${size}, ${id}: no button at all: ${JSON.stringify(r)}`); continue; }
+      await library(page, id); await page.waitForTimeout(420); await page.waitForFunction(() => { const e = document.getElementById('board-strip'); return !document.getElementById('watch-cue').hidden || (e?.checkVisibility({ visibilityProperty: true }) && /Watch it move/.test(e.textContent)); }, null, { timeout: 4000 }).catch(() => {}); const c = await cue(page); if (!c) { without.push(id); const r = await row(page); assert(r && !r.bad && r.buttons.join().startsWith('▶ Watch it move'), `${size}, ${id}: no button at all: ${JSON.stringify(r)}`); continue; }
       const bad = await page.evaluate(([l, t, r, b]) => { const hit = q => q.width && q.left < r && q.right > l && q.top < b && q.bottom > t, out = [...document.querySelectorAll('.player-token')].filter(e => hit(e.getBoundingClientRect())).map(e => e.textContent || 'ball');
         for (const s of ['app-header', 'phase-bar', 'toolbar']) { const e = document.getElementById(s); if (e.checkVisibility({ visibilityProperty: true }) && hit(e.getBoundingClientRect())) out.push(s); }
         const k = canvas.getBoundingClientRect(), up = state.portraitRotated, d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; let ink = 0; for (let y = 0; y < canvas.height; y += 2) for (let x = 0; x < canvas.width; x += 2) if (d[(y * canvas.width + x) * 4 + 3] > 60) { const u = x / canvas.width, v = y / canvas.height, px = up ? k.right - v * k.width : k.left + u * k.width, py = up ? k.top + u * k.height : k.top + v * k.height; if (px > l && px < r && py > t && py < b) ink++; } if (ink) out.push(`${ink} points of a line`);
@@ -226,15 +226,21 @@ test('a free play opens the window at once; a Pro play has the mark and opens th
   const p = await open('phone', { court: 'basketball_half', plan: 'pro' }); await library(p.page, 'basketball_horns'); c = await cueComes(p.page); assert(c?.words === '▶ Watch it move', `Pro: ${JSON.stringify(c)}`); await p.ctx.close();
 });
 
-test('without a place on the court the button stands in the row under it, and does the same', async () => {
-  const { ctx, page } = await open('narrowest phone', { court: 'tennis_singles' }); await library(page, 'tennis_i_formation'); const r = await rowSays(page, /^Step by step:$/, 'row'); assert(r.buttons.join() === '▶ Watch it move · Pro', r.buttons.join());
-  await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); await page.evaluate(() => closeModal('modal-paywall')); await rowSays(page, /^Step by step/, 'after the window'); await draw(page); assert(!/step by step/i.test((await row(page))?.words || ''), 'after a change'); fine(page); await ctx.close();
+test('a play opened by its link has the same button on a computer: the same words, the same window', async () => {
+  for (const [width, height] of [[1440, 900], [1366, 640], [1024, 700]]) { const size = `${width}x${height}`;
+    const { ctx, page } = await open('computer', { court: 'basketball_half', viewport: { width, height }, screen: { width, height } }); await page.goto(`${BASE}/app?play=basketball_pick_and_roll`); await page.waitForFunction(() => document.querySelector('.player-token')); let c = await cueComes(page); assert(c?.words === '▶ Watch it move', `${size}: ${JSON.stringify(c)}`); await page.locator('#watch-cue').click(); await page.locator('#watch-window.open').waitFor(); await page.evaluate(() => closeWatch());
+    await library(page, 'basketball_horns'); await page.waitForFunction(() => /Pro/.test(document.getElementById('watch-cue').innerText)); await page.locator('#watch-cue').click(); await page.locator('#modal-paywall.open').waitFor(); await page.evaluate(() => closeModal('modal-paywall')); await cueComes(page); await draw(page); await page.waitForTimeout(500); assert(!await cue(page), 'after a change'); fine(page); await ctx.close(); }
 });
 
-test('the button goes with the first change, comes back with Undo, and is not there on their own play, on a computer or under a window', async () => {
-  const { ctx, page } = await open('phone', { court: 'basketball_half' }); assert(!await cue(page), 'on an empty board'); await library(page, 'basketball_pick_and_roll'); assert(await cueComes(page), 'it does not come'); await draw(page); assert(!await cue(page), 'after a change'); await page.evaluate(() => undo()); assert(await cueComes(page), 'Undo');
-  await page.evaluate(() => enterPresentation()); await settle(page); assert(!await cue(page), 'on the full screen'); await page.evaluate(() => exitPresentation()); await page.evaluate(() => togglePlayersSheet()); await settle(page); assert(!await cue(page), 'under the Players panel'); fine(page); await ctx.close();
-  const d = await open('computer', { court: 'basketball_half' }); await library(d.page, 'basketball_pick_and_roll'); await d.page.waitForTimeout(700); assert(!await cue(d.page), 'on a computer'); await d.ctx.close();
+test('without a place on the court the button stands in the row under it, and does the same', async () => {
+  const { ctx, page } = await open('narrowest phone', { court: 'tennis_singles' }); await library(page, 'tennis_i_formation'); const r = await rowSays(page, /^Step by step:$/, 'row'); assert(r.buttons.join() === '▶ Watch it move · Pro', r.buttons.join());
+  await page.locator('#board-strip button').click(); await page.locator('#modal-paywall.open').waitFor(); await settle(page);   // as long as somebody reads it
+  await page.evaluate(() => closeModal('modal-paywall')); await rowSays(page, /^Step by step/, 'after the window'); await draw(page); assert(!/step by step/i.test((await row(page))?.words || ''), 'after a change'); fine(page); await ctx.close();
+});
+
+test('the button goes with the first change, comes back with Undo, and is not there on their own play or under a window, on a phone and on a computer', async () => {
+  for (const size of ['phone', 'computer']) { const { ctx, page } = await open(size, { court: 'basketball_half' }); assert(!await cue(page), 'on an empty board'); await library(page, 'basketball_pick_and_roll'); assert(await cueComes(page), 'it does not come'); await draw(page); assert(!await cue(page), 'after a change'); await page.evaluate(() => undo()); assert(await cueComes(page), 'Undo');
+  await page.evaluate(() => enterPresentation()); await settle(page); assert(!await cue(page), 'on the full screen'); await page.evaluate(() => exitPresentation()); await page.evaluate(() => togglePlayersSheet()); await settle(page); assert(!await cue(page), 'under the Players panel'); fine(page); await ctx.close(); }
 });
 
 test('the reminder to save: when they come back with something drawn, once a visit, and not in the middle of drawing', async () => {
@@ -263,7 +269,7 @@ const first = () => new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-G
 const coach = async (page, where) => { const e = page.locator(`#modal-paywall ${where} .pw-made-by`); assert(await e.innerText() === 'CourtDraw is made by a tennis coach.', `${where}: ${await e.innerText()}`); await e.scrollIntoViewIfNeeded(); const bad = await e.evaluate(n => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return n.querySelector('a') ? 'a link' : r.left < 0 || r.right > innerWidth || n.scrollWidth > n.clientWidth ? 'cut' : parseFloat(s.fontSize) > 12.5 || parseFloat(s.fontSize) < 11 ? s.fontSize : ''; }); assert(!bad, `${where}: ${bad}`); };
 test('before Stripe a coach knows: a card, nothing today, the day and the price of the first payment, and how to cancel', async () => {
   for (const size of ['narrowest phone', 'phone', 'computer']) {
-    const { ctx, page } = await open(size); await page.evaluate(() => openPaywall('x', 'button')); const note = page.locator('.pw-price-note'); assert(await note.innerText() === `€0 today. The trial starts with a card. Cancel before ${first()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`, await note.innerText()); await coach(page, '.pw-sec-row');
+    const { ctx, page } = await open(size); await page.evaluate(() => openPaywall('x', 'button')); const note = page.locator('.pw-price-note'); assert(await note.innerText() === `€0 today. The trial starts with a card. Cancel before ${first()} and you pay nothing: account menu, Manage billing. What you saved stays in your account. The payment page shows the price in your currency.`, await note.innerText()); await coach(page, '.pw-sec-row');
     for (const [plan, price] of [['proMonthly', '€6 every month'], ['proYearly', '€49 every year'], ['club', '€99 every year']]) {
       await page.evaluate(p => { openPaywall('x', 'button'); startCheckout(p); }, plan); const says = (await page.locator('#paywall-signin-sub').innerText()).replace(/\s+/g, ' '); assert(says.trim() === `€0 today. ${price} from ${first()}, unless you cancel before. We e-mail you 3 days before. Your board stays as it is.`, says); assert(!/starts a|account starts/i.test(says), says);
       assert(await page.locator('#paywall-signin .pw-signin-title').textContent() === 'Two short steps: your account, then your card', 'the title'); await coach(page, '#paywall-signin');

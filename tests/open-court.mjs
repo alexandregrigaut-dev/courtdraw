@@ -199,8 +199,8 @@ test('half and full court: every other sport stays one court', async () => {
       await page.evaluate(() => { closeModal('modal-paywall'); openCourtPicker(); }); await page.locator('.court-card', { hasText: name }).first().click();
       const says = await paywall(page), two = /^(basketball|football)_/.test(own);
       assert(says && await page.evaluate(() => state.courtId) === own, `${own}: ${id} opened`);
-      const why = await page.textContent('#paywall-reason'); assert(says === `Unlock ${name}`, says);
-      assert(two ? /^You're on your free (Basketball|Football \/ Soccer) courts\./.test(why) : /^You're on your free (Futsal|Tennis \(Singles\)) court\./.test(why), why);
+      const why = await page.textContent('#paywall-reason'); assert(says === `Draw on the ${name.replace(/ \((.*)\)/, ' $1').replace(/ \/ [^ ]+/, '')} Court`, says);
+      assert((two ? /^(Basketball|Football) stays yours, free\. Pro opens / : /^(Futsal|Tennis Singles) stays yours, free\. Pro opens /).test(why), why);
     }
     await page.evaluate(id => { closeModal('modal-paywall'); closeModal('modal-court-picker'); switchCourt(id, false); }, not[0]); await page.waitForTimeout(400);
     assert(await drawLine(page) === 0 && await paywall(page), `${own}: drew on ${not[0]}`);
@@ -210,7 +210,7 @@ test('half and full court: every other sport stays one court', async () => {
 
 test('half and full court: the first drawing gives both and says so, and the list says it before', async () => {
   const LINE = 'Basketball and football: half and full court.';
-  for (const [court, words] of [['basketball_half', /^Yours, free\. Send or keep it:/], ['padel', /^Yours, free\. Send or keep it:/]]) {
+  for (const [court, words] of [['basketball_half', /^Yours, free\. Make it move:/], ['padel', /^Yours, free\. Make it move:/]]) {
     const { ctx, page } = await open(`/app?court=${court}`, 'phone', { ...ANSWERED, cd_welcomed: '1' });
     await cards(page); assert((await page.locator('#court-grid-container').textContent()).includes(LINE), 'the list does not say it'); await page.evaluate(() => closeModal('modal-court-picker'));
     await drawLine(page); await page.waitForTimeout(1000);

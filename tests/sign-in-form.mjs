@@ -54,10 +54,10 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 let browser;
 // `firebase` is when its files arrive: a time in ms, or 'never'.
-async function open(firebase, query = '') {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, serviceWorkers: 'block' });
+async function open(firebase, query = '', { size: [width, height] = [390, 760], asked = false, ...more } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', ...more });
   const seen = { addresses: [], calls: [] };
-  await ctx.addInitScript((c) => localStorage.setItem('courtdraw_privacy_choice', c), JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
+  if (!asked) await ctx.addInitScript((c) => localStorage.setItem('courtdraw_privacy_choice', c), JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }));
   await ctx.route(u => u.origin !== BASE, r => r.abort());
   await ctx.route('https://www.gstatic.com/firebasejs/**', async r => {
     if (firebase === 'never') return;
@@ -136,6 +136,43 @@ for (const [name, link] of [['at the top', 'main .card > a:first-of-type'], ['be
   await page.evaluate(() => { localStorage.setItem('courtdraw_pending_checkout', 'proMonthly'); localStorage.setItem('courtdraw_pending_checkout_at', String(Date.now())); localStorage.setItem('courtdraw_pending_checkout_source', 'x'); });
   const a = page.locator(link); assert(/Continue without account/.test(await a.textContent()), 'the link'); await a.hover(); await a.click(); await page.waitForURL('**/courtdraw-app*');
   const kept = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('courtdraw_pending_checkout'))); assert(!kept.length, `still kept: ${kept}`); assert(!wrong.length, wrong.join()); await ctx.close();
+});
+// Somebody who comes with a plan: Google first, and both ways on the first screen.
+const TAIL = 'unless you cancel before. We e-mail you 3 days before.', places = page => page.evaluate(() => Object.fromEntries([['google', '#google-btn'], ['mail', '#signup-email'], ['word', '#signup-password'], ['go', '#signup-btn'], ['tabs', '.tabs'], ['says', '.card-header p'], ['skip', '.just-draw'], ['guest', '.btn-guest']].map(([k, q]) => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return [k, e.getClientRects().length ? { top: Math.round(r.top), bottom: Math.round(r.bottom), high: Math.round(r.height) } : null]; })));
+const settled = page => page.waitForFunction(() => /Continue with Google/.test(document.getElementById('google-btn').textContent) && !document.getElementById('google-btn').disabled);
+test('with a plan in the address Google stands first, both ways are on the first screen, and nothing moves when the script arrives', async () => {
+  for (const size of [[390, 560], [360, 640], [390, 664], [430, 800], [820, 1106], [1280, 800]]) for (const plan of ['proMonthly', 'proYearly', 'club']) {
+    const what = `${size} ${plan}`, { ctx, page } = await open(700, `?checkout=${plan}`, { size, timezoneId: 'Europe/London' });
+    await page.waitForSelector('#inapp-note', { state: 'attached' }); const before = await places(page); await settled(page); await page.waitForTimeout(100); const at = await places(page), says = (await text(page, '.card-header p')).replace(/\s+/g, ' ');
+    assert(JSON.stringify(before) === JSON.stringify(at), `${what}: it moved: ${JSON.stringify([before, at])}`);
+    assert(at.google && at.google.bottom < at.tabs.top && at.tabs.bottom < at.mail.top && at.google.high >= 44 && at.mail.high >= 44 && at.go.high >= 44, `${what}: ${JSON.stringify(at)}`);
+    if (size[0] < 500) assert(at.go.bottom <= size[1] && at.says.top >= 0, `${what}: below the first screen: ${JSON.stringify(at)}`);
+    assert(says.endsWith(TAIL) && /€0 today/.test(says) && /about £/.test(says) && !at.guest && !at.skip, `${what}: ${says}`);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${what}: too wide`);
+    await page.evaluate(() => document.getElementById('google-btn').focus()); await page.keyboard.press('Tab'); assert(['tab-signin', 'tab-signup'].includes(await page.evaluate(() => document.activeElement.id)) || browser.browserType().name() === 'webkit', `${what}: the order by keyboard`);
+    assert(await page.evaluate(() => [...document.querySelectorAll('#form-signup input')].every(i => i.labels?.length || i.getAttribute('aria-label') || i.closest('.terms-row'))), `${what}: a field without a name`); await ctx.close();
+  }
+});
+const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)', DROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
+test('on a first visit the question about cookies goes from edge to edge, and the page does not move sideways', async () => {
+  for (const size of [[320, 568], [390, 560], [430, 800], [480, 800], [600, 900], [1280, 800]]) for (const query of ['?checkout=proMonthly', '?checkout=proYearly', '?checkout=club', '']) {
+    const what = `${size} ${query}`, { ctx, page } = await open(0, query, { size, asked: true }); await page.waitForSelector('#pc-bar'); await settled(page);
+    const at = await page.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; }; return { wide: document.documentElement.scrollWidth, bar: r('#pc-bar'), says: r('#pc-bar p'), yes: r('#pc-yes') }; });
+    assert(at.wide <= size[0] && at.bar.join() === `0,${size[0]}` && at.says[0] >= 10 && at.yes[1] <= size[0] - 10, `${what}: ${JSON.stringify(at)}`); await ctx.close();
+  }
+});
+test('inside other apps e-mail stays first with a plan too: no Google in Instagram and Facebook, below the form elsewhere', async () => {
+  for (const [name, userAgent, hidden] of [['Instagram', `${IOS} Mobile/22F76 Instagram 380.0.0.28.109 (iPhone15,2; iOS 18_5; en_US)`, true], ['Facebook', `${IOS} Mobile/22F76 [FBAN/FBIOS;FBAV/490.0.0.1;FBDV/iPhone15,2]`, true], ['Facebook on Android', `${DROID} [FB_IAB/FB4A;FBAV/490.0.0.1;]`, true],
+    ['TikTok', `${IOS} Mobile/22F76 musical_ly_38.0.0 BytedanceWebview/d8a21c6`, false], ['an Android app', DROID, false], ['an iPhone app', `${IOS} Mobile/22F76`, false], ['LinkedIn', `${IOS} Mobile/22F76 [LinkedInApp]/9.30`, false]]) {
+    const { ctx, page } = await open(0, '?checkout=proYearly', { size: [390, 560], userAgent, timezoneId: 'Europe/London' }); await page.waitForFunction(() => !document.getElementById('google-btn').disabled); const at = await places(page);
+    assert(at.go.bottom <= 560 && at.tabs.bottom < at.mail.top, `${name}: ${JSON.stringify(at)}`); assert(hidden ? !at.google && /Safari or Chrome/.test(await text(page, '#inapp-note')) : at.google.top > at.go.bottom, `${name}: Google at ${JSON.stringify(at.google)}`); await ctx.close();
+  }
+  const say = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), app = say('courtdraw-app.html').match(/FBAN\|FBAV\|FB_IAB\|FBIOS/g), here = say('login.html'); assert(app && /FBAN\|FBAV\|FB_IAB\|FBIOS\|Instagram/.test(here), 'the app and this page look for the same browsers');
+});
+test('without a plan the page is as it was: the form, then Google, and the way on without an account on top', async () => {
+  for (const query of ['', '?mode=signup', '?next=/courtdraw-app.html', '?checkout=nonsense']) { const { ctx, page } = await open(0, query, { size: [390, 664] }); await settled(page);
+    const order = await page.evaluate(() => [...document.querySelectorAll('.just-draw, .card-header, .tabs, #form-signin, #form-signup, #google-divider, #google-btn, .btn-guest')].map(e => e.id || e.className)); assert(order.join() === 'just-draw,card-header,tabs,form-signin,form-signup,google-divider,google-btn,btn-guest', `${query}: ${order}`);
+    const at = await places(page); assert(at.skip && at.google.top > at.tabs.bottom && !(await text(page, '.card-header')).includes('trial') && await page.evaluate(() => getComputedStyle(document.querySelector('label')).position) === 'static', `${query}: ${JSON.stringify(at)}`); await ctx.close(); }
 });
 test('no link of this page has a handler that the live page would break', async () => {
   const html = fs.readFileSync(path.join(ROOT, 'login.html'), 'utf8'), bad = (html.match(/<a\s[^>]*>/g) || []).filter(t => /\son\w+="[^"]*'/.test(t)); assert(!bad.length, bad.map(t => t.slice(0, 60)).join());
