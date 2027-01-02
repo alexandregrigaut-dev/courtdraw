@@ -100,6 +100,11 @@ test('every coach with Pro gets the new window, without anything in the address,
 test('a first session on a device that knows nothing, and two quick taps', async () => {
   const { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half' }); await page.evaluate(() => { openSessionBuilder(); openSessionBuilder(); }); await page.locator('#modal-session.open').waitFor(); assert(/warm-up/.test(await page.locator('#session-list-body').innerText()), 'words'); await fresh(page); same(await page.locator('.sb-save').count(), 1, 'windows'); await ctx.close();
 });
+test('the small buttons of a session say what they do and to which one', async () => {
+  const { ctx, page } = await open('iPhone', { sessions: [OLD, { ...OLD, id: 6, name: 'Cup "A" & <B>' }] }); await list(page); await page.locator('[title="Print or PDF"]').first().waitFor();
+  for (const n of ['Monday', 'Cup "A" & <B>']) for (const say of [`Share ${n} by link`, `Print ${n} or save it as a PDF`, `Edit ${n}`, `Delete ${n}`]) same(await page.getByRole('button', { name: say, exact: true }).count(), 1, say);
+  await press(page, page.getByRole('button', { name: 'Edit Monday', exact: true })); await page.locator('#session-build-view').waitFor(); same(await page.locator('.sb-title').inputValue(), 'Monday', 'the right one'); same(page.wrong, [], 'errors'); await ctx.close();
+});
 test('a session made with the new blocks opens with everything', async () => {
   const s = { id: 9, name: 'New', target: 45, plays: [{ kind: 'water', name: 'Water break', duration: 2 }], ts: 9 }, { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half', sessions: [OLD, s] }); await list(page);
   await press(page, page.locator('[title="Edit session"]').first()); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Water break'], 'blocks'); await ctx.close();

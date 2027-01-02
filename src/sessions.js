@@ -300,6 +300,7 @@ span.sb-name { padding: 0 4px; }
     pdf.className = 'spi-move'; pdf.title = 'Print or PDF'; pdf.textContent = '🖨';
     pdf.onclick = () => exportSessionPDF(s);
     old.replaceWith(start, link, pdf);
+    for (const [b, words] of [[link, `Share ${s.name} by link`], [pdf, `Print ${s.name} or save it as a PDF`], [el.querySelector('[title^="Edit"]'), `Edit ${s.name}`], [el.querySelector('.spi-remove'), `Delete ${s.name}`]]) b.setAttribute('aria-label', words);
     if (window.sessionShare) sessionShare.prepare(link, s); else waiting.push([link, s]);
   }
   for (const part of ['run', 'share', 'print']) {
