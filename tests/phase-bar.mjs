@@ -91,7 +91,7 @@ for (const size of ['small phone', 'phone', 'small phone sideways', 'phone sidew
     const { ctx, page } = await open(size, { phases: n }); await page.waitForTimeout(500); const where = `${n} phases`;
     assert(await page.locator('#toolbar-pin-btn').isVisible(), 'Hide is not there'); await page.evaluate(() => { loadPhase(1); }); await page.waitForTimeout(100); await atRest(page);
     fine(await reach(page, [...ALWAYS, '#btn-phase-more', '#toolbar-pin-btn']), where);
-    assert((await page.locator('#phase-label').innerText()).replace(/\s|phase/gi, '') === `2/${n}`, await page.locator('#phase-label').innerText());
+    assert((await page.locator('#phase-label').innerText()).replace(/\s|step/gi, '') === `2/${n}`, await page.locator('#phase-label').innerText());
     assert((await reach(page, MORE))['#btn-loop'] === 'not there', 'the menu is open'); await page.click('#btn-phase-more'); fine(await reach(page, MORE), `${where}, menu`);
     assert(await page.getAttribute('#btn-phase-more', 'aria-expanded') === 'true', 'the menu does not say it is open');
     await page.selectOption('#anim-speed-select', '1000'); await page.click('#btn-loop'); await page.click('#btn-cumulative');
@@ -108,7 +108,7 @@ test('the narrowest phone still shows which phase it is, with the wider letters 
       const bar = document.getElementById('phase-bar'); for (const e of [bar, ...bar.querySelectorAll('button')]) e.style.letterSpacing = `${w}px`;
       const at = [...bar.children].filter(e => e.offsetWidth && !e.matches('#phase-options')).map(e => [e.id, e.getBoundingClientRect()]), label = document.getElementById('phase-label');
       return [at[0][1].left < 0 && 'the back arrow is cut', label.scrollWidth > label.clientWidth && 'the number is cut', !label.offsetWidth && 'no number', at.some(([, r], i) => i && r.left < at[i - 1][1].right) && 'two lie over each other',
-        at.at(-1)[1].right > document.getElementById('toolbar-pin-btn').getBoundingClientRect().left && '+ Phase is under Hide'].filter(Boolean).join();
+        at.at(-1)[1].right > document.getElementById('toolbar-pin-btn').getBoundingClientRect().left && '+ Step is under Hide'].filter(Boolean).join();
     }, wider);
     assert(!bad, `${wider} px wider: ${bad}`);
   }

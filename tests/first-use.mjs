@@ -104,7 +104,8 @@ const sheet = async page => { await page.evaluate(() => openPlayersSheet()); awa
 const pick = async (page, id) => { await page.evaluate(i => { openCourtPicker(); [...document.querySelectorAll('.court-card')].find(c => c.querySelector('.court-card-name').textContent === COURTS.find(k => k.id === i).name).click(); }, id); await page.waitForTimeout(450); };
 const save = async page => { await page.evaluate(() => openSaveDialog()); await page.locator('[onclick="quickSaveTactic()"]').click(); await page.waitForTimeout(100); };
 const png = async page => { const d = page.waitForEvent('download'); await page.evaluate(() => { exportPNG(); }); await d; await page.waitForTimeout(50); };
-const share = async page => { await page.evaluate(() => shareBoard()); await page.waitForTimeout(150); };
+// A play in steps asks first whether it goes as a link or as a video.
+const share = async page => { await page.evaluate(() => { shareBoard(); if (document.getElementById('modal-share').classList.contains('open')) document.getElementById('share-as-link').click(); }); await page.waitForTimeout(150); };
 const PLAY = { courtId: 'handball', name: 'A play', objects: [{ type: 'arrow', color: '#ffffff', lineWidth: 3, x1: 200, y1: 200, x2: 300, y2: 300 }], tokens: [{ team: 'blue', label: '1', pct: [0.3, 0.3] }, { team: 'red', label: '2', pct: [0.7, 0.6] }, { team: 'ball', label: '', pct: [0.5, 0.5] }] };
 const load = async (page, play = PLAY) => { await page.evaluate(p => { document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id)); loadLibTactic(p); boardIsKept(); }, play); await page.waitForTimeout(200); };
 const TENNIS = { ...PLAY, courtId: 'tennis_singles' };

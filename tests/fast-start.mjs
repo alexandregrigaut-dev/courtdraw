@@ -161,8 +161,8 @@ test('whoever has begun is not interrupted by the welcome; whoever has not, gets
     // A screen reader presses without a pointer, and an address can open a window by itself.
     'a button pressed without a pointer': [p => p.evaluate(() => document.getElementById('btn-theme').click()), ''],
     'Sessions opened, with the training of their coach': [p => p.evaluate(() => document.getElementById('btn-sessions').click()), 'modal-session', { courtdraw_coach_session: COACH }],
-    'a window that opened by itself': [p => p.evaluate(() => showFeaturePreview('session')), 'modal-feature-preview'],
-    'such a window, closed again at once': [async p => { await p.evaluate(() => showFeaturePreview('session')); await p.keyboard.press('Escape'); }, ''],
+    'a window that opened by itself': [p => p.evaluate(() => showFeaturePreview('clip')), 'modal-feature-preview'],
+    'such a window, closed again at once': [async p => { await p.evaluate(() => showFeaturePreview('clip')); await p.keyboard.press('Escape'); }, ''],
     'nothing': [() => {}, 'modal-welcome'], 'only the cookie question answered': [p => p.click('#pc-bar button >> nth=0'), 'modal-welcome', asked],
   };
   await Promise.all(Object.entries(ways).map(async ([name, [act, over, more]]) => {

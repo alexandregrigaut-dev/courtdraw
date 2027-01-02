@@ -99,8 +99,8 @@ test('the video is the same clip as before', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half', { plan: 'isPro', choice: 'yes' }); await show(page, false); await steps(page, 2); await page.evaluate(() => { const real = exportClip; window.clips = 0; exportClip = () => { window.clips++; }; }); await page.click('#btn-share'); await page.locator('.share-way', { hasText: 'Save as a video' }).click();
   same([await page.evaluate(() => window.clips), await isOpen(page, 'modal-share')], [1, false], 'the clip'); same((await events(page, 'button_use')).map(e => e.button), ['share', 'clip'], 'what is counted'); await ctx.close();
 });
-test('without Pro both ways carry the mark, and lead where they led before', async () => {
-  for (const [way, source] of [['Send a link', 'share_phases'], ['Save as a video', 'feature:clip']]) { const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await show(page, false); await steps(page, 2); await page.click('#btn-share'); same(await page.locator('#modal-share .pro-mark:visible').count(), 2, 'the marks');
+test('without Pro both ways carry the mark and lead to Pro; the link of two steps is free', async () => {
+  for (const [way, source, n, marks] of [['Send a link', 'step_3', 3, 2], ['Save as a video', 'feature:clip', 3, 2], ['Save as a video', 'feature:clip', 2, 1]]) { const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await show(page, false); await steps(page, n); await page.click('#btn-share'); same(await page.locator('#modal-share .pro-mark:visible').count(), marks, 'the marks');
     await page.locator('.share-way', { hasText: way }).click(); if (source === 'feature:clip') { same(await page.textContent('#fp-title'), 'Save Your Play as a Video', 'the preview'); await page.evaluate(() => skipFeaturePreview()); } same((await events(page, 'paywall_shown')).at(-1)?.source, source, 'the source'); await ctx.close(); }
 });
 test('Escape and the cross close the choice, and the focus goes back to Share', async () => {
@@ -154,7 +154,7 @@ test('Exit goes to a corner where no player stands', async () => {
   await enter(page); same(await corner(), 'top right', 'at first'); await page.evaluate(() => { const t = state.tokenPositions[0], e = document.querySelector('.pres-exit').getBoundingClientRect(), p = getPos({ clientX: e.left + 22, clientY: e.top + 22 }); t.pct = [p.nx / 1000, p.ny / 600]; renderTokensFromState(); syncCanvas(); }); assert(await corner() !== 'top right', 'over the player'); await ctx.close();
 });
 test('a window that opens there leaves the whole screen first, so that it is seen', async () => {
-  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await forAll(page); await steps(page, 2); await enter(page); await page.click('#pres-play-btn'); await page.waitForTimeout(150); same([await full(page), await page.locator('#modal-feature-preview').isVisible()], [false, true], 'Play without Pro'); await ctx.close();
+  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await forAll(page); await steps(page, 3); await enter(page); await page.click('#pres-play-btn'); await page.waitForTimeout(150); same([await full(page), await page.locator('#modal-paywall').isVisible()], [false, true], 'Play without Pro'); await ctx.close();
 });
 // A club: the same large court, its name and logo beside it.
 const allCourts = page => page.evaluate(() => Object.fromEntries(COURTS.map(c => { state.courtId = c.id; state.objects = []; document.getElementById('court-svg').innerHTML = c.svg(); resetTokensToDefaults(); state.phases = state.phases.map(() => ({ objects: [], tokens: structuredClone(state.tokenPositions) })); syncCanvas();

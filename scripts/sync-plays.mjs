@@ -4,6 +4,7 @@
 // ad-pages.mjs, pe-page.mjs and play-pages.mjs. The quiz shows five of them: quiz-page.mjs.
 //
 // Run after build-library.mjs or sync-courts.mjs: node scripts/sync-plays.mjs
+import { WITH_PRICES, pricesIn } from './app-prices.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -28,8 +29,8 @@ const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, 
 // only the address behind the name leads there.
 const QUIET = ['basketball_give_and_go', 'basketball_pass_and_cut'];
 const lineOf = plays => { const free = plays.filter(p => FREE_MOVES.includes(p.id)).length;
-  return free === plays.length ? 'Open both plays free and watch them move, step by step. With Pro you watch the plays of all sports, change them and animate your own.'
-    : `Open every play free, and watch ${free} of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.`; };
+  return free === plays.length ? 'Open both plays free and watch them move, step by step. With Pro you watch the plays of all sports, change them and animate all your own plays.'
+    : `Open every play free, and watch ${free} of them move, step by step. With Pro you watch them all, change plays in every sport and animate all your own plays.`; };
 const list = (sport, plays, esc, playToSvg, line = lineOf(plays), title) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">
@@ -84,7 +85,8 @@ export async function files(root) {
   const COURT_SVGS = require('./src/court-svgs.js'), { SPORTS: MATCH_DAY } = await import(pathToFileURL(path.join(root, 'match-day/teams.mjs')));
   const counts = `// Made by scripts/sync-plays.mjs for the emails. The plays and their sports are counted when an email is sent.\nmodule.exports = { courts: ${Object.keys(COURT_SVGS).filter(id => id !== 'whiteboard').length}, matchDaySports: ${Object.keys(MATCH_DAY).length} };\n`;
   const made = [...out, ...home, ['netlify/functions/_counts.js', counts], [PE_FILE, pe], ...pages, [QUIZ_FILE, quizPage(root)]].map(([f, text]) => [f, counted(text, plays)]), known = new Set(made.map(([f]) => path.normalize(f)));
-  return [...made, ...textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).filter(([, text]) => counted(text, plays) !== text).map(([f, text]) => [f, counted(text, plays)])];
+  const rest = textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).map(([f, was]) => [f, was, counted(WITH_PRICES.includes(path.normalize(f)) ? pricesIn(root, was) : was, plays)]);
+  return [...made, ...rest.filter(([, was, text]) => text !== was).map(([f, , text]) => [f, text])];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
