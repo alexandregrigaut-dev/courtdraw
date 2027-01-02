@@ -42,9 +42,9 @@ const SAMPLE = JSON.parse(read('lessons/data/basketball/pass-and-move.json')), c
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
 
 let browser;
-async function open(size, { still = false, at = AT, base = BASE, before = async () => {}, until = 'load' } = {}) {
-  const [width, height] = SCREENS[size], touch = size !== 'computer';
-  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: still ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
+async function open(size, { still = false, at = AT, base = BASE, before = async () => {}, until = 'load', more = {} } = {}) {
+  const [width, height] = Array.isArray(size) ? size : SCREENS[size], touch = size !== 'computer';
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: still ? 'reduce' : 'no-preference', serviceWorkers: 'block', ...more });
   await ctx.route(u => u.origin !== BASE && u.origin !== base, r => r.abort());
   await before(ctx); const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
   await page.goto(base + at, { waitUntil: until });
@@ -57,6 +57,7 @@ const close = async ({ ctx, page }) => { same(page.wrong, [], 'errors on the pag
 once('every page is the one that the script makes from its data', () => {
   assert(made.length > 0, 'no lesson');
   for (const [f, text] of made) assert(fs.existsSync(path.join(ROOT, f)) && read(f) === text, `${f} is old: node scripts/lesson-pages.mjs`);
+  const there = fs.readdirSync(path.join(ROOT, 'lessons'), { recursive: true }).filter(f => f.endsWith('.html')).map(f => `lessons/${f}`).sort(); same(there, made.map(([f]) => f).sort(), 'a page that the script no longer makes');
 });
 const data = f => JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json')));
 once('the words are the same in every lesson, each one works alone, and American readers find theirs once', () => {
@@ -150,21 +151,25 @@ once('numbers stand on no player and no ball', () => {
   }
 });
 
-// ── Not open yet ──
-once('while the switch is off nothing leads to a lesson, and search engines stay away', () => {
-  for (const [f, text] of made) if (f.startsWith('lessons/test/')) assert(/content="noindex/.test(text) && text.includes('/404.html'), `${f} is open`);
-  if (LIVE) return;
-  for (const [f, text] of made) assert(/<meta name="robots" content="noindex/.test(text) && !/rel="canonical"/.test(text), f);
-  const all = (dir = '.') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|lessons|\.)/.test(f.name) ? [] : f.isDirectory() ? all(path.join(dir, f.name)) : /\.(html|xml|txt|js|toml|json)$/.test(f.name) ? [path.join(dir, f.name)] : []));
-  const links = all().filter(f => /["'(>]\s*(https:\/\/courtdraw\.app)?\/lessons\//.test(read(f))); same(links, [], 'these lead to the lessons');
+// ── Open ──
+once('search engines find every lesson, and neither the test page nor the part that is Pro', () => {
+  assert(LIVE, 'the switch is off'); const map = [...read('sitemap.xml').matchAll(/<loc>https:\/\/courtdraw\.app(\/lessons\/[^<]*)/g)].map(m => m[1]).sort(), at = f => `/${f.replace('index.html', '')}`;
+  const hidden = f => f.startsWith('lessons/test/') || f.endsWith('rest.html');
+  for (const [f, text] of made) { same(/<meta name="robots" content="noindex/.test(text), hidden(f), `${f}: noindex`); same(text.includes(`<link rel="canonical" href="https://courtdraw.app${at(f)}" />`), !hidden(f), `${f}: canonical`); }
+  same(map, made.filter(([f]) => !hidden(f)).map(([f]) => at(f)).sort(), 'the sitemap');
 });
-test('on courtdraw.app a lesson does not open', async () => {
-  if (LIVE) return;
+once('the homepage, the page for PE teachers and the app lead to the lessons, and name them in the right list', () => {
+  const pages = ['index.html', 'pe-teachers/index.html'], count = LESSONS.length, free = [...PRO_ON.get(LIST).matchAll(/free-tag/g)].length;
+  for (const f of [...pages, 'courtdraw-app.html', 'llms.txt']) { const text = read(f); assert(/(href="|\()(https:\/\/courtdraw\.app)?\/lessons\/["#)]/.test(text), `${f} has no link`); for (const m of text.matchAll(/(?:"|\()(?:https:\/\/courtdraw\.app)?\/(lessons\/[^"#)]*)/g)) assert(fs.existsSync(path.join(ROOT, m[1], 'index.html')), `${f}: ${m[1]}`); }
+  for (const f of pages) { const [, a, b] = read(f).split('<div class="plans">')[1].split(/<h3 class="plan-name">/); assert(a.includes(`<li>${free} ready-made PE lessons</li>`) && b.includes(`<li>All ${count} ready-made PE lessons</li>`), `${f}: the lists`); }
+  assert(read('courtdraw-app.html').includes(`All ${count} ready-made PE lessons`), 'the list in the app');
+  for (const a of read('pe-teachers/index.html').matchAll(/href="\/(lessons\/\w+\/[^"]*)"/g)) assert(!PRO_ON.has(`${a[1]}rest.html`), `${a[1]} is not free`);
+});
+test('on courtdraw.app a lesson opens, and the test page does not', async () => {
   const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
-  for (const host of ['courtdraw.app', 'www.courtdraw.app']) {
-    await ctx.route(u => u.hostname === host, r => { const p = new URL(r.request().url()).pathname, f = path.join(ROOT, p.replace(/\/$/, '/index.html')); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'text/plain' }) : r.fulfill({ status: 404, body: '' }); });
-    await page.goto(`https://${host}${AT}`).catch(() => {}); await page.waitForURL(`https://${host}/404.html`, { timeout: 8000 });
-  }
+  await ctx.route('**', r => { const u = new URL(r.request().url()), f = path.join(ROOT, u.pathname.replace(/\/$/, '/index.html')); return u.hostname === 'courtdraw.app' && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'text/plain' }) : r.fulfill({ status: 404, body: '' }); });
+  for (const at of ['/lessons/', AT, LOCKED]) { await page.goto(`https://courtdraw.app${at}`); await page.waitForTimeout(300); same(page.url(), `https://courtdraw.app${at}`, 'where it leads'); assert(await page.locator('h1').first().isVisible(), at); }
+  await page.goto('https://courtdraw.app/lessons/test/three-courts/').catch(() => {}); await page.waitForURL('https://courtdraw.app/404.html', { timeout: 8000 });
   await ctx.close();
 });
 
@@ -250,7 +255,7 @@ for (const size of Object.keys(SCREENS)) test(`${size}: the class sees every par
     if (p.drawing) { await page.waitForSelector('.sr-stage > svg'); const part = await page.evaluate(() => { const s = document.querySelector('.sr-stage > svg').getBoundingClientRect(), b = document.querySelector('.sr-stage').getBoundingClientRect(); return [Math.max(s.width / b.width, s.height / b.height), s.width <= b.width + 1 && s.height <= b.height + 1]; }); assert(part[0] > 0.98 && part[1], `${p.name}: ${part}`); }
     await page.click('.sr-next');
   }
-  same(await page.locator('.sr-done').textContent(), 'Done: 6 blocks, 45 minutes', 'the end'); await page.click('.sr-next'); await page.waitForFunction(() => !document.querySelector('#session-run.open'));
+  same([await page.locator('.sr-done').textContent(), await page.locator('.sr-next').innerText(), await page.locator('.sr-close').isVisible()], ['Done: 6 blocks, 45 minutes', 'Close', false], 'the end'); await page.click('.sr-next'); await page.waitForFunction(() => !document.querySelector('#session-run.open')); same(await page.evaluate(() => document.activeElement.id), 'show', 'the focus afterwards');
   same(await page.evaluate(() => Object.keys(localStorage)), [], 'something was kept'); await close(o);
 });
 test('the class view moves the drawing, and the page behind it rests', async () => {
@@ -293,7 +298,9 @@ once('every lesson says its number and leads to the next one, the last one to th
   for (const [i, f] of order.entries()) for (const [set, name] of [[new Map(ALL_OPEN), 'open'], [PRO_ON, 'Pro']]) {
     const text = set.get(f), d = data(f), to = order[i + 1]; assert(new RegExp(`class="kicker">[A-Z][a-z]+(?: .soccer.)?, lesson ${d.no} of 4<`).test(text), `${f}: its number`);
     const [href, words] = go(text); same(href, to ? at(to) : '/lessons/', `${f}, ${name}: the next one`); assert(to ? words.includes(`lesson ${data(to).no}, ${esc(data(to).name)}`) : words === 'All lessons', `${f}: ${words}`);
-    same(/of every sport come with <a href="\/#pricing">Pro/.test(text), name === 'Pro' && d.no === 1, `${f}, ${name}: the line about Pro`);
+    same(/of every sport come with <a href="\/pe-teachers\/#pro-plan">Pro/.test(text), name === 'Pro' && d.no === 1, `${f}, ${name}: the line about Pro`);
+    const nav = text.match(/<nav class="next"[\s\S]*?<\/nav>/)[0], free = order.filter(x => data(x).no === 1).length - 1; same(/<\/span><\/a>/.test(nav) && nav.includes('<span class="pro">Pro</span></a>'), name === 'Pro' && !!to && data(to).no > 1, `${f}, ${name}: the sign at the next one`);
+    same(nav.includes(`<a class="btn" href="/lessons/#free">${free} more free lessons</a>`), name === 'Pro' && d.no === 1, `${f}, ${name}: the other free ones`); same(free, 4, 'free ones');
   }
   same(order.filter(f => data(f).no === 1).map(f => f.split('/')[2]), ['pass-and-move', 'stop-look-pass', 'catch-throw-move', 'racket-and-ball', 'paddle-and-kitchen'], 'the first ones');
 });
@@ -322,7 +329,25 @@ test('the class view from 1000 pixels: large words, nothing cut, and the sentenc
     }
     await close({ ctx, page });
   }
-  for (const size of ['iPhone', 'iPad']) { const o = await open(size); await o.page.click('#show'); await o.page.waitForSelector('#session-run.open .sr-stage svg'); assert(!await o.page.locator('.sr-step').isVisible(), `${size}: it was to stay as it is`); await close(o); }
+  { const o = await open('iPhone'); await o.page.click('#show'); await o.page.waitForSelector('#session-run.open .sr-stage svg'); assert(!await o.page.locator('.sr-step').isVisible(), 'iPhone: it was to stay as it is'); await close(o); }
+});
+
+test('the class view on an iPad held upright: the sentence of the step under the drawing, larger words, nothing cut', async () => {
+  await Promise.all([[768, 954], [820, 1106], [1024, 1292]].map(async ([width, height]) => {
+    const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); await ctx.route(u => u.origin !== BASE, r => r.abort());
+    for (const at of ['pickleball/serve-and-two-bounces', 'volleyball/the-overhead-pass', 'football/two-against-one', 'volleyball/three-touches']) {
+      const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
+      await page.goto(`${BASE}/lessons/${at}/`); await page.click('#show'); const says = JSON.parse(await page.locator('#lesson').textContent()).parts.map(p => (p.says || []).map(s => s.say).sort((a, b) => b.length - a.length)[0]);
+      for (const [i, longest] of says.entries()) {
+        await page.waitForFunction(n => document.querySelector('.sr-at')?.textContent.startsWith(n), `${i + 1}`);
+        const got = await page.evaluate(t => { const $ = q => document.querySelector(q), size = q => parseFloat(getComputedStyle($(q)).fontSize); if (t) $('.sr-step').textContent = t; const s = $('.sr-step').getBoundingClientRect(), d = $('.sr-stage').getBoundingClientRect();
+          return { cut: ['.sr-name', '.sr-note', '.sr-say', '.sr-text'].filter(q => { const e = $(q); return e.scrollHeight > e.clientHeight + 4 || e.scrollWidth > e.clientWidth + 1; }), low: !!t && !(s.height > 40 && s.top >= d.bottom && s.top < d.bottom + 30), small: !!t && !(size('.sr-step') >= 28 && size('.sr-note') >= 26) }; }, longest);
+        same(got, { cut: [], low: false, small: false }, `${width} x ${height}, ${at}, block ${i + 1}`); await page.keyboard.press('ArrowRight');
+      }
+      assert(!page.wrong.length, page.wrong.join()); await page.close();
+    }
+    await ctx.close();
+  }));
 });
 
 // ── Free and Pro ── with the setting on.
@@ -339,7 +364,7 @@ const locked = (user, more = {}) => open(more.size || 'iPhone', { at: LOCKED, ba
 once('with the setting for Pro on, the first lesson of a sport is complete and the others keep the rest out of the page', () => {
   for (const [f, text] of LESSONS) {
     const lesson = JSON.parse(read(f.replace('lessons/', 'lessons/data/').replace('/index.html', '.json'))), now = PRO_ON.get(f), rest = PRO_ON.get(f.replace('index.html', 'rest.html'));
-    if (lesson.no === 1) { same(now.replace(/<p class="small">This lesson is free\..*?<\/p>/, '') === text, true, `${f} without the line about Pro is the same`); assert(!rest, `${f} has a rest`); continue; }
+    if (lesson.no === 1) { same(now.replace(/ <span class="pro">Pro<\/span>(<\/a>)<a class="btn" href="\/lessons\/#free">.*?<\/a><p class="small">This lesson is free\..*?<\/p>/, '$1') === text, true, `${f} without the line about Pro is the same`); assert(!rest, `${f} has a rest`); continue; }
     for (const p of lesson.parts) { assert(now.includes(esc(p.name)), `${f}: ${p.name} is not in the order`); for (const s of p.steps || []) { const there = esc(s.text); same(now.includes(there), p.kind === 'warmup', `${f}, ${p.name}: ${there}`); assert(rest.includes(there), `${f}: not in the rest: ${there}`); } }
     assert(/noindex/.test(rest) && rest.includes("location.replace('./')"), `${f}: the rest opens by itself`);
   }
@@ -348,9 +373,23 @@ once('with the setting for Pro on, the first lesson of a sport is complete and t
 for (const size of Object.keys(SCREENS)) test(`Pro, ${size}: who is not signed in sees the warm-up and what Pro gives, and nothing more is loaded`, async () => {
   const o = await locked(undefined, { size }), { page, ctx } = o; same(await drawings(page), 1, 'drawings'); same(await wide(page), 0, 'too wide');
   for (const q of BUTTONS) { await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await page.click(q); await page.waitForFunction(() => document.activeElement.closest('#pro')); }
-  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/#pricing', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
+  same(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href'))), ['/login.html?checkout=proMonthly', '/pe-teachers/#pro-plan', `/login.html?next=${encodeURIComponent(LOCKED)}`, '/lessons/basketball/pass-and-move/'], 'where the links lead');
   same(await page.evaluate(() => [...document.querySelectorAll('.order a, .screen .btn')].filter(a => a.getBoundingClientRect().height < 44 || a.hash && !document.querySelector(a.hash) && a.pathname === location.pathname).length), 0, 'small buttons or links to nowhere');
   same(ctx.asked, [], 'Firebase was loaded'); await close(o);
+});
+test('Pro: what the lesson says about the price is what the price block says, in the currency of the visitor, and the other free lessons are one tap away', async () => {
+  const home = read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0];
+  for (const [zone, money] of [['Europe/Budapest', 'EUR'], ['Europe/London', 'GBP'], ['America/Chicago', 'USD'], ['America/Toronto', 'CAD'], ['Australia/Sydney', 'AUD'], ['Pacific/Auckland', 'AUD'], ['Asia/Tokyo', 'EUR']]) {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, timezoneId: zone, serviceWorkers: 'block' }), page = await ctx.newPage(); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message)); await ctx.route(u => u.origin !== PRO_BASE, r => r.abort());
+    const [, sign, month, year] = home.match(new RegExp(`${money}: \\{ symbol: '([^']+)', proMonthly: (\\d+), proYearly: (\\d+)`)), about = money === 'EUR' ? '' : 'about ';
+    await page.goto(PRO_BASE + LOCKED); const line = page.locator('.pro-price'), says = `Pro: 7 days free, then ${about}${sign}${month} a month or ${about}${sign}${year} a year.`, day = new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone }); same(await line.textContent(), `You need a card. ${sign}0 today, then ${about}${sign}${month} every month from ${day}. Cancel anytime. We e-mail you 3 days before.`, zone);
+    const y = async q => (await page.locator(q).boundingBox()).y; assert(await y('#pro .main') < await y('.pro-price') && await y('.pro-price') < await y('.pro-more'), 'button, line, and the quiet links under it'); same(await wide(page), 0, 'too wide');
+    await page.goto(`${PRO_BASE}/pe-teachers/`); assert((await page.textContent('#price-lines')).startsWith(says), `${zone}: the price block says ${await page.textContent('#price-lines')}`); await close({ ctx, page });
+  }
+  for (const size of Object.keys(SCREENS)) {
+    const o = await open(size, { at: AT, base: PRO_BASE }), { page } = o; await page.click('.next a[href$="#free"]'); await page.waitForURL(/#free$/); same(await page.locator('.card:visible .what').allTextContents(), Array(5).fill('Lesson 1 Free'), size); same(await page.locator('.sports [aria-current]').textContent(), 'Free', size); same(await wide(page), 0, `${size}: too wide`);
+    await page.click('.sports a >> text=All'); same(await page.locator('.card:visible').count(), 20, 'all again'); await page.click('.sports a >> text=Tennis'); same(await page.locator('.card:visible').count(), 4, 'one sport'); await close(o);
+  }
 });
 test('Pro: on every width of a phone the buttons stay on the page of a lesson, and its warm-up starts by itself', async () => {
   const o = await locked(), { page } = o;
@@ -391,6 +430,32 @@ test('"Print" gives one page, on A4 and on Letter, with every drawing', async ()
   for (const [paper, w, h] of [['A4', 210, 297], ['Letter', 215.9, 279.4]]) { await page.setViewportSize({ width: Math.floor((w - 22) * 96 / 25.4), height: 900 }); const high = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height * 25.4 / 96); assert(high < h - 20 - 12, `${paper}: ${Math.round(high)} mm of ${h - 20}`); }
   if (browser.browserType().name() === 'chromium') for (const format of ['A4', 'Letter']) { const pdf = (await page.pdf({ format })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `pages on ${format}`); }
   await close(o);
+});
+
+// The browsers inside Facebook and Instagram, as large as our visitors see them.
+const IN_APP = ['[FBAN/FBIOS;FBAV/490.0.0.0]', 'Instagram 360.0.0.0'].map(app => `Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 ${app}`);
+test('the free lessons inside Facebook and Instagram: on the first screen the words, a drill that moves and the way in', async () => {
+  const ready = page => page.waitForSelector('.picture.ready');   // its script comes after the page
+  const A = page => page.locator('.drill [data-t="0"]').getAttribute('transform'), answered = ctx => ctx.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() })));
+  for (const userAgent of IN_APP) for (const size of [[390, 560], [320, 568]]) for (const before of [undefined, answered]) {
+    if (size[0] === 320 && !before) continue;   // the question takes five lines there
+    const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, before, more: { userAgent } }), { page } = o; await ready(page); const was = await A(page), at = `${size}, ${before ? 'answered' : 'asked'}`;
+    const low = await page.evaluate(() => Math.max(...[...document.querySelectorAll('h1, .goal.for-free, .drill, .do.for-free a')].map(e => e.getBoundingClientRect().bottom))); assert(low <= size[1], `${at}: the last one ends at ${low}`); same(await wide(page), 0, `${at}: too wide`); same(await page.locator('.goal:visible').count(), 1, 'one line');
+    await page.waitForFunction(was => document.querySelector('.drill [data-t="0"]').getAttribute('transform') !== was, was); same(await page.locator('.hero-say .now').count(), 1, 'sentences');
+    await page.click('text="All 20 lessons"'); same(await page.locator('.card:visible').count(), 20, 'all'); assert(!await page.locator('.drill').isVisible(), 'the drill belongs to the free ones'); await page.click('.sports >> text="Free"'); await page.click('text="Open a free lesson"'); await page.waitForURL(u => u.pathname === AT); await close(o);
+  }
+  const o = await open([390, 560], { at: '/lessons/#free', base: PRO_BASE, still: true }); await ready(o.page); const was = await A(o.page); await o.page.waitForTimeout(1200); same(await A(o.page), was, 'reduced motion'); await close(o);
+  for (const size of Object.keys(SCREENS)) { const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, still: true }); same(await o.page.evaluate(() => { const r = e => e.getBoundingClientRect(), g = r(document.getElementById('hero-again')); return [...document.querySelectorAll('.drill [data-t]')].filter(t => { const q = r(t); return g.left < q.right - 2 && g.right > q.left + 2 && g.top < q.bottom - 2 && g.bottom > q.top + 2; }).length; }), 0, `${size}: players under the button`); same(await wide(o.page), 0, `${size}: too wide`); await close(o); }
+});
+test('inside Facebook and Instagram "Print" sends the lesson to the computer: the share window, else the link is copied', async () => {
+  const no = name => `Promise.reject(new DOMException('no', '${name}'))`, fake = (share, copy) => `window.got = []; Object.defineProperty(navigator, 'share', { value: ${share && `d => { got.push(d.url); return ${share}; }`} }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { got.push('copy ' + t); return ${copy || 'Promise.resolve()'}; } } }); window.print = () => got.push('print');`, URL_OF = at => `https://courtdraw.app${at}`;
+  for (const userAgent of IN_APP) for (const [share, got, says] of [['Promise.resolve()', [URL_OF(AT)], ''], [no('AbortError'), [URL_OF(AT)], ''], [no('NotAllowedError'), [URL_OF(AT), `copy ${URL_OF(AT)}`], 'Link copied. Paste it into a message to yourself.'], [undefined, [`copy ${URL_OF(AT)}`], 'Link copied. Paste it into a message to yourself.']]) {
+    const o = await open([390, 560], { base: PRO_BASE, more: { userAgent }, before: ctx => ctx.addInitScript(fake(share)) }), { page } = o; same(await page.locator('#print').textContent(), 'Send to my computer to print', 'the button'); same(await wide(page), 0, 'too wide');
+    await page.click('#print'); await page.waitForFunction(n => got.length === n, got.length); if (says) await page.waitForFunction(t => document.querySelector('.plan-says')?.textContent === t, says); same(await page.evaluate(() => got), got, String(share)); await close(o);
+  }
+  // A lesson of Pro: who has no Pro is led to what Pro gives, who has it sends the lesson.
+  const more = { userAgent: IN_APP[1] }; let o = await open([390, 560], { at: LOCKED, base: PRO_BASE, more, before: visitor() }); same(await o.page.locator('#print').textContent(), 'Send to my computer to print Pro', 'the button'); await o.page.click('#print'); await o.page.waitForFunction(() => document.activeElement.closest('#pro')); await close(o);
+  o = await open([390, 560], { at: LOCKED, base: PRO_BASE, more, before: async ctx => { await visitor({ plan: 'pro' })(ctx); await ctx.addInitScript(fake('Promise.resolve()')); } }); await o.page.waitForFunction(() => document.querySelectorAll('.board').length === 5); await o.page.click('#print'); same(await o.page.evaluate(() => got), [URL_OF(LOCKED)], 'with Pro'); await close(o);
 });
 
 let passed = 0, failed = 0;
