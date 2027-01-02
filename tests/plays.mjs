@@ -24,7 +24,7 @@ const { pageOf, HANDS_OFF, SPORTS } = require(path.join(ROOT, 'scripts/play-page
 // ALL: every page. PAGES: those with a play that moves. What the three pages of the rotations have on top is in rotation.mjs.
 const { AD } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/ad-pages.mjs')));
 const load = async () => ({ ALL: require(path.join(ROOT, 'scripts/play-pages-data.js')).PLAY_PAGES, ...await import(path.join(ROOT, 'scripts/play-pages.mjs')) });
-const { ALL, movesOf, looksOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
+const { ALL, relatedOf, movesOf, looksOf } = await load().catch(e => ({ ALL: [], movesOf: () => { throw e; }, why: e }));
 const PAGES = ALL.filter(p => p.beats), PLAYS_OF = p => ALL.filter(x => x.sport === p.sport), ON_TOP = PAGES.filter(p => !p.rotation), byPage = id => ALL.find(p => p.id === id);
 // Two in every sport move on their page, the others in the app (two-free-plays.mjs, watch-window.mjs).
 const { FREE_MOVES } = require(path.join(ROOT, 'scripts/play-pages-data.js')), MOVING = PAGES.filter(p => FREE_MOVES.includes(p.id));
@@ -181,7 +181,7 @@ test('the page leads to its sport, to its other plays, and once into the board',
     const m = mainOf(read(file(p)));
     assert(all(m, /href="\/app([^"]*)"/g).filter(a => a !== `?training=1&add=${p.id}`).join() === `${p.rotation && p.beats ? `?play=${p.id},` : ''}${p.rotation === '5-1' || MOVING.includes(p) ? '' : `?play=${p.id}&watch=1,`}?play=${p.id}`, `${p.id}: ${all(m, /href="\/app([^"]*)"/g)}`);
     assert(m.includes(`href="/${p.sport}-tactics-board/"`), `${p.id}: sport`);
-    for (const id of p.related) { const own = ALL.find(x => x.id === id); assert(m.includes(`href="${own ? address(own) : `/play/${id}`}"`), `${p.id}: ${id}`); }
+    for (const id of relatedOf(p)) { const own = ALL.find(x => x.id === id); assert(m.includes(`href="${own ? address(own) : `/play/${id}`}"`), `${p.id}: ${id}`); }
     assert(words(m).includes('Free, no account needed'), `${p.id}: free`);
   }
 });

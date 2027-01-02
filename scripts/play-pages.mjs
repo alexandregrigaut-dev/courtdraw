@@ -323,11 +323,13 @@ ${page.mistakes.map(m => `      <p><strong>${esc(m.wrong)}</strong> ${esc(m.fix)
     </div>
   </div>
 </section>`;
+// A play that answers another one (pair) stands first on its page, and the other one on this.
+export const relatedOf = (page, pages = PLAY_PAGES) => [...new Set([...(page.pair ? [page.pair] : []), ...pages.filter(p => p.pair === page.id).map(p => p.id), ...page.related])].slice(0, page.related.length);
 const nextOf = (page, byId) => `<section class="pl-next">
   <div class="container">
     <h2>${page.related.length > 1 ? `More ${esc(SPORTS[page.sport])} Plays` : `Another ${esc(SPORTS[page.sport])} Play`}</h2>
     <div class="plays-grid">
-${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description); }).join('\n')}
+${relatedOf(page).map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description); }).join('\n')}
     </div>
     <p class="pl-links"><a href="/${page.sport}-tactics-board/">${esc(SPORTS[page.sport])} tactics board</a> · <a href="/plays/">All plays, step by step</a></p>
   </div>
@@ -446,8 +448,8 @@ export function playPages(root, frame) {
   const pictures = new Set(PLAY_PAGES.flatMap(p => [p.id, ...p.related])); for (const id of pictures) out.push([cardFile(id), cardSvg(byId(id), PLAY_PAGES.find(p => p.id === id))]);
 
   const map = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').replace(/\n {2}<!-- plays:[\s\S]*?<!-- \/plays -->/, '');
-  const entry = (at, much) => `\n  <url>\n    <loc>${SITE}${at}</loc>\n    <lastmod>${UPDATED}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${much}</priority>\n  </url>`;
-  out.push(['sitemap.xml', map.replace(/\n<\/urlset>/, `\n  <!-- plays: scripts/play-pages.mjs -->${entry('/plays/', '0.8')}${PLAY_PAGES.map(p => entry(addressOf(p), '0.8')).join('')}\n  <!-- /plays -->\n</urlset>`)]);
+  const newest = PLAY_PAGES.map(p => p.since || UPDATED).sort().at(-1), entry = (at, much, day) => `\n  <url>\n    <loc>${SITE}${at}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${much}</priority>\n  </url>`;
+  out.push(['sitemap.xml', map.replace(/\n<\/urlset>/, `\n  <!-- plays: scripts/play-pages.mjs -->${entry('/plays/', '0.8', newest)}${PLAY_PAGES.map(p => entry(addressOf(p), '0.8', p.since || UPDATED)).join('')}\n  <!-- /plays -->\n</urlset>`)]);
   return out;
 }
 
@@ -456,7 +458,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv.includes(
   fs.mkdirSync(dir, { recursive: true });
   const want = new Set();
   for (const p of PLAY_PAGES) {
-    const play = plays.find(x => x.id === p.id), file = pictureOf(p, play); want.add(path.basename(file));
+    const play = plays.find(x => x.id === p.id), file = pictureOf(p, play); want.add(path.basename(file)); if (fs.existsSync(path.join(ROOT, file))) continue;   // the name says what is in it
     await tab.setContent(pictureHtml(p, play)); await tab.screenshot({ path: path.join(ROOT, file), type: 'jpeg', quality: 86 });
   }
   for (const f of fs.readdirSync(dir)) if (!want.has(f)) fs.unlinkSync(path.join(dir, f));
