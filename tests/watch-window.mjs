@@ -141,7 +141,7 @@ const look = page => page.evaluate(() => {
 });
 for (const size of Object.keys(SCREENS)) test(`${size}: every play is on one screen, at the start and after every step, and nothing jumps`, async () => {
   const { ctx, page } = await open(size, { still: true }), bad = [], phone = PHONES[size] || FLAT[size];
-  for (const p of PAGES) {
+  for (const p of PAGES.filter(p => !process.env.SINCE || p.since === process.env.SINCE)) {   // SINCE=2027-01-14: only the plays of that day, for scripts/new-plays.mjs
     await watch(page, p.id); let first;
     for (let k = 0; k <= p.beats.length; k++) {
       if (k) await press(page, page.locator('#ww-next'));

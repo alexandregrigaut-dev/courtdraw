@@ -147,6 +147,15 @@ test('the picture is cut closer only where the labels would be too small, and tw
 test('the ball stays inside the picture', () => {
   for (const [x, y] of [[960, 300], [40, 300], [500, 570], [500, 30], [965, 570], [500, 563.5]]) { const play = { tokens: [{ team: 'blue', pct: [x / 1000, y / 600] }] }, [dx, dy] = ballBeside(play, { ball: [x, y], beats: [] }, 1, [0, 0, 1000, 600]) || [22, 22]; assert(x + dx >= 13 && x + dx <= 987 && y + dy >= 13 && y + dy <= 587, `${x},${y}: the ball is at ${x + dx},${y + dy}`); }
 });
+test('the ball is never more than a third under its own player, however narrow it is', () => {
+  const at = (team, label, x, y) => ({ team, label, pct: [x / 1000, y / 600] });
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, ring = [0, 1, 2, 3, 4, 5].map(i => at('red', String(i), 300 + 59 * Math.cos(a + i * Math.PI / 3), 300 + 59 * Math.sin(a + i * Math.PI / 3))), [x, y] = ballBeside({ tokens: [at('blue', 'A', 300, 300), ...ring] }, { ball: [300, 300], beats: [] }) || [22, 22]; assert(Math.hypot(x, y) > 27, `turned ${k}: ${x},${y}, ${Math.hypot(x, y).toFixed(1)} from its player`); }
+});
+test('the labels can be read in the watch window of a small phone too, or the two who stand too close are named', () => {
+  const at = (team, label, x, y) => ({ team, label, pct: [x / 1000, y / 600] }), play = (...tokens) => ({ courtId: 'rugby_union', tokens, objects: [{ type: 'arrow', color: '#fbbf24', points: [tokens[0].pct, tokens.at(-1).pct].map(([x, y]) => [x * 1000, y * 600]) }] }), beats = [{ steps: [{ do: [0] }] }];
+  // The window of a phone 375 wide has 350 for the height of the court, the page has 385.
+  const field = play(at('blue', '10', 80, 300), at('red', '8', 146, 300), at('red', '15', 920, 300)), a = cutOf(field, { beats }); assert(!a.small, JSON.stringify(a)); assert(/blue 10 and red 8 62/.test(cutOf(play(at('blue', '10', 80, 300), at('red', '8', 142, 300), at('red', '15', 920, 300)), { beats }).small), '62 apart is too close');
+});
 test('the sitemap says when a play is new, and the scripts have the number of the plays', async () => {
   const map = file('sitemap.xml'), { PLAY_PAGES, UPDATED, addressOf } = dataOf(NOW.data), day = PLAY_PAGES.map(p => p.since || UPDATED).sort().at(-1), on = at => map.match(new RegExp(`<loc>https://courtdraw.app${at}</loc>\\s*<lastmod>([^<]*)`))[1];
   for (const p of PLAY_PAGES) same(on(addressOf(p)), p.since || UPDATED, p.id); same(on('/plays/'), day, '/plays/');
