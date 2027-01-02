@@ -22,8 +22,9 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Match Day, with a line-up on a pitch and the changes of a match" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <link rel="icon" href="/match-day/app/icons/small-v2.svg" type="image/svg+xml">
+  <link rel="icon" href="/match-day/app/icons/favicon-v2-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/match-day/app/icons/apple-touch-icon-v2.png" />
   <meta name="theme-color" content="#0a1628" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,7 +43,7 @@ h1:focus, h2:focus { outline: none; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; padding: 4px 14px; }
 .top a { display: flex; align-items: center; min-width: 44px; min-height: 48px; }
-.top svg { display: block; width: 34px; height: 34px; }
+.top img { display: block; }
 .top h1, .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
 #undo { margin-left: auto; min-height: 48px; padding: 0 12px; font-weight: 700; border-radius: 12px; }
 #undo:disabled { color: #8a9bb3; cursor: default; }
@@ -430,19 +431,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; color: v
 </head>
 <body data-step="match" data-for="futsal">
 <header class="top">
-  <a href="/" aria-label="CourtDraw, home"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="28" height="28" rx="6" fill="#3b82f6"/>
-          <rect x="2" y="8.5" width="24" height="11" rx="1" fill="#1d4ed8"/>
-          <rect x="2" y="8.5" width="24" height="11" rx="1" stroke="white" stroke-width="0.9"/>
-          <line x1="14" y1="8.5" x2="14" y2="19.5" stroke="white" stroke-width="0.9"/>
-          <line x1="7.5" y1="9.8" x2="7.5" y2="18.2" stroke="white" stroke-width="0.75"/>
-          <line x1="20.5" y1="9.8" x2="20.5" y2="18.2" stroke="white" stroke-width="0.75"/>
-          <line x1="2" y1="9.8" x2="26" y2="9.8" stroke="white" stroke-width="0.75"/>
-          <line x1="2" y1="18.2" x2="26" y2="18.2" stroke="white" stroke-width="0.75"/>
-          <line x1="7.5" y1="14" x2="20.5" y2="14" stroke="white" stroke-width="0.75"/>
-          <line x1="2" y1="14" x2="2.7" y2="14" stroke="white" stroke-width="0.75"/>
-          <line x1="26" y1="14" x2="25.3" y2="14" stroke="white" stroke-width="0.75"/>
-        </svg></a>
+  <a href="/" aria-label="CourtDraw, home"><img src="/match-day/app/icons/icon-v2.svg" alt="" width="34" height="34"></a>
   <p class="brand">Match Day</p>
   <button type="button" id="undo" disabled>Undo</button>
 </header>
@@ -2608,7 +2597,7 @@ function sheetIsOut() {
 if (mayInstall) {
   const icon = $('offer-icon');
   icon.onload = () => offerInstall(true);
-  const ask = () => { icon.src = `${isApp ? '' : APP}/icons/icon-192.png`; };
+  const ask = () => { icon.src = `${isApp ? '' : APP}/icons/icon-v2-192.png`; };
   if (document.readyState === 'complete') ask(); else addEventListener('load', ask);
   if (isApp) watchInstall(() => offerInstall(true), () => { offerInstall(false); tell('Match Day is on your home screen now.'); });
 }

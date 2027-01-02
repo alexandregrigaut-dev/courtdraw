@@ -61,18 +61,38 @@ function serve(address) {
 const fileOf = address => { const x = serve(address); return x.to ? `${x.status} ${x.to}` : x.file && path.relative(ROOT, x.file); };
 
 test('the address of the app has what the app needs, and nothing else of the site', () => {
-  for (const [at, want] of [['/', 'match-day/app/index.html'], ['/install', 'match-day/app/install.html'], ['/manifest.json', 'match-day/app/manifest.json'], ['/sw.js', 'match-day/app/sw.js'], ['/icons/icon-192.png', 'match-day/app/icons/icon-192.png'], ['/src/privacy-choice.js', 'src/privacy-choice.js'],
+  for (const [at, want] of [['/', 'match-day/app/index.html'], ['/install', 'match-day/app/install.html'], ['/manifest.json', 'match-day/app/manifest.json'], ['/sw.js', 'match-day/app/sw.js'], ['/icons/icon-v2-192.png', 'match-day/app/icons/icon-v2-192.png'], ['/icons/icon-192.png', 'match-day/app/icons/icon-192.png'], ['/src/privacy-choice.js', 'src/privacy-choice.js'],
     ['/privacy', '302 https://courtdraw.app/privacy'], ['/match-chart', '302 https://courtdraw.app/match-chart'], ['/app', '302 https://courtdraw.app/app'], ['/match-day/', '302 https://courtdraw.app/match-day/'], ['/login.html', '302 https://courtdraw.app/login.html']]) same(fileOf(APP + at), want, at);
   for (const [at, want] of [['/', 'index.html'], ['/sw.js', 'sw.js'], ['/manifest.json', 'manifest.json'], ['/match-day/', 'match-day/index.html'], ['/match-day', '301 /match-day/'], ['/install', null]]) same(fileOf(SITE + at), want, `courtdraw.app${at}`);
 });
 
 const sizeOf = f => { const b = fs.readFileSync(path.join(ROOT, f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-test('the manifest is one of its own, and its icons are the icon of CourtDraw with another name', () => {
+const ICONS = 'match-day/app/icons', SIZES = [['icon-v2-192.png', 192], ['icon-v2-512.png', 512], ['maskable-v2-512.png', 512], ['apple-touch-icon-v2.png', 180], ['favicon-v2-32.png', 32]];
+test('the manifest is one of its own, and the icons have new names; the first names give the same pictures', () => {
   const m = JSON.parse(read('match-day/app/manifest.json')); same([m.id, m.start_url, m.scope, m.display, m.name, m.short_name], ['/', '/', '/', 'standalone', 'Match Day', 'Match Day'], 'manifest');
-  for (const i of m.icons) same(sizeOf(serve(APP + i.src).file.slice(ROOT.length + 1)).join('x'), i.sizes, i.src);
-  same(m.icons.map(i => i.purpose), ['any', 'any', 'maskable'], 'purposes'); same([sizeOf('match-day/app/icons/apple-touch-icon.png'), sizeOf('match-day/app/icons/favicon-32.png')], [[180, 180], [32, 32]], 'the other sizes');
-  const bare = f => read(f).replace(/<!-- App name[\s\S]*?(<text[\s\S]*?<\/text>|<path[^>]*>)/, ''); assert(bare('match-day/app/icons/icon.svg') === bare('assets/icons/icon.svg') && !/<text/.test(read('match-day/app/icons/icon.svg')), 'another drawing, or letters that need a font');
+  for (const i of m.icons) { same(sizeOf(serve(APP + i.src).file.slice(ROOT.length + 1)).join('x'), i.sizes, i.src); assert(i.src.includes('-v2'), `${i.src} is a name that phones know already`); }
+  same(m.icons.map(i => i.purpose), ['any', 'any', 'maskable'], 'purposes'); for (const [f, size] of SIZES) same(sizeOf(`${ICONS}/${f}`), [size, size], f);
+  for (const f of ['icon-v2.svg', ...SIZES.map(s => s[0])]) assert(fs.readFileSync(path.join(ROOT, ICONS, f)).equals(fs.readFileSync(path.join(ROOT, ICONS, f.replace('-v2', '')))), `${f.replace('-v2', '')} shows another picture`);
+  for (const [f, text] of files(ROOT)) { const asked = text.match(/\/icons\/[\w.-]+/g); assert(asked.length > 3 && asked.every(x => x.includes('-v2')), `${f} asks for ${asked.filter(x => !x.includes('-v2'))}`); assert(!text.includes('/assets/icons/'), `${f} shows the icon of CourtDraw`); }
 });
+test('the logo is not the one of CourtDraw, and needs no font', () => {
+  const ours = read('assets/icons/icon.svg'), blue = ours.match(/#[0-9a-f]{6}/g).filter(c => c !== '#ffffff'); assert(blue.length >= 2, blue.join());
+  for (const f of ['icon-v2.svg', 'small-v2.svg']) { const svg = read(`${ICONS}/${f}`); assert(svg.includes('fill="#16a34a"') && !blue.some(c => svg.includes(c)) && !/<text|font/.test(svg), f); }
+});
+test('every size is made from the same drawing', async b => {
+  const p = await b.newPage(); const data = (f, type) => `data:${type};base64,${fs.readFileSync(path.join(ROOT, ICONS, f)).toString('base64')}`;
+  for (const [f, size] of SIZES) {
+    const room = f.startsWith('maskable') ? 0.1 : 0, whole = /maskable|apple/.test(f);
+    // How far the picture is from the drawing, in parts of 255, and its corner.
+    const got = await p.evaluate(async ([png, svg, size, room, whole]) => {
+      const pixels = async draw => { const c = Object.assign(document.createElement('canvas'), { width: size, height: size }), x = c.getContext('2d'); await draw(x); return x.getImageData(0, 0, size, size).data; }, image = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
+      const a = await pixels(async x => x.drawImage(await image(png), 0, 0)), d = await pixels(async x => { if (whole) { x.fillStyle = '#16a34a'; x.fillRect(0, 0, size, size); } const inner = Math.round(size * (1 - room * 2)), at = (size - inner) / 2; x.drawImage(await image(svg), at, at, inner, inner); });
+      let sum = 0; for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - d[i]); return { off: sum / a.length, corner: [...a.slice(0, 4)] };
+    }, [data(f, 'image/png'), data(f.startsWith('favicon') ? 'small-v2.svg' : 'icon-v2.svg', 'image/svg+xml'), size, room, whole]);
+    assert(got.off < 4, `${f} is ${got.off.toFixed(1)} away from the drawing: run node scripts/match-day-icons.mjs`); same(got.corner, whole ? [22, 163, 74, 255] : [0, 0, 0, 0], `${f}, its corner`);
+  }
+  await p.close();
+}, 'browser');
 
 test('the pages are up to date; the one for visitors and Google is still the same address', () => {
   for (const [f, text] of files(ROOT)) assert(read(f) === text, `${f} is old: run node scripts/match-day-page.mjs`);
@@ -282,7 +302,7 @@ const LOCAL = `http://127.0.0.1:${srv.address().port}`;
 test('after one visit the app opens without a connection, on a weak one and when the server is broken, also from the icon of an iPhone', async b => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' }), p = await ctx.newPage(); p.setDefaultTimeout(15000); mode = '';
   await ctx.route(u => u.origin !== LOCAL, r => r.abort());
-  await p.goto(`${LOCAL}/`); await p.evaluate(() => navigator.serviceWorker.ready); await until(p, async () => navigator.serviceWorker.controller && (await (await caches.open((await caches.keys())[0])).keys()).length === 10);
+  await p.goto(`${LOCAL}/`); await p.evaluate(() => navigator.serviceWorker.ready); await until(p, async () => navigator.serviceWorker.controller && (await (await caches.open((await caches.keys())[0])).keys()).length === 11);
   for (mode of ['down', 'broken', 'slow']) { const before = Date.now(); await p.goto(`${LOCAL}/?from=${mode}`); await p.waitForSelector('#names'); assert(Date.now() - before < 9000, `${mode}: ${Date.now() - before} ms`); if (mode !== 'slow') { await p.goto(`${LOCAL}/install`); await p.waitForSelector('h1'); } }
   const line = packTeam(team('9v9', 12)); await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true })); for (mode of ['down', 'broken', 'slow']) { await p.goto('about:blank'); await p.goto(`${LOCAL}/install#t=${line}`); await p.waitForSelector('#carried', { state: 'visible' }); same(await p.evaluate(() => location.pathname + location.hash), '/install', `the icon, ${mode}`); }
   same(await p.evaluate(async () => (await caches.keys()).length), 1, 'one store'); mode = ''; await ctx.close();
@@ -293,7 +313,7 @@ test('who opened the address while it still showed the homepage of CourtDraw get
   await ctx.route(u => u.origin !== LOCAL, r => r.abort());
   await p.goto(`${LOCAL}/`); await until(p, async () => navigator.serviceWorker.controller && await caches.match('/manifest.json')); assert((await p.evaluate(() => caches.keys()))[0].startsWith('courtdraw-'), 'not the worker of CourtDraw'); mode = '';
   await p.goto(`${LOCAL}/`); await p.waitForSelector('#names'); same(await p.evaluate(async () => (await (await fetch(document.querySelector('link[rel="manifest"]').href)).json()).name), 'Match Day', 'the name');
-  await until(p, async () => (await caches.keys()).join() === 'match-day-v2'); mode = 'down'; await p.goto(`${LOCAL}/`); await p.waitForSelector('#names'); mode = ''; await ctx.close();
+  await until(p, async () => (await caches.keys()).join() === 'match-day-v3'); mode = 'down'; await p.goto(`${LOCAL}/`); await p.waitForSelector('#names'); mode = ''; await ctx.close();
 }, 'browser');
 
 test('an icon that is on the home screen already is repaired by the update alone', async b => {
@@ -301,7 +321,7 @@ test('an icon that is on the home screen already is repaired by the update alone
   await ctx.route(u => u.origin !== LOCAL, r => r.abort()); await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
   const icon = `${LOCAL}/install#t=${packTeam(team('9v9', 12))}`; await p.goto(icon); await until(p, async () => navigator.serviceWorker.controller && !!await caches.match('/install')); same(await p.title(), 'older', 'the older version'); mode = '';
   await p.goto('about:blank'); await p.goto(icon); await p.waitForSelector('#carried', { state: 'visible' }); same(await p.evaluate(() => location.pathname), '/install', 'the first start after it');
-  await until(p, async () => (await caches.keys()).join() === 'match-day-v2'); mode = 'down'; await p.goto('about:blank'); await p.goto(icon); await p.waitForSelector('#carried', { state: 'visible' }); mode = ''; await ctx.close();
+  await until(p, async () => (await caches.keys()).join() === 'match-day-v3'); mode = 'down'; await p.goto('about:blank'); await p.goto(icon); await p.waitForSelector('#carried', { state: 'visible' }); mode = ''; await ctx.close();
 }, 'browser');
 
 const only = process.argv[2];

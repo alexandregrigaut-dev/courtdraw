@@ -67,7 +67,7 @@ test('homepage: the section stands between the sports and the pricing, with both
 });
 test('homepage: the pictures are light, have their size and load late', async () => {
   const pics = [...read('index.html').split('id="free-tools"')[1].split('</section>')[0].matchAll(/<img\b[^>]*>/g)].map(m => m[0]);
-  assert(pics.length === 2, `${pics.length} pictures`);
+  assert(pics.length === 4, `${pics.length} pictures`);
   for (const p of pics) {
     const src = /src="([^"]+)"/.exec(p)[1], bytes = fs.statSync(path.join(ROOT, src)).size;
     assert(/loading="lazy"/.test(p) && /width="\d+"/.test(p) && /height="\d+"/.test(p), p); assert(bytes < 25000, `${src}: ${bytes} bytes`);
@@ -75,6 +75,17 @@ test('homepage: the pictures are light, have their size and load late', async ()
   const { ctx, page } = await open(PHONE);
   await page.locator('#free-tools .tool').first().scrollIntoViewIfNeeded();
   await page.waitForFunction(() => [...document.querySelectorAll('#free-tools img')].every(i => i.complete && i.naturalWidth > 0)); await ctx.close();
+});
+test('both tools have their own logo beside their name: homepage, board and the pages of the sports', async () => {
+  const logos = (page, where) => page.evaluate(async where => Promise.all([...document.querySelectorAll(where)].map(async e => {
+    const i = e.querySelector('img'), range = document.createRange(); i.loading = 'eager'; await i.decode(); range.selectNodeContents(e.lastChild); const a = i.getBoundingClientRect(), b = range.getBoundingClientRect();
+    return [e.textContent.replace('Also from CourtDraw: ', ''), i.getAttribute('src'), i.alt, a.width === a.height && a.width >= 28 && a.width <= 48, a.right < b.left && a.top < b.bottom && b.top < a.bottom].join(); })), where);
+  const day = 'Match Day,/match-day/app/icons/icon-v2.svg,,true,true', chart = 'Match Chart,/assets/tools/match-chart-logo.svg,,true,true', is = (got, want, where) => assert(got.join(' | ') === want.join(' | '), `${where}: ${got.join(' | ')}`);
+  for (const size of [PHONE, [320, 640], COMPUTER]) { const { ctx, page } = await open(size); is(await logos(page, '#free-tools h3'), [day, chart], `homepage ${size}`); await ctx.close(); }
+  for (const size of [PHONE, COMPUTER]) { const { ctx, page } = await board('football_full', size); await page.evaluate(() => openFreeTools()); await page.waitForTimeout(250); is(await logos(page, '.ft-tool strong'), [day, chart], `board ${size}`); await ctx.close(); }
+  for (const [slug, want] of [['football', day], ['basketball', day], ['tennis', chart], ['padel', chart], ['pickleball', chart], ['table-tennis', chart], ['beach-tennis', chart]]) {
+    const { ctx, page } = await open(PHONE, { at: `/${slug}-tactics-board/` }); await page.evaluate(() => [...document.querySelectorAll('h2')].find(h => h.textContent.startsWith('Also from CourtDraw')).id = 'the-tool'); is(await logos(page, '#the-tool'), [want], slug); await ctx.close();
+  }
 });
 test('homepage: the menu and the footer lead to them, on a phone and a computer', async () => {
   for (const size of [PHONE, COMPUTER]) {
