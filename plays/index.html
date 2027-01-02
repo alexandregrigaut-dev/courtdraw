@@ -286,7 +286,7 @@
         var row = document.querySelector('.pl-fresh'), ask = document.querySelector('main a[href^="mailto:"]'); if (row) row.hidden = !row.querySelector('.play-card:not([hidden])');
         if (ask) ask.href = 'mailto:hello@courtdraw.app?subject=' + encodeURIComponent('A play is missing' + (pick.value ? ': ' + pick.options[pick.selectedIndex].text.replace(/ \(\d+\)$/, '') : '')); }
       function age(e) { return (Date.now() - Date.parse(e.getAttribute('data-day'))) / 864e5; }
-      addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('[data-day]'), function (e) { if (age(e) >= 14) e.remove(); else if (age(e) >= 7 && e.matches('.pl-fresh')) e.querySelector('h2 span').textContent = 'New plays'; }); });
+      addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('[data-day]'), function (e) { if (age(e) >= 14) e.remove(); else if (age(e) >= 7 && e.matches('.pl-fresh')) e.querySelector('h2').textContent = 'New plays'; }); });
       // Somebody who chooses further down begins at the first card of the sport.
       pick.addEventListener('change', function () { var list = document.querySelector('.pl-list'), below = list.getBoundingClientRect().top < pick.getBoundingClientRect().top, bar = pick.closest('.pl-pick').getBoundingClientRect().bottom; show(); if (below) { list.style.scrollMarginTop = bar + 12 + 'px'; list.scrollIntoView({ block: 'start', behavior: 'instant' }); } });
       var asked = location.hash.slice(1); if ([].some.call(pick.options, function (o) { return o.value && o.value === asked; })) pick.value = asked;   // /plays/#football

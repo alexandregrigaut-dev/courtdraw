@@ -388,8 +388,8 @@ const LIST = {
 const NEW_FOR = 14, listCard = (p, byId, newest) => card(addressOf(p), byId(p.id), p.name, p.when, p.sport, moves4all(p), p.since && Date.parse(newest) - Date.parse(p.since) < NEW_FOR * 864e5 ? p.since : null);
 const newest = () => PLAY_PAGES.map(p => p.since).filter(Boolean).sort().at(-1);
 const freshOf = (byId, day) => !day ? '' : `    <div class="pl-fresh" data-day="${day}">
-      <style>.pl-new { background: #fbbf24; color: #1c1917; } .pl-fresh { margin-bottom: 24px; } .pl-fresh[hidden] { display: none; } .pl-fresh h2 { margin: 12px 0; } .pl-fresh time { margin-left: 8px; color: var(--muted); font-size: 0.95rem; font-weight: 400; white-space: nowrap; } .pl-fresh > div { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px; } .pl-fresh .play-card { flex: 0 0 min(260px, 78%); }</style>
-      <h2><span>New this week</span> <time datetime="${day}">${new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></h2>
+      <style>.pl-new { background: #fbbf24; color: #1c1917; } .pl-fresh { margin-bottom: 24px; } .pl-fresh[hidden] { display: none; } .pl-fresh > .pl-fresh-top { align-items: baseline; gap: 12px; } .pl-fresh h2 { margin: 12px 0 0; } .pl-fresh time { color: var(--muted); font-size: 0.95rem; font-weight: 400; white-space: nowrap; } .pl-fresh > div { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px; } .pl-fresh .play-card { flex: 0 0 min(260px, 78%); }</style>
+      <div class="pl-fresh-top"><h2>New this week</h2><time datetime="${day}">${new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></div>
       <div>
 ${PLAY_PAGES.filter(p => p.since === day).map(p => listCard(p, byId, day)).join('\n')}
       </div>
@@ -409,7 +409,7 @@ ${freshOf(byId, newest())}    <p class="pl-pick"><label for="pl-sport">Sport</la
         var row = document.querySelector('.pl-fresh'), ask = document.querySelector('main a[href^="mailto:"]'); if (row) row.hidden = !row.querySelector('.play-card:not([hidden])');
         if (ask) ask.href = 'mailto:hello@courtdraw.app?subject=' + encodeURIComponent('A play is missing' + (pick.value ? ': ' + pick.options[pick.selectedIndex].text.replace(/ \\(\\d+\\)$/, '') : '')); }
       function age(e) { return (Date.now() - Date.parse(e.getAttribute('data-day'))) / 864e5; }
-      addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('[data-day]'), function (e) { if (age(e) >= 14) e.remove(); else if (age(e) >= 7 && e.matches('.pl-fresh')) e.querySelector('h2 span').textContent = 'New plays'; }); });
+      addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('[data-day]'), function (e) { if (age(e) >= 14) e.remove(); else if (age(e) >= 7 && e.matches('.pl-fresh')) e.querySelector('h2').textContent = 'New plays'; }); });
       // Somebody who chooses further down begins at the first card of the sport.
       pick.addEventListener('change', function () { var list = document.querySelector('.pl-list'), below = list.getBoundingClientRect().top < pick.getBoundingClientRect().top, bar = pick.closest('.pl-pick').getBoundingClientRect().bottom; show(); if (below) { list.style.scrollMarginTop = bar + 12 + 'px'; list.scrollIntoView({ block: 'start', behavior: 'instant' }); } });
       var asked = location.hash.slice(1); if ([].some.call(pick.options, function (o) { return o.value && o.value === asked; })) pick.value = asked;   // /plays/#football

@@ -307,7 +307,7 @@ test('on its way the ball touches no opponent who stands still', () => {
 test('5-on-4, 2-on-1 and 2-3 stay on one line in every heading and on every card', () => {
   let n = 0;
   for (const f of [...every().map(([f]) => f), ...[...new Set(ALL.map(p => p.sport))].map(s => `${s}-tactics-board/index.html`)])
-    for (const h of all(read(f), /(<(?:h1|h2|h3|h4)\b[^>]*>[\s\S]*?<\/h\d>|<div class="play-card-name">[\s\S]*?<\/div>)/g)) for (const [part, open] of h.replace(/href="[^"]*"/g, '').matchAll(/(<span style="white-space:nowrap">)?\d-(?:on-)?\d(?:-\d)*/g)) { n++; assert(open, `${f}: ${part} in ${h.slice(0, 160)}`); }
+    for (const h of all(read(f), /(<(?:h1|h2|h3|h4)\b[^>]*>[\s\S]*?<\/h\d>|<div class="play-card-name">[\s\S]*?<\/div>)/g)) for (const [part, open] of h.replace(/(?:href|data-day)="[^"]*"/g, '').matchAll(/(<span style="white-space:nowrap">)?\d-(?:on-)?\d(?:-\d)*/g)) { n++; assert(open, `${f}: ${part} in ${h.slice(0, 160)}`); }
   assert(n >= 6, `only ${n} found`);
 });
 test('a serve is not called a pass: every drawing names its lines in the words of its sport', () => {
@@ -318,14 +318,16 @@ test('a serve is not called a pass: every drawing names its lines in the words o
     assert(said.replace(/\s/g, '') === want, `${p.id}: "${said}" instead of ${want}`);
   }
 });
+// The row of the newest plays over the list shows some of them once more: tests/new-this-week.mjs.
+const listOnly = h => h.replace(/ {4}<div class="pl-fresh"[\s\S]*?\n {4}<\/div>\n/, '');
 test('the list has the plays of one sport next to each other', () => {
-  const order = all(read('plays/index.html'), /class="play-card" data-sport="([^"]*)"/g); assert(order.length === ALL.length, `${order.length} cards`);
+  const order = all(listOnly(read('plays/index.html')), /class="play-card" data-sport="([^"]*)"/g); assert(order.length === ALL.length, `${order.length} cards`);
   assert(order.filter((s, i) => s !== order[i - 1]).length === new Set(order).size, order.join());
 });
 test('the pictures on the cards are small files of their own that wait until they are needed', () => {
   const dir = 'assets/plays/cards', want = new Set();
   for (const [f] of every()) {
-    const m = mainOf(read(f)), boards = all(m, /class="play-card-board"[^>]*>([\s\S]*?)<\/a>/g); assert(boards.length === (f === 'plays/index.html' ? ALL.length : Math.min(3, PLAYS_OF(ALL.find(p => file(p) === f)).length - 1)), `${f}: ${boards.length}`);
+    const m = listOnly(mainOf(read(f))), boards = all(m, /class="play-card-board"[^>]*>([\s\S]*?)<\/a>/g); assert(boards.length === (f === 'plays/index.html' ? ALL.length : Math.min(3, PLAYS_OF(ALL.find(p => file(p) === f)).length - 1)), `${f}: ${boards.length}`);
     for (const b of boards) { const src = (b.match(/^<img src="\/(assets\/plays\/cards\/[a-z0-9_]+\.svg)" alt="" width="1000" height="600" loading="lazy" decoding="async">$/) || [])[1]; assert(src && there(src), `${f}: ${b.slice(0, 120)}`); want.add(src); }
   }
   const files = fs.readdirSync(path.join(ROOT, dir)); assert(files.length === want.size, `${files.length} files, ${want.size} used`);
