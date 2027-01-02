@@ -6786,8 +6786,8 @@ function renderLibrary() {
     return;
   }
 
-  const e = escHtml, free = !isPaid() && !planUnknown() && freeOne();
-  const moves = t => (isPaid() || planUnknown() || !(t.phases?.length > 1) ? '' : `<span class="moves-mark${free && String(free.id) === String(t.id) ? ' free">Moves, free' : '">Moves with Pro'}</span>`);
+  const e = escHtml, mark = moveMarks();
+  const moves = t => { const m = mark(t); return m && `<span class="moves-mark${m === 'Moves, free' ? ' free' : ''}">${m}</span>`; };
 
   body.innerHTML = '';
   let shown = 0;
@@ -6876,8 +6876,13 @@ function dayName() {
 function openPlay() {
   return state.openPlay && state.savedTactics.find(t => String(t.id) === String(state.openPlay.id));
 }
-function offerUpdate() {
+// His free play, kept by itself when the link went out, still has our name for it: Save asks for his.
+function playToName() {
   const play = openPlay();
+  return play && play.name === SENT_PLAY && !isPaid() && isTheFreePlay(play) ? play : null;
+}
+function offerUpdate() {
+  const play = playToName() ? null : openPlay();
   document.querySelectorAll('.save-update-box').forEach(box => {
     box.hidden = !play;
     if (play) box.querySelector('.save-update').textContent = `Update “${play.name}”`;
@@ -7020,12 +7025,12 @@ function putPlay(tactic, old) {
   return null;
 }
 // `update`: the play that is open takes what is on the board now. It keeps its
-// id and its name, and costs no free save.
+// id and its name, and costs no free save. The one that has only our name gets his.
 function saveTactic(update = false) {
   stopAnimation();
-  const old = update ? openPlay() : null;
+  const naming = update ? null : playToName(), old = update ? openPlay() : naming;
   let name = document.getElementById('tactic-name-input').value.trim();
-  if (old) name = old.name;
+  if (old && !naming) name = old.name;
   if (!name) name = document.getElementById('tactic-name-input').value = dayName();
   // Excludes any legacy _tutorial:true saves from users who saved one before the
   // tutorial was removed — those stay free, no new saves get that flag.
@@ -7059,7 +7064,7 @@ function saveTactic(update = false) {
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
   const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
   // What is said about the free moving play has to be read: nothing else writes over it.
-  const first = free && playOf(free), aboutFree = isPaid() ? '' : isFreeOne && !free ? `"${name}" is saved. It is your free moving play.`
+  const first = free && playOf(free), aboutFree = isPaid() ? '' : isFreeOne && (!free || naming) ? `"${name}" is saved. It is your free moving play.`
     : !isFreeOne && free && tactic.phases.length === FREE_STEPS ? `"${name}" is saved, with both steps. ${first ? `"${first.name}" is your free moving play` : 'You have used your free moving play'}, this one moves with Pro.` : '';
   if (!old) gtag('event', 'play_saved', {
     event_category: 'engagement',
@@ -9891,6 +9896,12 @@ const movesForFree = id => isTheFreePlay({ id });
 function boardIsTheFreeOne() {
   const free = freeOne();
   return !free || (!!state.freeBoard && state.freeBoard === free.id) || (!!state.openPlay && movesForFree(state.openPlay.id));
+}
+// Without Pro, in a list of his own plays: what stands beside one with steps.
+function moveMarks() {
+  if (isPaid() || planUnknown()) return () => '';
+  const free = freeOne();
+  return t => (!(t.phases?.length > 1) ? '' : free && String(free.id) === String(t.id) ? 'Moves, free' : 'Moves with Pro');
 }
 const ownPlayMoves = () => state.phases?.length === FREE_STEPS && boardIsTheFreeOne();
 const mayAddStep = () => isPaid() || ((state.phases?.length || 1) < FREE_STEPS && boardIsTheFreeOne());
