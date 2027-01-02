@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { tried } from './lib/why.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -223,7 +224,7 @@ for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
   let b;
   try { b = await pw[engine].launch(); } catch (e) { if (process.env.CI) say(0, engine, e); else console.log(`  – ${engine} is not here`); continue; }
   const q = [...run];
-  await Promise.all(Array.from({ length: 4 }, async () => { while (q.length) { const t = q.shift(); try { await t.fn(b); say(1, `${engine}: ${t.name}`); } catch (e) { say(0, `${engine}: ${t.name}`, e); } } }));
+  await Promise.all(Array.from({ length: 4 }, async () => { while (q.length) { const t = q.shift(); try { await tried(t, engine, b, b); say(1, `${engine}: ${t.name}`); } catch (e) { say(0, `${engine}: ${t.name}`, e); } } }));
   await b.close();
 }
 srv.close();

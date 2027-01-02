@@ -45,7 +45,8 @@ const SECONDS = {
 };
 const SMOKE_PIECES = 3;   // smoke.mjs reads which piece to run from PART
 
-// times.json has what the files really took there, the longest of several runs. It counts
+// times.json has what the files usually took there, the middle one of eight runs: the longest
+// says more about a slow machine than about the file, and the parts come out uneven. It counts
 // before the list above, which is for a new file until its time is measured.
 Object.assign(SECONDS, JSON.parse(fs.readFileSync(path.join(path.dirname(SELF), 'times.json'), 'utf8')));
 

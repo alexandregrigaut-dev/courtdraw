@@ -57,3 +57,15 @@ export async function attempt(test, engine, browser, say = console.log) {
     }
   }
 }
+/**
+ * The same for a file with its own way of reporting: the test passes, or its error comes
+ * out as it was. What the pages looked like stands in the log before it.
+ *   try { await tried(t, engine, browser); ... } catch (e) { ... }      more: what the test is given
+ */
+export async function tried(test, engine, browser, ...more) {
+  let last;
+  const text = await attempt({ name: test.name, fn: async () => { try { await test.fn(...more); } catch (e) { last = e; throw e; } } }, engine, browser);
+  if (text === null) return;
+  if (text.includes('\n')) console.log(`  ? [${engine}] ran out of time: ${test.name}\n      ${text}`);
+  throw last;
+}

@@ -13,6 +13,7 @@ import { GAMES, SPORTS, MOST, fresh, setFormation, setGame, setNote, setText, se
 import { possibleChanges } from '../match-day/plan.mjs';
 import { schedule, swapInBlock } from '../match-day/schedule.mjs';
 import { PAPER, asSvg, drawSheet, pack, readSheet, relabel, sheetOf, unpack, withoutNames } from '../match-day/sheet.mjs';
+import { tried } from './lib/why.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -269,7 +270,7 @@ for (const t of run.filter(t => !t.only)) try { await t.fn(); report(1, t.name);
 for (const engine of run.some(t => t.only) ? (process.env.ENGINES || 'chromium,webkit').split(',') : []) {
   let b;
   try { b = await pw[engine].launch(); } catch (e) { if (process.env.CI) { report(0, engine, e); } else console.log(`  – ${engine} is not here`); continue; }
-  for (const t of run.filter(t => t.only)) try { await t.fn(b, engine); report(1, `${engine}: ${t.name}`); } catch (e) { report(0, `${engine}: ${t.name}`, e); }
+  for (const t of run.filter(t => t.only)) try { await tried(t, engine, b, b, engine); report(1, `${engine}: ${t.name}`); } catch (e) { report(0, `${engine}: ${t.name}`, e); }
   await b.close();
 }
 srv.close();

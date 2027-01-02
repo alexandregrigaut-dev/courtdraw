@@ -7,6 +7,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { tried } from './lib/why.mjs';
 
 const require = createRequire(import.meta.url);
 const load = ids => { for (const id of ids) { try { return require(id); } catch { /* next */ } } throw new Error('Playwright not found'); };
@@ -19,8 +20,8 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${srv.address().port}`; let failed = 0, ran = 0;
 for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
   let browser; try { browser = await pw[engine].launch(); } catch (e) { if (engine === 'chromium' || process.env.CI) throw e; console.log(`  – ${engine} is not here`); continue; }
-  const queue = [...pages], bad = []; ran++;
-  await Promise.all([1, 2, 3, 4].map(async () => {
+  const bad = []; ran++;
+  await tried({ name: 'menus and footers', fn: () => { const queue = [...pages]; bad.length = 0; return Promise.all([1, 2, 3, 4].map(async () => {
     // The pages are whole without a script; the width is the one of the screen, not of a page that sticks out.
     const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }); await ctx.route(u => u.origin !== BASE, r => r.abort());
     const page = await ctx.newPage();
@@ -32,7 +33,7 @@ for (const engine of (process.env.ENGINES || 'chromium,webkit').split(',')) {
       await page.setViewportSize({ width: 320, height: 568 });
     }
     await ctx.close();
-  }));
+  })); } }, engine, browser);
   if (pages.length > 75 && !bad.length) console.log(`  ✓ [${engine}] ${pages.length} menus and footers, and the table of the guide, end inside 320 px, and no button breaks`); else { failed++; console.log(`  ✗ [${engine}] ${pages.length} menus and footers, and the table of the guide, end inside 320 px\n      ${bad.length}: ${bad.slice(0, 12).join(' | ')}`); }
   await browser.close();
 }

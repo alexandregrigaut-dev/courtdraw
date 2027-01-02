@@ -15,6 +15,7 @@ import * as T from '../match-day/teams.mjs';
 import * as H from '../match-day/past.mjs';
 import { inputOf, lengthOf, schedule, secondKeeper } from '../match-day/schedule.mjs';
 import { packTeam, unpackTeam } from '../match-day/carry.mjs';
+import { tried } from './lib/why.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -192,7 +193,7 @@ for (const t of run.filter(t => !t.only)) try { await t.fn(); report(1, t.name);
 for (const engine of run.some(t => t.only) ? (process.env.ENGINES || 'chromium,webkit').split(',') : []) {
   let b;
   try { b = await pw[engine].launch(); } catch (e) { if (process.env.CI) { report(0, engine, e); } else console.log(`  – ${engine} is not here`); continue; }
-  for (const t of run.filter(t => t.only)) try { await t.fn(b, engine); report(1, `${engine}: ${t.name}`); } catch (e) { report(0, `${engine}: ${t.name}`, e); }
+  for (const t of run.filter(t => t.only)) try { await tried(t, engine, b, b, engine); report(1, `${engine}: ${t.name}`); } catch (e) { report(0, `${engine}: ${t.name}`, e); }
   await b.close();
 }
 srv.close();

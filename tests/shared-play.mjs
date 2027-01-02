@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { tried } from './lib/why.mjs';
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
   for (const id of ['playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js', '/opt/node22/lib/node_modules/playwright/index.js']) { try { return require(id); } catch { /* next */ } }
@@ -73,7 +74,7 @@ const run = tests.filter(t => !only || t.name.includes(only)), say = (ok, name, 
 for (const t of run.filter(t => !t.browser)) try { await t.fn(); say(1, t.name); } catch (e) { say(0, t.name, e); }
 for (const engine of run.some(t => t.browser) ? (process.env.ENGINES || 'chromium,webkit').split(',') : []) {
   let b; try { b = await pw[engine].launch(); } catch (e) { if (process.env.CI) say(0, engine, e); else console.log(`  – ${engine} is not here`); continue; }
-  for (const t of run.filter(t => t.browser)) try { await t.fn(b); say(1, `${engine}: ${t.name}`); } catch (e) { say(0, `${engine}: ${t.name}`, e); }
+  for (const t of run.filter(t => t.browser)) try { await tried(t, engine, b, b); say(1, `${engine}: ${t.name}`); } catch (e) { say(0, `${engine}: ${t.name}`, e); }
   await b.close();
 }
 console.log(`\n${ran - bad}/${ran} passed`); process.exit(bad ? 1 : 0);

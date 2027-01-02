@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { tried } from './lib/why.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -584,7 +585,7 @@ test('the button is counted with the play, and sent only after Accept', async ()
 const only = process.argv[2], WANTED = (process.env.ENGINES || 'chromium,webkit').split(',');
 const IN_BROWSER = tests.findIndex(t => /starts by itself/.test(t.name));
 let failed = 0, ran = 0;
-const run = async (list, tag) => { for (const t of list) { if (only && !t.name.includes(only)) continue; ran++; const t0 = Date.now(); try { await t.fn(); console.log(`  ✓ ${tag}${t.name} (${Date.now() - t0} ms)`); } catch (e) { failed++; console.log(`  ✗ ${tag}${t.name}\n      ${String(e.message).slice(0, 600)}`); } } };
+const run = async (list, tag) => { for (const t of list) { if (only && !t.name.includes(only)) continue; ran++; const t0 = Date.now(); try { await (tag ? tried(t, engine, browser) : t.fn()); console.log(`  ✓ ${tag}${t.name} (${Date.now() - t0} ms)`); } catch (e) { failed++; console.log(`  ✗ ${tag}${t.name}\n      ${String(e.message).slice(0, 600)}`); } } };
 await run(tests.slice(0, IN_BROWSER), '');
 for (engine of WANTED) {
   try { browser = await pw[engine].launch(); } catch (e) { if (engine === 'chromium' || process.env.CI) throw e; console.log(`  – ${engine} is not here`); continue; }

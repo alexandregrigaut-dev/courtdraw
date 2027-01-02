@@ -6,7 +6,8 @@
  * Usage:  node tests/frozen-page.mjs
  */
 import assert from 'node:assert/strict';
-import { attempt, WATCH } from './lib/why.mjs';
+import fs from 'node:fs';
+import { attempt, tried, WATCH } from './lib/why.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -44,6 +45,19 @@ const cases = {
     assert(draws > 20, `draws: ${draws}`); assert(stops <= 5, `stops: ${stops}`); assert(blocked > 5, `blocked: ${blocked}`); },
   'Chromium: red at once': async () => { const r = await go('chromium', 1, late); assert.equal(r.runs, 1); assert.match(r.error, /Timeout/); },
   'a wrong answer: red at once': async () => { const r = await go('webkit', 1, () => { throw new Error('shared for free\nmore'); }); assert.equal(r.runs, 1); assert.equal(r.error, 'shared for free'); },
+  'a file with its own way of reporting: the same rule, and its error comes out as it was': async () => {
+    const wrong = new Error('a\nb'), log = console.log, said = []; let runs = 0; const go = (engine, was, ...rounds) => { runs = 0; return tried({ name: 'a tap', fn: async given => { assert.equal(given, 'what it needs'); rounds[runs++]?.(); } }, engine, browser(was), 'what it needs').then(() => null, e => e); };
+    console.log = x => said.push(x);
+    try {
+      assert.equal(await go('webkit', 60), null); assert.equal(runs, 1); assert.equal(said.length, 0);
+      assert.equal(await go('webkit', 1, late), null); assert.equal(runs, 2); assert.match(said.join(), /stopped drawing/);
+      assert.equal(await go('webkit', 1, () => { throw wrong; }), wrong); assert.equal(runs, 1);
+      said.length = 0; assert.match((await go('webkit', 60, late)).message, /^page\.click: Timeout/); assert.equal(runs, 1); assert.match(said.join(), /ran out of time: a tap.*"frames":60/s);
+      assert.match((await go('chromium', 1, late)).message, /Timeout/); assert.equal(runs, 1);
+    } finally { console.log = log; } },
+  'every test file that runs in WebKit has this rule': async () => {
+    const dir = new URL('.', import.meta.url), without = fs.readdirSync(dir).filter(f => f.endsWith('.mjs')).filter(f => { const code = fs.readFileSync(new URL(f, dir), 'utf8'); return /launch\(/.test(code) && /webkit/.test(code) && !/await (attempt|tried)\(|\? tried\(/.test(code); });
+    assert.deepEqual(without, []); },
 };
 let failed = 0;
 for (const [name, fn] of Object.entries(cases)) {
