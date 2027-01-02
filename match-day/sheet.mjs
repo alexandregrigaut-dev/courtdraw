@@ -164,11 +164,23 @@ const clean = text => String(text).replace(/[\p{Cc}\p{Cs}\ufffe\uffff]/gu, '').r
 // four. The best sheet has the fewest pages, then no name cut for want of columns, and
 // then the largest changes.
 // toFill: empty lines for the team, the opponent and the date, if there is room.
-const LEAST = 9, FILL = 26;
-export function drawSheet(x, court, measure, { toFill = false } = {}) {
-  const best = down => [[1, true], [2, true], [2], [3], [4]].map(([columns, beside]) => drawWith(x, court, measure, columns, !!beside, down)).filter(Boolean).reduce((a, b) => ((b.pages.length - a.pages.length || b.cramped - a.cramped || a.size - b.size) < 0 ? b : a));
+// club: { name, logo, ratio } of a coach whose club is known on this device. It has a band along
+// the lower edge, as on a picture of the board; the sheet above it is a little lower.
+const LEAST = 9, FILL = 26, BAND = 26;
+const isLogo = logo => /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z\d+/=]+$/i.test(logo ?? '');   // nothing is fetched for a sheet
+export function clubOf(look) {
+  const name = typeof look?.clubName === 'string' ? look.clubName.trim() : '', logo = isLogo(look?.logoUrl) ? look.logoUrl : '';
+  return look?.uid && (name || logo) ? { name, logo } : null;
+}
+function bandOf({ name, logo, ratio = 99 }, measure) {
+  const { write, cut } = penOf(measure), { width: W, height: H } = PAPER, top = H - BAND, high = BAND * 0.7, wide = logo ? Math.min(BAND * 5, high * ratio) : 0;
+  return `<g class="club"><rect x="0" y="${top}" width="${W}" height="${BAND}" fill="#737373"/>${logo ? `<image x="${round(BAND / 3)}" y="${round(top + BAND * 0.15)}" width="${round(wide)}" height="${round(high)}" preserveAspectRatio="xMinYMid meet" href="${logo}"/>` : ''}${write(W - BAND / 3, top + BAND / 2 + 4.2, cut(name, 12, true, W - wide - BAND), 12, { bold: true, end: 'end', white: true })}</g>`;
+}
+export function drawSheet(x, court, measure, { toFill = false, club = null } = {}) {
+  const H = PAPER.height - (club ? BAND + 2 : 0), best = down => [[1, true], [2, true], [2], [3], [4]].map(([columns, beside]) => drawWith(x, court, measure, columns, !!beside, down, H)).filter(Boolean).reduce((a, b) => ((b.pages.length - a.pages.length || b.cramped - a.cramped || a.size - b.size) < 0 ? b : a));
   const plain = best(0), filled = toFill && plain.pages.length === 1 ? best(FILL) : null;
-  return [...(filled?.pages.length === 1 ? filled : plain).pages, ...(x.rotations ? rotationsOf(x).map(one => drawRotations(x, one, measure)) : [])];
+  const pages = [...(filled?.pages.length === 1 ? filled : plain).pages, ...(x.rotations ? rotationsOf(x).map(one => drawRotations(x, one, measure, H)) : [])];
+  return club ? pages.map(page => page + bandOf(club, measure)) : pages;
 }
 // To write, to cut what is too long, and lines.
 const round = v => Math.round(v * 100) / 100;
@@ -184,8 +196,8 @@ function penOf(measure) {
 }
 // A sheet with the rotations of one set: two courts beside each other, the net on top.
 // Who serves has a black mark, the setter an S and the libero an L.
-function drawRotations(x, one, measure) {
-  const { write, rule, cut } = penOf(measure), { width: W, height: H } = PAPER, page = [], { rows, courts, words } = one, apart = 26, wide = (W - apart) / 2, lines = [];
+function drawRotations(x, one, measure, H) {
+  const { write, rule, cut } = penOf(measure), { width: W } = PAPER, page = [], { rows, courts, words } = one, apart = 26, wide = (W - apart) / 2, lines = [];
   for (const w of words) for (const word of w.split(' ')) { const line = `${lines.at(-1) ?? ''} ${word}`.trim(); if (!lines.length || word === w.split(' ')[0] || measure(line, 11, false) > W) lines.push(word); else lines[lines.length - 1] = line; }
   const top = 60, foot = H - FOOT - 14 * lines.length, step = (foot - top) / Math.ceil(courts.length / 2), high = Math.min(120, step - 42);
   const who = marksOf(one), title = `Rotations, ${setsOf(one)}`;
@@ -206,8 +218,8 @@ function drawRotations(x, one, measure) {
   return page.join('');
 }
 // { pages, size, cramped } with the size of the changes, or null when it does not work like that.
-function drawWith(x, court, measure, columns, beside, lower) {
-  const { title, blocks, players } = readSheet(x), { width: W, height: H } = PAPER, n = round, { write, rule, cut } = penOf(measure);
+function drawWith(x, court, measure, columns, beside, lower, H) {
+  const { title, blocks, players } = readSheet(x), { width: W } = PAPER, n = round, { write, rule, cut } = penOf(measure);
 
   // The changes, in one size: rows with their height. In sets the first one is a row
   // too: who starts each set and who is on the bench, and in the middle who comes for whom.
