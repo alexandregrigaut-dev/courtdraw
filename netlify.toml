@@ -127,6 +127,26 @@
   to   = "/pe-teachers/"
   status = 301
 [[redirects]]
+  from = "/training-session-planner"
+  to   = "/training-session-planner/"
+  status = 301
+[[redirects]]
+  from = "/basketball-practice-planner"
+  to   = "/basketball-practice-planner/"
+  status = 301
+[[redirects]]
+  from = "/football-session-planner"
+  to   = "/football-session-planner/"
+  status = 301
+[[redirects]]
+  from = "/volleyball-practice-planner"
+  to   = "/volleyball-practice-planner/"
+  status = 301
+[[redirects]]
+  from = "/futsal-session-planner"
+  to   = "/futsal-session-planner/"
+  status = 301
+[[redirects]]
   from = "/american-football-tactics-board"
   to   = "/american-football-tactics-board/"
   status = 301

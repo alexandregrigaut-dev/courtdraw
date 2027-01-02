@@ -7,20 +7,20 @@
   <meta charset="UTF-8" />
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How to Build a Training Session Plan | CourtDraw</title>
-  <meta name="description" content="Put ready-made plays, your own plays, a warm-up and breaks into one timed training session, start it on court, and send it by link or print it." />
+  <title>How to Plan a Training Session in 5 Steps | CourtDraw</title>
+  <meta name="description" content="How to plan a training session: one goal, the right order, honest minutes, a note for each part. With a netball example, from first draft to final plan." />
   <link rel="canonical" href="https://courtdraw.app/guides/how-to-build-a-training-session-plan/" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://courtdraw.app/guides/how-to-build-a-training-session-plan/" />
-  <meta property="og:title" content="How to Build a Training Session Plan" />
-  <meta property="og:description" content="Put ready-made plays, your own plays, a warm-up and breaks into one timed training session, start it on court, and send it by link or print it." />
+  <meta property="og:title" content="How to Plan a Training Session in 5 Steps | CourtDraw" />
+  <meta property="og:description" content="How to plan a training session: one goal, the right order, honest minutes, a note for each part. With a netball example, from first draft to final plan." />
   <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How to Build a Training Session Plan" />
-  <meta name="twitter:description" content="Put ready-made plays, your own plays, a warm-up and breaks into one timed training session, start it on court, and send it by link or print it." />
+  <meta name="twitter:title" content="How to Plan a Training Session in 5 Steps | CourtDraw" />
+  <meta name="twitter:description" content="How to plan a training session: one goal, the right order, honest minutes, a note for each part. With a netball example, from first draft to final plan." />
   <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
@@ -53,7 +53,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "How to Build a Training Session Plan",
+          "name": "How to Plan a Training Session",
           "item": "https://courtdraw.app/guides/how-to-build-a-training-session-plan/"
         }
       ]
@@ -63,34 +63,34 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "How many drills can I put in one training session?",
+          "name": "How long should each part of a training be?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Up to 20 blocks. Plays, the warm-up, breaks and games all count as blocks."
+            "text": "It depends on your time and your goal. As a start, give the game about a quarter of the training, and the goal of the day about half, in two or three parts. The template on the planner page has minutes for 30, 45, 60 and 90."
           }
         },
         {
           "@type": "Question",
-          "name": "Do I need to save each drill separately before building a training session?",
+          "name": "How many drills do I need for one hour?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Ready-made plays go straight into a training. Only a drill that you draw yourself has to be saved first."
+            "text": "Two or three that belong to the same goal. Every new drill has to be explained and set up. Fewer drills mean more time with the ball."
           }
         },
         {
           "@type": "Question",
-          "name": "Can I hand the session plan to someone else to run?",
+          "name": "What do I do when training runs late?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Send it by link: it opens in the browser without an account, with every block, its minutes and your notes, and can be started on court. Ready-made plays that need Pro are shown there as drawings. Or print the training, or save it as a PDF."
+            "text": "Leave out a drill, not the game. Decide before training which part you would drop, and mark it in your plan."
           }
         },
         {
           "@type": "Question",
-          "name": "Are training sessions part of the free plan?",
+          "name": "Do I need an app to plan a training?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, one. Without Pro you plan one training session and change it as often as you like, start it on court, print it and send it by link. Pro adds as many trainings as you like, on all your devices, with every ready-made play moving."
+            "text": "No. Paper works. A planner helps when you want to see the minutes add up, run a clock on court, or hand the plan to somebody else."
           }
         }
       ]
@@ -188,6 +188,70 @@
     .sp-cta { text-align: center; padding: 80px 0; }
     .sp-cta h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
     .sp-cta p { color: var(--muted); max-width: 480px; margin: 0 auto 36px; }
+    /* the pages about planning: scripts/planner-pages.mjs */
+    .pp { padding: 48px 0; }
+    .pp .container { max-width: 900px; }
+    .pp h2 { margin-bottom: 14px; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+    .pp p, .pp li { color: #cbd5e1; line-height: 1.65; }
+    .pp p { max-width: 68ch; margin-bottom: 14px; }
+    .pp p a:not(.btn), .pp td a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pp p strong, .pp li strong { color: var(--text); }
+    .pp .go { margin: 22px 0 0; }
+    .pp .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
+    .pp-facts { list-style: none; display: grid; gap: 12px; margin: 0 0 14px; padding: 0; }
+    .pp-facts li { max-width: 68ch; padding-left: 16px; border-left: 3px solid #2563eb; }
+    .pp-steps { display: grid; gap: 14px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: step; }
+    .pp-steps li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; counter-increment: step; }
+    .pp-steps li::before { content: counter(step); width: 34px; height: 34px; border-radius: 50%; background: #1e3a8a; color: #fff; font-weight: 800; line-height: 34px; text-align: center; }
+    .pp-steps span { padding-top: 4px; }
+    .pp table { width: 100%; margin: 18px 0; border-collapse: collapse; text-align: left; }
+    .pp th { padding: 8px 12px; color: #93c5fd; font-size: 0.85rem; font-weight: 700; }
+    .pp td { padding: 12px; border-top: 1px solid var(--border2); color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; vertical-align: top; }
+    .pp td:first-child, .pp .part { color: var(--text); font-weight: 700; }
+    .pp .num { width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .pp-numbers td:not(:first-child), .pp-numbers th:not(:first-child) { text-align: center; }
+    .pp-plan th:first-child { min-width: 92px; } .pp-plan .part { width: 42%; } .pp-plan .part > span { display: flex; align-items: center; gap: 14px; }
+    .pp-plan img { flex: none; width: 120px; height: 72px; border-radius: 8px; background: #122440; object-fit: cover; }
+    .moves { display: inline-block; margin: 2px 0; padding: 1px 8px; border-radius: 9px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+    .pp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+    .pp-names { display: flex; flex-wrap: wrap; gap: 4px 22px; } .pp-names a { padding: 11px 0; }
+    .says .under-play { flex-direction: column; justify-content: center; }   /* in the middle under the picture, as on the pages of the sports */
+    .pp-others { padding: 28px 0; } .pp.pp-others .container { max-width: 1160px; }
+    .breadcrumb .bc-list { flex-wrap: wrap; } .bc-list li { white-space: nowrap; }
+    .pp-others .pp-names { justify-content: center; max-width: none; margin: 0; }
+    @media (max-width: 680px) {   /* every row is a card */
+      .pp { padding: 36px 0; }
+      .pp-cards, .pp-cards tbody, .pp-cards tr { display: block; } .pp-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .pp-cards tr { margin-bottom: 10px; padding: 12px 14px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; }
+      .pp-cards td, .pp-cards td.num { display: block; width: auto; padding: 0; border: 0; white-space: normal; }
+      .pp-cards td + td { margin-top: 6px; } .pp-cards td:empty { display: none; }
+      .pp-cards:not(.pp-plan) td[data-of]:not(:first-child)::before { content: attr(data-of) ": "; color: #93c5fd; font-weight: 700; }
+      .pp-cards:not(.pp-plan) td[data-of="Step"]::before { content: "Step "; color: inherit; }
+      .pp-plan tr { display: grid; grid-template-columns: auto 1fr; gap: 0 6px; }
+      .pp-plan td, .pp-plan td.num { margin: 0; } .pp-plan .num { color: #93c5fd; font-size: 0.85rem; font-weight: 700; }
+      .pp-plan .at::before { content: "From minute "; } .pp-plan .at::after { content: " ·"; } .pp-plan .min::after { content: " min"; }
+      .pp-plan .part, .pp-plan .do { grid-column: 1 / 3; width: auto; } .pp-plan .part { margin-top: 4px; } .pp-plan .do { margin-top: 6px; }
+      .pp-plan img { width: 90px; height: 54px; } .pp-plan .moves { margin-left: 0; }
+      .pp-numbers td, .pp-numbers th { padding: 10px 4px; font-size: 0.85rem; }
+    }
+    @media (max-width: 359px) { .pp-numbers th { font-size: 0.75rem; } .pp-numbers td:first-child { padding-left: 0; } }
+    .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+    .device svg { display: block; border-radius: 16px; }
+    .device .wide { display: none; }
+    .device .upright { width: auto; height: min(420px, 74vw); }
+    .says .under-play { display: flex; align-items: center; } .says { max-width: 330px; margin: 0 auto; } .says .under-play a { padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    @media (min-width: 681px) { .device .upright { display: none; } .device .wide { display: block; width: 100%; height: auto; } }
+    .pp-beside { display: grid; gap: 12px 36px; align-items: center; margin-bottom: 24px; } @media (min-width: 800px) { .pp-beside { grid-template-columns: 1fr 1.1fr; } } .pp-say { padding: 14px 18px; border-left: 3px solid #2563eb; background: var(--bg2); font-weight: 700; } .sp-body .pp-say { color: var(--text); }
+    .sp-hero-sub a, .sp-body p a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; } .sp-hero-sub p + p { margin-top: 12px; } .pp-see { display: inline-block; padding: 12px; color: #93c5fd; font-size: 0.95rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .picture [data-ball], .picture:not(.ready) .hero-say, #hero-again { visibility: hidden; }
+    .picture.ready [data-ball] { visibility: visible; }
+    .hero-say { display: grid; max-width: 330px; margin: 14px auto 0; color: #e2e8f0; font-size: 0.95rem; line-height: 1.4; }
+    .hero-say p { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
+    .hero-say p.now { visibility: visible; }
+    .hero-say b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #1e3a8a; color: #fff; font-size: 0.8em; line-height: 20px; text-align: center; }
+    #hero-again { min-height: 44px; padding: 0 16px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    #hero-again.on { visibility: visible; }
+    /* end of the pages about planning */
 </style>
 </head>
 <body>
@@ -227,9 +291,9 @@
 <div class="breadcrumb">
   <div class="container">
     <ol class="bc-list">
-      <li><a href="/">Home</a></li>
-      <li><a href="/guides/">Guides</a></li>
-      <li>How to Build a Training Session Plan</li>
+        <li><a href="/">Home</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li>How to Plan a Training Session</li>
     </ol>
   </div>
 </div>
@@ -238,98 +302,151 @@
 <section class="sp-hero">
   <div class="container">
     <div class="sp-hero-badge">
-      <span class="badge"><span class="badge-dot"></span>📅 Session Planning</span>
+      <span class="badge"><span class="badge-dot"></span>Training planning</span>
     </div>
-    <h1>How to Build a Training Session Plan</h1>
+    <h1>How to Plan a Training Session</h1>
     <div class="sp-hero-sub">
-      <p>A session plan is more than a list of drills: it has an order and minutes for every part, so that an assistant coach could run it without you standing next to them. Here's how to build one from ready-made plays, your own plays, a warm-up, breaks and games, and how to run it on court.</p>
+      <p>A plan is more than a list of drills. It has one goal, an order, and minutes for every part, so that another coach could run it without you.</p>
+      <p>This guide shows how to think about it, in five steps and with one complete example. Paper and a pencil are enough. If you want to start right away, open the <a href="/training-session-planner/">free training session planner</a>.</p>
     </div>
     <div class="sp-hero-actions" style="margin-top:28px;">
-      <a href="/courtdraw-app.html" class="btn btn-primary btn-lg">Open CourtDraw →</a>
-      <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
+      <a href="/training-session-planner/" class="btn btn-primary btn-lg" onclick="gtag('event', 'planner_page_open', { page: 'guide', button: 'planner' })">Plan My Free Training</a>
     </div>
-    <p class="sp-hero-fine">One training session is free · No account needed</p>
+    <p class="sp-hero-fine"><a href="#example" class="pp-see">See the example</a></p>
   </div>
 </section>
 
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
-      <h2>Why a List of Drills Isn't a Session Plan</h2>
-<p>Most training "plans" are a list of drill names scribbled the morning of practice — useful as a personal reminder, useless as something you could hand to an assistant coach and expect them to run unsupervised. A real session plan needs three things a list doesn't have: the tactical detail of each drill, the order they run in, and how long each one actually gets. Without the third part especially, trainings run long, the last two drills get cut, and players never get to the part of practice that mattered most.</p>
+      <h2>Step 1: Choose one goal</h2>
+      <p>Think of your last match. What went wrong more than once? Take one thing, and finish this sentence:</p>
+      <p class="pp-say">“After this training, my players can ___.”</p>
+      <p>“Work on passing” is not a goal, because you can’t see when you have reached it. “Find a free player with the first pass” is one. You can watch for it, and your players understand it.</p>
+      <p>You noticed five things? Write the other four down. They are your next four trainings.</p>
 
-<h2>Step 1 — Put the Training Together</h2>
-<p>Open <strong>Training</strong> in the app and start a new one. The plays come from two places: our ready-made plays, and the plays you saved yourself. You don't have to draw or save anything first, because a ready-made play goes straight into the training. Then add the parts that need no drawing: a warm-up, a water break, a game, a talk, a cool-down, or a block with a name of your own.</p>
+      <h2>Step 2: Put the new thing early</h2>
+      <p>Players learn best while they are fresh, so the new thing comes straight after the warm-up. Show it once without opponents. Then add a little pressure. Then let them use it in a game.</p>
+      <p>The warm-up can help already. If the goal is a first pass, warm up with passes and not with laps.</p>
+      <p><strong>Check:</strong> does every part lead to the same goal? A good drill that belongs to another goal can wait for another day.</p>
 
-<h2>Step 2 — Bring It Into Order</h2>
-<p>Drag a block to its place, or move it with its arrows. The order is half of the plan: the warm-up first, what is new while the players are still fresh, and the game at the end. A list of separate drills can't show that. A training with a clear start and end can.</p>
+      <h2>Step 3: Give the game its minutes first</h2>
+      <p>The game at the end is the part that gets cut when you run late. It is also the part where you see if the training worked. So start your sums there: first the minutes for the game, then the new thing, then the rest.</p>
+      <p>Be honest with the minutes. Players drink, collect balls and change groups, and all of it takes time. If your parts add up to more than you have, take one out. Don’t make all of them a little shorter and hope.</p>
+      <p>Not sure how long each part should be? Take the minutes from <a href="/training-session-planner/#template">our template for 30, 45, 60 or 90 minutes</a> and change them.</p>
 
-<h2>Step 3 — Give Every Block Its Minutes</h2>
-<p>Choose how long the training is, for example 60 minutes, and set the minutes of every block. The app adds them up and shows how many are left, or how many you are over. This is what makes a plan usable by someone other than you: instead of "we'll do the rondo for a while," it says 10 minutes, and whoever runs the training knows when to move on. Set realistic minutes; a plan that assumes everything runs perfectly on time will still run over. A short note on a block says what to watch for or what equipment you need.</p>
+      <h2>Step 4: Write one short note for each part</h2>
+      <p>On the court you have no time to read. So write one line for each part: what the players do, or the one thing you watch for. “Break at an angle, hand out” is a good note. Half a page is not.</p>
+      <p>Add a second line if you can: how to make it easier, and how to make it harder. Then you don’t have to invent it while everybody waits.</p>
+      <p><strong>Check:</strong> could a colleague run this training with your notes alone?</p>
 
-<h2>Step 4 — Start It on Court</h2>
-<p>Press <strong>Start</strong> and the training fills the screen of your phone or tablet, one block at a time: a large drawing, the name, your note and the time that is left. Ready-made plays move, step by step. Your own plays move too if you drew them in steps; the others stay a drawing. <strong>Next</strong> brings the next block, and if a block runs over, the clock keeps counting so that you see by how much.</p>
-<p><img src="/assets/can/session.webp" width="540" height="360" loading="lazy" alt="A training session on court: the drawing of the play, the time that is left and the button for the next block" style="width:100%;max-width:540px;height:auto;margin:20px 0;border:1px solid #2a3f5c;border-radius:14px;"></p>
-
-<h2>Step 5 — Send It by Link or Print It</h2>
-<p>Send the training to your assistant with one link. It opens in the browser, without an account, with every block, its minutes and your notes, and your assistant can start it on court as well. Ready-made plays that need Pro are shown there as drawings. Or print it, or save it as a PDF: the whole plan on the first page, then every play with its drawing.</p>
+      <h2>Step 5: After training, write three lines</h2>
+      <p>Do it before you go home:</p>
+      <ul><li>What worked?</li><li>Which part was too long or too short?</li><li>What do we repeat next time?</li></ul>
+      <p>Keep the plan and change it, instead of starting with an empty page every week. The second time, your minutes will fit better.</p>
     </div>
   </div>
 </section>
 
-<section class="sp-section sp-how">
+<section class="sp-section pp" id="example">
   <div class="container">
-    <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>Quick Reference</span>
-      <h2>Building a Training, Step by Step</h2>
+    <h2>Example: a 60-minute netball training session</h2>
+    <div class="pp-beside">
+    <div>
+    <p>The match on Saturday: our own centre pass got lost again and again. Fourteen players come to training, and we have one court for an hour.</p>
+    <p><strong>The goal:</strong> after this training, we reach the circle from our own centre pass.</p>
+    <p>This is the first draft. Everything in it is useful. Together it takes 79 minutes.</p>
     </div>
-    <div class="how-grid">
-      <div class="how-step">
-        <div class="how-num">1</div>
-        <h3>Add plays and blocks</h3>
-        <p>Ready-made plays, your own plays, a warm-up, breaks and games.</p>
+    <div class="picture">
+      <div class="device" role="img" aria-label="Centre Pass to WA, drawn in CourtDraw. WA breaks into the centre third for the centre pass, then the ball goes through GA to GS; use it as your first set centre pass.">
+      <svg class="upright" aria-hidden="true" data-moves="" viewBox="75 87.4 450 862.6" xmlns="http://www.w3.org/2000/svg"><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#0d2233"/><rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="13" fill="none" stroke="white" stroke-width="2"/><path d="M70,162 A138,138 0 0,1 208,300 A138,138 0 0,1 70,438" fill="none" stroke="white" stroke-width="2"/><path d="M930,162 A138,138 0 0,0 792,300 A138,138 0 0,0 930,438" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="up-u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M665,175 L590,215" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="up-u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M500,300 L590,215" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="up-u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M665,425 L750,370" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#up-u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="up-u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M590,215 L750,370" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="up-u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M750,370 L880,320" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#up-u5)" stroke-linecap="round"/></g><g data-ball="" data-size="1.19" transform="translate(473.8 326.2)"><g class="ball" transform="translate(0 0) rotate(-90) scale(1.19)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#FFF4DC" stroke="#333" stroke-width="1.5"/><path d="M12 1 V23 M1 12 H23" stroke="#0E7490" stroke-width="1.6" fill="none"/><path d="M4 4.4 Q9 12,4 19.6 M20 4.4 Q15 12,20 19.6" stroke="#0E7490" stroke-width="1.6" fill="none"/></svg></g></g><g data-t="7"><g class="player" transform="translate(560 334.98) rotate(-90) scale(1.19)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="8"><g class="player" transform="translate(721 163.02) rotate(-90) scale(1.19)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WD</text></g></g><g data-t="9"><g class="player" transform="translate(721 442.02000000000004) rotate(-90) scale(1.19)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GD</text></g></g><g data-t="10"><g class="player" transform="translate(850 250.02) rotate(-90) scale(1.19)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="0"><g class="player" transform="translate(500 300) rotate(-90) scale(1.19)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="3"><g class="player" transform="translate(880 300) rotate(-90) scale(1.19)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GS</text></g></g><g data-t="4"><g class="player" transform="translate(335 199.98) rotate(-90) scale(1.19)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WD</text></g></g><g data-t="5"><g class="player" transform="translate(335 400.02) rotate(-90) scale(1.19)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GD</text></g></g><g data-t="6"><g class="player" transform="translate(120 300) rotate(-90) scale(1.19)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="1"><g class="player" transform="translate(665 175.02) rotate(-90) scale(1.19)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">WA</text></g></g><g data-t="2"><g class="player" transform="translate(665 424.98) rotate(-90) scale(1.19)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GA</text></g></g></g></svg>
+      <svg class="wide" aria-hidden="true" data-moves="" viewBox="83.6 55 876.4 490" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="600" fill="#0d2233"/><rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/><rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/><line x1="357" y1="85" x2="357" y2="515" stroke="white" stroke-width="2"/><line x1="643" y1="85" x2="643" y2="515" stroke="white" stroke-width="2"/><circle cx="500" cy="300" r="13" fill="none" stroke="white" stroke-width="2"/><path d="M70,162 A138,138 0 0,1 208,300 A138,138 0 0,1 70,438" fill="none" stroke="white" stroke-width="2"/><path d="M930,162 A138,138 0 0,0 792,300 A138,138 0 0,0 930,438" fill="none" stroke="white" stroke-width="2"/><g data-a="0"><defs><marker id="wide-c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M665,175 L590,215" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="wide-c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M500,300 L590,215" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="wide-c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M665,425 L750,370" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#wide-c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="wide-c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M590,215 L750,370" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="wide-c5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M750,370 L880,320" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#wide-c5)" stroke-linecap="round"/></g><g data-ball="" data-size="1.19" transform="translate(473.8 326.2)"><g class="ball" transform="translate(0 0) scale(1.19)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#FFF4DC" stroke="#333" stroke-width="1.5"/><path d="M12 1 V23 M1 12 H23" stroke="#0E7490" stroke-width="1.6" fill="none"/><path d="M4 4.4 Q9 12,4 19.6 M20 4.4 Q15 12,20 19.6" stroke="#0E7490" stroke-width="1.6" fill="none"/></svg></g></g><g data-t="7"><g transform="translate(560 334.98) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="8"><g transform="translate(721 163.02) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">WD</text></g></g><g data-t="9"><g transform="translate(721 442.02000000000004) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GD</text></g></g><g data-t="10"><g transform="translate(850 250.02) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="0"><g transform="translate(500 300) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">C</text></g></g><g data-t="3"><g transform="translate(880 300) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GS</text></g></g><g data-t="4"><g transform="translate(335 199.98) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">WD</text></g></g><g data-t="5"><g transform="translate(335 400.02) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GD</text></g></g><g data-t="6"><g transform="translate(120 300) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="1"><g transform="translate(665 175.02) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">WA</text></g></g><g data-t="2"><g transform="translate(665 424.98) scale(1.19)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GA</text></g></g></svg>
       </div>
-      <div class="how-step">
-        <div class="how-num">2</div>
-        <h3>Set the order and the minutes</h3>
-        <p>Drag the blocks into place and see how much of the training is left.</p>
+      <div class="says">
+      <div class="hero-say"><p><b>1</b> On the whistle, WA breaks into the centre third.</p><p><b>2</b> C passes to WA.</p><p><b>3</b> GA cuts infield.</p><p><b>4</b> WA finds GA in the goal third.</p><p><b>5</b> GA feeds GS in the circle.</p></div>
+      <div class="under-play"><a href="/plays/#netball">More plays, step by step</a><button type="button" id="hero-again">▶ Play again</button></div>
       </div>
-      <div class="how-step">
-        <div class="how-num">3</div>
-        <h3>Start it on court</h3>
-        <p>A large drawing, plays that move, the time that is left, and Next.</p>
-      </div>
-      <div class="how-step">
-        <div class="how-num">4</div>
-        <h3>Send it or print it</h3>
-        <p>One link for your assistant, or the whole training on paper or as a PDF.</p>
-      </div>
+      <script type="application/json" id="hero-moves">{"play":"netball_centre_pass","ball":[500,300],"beside":[-22,22],"beats":[{"ms":900,"run":[[1,[[665,175.02],[590,215]]]],"lines":[0]},{"ms":900,"run":[],"lines":[1],"soon":true,"ball":[[500,300],[590,215]],"held":[1,1]},{"ms":900,"run":[[2,[[665,424.98],[750,370]]]],"lines":[2]},{"ms":900,"run":[],"lines":[3],"soon":true,"ball":[[590,215],[750,370]],"held":[1,1]},{"ms":900,"run":[],"lines":[4],"ball":[[750,370],[880,320]],"held":[1,1]}],"read":[2916,1530,1572,2160,1992]}</script>
     </div>
+    </div>
+    <table class="pp-cards" role="table">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">First draft</th><th role="columnheader" scope="col">Minutes</th><th role="columnheader" scope="col">What happens to it</th><th role="columnheader" scope="col">Final plan</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><td role="cell" data-of="First draft">Warm-up</td><td role="cell" data-of="Minutes">10</td><td role="cell" data-of="What happens to it">Passing in threes instead of laps</td><td role="cell" data-of="Final plan">8</td></tr>
+        <tr role="row"><td role="cell" data-of="First draft"><a href="/plays/netball/centre-pass/">Centre Pass to WA</a></td><td role="cell" data-of="Minutes">15</td><td role="cell" data-of="What happens to it">The new thing, so it stays at the front</td><td role="cell" data-of="Final plan">14</td></tr>
+        <tr role="row"><td role="cell" data-of="First draft"><a href="/plays/netball/circle-feed/">Feed the Circle</a></td><td role="cell" data-of="Minutes">12</td><td role="cell" data-of="What happens to it">The next pass after it. Both circles are used, so nobody waits long</td><td role="cell" data-of="Final plan">10</td></tr>
+        <tr role="row"><td role="cell" data-of="First draft"><a href="/plays/netball/goal-line-throw-in/">Goal-Line Throw-In</a></td><td role="cell" data-of="Minutes">10</td><td role="cell" data-of="What happens to it">Another goal. It moves to next week</td><td role="cell" data-of="Final plan">0</td></tr>
+        <tr role="row"><td role="cell" data-of="First draft">Water break</td><td role="cell" data-of="Minutes">2</td><td role="cell" data-of="What happens to it">Stays</td><td role="cell" data-of="Final plan">2</td></tr>
+        <tr role="row"><td role="cell" data-of="First draft"><a href="/plays/netball/defend-the-centre-pass/">Defend the Centre Pass</a></td><td role="cell" data-of="Minutes">10</td><td role="cell" data-of="What happens to it">The same pass, now with pressure</td><td role="cell" data-of="Final plan">8</td></tr>
+        <tr role="row"><td role="cell" data-of="First draft">Game, 7v7</td><td role="cell" data-of="Minutes">15</td><td role="cell" data-of="What happens to it">Got its minutes first, and loses only one</td><td role="cell" data-of="Final plan">14</td></tr>
+        <tr role="row"><td role="cell" data-of="First draft">Talk</td><td role="cell" data-of="Minutes">5</td><td role="cell" data-of="What happens to it">One question is enough</td><td role="cell" data-of="Final plan">4</td></tr>
+        <tr role="row"><td role="cell" data-of="First draft">Together</td><td role="cell" data-of="Minutes">79</td><td role="cell" data-of="What happens to it"></td><td role="cell" data-of="Final plan">60</td></tr>
+      </tbody>
+    </table>
+    <p>The biggest step was to take one drill out. Ten minutes were free at once. Only then did we make the other parts a little shorter.</p>
+    <p>This is the finished plan, with one note for each part.</p>
+    <table class="pp-cards pp-plan" role="table">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Starts at minute</th><th role="columnheader" scope="col">Minutes</th><th role="columnheader" scope="col">Part</th><th role="columnheader" scope="col">Note</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><td role="cell" class="num at">0</td><td role="cell" class="num min">8</td><td role="cell" class="part"><span><span>Warm-up</span></span></td><td role="cell" class="do">Passing in threes on the move. Land, turn, look, pass within three seconds.</td></tr>
+        <tr role="row"><td role="cell" class="num at">8</td><td role="cell" class="num min">14</td><td role="cell" class="part"><span><img src="/assets/plays/cards/netball_centre_pass.svg" width="120" height="72" alt="" loading="lazy"><span><a href="/plays/netball/centre-pass/">Centre Pass to WA</a> <span class="moves">Moves free</span></span></span></td><td role="cell" class="do">WA waits for the whistle. Break at an angle, hand out. The next group starts when the first is in the goal third.</td></tr>
+        <tr role="row"><td role="cell" class="num at">22</td><td role="cell" class="num min">10</td><td role="cell" class="part"><span><img src="/assets/plays/cards/netball_circle_feed.svg" width="120" height="72" alt="" loading="lazy"><span><a href="/plays/netball/circle-feed/">Feed the Circle</a> <span class="moves">Moves free</span></span></span></td><td role="cell" class="do">One group at each circle. GS moves when WA lands.</td></tr>
+        <tr role="row"><td role="cell" class="num at">32</td><td role="cell" class="num min">2</td><td role="cell" class="part"><span><span>Water break</span></span></td><td role="cell" class="do"></td></tr>
+        <tr role="row"><td role="cell" class="num at">34</td><td role="cell" class="num min">8</td><td role="cell" class="part"><span><img src="/assets/plays/cards/netball_defend_centre_pass.svg" width="120" height="72" alt="" loading="lazy"><span><a href="/plays/netball/defend-the-centre-pass/">Defend the Centre Pass</a></span></span></td><td role="cell" class="do">One against one with a thrower first. Then from the whistle.</td></tr>
+        <tr role="row"><td role="cell" class="num at">42</td><td role="cell" class="num min">14</td><td role="cell" class="part"><span><span>Game, 7v7</span></span></td><td role="cell" class="do">A goal straight from your own centre pass counts double.</td></tr>
+        <tr role="row"><td role="cell" class="num at">56</td><td role="cell" class="num min">4</td><td role="cell" class="part"><span><span>Talk</span></span></td><td role="cell" class="do">Ask: which first pass was free most often?</td></tr>
+      </tbody>
+    </table>
+    <p>Stop each part one minute early. You need it to change groups and move the cones.</p>
+    <p>Look at the game. It has one extra rule, and the rule is the goal of the day. You don’t have to shout “centre pass!” for fourteen minutes. The score does it for you.</p>
+    <p>Three lines after training could look like this: “GA was free more often than WA. Feed the Circle needed more time. Next week: Goal-Line Throw-In, and the centre pass again in the warm-up.”</p>
+    <p class="go"><a href="/app?training=netball-centre-pass" class="btn btn-primary btn-lg" onclick="gtag('event', 'planner_page_open', { page: 'guide', button: 'example' })">Open This Training</a></p>
+  </div>
+</section>
+
+<section class="sp-section pp">
+  <div class="container">
+    <h2>The five steps on one card</h2>
+    <ol class="pp-steps">
+      <li><span>One goal: “After this training, my players can ___.”</span></li>
+      <li><span>The new thing early, while everybody is fresh.</span></li>
+      <li><span>Minutes for the game first. Too much? Take a part out.</span></li>
+      <li><span>One short note for each part.</span></li>
+      <li><span>Three lines after training.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sp-section pp">
+  <div class="container">
+    <h2>Do it with the free planner</h2>
+    <p>The CourtDraw planner adds up the minutes while you build, and shows how much time is left. You put in ready-made plays from 34 sports, your own plays, a warm-up, breaks and a game. On court your phone shows one part at a time, with the drawing, your note and the clock. Send the plan to another coach by link, or print it on one page.</p>
+    <p>One training is free, without an account.</p>
+    <p class="go"><a href="/training-session-planner/" class="btn btn-primary btn-lg" onclick="gtag('event', 'planner_page_open', { page: 'guide', button: 'planner_below' })">Plan My Free Training</a></p>
   </div>
 </section>
 
 <section class="sp-section sp-faq">
   <div class="container">
     <div class="section-header">
-      <span class="badge"><span class="badge-dot"></span>FAQ</span>
-      <h2>Session Planning — Questions</h2>
+      <h2>Questions</h2>
     </div>
     <div class="faq-list">
       <div class="faq-item">
-        <h3>How many drills can I put in one training session?</h3>
-        <p>Up to 20 blocks. Plays, the warm-up, breaks and games all count as blocks.</p>
+        <h3>How long should each part of a training be?</h3>
+        <p>It depends on your time and your goal. As a start, give the game about a quarter of the training, and the goal of the day about half, in two or three parts. The template on the planner page has minutes for 30, 45, 60 and 90.</p>
       </div>
       <div class="faq-item">
-        <h3>Do I need to save each drill separately before building a training session?</h3>
-        <p>No. Ready-made plays go straight into a training. Only a drill that you draw yourself has to be saved first.</p>
+        <h3>How many drills do I need for one hour?</h3>
+        <p>Two or three that belong to the same goal. Every new drill has to be explained and set up. Fewer drills mean more time with the ball.</p>
       </div>
       <div class="faq-item">
-        <h3>Can I hand the session plan to someone else to run?</h3>
-        <p>Yes. Send it by link: it opens in the browser without an account, with every block, its minutes and your notes, and can be started on court. Ready-made plays that need Pro are shown there as drawings. Or print the training, or save it as a PDF.</p>
+        <h3>What do I do when training runs late?</h3>
+        <p>Leave out a drill, not the game. Decide before training which part you would drop, and mark it in your plan.</p>
       </div>
       <div class="faq-item">
-        <h3>Are training sessions part of the free plan?</h3>
-        <p>Yes, one. Without Pro you plan one training session and change it as often as you like, start it on court, print it and send it by link. Pro adds as many trainings as you like, on all your devices, with every ready-made play moving.</p>
+        <h3>Do I need an app to plan a training?</h3>
+        <p>No. Paper works. A planner helps when you want to see the minutes add up, run a clock on court, or hand the plan to somebody else.</p>
       </div>
     </div>
   </div>
@@ -341,23 +458,15 @@
       <h2 style="font-size:1.4rem;">Related</h2>
     </div>
     <div class="related-grid">
-      <a href="/guides/one-tactics-board-multi-sport-club/" class="related-link">One Tactics Board for a Multi-Sport Club</a>
-      <a href="/football-tactics-board/" class="related-link">Football Tactics Board</a>
-      <a href="/basketball-tactics-board/" class="related-link">Basketball Tactics Board</a>
-      <a href="/guides/how-to-plan-a-junior-tennis-lesson/" class="related-link">Plan a Junior Tennis Lesson</a>
-      <a href="/sports/" class="related-link">All 34 Sports →</a>
-      <a href="/guides/coaching-a-sport-you-have-never-played/" class="related-link">Coaching a New Sport</a>
-      <a href="/guides/" class="related-link">← All Guides</a>
+      <a href="/training-session-planner/" class="related-link">Free training session planner</a>
+      <a href="/basketball-practice-planner/" class="related-link">Basketball practice planner</a>
+      <a href="/football-session-planner/" class="related-link">Football training session planner</a>
+      <a href="/volleyball-practice-planner/" class="related-link">Volleyball practice planner</a>
+      <a href="/futsal-session-planner/" class="related-link">Futsal session planner</a>
+      <a href="/netball-tactics-board/" class="related-link">Netball tactics board</a>
+      <a href="/match-day/netball/" class="related-link">Fair minutes for a netball match (Match Day)</a>
+      <a href="/guides/how-to-plan-a-junior-tennis-lesson/" class="related-link">Plan a junior tennis lesson</a>
     </div>
-  </div>
-</section>
-
-<section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
-  <div class="container">
-    <h2>Build Your First <span class="gradient-text">Session Plan</span></h2>
-    <p>Plays, a warm-up and breaks with their minutes, ready to start on court. One training is free.</p>
-    <a href="/courtdraw-app.html" class="btn btn-primary btn-lg">Open CourtDraw →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 
@@ -398,6 +507,7 @@
         <ul>
           <li><a href="/courtdraw-app.html">Open App</a></li>
           <li><a href="/plays/">Plays, step by step</a></li>
+          <li><a href="/training-session-planner/">Training planner</a></li>
           <li><a href="/#features">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#faq">FAQ</a></li>
@@ -427,6 +537,31 @@
     </div>
   </div>
 </footer>
+
+<!-- moving -->
+<script>
+// The play at the top runs once, when the page is there and somebody can see it.
+addEventListener('load', function () {
+  var picture = document.querySelector('.picture'), again = document.getElementById('hero-again'), says = [].slice.call(document.querySelectorAll('.hero-say p')), moves = JSON.parse(document.getElementById('hero-moves').textContent), s = document.createElement('script');
+  s.src = '/src/play-motion.js';
+  s.onload = function () {
+    var motion = playMotion({ moves: moves, read: moves.read, svgs: [].slice.call(picture.querySelectorAll('[data-moves]')), show: function (now) {
+      says.forEach(function (p, i) { p.classList.toggle('now', i === now.at); });
+      again.classList.toggle('on', now.over && !now.playing);
+    } });
+    picture.classList.add('ready');
+    again.onclick = function () { again.textContent = '▶ Play again'; gtag('event', 'play_again', { play_id: moves.play }); motion.play(); };
+    if (motion.still || !window.IntersectionObserver) { again.textContent = '▶ Play'; again.classList.add('on'); return; }
+    // It rests while it is out of sight.
+    new IntersectionObserver(function (seen) {
+      var inView = seen[seen.length - 1].isIntersecting;
+      if (inView && !motion.playing() && !motion.over()) motion.play(); else if (!inView && motion.playing()) motion.stop();
+    }, { threshold: 0.5 }).observe(picture);
+  };
+  document.head.appendChild(s);
+});
+</script>
+<!-- /moving -->
 
 </body>
 </html>

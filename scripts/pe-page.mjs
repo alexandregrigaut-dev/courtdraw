@@ -217,6 +217,7 @@ ${list('Ready-Made Plays for Your Next Class', PLAYS.map(id => plays.find(p => p
     <div>
       <h2>Teaching a Sport You Never Played?</h2>
       <p>You do not need to know every rule to teach a good first lesson. <a href="${GUIDE}">Read our guide</a>: three things to find out before you start, and a first lesson in four parts.</p>
+      <p><a class="to-plan" style="display:inline-block;padding:12px 0;font-weight:700;" href="/training-session-planner/">Plan your own lesson</a></p>
     </div>
     ${device('netball_centre_pass', 'A netball court in CourtDraw with every position marked, from GK to GS.', 'c')}
   </div>

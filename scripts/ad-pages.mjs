@@ -15,6 +15,8 @@ import { MOVING_SCRIPT, MOVING_STYLE, movingPicture, own } from './moving-pictur
 import { heading, looksOf, movesOf } from './play-pages.mjs';
 import { ANIMATE, MOVE_FREE, SESSION_FREE, SESSIONS, WATCH, WATCH_FREE } from './plan-words.mjs';
 
+const { plannerLine } = createRequire(import.meta.url)('./planner-pages-data.js');
+
 const OFFLINE = 'Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.';
 const NO_STORE = "You don't need one from a store. The board runs in the browser on phone, iPad and laptop, and you can add it to your home screen. Open it a couple of times with a connection first; after that, the board also opens without one.";
 const FREE_BOARD = court => `Yes. CourtDraw opens in your browser and is free on one court of your choice, for example ${court}, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start.`;
@@ -870,7 +872,7 @@ export async function adPage(root, sport, page, plays, playList, { esc, uprightS
     coaching = `${intro[1]}\n${both ? `${both[0].replace(/<strong>[\s\S]*?<\/strong>/, () => links)}\n` : ''}${coaching}`;
   }
   // What we wrote ourselves stands here, and not only in the page: the first lines, and the section about the court.
-  coaching = coaching.replace(/<!-- the court -->[\s\S]*?<!-- \/the court -->\n?/, '').trim();
+  coaching = coaching.replace(/<!-- the court -->[\s\S]*?<!-- \/the court -->\n?|\s*<!-- planner -->[\s\S]*?<!-- \/planner -->/g, '').trim();
   if (ad.opening) coaching = coaching.replace(/^[\s\S]*?(?=<h2>)/, () => `${ad.opening}\n`);
   if (ad.court) { const [before, html] = ad.court, part = `<!-- the court -->\n${html}\n<!-- /the court -->`; coaching = before ? put(coaching, new RegExp(`(?=<h2>${before}</h2>)`), `${part}\n`) : `${coaching}\n${part}`; }
   for (const [re, to] of ad.words) coaching = coaching.replace(re, to);
@@ -937,7 +939,7 @@ ${parts.join('\n\n')}
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
-${coaching}
+${coaching}${plannerLine(sport.toLowerCase(), to => `\n<!-- planner -->\n<p><a class="to-plan" style="display:inline-block;padding:12px 0;color:#93c5fd;font-weight:700;text-decoration:underline;text-underline-offset:3px;" href="${to}">Plan a 60-minute training</a></p>\n<!-- /planner -->`)}
     </div>
   </div>
 </section>

@@ -152,9 +152,9 @@ test('Training stands right after Plays, is seen without scrolling and covers no
     assert(got.next >= 0 && got.next <= 9 && got.same && got.in && got.hit && got.chip >= 54 && !got.out && (size === 'small one on its side' ? /📅/ : /Training$/).test(got.word) && got.says.startsWith('Training'), `${size} ${plan} ${news}: ${JSON.stringify(got)}`); await ctx.close();
   }
 });
-test('the card about the sessions on the homepage opens one', async () => {
-  for (const size of ['iPhone', 'computer']) { const { ctx, page } = await open({ size }); await page.goto(BASE + '/index.html'); const card = page.locator('.thing', { hasText: 'Plan a Training Session' }); await card.scrollIntoViewIfNeeded(); same(await card.locator('a').getAttribute('href'), '/app?sessions=1', 'the address');
-    const b = await card.boundingBox(); await card.locator('img').click({ position: { x: 30, y: 40 }, trial: false, force: true }); await page.waitForURL(/\/app/); await page.locator('#modal-session.open.building').waitFor(); assert(b.width > 200, 'the card'); await ctx.close(); }
+test('the card about the sessions on the homepage leads to the planner, and from there to a training', async () => {
+  for (const size of ['iPhone', 'computer']) { const { ctx, page } = await open({ size }); await page.goto(BASE + '/index.html'); const card = page.locator('.thing', { hasText: 'Plan a Training Session' }); await card.scrollIntoViewIfNeeded(); same(await card.locator('a').getAttribute('href'), '/training-session-planner/', 'the address');
+    const b = await card.boundingBox(); await card.locator('img').click({ position: { x: 30, y: 40 }, trial: false, force: true }); await page.waitForURL(/\/training-session-planner\//); await page.locator('main .btn').first().click(); await page.waitForURL(/\/app/); await page.locator('#modal-session.open.building').waitFor(); assert(b.width > 200, 'the card'); await ctx.close(); }
 });
 
 // ── 2. Find it again ──

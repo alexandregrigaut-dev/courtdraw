@@ -44,7 +44,7 @@ export const GUIDES = [
       ['What do the symbols in a basketball play mean?', "It depends on the book. Mostly a solid line is a player's run, a dashed line is a pass, a wavy line is a dribble and a line with a T at the end is a screen. In CourtDraw's own plays the solid line is the pass. So write a small key next to every play."],
       ['What is an easy basketball play for beginners?', 'The give and go. Two players, one pass, one cut. When that works, add the screen and you have the pick and roll.'],
     ],
-    more: [['/plays/#basketball', 'All basketball plays'], ['/basketball-tactics-board/', 'Basketball tactics board'], ['/guides/how-to-build-a-reusable-coaching-play-library/', 'Build a play library'], ['/guides/how-to-design-a-football-play/', 'Design a football play'], ['/guides/', 'All guides']],
+    more: [['/plays/#basketball', 'All basketball plays'], ['/basketball-tactics-board/', 'Basketball tactics board'], ['/guides/how-to-build-a-reusable-coaching-play-library/', 'Build a play library'], ['/guides/how-to-design-a-football-play/', 'Design a football play'], ['/basketball-practice-planner/', 'Plan a basketball training'], ['/guides/', 'All guides']],
   },
   {
     slug: 'how-to-design-a-football-play', crumb: 'How to Design a Football Play',
@@ -74,7 +74,7 @@ export const GUIDES = [
       ['What should be on a page of a football playbook?', 'The name, the formation, every route with its depth, the order for the quarterback and the job of everybody else. One play on one page is easier to learn than four.'],
       ['Can I print my plays for free?', 'You can save a play as a picture and print it. Free pictures have a small CourtDraw mark. PDFs, and pictures without the mark, are part of Pro.'],
     ],
-    more: [['/plays/#american-football', 'All American football plays'], ['/american-football-tactics-board/', 'American football tactics board'], ['/guides/how-to-build-a-reusable-coaching-play-library/', 'Build a play library'], ['/guides/how-to-design-a-basketball-play/', 'Design a basketball play'], ['/guides/', 'All guides']],
+    more: [['/plays/#american-football', 'All American football plays'], ['/american-football-tactics-board/', 'American football tactics board'], ['/guides/how-to-build-a-reusable-coaching-play-library/', 'Build a play library'], ['/guides/how-to-design-a-basketball-play/', 'Design a basketball play'], ['/training-session-planner/', 'Plan a training'], ['/guides/', 'All guides']],
   },
 ];
 // What a card adds to its first words, and a name that the text and the page of the play use.

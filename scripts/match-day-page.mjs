@@ -15,6 +15,8 @@ import { FOLLOW_ROW } from './follow-links.mjs';
 import { SPORT_PAGES } from './match-day-sports.mjs';
 import { GAMES, SPORTS } from '../match-day/teams.mjs';
 
+const { plannerLine } = createRequire(import.meta.url)('./planner-pages-data.js');
+
 // The part of the court that is shown, turned: our goal at the bottom, and in
 // basketball the basket we attack at the top. onPage() in teams.mjs knows this.
 const COURTS = Object.entries(SPORTS).map(([sport, { court, view }]) => (view
@@ -91,7 +93,7 @@ ${read('match-day/page.css')}  </style>
 ${own.about}
 </div>
 <div class="shown"><figure><img src="/match-day/${own.slug}/sheet.webp" width="${PICTURE.width}" height="${PICTURE.height}" alt="${text(own.alt)}" loading="lazy"><figcaption>${text(own.caption)}</figcaption></figure>
-<p class="to-draw"><a href="/${own.board[0]}/">${text(own.board[1])}</a></p></div></section>`;
+<p class="to-draw"><a href="/${own.board[0]}/">${text(own.board[1])}</a></p>${['basketball', 'football'].includes(own.slug) ? plannerLine(own.slug, to => `<p class="to-draw"><a href="${to}">And the training before the match?</a></p>`) : ''}</div></section>`;
   const body = (app, sport, own = SPORT_PAGES[sport]) => `<header class="top">
   <a href="${app ? home : ''}/" aria-label="CourtDraw, home">${logo(app)}</a>
   ${own ? '<p class="brand">Match Day</p>' : '<h1>Match Day</h1>'}

@@ -65,11 +65,12 @@
 @media (min-width: 700px) and (min-height: 701px) { .sr-text .sr-note.own { font-size: 17px; } }
 @media (min-aspect-ratio: 5/4) and (max-height: 350px) { .sr-text .sr-note.own { font-size: 13px; line-height: 1.25; } }   /* also with wider letters than ours */
 @media (max-width: 359px), (max-height: 330px) { .sr-text .sr-note.own { font-size: 13px; line-height: 1.2; } .sr-say { gap: 0; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 330px) { #session-run .sr-name { font-size: 17px; } }   /* one line for most names, so that the sentence has room */
 @media (max-width: 699px) and (max-aspect-ratio: 5/4) {
   #session-run.says .sr-text { height: 130px; gap: 2px 10px; grid-template: "name clock" auto "note note" minmax(0, 1fr) / minmax(0, 1fr) auto; }
   #session-run.says .sr-say { display: contents; } #session-run.says .sr-side { grid-area: clock; } #session-run.says .sr-text .sr-note { grid-area: note; }
 }
-@media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 104px; padding: 0 4px; font-size: 12.5px; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) { .sr-text .sr-note.own { line-height: 1.2; } .sr-say { gap: 0; } .sr-head { gap: 6px; } .sr-at { font-size: 15px; } #session-run .sr-exit { padding: 0 8px; font-size: 14px; } #session-run .sr-play { min-width: 104px; padding: 0 4px; font-size: 12.5px; } }
 @media (min-aspect-ratio: 5/4) { .sr-bar.makes { grid-template-columns: 1fr 1fr; } .sr-bar.makes .sr-next { grid-column: 1 / -1; order: -1; } #session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { min-height: 48px; } }
 @media (min-aspect-ratio: 5/4) and (max-height: 700px) { #session-run .sr-bar button { min-height: 64px; font-size: 17px; padding: 0 8px; } #session-run .sr-bar.makes .sr-back, #session-run .sr-bar .sr-close { min-height: 44px; } }
 </style>`);
@@ -287,16 +288,16 @@
     $('.sr-side').prepend($('.sr-clock')); $('.sr-clock').style.visibility = 'hidden'; $('.sr-clock').style.fontSize = '';
     stage.innerHTML = `<div class="sr-words" role="status"><div class="sr-icon" aria-hidden="true">✅</div><p class="sr-done">Done: ${n} block${n > 1 ? 's' : ''}${min ? `, ${min} minute${min > 1 ? 's' : ''}` : ''}</p></div>`;
     // After the example they make their own. Who got this training from a coach can make
-    // one too: an empty one, in the same sport.
-    const session = run.session;
-    run.make = run.after?.act || (run.shared && mayAddSession() ? () => {
+    // one too: an empty one, in the same sport. One of ours goes on as their own.
+    const session = run.session, change = run.shared && session.change;
+    run.make = run.after?.act || (change ? () => session.change() : run.shared && mayAddSession() ? () => {
       try { gtag('event', 'button_use', { button: 'session_make_own', event_category: 'engagement' }); } catch {}
       window.sessionShare.leave(session);
       const court = courtOfSession(session);
       openSessionBuilder('plan', { fresh: true, sport: court ? window.sessionBuilder.sportOf(court) : undefined });
     } : null);
     $('.sr-bar').classList.toggle('makes', !!run.make);
-    $('.sr-next span').textContent = run.make ? `Make your own training${state.isPro || state.isClub || planUnknown() ? '' : ', free'}` : 'Close';
+    $('.sr-next span').textContent = !run.after && change ? 'Change this training' : run.make ? `Make your own training${state.isPro || state.isClub || planUnknown() ? '' : ', free'}` : 'Close';
   }
 
   // ── The screen ──

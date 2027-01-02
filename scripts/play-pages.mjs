@@ -405,6 +405,7 @@ const listMain = byId => `<main>
       var asked = location.hash.slice(1); if ([].some.call(pick.options, function (o) { return o.value && o.value === asked; })) pick.value = asked;   // /plays/#football
       addEventListener('pageshow', show);
     })();</script>
+    <p class="pl-links" style="margin-top:12px"><a style="display:inline-block;padding:12px 0;font-weight:700;" href="/training-session-planner/">Put these plays into a training</a></p>
     <div class="plays-grid pl-next pl-list" style="padding:12px 0 0;">
 ${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s).sort((a, b) => moves4all(b) - moves4all(a))).map(p => card(addressOf(p), byId(p.id), p.name, p.when, p.sport, moves4all(p))).join('\n')}
     </div>

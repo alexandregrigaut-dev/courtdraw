@@ -326,6 +326,7 @@ def render(g):
         <ul>
           <li><a href="/courtdraw-app.html">Open App</a></li>
           <li><a href="/plays/">Plays, step by step</a></li>
+          <li><a href="/training-session-planner/">Training planner</a></li>
           <li><a href="/#features">Features</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#faq">FAQ</a></li>
@@ -416,79 +417,14 @@ GUIDES = [
         "related": [
             ("/football-tactics-board/", "Football Tactics Board"),
             ("/basketball-tactics-board/", "Basketball Tactics Board"),
-            ("/guides/how-to-build-a-training-session-plan/", "How to Build a Training Session Plan"),
+            ("/guides/how-to-build-a-training-session-plan/", "Plan a Training Session"),
             ("/sports/", "All %%SPORTS%% Sports →"),
             ("/guides/", "← All Guides"),
         ],
         "cta_heading": 'Bring Your Whole Staff <span class="gradient-text">Onto One Board</span>',
         "cta_sub": "Up to 10 coaches, every sport, one shared library. 7-day free trial, cancel anytime before it ends.",
     },
-    {
-        "slug": "how-to-build-a-training-session-plan",
-        "breadcrumb": "How to Build a Training Session Plan",
-        "title": "How to Build a Training Session Plan | CourtDraw",
-        "og_title": "How to Build a Training Session Plan",
-        "meta_desc": "Put ready-made plays, your own plays, a warm-up and breaks into one timed training session, start it on court, and send it by link or print it.",
-        "eyebrow": "📅 Session Planning",
-        "h1": "How to Build a Training Session Plan",
-        "hero_sub": "A session plan is more than a list of drills: it has an order and minutes for every part, so that an assistant coach could run it without you standing next to them. Here's how to build one from ready-made plays, your own plays, a warm-up, breaks and games, and how to run it on court.",
-        "hero_fine": "One training session is free · No account needed",
-        "cta_primary": "Plan a Training Free →",
-        "steps_heading": "Building a Training, Step by Step",
-        "steps": [
-            ("Add plays and blocks", "Ready-made plays, your own plays, a warm-up, breaks and games."),
-            ("Set the order and the minutes", "Drag the blocks into place and see how much of the training is left."),
-            ("Start it on court", "A large drawing, plays that move, the time that is left, and Next."),
-            ("Send it or print it", "One link for your assistant, or the whole training on paper or as a PDF."),
-        ],
-        "faq_heading": "Session Planning — Questions",
-        "body": """      <h2>Why a List of Drills Isn't a Session Plan</h2>
-<p>Most training "plans" are a list of drill names scribbled the morning of practice — useful as a personal reminder, useless as something you could hand to an assistant coach and expect them to run unsupervised. A real session plan needs three things a list doesn't have: the tactical detail of each drill, the order they run in, and how long each one actually gets. Without the third part especially, trainings run long, the last two drills get cut, and players never get to the part of practice that mattered most.</p>
-
-<h2>Step 1 — Put the Training Together</h2>
-<p>Open <strong>Training</strong> in the app and start a new one. The plays come from two places: our ready-made plays, and the plays you saved yourself. You don't have to draw or save anything first, because a ready-made play goes straight into the training. Then add the parts that need no drawing: a warm-up, a water break, a game, a talk, a cool-down, or a block with a name of your own.</p>
-
-<h2>Step 2 — Bring It Into Order</h2>
-<p>Drag a block to its place, or move it with its arrows. The order is half of the plan: the warm-up first, what is new while the players are still fresh, and the game at the end. A list of separate drills can't show that. A training with a clear start and end can.</p>
-
-<h2>Step 3 — Give Every Block Its Minutes</h2>
-<p>Choose how long the training is, for example 60 minutes, and set the minutes of every block. The app adds them up and shows how many are left, or how many you are over. This is what makes a plan usable by someone other than you: instead of "we'll do the rondo for a while," it says 10 minutes, and whoever runs the training knows when to move on. Set realistic minutes; a plan that assumes everything runs perfectly on time will still run over. A short note on a block says what to watch for or what equipment you need.</p>
-
-<h2>Step 4 — Start It on Court</h2>
-<p>Press <strong>Start</strong> and the training fills the screen of your phone or tablet, one block at a time: a large drawing, the name, your note and the time that is left. Ready-made plays move, step by step. Your own plays move too if you drew them in steps; the others stay a drawing. <strong>Next</strong> brings the next block, and if a block runs over, the clock keeps counting so that you see by how much.</p>
-<p><img src="/assets/can/session.webp" width="540" height="360" loading="lazy" alt="A training session on court: the drawing of the play, the time that is left and the button for the next block" style="width:100%;max-width:540px;height:auto;margin:20px 0;border:1px solid #2a3f5c;border-radius:14px;"></p>
-
-<h2>Step 5 — Send It by Link or Print It</h2>
-<p>Send the training to your assistant with one link. It opens in the browser, without an account, with every block, its minutes and your notes, and your assistant can start it on court as well. Ready-made plays that need Pro are shown there as drawings. Or print it, or save it as a PDF: the whole plan on the first page, then every play with its drawing.</p>
-""",
-        "faqs": [
-            (
-                "How many drills can I put in one training session?",
-                "Up to 20 blocks. Plays, the warm-up, breaks and games all count as blocks.",
-            ),
-            (
-                "Do I need to save each drill separately before building a training session?",
-                "No. Ready-made plays go straight into a training. Only a drill that you draw yourself has to be saved first.",
-            ),
-            (
-                "Can I hand the session plan to someone else to run?",
-                "Yes. Send it by link: it opens in the browser without an account, with every block, its minutes and your notes, and can be started on court. Ready-made plays that need Pro are shown there as drawings. Or print the training, or save it as a PDF.",
-            ),
-            (
-                "Are training sessions part of the free plan?",
-                "Yes, one. Without Pro you plan one training session and change it as often as you like, start it on court, print it and send it by link. Pro adds as many trainings as you like, on all your devices, with every ready-made play moving.",
-            ),
-        ],
-        "related": [
-            ("/guides/one-tactics-board-multi-sport-club/", "One Tactics Board for a Multi-Sport Club"),
-            ("/football-tactics-board/", "Football Tactics Board"),
-            ("/basketball-tactics-board/", "Basketball Tactics Board"),
-            ("/sports/", "All %%SPORTS%% Sports →"),
-            ("/guides/", "← All Guides"),
-        ],
-        "cta_heading": 'Build Your First <span class="gradient-text">Session Plan</span>',
-        "cta_sub": "Plays, a warm-up and breaks with their minutes, ready to start on court. One training is free.",
-    },
+    # "How to Plan a Training Session" is made by scripts/planner-pages.mjs.
     {
         "slug": "digital-vs-whiteboard-coaching",
         "breadcrumb": "Digital vs. Whiteboard Coaching",
