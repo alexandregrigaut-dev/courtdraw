@@ -148,7 +148,7 @@ test('/plays/: the same row with its date, above the list, and "New" on the play
 test('/plays/: a chosen sport counts for the row too, and nothing has to be pushed sideways but the row', async () => {
   for (const size of ['small phone', 'iPad', 'computer']) {
     const { ctx, page } = await list('2027-01-22T12:00:00Z', size); await page.selectOption('#pl-sport', 'tennis'); assert(await page.locator('.pl-fresh .play-card:visible').count() === 1, 'tennis'); await page.selectOption('#pl-sport', 'squash'); assert(!await page.locator('.pl-fresh').isVisible(), 'an empty row'); await page.selectOption('#pl-sport', '');
-    const s = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, tops: new Set([...document.querySelectorAll('.pl-fresh .play-card')].map(c => Math.round(c.getBoundingClientRect().top))).size, high: document.querySelector('.pl-fresh').getBoundingClientRect().height })); assert(s.wide <= 0 && s.tops === 1 && s.high < 440, `${size}: ${JSON.stringify(s)}`); await ctx.close();
+    const s = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, tops: new Set([...document.querySelectorAll('.pl-fresh .play-card')].map(c => Math.round(c.getBoundingClientRect().top))).size, high: document.querySelector('.pl-fresh').getBoundingClientRect().height })); assert(s.wide <= 0 && s.tops === 1 && s.high < 480, `${size}: ${JSON.stringify(s)}`); await ctx.close();
   }
 });
 

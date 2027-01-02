@@ -250,7 +250,7 @@ test('the library inside the app shows it as typed, and its filters still work',
   // A sport with a quote and a backslash in it must still filter.
   await page.evaluate((s) => [...document.querySelectorAll('[data-sport]')].find(b => b.dataset.sport === s).click(), plain.sport);
   got = await modal();
-  const grid = await page.evaluate(() => document.querySelectorAll('#community-library-modal [aria-label^="Load "]').length);
+  const grid = await page.evaluate(() => document.querySelectorAll('#community-lib-grid > .comm-card [aria-label^="Load "]').length);
   assert(grid === 1 && got.text.includes('Plain one'), `the sport filter shows ${grid} plays`);
   assert(!page.__errs.length, page.__errs.join(' | '));
   await page.context().close();
