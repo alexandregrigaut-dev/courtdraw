@@ -88,7 +88,7 @@ const FACTS = {
   'american-football': [[/corner route from the outside receiver/, 'hitch route from the outside receiver with a corner route from the inside receiver'], [/seam/, 'the deep middle between the two safeties'], [/where field goal opportunities end/, 'the defense has less field to cover']],
   squash: [[/T-line/, 'where the short line meets the half-court line'], [/be hit from the T/, 'move the opponent off the T'], [/geometrically true/, 'the same length after each of them'], [/8–10 metres/, 'has to leave the T'], [/aimed at the side wall near the service box/, 'off the front wall, then high onto the side wall']],
   'beach-volleyball': [[/no teammate/, 'only one partner'], [/signals to the setter/, 'signals to the partner behind them']],
-  'roller-hockey': [[/smaller (?:surface|boards|competitive)/, 'a hard floor instead of ice'], [/(?:goalkeeper|goalie) carries/, 'a defender carries the puck']],
+  'roller-hockey': [[/smaller (?:surface|boards|competitive)/, 'a hard floor instead of ice'], [/(?:goalkeeper|goalie) carries/, 'a defender carries the ball']],
   'table-tennis': [[/40%|off guard|table edge/, "The spin pulls the return towards the server's backhand"], [/Short push/, 'Short backspin serve']],
   racquetball: [[/across the ceiling/, 'hit high onto one side wall first'], [/effective as passing shots/, 'Both are defensive shots'], [/specific height/, 'add the height as a text']],
   'beach-tennis': [[/beyond the sideline/, 'close to the sideline'], [/body, and T/, 'between the two receivers']],

@@ -928,13 +928,13 @@ SPORTS = [
     'metaDesc': 'Free online Australian rules football tactics board for coaches. Draw zone defence, stoppage patterns, forward structure, and kick-in plays.',
     'h1': 'Australian Rules Football Tactics Board',
     'emoji': '🏈',
-    'courtIds': [('australian_rules','AFL Oval')],
+    'courtIds': [('australian_rules','Australian Rules Oval')],
     'primaryCourtId': 'australian_rules',
     'family': 'football',
     'plays': False,
-    'intro': "<p>Australian rules football's giant oval and 18-player teams make it hard to see the whole ground from the boundary. CourtDraw's AFL board gives coaches an accurate oval view for drawing the setup at the centre, forward structure, and zone-defence patterns before training — so that everybody knows their place in the structure.</p>",
+    'intro': "<p>Australian rules football's giant oval and 18-player teams make it hard to see the whole ground from the boundary. CourtDraw's Australian rules board gives coaches an accurate oval view for drawing the setup at the centre, forward structure, and zone-defence patterns before training — so that everybody knows their place in the structure.</p><p>Many people call the game footy or AFL, after its biggest league. CourtDraw has no connection with the league.</p>",
     'body': '''<h2>Setup at the Centre</h2>
-<p>Every quarter starts in the centre, and so does the play after every goal. In the AFL the umpire now throws the ball up instead of bouncing it; the setup stays the same. Each team has four players in the centre square, and the others wait outside it. Draw yours:</p>
+<p>Every quarter starts in the centre, and so does the play after every goal. At the top level the umpire now throws the ball up instead of bouncing it; the setup stays the same. Each team has four players in the centre square, and the others wait outside it. Draw yours:</p>
 <ul>
 <li>Where the ruck wants to tap the ball</li>
 <li>Where the rover, the ruck-rover and the centre start, and who goes to the ball first</li>
@@ -948,7 +948,7 @@ SPORTS = [
 <li><strong>Goal-square position</strong> — the designated player who positions for a snap or a loose ball in the goal square during a pack contest.</li>
 </ul>
 <h2>Zone Defence</h2>
-<p>Zone defence in AFL — players covering areas of the ground rather than man-marking opponents — asks for one picture that all 18 know:</p>
+<p>Zone defence in this game — players covering areas of the ground rather than man-marking opponents — asks for one picture that all 18 know:</p>
 <ul>
 <li><strong>Spread zone</strong> — half-back line and midfielders form a curtain across the centre of the ground; diagram the individual zone responsibilities and the triggers for breaking the zone to chase the ball.</li>
 <li><strong>Forward press</strong> — applying zone pressure in the forward fifty to stop the opposition running the ball out of defence; show the triggering moments (when to press vs when to recover).</li>
@@ -1055,7 +1055,7 @@ SPORTS = [
     'primaryCourtId': 'roller_hockey',
     'family': 'hockey',
     'plays': False,
-    'intro': "<p>Roller hockey's 4-a-side format (on a hard floor instead of ice) creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>",
+    'intro': "<p>Roller hockey here is rink hockey: quad skates, a ball, four players and a goalkeeper on each side, on a hard floor instead of ice. This format creates fast, tight tactical situations that reward good positioning and transition speed. CourtDraw's roller hockey board helps coaches diagram the compact breakout options, design power-play plays for a one-man advantage, and plan the forecheck systems that generate turnovers with one skater fewer than on ice.</p>",
     'body': '''<h2>4v4 Tactical Principles</h2>
 <p>Roller hockey is typically played 4v4 (excluding goalkeepers), which makes spacing and positional responsibility even more critical than in ice hockey's 5v5 format. With fewer players, every positional error creates an immediate scoring chance. Diagram the standard positional alignment:</p>
 <ul>
@@ -1067,13 +1067,13 @@ SPORTS = [
 <p>Because the boards in roller hockey don't always have the same rebound properties as ice, breakout plays must account for board work being less predictable. Diagram breakout options that minimise board reliance:</p>
 <ul>
 <li><strong>Short passing breakout</strong> — goalkeeper to the nearest defender, quick pass to the opposite winger, long outlet to the breaking forward.</li>
-<li><strong>Power skate (carry-out)</strong> — a defender carries the puck out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
+<li><strong>Power skate (carry-out)</strong> — a defender carries the ball out of their own zone rather than passing, using skating speed to beat the forecheck before distributing.</li>
 </ul>
 <h2>Power Play in Roller Hockey</h2>
 <p>A 4v3 power play in roller hockey creates significant scoring pressure. The most effective formation places one player at the top of the zone (point) and two players in the half-space flanking the goal, with the fourth player near the net:</p>
 <ul>
 <li>Diagram the rotation when the point player moves in — the half-wall player should rise to cover the vacated point position.</li>
-<li>Show the primary shooting option (point shot or half-wall one-timer) and the screening position in front of the goalkeeper.</li>
+<li>Show the primary shooting option (point shot or a shot from the half-wall with the first touch) and who goes for the rebound. Without the ball nobody may stop in the small half circle of the goalkeeper.</li>
 <li>Diagram the transition when possession is lost on the power play — who sprints back first and which player covers the goalkeeper on a potential breakaway.</li>
 </ul>
 <h2>Forecheck and Defensive Zone</h2>
@@ -1472,7 +1472,7 @@ def build_page(sport):
   <div class="container" style="text-align:center;">
     <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
     <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 122 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 225 ready-made plays in 34 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
     <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
   </div>
 </section>'''

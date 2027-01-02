@@ -101,7 +101,7 @@ test('it opens the plays of the sport of the court, ours before those of the coa
   const cards = []; // page by page, as many as there are
   for (let k = 0, before = ''; k < 20; k++) { await page.evaluate(n => { commLibState.page = n; renderCommunityGrid(); }, k); const now = await page.locator('.comm-card .comm-card-name').allTextContents(); if (now.join() === before) break; cards.push(...now); before = now.join(); }
   same(new Set(cards).size, cards.length, 'a play twice'); assert(cards.length > 3 && cards.at(-1).trim() === 'A Coach Play', cards.join());
-  for (const [court, sport] of [['padel', 'Padel'], ['football_full', 'Football'], ['rugby_union', 'Rugby'], ['ice_hockey', 'Ice Hockey'], ['futsal', 'Futsal'], ['squash', 'All'], ['whiteboard', 'All']]) for (const plan of [false, true]) same(await page.evaluate(([c, p]) => { closeCommunityLibrary(); state.isPro = p; state.courtId = c; openCommunityLibrary(); return commLibState.sport; }, [court, plan]), sport, court);
+  for (const [court, sport] of [['padel', 'Padel'], ['football_full', 'Football'], ['rugby_union', 'Rugby'], ['ice_hockey', 'Ice Hockey'], ['futsal', 'Futsal'], ['squash', 'Squash'], ['whiteboard', 'All']]) for (const plan of [false, true]) same(await page.evaluate(([c, p]) => { closeCommunityLibrary(); state.isPro = p; state.courtId = c; openCommunityLibrary(); return commLibState.sport; }, [court, plan]), sport, court);
   assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 test('"New" stands on it until it has been opened once', async () => {

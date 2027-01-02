@@ -14,10 +14,7 @@ import { PE_FILE, pePage } from './pe-page.mjs';
 import { heading, playPages } from './play-pages.mjs';
 import { QUIZ_FILE, quizPage } from './quiz-page.mjs';
 
-const PAGES = { 'American Football': 'american-football', Badminton: 'badminton', Basketball: 'basketball', 'Field Hockey': 'field-hockey', Football: 'football', Futsal: 'futsal', Handball: 'handball', 'Ice Hockey': 'ice-hockey', Lacrosse: 'lacrosse',
-  Netball: 'netball', Padel: 'padel', Pickleball: 'pickleball', Rugby: 'rugby-union', Tennis: 'tennis', Volleyball: 'volleyball' };
-
-const { pageOf, FREE_MOVES } = createRequire(import.meta.url)('./play-pages-data.js');
+const { pageOf, FREE_MOVES, SPORTS } = createRequire(import.meta.url)('./play-pages-data.js');
 
 // The names inside a drawing are its own on the whole page.
 const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, ${play.sport}` }).replace(' height="auto"', '').replace(/(\bid="|url\(#)/g, `$1${own}-`);
@@ -66,10 +63,13 @@ export async function files(root) {
   const require = createRequire(path.join(root, 'x.js'));
   const plays = require('./tactics-library.js'), { playToSvg, esc } = require('./netlify/functions/_play-render.js');
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-  const out = await Promise.all(Object.entries(PAGES).map(async ([sport, page]) => {
+  const out = await Promise.all(Object.entries(SPORTS).filter(([, sport]) => plays.some(p => p.sport === sport)).map(async ([page, sport]) => {
     const file = `${page}-tactics-board/index.html`;
     if (AD[sport]) return [file, await adPage(root, sport, read(file), plays, (own, line) => list(sport, own, esc, playToSvg, line), { esc, playToSvg })];
-    return [file, read(file).replace(/<section class="sp-section sp-plays">[\s\S]*?<\/section>/, () => list(sport, plays.filter(p => p.sport === sport), esc, playToSvg))];
+    // The first plays of a sport: the list comes right under the first screen of its page.
+    const now = read(file), part = /<section class="sp-section sp-plays">[\s\S]*?<\/section>/, first = /(?=<section class="sp-section sp-content">)/, at = part.test(now) ? part : first;
+    if (!at.test(now)) throw new Error(`sync-plays: no place for the plays in ${file}`);
+    return [file, now.replace(at, () => list(sport, plays.filter(p => p.sport === sport), esc, playToSvg) + (at === first ? '\n\n' : ''))];
   }));
   const home = homePage(read('index.html'), plays, require('./netlify/functions/_play-render.js'));
   const pe = pePage(root, out.find(([f]) => f === AD.Basketball.file)[1], home[0][1], plays, (title, own, line) => list('', own, esc, playToSvg, line, title), require('./netlify/functions/_play-render.js'));
@@ -77,8 +77,8 @@ export async function files(root) {
   const PLAIN = 'squash-tactics-board/index.html'; if (Object.values(AD).some(a => a.file === PLAIN)) throw new Error('sync-plays: take the frame of the play pages from another sport');
   const pages = playPages(root, read(PLAIN));
   // The emails are sent from the server, which has neither the app nor the Match Day page: these two numbers go along.
-  const COURT_SVGS = require('./src/court-svgs.js'), { SPORTS } = await import(pathToFileURL(path.join(root, 'match-day/teams.mjs')));
-  const counts = `// Made by scripts/sync-plays.mjs for the emails. The plays and their sports are counted when an email is sent.\nmodule.exports = { courts: ${Object.keys(COURT_SVGS).filter(id => id !== 'whiteboard').length}, matchDaySports: ${Object.keys(SPORTS).length} };\n`;
+  const COURT_SVGS = require('./src/court-svgs.js'), { SPORTS: MATCH_DAY } = await import(pathToFileURL(path.join(root, 'match-day/teams.mjs')));
+  const counts = `// Made by scripts/sync-plays.mjs for the emails. The plays and their sports are counted when an email is sent.\nmodule.exports = { courts: ${Object.keys(COURT_SVGS).filter(id => id !== 'whiteboard').length}, matchDaySports: ${Object.keys(MATCH_DAY).length} };\n`;
   const made = [...out, ...home, ['netlify/functions/_counts.js', counts], [PE_FILE, pe], ...pages, [QUIZ_FILE, quizPage(root)]].map(([f, text]) => [f, counted(text, plays)]), known = new Set(made.map(([f]) => path.normalize(f)));
   return [...made, ...textsOf(root).filter(f => !known.has(f)).map(f => [f, read(f)]).filter(([, text]) => counted(text, plays) !== text).map(([f, text]) => [f, counted(text, plays)])];
 }
