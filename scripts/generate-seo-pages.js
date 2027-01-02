@@ -102,8 +102,8 @@ const SPORTS = [
 <li><strong>Lob over the net player</strong> — positioning and recovery when the opponents attack with a lob.</li>
 </ul>
 
-<h2>Animate Your Own Plays with Pro</h2>
-<p>With Pro, CourtDraw's phase system lets you build a play step by step — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams.</p>
+<h2>Animate Your Own Plays</h2>
+<p>One play of your own moves for free, in two steps. With Pro you build every play step by step, in up to 5 steps — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams.</p>
 <p>Plays from the tactics library can be loaded directly into the board, changed, and saved to your own library. Every saved tactic is available offline, so you can coach courtside without a wifi connection.</p>`,
     faqSport: 'tennis',
   },
@@ -126,7 +126,7 @@ const SPORTS = [
 
 <h2>Net Dominance</h2>
 <p>Winning padel pairs spend the majority of each point at or near the net. The goal is to move forward after every opportunity and force the opponents to lob or play defensively from the back glass. Diagramming net domination shows players exactly where to stand — both partners roughly 1.5–2 metres from the net, slightly offset so each covers their side diagonal — and how to shift laterally to cover a cross-court dink or a lob that lands short.</p>
-<p>When you diagram the <strong>4-2 net squeeze</strong> on CourtDraw, you can show how both players press forward as the opponent plays a defensive ball, closing the available angle to just the lob or the chiquita. Show this in two steps, or as an animation with Pro: first the opponents' ball, then the net pair's advance.</p>
+<p>When you diagram the <strong>4-2 net squeeze</strong> on CourtDraw, you can show how both players press forward as the opponent plays a defensive ball, closing the available angle to just the lob or the chiquita. Show this in two steps and press Play: first the opponents' ball, then the net pair's advance.</p>
 
 <h2>The Bandeja and the Víbora</h2>
 <p>Two of padel's signature shots — the <strong>bandeja</strong> and the <strong>víbora</strong> — are fundamentally tactical rather than just technical. The bandeja is a controlled overhead hit with sidespin that lands deep in the opponent's court and bounces into the side glass; it maintains net position while neutralising a lob. The víbora is a more aggressive version hit with more wrist snap and a sharper angle toward the side glass.</p>
@@ -1437,7 +1437,7 @@ function buildPage(sport) {
           {
             '@type': 'Question',
             name: `Is there a free ${sport.faqSport} tactics board?`,
-            acceptedAnswer: { '@type': 'Answer', text: `Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.` },
+            acceptedAnswer: { '@type': 'Answer', text: `Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate all your own plays in up to 5 steps, and makes PDFs and pictures without our mark.` },
           },
           {
             '@type': 'Question',
@@ -1731,7 +1731,7 @@ ${playsSection}
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place & Draw</h3>
-        <p>${arrows ? `The players are on the court already: drag them where you need them. Draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add zones and text.` : 'Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations.'} With Pro you animate your own plays, up to 5 steps.</p>
+        <p>${arrows ? `The players are on the court already: drag them where you need them. Draw solid arrows for ${arrows[0]} and dashed arrows for ${arrows[1]}, and add zones and text.` : 'Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations.'} One play of your own moves for free, in two steps. With Pro all your own plays move, in up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
@@ -1757,7 +1757,7 @@ ${playsSection}
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free ${sport.faqSport} tactics board?</h3>
-        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate all your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw ${sport.faqSport} plays online?</h3>

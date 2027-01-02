@@ -28,8 +28,8 @@ const board = (play, own, playToSvg) => playToSvg(play, { title: `${play.name}, 
 // only the address behind the name leads there.
 const QUIET = ['basketball_give_and_go', 'basketball_pass_and_cut'];
 const lineOf = plays => { const free = plays.filter(p => FREE_MOVES.includes(p.id)).length;
-  return free === plays.length ? 'Open both plays free and watch them move, step by step. With Pro you watch the plays of all sports, change them and animate your own.'
-    : `Open every play free, and watch ${free} of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.`; };
+  return free === plays.length ? 'Open both plays free and watch them move, step by step. With Pro you watch the plays of all sports, change them and animate all your own plays.'
+    : `Open every play free, and watch ${free} of them move, step by step. With Pro you watch them all, change plays in every sport and animate all your own plays.`; };
 const list = (sport, plays, esc, playToSvg, line = lineOf(plays), title) => `<section class="sp-section sp-plays">
     <div class="container">
       <div class="section-header">

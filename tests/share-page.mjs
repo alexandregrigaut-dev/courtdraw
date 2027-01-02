@@ -112,8 +112,8 @@ test('a singles/doubles court reads naturally', async () => {
 test('a multi-phase play says so, a single-phase one does not', async () => {
   const many = await html(encode(board({ phases: [{}, {}, {}] })));
   const one  = await html(encode(board({ phases: [{}] })));
-  assert(/3 phases/.test(many), 'phase count missing');
-  assert(!/1 phases/.test(one), 'said "1 phases"');
+  assert(/3 steps/.test(many), 'phase count missing');
+  assert(!/1 steps/.test(one), 'said "1 steps"');
 });
 
 // ── The two onward paths ─────────────────────────────────────────────────────
