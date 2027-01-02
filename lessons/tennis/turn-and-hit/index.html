@@ -86,23 +86,30 @@
   <section class="pro-box" id="pro">
     <h2 tabindex="-1">The rest of this lesson comes with Pro</h2>
     <ul class="rules"><li>The whole lesson as a film of one minute</li><li>3 drills and the small game, step by step, with words for the children</li><li>The class view: large drawings with a clock</li><li>One page to print</li></ul>
-    <div><a class="btn main" href="/login.html?checkout=proMonthly">Start 7 Days Free</a>
-    <p class="pro-price">You need a card. <span>€0 today, then €6 every month after 7 days.</span> Cancel anytime. We e-mail you 3 days before.</p></div>
+    <div><a class="btn main" href="/login.html?checkout=proYearly">Start 7 Days Free</a>
+    <p class="pro-price">You need a card. <span>€0 today, then €49 every year after 7 days.</span> Cancel anytime. We e-mail you 3 days before.</p></div>
+    <p class="pro-more"><a class="pro-month" href="/login.html?checkout=proMonthly">Or pay monthly: €6</a><a href="/pe-teachers/#pro-plan">See everything in Pro</a><a href="/login.html?next=%2Flessons%2Ftennis%2Fturn-and-hit%2F">I have Pro: sign in</a></p>
     <script>
     // In the currency of the visitor: the time zone tells it well enough for "about £5". The
     // day is the one of the page that follows: seven days from now.
     (() => {
-      let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
-      const country = [
-      ['GB', /^(GB|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
-      ['US', /^(US\/.+|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/],
-      ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
-      ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone)), prices = {"US":["$0","about $7"],"GB":["£0","about £5"],"AU":["A$0","about A$10"],"CA":["C$0","about C$9"],"NZ":["A$0","about A$10"]}, [today, month] = country ? prices[country[0]] : ["€0","€6"];
+      const priceOf = (() => {
+        const euro = {"proMonthly":"€6","proYearly":"€49","club":"€99"}, about = {"US":{"proMonthly":"$7","proYearly":"$59","club":"$109"},"GB":{"proMonthly":"£5","proYearly":"£45","club":"£85"},"AU":{"proMonthly":"A$10","proYearly":"A$89","club":"A$169"},"CA":{"proMonthly":"C$9","proYearly":"C$79","club":"C$149"},"NZ":{"proMonthly":"A$10","proYearly":"A$89","club":"A$169"}};
+        let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
+        const country = [
+            ['GB', /^(GB|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
+            ['US', /^(US\/.+|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/],
+            ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
+            ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone));
+        return plan => euro[plan] + (country ? ` (about ${about[country[0]][plan]})` : '');
+      })();
       const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-      document.querySelector('.pro-price span').textContent = `${today} today, then ${month} every month ${when}.`;
+      document.querySelector('.pro-price span').textContent = `€0 today, then ${priceOf('proYearly')} every year ${when}.`;
+      document.querySelector('.pro-month').textContent = `Or pay monthly: ${priceOf('proMonthly')}`;
+      // Who starts Pro from here finds the way back after it: success.html, for this visit only.
+      document.getElementById('pro').addEventListener('click', e => { if (e.target.closest('.main, .pro-month, a[href*="pro-plan"]')) try { sessionStorage.setItem('cd_lesson', location.pathname); } catch { /* storage blocked */ } });
     })();
     </script>
-    <p class="pro-more"><a href="/pe-teachers/#pro-plan">See everything in Pro</a><a href="/login.html?next=%2Flessons%2Ftennis%2Fturn-and-hit%2F">I have Pro: sign in</a></p>
     <p>Free and complete: <a class="free" href="/lessons/tennis/racket-and-ball/">Racket and Ball</a></p>
   </section>
   <nav class="next" aria-label="Next lesson"><a class="btn" href="/lessons/tennis/rally-together/">Next: lesson 3, Rally Together <span class="pro">Pro</span></a></nav>

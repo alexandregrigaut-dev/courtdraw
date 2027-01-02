@@ -36,7 +36,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FOLLOW_ROW } from './follow-links.mjs';
 import { MOVING_SCRIPT } from './moving-picture.mjs';
-import { COUNTRIES, proPrices } from './visitor-price.mjs';
+import { priceTable } from './app-prices.mjs';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
@@ -289,25 +289,26 @@ ${live ? `  <link rel="canonical" href="${address}" />\n` : ''}  <meta property=
 </head>
 `;
 // What stands on a page of Pro after the warm-up. The plan itself is on the page for PE teachers.
-const PRO_PLAN = '/pe-teachers/#pro-plan', trialLine = (today, month, when) => `${today} today, then ${month} every month ${when}.`;
+const PRO_PLAN = '/pe-teachers/#pro-plan', trialLine = (price, when) => `€0 today, then ${price} every year ${when}.`, monthly = price => `Or pay monthly: ${price}`;
 function proBox(l, at, free) {
-  const price = proPrices(ROOT), rest = l.parts.filter(p => p.svgs && p.kind !== 'warmup'), drills = rest.filter(p => p.kind === 'drill').length;
+  const { euro, script } = priceTable(ROOT), rest = l.parts.filter(p => p.svgs && p.kind !== 'warmup'), drills = rest.filter(p => p.kind === 'drill').length;
   return `<section class="pro-box" id="pro">
     <h2 tabindex="-1">The rest of this lesson comes with Pro</h2>
     <ul class="rules"><li>The whole lesson as a film of one minute</li><li>${drills} drills and the small game, step by step, with words for the children</li><li>The class view: large drawings with a clock</li><li>One page to print</li></ul>
-    <div><a class="btn main" href="/login.html?checkout=proMonthly">Start 7 Days Free</a>
-    <p class="pro-price">You need a card. <span>${trialLine(...price.euro, 'after 7 days')}</span> Cancel anytime. We e-mail you 3 days before.</p></div>
+    <div><a class="btn main" href="/login.html?checkout=proYearly">Start 7 Days Free</a>
+    <p class="pro-price">You need a card. <span>${trialLine(euro.proYearly, 'after 7 days')}</span> Cancel anytime. We e-mail you 3 days before.</p></div>
+    <p class="pro-more"><a class="pro-month" href="/login.html?checkout=proMonthly">${monthly(euro.proMonthly)}</a><a href="${PRO_PLAN}">See everything in Pro</a><a href="/login.html?next=${encodeURIComponent(at)}">I have Pro: sign in</a></p>
     <script>
     // In the currency of the visitor: the time zone tells it well enough for "about £5". The
     // day is the one of the page that follows: seven days from now.
     (() => {
-      let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
-      const country = ${COUNTRIES}.find(c => c[1].test(zone)), prices = ${JSON.stringify(price.of)}, [today, month] = country ? prices[country[0]] : ${JSON.stringify(price.euro)};
-      const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-      document.querySelector('.pro-price span').textContent = \`${trialLine('${today}', '${month}', '${when}')}\`;
+${script.replace(/^(?=.)/gm, '      ')}      const when = 'from ' + new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.querySelector('.pro-price span').textContent = \`${trialLine("${priceOf('proYearly')}", '${when}')}\`;
+      document.querySelector('.pro-month').textContent = \`${monthly("${priceOf('proMonthly')}")}\`;
+      // Who starts Pro from here finds the way back after it: success.html, for this visit only.
+      document.getElementById('pro').addEventListener('click', e => { if (e.target.closest('.main, .pro-month, a[href*="pro-plan"]')) try { sessionStorage.setItem('cd_lesson', location.pathname); } catch { /* storage blocked */ } });
     })();
     </script>
-    <p class="pro-more"><a href="${PRO_PLAN}">See everything in Pro</a><a href="/login.html?next=${encodeURIComponent(at)}">I have Pro: sign in</a></p>
     ${free ? `<p>Free and complete: <a class="free" href="/lessons/${l.sport}/${free.slug}/">${esc(free.l.name)}</a></p>` : ''}
   </section>`;
 }

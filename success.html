@@ -46,6 +46,7 @@
       text-decoration: none; font-weight: 700; font-size: 1rem;
       transition: background 0.15s, transform 0.15s;
     }
+    .more { display: inline-block; margin: 10px 0 0; padding: 12px; color: #93c5fd; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .btn:hover { background: #60a5fa; transform: translateY(-1px); }
   </style>
 </head>
@@ -87,6 +88,18 @@
       document.getElementById('success-title').textContent = 'Welcome to CourtDraw Pro!';
       document.getElementById('success-body').textContent  = 'Your subscription is active. All 38 courts, unlimited saves, clean PNG exports, and more are now unlocked.';
     }
+
+    // Who started Pro from a lesson goes back to it. The address was kept for this visit only.
+    // The lesson asks once more who may see it: what it knew from before no longer holds.
+    try {
+      if (/^no /.test(localStorage.getItem('cd_lessons_pro') || '')) localStorage.removeItem('cd_lessons_pro');
+      const lesson = sessionStorage.getItem('cd_lesson') || '';
+      if (plan === 'pro' && /^\/lessons\/[a-z-]+\/[a-z0-9-]+\/$/.test(lesson)) {
+        const app = document.querySelector('.btn'), back = app.cloneNode();
+        back.href = lesson; back.textContent = 'Back to your lesson →';
+        app.className = 'more'; app.before(back, document.createElement('br'));
+      }
+    } catch { /* storage blocked: the way to the app is there */ }
 
     // ── Conversion events ────────────────────────────────────────────────────
     // This page is only ever reached at the START of a trial. Every plan the
