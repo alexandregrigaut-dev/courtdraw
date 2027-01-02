@@ -238,6 +238,13 @@ body.portrait-mode.pt-chrome-visible #mc-card { visibility: hidden; }
 #mc-card.follow .mc-x { width: 44px; height: 44px; margin: -6px -8px -6px -4px; }
 body.portrait-mode #mc-card.follow { flex-wrap: nowrap; padding-right: 58px; }
 body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
+/* As long as a renewal is not paid, the strip has the line about it, see showPayLine(). */
+#pay-line { display: none; flex: 1; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+#mc-card.pay #pay-line { display: flex; }
+#mc-card.pay > :not(#pay-line) { display: none; }
+#pay-text { flex: 1 1 240px; min-width: 0; }
+#mc-card #pay-line button { min-height: 44px; padding: 6px 14px; font-size: 13px; }
+#pay-line .later { background: none; color: var(--text); box-shadow: inset 0 0 0 1px var(--edge, var(--border)); }
 #logo-wrap { display: flex; align-items: center; gap: 8px; }
 #logo-svg { width: 28px; height: 28px; }
 .app-title {
@@ -1150,6 +1157,15 @@ body.shared-steps:not(.may-animate) #share-footer-pro { display: block; }
 }
 /* Confirm dialog */
 #modal-confirm .modal-sheet { max-width: 380px; }
+/* From monthly to yearly, in the window "Your Pro Plan" */
+#yearly { padding: 14px 16px 16px; border: 1px solid var(--accent); border-radius: 10px; font-size: 14px; line-height: 1.5; color: var(--text); }
+#yearly p { margin: 0 0 10px; }
+#yearly a { color: inherit; text-decoration: underline; }
+#yearly div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+#yearly button { min-height: 46px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); color: var(--text); font-size: 14px; font-weight: 700; }
+#yearly button:first-child { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+[data-theme="dark"] #yearly button:first-child { background: #fff; border-color: #fff; color: #1e3a8a; }
+#yearly button:disabled { opacity: 0.6; }
 .confirm-body { text-align: center; padding: 8px 0 16px; }
 .confirm-body p { color: var(--text2); font-size: 14px; line-height: 1.5; margin-top: 8px; }
 .confirm-actions { display: flex; gap: 10px; }
@@ -2528,6 +2544,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <a class="mc-btn" id="mc-link" href="/match-chart" target="_blank" rel="noopener noreferrer" onclick="trackToolCardClick()">Take a look</a>
   <a id="follow-line" href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="after_share">Get a new play every week on Instagram</a>
   <button class="mc-x" type="button" aria-label="Dismiss" onclick="dismissToolCard()">&#10005;</button>
+  <div id="pay-line"><span id="pay-text"></span><button class="mc-btn" type="button" onclick="payLineTapped('check')">Check my card</button><button class="mc-btn later" type="button" onclick="payLineTapped('later')">Later</button></div>
 </div>
 
 <!-- Account dropdown -->
@@ -3012,6 +3029,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <button class="modal-close" aria-label="Close" onclick="closeModal('modal-pro-upgrade')">✕</button>
     </div>
     <div class="modal-body" style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:14px;">
+      <div id="yearly" role="status" hidden></div>
       <button onclick="closeModal('modal-pro-upgrade'); openBillingPortal();"
         style="width:100%;padding:13px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;">
         💳 <span>Manage billing</span>
@@ -8506,6 +8524,67 @@ async function startCheckout(planKey, sourceOverride, again) {
 
 function openProUpgradeModal() {
   openModal('modal-pro-upgrade');
+  if (!_yearlyBusy) { document.getElementById('yearly').hidden = true; yearlyStep({ step: 'look' }); }
+}
+
+// From monthly to yearly (netlify/functions/change-to-yearly.js). Only who pays
+// monthly gets an offer. Every amount and date here comes from Stripe.
+let _yearlyBusy = false;
+const MONTH_WORDS = ',first,second,third,fourth,fifth,sixth,seventh,eighth,ninth,tenth,eleventh,twelfth'.split(',');
+const yearlyGa = (what, more) => gtag('event', 'yearly_' + what, { event_category: 'ecommerce', ...more });
+const stayMonthly = ['Stay monthly', () => closeModal('modal-pro-upgrade')];
+const changeToYearly = () => yearlyStep({ step: 'preview' });
+
+function showYearly(lines, buttons) {
+  const box = document.getElementById('yearly'), row = document.createElement('div');
+  for (const [name, press] of buttons) row.append(Object.assign(document.createElement('button'), { type: 'button', textContent: name, onclick: press }));
+  box.replaceChildren(...lines.map(l => { const p = document.createElement('p'); p.append(...[].concat(l)); return p; }), row);
+  box.hidden = false;
+}
+
+async function yearlyStep(ask) {
+  const user = window.__currentUser, box = document.getElementById('yearly');
+  if (!user || _yearlyBusy) return;
+  _yearlyBusy = true;
+  box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  const limit = timeLimit();
+  let a = null;
+  try {
+    const token = await limit.within(user.getIdToken());
+    const res = await fetch('/api/change-to-yearly', { method: 'POST', signal: limit.signal, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(ask) });
+    if (res.ok) a = await res.json();
+  } catch { /* no answer: a stays empty */ } finally { limit.end(); _yearlyBusy = false; }
+
+  if (ask.step === 'stay') return;   // the window is closed already
+  if (!a) {
+    if (ask.step === 'preview') showYearly(['Stripe does not answer. Nothing has changed.'], [['Try again', changeToYearly], stayMonthly]);
+    if (ask.step === 'pay') showYearly(['We do not know yet if the payment went through. Please look again. You will not pay twice.'], [['Look again', () => yearlyStep(ask)]]);
+    return;
+  }
+  if (a.state === 'monthly') {
+    showYearly([`You pay ${a.month} a month. A year is ${a.year}, so it is cheaper from the ${MONTH_WORDS[a.from]} month. What is left of this month counts.`],
+      [['Change to yearly', () => { yearlyGa('tapped'); changeToYearly(); }], stayMonthly]);
+    yearlyGa('offer_shown');
+  } else if (a.state === 'preview' && a.refused) {
+    showYearly(['Your bank said no. Nothing was charged, and you are still on monthly. To use another card: Manage billing.'], [['OK', stayMonthly[1]]]);
+    yearlyGa('refused');
+  } else if (a.state === 'preview') {
+    const link = (name, href) => Object.assign(document.createElement('a'), { textContent: name, href, target: '_blank', rel: 'noopener' });
+    showYearly([...(a.changed ? ['The amount is a little different now. Nothing was charged.'] : []),
+      `Today you pay ${a.pay}.${a.rest ? ` That is ${a.year} for a year, less ${a.rest} for what is left of this month.` : ''}`,
+      `The next payment is ${a.year} on ${a.date}, and then every year until you cancel: Manage billing.`,
+      ['The ', link('Terms', '/terms.html'), ' apply. ', link('Withdraw from contract', '/withdraw')]],
+      [[`Pay ${a.pay}`, () => yearlyStep({ step: 'pay', at: a.at, due: a.due })], stayMonthly]);
+  } else if (a.state === 'open') {
+    showYearly(['The payment is not through yet, so you are still on monthly. Your bank may want a confirmation from you, or another card.'],
+      [['Finish the payment', () => { saveBoardDraft(); window.location.href = a.url; }], ['Stay monthly', () => { closeModal('modal-pro-upgrade'); yearlyStep({ step: 'stay' }); }]]);
+    if (ask.step === 'pay') yearlyGa('open');
+  } else if (a.state === 'done') {
+    showYearly([`Done. You are on the yearly plan. The next payment is ${a.year} on ${a.date}.`], [['OK', stayMonthly[1]]]);
+    yearlyGa('done');
+  } else if (ask.step !== 'look') {
+    showYearly(['This does not work for your plan right now. Nothing was charged.'], [['OK', stayMonthly[1]]]);
+  }
 }
 
 // ══════════════════════════════════════════════
@@ -8579,8 +8658,50 @@ function openFreeTools() {
 }
 let _mcTool = 'match_chart';
 // Any other message on the board: the card is never there together with one.
-const OTHER_MESSAGES = '#pc-bar, #board-strip.says:not([hidden]), #trial-banner.show, #return-visitor-banner.visible, #pwa-banner.visible, #export-share-banner.show';
+const OTHER_MESSAGES = '#pc-bar, #board-strip.says:not([hidden]), #trial-banner.show, #return-visitor-banner.visible, #pwa-banner.visible, #export-share-banner.show, #mc-card.pay';
 let _mcGaveWay = false;
+// ── "Your Pro payment did not go through." ──────────────────────────────────
+// For who pays, from the first failed try until the payment is in. The webhook
+// keeps the note (users/{uid}.paymentProblem). It has the strip of the card, so it
+// is never over the sport, Plays or a player, and it stays when other notices come.
+// PAY_KEY: which payment was shown to whom, until when "Later" hides it.
+const PAY_KEY = 'courtdraw_payment_line';
+let _pay = null, _payShown = false;
+const payKept = () => { try { return JSON.parse(localStorage.getItem(PAY_KEY)) || {}; } catch { return {}; } };
+const payKeep = kept => { try { kept ? localStorage.setItem(PAY_KEY, JSON.stringify(kept)) : localStorage.removeItem(PAY_KEY); } catch {} };
+const payTold = (what, more) => { try { gtag('event', 'payment_line_' + what, more); } catch {} };
+function setPayLine(uid, data) {
+  const plan = data?.plan, problem = plan === 'pro' || plan === 'club' ? data.paymentProblem : null, kept = payKept(), mine = kept.uid === uid;
+  _pay = null;
+  if (problem) {
+    const name = plan === 'club' ? 'Club' : 'Pro', next = Date.parse(problem.nextTry);
+    _pay = { uid, plan, since: problem.since, until: mine && kept.since === problem.since ? kept.until || 0 : 0 };
+    // The same day as in the email, which counts in UTC.
+    document.getElementById('pay-text').textContent = `Your ${name} payment did not go through. You keep ${name} while we try again${next > Date.now()
+      ? ', next on ' + new Date(next).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : ''}.`;
+  } else if (mine && uid) {
+    if (plan === kept.plan) payTold('paid', { plan });
+    payKeep(null);
+  }
+  if (_pay || document.getElementById('mc-card').classList.contains('pay')) maybeShowToolCard(state.courtId);
+}
+// true: the strip is taken. The cookie question goes first.
+function showPayLine() {
+  const on = !!_pay && Date.now() >= _pay.until && !document.body.classList.contains('share-view') && !document.getElementById('pc-bar');
+  document.getElementById('mc-card').classList.toggle('pay', on);
+  if (!on) return false;
+  document.getElementById('mc-card').classList.add('show');
+  layoutTopStrip();
+  if (_mcHeight && !_payShown) { _payShown = true; payTold('shown', { plan: _pay.plan }); payKeep(_pay); }
+  return true;
+}
+function payLineTapped(button) {
+  payTold('tapped', { plan: _pay.plan, button });
+  if (button === 'check') { openBillingPortal(); return; }
+  _pay.until = Date.now() + 3 * 86400000;
+  payKeep(_pay);
+  maybeShowToolCard(state.courtId);
+}
 const _mcShownThisSession = new Set();
 // `var`: the first layout pass can run before this line does.
 var _mcHeight = 0, _stripHeight = 0;
@@ -8671,6 +8792,7 @@ function onCookieBar() {
     document.getElementById('mc-card').classList.remove('show');   // one at a time
   }
   layoutTopStrip();
+  if (!bar) showPayLine();
 }
 window.addEventListener('cookie-bar', onCookieBar);
 onCookieBar();
@@ -8678,6 +8800,7 @@ onCookieBar();
 function maybeShowToolCard(courtId) {
   const el = document.getElementById('mc-card'), tool = cardFor(courtId);
   el.classList.remove('follow');
+  if (showPayLine()) return;
 
   // A shared play opened by a stranger is somebody else's board, not a place
   // to advertise. And two stacked messages would cover the board.
@@ -8750,7 +8873,7 @@ function endFollowLine() {
 // that the board does not move again when the other message closes.
 const _otherMessage = new MutationObserver(() => {
   if (document.querySelector(OTHER_MESSAGES)) hideZoomHint();
-  if (!document.getElementById('mc-card').classList.contains('show') || !document.querySelector(OTHER_MESSAGES)) return;
+  if (!document.querySelector('#mc-card.show:not(.pay)') || !document.querySelector(OTHER_MESSAGES)) return;
   _mcGaveWay = true;
   hideToolCard();
 });
@@ -8789,7 +8912,8 @@ async function openBillingPortal() {
   const user = window.__currentUser;
   if (!user) { openPaywall(null, 'billing_signed_out'); return; }
   // Club members (invited coaches) don't have their own subscription
-  if (state.isClub && !state.isClubOwner) {
+  // (isPro: one who pays for a Pro plan of their own does)
+  if (state.isClub && !state.isClubOwner && !state.isPro) {
     showToast("You're a club member — billing is managed by your club owner.");
     return;
   }
@@ -13330,6 +13454,7 @@ onAuthStateChanged(auth, async user => {
     }
     if (!user) {
       // Signed out — clear stale plan data immediately
+      if (typeof setPayLine === 'function') setPayLine(null);
       localStorage.removeItem('courtdraw_pro');
       localStorage.removeItem('courtdraw_club_name');
       forgetClubLook();
@@ -13385,6 +13510,7 @@ onAuthStateChanged(auth, async user => {
       whenHandIsFree(() => {
         if (myGen !== _authGen) return;
         if (typeof maybeShowTrialBanner === 'function') maybeShowTrialBanner(data);
+        if (typeof setPayLine === 'function') setPayLine(user.uid, data);
       });
 
       // ?billing=1 — where the failed-payment email lands. Open the portal once

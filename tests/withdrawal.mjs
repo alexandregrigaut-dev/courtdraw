@@ -183,20 +183,24 @@ test('the terms say where the link is', async () => {
   assert(!/account menu/.test(terms), 'the menu of the app is still named');
 });
 
-test('the two emails about the start of a trial end with the way to withdraw, and no other email has it', async () => {
+// Their words, and the date in the two later ones: trial-emails.mjs.
+test('the emails about the start of a trial and of the subscription end with the way to withdraw, and no other email has it', async () => {
   process.env.INTERNAL_SECRET ||= 'test-secret';
   const send = load(ON, 'netlify/functions/send-email.js');
   const names = [...read(ON, 'netlify/functions/send-email.js').split('const templates = {')[1].split('// ─── Handler')[0].matchAll(/^  (\w+): \(/gm)].map(m => m[1]);
-  const LINE = 'You can also withdraw from the contract within 14 days of today, without giving a reason: ';
+  const LINE = 'You can also withdraw from the contract within 14 days of today, without giving a reason:';
+  const LATER = 'Until 25 January 2027 you can also withdraw from the contract, without giving a reason, and get a full refund:';
+  const lines = { proTrialStarted: LINE, clubTrialStarted: LINE, proTrialConverted: LATER, clubTrialConverted: LATER };
   assert(names.length > 20, `${names.length} emails`);
   for (const template of names) {
     reset();
-    const r = await send({ httpMethod: 'POST', headers: { 'x-internal-secret': process.env.INTERNAL_SECRET }, body: JSON.stringify({ template, email: 'coach@example.com' }) });
+    const r = await send({ httpMethod: 'POST', headers: { 'x-internal-secret': process.env.INTERNAL_SECRET }, body: JSON.stringify({ template, email: 'coach@example.com', ...(lines[template] ? { templateData: { facts: { withdrawDate: '25 January 2027' } } } : {}) }) });
     assert(r.statusCode === 200 && sent.length === 1, `${template}: ${r.statusCode}`);
-    const [{ html, text }] = sent;
-    if (!['proTrialStarted', 'clubTrialStarted'].includes(template)) { assert(!/withdraw/i.test(html + text), template); continue; }
-    assert(html.split(LINE).length === 2 && /without giving a reason: <a href="https:\/\/courtdraw\.app\/withdraw"[^>]*>Withdraw from contract<\/a><\/span><\/div>/.test(html), `${template}: once, linked, at the end of the text`);
-    assert(text.includes(`\n\n${LINE}Withdraw from contract (https://courtdraw.app/withdraw)\n`), `${template}: with the address in the version without links`);
+    const [{ html, text }] = sent, line = lines[template];
+    if (!line) { assert(!/withdraw/i.test(html + text), template); continue; }
+    const [, rest] = html.split(line);
+    assert(html.split(line).length === 2 && /^ <a href="https:\/\/courtdraw\.app\/withdraw"[^>]*>Withdraw from contract<\/a><\/p>\s*<\/div>/.test(rest), `${template}: once, linked, at the end`);
+    assert(text.includes(`\n${line} Withdraw from contract (https://courtdraw.app/withdraw)\n`), `${template}: with the address in the version without links`);
   }
 });
 

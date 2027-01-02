@@ -12,6 +12,10 @@
 [functions."drip-emails"]
   schedule = "0 9 * * *"
 
+# Day 2 of a Pro or Club trial: runs daily at 09:30 UTC
+[functions."trial-emails"]
+  schedule = "30 9 * * *"
+
 # R-3 — Weekly digest: runs DAILY at 08:00 UTC, not just Mondays.
 # Each user still receives at most one digest per ISO week — weeklyDigestSentWeek
 # gates that. The daily schedule exists so the send can spread over consecutive
