@@ -13,20 +13,20 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { MOVING_SCRIPT, MOVING_STYLE, movingPicture, own } from './moving-picture.mjs';
 import { heading, looksOf, movesOf } from './play-pages.mjs';
-import { ANIMATE, SESSION_FREE, SESSIONS, WATCH, WATCH_FREE } from './plan-words.mjs';
+import { ANIMATE, MOVE_FREE, SESSION_FREE, SESSIONS, WATCH, WATCH_FREE } from './plan-words.mjs';
 
 const { plannerLine } = createRequire(import.meta.url)('./planner-pages-data.js');
 
 const OFFLINE = 'Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.';
 const NO_STORE = "You don't need one from a store. The board runs in the browser on phone, iPad and laptop, and you can add it to your home screen. Open it a couple of times with a connection first; after that, the board also opens without one.";
-const FREE_BOARD = court => `Yes. CourtDraw opens in your browser and is free on one court of your choice, for example ${court}, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start.`;
+const FREE_BOARD = court => `Yes. CourtDraw opens in your browser and is free on one court of your choice, for example ${court}, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start.`;
 const { PLAY_PAGES, FREE_MOVES, addressOf } = createRequire(import.meta.url)('./play-pages-data.js');
 // On a phone the first visit has the question about cookies below: a good third of the drawing is what is left to see.
 const START = MOVING_SCRIPT.replace('{ threshold: 0.5 }).observe(picture)', "{ threshold: 0.28 }).observe(picture.querySelector('.device'))");
 if (START === MOVING_SCRIPT) throw new Error('ad-pages: the script of the moving play has changed');
 // On a small phone the question about cookies leaves less of it.
 const EARLY = START.replace('threshold: 0.28', 'threshold: 0.2');
-const FREE = ['3 saved plays', SESSION_FREE, WATCH_FREE, 'Every ready-made play to open', 'Formations', 'Sharing a one-step play by link', 'Pictures with a small CourtDraw mark'];
+const FREE = ['3 saved plays', SESSION_FREE, WATCH_FREE, MOVE_FREE, 'Every ready-made play to open', 'Formations', 'Sharing your plays by link', 'Pictures with a small CourtDraw mark'];
 const PRO = ['All %%COURTS%% courts', WATCH, SESSIONS, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'];
 export const AD = {
   Basketball: {
@@ -51,7 +51,7 @@ export const AD = {
     pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
     faq: [
-      ['Is there a free basketball tactics board?', "Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. Basketball: half and full court. You don't need an account or a card to start."],
+      ['Is there a free basketball tactics board?', "Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. Basketball: half and full court. You don't need an account or a card to start."],
       ['How do I draw basketball plays online?', 'Open the half court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show cuts. Then save the play or share it by link.'],
       ['Can I use it as a basketball playbook maker?', 'Yes. Save your plays and open them again when you need them. Free keeps 3 plays, Pro has no limit and makes PDFs you can print.'],
       ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
@@ -81,7 +81,7 @@ export const AD = {
     pro: ['All %%COURTS%% courts and pitches', ...PRO.slice(1)],
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free football tactics board?', "Yes. CourtDraw is free on one pitch of your choice, with 3 saved plays, 1 training session and sharing by link. Football: half and full pitch. You don't need an account or a card to start."],
+      ['Is there a free football tactics board?', "Yes. CourtDraw is free on one pitch of your choice, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. Football: half and full pitch. You don't need an account or a card to start."],
       ['How do I draw football plays online?', 'Open the pitch, pick a formation and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save it or share it by link.'],
       ['Which formations can I use?', '4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 4-1-4-1 and 5-3-2. Drag the players to make any other shape.'],
       ['Is this a soccer tactics board too?', 'Yes. Football and soccer are the same game here, and the pitch in the app is called Football / Soccer.'],
@@ -245,7 +245,7 @@ export const AD = {
     free: ['One court of your choice, for example handball.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free handball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example handball, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free handball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example handball, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw handball plays online?', 'Open the handball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
       ['Which handball formations are ready to use?', 'For the defence 6-0, 5-1 and 4-2, for the attack 3-3 and 4-2, each with a goalkeeper. For a 3-2-1, drag the defenders into place.'],
       ['Is there a beach handball court too?', 'Yes, beach handball has a court and a team of its own. Free covers one court of your choice, Pro opens them all.'],
@@ -283,7 +283,7 @@ export const AD = {
     free: ['One court of your choice, for example the ice hockey rink.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
     faq: [
-      ['Is there a free ice hockey tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the ice hockey rink, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free ice hockey tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the ice hockey rink, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw ice hockey plays online?', 'Open the rink, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the puck, dashed arrows show where a player skates. Then save the play or share it by link.'],
       ['Which hockey systems are ready to use?', 'As formations the 2-1-2, the 1-2-2 trap, the umbrella power play and the box penalty kill. As plays also a breakout, a 2-on-1 rush and a 1-3-1 power play.'],
       ['Can I use it on the bench?', 'Yes. Full screen shows only the rink and your drawing on a phone or tablet. It is free.'],
@@ -329,7 +329,7 @@ export const AD = {
     free: ['One court of your choice, for example netball.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free netball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example netball, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free netball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example netball, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw netball plays online?', 'Open the netball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
       ['Are the netball positions on the players?', 'Yes. GS, GA, WA, C, WD, GD and GK are written on both teams. You can also rename a player, for example with a first name.'],
       ['Does it keep players in their own areas?', 'No. You can drag a player anywhere, so check that WA stays out of the goal circle and GK in the goal third.'],
@@ -365,7 +365,7 @@ export const AD = {
     free: ['One court of your choice, for example the rugby union pitch.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free rugby union tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the rugby union pitch, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free rugby union tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the rugby union pitch, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw rugby union plays online?', 'Open the rugby union pitch, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
       ['Can I show only the backs?', 'Yes. Tap Players, and with one more tap only the backs or only the forwards of both teams stay on the pitch. The others come back in the same way.'],
       ['Is there a rugby league pitch too?', 'Yes, rugby league has its own pitch with 13 players a side. Free covers one court of your choice, Pro opens them all.'],
@@ -401,7 +401,7 @@ export const AD = {
     free: ['One court of your choice, for example the American football field.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
     faq: [
-      ['Is there a free American football tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the American football field, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free American football tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the American football field, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw American football plays online?', 'Open the field, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show routes and runs. Then save the play or share it by link.'],
       ['Which football formations are ready to use?', 'Shotgun and I-Form against a 4-3, Trips against a nickel defense and Pistol against a 3-4, each with all 22 players.'],
       ['Can I use it for flag football?', 'Yes. Tap Players and take off the ones you do not need, for example for 5-on-5. The field keeps the lines of the 11-player game.'],
@@ -436,7 +436,7 @@ export const AD = {
     free: ['One court of your choice, for example the field hockey pitch.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free field hockey tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the field hockey pitch, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free field hockey tactics board?', "Yes. CourtDraw is free on one court of your choice, for example the field hockey pitch, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw field hockey plays online?', 'Open the field hockey pitch, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show runs. Then save the play or share it by link.'],
       ['Which field hockey formations are ready to use?', '4-3-3, 4-4-2, 3-4-3 and 3-3-3-1, each with a goalkeeper. For a 3-5-2, start from the 3-4-3 and move one forward back.'],
       ['Is there an indoor hockey court too?', 'Yes, indoor hockey has a court and a team of its own. Free covers one court of your choice, Pro opens them all.'],
@@ -477,7 +477,7 @@ export const AD = {
     free: ['One court of your choice, for example padel.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free padel tactics board?', "Yes. CourtDraw is free on one court of your choice, for example padel, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free padel tactics board?', "Yes. CourtDraw is free on one court of your choice, for example padel, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw padel plays online?', 'Open the padel court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the ball, dashed arrows show runs. Then save the play or share it by link.'],
       ['Can I draw a ball off the glass?', 'Yes. Draw one arrow to the glass and a second one from there. The back glass play in the library shows how it looks.'],
       ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
@@ -489,7 +489,7 @@ export const AD = {
       [/Padel coaching revolves around three tactical principles:/, 'Most padel tactics come back to three ideas:'],
       [/Every tactical concept you teach traces back to one or more of these pillars, and a visual board makes it dramatically easier for players to understand how they connect\./, 'A drawing shows your players how they belong together.'],
       [/Winning padel pairs spend the majority of each point at or near the net\. The goal is to move forward after every opportunity and force the opponents to lob or play defensively from the back glass\. [\s\S]*?a lob that lands short\./, 'The pair at the net has the better place: it can volley down, while the other pair has to defend from the back glass. So move forward together whenever you get the chance. Draw both partners at the same distance, close enough to the net to volley and far enough from it to reach a lob. Then show how they move sideways together when the ball goes wide, so that no gap opens in the middle.'],
-      [/When you diagram the <strong>4-2 net squeeze<\/strong> on CourtDraw, you can show how both players press forward as the opponent plays a defensive ball, closing the available angle to just the lob or the chiquita\. Show this in two steps, or as an animation with Pro: first the opponents' ball, then the net pair's advance\./, 'Draw also how both players step closer when the others have to play a low or late ball, so that only the lob or the chiquita is left. With Pro you can show it in two steps: first the ball of the other pair, then your way forward.'],
+      [/When you diagram the <strong>4-2 net squeeze<\/strong> on CourtDraw, you can show how both players press forward as the opponent plays a defensive ball, closing the available angle to just the lob or the chiquita\. Show this in two steps and press Play: first the opponents' ball, then the net pair's advance\./, 'Draw also how both players step closer when the others have to play a low or late ball, so that only the lob or the chiquita is left. Show it in two steps and press Play: first the ball of the other pair, then your way forward.'],
       [/are fundamentally tactical rather than just technical\. The bandeja is a controlled overhead hit with sidespin that lands deep in the opponent's court and bounces into the side glass; it maintains net position while neutralising a lob\. The víbora is a more aggressive version hit with more wrist snap and a sharper angle toward the side glass\./, 'are played to keep the net, not to finish the point. The bandeja is a controlled overhead with slice that lands deep and stays low after the glass. The víbora is hit faster and with more sidespin, towards the side glass, and puts the other pair under more pressure.'],
       [/Coaches often struggle to explain when to choose one over the other\. On CourtDraw you can draw the intended ball path, the anticipated glass rebound angle, and the net position the hitting player recovers to after each shot — making the decision tree concrete\./, 'Which one to play depends on the lob. Draw the path of the ball, where it comes off the glass, and the place at the net the player goes back to after the shot.'],
       [/When caught at the back glass, a team's escape route is almost always the <strong>deep central lob<\/strong>\. The key is not just the shot itself but what both players do immediately after: they must sprint forward together as a unit and attempt to regain net position before the opponents can put away the smash\. [\s\S]*?rarely fills\./, 'From the back glass the usual way out is a <strong>high, deep lob</strong>. What both players do after it matters as much as the shot: when the net pair has to turn and run back, both go forward together and take the net. Draw both paths, the place where the lob should land and where the two stop.'],
@@ -519,7 +519,7 @@ export const AD = {
     free: ['One court of your choice, for example tennis singles.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free tennis tactics board?', "Yes. CourtDraw is free on one court of your choice, for example tennis singles, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free tennis tactics board?', "Yes. CourtDraw is free on one court of your choice, for example tennis singles, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw tennis plays online?', 'Open the singles or the doubles court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the ball, dashed arrows show runs. Then save the play or share it by link.'],
       ['Is there a doubles court?', 'Yes, with four players on it. Singles and doubles are two courts: Free covers one of your choice, Pro opens them all.'],
       ['Can I use it for group lessons with children?', 'Yes. Tap Players to add as many as you need, and draw who feeds, who hits and where everybody runs next.'],
@@ -563,7 +563,7 @@ export const AD = {
     free: ['One court of your choice, for example pickleball.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
     faq: [
-      ['Is there a free pickleball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example pickleball, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free pickleball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example pickleball, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw pickleball plays online?', 'Open the pickleball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the ball, dashed arrows show runs. Then save the play or share it by link.'],
       ['Can I show stacking on the board?', 'Yes. Put both partners on the same side and draw where each one slides after the serve. Stacking on the serve is also in the library, and it moves step by step for free.'],
       ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
@@ -608,7 +608,7 @@ export const AD = {
     free: ['One court of your choice, for example badminton singles.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
     faq: [
-      ['Is there a free badminton tactics board?', "Yes. CourtDraw is free on one court of your choice, for example badminton singles, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free badminton tactics board?', "Yes. CourtDraw is free on one court of your choice, for example badminton singles, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw badminton plays online?', 'Open the singles or the doubles court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the shuttle, dashed arrows show runs. Then save the play or share it by link.'],
       ['Is there a doubles court?', 'Yes, with four players on it, for doubles and mixed. Singles and doubles are two courts: Free covers one of your choice, Pro opens them all.'],
       ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
@@ -658,7 +658,7 @@ export const AD = {
     free: ['One court of your choice, for example lacrosse.', ...FREE], pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
     faq: [
-      ['Is there a free lacrosse tactics board?', "Yes. CourtDraw is free on one court of your choice, for example lacrosse, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['Is there a free lacrosse tactics board?', "Yes. CourtDraw is free on one court of your choice, for example lacrosse, with 3 saved plays, 1 training session, one play of your own that moves, and sharing by link. You don't need an account or a card to start."],
       ['How do I draw lacrosse plays online?', 'Open the lacrosse field, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show cuts. Then save the play or share it by link.'],
       ['Can I use it for man-up and man-down?', 'Yes. Tap Players to take a defender off the field, and draw the set with six against five. The player comes back with one more tap.'],
       ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],

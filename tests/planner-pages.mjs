@@ -130,6 +130,10 @@ test('the pages lead to each other, and the others lead to them', () => {
   for (const s of ['basketball', 'football']) says(`match-day/${s}/index.html`, PAGES.find(p => p.key === s).address, 'And the training before the match?');
   for (const g of PAGES) { assert(read('sitemap.xml').includes(`<loc>https://courtdraw.app${g.address}</loc>`), `${g.address} in the map`); assert(read('llms.txt').includes(`](https://courtdraw.app${g.address})`), `${g.address} in llms.txt`); assert(read('netlify.toml').includes(`from = "${g.address.slice(0, -1)}"`), `${g.address} without the last stroke`); }
 });
+test('the lessons and the two guides about drawing a play lead to the planner', () => {
+  for (const [f, to, words] of [['lessons/index.html', 'training-session-planner', 'Plan your own lesson'], ['guides/how-to-design-a-football-play/index.html', 'football-session-planner', 'Plan a football training'], ['guides/how-to-design-a-basketball-play/index.html', 'basketball-practice-planner', 'Plan a basketball training']])
+    same((read(f).match(new RegExp(`href="/${to}/"[^>]*>${words}</a>`, 'g')) || []).length, 1, f);
+});
 test('every page with a footer has the planner under Product, and no link has the old name of the guide', () => {
   const pages = (dir = '.') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(f => (/^(node_modules|tests|\.)/.test(f.name) ? [] : f.isDirectory() ? pages(path.join(dir, f.name)) : f.name.endsWith('.html') ? [path.join(dir, f.name)] : []));
   for (const f of pages()) { const t = read(f); const foot = t.match(/<footer[\s\S]*<\/footer>/)?.[0] || ''; if (/<a href="\/plays\/">Plays, step by step<\/a>/.test(foot)) same((foot.match(/<li><a href="\/training-session-planner\/">Training planner<\/a><\/li>/g) || []).length, 1, f); assert(!/>(?:How to )?Build a Training Session Plan</.test(t), `${f}: the old name`); }

@@ -69,10 +69,10 @@ const events = (page, name) => page.evaluate(n => (window.dataLayer || []).map(a
 
 const isOpen = (page, id) => page.evaluate(id => document.getElementById(id)?.classList.contains('open') || false, id);
 Object.assign(SCREENS, { 'small Android': [360, 640], Duo: [951, 586] });
-const PHONES = ['small Android', 'iPhone'], FROM = new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const PHONES = ['small Android', 'iPhone'], FROM = new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Budapest' });   // the time zone that open() gives the page
 // Every reason that opens the window, as the app opens it.
 const REASONS = {
-  'a play that moves': () => watchPlay('basketball_horns', 'board'), 'a court': () => openCourtPaywall('Basketball', 'volleyball'), 'a second training': () => openPaywall('You have your free training. With Pro you plan the whole season. €0 today.', 'session_second'),
+  'a play that moves': () => watchPlay('basketball_horns', 'board'), 'a court': () => openCourtPaywall('Basketball', 'volleyball'), 'a second training': () => openPaywall('You have your free training. With Pro you plan the whole season. €0 today. Your free training stays, with or without Pro.', 'session_second'),
   'a fourth play': () => openPaywall('You have used your 3 free saves. With Pro you save as many plays as you like.', 'save_cap'), export: () => openPaywall('Pro gives you clean pictures and PDF.', 'export'), 'a second step': () => openPaywall('', 'phase_animation'), 'the button at the top': () => openPaywall('', 'header'),
 };
 const seen = (page, list) => page.evaluate(list => { const sheet = document.querySelector('#modal-paywall .modal-sheet').getBoundingClientRect(); return list.map(q => { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (!e) return `${q} is not there`; const r = e.getBoundingClientRect(), on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);

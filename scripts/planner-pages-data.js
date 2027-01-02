@@ -189,6 +189,6 @@ const ORDER = ['main', 'basketball', 'football', 'volleyball', 'futsal'];
 const plannerLine = (sport, line) => { const p = PAGES.find(x => x.sport && x.sport.toLowerCase() === sport); return p ? line(p.address) : ''; };
 
 // The day the words changed last, for the map of the site.
-const UPDATED = '2027-01-01';
+const UPDATED = '2027-01-05';
 
 module.exports = { EARLY, PAGES, ORDER, GUIDE, UPDATED, plannerLine };

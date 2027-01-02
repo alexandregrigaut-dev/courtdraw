@@ -334,6 +334,7 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   width: 100%; padding: 11px; border-radius: 8px; border: none; background: var(--accent); color: var(--on-accent);
   font: inherit; font-weight: 700; font-size: 0.9375rem; cursor: pointer; overflow-wrap: anywhere;
 }
+.save-new-pro { margin: 6px 0 0; font-size: 0.8125rem; color: var(--text2); text-align: center; }
 .save-update-box p { margin: 12px 0 6px; font-size: 0.8125rem; color: var(--text2); }
 /* What to do on the very first board; placeHint() finds a free place for it. */
 #board-hint {
@@ -357,6 +358,10 @@ body.portrait-mode .bs-words { flex: 1; }
 #board-strip .bs-words button::after { inset: 0; }   /* the whole line can be tapped */
 #board-strip .bs-words button:focus-visible { outline: 2px solid #fff; }
 @media (max-width: 350px) { #board-strip { font-size: 13px; line-height: 17px; gap: 6px; padding-right: 6px; } #board-strip > button { padding: 0 10px; } }
+body.portrait-mode #board-strip.three { gap: 5px; } body.portrait-mode #board-strip.three > button { padding: 0 9px; }   /* "+ Step", Share and Save on a phone */
+@media (max-width: 380px) { #board-strip.three { padding-left: 8px; font-size: 12px; } body.portrait-mode #board-strip.three > button { padding: 0 6px; } }
+#phase-bar.says-beside { justify-content: flex-end; }
+#phase-bar.says-beside #btn-add-phase { font-size: 13px; padding: 8px 10px; }
 /* On a play of ours, in the emptiest place of the court: see placeWatchCue(). */
 #watch-cue {
   position: fixed; z-index: 24; transform: translate(-50%, -50%); height: 44px; padding: 0 18px; border-radius: 22px; white-space: nowrap;
@@ -622,7 +627,7 @@ body.portrait-mode .bs-words { flex: 1; }
 
 /* Point 2: upgrade toast with CTA */
 #toast.upgrade-toast {
-  white-space: normal; max-width: 340px; text-align: left;
+  white-space: normal; max-width: min(340px, calc(100vw - 32px)); text-align: left;
   padding: 12px 14px 12px 16px; line-height: 1.4;
 }
 .upgrade-toast-body { display: flex; align-items: flex-start; gap: 10px; }
@@ -648,11 +653,17 @@ body.portrait-mode .bs-words { flex: 1; }
   justify-content: center; flex-wrap: wrap;
   pointer-events: none;
 }
-#return-visitor-banner.visible { display: flex; animation: slideDown 0.3s ease; }
-@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+#return-visitor-banner.visible { display: flex; animation: noteIn 0.3s ease; }   /* not from above: it would pass over the header */
+@keyframes noteIn { from { opacity: 0; } }
 #return-visitor-banner p { color: #fff; font-size: 13px; font-weight: 600; margin: 0; }
 #return-visitor-banner .rv-cta { background: #fff; color: #1d4ed8; border: none; border-radius: 8px; padding: 5px 14px; font-size: 12px; font-weight: 800; cursor: pointer; pointer-events: auto; }
-#return-visitor-banner .rv-dismiss { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1; pointer-events: auto; }
+#return-visitor-banner .rv-cta[hidden] { display: none; }
+#return-visitor-banner .rv-dismiss { position: relative; background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1; pointer-events: auto; }
+#return-visitor-banner .rv-dismiss::after { content: ''; position: absolute; inset: -13px -10px; }   /* 44px for a finger */
+.session-inside { display: flex; gap: 8px; margin: 0 0 12px; }
+.toast-cta + .toast-cta.plain { background: none; border: 1px solid currentColor; color: inherit; margin-left: 8px; }
+[data-theme="dark"] .toast-cta:has(+ .plain) { background: #fff; color: #1e3a8a; }
+.session-inside .toast-cta { flex: 1; min-height: 44px; margin: 0; font-size: 14px; }
 
 /* Point 7: feature preview modal */
 #modal-feature-preview .modal-sheet { max-width: 400px; }
@@ -666,9 +677,8 @@ body.portrait-mode .bs-words { flex: 1; }
 .fp-play.on { display: block; }
 .fp-play.on + .fp-icon { display: none; }
 .fp-play > svg { display: block; width: 100%; height: 100%; }
-.fp-play.runs { height: clamp(156px, calc(100vh - 460px), 280px); padding: 8px; background: #0a1628; color: #fff; }
+.fp-play.runs { height: clamp(140px, 24vh, 280px); padding: 8px; background: #0a1628; color: #fff; }
 .fp-play.runs.on { display: flex; flex-direction: column; gap: 6px; }
-@media (min-width: 640px) and (min-height: 501px) { #modal-feature-preview:has(.fp-play.runs) .modal-sheet { max-height: 94vh; max-height: 94dvh; } .fp-play.runs { height: clamp(150px, calc(94vh - 440px), 280px); } }
 .fp-play.runs > svg { flex: 1; height: auto; min-height: 0; border-radius: 6px; }
 .fp-run { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; text-align: left; line-height: 1.3; }
 .fp-name, .fp-next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -678,8 +688,6 @@ body.portrait-mode .bs-words { flex: 1; }
   #modal-feature-preview:has(.fp-play.on) .modal-sheet { max-width: 640px; }
   .fp-body:has(.fp-play.on) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 20px; padding: 8px 20px 16px; text-align: left; }
   .fp-body:has(.fp-play.on) .fp-play { grid-row: 1 / 5; height: min(200px, 50vh); margin: 0; }
-  #modal-feature-preview:has(.fp-play.runs.on) .modal-sheet { max-height: 98vh; max-height: 98dvh; } #modal-feature-preview:has(.fp-play.runs.on) .modal-header { padding-top: 2px; padding-bottom: 2px; }
-  .fp-body .fp-play.runs.on { height: min(210px, 56vh); } .fp-play.runs.on ~ .fp-desc { line-height: 1.45; }
   .fp-body:has(.fp-play.on) .fp-title { grid-area: 1 / 2; align-self: end; } .fp-body:has(.fp-play.on) .fp-desc { grid-area: 2 / 2; margin-bottom: 14px; } .fp-body:has(.fp-play.on) .fp-cta { grid-area: 3 / 2; } .fp-body:has(.fp-play.on) .fp-small { grid-area: 4 / 2; align-self: start; }
 }
 .fp-desc { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
@@ -724,6 +732,8 @@ body.portrait-mode .bs-words { flex: 1; }
 }
 .tactic-info { flex: 1; min-width: 0; }
 .tactic-name { font-weight: 600; font-size: 14px; }
+.moves-mark { display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.moves-mark.free { padding: 1px 7px; border-radius: 5px; font-weight: 700; background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tactic-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
 .tactic-rating { font-size: 13px; color: #f59e0b; margin-top: 2px; letter-spacing: 1px; }
 .tactic-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
@@ -861,12 +871,15 @@ body.portrait-mode .bs-words { flex: 1; }
 .pw-back > svg { height: clamp(96px, 18.5vh, 200px); }
 .pw-step { margin: 8px 0 10px; min-height: 36px; text-wrap: balance; font-size: 13px; line-height: 18px; color: #cbd5e1; }
 .pw-hero:not(.play) .pw-step { display: none; }
-.pw-hero.play .pw-hero-icon { display: none; }
+.pw-hero.play .pw-hero-icon, .pw-hero:has(.pw-back.on) .pw-hero-icon { display: none; }
+.pw-hero:not(.play) .pw-back.on { margin-bottom: 12px; }
+@media (max-height: 500px) { .pw-hero:not(.play) .pw-back.on { display: none; } }
 .pw-hero.play .pw-hero-reason { color: #fff; }
 @media (max-height: 500px) { .pw-back > svg { height: 112px; } .pw-step { margin: 4px 0 6px; } }
 .pw-free-box { padding: 0 16px 12px; text-align: center; }
 .pw-free-box p { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #f1f5f9; }
-#pw-drawing:not([hidden]) { display: block; margin: -6px auto 4px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+#pw-drawing { display: block; margin: -6px auto 4px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+#pw-drawing[hidden] { display: none; }
 #pw-free { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #pw-free > * { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 10px; border: 1px solid #22c55e; border-radius: 10px; background: rgba(34,197,94,0.12); color: #dcfce7; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; text-decoration: none; cursor: pointer; }
 #pw-free > :only-child { grid-column: 1 / -1; }
@@ -884,7 +897,7 @@ body.portrait-mode .bs-words { flex: 1; }
   letter-spacing: -0.025em; margin: 0 0 6px; text-wrap: balance;
 }
 .pw-hero-reason {
-  color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin: 0;
+  text-wrap: balance; color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin: 0;
 }
 
 .pw-grid {
@@ -953,7 +966,8 @@ body.portrait-mode .bs-words { flex: 1; }
 #modal-paywall .modal-header { padding: 0 14px 0 20px; }
 /* A short phone: the drawing goes up behind the X, so that the line about the card stays in view, also below the cookie question. */
 @media (max-width: 600px) and (max-height: 620px) {
-  .pw-back > svg { height: 92px; } .pw-hero.play .pw-step { margin: 3px 0 4px; } .pw-hero.play { padding-bottom: 10px; }
+  .pw-back > svg { height: 92px; } .pw-back.runs { height: 92px; padding: 6px 20px; } .pw-back.runs.on { flex-direction: row; align-items: center; gap: 12px; } .pw-back.runs > svg { flex: none; width: 133px; height: 80px; } .pw-back.runs > .fp-run { flex: 1; }
+  @media (max-width: 350px) { .pw-back.runs { padding: 6px 12px; } .pw-back.runs > svg { width: 110px; } } .pw-hero.play .pw-step { margin: 3px 0 4px; } .pw-hero.play { padding-bottom: 10px; }
   #modal-paywall:has(.pw-hero.play):not(:has(.signin-mode)) .modal-header { position: relative; z-index: 2; margin-bottom: -44px; pointer-events: none; }
   #modal-paywall:has(.pw-hero.play):not(:has(.signin-mode)) .modal-close { pointer-events: auto; border-radius: 22px; background: rgba(10,22,40,0.72); color: #f1f5f9; }
   #modal-paywall .modal-sheet { overflow: hidden; }
@@ -964,6 +978,7 @@ body.portrait-mode .bs-words { flex: 1; }
 /* Inline sign-in, shown inside the paywall instead of navigating away. */
 .pw-signin-head { text-align: center; margin: 4px 0 14px; }
 .pw-signin-title { font-size: 1.05rem; font-weight: 700; color: #f1f5f9; }
+.pw-then { margin: 4px 0 0; font-size: 14px; line-height: 1.35; font-weight: 600; color: #93c5fd; } .pw-then:empty { display: none; }
 .pw-signin-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
 .pw-signin-alt { text-align: center; font-size: 12px; margin-top: 12px; color: var(--muted); }
 .pw-signin-alt a { color: #60a5fa; text-decoration: none; }
@@ -1144,7 +1159,7 @@ body.share-view.is-signed-in #share-footer { display: none; }
 #share-footer-cta:hover { background: #2563eb; }
 /* A shared play in steps: one line about own moving plays, for who has no Pro. */
 #share-footer-pro { display: none; min-height: 44px; padding: 0 6px; border: 0; background: none; color: #93c5fd; font: inherit; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
-body.shared-steps:not(.may-animate) #share-footer-pro { display: block; }
+body.shared-steps:not(.may-animate):not(.may-try) #share-footer-pro { display: block; }
 @media (max-width: 400px) { #share-footer-text { display: none; } }
 @media (max-width: 1000px) { body.shared-steps:not(.may-animate) #share-footer-text { display: none; } }
 @media (max-width: 400px) { body.shared-steps #share-footer { gap: 6px; padding-left: 10px; padding-right: 10px; font-size: 12px; } body.shared-steps:not(.may-animate) #share-footer strong { display: none; } }
@@ -2774,7 +2789,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </svg>
   <strong>CourtDraw</strong>
   <span id="share-footer-text">You're viewing a shared play. Draw your own: free, no account needed.</span>
-  <button type="button" id="share-footer-pro" onclick="showFeaturePreview('animation', '', 'shared_play')">Animate your own plays with Pro</button>
+  <button type="button" id="share-footer-pro" onclick="showFeaturePreview('animation', '', 'shared_play')">Animate all your own plays with Pro</button>
   <a id="share-footer-cta" href="/app?utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop">Draw your own →</a>
 </div>
 
@@ -2814,6 +2829,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
               style="width:100%;margin-top:10px;padding:11px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:0.9375rem;border:none;cursor:pointer;font-family:inherit;">
         <span class="save-new-label">Save Play</span>
       </button>
+      <p class="save-new-pro" hidden>The new one moves with Pro.</p>
       <button onclick="closeModal('modal-save-quick');openSaveDialogFull();"
               style="width:100%;margin-top:8px;padding:8px;border-radius:8px;background:none;border:1px solid var(--border2);color:var(--muted);font-size:0.8125rem;cursor:pointer;font-family:inherit;">
         + Add notes, tags &amp; rating
@@ -2893,6 +2909,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         <input type="text" id="tactic-name-input" placeholder="Name your play, for example Corner 1" maxlength="40">
         <button class="btn-accent save-new-label" onclick="saveTactic()">Save Play</button>
       </div>
+      <p class="save-new-pro" hidden>The new one moves with Pro.</p>
       <!-- Community publish section — shown for Pro/Club only, hidden for Free -->
       <div id="community-publish-row">
         <div class="pub-toggle-row">
@@ -3069,7 +3086,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <div class="modal-body">
 
       <div class="pw-hero">
-        <div class="fp-play pw-back" aria-hidden="true"></div>
+        <div class="fp-play pw-back" aria-hidden="true" onclick="pressMoving(this)"></div>
         <p class="pw-step" role="status"></p>
         <div class="pw-hero-icon" id="paywall-hero-icon">⚡</div>
         <h2 id="paywall-hero-title">Unlock Everything</h2>
@@ -3103,7 +3120,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
           <div class="pw-sec-terms" data-trial-terms="club">7 days free, then €99 every year</div>
           <div class="pw-sec-badge club-badge">€10/coach/yr</div>
         </button>
-        <p class="pw-price-note">€0 today. The trial starts with a card. Cancel before it ends and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.</p>
+        <p class="pw-price-note">€0 today. The trial starts with a card. Cancel before it ends and you pay nothing: account menu, Manage billing. What you saved stays in your account. The payment page shows the price in your currency.</p>
         <p class="pw-made-by">CourtDraw is made by a tennis coach.</p>
       </div>
 
@@ -3121,7 +3138,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="animation">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">▶️ </span>Animate your own plays</div><div class="pw-feat-sub">up to 5 steps, share them, or save them as a video clip</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">▶️ </span>All your own plays move</div><div class="pw-feat-sub">up to 5 steps, share them, or save them as a video clip</div></div>
           <button type="button" class="fp-play pw-play" onclick="pressMoving(this)"></button>
         </div>
         <div class="pw-cell" data-feature="plays">
@@ -3138,7 +3155,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="session">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Unlimited training sessions</div><div class="pw-feat-sub">the whole season, on all your devices</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📅 </span>Unlimited trainings</div><div class="pw-feat-sub">the whole season, on all your devices</div></div>
         </div>
         <div class="pw-cell" data-feature="lessons">
           <span class="pw-check">✓</span>
@@ -3177,6 +3194,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div id="paywall-signin" hidden>
         <div class="pw-signin-head">
           <div class="pw-signin-title" role="heading" aria-level="2" tabindex="-1">Two short steps: <span style="display:inline-block">your account, then your card</span></div>
+          <p class="pw-then"></p>
           <div class="pw-signin-sub" id="paywall-signin-sub">
             €0 today. Your board stays as it is.
           </div>
@@ -5797,6 +5815,12 @@ function updateUndoButtons() {
 
 // ── Clear ──
 function confirmClear() {
+  // His free moving play, and it stands nowhere else: the question of Delete.
+  const free = !isPaid() && freeOne();
+  if (free && boardIsTheFreeOne() && !playOf(free)) {
+    document.getElementById('free-play-delete').onclick = () => { closeModal('modal-free-play'); clearBoard(); };
+    return openModal('modal-free-play');
+  }
   // For free users on a locked court (e.g. loaded a community play): warn that
   // clearing will return them to their free court, not give them a blank locked canvas.
   const msgEl = document.querySelector('#modal-confirm .confirm-body p');
@@ -6067,7 +6091,7 @@ function placeHint() {
   el.hidden = true;
   if (!alone) { closeRow('hint'); return; }
   // On phones and upright tablets under the court; on the court where there is room.
-  if (document.body.classList.contains('portrait-mode') || window.innerHeight < 500) { if (sayInRow('hint', [FIRST_WORDS])) hintWasSeen(); return; }
+  if (document.body.classList.contains('portrait-mode') || window.innerHeight < 500) { if (sayInRow('hint', FIRST_WORDS)) hintWasSeen(); return; }
   el.hidden = false;
   const board = canvas.parentElement.parentElement.getBoundingClientRect(), w = (el.offsetWidth || 230) / 2 + 6, h = (el.offsetHeight || 32) / 2 + 6;
   const bars = ['app-header', 'phase-bar', 'toolbar'].map(id => document.getElementById(id)).filter(e => getComputedStyle(e).opacity !== '0').map(e => e.getBoundingClientRect());
@@ -6080,12 +6104,12 @@ function placeHint() {
       if ((!best || far < best.far) && !taken.some(r => r.left < x + w && r.right > x - w && r.top < y + h && r.bottom > y - h)) best = { x, y, far };
     }
   el.hidden = !best;
-  if (!best) { if (sayInRow('hint', [FIRST_WORDS])) hintWasSeen(); return; }
+  if (!best) { if (sayInRow('hint', FIRST_WORDS)) hintWasSeen(); return; }
   closeRow('hint');
   el.style.left = best.x + 'px'; el.style.top = best.y + 'px';
   hintWasSeen();
 }
-const FIRST_WORDS = '<b>Pull a player</b> to move it. <span style="display:inline-block"><b>Start beside one</b> to draw.</span>';
+const FIRST_WORDS = ['<b>Pull a player</b> to move it. <span style="display:inline-block"><b>Start beside one</b> to draw.</span>', '<b>Pull a player.</b> <span style="display:inline-block"><b>Draw</b> beside one.</span>'];
 function hintWasSeen() { try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ } }
 
 // ── The row under the court ──
@@ -6100,8 +6124,9 @@ function sayInRow(kind, words, buttons = [], ms = 0, gone) {
   if (ms && !rowInSight()) return false;
   if (_row?.kind === kind && !ms) { fitRow(); return true; }
   closeRow();
-  const mine = _row = { kind, words, gone };
+  const mine = _row = { kind, words, gone, step: buttons.some(([word]) => word === '+ Step') };
   strip.classList.toggle('says', ms > 0);
+  strip.classList.toggle('three', buttons.length > 2);
   strip.innerHTML = '<span class="bs-words"></span>';
   for (const [word, act] of buttons) {
     const b = document.createElement('button');
@@ -6121,8 +6146,16 @@ function rowInSight() {
 function fitRow() {
   if (!_row) return;
   const strip = document.getElementById('board-strip'), pin = document.getElementById('toolbar-pin-btn'), said = strip.firstChild;
-  strip.style.right = (getComputedStyle(pin).display === 'none' ? 0 : pin.offsetWidth) + 'px';   // "Hide" stays free
-  for (const w of _row.words) { if (said.innerHTML !== w) said.innerHTML = w; if (said.offsetHeight <= 38) break; }
+  const phone = getComputedStyle(pin).display !== 'none', bar = document.getElementById('phase-bar'), add = document.getElementById('btn-add-phase');
+  // On a phone "+ Step" stays in sight beside the line, unless the line has it itself.
+  const beside = phone && ['hint', 'keep', 'yours'].includes(_row.kind) && !_row.step && mayAddStep();
+  bar.classList.toggle('says-beside', beside);
+  strip.style.right = (beside ? Math.ceil(bar.getBoundingClientRect().right - add.getBoundingClientRect().left) + 6 : phone ? pin.offsetWidth : 0) + 'px';   // "Hide" stays free
+  // Three buttons leave little room on a phone: smaller letters before it says less.
+  for (const size of _row.step ? ['', '12px', '11px'] : ['']) {
+    strip.style.fontSize = size;
+    for (const w of _row.words) { if (said.innerHTML !== w) said.innerHTML = w; if (said.offsetHeight <= 38) return; }
+  }
 }
 function closeRow(kind, viaButton) {
   if (!_row || (kind && _row.kind !== kind)) return;
@@ -6131,6 +6164,7 @@ function closeRow(kind, viaButton) {
   _row = null;
   clearTimeout(timer);
   document.getElementById('board-strip').hidden = true;
+  document.getElementById('phase-bar').classList.remove('says-beside');
   gone?.(viaButton === true);
 }
 // A tap on the words closes them.
@@ -6164,7 +6198,7 @@ document.getElementById('board-area').addEventListener('pointerdown', () => {
 }, true);
 
 // ── "Watch it move" ──
-// On a play of ours that stands still, for fingers: the button that lets it move,
+// On a play of ours that stands still: the button that lets it move,
 // where it hides no player and no line. The Play button under it does the same.
 let _cueTimer = null, _cuePlay = null;
 function watchCueSoon() {
@@ -6176,7 +6210,7 @@ function watchCueSoon() {
 function watchFromCourt() { if (_cuePlay) watchPlay(_cuePlay, 'board'); }
 function placeWatchCue() {
   if (_handDown) return watchCueSoon();
-  const el = document.getElementById('watch-cue'), play = window.matchMedia('(pointer: coarse)').matches && !playersSheetOpen() && isStartView() && _stepsOnBoard();
+  const el = document.getElementById('watch-cue'), play = !playersSheetOpen() && isStartView() && _stepsOnBoard();
   _cuePlay = play ? play.id : null;
   el.hidden = !play;
   if (!play) return;
@@ -6705,7 +6739,9 @@ function claimFreeCourt(bySmall, id = state.courtId) {
 }
 let _saidSend = 0;   // how often on this visit
 function saySendOrKeep(yours) {
-  const said = sayInRow('yours', [`${yours} Send your play or keep it:`, 'Yours, free. <span style="display:inline-block">Send or keep it:</span>', 'Yours, free.'], [['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000);
+  // The free moving play first. Who has used it is asked to send or keep the drawing.
+  const step = mayAddStep(), ask = step ? 'Make it move:' : 'Send or keep it:';
+  const said = sayInRow('yours', [`${yours} ${step ? ask : 'Send your play or keep it:'}`, `Yours, free. <span style="display:inline-block">${ask}</span>`, ...(step ? [] : ['Yours, free.'])], [...(step ? [['+ Step', () => addPhase()]] : []), ['Share', () => shareBoard()], ['Save', () => openSaveDialog('message')]], 8000);
   if (said) _saidSend++;
   return said;
 }
@@ -6851,7 +6887,8 @@ function renderLibrary() {
     return;
   }
 
-  const e = escHtml;
+  const e = escHtml, mark = moveMarks();
+  const moves = t => { const m = mark(t); return m && `<span class="moves-mark${m === 'Moves, free' ? ' free' : ''}">${m}</span>`; };
 
   body.innerHTML = '';
   let shown = 0;
@@ -6880,7 +6917,7 @@ function renderLibrary() {
     const tagsHtml   = tTags.length ? `<div class="tactic-tags">${tTags.map(tag => `<span class="tag-pill">${e(tag)}</span>`).join('')}</div>` : '';
     row.innerHTML = `
       <div class="tactic-info">
-        <div class="tactic-name">${e(t.name)}</div>
+        <div class="tactic-name">${e(t.name)}</div>${moves(t)}
         ${ratingHtml}
         <div class="tactic-meta">${e(courtName)} · ${dateStr}</div>
         ${t.notes ? `<div class="tactic-notes">${e(t.notes)}</div>` : ''}
@@ -6940,13 +6977,20 @@ function dayName() {
 function openPlay() {
   return state.openPlay && state.savedTactics.find(t => String(t.id) === String(state.openPlay.id));
 }
-function offerUpdate() {
+// His free play, kept by itself when the link went out, still has our name for it: Save asks for his.
+function playToName() {
   const play = openPlay();
+  return play && play.name === SENT_PLAY && !isPaid() && isTheFreePlay(play) ? play : null;
+}
+function offerUpdate() {
+  const play = playToName() ? null : openPlay();
   document.querySelectorAll('.save-update-box').forEach(box => {
     box.hidden = !play;
     if (play) box.querySelector('.save-update').textContent = `Update “${play.name}”`;
   });
   document.querySelectorAll('.save-new-label').forEach(b => { b.textContent = play ? 'Save as new' : 'Save Play'; });
+  const second = !!play && !isPaid() && !planUnknown() && state.phases?.length > 1 && isTheFreePlay(play);
+  document.querySelectorAll('.save-new-pro').forEach(p => { p.hidden = !second; });
   return play;
 }
 
@@ -6959,7 +7003,7 @@ function openSaveDialog(source) {
   if (counter) {
     if (!state.isPro && !state.isClub && !planUnknown()) {
       const used = state.savedTactics.filter(t => !t._tutorial).length;
-      counter.textContent = `${used} / ${FREE_SAVES} free saves used`;
+      counter.textContent = `${Math.min(used, FREE_SAVES)} / ${FREE_SAVES} free saves used`;   // a sent play is kept as a fourth one too
       counter.style.display = 'block';
     } else {
       counter.style.display = 'none';
@@ -7058,13 +7102,44 @@ function setLibFilter(tag) {
   renderLibrary();
 }
 
+// What is on the board, as a play to keep: in the place of `old`, or a new one.
+const boardAsPlay = (old, more) => ({
+  ...old,
+  id: old ? old.id : Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+  ...more,
+  courtId: state.courtId,
+  objects: JSON.parse(JSON.stringify(state.objects)),
+  tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
+  phases: JSON.parse(JSON.stringify(state.phases)),
+  currentPhase: state.currentPhase,
+  positions: POSITIONS,
+  // Always later than the version before, also when this device's clock is slow.
+  ts: Math.max(Date.now(), (old ? playTime(old) : 0) + 1)
+});
+// Puts it in My Saved Plays. Null: nowhere to keep it, and the list is as before.
+function putPlay(tactic, old) {
+  if (old) state.savedTactics[state.savedTactics.indexOf(old)] = tactic; else state.savedTactics.push(tactic);
+  const kept = saveToStorage(), uid = window.__currentUser && window.__currentUser.uid;
+  const inAccount = uid ? sendToAccount(uid, String(tactic.id)) : Promise.resolve(false);
+  if (kept || uid) return { kept, uid, inAccount };
+  if (old) state.savedTactics[state.savedTactics.indexOf(tactic)] = old; else state.savedTactics.pop();
+  return null;
+}
 // `update`: the play that is open takes what is on the board now. It keeps its
-// id and its name, and costs no free save.
+// id and its name, and costs no free save. The one that has only our name gets his.
+// Facebook and Instagram open links in a browser of their own, with a storage of its own.
+const INSIDE_APP = 'Saved, but only inside this app. Send yourself the link, or make a free account.';
+function addSignIn(share) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = share.className + ' plain'; b.textContent = 'Sign in';
+  b.onclick = () => { window.location.href = signInPage(); };
+  share.after(b);
+}
 function saveTactic(update = false) {
   stopAnimation();
-  const old = update ? openPlay() : null;
+  const naming = update ? null : playToName(), old = update ? openPlay() : naming;
   let name = document.getElementById('tactic-name-input').value.trim();
-  if (old) name = old.name;
+  if (old && !naming) name = old.name;
   if (!name) name = document.getElementById('tactic-name-input').value = dayName();
   // Excludes any legacy _tutorial:true saves from users who saved one before the
   // tutorial was removed — those stay free, no new saves get that flag.
@@ -7081,30 +7156,11 @@ function saveTactic(update = false) {
   const notes  = isPro ? (notesEl ? notesEl.value.trim() : '') : '';
   const tags   = isPro ? (tagsEl  ? tagsEl.value.trim()  : '') : '';
   const rating = isPro ? _tacticRating : 0;
-  const tactic = {
-    ...old,
-    id: old ? old.id : Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-    name,
-    // An update changes what was typed, and keeps the rest.
-    notes: notes || old?.notes || '',
-    tags: tags || old?.tags || '',
-    rating: rating || old?.rating || 0,
-    courtId: state.courtId,
-    objects: JSON.parse(JSON.stringify(state.objects)),
-    tokens: JSON.parse(JSON.stringify(state.tokenPositions)),
-    phases: JSON.parse(JSON.stringify(state.phases)),
-    currentPhase: state.currentPhase,
-    positions: POSITIONS,
-    // Always later than the version before, also when this device's clock is slow.
-    ts: Math.max(Date.now(), (old ? playTime(old) : 0) + 1)
-  };
-  const free = freeOne(), isFreeOne = markFreePlay(tactic, old, free);
-  if (old) state.savedTactics[state.savedTactics.indexOf(old)] = tactic; else state.savedTactics.push(tactic);
-  const kept = saveToStorage(), _saveUid = window.__currentUser && window.__currentUser.uid;
-  const inAccount = _saveUid ? sendToAccount(_saveUid, String(tactic.id)) : Promise.resolve(false);
-  if (!kept && !_saveUid) {
-    // Nowhere to keep it: the board stays, and it is not called saved.
-    if (old) state.savedTactics[state.savedTactics.indexOf(tactic)] = old; else state.savedTactics.pop();
+  // An update changes what was typed, and keeps the rest.
+  const tactic = boardAsPlay(old, { name, notes: notes || old?.notes || '', tags: tags || old?.tags || '', rating: rating || old?.rating || 0 });
+  const free = freeOne(), isFreeOne = markFreePlay(tactic, old, free), put = putPlay(tactic, old);
+  const { kept, uid: _saveUid, inAccount } = put || {};
+  if (!put) {
     closeModal('modal-library');
     showToast(`"${name}" is not saved: this device has no room left, or your browser blocks storage. Free some space and save again.`, 9000);
     return;
@@ -7115,9 +7171,10 @@ function saveTactic(update = false) {
   boardIsKept();
   claimFreeCourt();
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
-  const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
+  const insideApp = !old && !_saveUid && paywallInAppBrowser();   // said after every new play: the browser of the phone never sees it
+  const guestNote = !old && !_saveUid && (insideApp || firstTime('cd_guest_note'));
   // What is said about the free moving play has to be read: nothing else writes over it.
-  const first = free && playOf(free), aboutFree = isPaid() ? '' : isFreeOne && !free ? `"${name}" is saved. It is your free moving play.`
+  const first = free && playOf(free), aboutFree = isPaid() ? '' : isFreeOne && (!free || naming) ? `"${name}" is saved. It is your free moving play.`
     : !isFreeOne && free && tactic.phases.length === FREE_STEPS ? `"${name}" is saved, with both steps. ${first ? `"${first.name}" is your free moving play` : 'You have used your free moving play'}, this one moves with Pro.` : '';
   if (!old) gtag('event', 'play_saved', {
     event_category: 'engagement',
@@ -7125,7 +7182,11 @@ function saveTactic(update = false) {
     court_id: state.courtId,
     signed_in: !!window.__currentUser,
   });
-  if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
+  if (insideApp) setTimeout(() => {
+    showUpgradeToast(INSIDE_APP, 'Share', () => shareBoard(), 20000);
+    addSignIn(document.getElementById('toast-cta-btn'));
+  }, aboutFree ? 7000 : 1200);
+  else if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
     window.location.href = signInPage();
   }, 12000), aboutFree ? 7000 : 1200);
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
@@ -7386,7 +7447,7 @@ function trainingIsSaid() {
 function trainingWasSaid() { const s = trainingHere(true); try { if (s) sessionStorage.setItem('cd_training_said', String(s.id)); } catch {} }
 
 const mayAddSession = () => state.isPro || state.isClub || !state.savedSessions.length || planUnknown();
-const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today.';
+const SECOND_SESSION = 'You have your free training. With Pro you plan the whole season. €0\u00a0today. Your free training stays, with or without Pro.';
 
 // `plan`: they come to plan one, so the session of their coach does not come first.
 // `how`: { sport, fresh: an empty one, again: the one that was open when the page was reloaded,
@@ -7436,7 +7497,16 @@ function renderSessionList() {
     return;
   }
   body.innerHTML = '';
-  if (sessions.length === 1 && !state.isPro && !state.isClub && !planUnknown()) body.innerHTML = '<p class="session-free">Your free training. Change it as often as you like. It is kept on this device.</p>';
+  if (sessions.length === 1 && !state.isPro && !state.isClub && !planUnknown()) {
+    const inside = !window.__currentUser && paywallInAppBrowser();
+    body.innerHTML = `<p class="session-free">Your free training. Change it as often as you like. ${inside ? INSIDE_APP : 'It is kept on this device.'}</p>`;
+    if (inside) {
+      body.insertAdjacentHTML('beforeend', '<div class="session-inside"><button type="button" class="toast-cta">Share</button></div>');
+      const share = body.querySelector('.session-inside button');
+      share.onclick = () => body.querySelector('.session-row [title="Share by link"]')?.click();
+      addSignIn(share);
+    }
+  }
   if (fromCoach) body.append(coachRow(fromCoach));
   for (let i = sessions.length - 1; i >= 0; i--) {
     const s = sessions[i];
@@ -7716,7 +7786,7 @@ function updateSaveCounter() {
   el.style.display = 'inline-block';
   el.classList.remove('warn', 'full');
   if (used >= max) {
-    el.textContent = `${used}/${max} saves — upgrade →`;
+    el.textContent = `${max}/${max} saves — upgrade →`;
     el.classList.add('full');
     el.onclick = () => openPaywall(`You've used all ${max} free saves. Upgrade to Pro for unlimited saves.`, 'save_cap_counter');
   } else if (used === max - 1) {
@@ -7742,9 +7812,15 @@ let _returnNote = '', _returnTimer = null;   // in this visit: 'no', 'due' or 's
 const _afterReturnNote = [];
 function checkReturnVisitor() {
   if (_returnNote || state.isPro || state.isClub || localStorage.getItem('cd_return_prompt_shown')) return;
-  const count = parseInt(localStorage.getItem('cd_visit_count') || '0', 10) + 1;
-  localStorage.setItem('cd_visit_count', count);
   _returnNote = 'no';                        // counted: once a visit
+  // The same visit goes on for half an hour after the last page: a reload, or the way from
+  // a page of ours to the board and back, is not a coach who came back.
+  const last = Number(localStorage.getItem('cd_visit_at')) || 0, again = Math.abs(Date.now() - last) < 30 * 60000;
+  localStorage.setItem('cd_visit_at', Date.now());
+  const before = parseInt(localStorage.getItem('cd_visit_count') || '0', 10);
+  if (again && before) return;
+  const count = before + 1;
+  localStorage.setItem('cd_visit_count', count);
   if (count < 2 || count > 3) return;
   _returnNote = 'due';
   setTimeout(() => { if (!hasBegun) returnNoteSoon(count, () => !hasBegun); }, 5000);
@@ -7772,13 +7848,16 @@ function showReturnNote(visit) {
   const limit = FREE_SAVES;
   let msg;
   if (saved === 0) {
-    msg = 'You have ' + limit + ' free saves waiting — start building your playbook.';
+    msg = 'Your first ' + limit + ' plays are free to save.';
   } else if (saved >= limit) {
     msg = 'You\'ve hit your ' + limit + '-play limit. Go unlimited with a 7-day free trial.';
   } else {
     msg = 'You\'ve saved ' + saved + ' of your ' + limit + ' free plays — unlock unlimited with a 7-day free trial.';
   }
   document.getElementById('rv-message').textContent = msg;
+  const note = document.getElementById('return-visitor-banner');
+  note.querySelector('.rv-cta').hidden = saved === 0;   // nothing to sell to somebody who has saved nothing
+  note.style.top = Math.max(0, document.getElementById('app-header').getBoundingClientRect().bottom) + 'px';   // the sport and Plays stay free
   document.getElementById('return-visitor-banner').classList.add('visible');
   gtag('event', 'return_visitor_prompt_shown', { event_category: 'engagement', visit, saves: saved });
 }
@@ -7795,15 +7874,14 @@ function closeReturnBanner(dismissed) {
 // ══════════════════════════════════════════════
 const FEATURE_PREVIEWS = {
   video:     { icon: '📹', title: 'Video & Photo Overlay',      desc: 'Load match footage or a screenshot and draw plays directly on top — frame by frame for video, instant annotation for photos. Perfect for post-match analysis and game prep.' },
-  animation: { icon: '▶️',  title: 'Animate Your Own Plays',     desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true,
+  animation: { icon: '▶️',  title: 'Animate All Your Own Plays', desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true,
     why: 'Draw your play in up to 5 steps and watch it run. Pro also opens all 38 courts.' },
   clip:      { icon: '🎬', title: 'Save Your Play as a Video',  desc: 'Draw your play in up to 5 steps and save it as a video clip, to send to your team or to post.', moves: true,
     why: 'Your play in steps, as a video clip to send to your team or to post. Pro also opens all 38 courts.' },
   export:    { icon: '🖼',  title: 'Clean Export — No Watermark', desc: 'Export your play as a high-resolution PNG or PDF with no watermark — ready for presentations, WhatsApp, or your club app.' },
   notes:     { icon: '📝', title: 'Coach Notes',                desc: 'Add context to every saved play — what it counters, when to run it, key coaching cues. Notes appear in your library for quick reference.' },
-  tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 session". Filter your library by tag to find plays instantly.' },
+  tags:      { icon: '🏷', title: 'Play Tags',                 desc: 'Label each play with keywords like "set play", "press defense", or "U14 training". Filter your library by tag to find plays instantly.' },
   rating:    { icon: '⭐', title: 'Play Ratings',               desc: 'Rate your plays 1–5 stars to flag your best work. Filter your library by rating to find your go-to plays in seconds.' },
-  session:   { icon: '📅', title: 'Plan the Whole Season', desc: 'You have your free training. With Pro you plan the whole season: as many trainings as you like, on all your devices, and every ready-made play moves.', moves: true, runs: true, why: SECOND_SESSION },
 };
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
@@ -7818,7 +7896,6 @@ function showFeaturePreview(featureKey, paywallReason, source) {
   document.getElementById('fp-title').textContent = preview.title;
   document.getElementById('fp-desc').textContent = preview.desc;
   const box = document.getElementById('fp-play');
-  box.classList.toggle('runs', !!preview.runs);   // a session on court, small: the play with its minutes
   (preview.moves ? moveIn : stopIn)(box);
   openModal('modal-feature-preview');
 }
@@ -7934,7 +8011,7 @@ let _lastPaywallSource = null;
 
 // What the paywall speaks about, by the feature people came from.
 const PAYWALL_ABOUT = {
-  animation: ['▶️', 'Animate Your Own Plays'],
+  animation: ['▶️', 'Animate All Your Own Plays'],
   clip:      ['🎬', 'Save Your Play as a Video'],
   video:     ['📹', 'Draw on Match Video and Photos'],
   session:   ['📅', 'Plan the Whole Season'],
@@ -7950,13 +8027,20 @@ function showPaywall([icon, title], reason, first) {
   document.getElementById('paywall-hero-icon').textContent  = icon;
   document.getElementById('paywall-hero-title').textContent = title;
   document.getElementById('paywall-reason').textContent     = reason;
+  document.querySelector('#modal-paywall .pw-cta-text').textContent = `${first === 'session' ? 'Try Pro 7 Days Free' : 'Start 7-Day Free Trial'} →`;
   document.querySelector('.pw-hero').classList.remove('play');
   document.querySelector('.pw-free-box').hidden = true;
-  stopIn(document.querySelector('.pw-back'));
+  const top = document.querySelector('.pw-back');
+  stopIn(top);
+  top.classList.toggle('runs', first === 'session');
+  sayThen('');
   listFeatures(first);
   paywallShowPlans();
   openModal('modal-paywall');
 }
+
+// What they came for, in the account step too: a play or a court by its name.
+function sayThen(what) { document.querySelector('.pw-then').textContent = what && `Then: ${what}`; }
 
 // The feature they came from first and large, then the courts, the plays that move
 // and the animation, then the others. The last tile only fills a row that would stay half empty.
@@ -7981,14 +8065,16 @@ function openPaywall(reason, source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   const key = String(source || '').replace('feature:', ''), first = PAYWALL_FEATURE[key] || key;
-  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || 'Pro opens all 38 courts and lets you animate your own plays, in up to 5 steps.', first);
-  moveIn(document.querySelector('#modal-paywall .pw-play'));
+  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || (first === 'session' ? SECOND_SESSION : 'Pro opens all 38 courts and lets you animate all your own plays, in up to 5 steps.'), first);
+  // For a second training one on court stands on top: a play that moves, with its minutes.
+  moveIn(document.querySelector(first === 'session' ? '.pw-back' : '#modal-paywall .pw-play'));
 }
 
+// "Tennis (Singles)" in a sentence: "Tennis Singles". A court by its id, or a name.
+const courtWords = c => (COURTS.find(x => x.id === c)?.name || c).replace(/ \((.*)\)/, ' $1').replace(/ ?\/ .*?(?= Full$| Half$|$)/, '').trim();
 function openCourtPaywall(freeName, wanted = state.courtId) {
   // Softer, invitation-framed variant shown when a user taps a locked court.
   _lastPaywallSource = 'locked_court';
-  const sport = freeName || 'your sport';
   // This opens the paywall modal directly rather than via openPaywall(), so it
   // has to report for itself — without this it was the one wall we couldn't see.
   gtag('event', 'paywall_shown', {
@@ -7999,9 +8085,15 @@ function openCourtPaywall(freeName, wanted = state.courtId) {
     attempted_court: wanted || '',
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
-  showPaywall(['🏟', `Unlock ${COURTS.find(c => c.id === wanted)?.name || 'All 38 Courts'}`],
-    `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}. Want all 34 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.`, 'courts');
-  moveIn(document.querySelector('#modal-paywall .pw-play'), wanted);
+  const name = courtWords(wanted), low = t => (/^(American|Australian|Gaelic)/.test(t) ? t : t.toLowerCase());
+  showPaywall(['🏟', `Draw on the ${name} Court`], `${freeName ? courtWords(freeName) : 'Your first court'} stays yours, free. Pro opens ${low(name)} and all other courts.`, 'courts');
+  sayThen(`the ${name} court`);
+  // That court on top: the first step of a free play, or only its players.
+  const top = document.querySelector('.pw-back'), play = _libraryPlays().find(p => p.courtId === wanted && stepsOf(p.id)?.inApp && stepsOf(p.id).free);
+  if (play) return firstStepIn(top, document.createElement('p'), play);
+  top.innerHTML = renderTacticThumb({ courtId: wanted, objects: [], tokens: window.__getDefaultTokens?.(wanted) || [] });
+  top.style.background = top.querySelector('rect')?.getAttribute('fill') || '';
+  top.classList.add('on');
 }
 
 // GA4 keeps its client id in the _ga cookie as GA<n>.<n>.<id1>.<id2>; the
@@ -8155,7 +8247,7 @@ function paywallShowPlans() {
   });
   document.querySelector(`.pw-pick [value="${FIRST_PLAN}"]`).checked = true;
   sayPicked();
-  document.querySelector('.pw-price-note').textContent = `€0 today. The trial starts with a card. Cancel before ${firstPaymentDate()} and you pay nothing: account menu, Manage billing. The payment page shows the price in your currency.`;
+  document.querySelector('.pw-price-note').textContent = `€0 today. The trial starts with a card. Cancel before ${firstPaymentDate()} and you pay nothing: account menu, Manage billing. What you saved stays in your account. The payment page shows the price in your currency.`;
   const panel = document.getElementById('paywall-signin');
   if (!panel) return;
   const body = panel.closest('.modal-body');
@@ -8563,6 +8655,7 @@ function paywallClosed() {
   window.hidePasswords?.();
   forgetPendingCheckout();
   _paywallPlan = null;
+  sayThen('');
 }
 
 // Checkout and billing open at Stripe. On a bad connection the answer may never
@@ -9308,6 +9401,7 @@ function shareLink() {
   // The title of the page that opens. A ready-made play keeps its name until it is changed.
   const ready = state.readyPlay, same = ready && !boardIsUnsaved();
   if (state.openPlay || same) payload.name = (state.openPlay || ready).name;
+  if (payload.name === SENT_PLAY) delete payload.name;   // our name for it, not his
   // A single-phase board is the common case, and for it phases[0] is a
   // byte-for-byte copy of objects and tokens above — every player and every
   // arrow travelling twice. That doubling is what put the full-squad sports
@@ -9315,7 +9409,7 @@ function shareLink() {
   // not be shared at all, and football and rugby league only barely failed.
   // Readers already cope with its absence (the embed rebuilds a single phase
   // from the top level, the app's importer treats phases as optional, and the
-  // share page only consults it to say "N phases" when there is more than
+  // share page only consults it to say "N steps" when there is more than
   // one), so it is sent only when it carries something new.
   if (Array.isArray(state.phases) && state.phases.length > 1) {
     payload.phases = state.phases;
@@ -9349,10 +9443,11 @@ function shareLink() {
 // Everything up to navigator.share runs inside the tap: Safari refuses a share
 // that comes later.
 async function sendShareLink(url, encoded) {
+  let sent = '';   // see keepSentPlay()
   const told = (method) => {
     gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId,
       plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
-    sharedFreePlay();
+    sent = keepSentPlay();
     if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
     claimFreeCourt();
     followLineSoon('after_share');
@@ -9362,7 +9457,7 @@ async function sendShareLink(url, encoded) {
     try {
       await navigator.share({ title: 'Play from CourtDraw', url });
       told('share_sheet');
-      afterShare(false);
+      afterShare(false, sent);
       return;
     } catch (e) {
       if (e && e.name === 'AbortError') return;   // they closed it
@@ -9372,17 +9467,19 @@ async function sendShareLink(url, encoded) {
     await navigator.clipboard.writeText(url);
   } catch {
     history.replaceState(null, '', (window.withoutAd || String)(location.pathname + location.search) + '#s=' + encoded);
-    showToast('Link set — copy from address bar.');
     told('address_bar');
+    showToast('Link set — copy from address bar.' + (sent === 'kept' ? ` Saved as ${SENT_PLAY}.` : ''), sent ? 6000 : undefined);
     return;
   }
   told('copy');
-  afterShare(true);
+  afterShare(true, sent);
 }
 
 // One line about the next plan up, once per session.
-function afterShare(copied) {
+function afterShare(copied, sent) {
   const free = !isPaid(), key = free ? 'cd_free_share_line' : 'cd_share_upsell_shown';
+  if (sent === 'kept') { showToast(`${copied ? 'Link copied, paste it anywhere. ' : ''}Saved as ${SENT_PLAY}. It is your free one: you can change it as often as you like.`, 10000); return; }
+  if (sent === 'full') { showToast(`${copied ? 'Link copied, paste it anywhere. ' : ''}Your play is not saved: this device has no room left. Keep it on the board.`, 9000); return; }
   if (free && state.phases?.length > 1) { showToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} Your play moves for everybody who opens it.`, 6000); return; }
   if (!state.isClub && !sessionStorage.getItem(key)) {
     sessionStorage.setItem(key, '1');
@@ -9418,7 +9515,12 @@ function loadFromHash() {
     if (payload.courtId) state.courtId = payload.courtId;
     if (payload.objects) state.objects = payload.objects;
     if (payload.tokens) state.tokenPositions = payload.tokens;
-    if (payload.phases) { state.phases = payload.phases; state.currentPhase = payload.currentPhase || 0; }
+    // From the beginning, whatever step it was sent from. What this visitor drew on it opens where he was.
+    if (payload.phases) {
+      state.phases = payload.phases; state.currentPhase = payload.unchanged === false ? payload.currentPhase || 0 : 0;
+      const { objects, tokens } = state.phases[state.currentPhase] || {};
+      if (objects && tokens) { state.objects = JSON.parse(JSON.stringify(objects)); state.tokenPositions = JSON.parse(JSON.stringify(tokens)); }
+    }
     readOff(payload.phases ? payload.phases[state.currentPhase] : payload);
     if (payload.unchanged === false) { state.keptAs = ''; state.freeBoard = payload.freeBoard || null; }   // this visitor drew on it before a reload
     return true;
@@ -9972,6 +10074,12 @@ function boardIsTheFreeOne() {
   const free = freeOne();
   return !free || (!!state.freeBoard && state.freeBoard === free.id) || (!!state.openPlay && movesForFree(state.openPlay.id));
 }
+// Without Pro, in a list of his own plays: what stands beside one with steps.
+function moveMarks() {
+  if (isPaid() || planUnknown()) return () => '';
+  const free = freeOne();
+  return t => (!(t.phases?.length > 1) ? '' : free && String(free.id) === String(t.id) ? 'Moves, free' : 'Moves with Pro');
+}
 const ownPlayMoves = () => state.phases?.length === FREE_STEPS && boardIsTheFreeOne();
 const mayAddStep = () => isPaid() || ((state.phases?.length || 1) < FREE_STEPS && boardIsTheFreeOne());
 // Somebody else's play, exactly as it came, is not his own.
@@ -9989,11 +10097,30 @@ function noteFreePlay(tactic, free) {
   if (tactic.free) writeNote(freeKey(), { id: tactic.id, ...tactic.free });
   else if (isPaid() && free && String(free.id) === String(tactic.id)) writeNote(freeKey(), null);
 }
-// The link went out: now it is used, also when the play is not saved yet.
-function sharedFreePlay() {
-  if (isPaid() || state.phases?.length !== FREE_STEPS || isNotHis() || freeOne()) return;
-  const at = Date.now(), id = openPlay()?.id ?? (state.freeBoard = 'board-' + at);
-  writeNote(freeKey(), { id, at }); keepBoardSoon();
+// The link went out: now it is used, and so it is kept, by itself and also as a fourth play.
+// Sent again it is brought up to date. One that he saved under a name of his own stays as he
+// saved it. 'kept', 'full' (no room on this device) or nothing.
+const SENT_PLAY = 'My moving play';
+function keepSentPlay() {
+  if (isPaid() || state.phases?.length !== FREE_STEPS || isNotHis() || !boardIsTheFreeOne()) return '';
+  if (planUnknown()) { planKnown().then(known => known && keepSentPlay()); return ''; }   // it may be Pro
+  state.savedTactics = allPlays();   // it may be from another tab
+  const free = freeOne(), old = playOf(free, state.savedTactics);
+  if (old && old.name !== SENT_PLAY) return '';
+  saveCurrentPhase();
+  const tactic = boardAsPlay(old, { name: SENT_PLAY, notes: old?.notes || '', tags: old?.tags || '', rating: old?.rating || 0 });
+  markFreePlay(tactic, old, free);
+  if (!putPlay(tactic, old)) {
+    if (!free) writeNote(freeKey(), { id: state.freeBoard = 'board-' + tactic.ts, at: tactic.ts });
+    keepBoardSoon();
+    return 'full';
+  }
+  noteFreePlay(tactic, free);
+  state.openPlay = { id: tactic.id, name: SENT_PLAY };
+  state.freeBoard = null;
+  boardIsKept();
+  updateSaveCounter();
+  return 'kept';
 }
 // A guest who signs in takes it along. Who signs in later on this device does not.
 function carryFreePlay(uid) {
@@ -10006,7 +10133,7 @@ function carryFreePlay(uid) {
 function askForSteps(steps) {
   const third = steps > FREE_STEPS, first = third ? null : playOf(freeOne()), ALL = 'With Pro all your plays move, in up to 5 steps.';
   openPaywall(third ? `Your free play has two steps. ${ALL}` : ALL, third ? 'step_3' : 'second_moving_play');
-  document.getElementById('paywall-hero-title').textContent = third ? 'Step 3 comes with Pro' : first ? `${first.name} is your free moving play` : 'You have used your free moving play';
+  document.getElementById('paywall-hero-title').textContent = third ? 'Step 3 comes with Pro' : first && first.name !== SENT_PLAY ? `${first.name} is your free moving play` : 'You have used your free moving play';
   if (!first) return;
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = `Open ${first.name}`;
@@ -10020,7 +10147,7 @@ function askForSteps(steps) {
   sayFree('Or change your first play: that stays free.');
 }
 // Two steps are one movement: from where they start to where they finish.
-const MOVE_THEM = 'Now draw where they finish, then press Play.';
+const MOVE_THEM = 'Now pull the players to where they finish, then press Play.', PULL_FIRST = 'Pull a player first, then press Play.';
 
 async function addPhase() {
   if (!isPaid() && notTheirs()) return;
@@ -10048,8 +10175,21 @@ function markStepsStay() {
   has.toggle('steps-stay', stays);
   scheduleSyncCanvas();
 }
+// A shared play that moves invites who has his free moving play still, also with an account:
+// one clear button, to a board where he may use it.
+function markInvite() {
+  const has = document.body.classList, a = document.getElementById('share-footer-cta');
+  if (!has.contains('share-view')) return;
+  const may = has.contains('shared-steps') && !isPaid() && !planUnknown() && !freeOne();
+  has.toggle('may-try', may);
+  has.toggle('is-signed-in', !!window.__currentUser && !may);
+  const words = may ? 'Make your own play move, free' : 'Draw your own →', court = may && courtIsLocked() ? state.freeCourt : state.courtId;
+  if (a.textContent !== words) a.textContent = words;
+  a.href = a.getAttribute('href').replace(/court=[^&]*/, 'court=' + encodeURIComponent(court));
+}
 function updatePhaseUI() {
   if (!state.phases) return;
+  markInvite();
   const total = state.phases.length;
   const cur = state.currentPhase;
   document.getElementById('phase-label').innerHTML = `<span>Step </span>${cur + 1} / ${total}`;
@@ -10163,16 +10303,29 @@ async function toggleAnimation() {
     showToast('Add a second step to see it move: tap + Step.');
     return;
   }
-  if (!isPaid() && standsStill()) { if (state.currentPhase === 0) showPhase(1); showToast(MOVE_THEM, 6000); return; }
+  if (!isPaid() && !asItCame() && standsStill()) { if (state.currentPhase === 0) showPhase(1); showToast(PULL_FIRST, 6000); return; }
   const said = document.getElementById('toast');
-  if (said.textContent === MOVE_THEM) said.classList.remove('show');   // done
+  if ([MOVE_THEM, PULL_FIRST].includes(said.textContent)) said.classList.remove('show');   // done
   startAnimation();
 }
-// Step 2 as it was made: nobody has moved, and nothing is drawn in it.
+// A play that came by a link shows itself, once. Not where less motion is wanted, and not
+// for somebody who has begun to use the board.
+function playSharedOnce() {
+  if (!asItCame() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const on = ['pointerdown', 'keydown'], begun = e => { if (!e.target.closest?.('#pc-bar')) end(); };
+  const end = () => { clearInterval(wait); on.forEach(t => window.removeEventListener(t, begun, true)); };
+  const from = Date.now(), wait = setInterval(() => {
+    if (document.visibilityState !== 'visible' || openWindow() || Date.now() - from < 900) return;
+    end();
+    if (asItCame() && !animInterval && state.currentPhase === 0) startAnimation();
+  }, 150);
+  on.forEach(t => window.addEventListener(t, begun, true));
+}
+// Nobody has moved from step 1 to step 2. A line alone moves nobody.
 function standsStill() {
   saveCurrentPhase();
-  const [one, two] = state.phases;
-  return state.phases.length === 2 && !two.objects.length && JSON.stringify(one.tokens) === JSON.stringify(two.tokens);
+  const [one, two] = state.phases.map(p => JSON.stringify(p.tokens.map(t => [t.team, ...t.pct])));
+  return state.phases.length === 2 && one === two;
 }
 // The first time the free play has run to its end: one line, once.
 let _ranOnWholeScreen = false;
@@ -10630,6 +10783,8 @@ function windowChanged(w) {
     if (at === document.body || w.contains(at)) (under ? under.firstElementChild : _focusBefore).focus({ preventScroll: true });
     if (!under) _focusBefore = null;
   }
+  // "Watch it move" finds no place under a window: it looks again when the last one is gone.
+  if (!isOpen(w) && !openWindow() && !_row && document.getElementById('watch-cue').hidden) watchCueSoon();
 }
 atStart(() => {
   const watch = new MutationObserver(list => new Set(list.map(m => m.target)).forEach(windowChanged));
@@ -11738,6 +11893,8 @@ function init() {
       updatePhaseUI();
       if (state.keptAs === null) state.keptAs = _sharedAs = boardContent();
       document.body.classList.toggle('shared-steps', !!_sharedAs && state.phases.length > 1);
+      markInvite();
+      playSharedOnce();
     } else {
       buildTokens();
       if (_namedCourt && !_wantsQueuedPlay) openInShape(_query.get('formation'));
@@ -12245,11 +12402,15 @@ function _loadMotion() {
   });
 }
 
-// The page of a play, and the script that moves it.
+// The page of a play, and the script that moves it. The answer waits for a task of its own:
+// it may come while the browser tells observers of a new size, and what is written then
+// makes it report a "ResizeObserver loop".
 async function _stepsPage(href) {
   const [res] = await Promise.all([fetch(href, { signal: AbortSignal.timeout?.(15000) }), _loadMotion()]);
   if (!res.ok) throw new Error(res.status);
-  return new DOMParser().parseFromString(await res.text(), 'text/html');
+  const text = await res.text();
+  await new Promise(go => setTimeout(go));
+  return new DOMParser().parseFromString(text, 'text/html');
 }
 
 // What moves in it: the movements, the sentences of every beat, how long each beat
@@ -12284,12 +12445,13 @@ async function watchPlay(id, place) {
   if (_askedFor === id) return openWatch(id, place);   // no other one since
 }
 
-// What the paywall offers for free, over the buttons in #pw-free. Only a play has a drawing to open.
+// What the paywall offers for free, over the buttons in #pw-free. `play`: a ready-made
+// one, whose drawing opens for everybody.
 function sayFree(words, play) {
   const box = document.querySelector('.pw-free-box'), drawing = document.getElementById('pw-drawing');
-  drawing.hidden = !play;
-  drawing.onclick = () => openDrawing(play);
   box.querySelector('p').textContent = words;
+  drawing.hidden = !play;
+  drawing.onclick = play ? () => openDrawing(play) : null;
   box.hidden = false;
 }
 // The paywall with the name of the play under its drawing, where the first step moves, the
@@ -12300,6 +12462,7 @@ function askToWatch(id, place) {
   if (place === 'community') document.getElementById('community-library-modal').classList.remove('open');
   openPaywall(`Pro moves all ${_libraryPlays().length} plays, step by step. You can open this one as a drawing for free.`, 'library_play');
   document.getElementById('paywall-hero-title').textContent = `Watch “${play.name}” Move`;
+  sayThen(play.name);
   document.querySelector('.pw-hero').classList.add('play');
   stopIn(document.querySelector('#modal-paywall .pw-play'));
   firstStepIn(document.querySelector('.pw-back'), document.querySelector('.pw-step'), play);
@@ -13404,7 +13567,7 @@ atStart(init);
       <button type="button" id="ww-play" onclick="_watch.motion.playing() ? _watch.motion.stop() : _watch.motion.play()"></button>
       <button type="button" id="ww-next" onclick="_watch.motion.next()" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.500 2H14v12h-2.500zM2 2v12l8.500-6z"/></svg></button>
     </div>
-    <div class="ww-links"><button type="button" class="ww-pro" onclick="askToAnimate()">Animate your own plays with Pro</button><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
+    <div class="ww-links"><button type="button" class="ww-pro" onclick="askToAnimate()">Animate all your own plays with Pro</button><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
     <p class="ww-failed" role="alert">This play did not load. Check your connection.<a target="_blank" rel="noopener">Open its page</a></p>
   </div>
 </div>
@@ -13683,6 +13846,7 @@ onAuthStateChanged(auth, async user => {
     // someone who already has an account. Set before the signed-out early
     // return below so signing out puts the footer back.
     document.body.classList.toggle('is-signed-in', !!user);
+    markInvite();   // who has the free moving play still is invited, with an account too
     // Immediately reflect sign-in / sign-out in the account button
     if (typeof updateAccountUI === 'function') {
       updateAccountUI(user, false, false, false);

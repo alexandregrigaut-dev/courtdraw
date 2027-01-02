@@ -406,6 +406,7 @@ ${top('')}
   <nav class="sports" aria-label="Sport"><a href="#all" aria-current="true">All</a>${pro ? '<a href="#free">Free</a>' : ''}${sports.map(([s]) => `<a href="#${s}">${SPORTS[s][0]}</a>`).join('')}</nav>
 ${sports.map(([s, x]) => `  <section id="${s}"><h2>${SPORTS[s][0]}</h2>
     <ol class="cards">${x.map(c => card(c, pro)).join('\n    ')}</ol></section>`).join('\n')}
+  <p class="next" style="justify-content:center"><a class="btn" style="flex:0 1 420px" href="/training-session-planner/">Plan your own lesson</a></p>
 </main>
 ${FOOT}
 </div>
