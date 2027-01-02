@@ -139,10 +139,13 @@ for (const size of Object.keys(SCREENS)) test(`app, ${size}: the library ends wi
   const { ctx, page } = await open('/app', { size }), line = page.locator('#community-library-modal .comm-missing');
   await community(page); assert(!await line.count(), 'on the first page already');
   await page.evaluate(() => { commLibState.page = 99; renderCommunityGrid(); });
-  const look = () => page.evaluate(() => { const grid = document.getElementById('community-lib-grid'), at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }; grid.scrollTop = 0; return ['community-lib-header', 'community-lib-sport-tabs'].map(i => at(document.getElementById(i))).concat([...document.querySelectorAll('.comm-card')].map(at)).map(s => s.split(',').map(Number)); });
+  // The window grows a little while it opens: measured when it is there.
+  await page.evaluate(() => Promise.all(document.getElementById('community-library-modal').getAnimations({ subtree: true }).map(a => a.finished.catch(() => {}))));
+  const look = () => page.evaluate(() => { const grid = document.getElementById('community-lib-grid'), at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].join(); }; grid.scrollTop = 0; return ['community-lib-header', 'community-lib-sport-tabs'].map(i => at(document.getElementById(i))).concat([...document.querySelectorAll('.comm-card')].map(at)).map(s => s.split(',').map(Number)); });
   const withIt = await look(); await line.evaluate(e => { e.style.display = 'none'; }); const without = await look(); await line.evaluate(e => { e.style.display = ''; });
   // The window is as high as its list: seen from its own top every card is where it was.
-  const own = all => JSON.stringify(all.map(r => [r[0], r[1] - all[0][1], r[2], r[3]])); assert(own(withIt) === own(without), `${own(withIt)}\n${own(without)}`);
+  const own = all => all.map(r => [r[0], r[1] - all[0][1], r[2], r[3]]), a1 = own(withIt), a2 = own(without);
+  assert(a1.length > 2 && a1.length === a2.length && a1.every((r, i) => r.every((v, k) => Math.abs(v - a2[i][k]) < .6)), `${JSON.stringify(a1)} and ${JSON.stringify(a2)}`);
   const a = line.locator('a'); await a.scrollIntoViewIfNeeded();
   const s = await line.evaluate(e => { const a = e.querySelector('a'), r = a.getBoundingClientRect(), g = e.parentNode; return { words: e.innerText.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'), last: g.lastElementChild === e, h: r.height, wide: g.scrollWidth - g.clientWidth, px: parseFloat(getComputedStyle(e).fontSize), hit: a.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2)) }; });
   assert(s.words === MISSING && s.href === MAIL && s.last && s.h >= 44 && s.wide <= 0 && s.px >= 12 && s.hit, JSON.stringify(s));
