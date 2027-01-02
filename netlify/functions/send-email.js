@@ -568,7 +568,7 @@ const templates = {
       'Pro is for coaches who want more:',
       { list: [
         `all ${LIBRARY.length} ready-made plays move`,
-        'your own plays move too, in up to 5 steps',
+        'as many of your own plays as you like move, in up to 5 steps',
         'as many plays and training sessions as you like',
         `all ${COUNTS.courts} courts`,
         'pictures and PDF without our mark',
