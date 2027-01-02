@@ -189,6 +189,44 @@ test('the other lines the rules give', () => {
   assert(upright('racquetball').includes(500) && !/x1="500"[^>]*dasharray/.test(svg('racquetball')), 'racquetball: short line'); not('racquetball', /SERVICE BOX/, 'a service box'); has('racquetball', /SERVICE ZONE/, 'service zone');
   has('floorball', /<rect x="131" y="246" width="86" height="108"/, 'goal area'); has('floorball', /<rect x="783" y="246" width="86" height="108"/, 'goal area, right'); not('floorball', /A97,97/, 'arcs');
 });
+// 145 m are 790 units, so a metre is 5.45. Official Guide Part 2, Rule 1.
+test('Gaelic football and hurling: the lines, rectangles and arcs of the rule book', () => {
+  const M = 790 / 145, near = (a, b) => Math.abs(a - b) <= 1.5;
+  for (const [id, far, not] of [['gaelic_football', 45, 65], ['hurling', 65, 45]]) {
+    const s = svg(id), full = lines(id).filter(l => l[0] === l[2] && l[1] === 60 && l[3] === 540).map(l => l[0]);
+    for (const m of [13, 20, far]) for (const x of [105 + m * M, 895 - m * M]) assert(full.some(v => near(v, x)), `${id}: no line at ${m} m (${x.toFixed(0)}), only ${full}`);
+    for (const x of [105 + not * M, 895 - not * M]) assert(!full.some(v => near(v, x)), `${id}: the ${not} m line is for the other game`);
+    assert(full.length === 6, `${id}: ${full.length} lines over the whole width`);
+    const boxes = [...s.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="none"/g)].map(m => m.slice(1).map(Number)).filter(r => r[2] < 200);
+    for (const [deep, wide] of [[13, 19], [4.5, 14]]) assert(boxes.filter(r => near(r[2], deep * M) && near(r[3], wide * M) && near(r[1] + r[3] / 2, 300) && (near(r[0], 105) || near(r[0] + r[2], 895))).length === 2, `${id}: no rectangle of ${wide} x ${deep} m at both ends, only ${JSON.stringify(boxes)}`);
+    // The small arc: 13 m around the middle of the 20 m line, outside it.
+    assert(/M214,229 A71,71 0 0,1 214,371/.test(s) && /M786,229 A71,71 0 0,0 786,371/.test(s), `${id}: the arc at the 20 m line`);
+  }
+  // Only in football: 40 m around the middle of the goal line, outside the 20 m line, and the penalty from 11 m.
+  for (const re of [/M214,111 A218,218 0 0,1 214,489/, /M786,111 A218,218 0 0,0 786,489/, /<circle cx="165" cy="300" r="3"/, /<circle cx="835" cy="300" r="3"/]) { assert(re.test(svg('gaelic_football')), `football: ${re}`); assert(!re.test(svg('hurling')), `hurling has ${re}`); }
+  assert(near(Math.hypot(214 - 105, 300 - 111), 40 * M), 'the 40 m arc does not start on the 20 m line');
+  // The middle: 10 m, in football with dashes of 5 m to both sides.
+  for (const id of ['gaelic_football', 'hurling']) assert(lines(id).some(l => l.join() === '500,273,500,327'), `${id}: the middle line`);
+  assert(/x1="500" y1="245" x2="500" y2="60"[^>]*dasharray="27 27"/.test(svg('gaelic_football')) && !/dasharray/.test(svg('hurling')), 'the dashes of the middle line');
+});
+// Goal line to goal line 25 m: a metre is 28.8 units.
+test('water polo: 2 m red, 6 m yellow, the penalty from 5 m, and the goals outside the field', () => {
+  const s = svg('water_polo'), line = (x, colour) => new RegExp(`<line x1="${x}" y1="85" x2="${x}" y2="515" stroke="${colour}"`).test(s);
+  for (const x of [198, 802]) assert(line(x, '#ef4444'), `no red line at ${x}`); for (const x of [313, 687]) assert(line(x, '#facc15'), `no yellow line at ${x}`);
+  assert(upright('water_polo').sort((a, b) => a - b).join() === '198,313,500,687,802', upright('water_polo').join());
+  for (const x of [284, 716]) assert(lines('water_polo').filter(l => l[0] === x && l[2] === x).length === 2, `no mark for the penalty at ${x}`);
+  const goals = [...s.matchAll(/<rect x="(\d+)" y="257" width="(\d+)" height="86"/g)].map(m => [+m[1], +m[1] + +m[2]]);
+  assert(JSON.stringify(goals) === '[[118,140],[860,882]]', `the goals: ${JSON.stringify(goals)}`);
+  assert(['2 m', '5 m', '6 m'].every(w => s.split(`>${w}</text>`).length === 3), 'the words at both ends');
+});
+// The pitch is 720 x 380 units. With 20 to a metre that is 36 x 19 m, inside the 25 to 50 m and 16 to 35 m of the rules.
+test('5-a-side: the area is 6 m and the circle 3 m, the penalty mark is 6 m from the goal, and only the keeper starts in the area', () => {
+  const s = svg('futsal_mini'); assert(/<rect x="140" y="110" width="720" height="380"/.test(s), 'the pitch has another size');
+  assert(/M140,180 A120,120 0 0,1 140,420/.test(s) && /M860,180 A120,120 0 0,0 860,420/.test(s) && /<circle cx="500" cy="300" r="60"/.test(s), 'area and circle');
+  for (const x of [260, 740]) assert(s.includes(`<circle cx="${x}" cy="300" r="3"`), `no mark at ${x}`);
+  for (const t of getDefaultTokens('futsal_mini').map(px).filter(t => t.team !== 'ball' && t.label !== 'GK')) for (const x of [140, 860]) assert(Math.hypot(t.x - x, t.y - 300) > 120, `in the area: ${at(t)}`);
+});
+test('beach volleyball: nothing but the net in the middle', () => assert(!/<circle/.test(svg('beach_volleyball')), 'two dots at the net'));
 test('American football: a line every five yards, the 50 in the middle, numbers both ways', () => {
   const x = [...new Set(upright('american_football').map(Math.round))].sort((a, b) => a - b);
   assert(x.length === 21 && x[0] === 142 && x[10] === 500 && x[20] === 858, x.join());
