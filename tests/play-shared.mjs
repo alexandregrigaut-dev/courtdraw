@@ -52,6 +52,9 @@ const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(
 
 let browser;
 const SCREENS = { 'smallest phone': [320, 568], iPhone: [390, 664], iPad: [820, 1180], computer: [1440, 900], 'phone on its side': [750, 343] };
+// Somebody is at work: a shared play does not start by itself (that is in tests/free-moving-play.mjs).
+// Otherwise it may begin just before the test presses Play, and the press stops it.
+const atWork = page => page.evaluate(() => { window.dispatchEvent(new PointerEvent('pointerdown')); if (animInterval) { stopAnimation(); loadPhase(0); } });
 async function open(size, address, { still = false, js = true, choice = 'no', storage = {}, theme = 'dark', plan = '', before, starts = false } = {}) {
   const [width, height] = SCREENS[size], touch = size !== 'computer';
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: still ? 'reduce' : 'no-preference', javaScriptEnabled: js });
@@ -63,7 +66,7 @@ async function open(size, address, { still = false, js = true, choice = 'no', st
   if (before) await before(ctx);
   const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.wrong = []; page.on('pageerror', e => page.wrong.push(e.message));
   await page.goto(BASE + address);
-  if (address.startsWith('/app')) { await page.waitForFunction(() => document.querySelector('.player-token')); await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[p] = true; }, [theme, plan]); if (!still && !starts) await page.evaluate(() => { window.dispatchEvent(new PointerEvent('pointerdown')); if (animInterval) { stopAnimation(); loadPhase(0); } }); }   // somebody is at work: it does not start by itself (tests/free-moving-play.mjs)
+  if (address.startsWith('/app')) { await page.waitForFunction(() => document.querySelector('.player-token')); await page.evaluate(([t, p]) => { document.documentElement.setAttribute('data-theme', t); if (p) state[p] = true; }, [theme, plan]); if (!still && !starts) await atWork(page); }
   return { ctx, page };
 }
 const events = (page, name) => page.evaluate(n => (window.dataLayer || []).map(a => [...a]).filter(a => a[0] === 'event' && a[1] === n).map(a => a[2]), name);
@@ -99,7 +102,7 @@ test('looking at every step first changes nothing, and it plays on the full scre
   await page.evaluate(() => { document.documentElement.requestFullscreen = document.documentElement.webkitRequestFullscreen = undefined; enterPresentation(); }); await page.click('#pres-play-btn'); await page.waitForTimeout(150); same([await runs(page), await full(page)], [true, true], 'on the full screen'); await ctx.close();
 });
 test('the play is still the sender\'s after a reload', async () => {
-  const { ctx, page } = await open('computer', link(2), { storage: NEW }); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token') && state.phases?.length === 2); same(await play(page), true, 'reloaded'); await ctx.close();
+  const { ctx, page } = await open('computer', link(2), { storage: NEW }); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token') && state.phases?.length === 2 && document.body.classList.contains('shared-steps')); await atWork(page); same(await play(page), true, 'reloaded'); await ctx.close();
 });
 
 // The bars of a shared play hide themselves a moment after the start. Not under a finger.
