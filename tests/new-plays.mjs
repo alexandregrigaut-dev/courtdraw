@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { ballBeside, NUMBERS, plain, read, slugOf, write } from '../scripts/new-plays.mjs';
+import { relatedOf } from '../scripts/play-pages.mjs';
 
 const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(import.meta.url);
 const tests = [], test = (name, fn) => tests.push({ name, fn });
@@ -77,6 +78,14 @@ test('the builder can move a point, name the address and choose the picture, in 
   assert(out.library.includes('| pass:b:290,140>252,410; run:b:262,432>252,410; shot:b:252,410>145,290') && !/250,420/.test(out.library.split('\n').find(l => l.startsWith('floorball_far_wing'))), 'the point has not moved everywhere');
   fails(() => read(FORM.replace('15. Rule:', '16. For the builder: colour red\n15. Rule:')), /Far Wing and Back Again: .*colour/);
   fails(() => read(FORM.replace('15. Rule:', '16. For the builder: move 1,2 > 3,4\n15. Rule:')), /Far Wing and Back Again: .*1,2/);
+});
+test('a play and the one it answers link to each other, first of all', () => {
+  const t = FORM.replace('15. Rule:', '16. For the builder: pair 2-1-2-zone-defence\n15. Rule:'), out = write(NOW, read(t), DAY), { PLAY_PAGES } = dataOf(out.data), p = PLAY_PAGES.at(-1), other = PLAY_PAGES.find(x => x.sport === 'floorball' && x.slug === '2-1-2-zone-defence');
+  same([p.pair, relatedOf(p, PLAY_PAGES)[0], relatedOf(other, PLAY_PAGES)[0]], [other.id, other.id, p.id], 'the links');
+  for (const x of [p, other]) { const r = relatedOf(x, PLAY_PAGES); assert(r.length === 3 && new Set(r).size === 3 && !r.includes(x.id), `${x.id}: ${r}`); }
+  for (const x of PLAY_PAGES) if (x !== other && x !== p) same(relatedOf(x, PLAY_PAGES), x.related, x.id);
+  same(write(out, read(t), DAY).data, out.data, 'written again');
+  fails(() => write(NOW, read(t.replace('pair 2-1-2-zone-defence', 'pair 9-9-9')), DAY), /Far Wing and Back Again: .*9-9-9/);
 });
 test('the same day can be written again, and what is no longer in the document goes away', () => {
   const once = write(NOW, read(FORM), DAY), twice = write(once, read(FORM), DAY); same([twice.library === once.library, twice.data === once.data, twice.gone.length], [true, true, 0], 'twice');

@@ -13,6 +13,7 @@
 //   larger  players drawn larger than usual, by this factor, where long labels would be too small
 //   holds   who has the ball, by number, in a play without a pass
 //   related three other plays of the sport
+//   pair    the play it answers: each of the two stands first on the page of the other
 //   since   the day a play of a week is new: scripts/new-plays.mjs writes these plays
 //
 // American words for basketball, volleyball, pickleball, American football, ice hockey and lacrosse, British ones
