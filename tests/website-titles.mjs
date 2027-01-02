@@ -89,6 +89,21 @@ const FACTS = {
   squash: [[/T-line/, 'where the short line meets the half-court line'], [/be hit from the T/, 'move the opponent off the T'], [/geometrically true/, 'the same length after each of them'], [/8–10 metres/, 'has to leave the T'], [/aimed at the side wall near the service box/, 'off the front wall, then high onto the side wall']],
   'beach-volleyball': [[/no teammate/, 'only one partner'], [/signals to the setter/, 'signals to the partner behind them']],
   'roller-hockey': [[/smaller (?:surface|boards|competitive)/, 'a hard floor instead of ice'], [/(?:goalkeeper|goalie) carries/, 'a defender carries the puck']],
+  'table-tennis': [[/40%|off guard|table edge/, "The spin pulls the return towards the server's backhand"], [/Short push/, 'Short backspin serve']],
+  racquetball: [[/across the ceiling/, 'hit high onto one side wall first'], [/effective as passing shots/, 'Both are defensive shots'], [/specific height/, 'add the height as a text']],
+  'beach-tennis': [[/beyond the sideline/, 'close to the sideline'], [/body, and T/, 'between the two receivers']],
+  padbol: [[/1–1\.5 metres/, 'stand close to the net and next to each other'], [/ball struck at the side glass/, 'an attacking ball that bounces, touches the side glass']],
+  korfball: [[/defender's back to the post|[Dd]efender-dodging/, "within arm's length, nearer to the post"], [/creating a screen/, 'one is ready for the rebound'], [/thirty seconds/, 'where the same four stand when they defend']],
+  'water-polo': [[/1-3-2/, '4-2 formation'], [/inside the 2-metre area/, 'Check the 2-metre rule of your competition'], [/20 seconds/, 'The power play is over in seconds']],
+  fistball: [[/libero/, 'who receives'], [/one bounce allowed per side/, 'the ball may bounce once before each contact']],
+  'rugby-league': [[/Tackle 6/, 'hand the ball over at the sixth'], [/13 players closing/, 'ten metres back from the play-the-ball'], [/one marker, two flanking/, 'up to two markers']],
+  'gaelic-football': [[/under 45m/, 'beyond the 40-metre arc'], [/corner-backs who recycle/, 'the space just beyond the arc'], [/defining tactical debate/, 'three players in the other half']],
+  hurling: [[/behind the midfield line/, 'between the half-back line and the full-back line'], [/defensive wall/, 'for the rebound']],
+  'australian-rules': [[/before the umpire bounces|Centre Bounce/, 'now throws the ball up'], [/key forwards in the forward pockets/, 'two pockets for the ground ball'], [/goal square pocket/, 'a back pocket']],
+  'beach-soccer': [[/over walls|around the wall|wall position/, 'a wall is not allowed'], [/no-bounce preference/, 'does not roll well on sand']],
+  'beach-handball': [[/two defenders flanking the goalkeeper area/, 'a team defends with three players and the goalkeeper'], [/360-degree movement/, 'worth two points']],
+  floorball: [[/circle approach|shooting circle/, 'in front of the goal comes first'], [/long throw or kick/, 'has to touch the floor before the centre line'], [/2-2-1/, 'formation is 2-1-2']],
+  'indoor-hockey': [[/end (?:boards|wall)|side and back boards/, 'There are none behind the goals'], [/1-2-2|two forwards/, '2-2-1 in front of the goalkeeper'], [/struck at 45/, 'it is pushed, not hit']],
 };
 for (const [sport, list] of Object.entries(FACTS)) test(`${sport}: the page fits the rules of the sport and our board`, () => {
   const html = read(`${sport}-tactics-board/index.html`), wrong = [];
@@ -101,10 +116,16 @@ for (const [sport, list] of Object.entries(FACTS)) test(`${sport}: the page fits
   if (html.includes('ad-hero')) { if (!/Solid arrows show passes, dashed arrows show (?:routes and )?runs\./.test(html)) wrong.push('arrows'); }
   else if (arrows.length !== 3 || new Set(arrows).size !== 1) wrong.push(`arrows: ${arrows.join(' / ')}`);
   for (const g of ['scripts/generate-seo-pages.py', 'scripts/generate-seo-pages.js']) {
-    const t = read(g), from = t.search(new RegExp(`['"]?slug['"]?: '${sport}'`)), next = t.slice(from + 9).search(/\n  \{\n\s*['"]?slug/), own = t.slice(from, next < 0 ? undefined : from + 9 + next);
+    const t = read(g), from = t.search(new RegExp(`['"]?slug['"]?: '${sport}'`)), next = t.slice(from + 9).search(/\n  \{\n\s*['"]?slug/), own = t.slice(from, next < 0 ? undefined : from + 9 + next).replace(/\\'/g, "'");
     if (from < 0) wrong.push(`${g} has no ${sport}`);
     for (const [no, yes] of list) { if (no.test(own)) wrong.push(`${g} still writes ${no}`); if (!own.includes(yes)) wrong.push(`${g} does not write: ${yes}`); }
   }
+  assert(!wrong.length, wrong.join('\n      '));
+});
+
+test('no old sport page says what nobody has measured', () => {
+  const wrong = [];
+  for (const d of fs.readdirSync(ROOT).filter(d => d.endsWith('-tactics-board'))) { const t = read(`${d}/index.html`); if (!t.includes('ad-hero')) for (const m of t.matchAll(/\d+% of|unlike any other|Works on iPad|make fewer (?:positioning )?errors|automatically in matches|most (?:analysed|decisive|explosive|entertaining|productive) (?:decision|in any|set|transitions)[^.]*|more goals than[^.]*|only available at elite/g)) wrong.push(`${d}: ${m[0]}`); }
   assert(!wrong.length, wrong.join('\n      '));
 });
 

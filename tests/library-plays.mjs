@@ -26,14 +26,26 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const at = t => `${t.team} ${t.label} (${Math.round(t.x)},${Math.round(t.y)})`;
 const pt = ([x, y]) => ({ x, y });
 
-test('there are 106 plays in 15 sports, open to everybody, each with its own id and words', () => {
-  assert(PLAYS.length === 106, `${PLAYS.length} plays`);
+test('there are 122 plays in 15 sports, open to everybody, each with its own id and words', () => {
+  assert(PLAYS.length === 122, `${PLAYS.length} plays`);
   assert(new Set(PLAYS.map(p => p.sport)).size === 15, `${new Set(PLAYS.map(p => p.sport)).size} sports`);
   assert(PLAYS.every(p => !('tier' in p)), 'a play is marked free or pro');
   for (const k of ['id', 'description']) assert(new Set(PLAYS.map(p => p[k])).size === PLAYS.length, `two plays with the same ${k}`);
   all(PLAYS.filter(p => !/^[a-z0-9_]{6,64}$/.test(p.id) || !p.name || p.description.length < 40 || !COURTS[p.courtId] || !/^(Offense|Defense|Set Piece|Drill)$/.test(p.category)).map(p => p.id));
 });
 
+test('a play has one name: in the library, on its page, on the page of its sport, in the list and in every link', () => {
+  const wrong = [], text = h => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim(), esc = n => n.replace(/&/g, '&amp;').replace(/'/g, '(?:&#39;|\')').replace(/[().+]/g, '\\$&');
+  for (const p of PLAYS) { const page = PLAY_PAGES.find(x => x.id === p.id); if (page.name !== p.name) wrong.push(`${p.id}: "${p.name}", its page "${page.name}"`);
+    if (PLAYS.some(o => o !== p && o.sport === p.sport && o.name === p.name)) wrong.push(`${p.id}: its name stands twice`); }
+  const files = fs.readdirSync(ROOT, { recursive: true }).map(String).filter(f => f.endsWith('index.html') && !/node_modules|^\.git|^match-day/.test(f));
+  // A link whose words are only a name, and the title of a card.
+  for (const f of files) { const h = read(f); for (const p of PLAYS) { for (const m of h.matchAll(new RegExp(`<a [^>]*href="${addressOf(PLAY_PAGES.find(x => x.id === p.id))}"[^>]*>([\\s\\S]*?)</a>`, 'g'))) { const t = text(m[1].replace(/<svg[\s\S]*?<\/svg>/g, '')); if (PLAYS.some(o => o.name === t) && t !== p.name) wrong.push(`${f}: "${t}" leads to ${p.id}`); } } }
+  const OLD = ['Move Up Together', '6-0 Defence Shift', 'Serve and Move In', 'Poach at the Net', 'Cover 2 Zone', 'Baseline Inbounds Box', '2-3 Zone Shift', 'Bandeja to Keep the Net', 'Stacking on the Serve', 'Build Up from the Goalkeeper', 'Lift and Split to the Sides'];
+  for (const f of [...files, 'tactics-library.js', 'courtdraw-app.html', 'llms.txt', 'scripts/ad-pages.mjs']) for (const o of OLD) if (read(f).includes(o)) wrong.push(`${f}: still "${o}"`);
+  for (const [sport, play] of [['rugby-union', 'rugby_line_speed'], ['handball', 'handball_60_defence'], ['padel', 'padel_serve_net']]) assert(new RegExp(`${esc(PLAYS.find(p => p.id === play).name)}, step by step`).test(read(`${sport}-tactics-board/index.html`)), `${sport}: the name is not in its list`);
+  all(wrong);
+});
 test('the file is the one its data gives', async () => {
   const { build } = await import(pathToFileURL(path.join(ROOT, 'scripts/build-library.mjs')));
   assert(build(read('scripts/library-plays.txt')) === read('tactics-library.js'), 'run node scripts/build-library.mjs');
@@ -49,7 +61,7 @@ function outline(id) {
 // The rules put these behind a line: the ball comes back into play from there,
 // the keeper stands on it, or the ball is played after it has bounced.
 const OUTSIDE = {
-  football_corner_near_post: ['RW'], football_short_corner: ['RW'], basketball_baseline_box: ['SF'], basketball_press_break: ['PF'], basketball_sideline_line: ['SF'], football_throw_in: ['RB'], futsal_kick_in: ['AL'], netball_goal_line_throw_in: ['GK'], netball_zone: ['GK'],
+  football_corner_near_post: ['RW'], football_short_corner: ['RW'], basketball_baseline_box: ['SF'], basketball_press_break: ['PF'], basketball_221_press: ['PF'], basketball_sideline_line: ['SF'], football_throw_in: ['RB'], futsal_kick_in: ['AL'], netball_goal_line_throw_in: ['GK'], netball_zone: ['GK'],
   rugby_lineout_off_top: ['2'], fieldhockey_penalty_corner: ['INJ', 'GK', 'D1', 'D2', 'D3'], volleyball_w_receive: ['P1'], volleyball_62_rotation: ['P1'], volleyball_42_rotation: ['P1'],
 };
 const BASELINE = /^(tennis|pickleball)/;
