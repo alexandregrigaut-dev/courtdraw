@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Analytics and Meta load only after "Accept": see src/privacy-choice.js -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
+  <script src="/src/privacy-choice.js"></script>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaelic Football Kick-Out Play: The Free Side | CourtDraw</title>
+  <meta name="description" content="A Gaelic football kick-out play for the new rules: two decoy runs, one turn to the free side and a runner who takes the next pass." />
+  <link rel="canonical" href="https://courtdraw.app/plays/gaelic-football/kick-out/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://courtdraw.app/plays/gaelic-football/kick-out/" />
+  <meta property="og:title" content="Gaelic Football Kick-Out Play: The Free Side | CourtDraw" />
+  <meta property="og:description" content="A Gaelic football kick-out play for the new rules: two decoy runs, one turn to the free side and a runner who takes the next pass." />
+  <meta property="og:image" content="https://courtdraw.app/assets/plays/share/kick-out-f928a839.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="CourtDraw" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gaelic Football Kick-Out Play: The Free Side | CourtDraw" />
+  <meta name="twitter:description" content="A Gaelic football kick-out play for the new rules: two decoy runs, one turn to the free side and a runner who takes the next pass." />
+  <meta name="twitter:image" content="https://courtdraw.app/assets/plays/share/kick-out-f928a839.jpg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CourtDraw">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://courtdraw.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Plays",
+      "item": "https://courtdraw.app/plays/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Kick-Out to the Free Side",
+      "item": "https://courtdraw.app/plays/gaelic-football/kick-out/"
+    }
+  ]
+}</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a1628; --bg2: #0d1f3c; --bg3: #1a2d4a;
+      --border: #1a2d4a; --border2: #2a3f5c;
+      --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-glow: rgba(59,130,246,0.18);
+      --radius: 14px; --radius-lg: 22px;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    img, svg { display: block; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa; border-radius: 100px; padding: 4px 14px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out 6; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .btn { display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-weight: 700; border-radius: 12px; cursor: pointer; transition: all .18s; border: none; text-decoration: none; }
+    .btn-primary { background: #2563eb; color: #fff; padding: 14px 28px; font-size: 1rem; }
+    .btn-primary:hover { background: #60a5fa; transform: translateY(-1px); box-shadow: 0 8px 30px rgba(59,130,246,0.4); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border2); padding: 13px 26px; font-size: 1rem; }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-lg { padding: 18px 36px; font-size: 1.1rem; border-radius: 14px; }
+    .gradient-text { background: linear-gradient(135deg,#3b82f6 0%,#60a5fa 50%,#93c5fd 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(10,22,40,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em; }
+    .nav-logo-mark { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; transition: color .15s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-cta { display: flex; align-items: center; gap: 10px; }
+    @media (max-width: 400px) { nav .nav-logo { gap: 6px; font-size: 1.1rem; } nav .nav-cta { gap: 6px; } nav .nav-cta .btn { padding-left: 10px !important; padding-right: 10px !important; white-space: nowrap; } }
+    @media (max-width: 360px) { nav > .container { padding-left: 12px; padding-right: 12px; } nav .nav-logo { gap: 4px; font-size: 0.9rem; } nav .nav-logo-mark { width: 28px; } nav .nav-cta .btn { padding-left: 7px !important; padding-right: 7px !important; font-size: 0.8rem !important; } }
+    @media (max-width: 820px) { .nav-links { display: none; } }
+    footer { border-top: 1px solid var(--border); padding: 48px 0 32px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 32px; }
+    @media (max-width: 780px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-brand p { color: var(--muted); font-size: 0.875rem; margin-top: 14px; line-height: 1.6; max-width: 260px; }
+    .footer-col h4 { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul li a { color: var(--muted); font-size: 0.875rem; transition: color .15s; }
+    .footer-col ul li a:hover { color: var(--text); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 24px; flex-wrap: wrap; gap: 16px; }
+    .footer-bottom p { color: var(--muted); font-size: 0.8rem; }
+    .footer-legal { display: flex; flex-wrap: wrap; gap: 20px; }
+    .footer-legal a { color: var(--muted); font-size: 0.8rem; }
+    .sp-hero { padding: 72px 0 56px; text-align: center; position: relative; overflow: hidden; }
+    .sp-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(59,130,246,0.15) 0%, transparent 70%); pointer-events: none; }
+    .sp-hero-badge { margin-bottom: 20px; }
+    .sp-hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; margin-bottom: 20px; }
+    .sp-hero-sub { font-size: 1.05rem; color: var(--muted); max-width: 620px; margin: 0 auto 16px; line-height: 1.65; }
+    .sp-hero-sub p { color: var(--muted); }
+    .sp-hero-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .sp-hero-fine { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
+    .breadcrumb { padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
+    .breadcrumb-nav { display: block; }
+    .bc-list { list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }
+    .bc-list li + li::before { content: '/'; color: var(--border2); }
+    .bc-list li a { color: #60a5fa; }
+    .consolidation-note { display: inline-flex; gap: 8px; align-items: center; background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 8px 16px; font-size: 0.85rem; color: var(--muted); margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+    .consolidation-note a { color: var(--accent); }
+    .sp-section { padding: 72px 0; }
+    .sp-section:nth-child(odd) { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-header { text-align: center; margin-bottom: 48px; }
+    .section-header h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; margin-top: 14px; margin-bottom: 16px; }
+    .section-header p { color: var(--muted); max-width: 520px; margin: 0 auto; }
+    .sp-body { max-width: 820px; margin: 0 auto; }
+    .sp-body h2 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin: 40px 0 16px; color: var(--text); }
+    .sp-body h2:first-child { margin-top: 0; }
+    .sp-body p { color: var(--muted); line-height: 1.75; margin-bottom: 16px; font-size: 0.975rem; }
+    .sp-body ul { color: var(--muted); padding-left: 20px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .sp-body ul li { line-height: 1.65; font-size: 0.95rem; }
+    .sp-body strong { color: var(--text); }
+    .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+    @media (max-width: 860px) { .how-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; } }
+    @media (max-width: 500px) { .how-grid { grid-template-columns: 1fr; } }
+    .how-step { text-align: center; padding: 0 24px; position: relative; }
+    .how-step + .how-step::before { content: ''; position: absolute; left: 0; top: 24px; width: 1px; height: 48px; background: var(--border2); }
+    @media (max-width: 860px) { .how-step + .how-step::before { display: none; } }
+    .how-num { width: 48px; height: 48px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--border2); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; margin: 0 auto 20px; color: var(--accent); }
+    .how-step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+    .how-step p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+    .plays-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .play-card { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; transition: border-color .18s; }
+    .play-card:hover { border-color: var(--accent); }
+    .play-card-board { display: block; aspect-ratio: 5 / 3; overflow: hidden; margin: -24px -24px 18px; border-radius: var(--radius) var(--radius) 0 0; }
+    .play-card-board svg { width: 100%; height: 100%; }
+    .play-card-name { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+    .play-card-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.6; margin-bottom: 16px; }
+    .play-load-btn { color: #60a5fa; font-size: 0.85rem; font-weight: 700; }
+    .faq-list { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .faq-item { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; }
+    .faq-item h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+    .faq-item p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+    .related-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .related-link { background: var(--bg2); border: 1px solid var(--border2); border-radius: 100px; padding: 8px 18px; font-size: 0.85rem; font-weight: 600; color: var(--muted); transition: all .15s; }
+    .related-link:hover { border-color: var(--accent); color: var(--accent); }
+    .sp-cta { text-align: center; padding: 80px 0; }
+    .sp-cta h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
+    .sp-cta p { color: var(--muted); max-width: 480px; margin: 0 auto 36px; }
+    /* the pages of single plays: scripts/play-pages.mjs */
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
+    .pl-top { padding: 32px 0 56px; }
+    .pl-top h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .pl-when { color: #cbd5e1; font-size: 1.05rem; line-height: 1.55; max-width: 720px; margin-bottom: 20px; }
+    .pl-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .pl-board { border-radius: 14px; overflow: hidden; border: 1px solid var(--border2); }
+    .pl-board svg { width: 100%; height: auto; max-height: 58vh; }
+    .pl-board .upright { display: none; }
+    .pl-board [data-ball] { visibility: hidden; }
+    .pl-board:is(.ready, .still) [data-ball] { visibility: visible; }
+    .pl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .pl-bar button { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; visibility: hidden; }
+    .pl-bar.ready button { visibility: visible; }
+    #pl-play { min-width: 128px; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
+    #pl-step { padding: 10px 18px; }
+    #pl-watch { min-height: 46px; padding: 10px 18px; font-size: 0.95rem; justify-content: center; background: var(--bg3); color: var(--text); border: 1.5px solid var(--border2); }
+    .pl-pro { padding: 0 8px; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 11px; line-height: 20px; }
+    @media (max-width: 360px) { #pl-watch { gap: 6px; padding: 10px 6px; font-size: 0.8rem; } }
+    .pl-train { margin-top: 4px; }
+    .pl-train a { display: inline-flex; align-items: center; min-height: 44px; color: #93c5fd; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: 0.9rem; }
+    .pl-free a { display: inline-flex; align-items: center; gap: 0.28em; min-height: 44px; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    .pl-moves { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #14532d; color: #dcfce7; font-size: 0.75rem; font-weight: 700; line-height: 20px; }
+    .pl-lines { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.85rem; }
+    .pl-lines span::before { content: ''; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #22c55e; }
+    .pl-lines .run::before { border-top: 3px dashed #60a5fa; }
+    .pl-lines .pass::before { border-top-color: #fbbf24; }
+    .pl-side h2, .pl-more h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .pl-steps { list-style: none; counter-reset: s; display: grid; gap: 4px; }
+    .pl-steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 7px 10px 7px 7px; border-radius: 10px; color: #cbd5e1; line-height: 1.5; transition: background .2s; }
+    .pl-steps li::before { content: counter(s); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border2); color: var(--text); font-size: 0.85rem; font-weight: 800; }
+    .pl-steps li.now { background: rgba(59,130,246,0.18); color: #fff; }
+    .pl-steps li.now::before { background: #2563eb; border-color: #60a5fa; }
+    .pl-key { color: var(--muted); font-size: 0.9rem; line-height: 1.55; margin: 14px 0 0; }
+    .pl-open { margin-top: 22px; }
+    .pl-open .btn { min-height: 52px; justify-content: center; }
+    .pl-open p { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+    .pl-more { padding: 56px 0; background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .pl-more .container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+    .pl-more ul { padding-left: 20px; display: grid; gap: 10px; }
+    .pl-more li, .pl-more p { color: #cbd5e1; font-size: 0.975rem; line-height: 1.6; }
+    .pl-more p + p { margin-top: 12px; }
+    .pl-more strong { color: var(--text); }
+    .pl-next { padding: 56px 0 64px; }
+    .pl-next h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 18px; }
+    .pl-next .play-card-name a { display: block; }
+    .pl-next .play-card-desc { margin-bottom: 0; }
+    .pl-list { scroll-margin-top: 126px; }
+    .play-card-board img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .pl-sport { display: block; color: #93c5fd; font-size: 0.8rem; font-weight: 700; }
+    .play-card[hidden] { display: none; }
+    .pl-pick { visibility: hidden; margin: 0 0 8px; color: var(--muted); font-size: 0.95rem; }
+    .pl-pick.ready { visibility: visible; position: sticky; top: 64px; z-index: 5; margin: 0 -8px 8px; padding: 8px; background: var(--bg); border-radius: 0 0 10px 10px; }
+    .pl-pick select { min-height: 46px; margin-left: 8px; padding: 8px 12px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 10px; }
+    .pl-links { margin-top: 24px; color: var(--muted); line-height: 2; }
+    .pl-links a { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 900px) { .pl-grid, .pl-more .container { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+    @media (max-width: 600px) {
+      /* The picture, its buttons and the running step on the first screen, as often as they can be. */
+      .breadcrumb { padding: 5px 0; } .pl-top { padding: 10px 0 40px; } .pl-more, .pl-next { padding: 40px 0; }
+      .pl-top h1 { font-size: 1.35rem; margin-bottom: 4px; } .pl-when { font-size: 0.95rem; line-height: 1.4; margin-bottom: 10px; }
+      .pl-grid { gap: 14px; } .pl-bar { margin-top: 8px; } .pl-side h2 { font-size: 1rem; margin-bottom: 4px; } .pl-steps { gap: 0; }
+      .pl-open .btn { width: 100%; padding-left: 12px; padding-right: 12px; font-size: 1rem; }
+      .pl-list .play-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px 14px; padding: 12px; }
+      .pl-list .play-card[hidden] { display: none; }
+      .pl-list .play-card-board { grid-row: 1 / 3; align-self: start; margin: 0; border-radius: 10px; }
+      .pl-list .play-card-name { margin: 0; line-height: 1.3; } .pl-list .play-card-desc { font-size: 0.85rem; line-height: 1.45; }
+      .plays-grid.pl-list { gap: 10px; }
+    }
+    @media (max-width: 600px) and (orientation: portrait) {
+      .pl-board .lying { display: none; } .pl-board .upright { display: block; max-height: min(58vh, max(100vh - 380px, var(--least))); }
+    }
+    @media (prefers-reduced-motion: reduce) { .pl-steps li { transition: none; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="/" class="nav-logo">
+      <div class="nav-logo-mark"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="28" height="28" rx="6" fill="#3b82f6"/>
+  <rect x="2" y="8.5" width="24" height="11" rx="1" fill="#1d4ed8"/>
+  <rect x="2" y="8.5" width="24" height="11" rx="1" stroke="white" stroke-width="0.9"/>
+  <line x1="14" y1="8.5" x2="14" y2="19.5" stroke="white" stroke-width="0.9"/>
+  <line x1="7.5" y1="9.8" x2="7.5" y2="18.2" stroke="white" stroke-width="0.75"/>
+  <line x1="20.5" y1="9.8" x2="20.5" y2="18.2" stroke="white" stroke-width="0.75"/>
+  <line x1="2" y1="9.8" x2="26" y2="9.8" stroke="white" stroke-width="0.75"/>
+  <line x1="2" y1="18.2" x2="26" y2="18.2" stroke="white" stroke-width="0.75"/>
+  <line x1="7.5" y1="14" x2="20.5" y2="14" stroke="white" stroke-width="0.75"/>
+  <line x1="2" y1="14" x2="2.7" y2="14" stroke="white" stroke-width="0.75"/>
+  <line x1="26" y1="14" x2="25.3" y2="14" stroke="white" stroke-width="0.75"/>
+</svg></div>
+      CourtDraw
+    </a>
+    <div class="nav-links">
+      <a href="/sports/">All Sports</a>
+      <a href="/#features">Features</a>
+      <a href="/compare/">Compare</a>
+      <a href="/clubs/">For Clubs</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#faq">FAQ</a>
+    </div>
+    <div class="nav-cta">
+      <a href="/login.html" class="btn btn-ghost" style="padding:9px 18px;font-size:.875rem;">Sign in</a>
+      <a href="/app" class="btn btn-primary" style="padding:9px 18px;font-size:.875rem;">Try Free</a>
+    </div>
+  </div>
+</nav>
+
+<div class="breadcrumb">
+  <div class="container">
+    <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+      <ol class="bc-list">
+        <li><a href="/">Home</a></li>
+        <li><a href="/plays/">Plays</a></li>
+        <li>Kick-Out to the Free Side</li>
+      </ol>
+    </nav>
+</div>
+</div>
+
+<main>
+<section class="pl-top">
+  <div class="container">
+    <h1>Gaelic Football Kick-Out: Win the Ball on the Free Side</h1>
+    <p class="pl-when">Use it when every blue player has a marker and you lose the high balls in the middle.</p>
+    <div class="pl-grid">
+      <div>
+        <div class="pl-board" data-play="gaelic_kick_out">
+          <svg class="lying" viewBox="90 110 470 380" data-room="75 30 850 540" style="background:#1a3a2a" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kick-Out to the Free Side, Gaelic Football diagram"><title>Kick-Out to the Free Side, Gaelic Football diagram</title><rect width="1000" height="600" fill="#1a3a2a"/>
+      <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
+      <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="350" y1="60" x2="350" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="650" y1="60" x2="650" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M214,111 A218,218 0 0,1 214,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <path d="M786,111 A218,218 0 0,0 786,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="165" cy="300" r="3" fill="white"/>
+      <circle cx="835" cy="300" r="3" fill="white"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="500" y1="245" x2="500" y2="60" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="500" y1="355" x2="500" y2="540" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
+      <g data-a="0"><defs><marker id="c1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M372,267 L399,158" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M437,300 L486,207" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="c3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M413,256 L442,164" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="c4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M481,311 L519,245" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="c5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M372,333 L369,295 L388,436" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c5)" stroke-linecap="round"/></g><g data-a="5"><defs><marker id="c6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M416,346 L416,295" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c6)" stroke-linecap="round"/></g><g data-a="6"><defs><marker id="c7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M214,300 L388,436" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#c7)" stroke-linecap="round"/></g><g data-a="7"><defs><marker id="c8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M296,202 L334,289 L427,387" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c8)" stroke-linecap="round"/></g><g data-a="8"><defs><marker id="c9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M339,191 L372,333" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c9)" stroke-linecap="round"/></g><g data-a="9"><defs><marker id="c10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M388,436 L427,387" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#c10)" stroke-linecap="round"/></g><g data-a="10"><defs><marker id="c11" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M427,387 L519,387" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#c11)" stroke-linecap="round"/></g><g data-ball="" data-size="0.88" transform="translate(240.4 307.0)"><g class="ball" transform="translate(0 0) scale(0.88)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="white" stroke="#222" stroke-width="1.5"/>
+      <polygon points="12,2 14.5,7.5 12,10 9.5,7.5" fill="#111"/>
+      <polygon points="19,9 20,14 16.5,15.5 14,12 16,8" fill="#111"/>
+      <polygon points="18,18 14.5,21 11.5,19.5 12.5,15.5 16,15.5" fill="#111"/>
+      <polygon points="9.5,19.5 6,21 4.5,17 7.5,15 10.5,15.5" fill="#111"/>
+      <polygon points="4.5,9 8.5,8 10,11.5 7.5,15 4,13.5" fill="#111"/>
+    </svg></g></g><g data-t="0"><g transform="translate(214 300) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="5"><g transform="translate(413 256.02000000000004) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">1</text></g></g><g data-t="6"><g transform="translate(416 346.02) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">2</text></g></g><g data-t="7"><g transform="translate(481 310.98) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">3</text></g></g><g data-t="8"><g transform="translate(339 190.98000000000002) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">4</text></g></g><g data-t="1"><g transform="translate(372 267) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui">MF1</text></g></g><g data-t="2"><g transform="translate(372 333.00000000000006) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui">MF2</text></g></g><g data-t="3"><g transform="translate(437 300) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">HF</text></g></g><g data-t="4"><g transform="translate(296 202.02) scale(0.88)"><circle cx="0" cy="0" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">HB</text></g></g></svg>
+          <svg class="upright" viewBox="110 90 380 470" data-room="30 75 540 850" style="--least:358px;background:#1a3a2a" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kick-Out to the Free Side, Gaelic Football diagram"><title>Kick-Out to the Free Side, Gaelic Football diagram</title><g transform="translate(600 0) rotate(90)"><rect width="1000" height="600" fill="#1a3a2a"/>
+      <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
+      <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="350" y1="60" x2="350" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="650" y1="60" x2="650" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M214,111 A218,218 0 0,1 214,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <path d="M786,111 A218,218 0 0,0 786,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="165" cy="300" r="3" fill="white"/>
+      <circle cx="835" cy="300" r="3" fill="white"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="500" y1="245" x2="500" y2="60" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="500" y1="355" x2="500" y2="540" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
+      <g data-a="0"><defs><marker id="u1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M372,267 L399,158" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u1)" stroke-linecap="round"/></g><g data-a="1"><defs><marker id="u2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M437,300 L486,207" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u2)" stroke-linecap="round"/></g><g data-a="2"><defs><marker id="u3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M413,256 L442,164" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u3)" stroke-linecap="round"/></g><g data-a="3"><defs><marker id="u4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M481,311 L519,245" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u4)" stroke-linecap="round"/></g><g data-a="4"><defs><marker id="u5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M372,333 L369,295 L388,436" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u5)" stroke-linecap="round"/></g><g data-a="5"><defs><marker id="u6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M416,346 L416,295" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u6)" stroke-linecap="round"/></g><g data-a="6"><defs><marker id="u7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M214,300 L388,436" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#u7)" stroke-linecap="round"/></g><g data-a="7"><defs><marker id="u8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M296,202 L334,289 L427,387" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u8)" stroke-linecap="round"/></g><g data-a="8"><defs><marker id="u9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M339,191 L372,333" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u9)" stroke-linecap="round"/></g><g data-a="9"><defs><marker id="u10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M388,436 L427,387" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#u10)" stroke-linecap="round"/></g><g data-a="10"><defs><marker id="u11" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M427,387 L519,387" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#u11)" stroke-linecap="round"/></g><g data-ball="" data-size="0.88" transform="translate(240.4 307.0)"><g class="ball" transform="translate(0 0) rotate(-90) scale(0.88)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="white" stroke="#222" stroke-width="1.5"/>
+      <polygon points="12,2 14.5,7.5 12,10 9.5,7.5" fill="#111"/>
+      <polygon points="19,9 20,14 16.5,15.5 14,12 16,8" fill="#111"/>
+      <polygon points="18,18 14.5,21 11.5,19.5 12.5,15.5 16,15.5" fill="#111"/>
+      <polygon points="9.5,19.5 6,21 4.5,17 7.5,15 10.5,15.5" fill="#111"/>
+      <polygon points="4.5,9 8.5,8 10,11.5 7.5,15 4,13.5" fill="#111"/>
+    </svg></g></g><g data-t="0"><g class="player" transform="translate(214 300) rotate(-90) scale(0.88)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">GK</text></g></g><g data-t="5"><g class="player" transform="translate(413 256.02000000000004) rotate(-90) scale(0.88)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">1</text></g></g><g data-t="6"><g class="player" transform="translate(416 346.02) rotate(-90) scale(0.88)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">2</text></g></g><g data-t="7"><g class="player" transform="translate(481 310.98) rotate(-90) scale(0.88)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">3</text></g></g><g data-t="8"><g class="player" transform="translate(339 190.98000000000002) rotate(-90) scale(0.88)"><circle r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">4</text></g></g><g data-t="1"><g class="player" transform="translate(372 267) rotate(-90) scale(0.88)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="system-ui">MF1</text></g></g><g data-t="2"><g class="player" transform="translate(372 333.00000000000006) rotate(-90) scale(0.88)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="system-ui">MF2</text></g></g><g data-t="3"><g class="player" transform="translate(437 300) rotate(-90) scale(0.88)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">HF</text></g></g><g data-t="4"><g class="player" transform="translate(296 202.02) rotate(-90) scale(0.88)"><circle r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui">HB</text></g></g></g></svg>
+        </div>
+        <div class="pl-bar">
+          <button type="button" class="btn" id="pl-play">Play</button>
+          <button type="button" class="btn btn-ghost" id="pl-step">Step</button>
+          <p class="pl-lines"><span class="run">Run</span><span class="pass">Pass</span></p>
+        </div>
+        <p class="pl-train"><a href="/app?training=1&add=gaelic_kick_out" onclick="gtag('event', 'button_use', { button: 'play_to_training', play_id: 'gaelic_kick_out' })">Put this play into a training, free</a></p>
+      </div>
+      <div class="pl-side">
+        <h2>Step by Step</h2>
+        <ol class="pl-steps">
+          <li data-b="0">GK lifts an arm, and MF1 sprints to one side.</li>
+          <li data-b="0">HF runs the same way, further out.</li>
+          <li data-b="0">Red 1 stays with MF1.</li>
+          <li data-b="0">Red 3 stays with HF.</li>
+          <li data-b="1">MF2 takes two steps after them, turns and runs to the other side.</li>
+          <li data-b="1">Red 2 believes the first steps and goes the wrong way.</li>
+          <li data-b="2">GK kicks over the arc into the path of MF2.</li>
+          <li data-b="2">HB runs across the pitch to help.</li>
+          <li data-b="2">Red 4 follows, but too late.</li>
+          <li data-b="3">MF2 passes by hand to HB, who is at full speed.</li>
+          <li data-b="4">HB carries the ball over the middle of the pitch.</li>
+        </ol>
+        <p class="pl-key">Blue has the kick-out. GK has the ball on the 20 m line. MF1, MF2 and HF stand close together outside the arc, HB is further back. Red 1 to 4 are their markers. The others are left out of the picture.</p>
+        <div class="pl-open">
+          <a href="/app?play=gaelic_kick_out" class="btn btn-primary btn-lg pl-go" onclick="gtag('event', 'play_page_open', { play_id: 'gaelic_kick_out' })">Open this play in CourtDraw</a>
+          <p>Free, no account needed</p>
+        </div>
+      </div>
+    </div>
+    <script type="application/json" id="pl-moves">{"ball":[214,300],"beside":[30,8],"beats":[{"ms":900,"run":[[1,[[372,267],[399,158]]],[3,[[437,300],[486,207]]],[5,[[413,256.02],[442,164]]],[7,[[481,310.98],[519,245]]]],"lines":[0,1,2,3]},{"ms":1388,"run":[[2,[[372,333],[369,295],[388,436]]],[6,[[416,346.02],[416,295]]]],"lines":[4,5]},{"ms":1769,"run":[[4,[[296,202.02],[334,289],[427,387]]],[8,[[339,190.98],[372,333]]]],"lines":[6,7,8],"ball":[[214,300],[388,436]],"held":[1,1]},{"ms":900,"run":[],"lines":[9],"ball":[[388,436],[427,387]],"held":[1,1]},{"ms":900,"run":[[4,[[427,387],[519,387]]]],"lines":[10],"ball":[[427,387],[519,387]],"held":[1,1]}]}</script>
+  </div>
+</section>
+
+<section class="pl-more">
+  <div class="container">
+    <div>
+      <h2>Coaching Points</h2>
+      <ul>
+        <li>The sign for the kick is the same each time, and everybody knows it.</li>
+        <li>MF1 and HF run as if the ball came to them.</li>
+        <li>GK kicks to a place, not to a player: the ball must land outside the arc.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Common Mistakes</h2>
+      <p><strong>MF2 turns before the others have gone.</strong> Count to two first, then there is space on the other side.</p>
+      <p><strong>The kick falls short inside the arc.</strong> Aim ten metres further than the line, mainly into the wind.</p>
+    </div>
+    <div>
+      <h2>Easier and Harder</h2>
+      <p><strong>Easier:</strong> Only GK, MF2 and red 2: who reaches the ball first?</p>
+      <p><strong>Harder:</strong> Red leaves one more player alone, and GK has to choose between three targets.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pl-next">
+  <div class="container">
+    <h2>More Gaelic Football Plays</h2>
+    <div class="plays-grid">
+        <div class="play-card">
+          <a href="/plays/gaelic-football/two-pointer/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/gaelic_two_pointer.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/gaelic-football/two-pointer/">Two-Pointer from the Arc</a></div>
+          <p class="play-card-desc">Use it when all defenders stand inside the arc and nobody comes out to the ball.</p>
+        </div>
+        <div class="play-card">
+          <a href="/plays/gaelic-football/kick-pass-attack/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/gaelic_kick_pass.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/gaelic-football/kick-pass-attack/">Kick Pass to the Full-Forward</a></div>
+          <p class="play-card-desc">Use it straight after a turnover, while most red defenders are still on the way back.</p>
+        </div>
+        <div class="play-card">
+          <a href="/plays/gaelic-football/zonal-defence/" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/assets/plays/cards/gaelic_zonal_arc.svg" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
+          <div class="play-card-name"><a href="/plays/gaelic-football/zonal-defence/">Zonal Defence on the Arc</a></div>
+          <p class="play-card-desc">Use it against patient teams that pass around the outside and wait for a mistake.</p>
+        </div>
+    </div>
+    <p class="pl-links"><a href="/gaelic-football-tactics-board/">Gaelic Football tactics board</a> · <a href="/plays/">All plays, step by step</a></p>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="nav-logo">
+          <div class="nav-logo-mark"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="28" height="28" rx="6" fill="#3b82f6"/>
+  <rect x="2" y="8.5" width="24" height="11" rx="1" fill="#1d4ed8"/>
+  <rect x="2" y="8.5" width="24" height="11" rx="1" stroke="white" stroke-width="0.9"/>
+  <line x1="14" y1="8.5" x2="14" y2="19.5" stroke="white" stroke-width="0.9"/>
+  <line x1="7.5" y1="9.8" x2="7.5" y2="18.2" stroke="white" stroke-width="0.75"/>
+  <line x1="20.5" y1="9.8" x2="20.5" y2="18.2" stroke="white" stroke-width="0.75"/>
+  <line x1="2" y1="9.8" x2="26" y2="9.8" stroke="white" stroke-width="0.75"/>
+  <line x1="2" y1="18.2" x2="26" y2="18.2" stroke="white" stroke-width="0.75"/>
+  <line x1="7.5" y1="14" x2="20.5" y2="14" stroke="white" stroke-width="0.75"/>
+  <line x1="2" y1="14" x2="2.7" y2="14" stroke="white" stroke-width="0.75"/>
+  <line x1="26" y1="14" x2="25.3" y2="14" stroke="white" stroke-width="0.75"/>
+</svg></div>
+          CourtDraw
+        </a>
+        <p>The tactics board for every coach. Draw plays for 34 sports in your browser — free, fast, and offline-ready.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Sports</h3>
+        <ul>
+          <li><a href="/sports/">All Sports Hub</a></li>
+          <li><a href="/football-tactics-board/">Football</a></li>
+          <li><a href="/basketball-tactics-board/">Basketball</a></li>
+          <li><a href="/tennis-tactics-board/">Tennis</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="/courtdraw-app.html">Open App</a></li>
+          <li><a href="/plays/">Plays, step by step</a></li>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Legal</h3>
+        <ul>
+          <li><a href="/privacy.html">Privacy Policy</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/withdraw">Withdraw from contract</a></li>
+          <li><a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a></li>
+          <li><a href="mailto:hello@courtdraw.app">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <!-- follow --><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;width:100%;margin:0 0 12px;color:var(--muted,var(--soft));font-size:0.875rem;line-height:1.4"><span>New plays every week</span><span style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 14px"><a href="https://www.instagram.com/courtdraw.app/" target="_blank" rel="noopener" aria-label="CourtDraw on Instagram, opens in a new tab" data-follow="instagram" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Instagram</a><a href="https://www.facebook.com/1169087319612529" target="_blank" rel="noopener" aria-label="CourtDraw on Facebook, opens in a new tab" data-follow="facebook" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">Facebook</a><a href="https://x.com/CourtDraw" target="_blank" rel="noopener" aria-label="CourtDraw on X, opens in a new tab" data-follow="x" data-place="footer" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px">X</a></span></div><!-- /follow -->
+    <div class="footer-bottom">
+      <p>© 2027 CourtDraw. All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/withdraw">Withdraw from contract</a>
+        <a href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a>
+        <a href="mailto:hello@courtdraw.app">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/src/play-motion.js" defer></script>
+</body>
+</html>

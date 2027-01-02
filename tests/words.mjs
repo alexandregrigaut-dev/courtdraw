@@ -59,20 +59,21 @@ const found = (files, re, get = words) => files.flatMap(f => [...get(f).matchAll
 function counts() {
   const app = read('courtdraw-app.html'), at = app.indexOf('const COURTS = ['), list = app.slice(at, app.indexOf('\n];', at));
   const ids = [...list.matchAll(/^\s*\{?\s*id:\s*'(\w+)'/gm)].map(m => m[1]).filter(id => id !== 'whiteboard');
-  return { courts: ids.length, sports: new Set(ids.map(id => id.replace(/_(singles|doubles|full|half|mini)$/, ''))).size };
+  return { courts: ids.length, sports: new Set(ids.map(id => id.replace(/_(singles|doubles|full|half)$/, ''))).size };
 }
 
 // ── (a) the numbers ─────────────────────────────────────────────────────────
 test('the site says how many courts and sports the app really has', () => {
-  const n = counts();
+  const n = counts(), inLibrary = new Set(createRequire(import.meta.url)('../tactics-library.js').map(p => p.sport)).size;
   assert(n.courts > 30 && n.sports > 25, JSON.stringify(n));
   const wrong = [];
   for (const f of [...PAGES, ...MADE]) {
-    // The library covers 12 sports; that number is not about the courts.
+    // The library has plays in fewer sports than we have courts: "plays in 27 sports" says how many.
     for (const m of read(f).matchAll(/\b(\d+)(\+?)(?: |&nbsp;|<[^>]+>)*((?:[A-Za-z-]+ ){0,2}?)(sports?|courts?|pitch(?:es)?)\b/gi)) {
       const v = +m[1]; if (v < 25 || v > 60) continue;
       if (/^(sports?)$/i.test(m[4]) && v === n.sports && !m[2]) continue;
       if (/^(courts?)$/i.test(m[4]) && v === n.courts && !m[2]) continue;
+      if (/^sports$/i.test(m[4]) && v === inLibrary && !m[2] && /\b(?:plays in (?:each of )?|two in each of )$/.test(read(f).slice(0, m.index))) continue;
       wrong.push(`${f}: ${m[0]}`);
     }
     for (const m of read(f).matchAll(/\b3[4-9]\+|\b3[4-9] more\b|thirty more/g)) wrong.push(`${f}: ${m[0]}`);
@@ -203,6 +204,12 @@ test('no touchline where the sport has none', () => {
   const none_ = SPORT.filter(f => /^(tennis|beach-tennis|pickleball|padel|padbol|squash|badminton|table-tennis|racquetball|basketball|netball|volleyball|beach-volleyball|american-football|ice-hockey|roller-hockey|water-polo|korfball|floorball|lacrosse|fistball)-/.test(f));
   assert(none_.length >= 18, String(none_.length));
   none(found([...none_, 'guides/tennis-drill-diagrams-for-coaches/index.html', 'guides/how-to-plan-a-junior-tennis-lesson/index.html', 'guides/padel-positioning-drills-for-beginners/index.html'], /touchlines?/gi));
+});
+test('the league of Australian rules is named in one sentence on its own page, and nowhere else', () => {
+  const SAID = '<p>Many people call the game footy or AFL, after its biggest league. CourtDraw has no connection with the league.</p>', own = 'australian-rules-tactics-board/index.html';
+  assert(read(own).split(SAID).length === 2, 'the sentence is not there once');
+  const plays = fs.readdirSync(path.join(ROOT, 'plays/australian-rules')).map(d => `plays/australian-rules/${d}/index.html`).filter(f => fs.existsSync(path.join(ROOT, f)));
+  for (const f of [...new Set([...PAGES, own, ...plays, 'courtdraw-app.html', 'tactics-library.js', 'llms.txt'])]) assert(!/\bAFL\b|\bfooty\b/i.test(f === own ? read(f).replace(SAID, '') : read(f)), f);
 });
 test('netball in the words of netball', () => {
   none(found(['netball-tactics-board/index.html'], /no-run rule|\bcenter (third|pass|circle)|man-to-man|on the new ball-holder within three seconds/gi));

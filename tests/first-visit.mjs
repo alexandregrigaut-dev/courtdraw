@@ -145,7 +145,7 @@ test('on a computer Dash stands next to Arrow, and Save and Share are still ther
 
 test('the first drawing gives the court, and says how to send the play', async () => {
   const { page } = await open('phone', { court: 'basketball_half' }); await draw(page); await page.waitForTimeout(1300); const said = [await page.locator('#board-strip').evaluate(e => [...e.children].map(c => c.textContent).join(' '))];
-  assert(/Yours, free\.\s+Make it move:\s+\+ Step\s+Share\s+Save/.test(said[0]) && !said.some(m => /pro\b|upgrade|33 sports/i.test(m)), said.join(' | ')); assert(await page.evaluate(() => state.freeCourt) === 'basketball_half', 'no free court');
+  assert(/Yours, free\.\s+Make it move:\s+\+ Step\s+Share\s+Save/.test(said[0]) && !said.some(m => /pro\b|upgrade|34 sports/i.test(m)), said.join(' | ')); assert(await page.evaluate(() => state.freeCourt) === 'basketball_half', 'no free court');
 });
 
 test('lines are a little thicker on a phone, and the same in a picture', async () => {
