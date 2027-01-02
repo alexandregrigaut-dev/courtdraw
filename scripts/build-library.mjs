@@ -46,7 +46,10 @@ const PLAY_STEPS_WORDS = ${JSON.stringify(Object.fromEntries(pages.filter(p => p
 // These move for everybody, the others with Pro.
 const FREE_MOVES = ${JSON.stringify(free.filter(id => pages.some(p => p.id === id)))};
 const stepsOf = id => (typeof PLAY_STEPS[id] === 'string' ? { href: PLAY_STEPS[id], words: PLAY_STEPS_WORDS[id] || 'Watch it step by step', inApp: !PLAY_STEPS_WORDS[id], free: FREE_MOVES.includes(id) } : null);
-if (typeof window !== 'undefined') Object.assign(window, { TACTICS_LIBRARY, stepsOf });
+// The day a play of a week came (scripts/new-plays.mjs), and how many days ago that is: it is new for 14.
+const PLAY_DAYS = ${JSON.stringify(Object.fromEntries(pages.filter(p => p.since).map(p => [p.id, p.since])))};
+const playAge = (id, now = Date.now()) => (Object.hasOwn(PLAY_DAYS, id) ? (now - Date.parse(PLAY_DAYS[id])) / 864e5 : Infinity);
+if (typeof window !== 'undefined') Object.assign(window, { TACTICS_LIBRARY, stepsOf, playAge, PLAY_DAYS });
 if (typeof module !== 'undefined' && module.exports) module.exports = TACTICS_LIBRARY;
 `;
 }

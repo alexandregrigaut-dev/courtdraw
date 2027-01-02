@@ -282,7 +282,11 @@
     <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (225)</option><option value="basketball">Basketball (19)</option><option value="american-football">American Football (10)</option><option value="ice-hockey">Ice Hockey (10)</option><option value="field-hockey">Field Hockey (6)</option><option value="football">Football (18)</option><option value="rugby-union">Rugby (6)</option><option value="tennis">Tennis (7)</option><option value="futsal">Futsal (8)</option><option value="volleyball">Volleyball (11)</option><option value="handball">Handball (5)</option><option value="padel">Padel (6)</option><option value="pickleball">Pickleball (7)</option><option value="badminton">Badminton (6)</option><option value="netball">Netball (5)</option><option value="lacrosse">Lacrosse (6)</option><option value="water-polo">Water Polo (5)</option><option value="gaelic-football">Gaelic Football (5)</option><option value="hurling">Hurling (5)</option><option value="5-a-side">5-a-side (5)</option><option value="beach-volleyball">Beach Volleyball (5)</option><option value="table-tennis">Table Tennis (5)</option><option value="squash">Squash (5)</option><option value="rugby-league">Rugby League (5)</option><option value="floorball">Floorball (5)</option><option value="indoor-hockey">Indoor Hockey (5)</option><option value="roller-hockey">Roller Hockey (5)</option><option value="australian-rules">Australian Rules (5)</option><option value="korfball">Korfball (5)</option><option value="beach-tennis">Beach Tennis (5)</option><option value="beach-soccer">Beach Soccer (5)</option><option value="beach-handball">Beach Handball (5)</option><option value="padbol">Padbol (5)</option><option value="racquetball">Racquetball (5)</option><option value="fistball">Fistball (5)</option></select></p>
     <script>(function () {
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
-      function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; }); }
+      function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; });
+        var row = document.querySelector('.pl-fresh'), ask = document.querySelector('main a[href^="mailto:"]'); if (row) row.hidden = !row.querySelector('.play-card:not([hidden])');
+        if (ask) ask.href = 'mailto:hello@courtdraw.app?subject=' + encodeURIComponent('A play is missing' + (pick.value ? ': ' + pick.options[pick.selectedIndex].text.replace(/ \(\d+\)$/, '') : '')); }
+      function age(e) { return (Date.now() - Date.parse(e.getAttribute('data-day'))) / 864e5; }
+      addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('[data-day]'), function (e) { if (age(e) >= 14) e.remove(); else if (age(e) >= 7 && e.matches('.pl-fresh')) e.querySelector('h2 span').textContent = 'New plays'; }); });
       // Somebody who chooses further down begins at the first card of the sport.
       pick.addEventListener('change', function () { var list = document.querySelector('.pl-list'), below = list.getBoundingClientRect().top < pick.getBoundingClientRect().top, bar = pick.closest('.pl-pick').getBoundingClientRect().bottom; show(); if (below) { list.style.scrollMarginTop = bar + 12 + 'px'; list.scrollIntoView({ block: 'start', behavior: 'instant' }); } });
       var asked = location.hash.slice(1); if ([].some.call(pick.options, function (o) { return o.value && o.value === asked; })) pick.value = asked;   // /plays/#football
@@ -1416,7 +1420,7 @@
         </div>
     </div>
     <p class="pl-links">More plays to open and draw on: <a href="/community">Community Library</a> · <a href="/sports/">All sports</a></p>
-    <p class="pl-links" style="margin-top:12px">Which play is missing? <a style="padding:14px 0" href="mailto:hello@courtdraw.app?subject=A%20play%20is%20missing">Tell us your sport and the play</a>, and we may draw it next.</p>
+    <p class="pl-links" style="margin-top:12px">Missing a play? <a style="padding:14px 0" href="mailto:hello@courtdraw.app?subject=A%20play%20is%20missing">Tell us.</a></p>
   </div>
 </section>
 </main>

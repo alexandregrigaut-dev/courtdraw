@@ -169,9 +169,9 @@ export function boards(page, play, moves) {
 // The picture on a card is a file of its own: a browser loads it when the card comes near.
 const cardFile = id => `assets/plays/cards/${id}.svg`;
 const cardSvg = (play, page) => closeSvg(play, { title: `${play.name}, ${play.sport}`, show: page && page.show }).replace('<svg class="lying"', '<svg width="1000" height="600"');
-const card = (href, play, name, line, sport, free) => `        <div class="play-card"${sport ? ` data-sport="${sport}"` : ''}>
+const card = (href, play, name, line, sport, free, day) => `        <div class="play-card"${sport ? ` data-sport="${sport}"` : ''}>
           <a href="${href}" class="play-card-board" tabindex="-1" aria-hidden="true"><img src="/${cardFile(play.id)}" alt="" width="1000" height="600" loading="lazy" decoding="async"></a>
-          <div class="play-card-name"><a href="${href}">${heading(name)}</a>${sport ? `<span class="pl-sport">${esc(SPORTS[sport])}${free ? '<b class="pl-moves">Moves free</b>' : ''}</span>` : ''}</div>
+          <div class="play-card-name"><a href="${href}">${heading(name)}</a>${sport ? `<span class="pl-sport">${esc(SPORTS[sport])}${free ? '<b class="pl-moves">Moves free</b>' : ''}${day ? `<b class="pl-moves pl-new" data-day="${day}">New</b>` : ''}</span>` : ''}</div>
           <p class="play-card-desc">${esc(line)}</p>
         </div>`;
 
@@ -383,6 +383,18 @@ const LIST = {
   description: 'Ready-made plays for every sport, at least five in each: basketball, football, hockey, tennis and more. 2 plays in each of 14 sports move, step by step.',
   line: 'Ready-made plays for every sport, at least five in each. Pick a play and read what every player does, then open it on the board, free and without an account. 2 plays in each of 14 sports move for free, with Pro all 66 plays move.',
 };
+// The newest plays stand over the list too, with their day; "New" is on a play for 14 days. The page
+// is written once a week: what has grown old since then, it takes away by itself.
+const NEW_FOR = 14, listCard = (p, byId, newest) => card(addressOf(p), byId(p.id), p.name, p.when, p.sport, moves4all(p), p.since && Date.parse(newest) - Date.parse(p.since) < NEW_FOR * 864e5 ? p.since : null);
+const newest = () => PLAY_PAGES.map(p => p.since).filter(Boolean).sort().at(-1);
+const freshOf = (byId, day) => !day ? '' : `    <div class="pl-fresh" data-day="${day}">
+      <style>.pl-new { background: #fbbf24; color: #1c1917; } .pl-fresh { margin-bottom: 24px; } .pl-fresh[hidden] { display: none; } .pl-fresh h2 { margin: 12px 0; } .pl-fresh time { margin-left: 8px; color: var(--muted); font-size: 0.95rem; font-weight: 400; white-space: nowrap; } .pl-fresh > div { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px; } .pl-fresh .play-card { flex: 0 0 min(260px, 78%); }</style>
+      <h2><span>New this week</span> <time datetime="${day}">${new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></h2>
+      <div>
+${PLAY_PAGES.filter(p => p.since === day).map(p => listCard(p, byId, day)).join('\n')}
+      </div>
+    </div>
+`;
 const sportsOf = () => Object.keys(SPORTS).filter(s => PLAY_PAGES.some(p => p.sport === s));
 const listMain = byId => `<main>
 <section class="pl-top">
@@ -390,20 +402,24 @@ const listMain = byId => `<main>
     <h1>${LIST.h1}</h1>
     <p class="pl-when">${LIST.line}</p>
     <p class="pl-links" style="margin-top:0">Quiz: <a style="display:inline-block;padding:12px 0" href="/what-would-you-play/">What would you play?</a></p>
-    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (${PLAY_PAGES.length})</option>${sportsOf().map(s => `<option value="${s}">${SPORTS[s]} (${PLAY_PAGES.filter(p => p.sport === s).length})</option>`).join('')}</select></p>
+${freshOf(byId, newest())}    <p class="pl-pick"><label for="pl-sport">Sport</label> <select id="pl-sport"><option value="">All sports (${PLAY_PAGES.length})</option>${sportsOf().map(s => `<option value="${s}">${SPORTS[s]} (${PLAY_PAGES.filter(p => p.sport === s).length})</option>`).join('')}</select></p>
     <script>(function () {
       var pick = document.getElementById('pl-sport'); pick.parentNode.classList.add('ready');
-      function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; }); }
+      function show() { [].forEach.call(document.querySelectorAll('.play-card[data-sport]'), function (c) { c.hidden = !!pick.value && c.getAttribute('data-sport') !== pick.value; });
+        var row = document.querySelector('.pl-fresh'), ask = document.querySelector('main a[href^="mailto:"]'); if (row) row.hidden = !row.querySelector('.play-card:not([hidden])');
+        if (ask) ask.href = 'mailto:hello@courtdraw.app?subject=' + encodeURIComponent('A play is missing' + (pick.value ? ': ' + pick.options[pick.selectedIndex].text.replace(/ \\(\\d+\\)$/, '') : '')); }
+      function age(e) { return (Date.now() - Date.parse(e.getAttribute('data-day'))) / 864e5; }
+      addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('[data-day]'), function (e) { if (age(e) >= 14) e.remove(); else if (age(e) >= 7 && e.matches('.pl-fresh')) e.querySelector('h2 span').textContent = 'New plays'; }); });
       // Somebody who chooses further down begins at the first card of the sport.
       pick.addEventListener('change', function () { var list = document.querySelector('.pl-list'), below = list.getBoundingClientRect().top < pick.getBoundingClientRect().top, bar = pick.closest('.pl-pick').getBoundingClientRect().bottom; show(); if (below) { list.style.scrollMarginTop = bar + 12 + 'px'; list.scrollIntoView({ block: 'start', behavior: 'instant' }); } });
       var asked = location.hash.slice(1); if ([].some.call(pick.options, function (o) { return o.value && o.value === asked; })) pick.value = asked;   // /plays/#football
       addEventListener('pageshow', show);
     })();</script>
     <div class="plays-grid pl-next pl-list" style="padding:12px 0 0;">
-${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s).sort((a, b) => moves4all(b) - moves4all(a))).map(p => card(addressOf(p), byId(p.id), p.name, p.when, p.sport, moves4all(p))).join('\n')}
+${sportsOf().flatMap(s => PLAY_PAGES.filter(p => p.sport === s).sort((a, b) => moves4all(b) - moves4all(a))).map(p => listCard(p, byId, newest())).join('\n')}
     </div>
     <p class="pl-links">More plays to open and draw on: <a href="/community">Community Library</a> · <a href="/sports/">All sports</a></p>
-    <p class="pl-links" style="margin-top:12px">Which play is missing? <a style="padding:14px 0" href="mailto:hello@courtdraw.app?subject=A%20play%20is%20missing">Tell us your sport and the play</a>, and we may draw it next.</p>
+    <p class="pl-links" style="margin-top:12px">Missing a play? <a style="padding:14px 0" href="mailto:hello@courtdraw.app?subject=A%20play%20is%20missing">Tell us.</a></p>
   </div>
 </section>
 </main>`;
@@ -440,8 +456,8 @@ export function playPages(root, frame) {
   const pictures = new Set(PLAY_PAGES.flatMap(p => [p.id, ...p.related])); for (const id of pictures) out.push([cardFile(id), cardSvg(byId(id), PLAY_PAGES.find(p => p.id === id))]);
 
   const map = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').replace(/\n {2}<!-- plays:[\s\S]*?<!-- \/plays -->/, '');
-  const newest = PLAY_PAGES.map(p => p.since || UPDATED).sort().at(-1), entry = (at, much, day) => `\n  <url>\n    <loc>${SITE}${at}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${much}</priority>\n  </url>`;
-  out.push(['sitemap.xml', map.replace(/\n<\/urlset>/, `\n  <!-- plays: scripts/play-pages.mjs -->${entry('/plays/', '0.8', newest)}${PLAY_PAGES.map(p => entry(addressOf(p), '0.8', p.since || UPDATED)).join('')}\n  <!-- /plays -->\n</urlset>`)]);
+  const entry = (at, much, day) => `\n  <url>\n    <loc>${SITE}${at}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${much}</priority>\n  </url>`;
+  out.push(['sitemap.xml', map.replace(/\n<\/urlset>/, `\n  <!-- plays: scripts/play-pages.mjs -->${entry('/plays/', '0.8', newest() || UPDATED)}${PLAY_PAGES.map(p => entry(addressOf(p), '0.8', p.since || UPDATED)).join('')}\n  <!-- /plays -->\n</urlset>`)]);
   return out;
 }
 

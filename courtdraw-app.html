@@ -2394,6 +2394,15 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 }
 .comm-missing { grid-column: 1 / -1; margin: 0; padding: 12px 0; font-size: 13px; line-height: 1.5; color: #94a3b8; text-align: center; }
 .comm-missing a { position: relative; z-index: 1; padding: 15px 0; white-space: nowrap; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+/* New plays: one line of small cards to push sideways, over the list. */
+.comm-new { grid-column: 1 / -1; min-width: 0; }
+.comm-new h3 { margin: 0 0 6px; font-size: 14px; color: #f1f5f9; }
+.comm-new > div { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: thin; }
+.comm-new .comm-card { flex: 0 0 268px; flex-direction: row; align-items: stretch; border-radius: 10px; }
+.comm-new .comm-card-thumb { width: 96px; align-self: flex-start; margin: 10px 0 10px 10px; border-radius: 6px; }
+.comm-new .comm-card-body { min-width: 0; padding: 8px 10px; }
+.comm-new :is(.comm-card-desc, .comm-cat-badge, .comm-author) { display: none; }
+.comm-fresh { padding: 0 6px; border-radius: 8px; background: #fbbf24; color: #1c1917; font-size: 11px; line-height: 18px; }
 .comm-empty-icon { font-size: 40px; margin-bottom: 12px; }
 .comm-empty-title { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
 /* A phone on its side: flat cards, so that a whole card fits in the list. */
@@ -11799,6 +11808,8 @@ function _getCommCurrentPlays() {
 
 // ── Grid rendering ────────────────────────────────────────────────────────────
 
+const missingMail = sport => `mailto:hello@courtdraw.app?subject=${encodeURIComponent(`A play is missing${sport === 'All' ? '' : `: ${sport}`}`)}`;
+
 function renderCommunityGrid() {
   const grid  = document.getElementById('community-lib-grid');
   const pagEl = document.getElementById('community-lib-pagination');
@@ -11838,7 +11849,7 @@ function renderCommunityGrid() {
   }
 
   // At the very end of the list: a play that is not here. An e-mail the coach writes.
-  const missingPlay = isClubTab ? '' : '<p class="comm-missing">Which play is missing? <a href="mailto:hello@courtdraw.app?subject=A%20play%20is%20missing">Tell us your sport and the play</a>, and we may draw it next.</p>';
+  const missingPlay = isClubTab ? '' : `<p class="comm-missing">Missing a play? <a href="${missingMail(commLibState.sport === 'All' ? sportOfCourt() : commLibState.sport)}">Tell us.</a></p>`;
 
   // Empty state
   if (!plays.length) {
@@ -11869,14 +11880,19 @@ function renderCommunityGrid() {
     }
   }
 
-  // Store current slice for click handlers
-  window._commCurrentSlice = slice;
+  // The newest plays in a row at the top, those of the coach's own sport first: for 14 days, and for 7 of them "this week".
+  const ageOf = t => (t._source === 'seed' && window.playAge ? playAge(t.id) : Infinity), sport = commLibState.sport === 'All' ? sportOfCourt() : commLibState.sport;
+  const last = isClubTab || page || commLibState.filter !== 'All' || commLibState.sort === 'trending' ? Infinity : Math.min(Infinity, ..._libraryPlays().map(ageOf));
+  const fresh = last < 14 ? _libraryPlays().filter(t => ageOf(t) === last).sort((a, b) => (b.sport === sport) - (a.sport === sport)) : [];
+
+  // Store current slice for click handlers, and the row after it
+  window._commCurrentSlice = [...slice, ...fresh];
 
   const e = escHtml;
 
   const currentUid = window.__currentUser && window.__currentUser.uid;
 
-  grid.innerHTML = slice.map((t, idx) => {
+  const card = (t, idx) => {
     const sport   = e(t.sport  || '');
     const cat     = e(t.category || '');
     const name    = e(t.name   || '');
@@ -11911,14 +11927,16 @@ function renderCommunityGrid() {
       <div class="comm-card-body">
         <div class="comm-card-name">${name}</div>
         ${t.description ? `<p class="comm-card-desc">${e(t.description)}</p>` : ''}
-        <div class="comm-card-badges">${sportBadge}${catBadge}</div>
+        <div class="comm-card-badges">${ageOf(t) < 14 ? '<b class="comm-fresh">New</b>' : ''}${sportBadge}${catBadge}</div>
         ${authorHtml}
         ${saveCountBadge}
         ${unpubBtn}
         ${stepsLink}
       </div>
     </div>`;
-  }).join('') + (page === pages - 1 ? missingPlay : '');
+  };
+  grid.innerHTML = (fresh.length ? `<div class="comm-new"><h3>${last < 7 ? 'New this week' : 'New plays'}</h3><div>${fresh.map((t, i) => card(t, slice.length + i)).join('')}</div></div>` : '')
+    + slice.map(card).join('') + (page === pages - 1 ? missingPlay : '');
 }
 
 // ── Play click handler ────────────────────────────────────────────────────────
