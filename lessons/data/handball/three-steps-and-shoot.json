@@ -1,0 +1,817 @@
+{
+ "name": "Three Steps and Shoot",
+ "sport": "handball",
+ "no": 2,
+ "age": "8 to 12",
+ "group": "24 to 30 children",
+ "minutes": 45,
+ "goal": "I take three steps, and then I throw at the goal.",
+ "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). Free walls for six targets. Wall bars or doors? Two cones 2 metres apart are the target. No goals needed.",
+ "equipment": [
+  "15 soft handballs, size 0 or 1 (12 are enough)",
+  "36 cones (24 are enough if the hall has lines)",
+  "Tape for six wall targets, 2 m wide and 1 m high, from the floor up, and for the goal areas",
+  "Bibs (pinnies) for three groups"
+ ],
+ "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+ "times": "Each time includes explaining and changing over.",
+ "parts": [
+  {
+   "kind": "warmup",
+   "name": "One, Two, Three, Pass",
+   "minutes": 6,
+   "text": "Two children share one ball and move anywhere in the hall. With the ball you take three steps and count them out loud. Then pass overarm (over the shoulder). The partner runs into a space.",
+   "drawing": {
+    "size": [
+     9,
+     6.6
+    ],
+    "players": {
+     "A": [
+      1.2,
+      5.5
+     ],
+     "B": [
+      3.4,
+      1.6
+     ],
+     "C": [
+      7.8,
+      1.1
+     ],
+     "D": [
+      5.7,
+      5.1
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and C take three steps and count: “One, two, three!”",
+     "say": "“One, two, three!”",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         1.8,
+         3.8
+        ],
+        "C": [
+         7.2,
+         2.9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "They pass to their partners.",
+     "say": "Pass.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       }
+      }
+     ]
+    },
+    {
+     "text": "A and C run into a space. Now B and D take three steps.",
+     "say": "Run into a space. Now B and D.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         [
+          1,
+          2.9
+         ],
+         [
+          1.1,
+          1.3
+         ]
+        ],
+        "C": [
+         [
+          8,
+          4
+         ],
+         [
+          7.9,
+          5.5
+         ]
+        ],
+        "B": [
+         4.8,
+         2.5
+        ],
+        "D": [
+         4.4,
+         4.1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Standing still with the ball: three seconds at most."
+   ],
+   "easier": "Walk.",
+   "harder": "Change direction with each step.",
+   "fewerBalls": "Groups of four share one.",
+   "safety": "Look up before you run. Pass only when your partner looks at you.",
+   "class": "Count your steps: one, two, three, pass!"
+  },
+  {
+   "kind": "drill",
+   "name": "Step, Step, Step, Throw",
+   "minutes": 8,
+   "text": "A target on the wall. Two cones mark a line 4 metres from the wall. A and B each have a ball, and D stands behind B. C stands beside the target and catches.",
+   "drawing": {
+    "size": [
+     5.8,
+     9.3
+    ],
+    "zones": [
+     [
+      1.6,
+      0.2,
+      2,
+      0.4
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       2.6,
+       1.05
+      ],
+      "text": "target"
+     }
+    ],
+    "cones": [
+     [
+      1.3,
+      4.4
+     ],
+     [
+      3.8,
+      4.4
+     ]
+    ],
+    "players": {
+     "A": [
+      2.6,
+      7
+     ],
+     "B": [
+      2.6,
+      8.3
+     ],
+     "C": [
+      4.6,
+      1.5
+     ],
+     "D": [
+      4.1,
+      8.6
+     ]
+    },
+    "ball": [
+     "A",
+     "B"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A takes three steps up to the line: left, right, left.",
+     "say": "Left, right, left.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         2.6,
+         4.9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A throws overarm at the target. C catches the ball from the wall.",
+     "say": "A throws at the target. C catches.",
+     "moves": [
+      {
+       "pass": {
+        "A": "C"
+       }
+      }
+     ]
+    },
+    {
+     "text": "C passes to D and goes to the end of the line. A catches next.",
+     "say": "C passes to D. A catches next.",
+     "moves": [
+      {
+       "pass": {
+        "C": "D"
+       }
+      },
+      {
+       "shift": {
+        "C": [
+         [
+          5,
+          3.4
+         ],
+         [
+          4.9,
+          5.6
+         ],
+         [
+          4.9,
+          7.2
+         ]
+        ],
+        "A": [
+         [
+          3.3,
+          3.2
+         ],
+         [
+          4.6,
+          1.5
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B steps forward and is next. D moves up behind B.",
+     "say": "B is next.",
+     "moves": [
+      {
+       "shift": {
+        "B": [
+         2.6,
+         7
+        ],
+        "D": [
+         2.6,
+         8.3
+        ]
+       }
+      },
+      {
+       "shift": {
+        "C": [
+         4.1,
+         8.6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Left-handed children step right, left, right."
+   ],
+   "words": "Three steps. Elbow up. Throw.",
+   "easier": "Start at the line with one step.",
+   "harder": "Throw only at the lower corners of the target.",
+   "five": "Two children catch, one on each side of the target.",
+   "safety": "Three targets on each long wall. Only the catcher is in front of the line. Throw when the catcher calls “Ready!”",
+   "sheet": "A target on the wall and a line 4 metres in front of it. Three steps (left, right, left), then throw overarm. Then catch for the next child. Two balls for each group."
+  },
+  {
+   "kind": "drill",
+   "name": "Three, Bounce, Three",
+   "minutes": 8,
+   "text": "A lane 9 metres long with a cone at each end. Two children at each end, one ball. Three steps are not enough? Bounce the ball once, catch it and take three more.",
+   "drawing": {
+    "size": [
+     4.4,
+     11.8
+    ],
+    "cones": [
+     [
+      1.6,
+      10
+     ],
+     [
+      2.8,
+      1.8
+     ]
+    ],
+    "players": {
+     "A": [
+      2.9,
+      9.7
+     ],
+     "B": [
+      2.9,
+      11
+     ],
+     "C": [
+      1.5,
+      2.1
+     ],
+     "D": [
+      1.5,
+      0.8
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A takes three steps.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         2.9,
+         7.9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A bounces the ball once, catches it and takes three more steps.",
+     "say": "Bounce once. Three more steps.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         2.9,
+         5.4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A passes to C and runs on, on the right, to stand behind D.",
+     "say": "A passes to C and runs on.",
+     "moves": [
+      {
+       "pass": "C"
+      },
+      {
+       "run": {
+        "A": [
+         [
+          3.6,
+          4
+         ],
+         [
+          3.7,
+          2.2
+         ],
+         [
+          3.4,
+          0.8
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "C comes back in the same way and passes to B. D and B are next.",
+     "say": "C comes back and passes to B.",
+     "moves": [
+      {
+       "run": {
+        "C": [
+         1.5,
+         6.4
+        ]
+       },
+       "shift": {
+        "D": [
+         1.5,
+         2.1
+        ],
+        "B": [
+         2.9,
+         9.7
+        ]
+       }
+      },
+      {
+       "pass": "B"
+      },
+      {
+       "shift": {
+        "C": [
+         [
+          0.8,
+          8
+         ],
+         [
+          0.8,
+          10.4
+         ],
+         [
+          2.9,
+          11
+         ]
+        ],
+        "A": [
+         1.5,
+         0.8
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "After the second three steps you must pass. You may not bounce again."
+   ],
+   "words": "Three. Bounce. Three. Pass.",
+   "easier": "Walk and count out loud.",
+   "harder": "Run, and use the other hand for the bounce.",
+   "five": "Three at the end where the ball starts.",
+   "safety": "Six lanes side by side across the hall, 3 metres wide, 1.5 metres apart. Keep right.",
+   "sheet": "A lane of 9 metres, two children at each end. Three steps, one bounce, three more steps, pass to the other end and run on. That child comes back in the same way."
+  },
+  {
+   "kind": "drill",
+   "name": "Catch, Three Steps, Throw",
+   "minutes": 9,
+   "text": "The target on the wall again, and the line 4 metres in front of it. B stands at the side with the ball. A runs without a ball, C is next. D catches beside the target.",
+   "drawing": {
+    "size": [
+     7,
+     9.6
+    ],
+    "zones": [
+     [
+      2.3,
+      0.2,
+      2,
+      0.4
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       3.3,
+       1.05
+      ],
+      "text": "target"
+     }
+    ],
+    "cones": [
+     [
+      1.8,
+      4.4
+     ],
+     [
+      4.8,
+      4.4
+     ]
+    ],
+    "players": {
+     "A": [
+      3.3,
+      8.6
+     ],
+     "B": [
+      6.1,
+      6.7
+     ],
+     "C": [
+      1.8,
+      8.9
+     ],
+     "D": [
+      5.4,
+      1.5
+     ]
+    },
+    "ball": "B"
+   },
+   "steps": [
+    {
+     "text": "A runs, and B passes in front of A.",
+     "moves": [
+      {
+       "pass": "A",
+       "run": {
+        "A": [
+         3.3,
+         6.9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A catches the ball, takes three steps and throws at the target.",
+     "say": "Three steps, then throw.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         3.3,
+         4.9
+        ]
+       }
+      },
+      {
+       "pass": "D"
+      }
+     ]
+    },
+    {
+     "text": "D passes to B and goes behind C. A catches next, and C runs.",
+     "say": "D passes to B. C is next.",
+     "moves": [
+      {
+       "pass": "B",
+       "arrow": false
+      },
+      {
+       "shift": {
+        "D": [
+         [
+          3.2,
+          2.4
+         ],
+         [
+          0.9,
+          3.4
+         ],
+         [
+          0.8,
+          6.8
+         ]
+        ],
+        "A": [
+         [
+          4.3,
+          3.6
+         ],
+         [
+          5.4,
+          1.5
+         ]
+        ]
+       }
+      },
+      {
+       "shift": {
+        "C": [
+         3.3,
+         8.6
+        ],
+        "D": [
+         1.8,
+         8.9
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "After two minutes another child passes, then also from the other side."
+   ],
+   "words": "Catch. One, two, three. Throw.",
+   "easier": "A stands still and catches first.",
+   "harder": "Jump on the third step and throw in the air.",
+   "five": "Two wait and run in turn.",
+   "safety": "A throws only when the catcher looks. Everybody else stays behind the line.",
+   "sheet": "B passes from the side. A catches in the run, takes three steps and throws at the target. Then A catches for the next child. A new passer after two minutes."
+  },
+  {
+   "kind": "game",
+   "name": "Four Goals",
+   "minutes": 11,
+   "text": "Three courts side by side, each about 9 by 12 metres. Two goals of two cones, 2 metres wide, stand at each end. The goal area in front of them is 3 metres deep. Group plays against group. Look for the goal that is free.",
+   "drawing": {
+    "size": [
+     10,
+     15
+    ],
+    "court": [
+     0.5,
+     1.5,
+     9,
+     12
+    ],
+    "zones": [
+     [
+      0.5,
+      1.5,
+      9,
+      3
+     ],
+     [
+      0.5,
+      10.5,
+      9,
+      3
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       5,
+       2.6
+      ],
+      "text": "goal area"
+     },
+     {
+      "at": [
+       5,
+       12.6
+      ],
+      "text": "goal area"
+     }
+    ],
+    "cones": [
+     [
+      1.5,
+      1.5
+     ],
+     [
+      3.5,
+      1.5
+     ],
+     [
+      6.5,
+      1.5
+     ],
+     [
+      8.5,
+      1.5
+     ],
+     [
+      1.5,
+      13.5
+     ],
+     [
+      3.5,
+      13.5
+     ],
+     [
+      6.5,
+      13.5
+     ],
+     [
+      8.5,
+      13.5
+     ]
+    ],
+    "players": {
+     "A": [
+      2.7,
+      10
+     ],
+     "B": [
+      7.6,
+      8.3
+     ],
+     "C": [
+      1.6,
+      6.5
+     ],
+     "D": [
+      5.9,
+      10
+     ],
+     "X1": [
+      3.4,
+      8.1
+     ],
+     "X2": [
+      6.9,
+      6.5
+     ],
+     "X3": [
+      2.9,
+      5.3
+     ],
+     "X4": [
+      5.2,
+      5.3
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A passes to B.",
+     "moves": [
+      {
+       "pass": "B"
+      }
+     ]
+    },
+    {
+     "text": "B takes three steps towards the goal. Three X come to this side.",
+     "say": "B takes three steps. X comes.",
+     "moves": [
+      {
+       "run": {
+        "B": [
+         8.6,
+         6.6
+        ]
+       },
+       "shift": {
+        "X2": [
+         7.2,
+         5.6
+        ],
+        "X4": [
+         5.8,
+         5.1
+        ],
+        "X3": [
+         4.2,
+         5.3
+        ],
+        "X1": [
+         4,
+         9.4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B passes to D, and D passes to C on the other side.",
+     "say": "B passes to D, D passes to C.",
+     "moves": [
+      {
+       "pass": "D"
+      },
+      {
+       "pass": "C",
+       "run": {
+        "C": [
+         1.6,
+         5.7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "C throws low through the free goal: one point. X fetches the ball and starts again.",
+     "say": "C throws at the free goal: one point.",
+     "moves": [
+      {
+       "pass": "X3",
+       "run": {
+        "X3": [
+         [
+          3.9,
+          2.6
+         ],
+         [
+          2.5,
+          0.9
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "A goal counts when the ball goes between the cones, lower than your hip. There is no goalkeeper.",
+    "With the ball: three steps, one bounce or several, then three more steps. Then pass or throw.",
+    "Nobody runs into a goal area. Only the team that defends there may fetch the ball.",
+    "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+   ],
+   "easier": "X stays one big step away from the child with the ball.",
+   "harder": "Never throw twice in a row at the same goal.",
+   "five": "One team has five? One child changes in after every point.",
+   "safety": "Throw low, never at somebody. Play the ball with an open hand. No contact from the side or from behind. Leave 1.5 metres behind each goal.",
+   "class": "Three steps. Which goal is free? Throw low.",
+   "sheet": "Three courts of about 9 by 12 metres, two cone goals at each end, group against group. Three steps, a bounce, three steps. Throw low through a free goal, from outside the goal area."
+  },
+  {
+   "kind": "finish",
+   "name": "Finish",
+   "minutes": 3,
+   "text": "Children sit in a circle. Two questions: “Which foot is your last step before you throw?” and “How did you find the free goal?” Then balls and cones away and tape off together.",
+   "class": "“Which foot is your last step before you throw?” “How did you find the free goal?”",
+   "sheet": "In a circle: “Which foot is your last step before you throw?” “How did you find the free goal?” Then balls and cones away and tape off together."
+  }
+ ]
+}

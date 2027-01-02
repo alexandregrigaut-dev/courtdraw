@@ -70,15 +70,18 @@ const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]
 const crosses = (a, b, net) => { const p = net.slice(0, 2), q = net.slice(2); return side(a, b, p) !== side(a, b, q) && side(p, q, a) !== side(p, q, b); };
 
 const TEST = 'test';   // lessons/data/test: pages to look at while we build; they never open
-const SPORTS = { [TEST]: ['Test', 'whiteboard'], basketball: ['Basketball', 'basketball_full'], football: ['Football (soccer)', 'football_full'], pickleball: ['Pickleball', 'pickleball'], tennis: ['Tennis', 'tennis_singles'], volleyball: ['Volleyball', 'volleyball'] };
+const SPORTS = { [TEST]: ['Test', 'whiteboard'], basketball: ['Basketball', 'basketball_full'], football: ['Football (soccer)', 'football_full'], handball: ['Handball', 'handball'], pickleball: ['Pickleball', 'pickleball'], tennis: ['Tennis', 'tennis_singles'], volleyball: ['Volleyball', 'volleyball'] };
 // Units in a metre, and half a player with the white edge, in metres. In a picture of a
 // large place the players are drawn larger, so that a phone shows their letters.
 // What the yellow arrow is: nobody passes in a rally.
 const ballWord = sport => (['pickleball', 'tennis', 'volleyball'].includes(sport) ? 'ball' : 'pass');
 const sizeOf = d => { const grow = Math.max(1, Math.max(...d.size) / 11); return { M: 50 / grow, DISC: 0.48 * grow, grow }; };
-// The balls are the ones of the app; only the pickleball is drawn here: yellow, with holes.
+// The balls are the ones of the app; only two are drawn here: the pickleball, yellow, with
+// holes, and the handball, smaller, in two colours: that of the app is too much like a football.
 const PICKLEBALL = '<circle cx="12" cy="12" r="11" fill="#F7E32C" stroke="#333" stroke-width="1.5"/>' + [[12, 12], [12, 5.6], [17.6, 8.8], [17.6, 15.2], [12, 18.4], [6.4, 15.2], [6.4, 8.8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.55" fill="#333"/>`).join('');
-const ballOf = (court, turned) => { const svg = tokenToSvg({ team: 'ball', pct: [0, 0] }, court, turned ? 1 : 0); return court === 'pickleball' ? svg.replace(/(<svg [^>]*>)[\s\S]*(?=<\/svg>)/, `$1${PICKLEBALL}`) : svg; };
+const HANDBALL = '<circle cx="12" cy="12" r="9.5" fill="#FFC83D"/><path d="M12,2.5 C15.6,5.4 15.6,9 12,12 C7.7,13.4 4.6,12 3.1,8.6 A9.5,9.5 0 0 1 12,2.5z M20.9,15.4 C16.6,16.6 13.4,15.6 12,12 C11,16.400 8.200,18.600 4.400,17.700 A9.5,9.5 0 0 0 20.9,15.4z" fill="#1F6FD6"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="1.2"/>';
+const OWN = { pickleball: PICKLEBALL, handball: HANDBALL };
+const ballOf = (court, turned) => { const svg = tokenToSvg({ team: 'ball', pct: [0, 0] }, court, turned ? 1 : 0); return OWN[court] ? svg.replace(/(<svg [^>]*>)[\s\S]*(?=<\/svg>)/, `$1${OWN[court]}`) : svg; };
 const BESIDE = [28, 17];   // the ball, from the middle of who has it
 const RUN = 2.7, PASS = 5.5, GAP = 350;   // metres in a second; GAP as in src/play-motion.js
 const r1 = v => Math.round(v * 10) / 10, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -380,7 +383,7 @@ const FILM_TITLE = 900, FILM_END = 900;   // how long the first picture of a dri
 
 // ── The list ── every lesson of every sport in its order. The links above it show one
 // sport, or the free lessons; without the script they lead to the sport.
-const ORDER = ['basketball', 'football', 'volleyball', 'tennis', 'pickleball'];
+const ORDER = ['basketball', 'football', 'volleyball', 'handball', 'tennis', 'pickleball'];
 const first = text => text.split(/\. (?=[A-Z])/)[0].replace(/\.$/, ''), and = all => `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
 function card({ l, slug }, pro) {
   const p = l.parts.find(p => p.svgs && p.kind === 'drill');

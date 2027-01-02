@@ -1,0 +1,855 @@
+{
+ "name": "Attack and Defend",
+ "sport": "handball",
+ "no": 4,
+ "age": "8 to 12",
+ "group": "24 to 30 children",
+ "minutes": 45,
+ "goal": "With the ball we attack together. Without the ball we stand in front of our goal.",
+ "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). No goals needed.",
+ "equipment": [
+  "15 soft handballs, size 0 or 1 (12 are enough)",
+  "36 cones (24 are enough if the hall has lines)",
+  "Bibs (pinnies) for three groups"
+ ],
+ "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+ "times": "Each time includes explaining and changing over.",
+ "parts": [
+  {
+   "kind": "warmup",
+   "name": "Stay in Front",
+   "minutes": 6,
+   "text": "Two children share one ball. One moves to the side and bounces the ball. The partner stays in front, one big step away: knees bent, arms up, small steps to the side.",
+   "drawing": {
+    "size": [
+     9,
+     6.6
+    ],
+    "players": {
+     "A": [
+      2.2,
+      5.3
+     ],
+     "B": [
+      2.2,
+      3.7
+     ],
+     "C": [
+      6.8,
+      1.3
+     ],
+     "D": [
+      6.8,
+      2.9
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and C move to one side. B and D stay in front.",
+     "say": "To the side. Stay in front.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         1,
+         5.1
+        ],
+        "C": [
+         8,
+         1.5
+        ],
+        "B": [
+         1,
+         3.5
+        ],
+        "D": [
+         8,
+         3.1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "They change direction, and the partner changes too.",
+     "say": "Change direction.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         3.4,
+         5.1
+        ],
+        "C": [
+         5.6,
+         1.5
+        ],
+        "B": [
+         3.4,
+         3.5
+        ],
+        "D": [
+         5.6,
+         3.1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "On “Change!” the partner gets the ball, and it starts again.",
+     "say": "“Change!” Give the ball away.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       },
+       "arrow": false
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Call “Change!” every 30 seconds."
+   ],
+   "easier": "Walk, and hold the ball in both hands.",
+   "harder": "Change direction twice, quickly.",
+   "fewerBalls": "Do it without a ball.",
+   "safety": "Small steps, never cross your feet. Look around before you go backwards.",
+   "class": "Arms up, knees bent. Stay in front."
+  },
+  {
+   "kind": "drill",
+   "name": "Step Out, Step Back",
+   "minutes": 8,
+   "text": "A goal of two cones, 2 metres wide, and a line of two cones 2.5 metres in front of it. Behind the line is the goal area: nobody runs in. Two defenders, X, stand in front of the line. A and B pass the ball, 3.5 metres apart. Nobody throws at the goal yet.",
+   "drawing": {
+    "size": [
+     7.4,
+     7.2
+    ],
+    "zones": [
+     [
+      0.7,
+      1,
+      6,
+      2.5
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       1.8,
+       2.1
+      ],
+      "text": "goal area"
+     }
+    ],
+    "cones": [
+     [
+      2.7,
+      1
+     ],
+     [
+      4.7,
+      1
+     ],
+     [
+      0.7,
+      3.5
+     ],
+     [
+      6.7,
+      3.5
+     ]
+    ],
+    "players": {
+     "A": [
+      2,
+      6.3
+     ],
+     "B": [
+      5.5,
+      6.3
+     ],
+     "X1": [
+      2.7,
+      4.1
+     ],
+     "X2": [
+      4.7,
+      4.1
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A has the ball. The X in front of A steps out, arms up.",
+     "say": "X steps out to A, arms up.",
+     "moves": [
+      {
+       "run": {
+        "X1": [
+         2.2,
+         5.1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A passes to B. This X goes back, and the other X steps out.",
+     "say": "The ball goes to B. The other X steps out.",
+     "moves": [
+      {
+       "pass": "B"
+      },
+      {
+       "run": {
+        "X2": [
+         5.2,
+         5.1
+        ]
+       },
+       "shift": {
+        "X1": [
+         3.1,
+         4.1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B passes to A, and the two X change again.",
+     "say": "Back to A. Change again.",
+     "moves": [
+      {
+       "pass": "A"
+      },
+      {
+       "run": {
+        "X1": [
+         2.2,
+         5.1
+        ]
+       },
+       "shift": {
+        "X2": [
+         4.3,
+         4.1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "One X is always in front of the ball, the other one closes the middle.",
+    "After one minute A and B change with the two X."
+   ],
+   "words": "Ball here: step out. Ball away: step back.",
+   "easier": "Pass slowly, and wait until X is there.",
+   "harder": "After six passes A or B may throw at the goal.",
+   "five": "Three children pass: left, middle, right.",
+   "safety": "Three goals along each long wall, 1 metre from the wall. X stops one arm's length in front of the child with the ball.",
+   "sheet": "A cone goal and a line 2.5 metres in front of it. Two X in front of the line, two children pass the ball. The X in front of the ball steps out with arms up, the other X closes the middle. Change after one minute."
+  },
+  {
+   "kind": "drill",
+   "name": "Run into the Gap",
+   "minutes": 8,
+   "text": "The same goal and the same line. Now A and B attack the two X. When one X steps out, there is a gap behind. Nobody attacks inside the goal area.",
+   "drawing": {
+    "size": [
+     7.4,
+     7.2
+    ],
+    "zones": [
+     [
+      0.7,
+      1,
+      6,
+      2.5
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       1.8,
+       2.1
+      ],
+      "text": "goal area"
+     }
+    ],
+    "cones": [
+     [
+      2.7,
+      1
+     ],
+     [
+      4.7,
+      1
+     ],
+     [
+      0.7,
+      3.5
+     ],
+     [
+      6.7,
+      3.5
+     ]
+    ],
+    "players": {
+     "A": [
+      2,
+      6.3
+     ],
+     "B": [
+      5.5,
+      6.3
+     ],
+     "X1": [
+      2.7,
+      4.1
+     ],
+     "X2": [
+      4.7,
+      4.1
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A passes to B. X steps out to B.",
+     "moves": [
+      {
+       "pass": "B"
+      },
+      {
+       "run": {
+        "X2": [
+         5.4,
+         5.1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A runs into the gap in the middle.",
+     "say": "A runs into the gap.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         [
+          3.2,
+          6.1
+         ],
+         [
+          4,
+          5
+         ]
+        ]
+       },
+       "shift": {
+        "X1": [
+         2.5,
+         4.2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B passes to A. A throws low through the goal from outside the goal area: one point.",
+     "say": "B passes to A. A throws low.",
+     "moves": [
+      {
+       "pass": "A"
+      },
+      {
+       "pass": "X1",
+       "shift": {
+        "X1": [
+         3.5,
+         0.6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "X fetches the ball. Now the two X attack, and A and B defend.",
+     "say": "Change: the two X attack.",
+     "moves": [
+      {
+       "shift": {
+        "A": [
+         4.7,
+         4.1
+        ],
+        "B": [
+         [
+          6.6,
+          5.6
+         ],
+         [
+          6.8,
+          4.4
+         ]
+        ],
+        "X2": [
+         5.5,
+         6.3
+        ]
+       }
+      },
+      {
+       "shift": {
+        "X1": [
+         [
+          3.2,
+          2.3
+         ],
+         [
+          1.8,
+          4.5
+         ],
+         [
+          2,
+          6.3
+         ]
+        ],
+        "B": [
+         6.1,
+         4.3
+        ]
+       }
+      },
+      {
+       "shift": {
+        "A": [
+         2.7,
+         4.1
+        ],
+        "B": [
+         4.7,
+         4.1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "A goal counts when the ball goes between the cones, lower than your hip."
+   ],
+   "words": "X steps out? Run into the gap!",
+   "easier": "The two X keep their arms down.",
+   "harder": "Both X may move as they like.",
+   "five": "The fifth child stands at the side and always plays with the attack.",
+   "safety": "Throw low, never at X. X blocks with arms up and does not push. No contact from the side or from behind.",
+   "sheet": "Two against two in front of a cone goal. A passes to B, X steps out, and A runs into the gap. B passes back, and A throws low from outside the goal area. After every attack the pairs change jobs."
+  },
+  {
+   "kind": "drill",
+   "name": "Ball Won? Run!",
+   "minutes": 8,
+   "text": "A lane 10 metres long and 4 metres wide. X has the ball and stands in front of A and B. D waits behind the far line.",
+   "drawing": {
+    "size": [
+     5,
+     12.6
+    ],
+    "court": [
+     0.5,
+     1.5,
+     4,
+     10
+    ],
+    "cones": [
+     [
+      0.5,
+      1.5
+     ],
+     [
+      4.5,
+      1.5
+     ],
+     [
+      0.5,
+      11.5
+     ],
+     [
+      4.5,
+      11.5
+     ]
+    ],
+    "players": {
+     "A": [
+      3.7,
+      10.8
+     ],
+     "B": [
+      1.6,
+      10.8
+     ],
+     "X": [
+      1.6,
+      7.4
+     ],
+     "D": [
+      2.5,
+      0.8
+     ]
+    },
+    "ball": "X"
+   },
+   "steps": [
+    {
+     "text": "X passes to B. That means: B has won the ball.",
+     "say": "B wins the ball.",
+     "moves": [
+      {
+       "pass": "B"
+      }
+     ]
+    },
+    {
+     "text": "A runs at once. B passes long, in front of A.",
+     "say": "A runs. B passes long.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         3.8,
+         7.4
+        ]
+       }
+      },
+      {
+       "pass": "A",
+       "run": {
+        "A": [
+         3.8,
+         4.8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "A takes three steps and throws to D behind the line: one point.",
+     "say": "A takes three steps and throws to D.",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         3.6,
+         3
+        ]
+       }
+      },
+      {
+       "pass": "D"
+      }
+     ]
+    },
+    {
+     "text": "Everybody moves on: A to D, B to A, X to B. D brings the ball back and is X.",
+     "say": "Everybody moves on one place.",
+     "moves": [
+      {
+       "shift": {
+        "D": [
+         [
+          1,
+          1.8
+         ],
+         [
+          1,
+          3.6
+         ],
+         [
+          1.3,
+          5
+         ]
+        ],
+        "B": [
+         3.7,
+         10.8
+        ]
+       }
+      },
+      {
+       "shift": {
+        "X": [
+         1.6,
+         10.8
+        ],
+        "A": [
+         2.5,
+         0.8
+        ]
+       }
+      },
+      {
+       "shift": {
+        "D": [
+         1.6,
+         7.4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "words": "Won it? Run first, then look back.",
+   "easier": "A starts halfway.",
+   "harder": "X runs after A as soon as B has the ball.",
+   "five": "Two children stand behind the far line and take turns.",
+   "safety": "Six lanes side by side across the hall, one big step apart. Look back for the ball, but stop before the far line.",
+   "sheet": "A lane of 10 x 4 metres. X gives the ball to B: now B has won it. A runs at once, B passes long in front of A, and A throws to D behind the far line. Then everybody moves on one place."
+  },
+  {
+   "kind": "game",
+   "name": "Four Against Four",
+   "minutes": 12,
+   "text": "Three courts side by side, each about 9 by 12 metres, with a goal of two cones, 2 metres wide, at each end. The goal area in front is 3 metres deep. Group plays against group. With the ball all attack. Without it all run back and stand in front of the goal area.",
+   "drawing": {
+    "size": [
+     10,
+     15
+    ],
+    "court": [
+     0.5,
+     1.5,
+     9,
+     12
+    ],
+    "zones": [
+     [
+      0.5,
+      1.5,
+      9,
+      3
+     ],
+     [
+      0.5,
+      10.5,
+      9,
+      3
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       1.9,
+       3.6
+      ],
+      "text": "goal area"
+     },
+     {
+      "at": [
+       1.9,
+       12.6
+      ],
+      "text": "goal area"
+     }
+    ],
+    "cones": [
+     [
+      4,
+      1.5
+     ],
+     [
+      6,
+      1.5
+     ],
+     [
+      4,
+      13.5
+     ],
+     [
+      6,
+      13.5
+     ]
+    ],
+    "players": {
+     "A": [
+      2.9,
+      8.6
+     ],
+     "B": [
+      7.2,
+      8.6
+     ],
+     "C": [
+      1.4,
+      6.4
+     ],
+     "D": [
+      5,
+      7.2
+     ],
+     "X1": [
+      2.8,
+      5.5
+     ],
+     "X2": [
+      4.3,
+      5.2
+     ],
+     "X3": [
+      5.9,
+      5.2
+     ],
+     "X4": [
+      7.4,
+      5.5
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A passes to B. X steps out to B.",
+     "moves": [
+      {
+       "pass": "B"
+      },
+      {
+       "run": {
+        "X4": [
+         8.1,
+         7.2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "D runs into the gap and gets the ball.",
+     "say": "D runs into the gap.",
+     "moves": [
+      {
+       "run": {
+        "D": [
+         [
+          6.1,
+          6.9
+         ],
+         [
+          6.9,
+          5.4
+         ]
+        ]
+       },
+       "shift": {
+        "X3": [
+         5.2,
+         5.1
+        ],
+        "X2": [
+         3.8,
+         5.2
+        ],
+        "X1": [
+         2.4,
+         5.5
+        ]
+       }
+      },
+      {
+       "pass": "D"
+      }
+     ]
+    },
+    {
+     "text": "D throws low through the goal: one point. X fetches the ball.",
+     "say": "D throws low: one point.",
+     "moves": [
+      {
+       "pass": "X3",
+       "run": {
+        "X3": [
+         [
+          5.4,
+          3
+         ],
+         [
+          5.2,
+          0.9
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "At once A, B, C and D run back and stand in front of their goal area.",
+     "say": "Run back and defend!",
+     "moves": [
+      {
+       "run": {
+        "A": [
+         3.3,
+         9.8
+        ],
+        "B": [
+         6.7,
+         9.8
+        ],
+        "C": [
+         1.7,
+         9.5
+        ],
+        "D": [
+         [
+          7,
+          7
+         ],
+         [
+          5,
+          9.5
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "A goal counts when the ball goes between the cones, lower than your hip. There is no goalkeeper.",
+    "Nobody runs into a goal area. Only the team that defends there may fetch the ball.",
+    "With the ball: three steps, then bounce, pass or throw. Standing still: three seconds at most.",
+    "Somebody was pushed or held: the other team gets the ball there, and everybody goes one big step back.",
+    "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+   ],
+   "easier": "X stays one big step away from the child with the ball.",
+   "harder": "A goal before the other team is back counts double.",
+   "five": "One team has five? One child changes in after every goal.",
+   "safety": "Arms up in front of the attacker. No pushing, and nobody pulls the ball out of two hands. No contact from the side or from behind. Throw low, never at somebody. Leave 1.5 metres behind each goal.",
+   "class": "With the ball: attack. Without it: run back!",
+   "sheet": "Three courts of about 9 by 12 metres, four against four, no goalkeeper. Throw low between the cones from outside the goal area. Three steps with the ball. When you lose it, all run back and stand in front of the goal area."
+  },
+  {
+   "kind": "finish",
+   "name": "Finish",
+   "minutes": 3,
+   "text": "Children sit in a circle. Two questions: “What did you do first when you lost the ball?” and “How did you find a gap?” Then balls and cones away together.",
+   "class": "“What did you do first when you lost the ball?” “How did you find a gap?”",
+   "sheet": "In a circle: “What did you do first when you lost the ball?” “How did you find a gap?” Then balls and cones away together."
+  }
+ ]
+}
