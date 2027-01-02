@@ -148,7 +148,7 @@ test('first visit: the bars are there when the welcome and the sport picker clos
     await page.waitForFunction(() => !document.querySelector('.modal-backdrop.open'));
     await page.waitForTimeout(400);
     assert(!(await barsWrong(page)), `${size}: ${await barsWrong(page)}`);
-    await tap(page, '#toolbar [data-tool="dashed-arrow"]');
+    await tap(page, '#toolbar [data-tool="eraser"]');   // in sight on every phone
     await page.waitForTimeout(LONGER);
     assert(!(await barsWrong(page)), `${size}, a few seconds after a tool: ${await barsWrong(page)}`);
     assert(await page.evaluate(() => localStorage.getItem('toolbar_pinned')) === null, `${size}: a choice was stored for them`);
@@ -351,7 +351,7 @@ test('a link that ends up in the address does not change the bars of the one who
       shareBoard();
     });
     await page.waitForFunction(() => location.hash.startsWith('#s='));
-    await tap(page, '#toolbar [data-tool="dashed-arrow"]');
+    await tap(page, '#toolbar [data-tool="eraser"]');   // in sight on every phone
     await page.waitForTimeout(LONGER);
     assert(!(await barsWrong(page)), `${size}: ${await barsWrong(page)}`);
     await tap(page, '#toolbar-pin-btn');

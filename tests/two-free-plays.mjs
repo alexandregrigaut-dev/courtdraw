@@ -121,7 +121,8 @@ test('who pays and is still being recognised sees no paywall', async () => {
 });
 
 // ── The app ──
-const list = async (page, sport) => { await page.evaluate(() => openCommunityLibrary()); if (sport) await page.evaluate(s => { commLibState.sport = s; commLibState.page = 0; renderCommunityGrid(); }, sport); await page.waitForTimeout(150); };
+// The plays of the coaches come a moment after the first look, and the list is drawn again.
+const list = async (page, sport) => { await page.evaluate(() => openCommunityLibrary()); await page.waitForFunction(() => window.__communityPlays !== null); if (sport) await page.evaluate(s => { commLibState.sport = s; commLibState.page = 0; renderCommunityGrid(); }, sport); await page.waitForTimeout(150); };
 test('the list: the two free plays first in every sport, and a mark on every Watch button', async () => {
   for (const [plan, marks] of [['', true], ['isPro', false]]) { const { ctx, page } = await open('iPhone', '/app?court=basketball_half', { plan }); await page.evaluate(() => markLocks());
     for (const s of SPORTS_OF) { await list(page, s); const got = await page.locator('.comm-card').evaluateAll(l => l.map(c => ({ name: c.querySelector('.comm-card-name').textContent, mark: [...c.querySelectorAll('.comm-steps b')].filter(b => b.getClientRects().length).map(b => b.textContent).join() , says: c.querySelector('.comm-steps').getAttribute('aria-label') })));

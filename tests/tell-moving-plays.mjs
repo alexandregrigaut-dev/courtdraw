@@ -50,7 +50,7 @@ export const getAdditionalUserInfo = none, browserLocalPersistence = {}, browser
 export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
-const { WATCH, WATCH_FREE: SAID, ANIMATE, OWN } = await import(pathToFileURL(path.join(ROOT, 'scripts/plan-words.mjs')));
+const { WATCH, WATCH_FREE: SAID, MOVE_FREE, ANIMATE, OWN } = await import(pathToFileURL(path.join(ROOT, 'scripts/plan-words.mjs')));
 const WATCH_FREE = SAID.replace(/\d+(?= sports)/, new Set(createRequire(import.meta.url)('../tactics-library.js').map(p => p.sport)).size);
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), NUMBER = String(require(path.join(ROOT, 'tactics-library.js')).length), SPORTS = new Set(require(path.join(ROOT, 'tactics-library.js')).map(p => p.sport)).size, watch = WATCH.replace(/\d+/, NUMBER);
 const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}`);
@@ -78,10 +78,10 @@ const upTo = async (page, what, ms) => page.waitForFunction(what, null, { timeou
 const TABLES = ['index.html', 'basketball-tactics-board/index.html', 'football-tactics-board/index.html', 'pe-teachers/index.html'];
 test('the Free list says watch, the Pro list says animate, with the same words in every table', () => {
   for (const f of TABLES) { const lists = [...read(f).matchAll(/<ul[^>]*>([\s\S]*?)<\/ul>/g)].map(m => m[1]), free = lists.find(l => /3 saved plays/.test(l)), pro = lists.find(l => /Unlimited save/.test(l));
-    assert(free.includes(`<li>${WATCH_FREE}</li>`) && !free.includes(ANIMATE) && !free.includes(watch), `${f}, Free: ${free}`); assert(pro.includes(`<li>${ANIMATE}</li>`) && pro.includes(`<li>${watch}</li>`), `${f}, Pro: ${pro}`); }
+    assert(free.includes(`<li>${WATCH_FREE}</li>`) && free.includes(`<li>${MOVE_FREE}</li>`) && !free.includes(ANIMATE) && !free.includes(watch), `${f}, Free: ${free}`); assert(pro.includes(`<li>${ANIMATE}</li>`) && pro.includes(`<li>${watch}</li>`), `${f}, Pro: ${pro}`); }
   const plans = read('index.html').match(/const PLAN_CONFIG = \{[\s\S]*?clubMember/)[0], [, free, pro] = plans.match(/free: \{[\s\S]*?features: \[(.*?)\][\s\S]*?pro: \{[\s\S]*?features: \[(.*?)\]/);
-  assert(free.includes(`'${WATCH_FREE}'`) && pro.includes(`'${watch}'`) && pro.includes(`'${ANIMATE}'`), 'the list for signed-in people');
-  const guide = read('guides/free-vs-pro-tactics-board-comparison/index.html'); assert(guide.includes(`<tr><td>Watch ready-made plays move, step by step</td><td>2 plays in each of ${SPORTS} sports</td><td>All ${NUMBER} plays</td></tr>`) && /<tr><td>Animate your own plays<\/td><td>—<\/td><td>Up to 5 steps<\/td><\/tr>/.test(guide), 'the table of the guide');
+  assert(free.includes(`'${WATCH_FREE}'`) && free.includes(`'${MOVE_FREE}'`) && pro.includes(`'${watch}'`) && pro.includes(`'${ANIMATE}'`), 'the list for signed-in people');
+  const guide = read('guides/free-vs-pro-tactics-board-comparison/index.html'); assert(guide.includes(`<tr><td>Watch ready-made plays move, step by step</td><td>2 plays in each of ${SPORTS} sports</td><td>All ${NUMBER} plays</td></tr>`) && /<tr><td>Your own plays move<\/td><td>One play, 2 steps<\/td><td>All your plays, up to 5 steps<\/td><\/tr>/.test(guide), 'the table of the guide');
 });
 test('the questions and their data say the same', () => {
   const html = read('index.html'), text = html.match(/<summary>What is free\?<\/summary><p>(.*?)<\/p>/)[1]; assert(text.includes(`${NUMBER} ready-made plays`) && text.includes(`2 plays in each of ${SPORTS} sports move, step by step`), text);
@@ -96,7 +96,7 @@ test('every page of a sport uses the short words', async () => {
   const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs'))), table = Object.values(AD).map(a => a.file);
   const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d) && !/^(basketball|football|5-a-side)-/.test(d)); assert(pages.length > 28, `${pages.length} pages`);
   // The pages with a table of the plans have it there.
-  for (const p of pages) assert(read(`${p}/index.html`).includes(table.includes(`${p}/index.html`) ? `<li>${ANIMATE}</li>` : `With Pro you ${ANIMATE[0].toLowerCase()}${ANIMATE.slice(1)}.`), p);
+  for (const p of pages) assert(read(`${p}/index.html`).includes(table.includes(`${p}/index.html`) ? `<li>${ANIMATE}</li>` : 'One play of your own moves for free, in two steps. With Pro all your own plays move, in up to 5 steps.'), p);
 });
 test('the number in the new words is counted too', async () => {
   const { counted } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs'))), few = Array.from({ length: 7 }, (_, i) => ({ sport: `s${i % 3}` }));
@@ -146,7 +146,7 @@ test('"Play again" on the homepage is counted, and only by a press', async () =>
 });
 
 // ── The app ──
-const TITLE = 'Animate Your Own Plays', TEXT = 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.';
+const TITLE = 'Animate All Your Own Plays', TEXT = 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.';
 const own = page => page.evaluate(() => { const p = state.tokenPositions[1].pct; p[0] += .04; renderTokensFromState(); });
 // Up to 8 s: WebKit without a screen now and then draws a page about once a second.
 const moves = async (page, now, was) => { for (let k = 0; k < 80 && await now() === was; k++) await page.waitForTimeout(100); assert(await now() !== was, 'it does not move'); };

@@ -452,6 +452,10 @@ body.portrait-mode #board-strip.three { gap: 5px; } body.portrait-mode #board-st
 .tb-btn .icon { font-size: 18px; line-height: 1; }
 /* The Duo, a small tablet on its side: all of the short bar has to fit. */
 @media (min-width: 901px) and (max-width: 1100px) { #toolbar { gap: 1px; } #toolbar .tb-btn { padding: 0 4px; } #toolbar .tool-sep { margin: 0 2px; } #toolbar :is(#color-dots, #team-colors) { gap: 3px !important; padding: 0 !important; } #toolbar #save-counter { padding: 4px 5px; margin: 0; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
+/* A phone: Arrow, Dash and Erase stay in sight after Players and Formations, on a narrow one
+   Arrow and Erase, on the narrowest at least Arrow. Save and Share lie over the rest. */
+@media (max-width: 411px) { #toolbar [data-tool="dashed-arrow"], #toolbar [data-tool="eraser"] ~ * { order: 1; } #toolbar#toolbar { padding-left: 4px; gap: 0; } }
+@media (max-width: 459px) { #toolbar { gap: 1px; } #toolbar .tb-btn:not(#btn-save, #btn-share) { padding: 0 3px; } #toolbar #btn-formations + .tool-sep { width: 0; min-width: 0; margin: 0; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
 .tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tb-btn.pro-lock .icon { opacity: 0.6; }
@@ -2681,6 +2685,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   <button class="tb-btn" id="btn-players" title="Who is on the court" aria-haspopup="dialog" aria-expanded="false" onclick="togglePlayersSheet()">
     <span class="icon" aria-hidden="true">👥</span><span>Players</span>
   </button>
+  <button class="tb-btn" id="btn-formations" title="Formation presets" onclick="toggleFormationsPanel()" aria-label="Formations" style="display:none">
+    <span class="icon">⬡</span><span>Formations</span>
+  </button>
   <div class="tool-sep"></div>
   <button class="tb-btn active" data-tool="arrow" title="Arrow" onclick="setTool('arrow')">
     <span class="icon">↗</span><span>Arrow</span>
@@ -2726,9 +2733,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       onchange="setTeamColor('red', this.value)">
   </div>
   <div class="tool-sep"></div>
-  <button class="tb-btn" id="btn-formations" title="Formation presets" onclick="toggleFormationsPanel()" aria-label="Formations" style="display:none">
-    <span class="icon">⬡</span><span>Formations</span>
-  </button>
   <button class="tb-btn" id="btn-my-plays" title="My saved tactics" onclick="openLibrary()">
     <span class="icon">💼</span><span>My Plays</span><span id="myplays-badge" class="myplays-count"></span>
   </button>
@@ -2785,7 +2789,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </svg>
   <strong>CourtDraw</strong>
   <span id="share-footer-text">You're viewing a shared play. Draw your own: free, no account needed.</span>
-  <button type="button" id="share-footer-pro" onclick="showFeaturePreview('animation', '', 'shared_play')">Animate your own plays with Pro</button>
+  <button type="button" id="share-footer-pro" onclick="showFeaturePreview('animation', '', 'shared_play')">Animate all your own plays with Pro</button>
   <a id="share-footer-cta" href="/app?utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop">Draw your own →</a>
 </div>
 
@@ -3134,7 +3138,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="animation">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">▶️ </span>Animate your own plays</div><div class="pw-feat-sub">up to 5 steps, share them, or save them as a video clip</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">▶️ </span>All your own plays move</div><div class="pw-feat-sub">up to 5 steps, share them, or save them as a video clip</div></div>
           <button type="button" class="fp-play pw-play" onclick="pressMoving(this)"></button>
         </div>
         <div class="pw-cell" data-feature="plays">
@@ -3662,7 +3666,7 @@ const COURTS = [
       <rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="43" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="64.5" fill="none" stroke="white" stroke-width="2"/>
       <path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/>
       <path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/>
       <rect x="70" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
@@ -7870,7 +7874,7 @@ function closeReturnBanner(dismissed) {
 // ══════════════════════════════════════════════
 const FEATURE_PREVIEWS = {
   video:     { icon: '📹', title: 'Video & Photo Overlay',      desc: 'Load match footage or a screenshot and draw plays directly on top — frame by frame for video, instant annotation for photos. Perfect for post-match analysis and game prep.' },
-  animation: { icon: '▶️',  title: 'Animate Your Own Plays',     desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true,
+  animation: { icon: '▶️',  title: 'Animate All Your Own Plays', desc: 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.', moves: true,
     why: 'Draw your play in up to 5 steps and watch it run. Pro also opens all 38 courts.' },
   clip:      { icon: '🎬', title: 'Save Your Play as a Video',  desc: 'Draw your play in up to 5 steps and save it as a video clip, to send to your team or to post.', moves: true,
     why: 'Your play in steps, as a video clip to send to your team or to post. Pro also opens all 38 courts.' },
@@ -8007,7 +8011,7 @@ let _lastPaywallSource = null;
 
 // What the paywall speaks about, by the feature people came from.
 const PAYWALL_ABOUT = {
-  animation: ['▶️', 'Animate Your Own Plays'],
+  animation: ['▶️', 'Animate All Your Own Plays'],
   clip:      ['🎬', 'Save Your Play as a Video'],
   video:     ['📹', 'Draw on Match Video and Photos'],
   session:   ['📅', 'Plan the Whole Season'],
@@ -8061,7 +8065,7 @@ function openPaywall(reason, source) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   const key = String(source || '').replace('feature:', ''), first = PAYWALL_FEATURE[key] || key;
-  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || (first === 'session' ? SECOND_SESSION : 'Pro opens all 38 courts and lets you animate your own plays, in up to 5 steps.'), first);
+  showPaywall(PAYWALL_ABOUT[first] || ['⚡', 'Every Court, and Plays That Move'], reason || (first === 'session' ? SECOND_SESSION : 'Pro opens all 38 courts and lets you animate all your own plays, in up to 5 steps.'), first);
   // For a second training one on court stands on top: a play that moves, with its minutes.
   moveIn(document.querySelector(first === 'session' ? '.pw-back' : '#modal-paywall .pw-play'));
 }
@@ -9405,7 +9409,7 @@ function shareLink() {
   // not be shared at all, and football and rugby league only barely failed.
   // Readers already cope with its absence (the embed rebuilds a single phase
   // from the top level, the app's importer treats phases as optional, and the
-  // share page only consults it to say "N phases" when there is more than
+  // share page only consults it to say "N steps" when there is more than
   // one), so it is sent only when it carries something new.
   if (Array.isArray(state.phases) && state.phases.length > 1) {
     payload.phases = state.phases;
@@ -10851,9 +10855,36 @@ function toggleFormationsPanel() {
   openFormationsPanel();
 }
 
+// "3-1 With Pivot" is "3-1" where there is little room.
+const shapeName = f => f.name.match(/^\d(-\d)+(?= |$)/)?.[0] || f.name;
+
+// From a link, /app?court=futsal&formation=3-1: the players stand in this shape from
+// the start. Looking is free, so this is no use of the court and no step to undo, and a
+// board on which nothing else was done is still untouched. An unknown name does nothing.
+let _linkShape = null;
+function openInShape(name) {
+  const shape = (_getFormationsForCourt(state.courtId) || []).find(f => f.id === name);
+  if (!shape) return false;
+  standLike([...shape.tokens, ...roster().filter(t => t.team === 'ball')]);
+  state.phases = [phaseNow()];
+  _linkShape = JSON.stringify(state.tokenPositions);
+  renderTokensFromState();
+  _activeFormationId = shape.id;
+  boardIsKept();
+  gtag('event', 'open_formation', { event_category: 'engagement', formation_id: shape.id, court_id: state.courtId });
+  return true;
+}
+// Once there is a drawing to keep, a reload has to bring that back, not the shape.
+function forgetLinkShape() {
+  if (!_linkShape) return;
+  const to = new URL(location.href); to.searchParams.delete('formation');
+  history.replaceState(history.state, '', to.pathname + to.search + to.hash);
+}
+
 function openFormationsPanel() {
   const panel = document.getElementById('formations-panel');
   if (!panel) return;
+  if (playersSheetOpen()) closePlayersSheet();
   _renderFormationChips();
   panel.classList.add('open');
   _formationsPanelOpen = true;
@@ -11356,7 +11387,7 @@ function boardIsUntouched() {
   const defaults = JSON.stringify(getDefaultTokensForCourt(state.courtId) || []);
   const asFound = (toks) => {
     const list = toks || [];
-    return list.length === 0 || JSON.stringify(list) === defaults;
+    return list.length === 0 || JSON.stringify(list) === defaults || JSON.stringify(list) === _linkShape;
   };
   if ((state.objects || []).length) return false;
   if (!asFound(state.tokenPositions)) return false;
@@ -11428,6 +11459,7 @@ function saveBoardDraft() {
       return false;
     }
     localStorage.setItem(OWN_DRAFT_KEY, JSON.stringify(boardDraftPayload()));
+    forgetLinkShape();
     return true;
   } catch {
     // Storage full or blocked. Losing the draft is bad; throwing on the way
@@ -11753,6 +11785,14 @@ function init() {
       const found = onThisCourt || drafts[0];
       if (!found) return;
 
+      // The link asked for a shape, and that is on the court now: a drawing is
+      // offered, also one for this court.
+      if (_linkShape) {
+        const real = [onThisCourt, ...drafts].find(e => e && !e.draft.unchanged);
+        if (real && boardIsUntouched()) offerBoardDraft(real.key);
+        return;
+      }
+
       if (onThisCourt) {
         restoreBoardDraft(undefined, found);
         return;
@@ -11854,6 +11894,7 @@ function init() {
       playSharedOnce();
     } else {
       buildTokens();
+      if (_namedCourt && !_wantsQueuedPlay) openInShape(_query.get('formation'));
     }
     // A drawing is about to come back, or already has: nothing may cover it.
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
@@ -13389,8 +13430,11 @@ function fillPlayersSheet() {
   };
   const place = all.map((t, n) => (t.own ? 1000 : numberOf(t, n, all) || 999));
   const group = which => all.map((_, n) => n).filter(n => all[n].team === which).sort((a, b) => place[a] - place[b]).map(n => one(all[n], n)).join('');
-  const at = document.activeElement, kept = body.contains(at) && ['who', 'choice', 'plus', 'gone'].map(k => k in at.dataset && [k, at.dataset[k]]).find(Boolean);
-  body.innerHTML = (all.length ? `<div class="ps-row" role="group" aria-label="Quick choices">${chip('all', 'Everyone', now.team === 'all' && !now.part)}${chip('blue', team.blue, now.team === 'blue', 'blue')}${chip('red', team.red, now.team === 'red', 'red')}${all.some(t => t.team === 'ball') ? chip('none', 'Only the ball', now.team === 'none') : ''}`
+  const at = document.activeElement, kept = body.contains(at) && ['who', 'choice', 'shape', 'plus', 'gone'].map(k => k in at.dataset && [k, at.dataset[k]]).find(Boolean);
+  // The shapes of this court, by the short name: "3-1", "Horns".
+  const shapes = (_getFormationsForCourt(state.courtId) || []).map(f => `<button type="button" class="ps-chip" data-shape="${f.id}" aria-pressed="${_activeFormationId === f.id}" title="${escHtml(f.desc)}">${escHtml(shapeName(f))}</button>`).join('');
+  body.innerHTML = (shapes && `<div class="ps-row ps-shapes" role="group" aria-label="Formations">${shapes}</div>`)
+    + (all.length ? `<div class="ps-row" role="group" aria-label="Quick choices">${chip('all', 'Everyone', now.team === 'all' && !now.part)}${chip('blue', team.blue, now.team === 'blue', 'blue')}${chip('red', team.red, now.team === 'red', 'red')}${all.some(t => t.team === 'ball') ? chip('none', 'Only the ball', now.team === 'none') : ''}`
       + (RUGBY_FORWARDS[state.courtId] ? chip('forwards', 'Forwards', now.part === 'forwards') + chip('backs', 'Backs', now.part === 'backs') : '') + '</div>' : '')
     + ['blue', 'red'].map(t => (group(t) ? `<div class="ps-row" role="group" aria-label="${team[t]}">${group(t)}</div>` : '')).join('')
     + `<div class="ps-row">${group('ball')}<span class="ps-add">Add a player:</span>${['blue', 'red'].map(t => `<button type="button" class="ps-chip ps-plus" data-plus="${t}" aria-label="Add a player to ${team[t]}"><i class="team-${t}" aria-hidden="true"></i>${team[t]}</button>`).join('')}</div>`;
@@ -13419,7 +13463,7 @@ function scrollPlayers() {
 document.getElementById('ps-body').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset;
   if (!d) return;
-  if (d.who) switchPlayer(+d.who); else if (d.gone) deletePlayer(+d.gone); else if (d.plus) addPlayer(d.plus); else if (d.choice) choosePlayers(d.choice);
+  if (d.who) switchPlayer(+d.who); else if (d.gone) deletePlayer(+d.gone); else if (d.plus) addPlayer(d.plus); else if (d.choice) choosePlayers(d.choice); else if (d.shape) applyFormation(d.shape);
 });
 function playersSheetOpen() { return document.getElementById('players-sheet').classList.contains('open'); }
 function togglePlayersSheet() { if (playersSheetOpen()) closePlayersSheet(); else openPlayersSheet(); }
@@ -13520,7 +13564,7 @@ atStart(init);
       <button type="button" id="ww-play" onclick="_watch.motion.playing() ? _watch.motion.stop() : _watch.motion.play()"></button>
       <button type="button" id="ww-next" onclick="_watch.motion.next()" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.500 2H14v12h-2.500zM2 2v12l8.500-6z"/></svg></button>
     </div>
-    <div class="ww-links"><button type="button" class="ww-pro" onclick="askToAnimate()">Animate your own plays with Pro</button><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
+    <div class="ww-links"><button type="button" class="ww-pro" onclick="askToAnimate()">Animate all your own plays with Pro</button><button type="button" class="ww-use" onclick="watchedToBoard()">Use on my board</button><a class="ww-tips" target="_blank" rel="noopener" onclick="clearTimeout(_watch.start); _watch.motion.stop()" aria-label="Coaching tips, opens in a new tab">Coaching tips</a></div>
     <p class="ww-failed" role="alert">This play did not load. Check your connection.<a target="_blank" rel="noopener">Open its page</a></p>
   </div>
 </div>

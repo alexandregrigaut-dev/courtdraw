@@ -838,14 +838,18 @@ export const FORMATIONS = {
   ],
 
   futsal: [
-    { id:'1-2-1', name:'1-2-1 Diamond', desc:'Balanced', tokens: _m([
-      ['GK',90,300], ['FX',200,300], ['AL',310,165], ['AR',310,435], ['PI',415,300]]) },
+    // As in our play "3-1 Rotation": the wingers a little in front of the last player, one up front.
+    { id:'3-1',   name:'3-1 With Pivot', desc:'Attack', tokens: _m([
+      ['GK',90,300], ['AL',240,140], ['FX',195,300], ['AR',240,460], ['PI',405,300]]) },
+    // Nobody in front: four across the court, 11 metres from their own goal line.
+    { id:'4-0',   name:'4-0 Line',      desc:'No Pivot', tokens: _m([
+      ['GK',90,300], ['AL',306,145], ['FL',306,248], ['FR',306,352], ['AR',306,455]]) },
     { id:'2-2',   name:'2-2 Flat',      desc:'Balanced Attack', tokens: _m([
       ['GK',90,300], ['FL',200,210], ['FR',200,390], ['AL',360,210], ['AR',360,390]]) },
+    { id:'1-2-1', name:'1-2-1 Diamond', desc:'Balanced', tokens: _m([
+      ['GK',90,300], ['FX',200,300], ['AL',310,165], ['AR',310,435], ['PI',415,300]]) },
     { id:'1-3',   name:'1-3 Press',     desc:'High Pressure', tokens: _m([
       ['GK',90,300], ['FX',180,300], ['AL',280,150], ['PI',320,300], ['AR',280,450]]) },
-    { id:'3-1',   name:'3-1 Defend',    desc:'Defensive Shape', tokens: _m([
-      ['GK',90,300], ['FL',200,180], ['FC',200,300], ['FR',200,420], ['PI',380,300]]) },
   ],
 
   rugby_union: [

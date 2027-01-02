@@ -181,7 +181,7 @@ test('the other lines the rules give', () => {
   const has = (id, re, what) => assert(re.test(svg(id)), `${id}: ${what}`), not = (id, re, what) => assert(!re.test(svg(id)), `${id}: still ${what}`);
   has('netball', /<circle cx="500" cy="300" r="13"/, 'centre circle');
   const six = /M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461/;
-  has('handball', six, '6 m line'); has('futsal', six, 'penalty area'); not('futsal', /<line x1="(199|801)"/, 'upright lines');
+  has('handball', six, '6 m line'); has('futsal', six, 'penalty area'); has('futsal', /<circle cx="500" cy="300" r="64.5"/, 'a centre circle of 3 m, with 21.5 to the metre'); assert(read('courtdraw-app.html').includes('<circle cx="500" cy="300" r="64.5"') && !/r="43"/.test(read('courtdraw-app.html')), 'futsal in the app: the centre circle'); not('futsal', /<line x1="(199|801)"/, 'upright lines');
   has('handball', /M150,85 A199,199 0 0,1 269,268 L269,332 A199,199 0 0,1 150,515/, '9 m line'); has('handball', /M850,85 A199,199 0 0,0 731,268 L731,332 A199,199 0 0,0 850,515/, '9 m line, right');
   not('lacrosse', /<rect x="70" y="292"/, 'a goal on the end line'); assert(['344', '656'].every(x => upright('lacrosse').includes(+x)) && !upright('lacrosse').includes(310), `lacrosse: ${upright('lacrosse')}`);
   has('australian_rules', /<rect x="370" y="170" width="260" height="260"/, 'centre square');
@@ -287,6 +287,10 @@ test('one tone of sand on all beach courts, dark enough for the blue, the green 
   const light = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
   for (const id of ['beach_tennis', 'beach_volleyball', 'beach_soccer', 'beach_handball']) { const [around, sand] = [...svg(id).matchAll(/fill="(#[0-9a-f]{6})"/g)].map(m => m[1]); assert(around === '#644b26' && sand === '#a1824a', `${id}: ${around}, ${sand}`); }
   for (const c of ['#60a5fa', '#22c55e', '#fbbf24', '#ffffff']) assert((light(c) + .05) / (light('#a1824a') + .05) > 1.4, `${c} is too close to the sand`);
+});
+test('futsal 4-0: a goalkeeper, and four in one line, 10 to 12 metres from their own goal line', () => {
+  const four = getFormations('futsal').find(f => f.id === '4-0').tokens.filter(t => t.team === 'blue'), x = four.slice(1).map(t => (t.pct[0] * 1000 - 70) / 21.5), y = four.slice(1).map(t => (t.pct[1] * 600 - 85) / 21.5);
+  assert(four.length === 5 && four[0].label === 'GK' && new Set(x).size === 1 && x[0] >= 10 && x[0] <= 12, x.join()); assert(y.every((v, i) => !i || v - y[i - 1] > 4) && y[0] > 2 && y[3] < 18 && Math.abs(y[0] + y[3] - 20) < 0.1, y.join());
 });
 test('American football: a line every five yards, the 50 in the middle, numbers both ways', () => {
   const x = [...new Set(upright('american_football').map(Math.round))].sort((a, b) => a - b);

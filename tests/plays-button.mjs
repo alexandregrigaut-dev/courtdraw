@@ -113,12 +113,14 @@ test('nothing in the app speaks of a Community button or library any more', () =
   const app = read('courtdraw-app.html').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''); same(app.match(/[^\n]{0,40}(Community (button|Library|Tactic)|Publish(ed)? to Community|🌐 Community)[^\n]{0,40}/g) || [], [], 'found');
 });
 
-const ORDER = ['Select', 'Players', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', 'Line', 'Curve L', 'Curve R', 'Circle', 'Zone', 'Text', '|', 'colours', '|', 'Formations', 'My Plays', '|', 'Reset', 'Clear', '|', 'Media', 'Print', 'PNG', '|', 'Free tools', 'Follow us', 'Cookies'];
+const ORDER = ['Select', 'Players', 'Formations', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', 'Line', 'Curve L', 'Curve R', 'Circle', 'Zone', 'Text', '|', 'colours', '|', 'My Plays', '|', 'Reset', 'Clear', '|', 'Media', 'Print', 'PNG', '|', 'Free tools', 'Follow us', 'Cookies'];
 const order = page => page.evaluate(() => { const at = [...document.querySelectorAll('#toolbar > *')].filter(e => e.getClientRects().length && e.offsetWidth).sort((a, b) => a.offsetLeft - b.offsetLeft || 0).map(e => e.matches('.tool-sep') ? '|' : e.querySelector('input[type=color], .color-dot') ? 'colours' : e.id === 'save-counter' ? '' : e.children[1]?.textContent).filter(Boolean); return at.filter((x, i) => x !== at[i - 1]); });
 const plain = all => { const out = []; for (const x of all.filter(x => !['Save', 'Share', 'More', 'Less'].includes(x))) if (out.at(-1) !== x && !(x === 'colours' && out.includes('colours'))) out.push(x); return out.filter((x, i) => !(x === '|' && (out[i + 1] === '|' || i === out.length - 1))); };
 for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: the tools stand in the new order, and none is gone`, async () => {
-  const { ctx, page } = await open(size, '/app?court=football_full', { storage: { courtdraw_free_court: 'football_full' } }); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); t.scrollLeft = 0; }); 
-  same(plain(await order(page)), ORDER, 'open'); await page.evaluate(() => toggleToolbarExpanded()); const short = plain(await order(page)); same(short, ['Select', 'Players', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', '|', 'colours', '|', 'Formations', 'My Plays'], 'closed'); await ctx.close();
+  const { ctx, page } = await open(size, '/app?court=football_full', { storage: { courtdraw_free_court: 'football_full' } }); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); t.scrollLeft = 0; });
+  // A narrow phone has no room for the first line, and there Erase comes before Dash.
+  const here = all => size === 'iPhone' ? all.filter((x, i) => !(x === '|' && all[i - 1] === 'Formations')).map(x => ({ Dash: 'Erase', Erase: 'Dash' })[x] || x) : all;
+  same(plain(await order(page)), here(ORDER), 'open'); await page.evaluate(() => toggleToolbarExpanded()); const short = plain(await order(page)); same(short, here(['Select', 'Players', 'Formations', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', '|', 'colours', '|', 'My Plays']), 'closed'); await ctx.close();
 });
 test('Save and Share stay at the right edge while the tools scroll', async () => {
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) { const { ctx, page } = await open(size, '/app?court=basketball_half'); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); });
@@ -132,14 +134,14 @@ test('the use of a button is counted with its name, after consent only', async (
 });
 
 // ── The paywall ──
-const COURTS_TILE = 'WIDE 🏟 All 38 courts', WATCH = `WIDE 👀 Watch all ${NUMBER} plays move`, ANIMATE = 'WIDE ▶️ Animate your own plays', SMALL = [`Change all ${NUMBER} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited trainings', 'All 20 ready-made PE lessons', 'Unlimited saves', 'Clean pictures and PDF'], PUBLISH = 'Publish to the library';
+const COURTS_TILE = 'WIDE 🏟 All 38 courts', WATCH = `WIDE 👀 Watch all ${NUMBER} plays move`, ANIMATE = 'WIDE ▶️ All your own plays move', SMALL = [`Change all ${NUMBER} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited trainings', 'All 20 ready-made PE lessons', 'Unlimited saves', 'Clean pictures and PDF'], PUBLISH = 'Publish to the library';
 const wall = page => page.evaluate(() => { const cells = [...document.querySelectorAll('#modal-paywall .pw-cell')].filter(c => c.getClientRects().length).map(c => { const b = c.getBoundingClientRect(); return { name: c.querySelector('.pw-feat').innerText.trim(), wide: b.width > c.parentNode.clientWidth * .8, t: b.top, l: b.left }; }), small = cells.filter(c => !c.wide).length;
   return { title: document.getElementById('paywall-hero-title').textContent, why: document.getElementById('paywall-reason').textContent, list: [...cells].sort((a, b) => a.t - b.t || a.l - b.l).map(c => (c.wide ? 'WIDE ' : '') + c.name), read: cells.map(c => (c.wide ? 'WIDE ' : '') + c.name), even: small % 2 === 0, also: !!document.getElementById('pw-also').getClientRects().length }; });
 const WALLS = {
   'the Upgrade button': [() => openPaywall(null, 'upgrade_badge'), 'Every Court, and Plays That Move', []],
   'a locked court': [() => openCourtPaywall('Basketball', 'ice_hockey'), 'Draw on the Ice Hockey Court', []],
-  'the play button': [() => { showFeaturePreview('animation'); skipFeaturePreview(); }, 'Animate Your Own Plays', 'animation'],
-  'the play window': [() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }, 'Animate Your Own Plays', 'animation'],
+  'the play button': [() => { showFeaturePreview('animation'); skipFeaturePreview(); }, 'Animate All Your Own Plays', 'animation'],
+  'the play window': [() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }, 'Animate All Your Own Plays', 'animation'],
   'a third step': [() => askForSteps(3), 'Step 3 comes with Pro', 'animation'],
   'the saves': [() => openPaywall('You have used all 3 free saves.', 'save_cap'), 'Save as Many Plays as You Like', 'Unlimited saves'],
   'a video': [() => { showFeaturePreview('video', 'This is a Pro feature, with a sentence of its own.'); skipFeaturePreview(); }, 'Draw on Match Video and Photos', 'Draw on match video and photos'],

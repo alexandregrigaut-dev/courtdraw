@@ -2,7 +2,7 @@
       <rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="43" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="64.5" fill="none" stroke="white" stroke-width="2"/>
       <path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/>
       <path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/>
       <rect x="70" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
