@@ -554,7 +554,7 @@ const templates = {
       'In the middle of a match it is hard to know who has played enough.',
       'Type your players in Match Day. It makes a plan with fair minutes and shows who changes, and when. For the next match, press "Keep for next match": players who had less get more.',
       `It is free, for ${COUNTS.matchDaySports} team sports, and you don't need an account.`,
-      SETTINGS.lessons && 'You coach tennis or pickleball? The first lesson is free: courtdraw.app/lessons',
+      SETTINGS.lessons && 'You coach tennis, badminton or pickleball? The first lesson is free: courtdraw.app/lessons',
     ],
     button: 'Open Match Day', url: `${APP_URL}/match-day/`, footerNote: BECAUSE.free,
   }),
@@ -691,7 +691,7 @@ const templates = {
       `There are ${LIBRARY.length} ready-made plays in ${librarySports()} sports. Each one shows the steps, what to say to your players and the mistakes to watch for. Two in each sport move for free.`,
       'Take one, and try it in your next training.',
       SETTINGS.lessons
-        ? 'Also free: one training session, Match Day for fair minutes, and the first lesson in five sports at courtdraw.app/lessons'
+        ? 'Also free: one training session, Match Day for fair minutes, and the first lesson in seven sports at courtdraw.app/lessons'
         : 'Also free: one training session and Match Day for fair minutes.',
     ],
     button: 'Choose a play', url: `${APP_URL}/plays/`, footerNote: BECAUSE.account,

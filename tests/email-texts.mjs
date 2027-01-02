@@ -79,7 +79,7 @@ test('the sentences about the lessons are off, and one setting switches both on'
   assert(settings.lessons === false, 'the setting');
   settings.lessons = true;
   try {
-    for (const [template, words] of [['dripDay5', "and you don't need an account. You coach tennis or pickleball? The first lesson is free: courtdraw.app/lessons Open Match Day"], ['weeklyDigestFree', 'Also free: one training session, Match Day for fair minutes, and the first lesson in five sports at courtdraw.app/lessons Choose a play']]) {
+    for (const [template, words] of [['dripDay5', "and you don't need an account. You coach tennis, badminton or pickleball? The first lesson is free: courtdraw.app/lessons Open Match Day"], ['weeklyDigestFree', 'Also free: one training session, Match Day for fair minutes, and the first lesson in seven sports at courtdraw.app/lessons Choose a play']]) {
       const m = await mail(template);
       assert(seen(m.html).includes(words) && flat(m.text).includes(words), `${template}: ${seen(m.html)}`);
       assert(m.html.includes('<a href="https://courtdraw.app/lessons"'), `${template}: no link`);
