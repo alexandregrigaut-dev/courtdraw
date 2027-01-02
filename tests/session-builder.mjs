@@ -62,7 +62,7 @@ const own = (id, name, courtId) => ({ id, name, courtId, tags: '', notes: '', po
 const PLAYS = [own(11, 'Thumbs up', 'basketball_half'), own(12, 'Serve and stay', 'tennis_singles')];
 const OLD = { id: 5, name: 'Monday', plays: [{ tacticId: 11, duration: 10 }, { tacticId: 12, duration: 0 }], ts: 1000 };
 async function open(size = 'computer', { address = '/app?court=basketball_half', plan = 'isPro', theme = 'dark', sessions = [], storage = {}, before = () => {} } = {}) {
-  const [width, height] = SCREENS[size], touch = size !== 'computer';
+  const [width, height] = SCREENS[size] || size, touch = width < 1300;
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
     { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
@@ -79,7 +79,7 @@ async function started(page) {
   await page.evaluate(p => { if (p) state[p] = true; }, page.plan);
 }
 const again = async (page, address = '/app?court=basketball_half') => { await page.goto(BASE + address); await started(page); };
-const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width === 1440 ? 'click' : 'tap']();
+const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width > 1300 ? 'click' : 'tap']();
 const list = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open').waitFor(); };
 const fresh = async page => { await list(page); await press(page, '#session-list-view .btn-accent'); await page.locator('#session-build-view').waitFor(); };
 const adding = page => page.evaluate(() => !!document.querySelector('.sb-add').getClientRects().length);
@@ -95,30 +95,35 @@ const found = page => page.locator('.sb-found .sb-play b').allTextContents();
 // ── For everybody with Pro or Club ──
 test('every coach with Pro gets the new window, without anything in the address, and the sessions from before are in it', async () => {
   for (const [plan, address] of [['isPro', '/app?court=basketball_half'], ['isClub', '/app'], ['isPro', '/app?preview=off&court=basketball_half']]) { const { ctx, page } = await open('iPhone', { address, plan, sessions: [OLD] }); await list(page); await page.locator('[title="Print or PDF"]').waitFor();
-    same(await page.locator('.session-row button').evaluateAll(b => b.map(b => b.title)), ['Start session', 'Share by link', 'Print or PDF', 'Edit session', 'Delete session'], `${plan} ${address}`); await press(page, '[title="Edit session"]'); await page.locator('#session-build-view').waitFor(); same(await page.locator('.sb-name').allTextContents(), ['Thumbs up', 'Serve and stay'], 'plays'); assert(!await page.locator('#session-edit-view').isVisible(), 'the one from before'); await ctx.close(); }
+    same(await page.locator('.session-row button').evaluateAll(b => b.map(b => b.title)), ['Start training', 'Share by link', 'Print or PDF', 'Edit training', 'Delete training'], `${plan} ${address}`); await press(page, '[title="Edit training"]'); await page.locator('#session-build-view').waitFor(); same(await page.locator('.sb-name').allTextContents(), ['Thumbs up', 'Serve and stay'], 'plays'); assert(!await page.locator('#session-edit-view').isVisible(), 'the one from before'); await ctx.close(); }
 });
 test('a first session on a device that knows nothing, and two quick taps', async () => {
   const { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half' }); await page.evaluate(() => { openSessionBuilder(); openSessionBuilder(); }); await page.locator('#modal-session.open').waitFor(); assert(/warm-up/.test(await page.locator('#session-list-body').innerText()), 'words'); await fresh(page); same(await page.locator('.sb-save').count(), 1, 'windows'); await ctx.close();
 });
+test('the small buttons of a session say what they do and to which one', async () => {
+  const { ctx, page } = await open('iPhone', { sessions: [OLD, { ...OLD, id: 6, name: 'Cup "A" & <B>' }] }); await list(page); await page.locator('[title="Print or PDF"]').first().waitFor();
+  for (const n of ['Monday', 'Cup "A" & <B>']) for (const say of [`Share ${n} by link`, `Print ${n} or save it as a PDF`, `Edit ${n}`, `Delete ${n}`]) same(await page.getByRole('button', { name: say, exact: true }).count(), 1, say);
+  await press(page, page.getByRole('button', { name: 'Edit Monday', exact: true })); await page.locator('#session-build-view').waitFor(); same(await page.locator('.sb-title').inputValue(), 'Monday', 'the right one'); same(page.wrong, [], 'errors'); await ctx.close();
+});
 test('a session made with the new blocks opens with everything', async () => {
   const s = { id: 9, name: 'New', target: 45, plays: [{ kind: 'water', name: 'Water break', duration: 2 }], ts: 9 }, { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half', sessions: [OLD, s] }); await list(page);
-  await press(page, page.locator('[title="Edit session"]').first()); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Water break'], 'blocks'); await ctx.close();
+  await press(page, page.locator('[title="Edit training"]').first()); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Water break'], 'blocks'); await ctx.close();
 });
 
 test('a new session that arrives from the account while the window from before is open can be edited', async () => {
   const { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half', sessions: [OLD] }); await list(page); await page.evaluate(() => { state.savedSessions.push({ id: 9, name: 'New', plays: [{ kind: 'talk', name: 'Talk', duration: 3 }], ts: 9 }); renderSessionList(); });
-  await press(page, page.locator('[title="Edit session"]').first()); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Talk'], 'blocks'); same(page.wrong, [], 'errors'); await ctx.close();
+  await press(page, page.locator('[title="Edit training"]').first()); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Talk'], 'blocks'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 
 // ── Sessions from before ──
 test('a session from before opens with its plays and minutes, and is kept as it was', async () => {
   const { ctx, page } = await open('iPhone', { sessions: [OLD] }); await list(page); assert(/^2 plays · 10 min · /.test(await page.locator('.session-row-meta').textContent()), 'the list');
-  await press(page, '[title="Edit session"]'); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Thumbs up', 'Serve and stay'], 'plays'); same(await page.locator('.sb-min').evaluateAll(l => l.map(i => i.value)), ['10', ''], 'minutes');
+  await press(page, '[title="Edit training"]'); await page.locator('#session-build-view').waitFor(); same(await names(page), ['Thumbs up', 'Serve and stay'], 'plays'); same(await page.locator('.sb-min').evaluateAll(l => l.map(i => i.value)), ['10', ''], 'minutes');
   same(await total(page), ['10', ''], 'total'); assert(await page.locator('.sb-target').inputValue() === '0', 'a target nobody chose'); await save(page);
   same((await kept(page)).map(({ ts, ...s }) => s), [{ id: 5, name: 'Monday', plays: OLD.plays }], 'kept'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('a play that was deleted says so and can be taken out', async () => {
-  const { ctx, page } = await open('iPhone', { sessions: [{ ...OLD, plays: [{ tacticId: 99, duration: 5 }, OLD.plays[0]] }] }); await list(page); await press(page, '[title="Edit session"]'); same(await names(page), ['(deleted play)', 'Thumbs up'], 'plays');
+  const { ctx, page } = await open('iPhone', { sessions: [{ ...OLD, plays: [{ tacticId: 99, duration: 5 }, OLD.plays[0]] }] }); await list(page); await press(page, '[title="Edit training"]'); same(await names(page), ['(deleted play)', 'Thumbs up'], 'plays');
   await press(page, page.getByRole('button', { name: 'Remove (deleted play)' })); same(await names(page), ['Thumbs up'], 'after'); await ctx.close();
 });
 
@@ -151,7 +156,7 @@ test('minutes with the buttons: one by one up to five, then in fives', async () 
 });
 test('a short note stays with its block', async () => {
   const { ctx, page } = await open('iPhone'); await fresh(page); await add(page, 'Game'); await toPlan(page); await press(page, page.getByRole('button', { name: 'Note for Game' })); const note = page.locator('.sb-note'); assert(await note.evaluate(e => e === document.activeElement), 'not in the field');
-  await note.fill('First to 7,\nlosers fetch the balls'); await save(page); same((await kept(page))[0].plays[0].note, 'First to 7,\nlosers fetch the balls', 'kept'); await press(page, '[title="Edit session"]'); assert(await note.isVisible() && /First to 7/.test(await note.inputValue()), 'not shown again'); await ctx.close();
+  await note.fill('First to 7,\nlosers fetch the balls'); await save(page); same((await kept(page))[0].plays[0].note, 'First to 7,\nlosers fetch the balls', 'kept'); await press(page, '[title="Edit training"]'); assert(await note.isVisible() && /First to 7/.test(await note.inputValue()), 'not shown again'); await ctx.close();
 });
 test('the arrows move a block, and stay under the finger and the keyboard', async () => {
   const { ctx, page } = await open('computer'); await fresh(page); for (const n of ['Warm-up', 'Game', 'Talk']) await add(page, n); const up = n => page.getByRole('button', { name: `Move ${n} up` }), down = n => page.getByRole('button', { name: `Move ${n} down` });
@@ -168,7 +173,7 @@ for (const size of ['iPhone', 'computer', 'iPad']) test(`dragging a block to ano
 // A real finger, as the browser gets it: the grip moves the block and the list stays, beside the grip the finger scrolls the list.
 for (const size of ['iPhone', 'Android phone', 'Duo', 'iPad']) test(`a finger on the grip moves the block and not the list, ${size}`, async () => {
   if (browser.browserType().name() !== 'chromium') return;   // only there can a test put a finger on the glass
-  const plays = Array.from({ length: 14 }, (_, i) => ({ kind: 'own', name: `Block ${i + 1}`, duration: 5 })), { ctx, page } = await open(size, { sessions: [{ id: 9, name: 'Long', plays, ts: 9 }] }); await list(page); await press(page, '[title="Edit session"]'); await page.locator('#session-build-view').waitFor();
+  const plays = Array.from({ length: 14 }, (_, i) => ({ kind: 'own', name: `Block ${i + 1}`, duration: 5 })), { ctx, page } = await open(size, { sessions: [{ id: 9, name: 'Long', plays, ts: 9 }] }); await list(page); await press(page, '[title="Edit training"]'); await page.locator('#session-build-view').waitFor();
   await page.evaluate(() => { window.taken = 0; document.addEventListener('pointercancel', () => { taken++; }, true); }); const cdp = await ctx.newCDPSession(page), finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), top = () => page.locator('.sb-plan').evaluate(e => e.scrollTop);
   const middle = async (q, i) => { const b = await page.locator(q).nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }, pull = async ([x, y], by, during) => { await finger('touchStart', x, y); for (let i = 1; i <= 12; i++) { await finger('touchMove', x, y + by * i / 12); await page.waitForTimeout(16); } await during?.(); await finger('touchEnd'); };
   const from = await middle('.sb-grip', 0), to = await middle('.sb-grip', 2); await pull(from, to[1] - from[1] + 6, async () => assert(await page.locator('.sb-block.held').count() === 1, 'the block is not held')); same((await names(page)).slice(0, 4), ['Block 2', 'Block 3', 'Block 1', 'Block 4'], 'down'); same(await top(), 0, 'the list moved');
@@ -176,7 +181,7 @@ for (const size of ['iPhone', 'Android phone', 'Duo', 'iPad']) test(`a finger on
   const c = await middle('.sb-name', 2); await pull(c, -90); await page.waitForFunction(() => document.querySelector('.sb-plan').scrollTop > 30); same((await names(page)).slice(0, 3), ['Block 1', 'Block 2', 'Block 3'], 'scrolling'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 for (const slow of [false, true]) test(`with the mouse to the end of a long session: the list scrolls along${slow ? ', on a device that draws five pictures a second' : ''}`, async () => {
-  const plays = Array.from({ length: 14 }, (_, i) => ({ kind: 'own', name: `Block ${i + 1}`, duration: 5 })), { ctx, page } = await open('computer', { sessions: [{ id: 9, name: 'Long', plays, ts: 9 }] }); await list(page); await page.click('[title="Edit session"]');
+  const plays = Array.from({ length: 14 }, (_, i) => ({ kind: 'own', name: `Block ${i + 1}`, duration: 5 })), { ctx, page } = await open('computer', { sessions: [{ id: 9, name: 'Long', plays, ts: 9 }] }); await list(page); await page.click('[title="Edit training"]');
   if (slow) await page.evaluate(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 200); window.cancelAnimationFrame = clearTimeout; });
   const grip = await page.locator('.sb-grip').first().boundingBox(), b = await page.locator('.sb-plan').boundingBox(); await page.mouse.move(grip.x + 20, grip.y + 20); await page.mouse.down(); await page.mouse.move(grip.x + 20, b.y + b.height - 10, { steps: 6 });
   await page.waitForFunction(() => { const p = document.querySelector('.sb-plan'); return p.scrollTop + p.clientHeight >= p.scrollHeight - 2; }); await page.waitForTimeout(100); await page.mouse.up(); same((await names(page)).slice(-2), ['Block 14', 'Block 1'], 'order'); same((await names(page))[0], 'Block 2', 'first'); await ctx.close();
@@ -193,12 +198,12 @@ test('closing the window or the page keeps what was built, saving ends it', asyn
   await save(page); await press(page, '#modal-session .modal-close'); await again(page); await list(page); assert(await page.locator('#session-list-view').isVisible(), 'the draft is still there'); same((await kept(page)).length, 1, 'sessions'); await ctx.close();
 });
 test('a change to a saved session goes on in the same one after a reload', async () => {
-  const { ctx, page } = await open('iPhone', { sessions: [OLD, { ...OLD, id: 6, name: 'Other' }] }); await list(page); await press(page, page.locator('[title="Edit session"]').last()); await add(page, 'Talk'); await again(page); await list(page); await save(page);
+  const { ctx, page } = await open('iPhone', { sessions: [OLD, { ...OLD, id: 6, name: 'Other' }] }); await list(page); await press(page, page.locator('[title="Edit training"]').last()); await add(page, 'Talk'); await again(page); await list(page); await save(page);
   same((await kept(page)).map(s => [s.id, s.name, s.plays.length]), [[5, 'Monday', 3], [6, 'Other', 2]], 'sessions'); await ctx.close();
 });
 test('Back asks before it throws a change away, and not without one', async () => {
-  const { ctx, page } = await open('iPhone', { sessions: [OLD] }); let asked = 0, yes = false; page.on('dialog', d => { asked++; yes ? d.accept() : d.dismiss(); }); await list(page); await press(page, '[title="Edit session"]'); await press(page, '.sb-back'); assert(!asked && await page.locator('#session-list-view').isVisible(), 'asked without a change');
-  await press(page, '[title="Edit session"]'); await add(page, 'Game'); await toPlan(page); await press(page, '.sb-back'); assert(asked === 1 && await page.locator('#session-build-view').isVisible(), 'gone after No'); yes = true; await press(page, '.sb-back'); await page.locator('#session-list-view').waitFor();
+  const { ctx, page } = await open('iPhone', { sessions: [OLD] }); let asked = 0, yes = false; page.on('dialog', d => { asked++; yes ? d.accept() : d.dismiss(); }); await list(page); await press(page, '[title="Edit training"]'); await press(page, '.sb-back'); assert(!asked && await page.locator('#session-list-view').isVisible(), 'asked without a change');
+  await press(page, '[title="Edit training"]'); await add(page, 'Game'); await toPlan(page); await press(page, '.sb-back'); assert(asked === 1 && await page.locator('#session-build-view').isVisible(), 'gone after No'); yes = true; await press(page, '.sb-back'); await page.locator('#session-list-view').waitFor();
   same((await kept(page))[0].plays, OLD.plays, 'the session'); await press(page, '#modal-session .modal-close'); await list(page); assert(await page.locator('#session-list-view').isVisible(), 'the draft came back'); await ctx.close();
 });
 
@@ -224,9 +229,20 @@ for (const [size, [w, h]] of Object.entries(SCREENS)) test(`nothing cut off, eve
       for (const e of win.querySelectorAll('.sb-block')) { const B = e.getBoundingClientRect(); for (const x of e.querySelectorAll('button, input, textarea')) if (x.getBoundingClientRect().right > B.right || x.getBoundingClientRect().left < B.left) out.push(`${x.className} sticks out of its block`);
         const at = q => e.querySelector(q).getBoundingClientRect(); if (at('.sb-plusmin').left - at('.sb-min').right > 12 || at('.sb-min').left - at('.sb-less').right > 12) out.push('the buttons are away from their minutes'); const all = [...e.querySelectorAll('button, input, textarea, .sb-grip')].map(x => x.getBoundingClientRect()).filter(b => b.width); all.forEach((a, i) => all.slice(i + 1).forEach(b => { if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) out.push('two on one place'); })); }
       return [...new Set(out)]; });
-    same(await flaws(), [], `the list, ${theme}`); await press(page, '[title="Edit session"]'); await page.locator('.sb-block').first().waitFor(); same(await flaws(), [], `the session, ${theme}`);
+    same(await flaws(), [], `the list, ${theme}`); await press(page, '[title="Edit training"]'); await page.locator('.sb-block').first().waitFor(); same(await flaws(), [], `the session, ${theme}`);
     const room = await page.evaluate(() => document.querySelector('.sb-plan').clientHeight); assert(room >= (h < 400 ? 130 : 240), `${room} px for the blocks`); await toAdd(page); same(await flaws(), [], `adding, ${theme}`);
     assert(await page.locator('.sb-total').isVisible(), 'the total is away while adding'); await ctx.close();
+  }
+});
+// The question about cookies stands above the window on a first visit, until it is answered.
+test('on a first visit the window ends on the screen, below the question about cookies: Back, Add and Save can be pressed', async () => {
+  for (const size of [[320, 568], [390, 664], [600, 900], [768, 1024], [820, 1180], [844, 390], [1366, 768], [1440, 900]]) {
+    const { ctx, page } = await open(size, { plan: null, storage: { courtdraw_privacy_choice: '' } }); await page.evaluate(() => openSessionBuilder());
+    await page.locator('#modal-session.open').waitFor(); if (!await page.locator('#session-build-view').isVisible()) await press(page, '#session-list-view .btn-accent'); await page.locator('#session-build-view').waitFor();
+    const bad = () => page.evaluate(() => [...document.querySelectorAll('.sb-foot button')].filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) ? '' : `${b.textContent} from ${Math.round(r.top)} to ${Math.round(r.bottom)}`; }).filter(Boolean));
+    assert(await page.evaluate(() => document.body.classList.contains('pc-on')), `${size}: no question`); same(await bad(), [], `${size}, the plan`);
+    await add(page, 'Warm-up'); same(await bad(), [], `${size}, adding`); await toPlan(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await kept(page)).length, 1, `${size}: saved`);
+    same(page.wrong, [], `${size}: errors`); await ctx.close();
   }
 });
 let passed = 0, failed = 0;

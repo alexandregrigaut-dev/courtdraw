@@ -115,6 +115,26 @@ test('the court name is shown in full, whatever the court; beside "Plays" on a p
   }
 });
 
+test('from 600 px on every court name is whole with room to spare, in a shorter form below 800 px, and every button keeps its name', async () => {
+  const wrong = [];
+  await Promise.all([[600, 960], [640, 900], [680, 900], [719, 900], [720, 960], [744, 1133], [750, 343], [767, 1000], [768, 1024], [799, 1000], [800, 1280], [820, 1180]].map(async ([w, h]) => {
+    const { ctx, page } = await open([w, h], { courtdraw_free_court: 'football_full' });
+    wrong.push(...await page.evaluate(w => {
+      const chip = document.getElementById('court-name-chip'), out = [];
+      for (const c of COURTS) { setCourtChip(c); chip.insertAdjacentHTML('beforeend', '<i style="display:inline-block;width:8px"></i>');   /* 8 px to spare with the widest letters we test with (GitHub: 9 and 12) */
+        if (chip.scrollWidth > chip.clientWidth) out.push(`${w}: "${chip.innerText.trim()}" ${chip.scrollWidth - chip.clientWidth}`); }
+      for (const [id, name] of Object.entries({ football_full: 'Football (Full)', football_half: 'Football (Half)', australian_rules: 'Australian Rules', hurling: 'Hurling', futsal_mini: 'Futsal Mini', american_football: 'American Football', badminton_doubles: 'Badminton (Doubles)' })) {
+        const c = COURTS.find(c => c.id === id); setCourtChip(c); const said = chip.innerText.replace(/[^\w()/ -]/g, '').trim(), want = w < 800 ? name : c.name; if (said !== want) out.push(`${w}: "${said}" and not "${want}"`);
+        if (!chip.textContent.includes(c.name) || !document.title.includes(c.name)) out.push(`${w}: ${c.name} is lost`);
+      }
+      if (w >= 720 && !/Sessions|Training/.test(document.getElementById('btn-sessions').innerText)) out.push(`${w}: the word beside the calendar is gone`);
+      for (const b of document.querySelectorAll('#app-header button')) if (b.getClientRects().length) { const r = b.getBoundingClientRect(); if (b.id !== 'pro-badge' && (r.height < 36 || r.width < 38) || r.right > innerWidth || !(b.getAttribute('aria-label') || b.innerText.trim() || b.title)) out.push(`${w}: ${b.id} ${Math.round(r.width)}x${Math.round(r.height)}`); }
+      return out;
+    }, w)); await ctx.close();
+  }));
+  assert(!wrong.length, wrong.slice(0, 12).join(' | ') + ` (${wrong.length})`);
+});
+
 test('at every width the court name is whole or ends in dots, and Upgrade is on one line', async () => {
   const wrong = [];
   for (const [w, h] of [[320, 640], [480, 800], [500, 800], [560, 800], [599, 900], [600, 900], [680, 900], [767, 1000], [768, 1000], [568, 320], [667, 375], [844, 390]]) {
@@ -333,7 +353,7 @@ test('the trial button comes right after the title and needs no scrolling', asyn
     const wide = await reachable(page, '#modal-paywall .modal-body > .pw-cta-primary');
     assert(wide === 'ok', `${size}, in a wide font: ${wide}`);
     const order = await page.evaluate(() => [...document.querySelectorAll('#modal-paywall .modal-body > *')].filter(e => !e.hidden).map(e => e.className).filter(Boolean));
-    assert(order.join().startsWith('pw-hero,pw-cta-primary,pw-sec-row,pw-grid'), order.join());
+    assert(order.join().startsWith('pw-hero,pw-cta-primary,pw-card-line,pw-sec-row,pw-grid'), order.join());
     await ctx.close();
   }
 });

@@ -11,6 +11,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { GUIDE_FILE, aboutOthers } from '../scripts/guide-compare.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -85,8 +86,8 @@ test('the year at the end of every page is the one of sync-plays.mjs, which writ
   const walk = dir => { for (const f of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) { const at = path.posix.join(dir, f.name); if (/^(node_modules|tests|netlify|match-day|\.)/.test(f.name)) continue; if (f.isDirectory()) walk(at); else if (/\.html$|^generate-.*\.(js|py)$/.test(f.name)) for (const m of read(at).matchAll(/(?:©|&copy;) *(\d{4})/g)) { n++; if (+m[1] !== YEAR) out.push(`${at}: ${m[1]}`); } } };
   walk('.'); none(out); assert(n > 130, `only ${n} pages`); assert(counted('<p>© 2026 CourtDraw. Season 2026, 3 plays.</p>', []) === `<p>© ${YEAR} CourtDraw. Season 2026, 3 plays.</p>`, 'more than the footer changes');
 });
-test('the privacy page says that training sessions are copied to the account', () => {
-  assert(read('privacy.html').includes('When you are signed in, your training sessions are copied to our database too, so that you find them on your other devices.'), 'it does not');
+test('the privacy page says that training sessions are copied to the account with Pro or Club', () => {
+  assert(read('privacy.html').includes('When you are signed in and have Pro or Club, your training sessions are copied to our database too, so that you find them on your other devices.'), 'it does not');
 });
 test('the privacy page says where the reference of an ad goes', () => {
   assert(read('privacy.html').includes('If you come from an ad, its reference in the address goes with you to our next page. We do not save it in our database. Google Analytics and Meta get it only if you accept. If you sign in with Google, Google Firebase receives the address of the page, including this reference.'), 'it does not');
@@ -120,7 +121,7 @@ test('half and full court are promised for basketball and football only, and whe
 
 // ── (c) (d) what is Pro says so ─────────────────────────────────────────────
 test('a sentence about PDF, phases or animation says that it is Pro', () => {
-  const bad = [];
+  const bad = [], others = aboutOthers(ROOT);
   for (const f of [...SPORT, ...GUIDES, 'sports/index.html', 'llms.txt', 'manifest.json']) {
     // A table row or a card is judged as a whole, prose sentence by sentence.
     for (const block of words(f).replace(/<h3>Pro adds<\/h3>\s*<ul>[\s\S]*?<\/ul>/, '').split(/<\/(?:p|li|tr|h1|h2|h3|div|summary)>|\n\n|",?\n/)) {
@@ -129,6 +130,7 @@ test('a sentence about PDF, phases or animation says that it is Pro', () => {
         if (!/\bPDF\b|\bmulti-phase\b|\bmultiple phases\b|\bseparate phases?\b|two-phase (animation|play)|\banimat(e|ed|ion|ing)\b|phase system/i.test(s)) continue;
         // Match Chart is another app: its PDF comes with it. The guide to sessions says at the top that Session Builder is Pro.
         if (/match point by point|stats as a|check whether the tool/.test(s) || /training-session-plan/.test(f)) continue;
+        if (f === GUIDE_FILE && others.includes(s.trim())) continue;   // about another tool, in the comparison
         if (!/\bPro\b|\bClub\b|paid plans| — /.test(/<td/.test(block) ? text : text.includes('part of Pro') ? 'Pro' : s.replace(/ — /g, ' '))) bad.push(`${f}: ${s.trim().slice(0, 400)}`);
       }
     }
@@ -176,7 +178,19 @@ test('the library links on the sport pages open the library', () => {
 });
 test('no page promises a price in your own currency: Stripe holds euro only', () => {
   none(found([...PAGES, ...MADE], /\bown currency|local currency|currency where available/gi, f => read(f).replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')));
-  assert(/Free forever · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('badminton-tactics-board/index.html')), 'the line of prices');
+  assert(/Free on one court · Pro from €6\/month · Club from €99\/year<\/p>/.test(read('squash-tactics-board/index.html')), 'the line of prices');
+});
+
+test('the sport pages without plays of their own say what the board does, and no more', () => {
+  const old = SPORT.filter(f => !/class="sp-hero ad-hero"/.test(read(f))), runs = { 'water-polo': 'swims', 'table-tennis': 'footwork', 'american-football': 'routes and runs' }; assert(old.length === 19, `${old.length} pages`);
+  none(found([...PAGES, ...MADE], /in 60 seconds|Works on iPad offline|offline courtside|one-tap access|No drawing experience|completely free to start|loads instantly|fully offline|no signal\.|Free forever ·/g, f => read(f)));
+  none(found(old, /dashed arrows for off-ball|arrows for passes and runs|player tokens into position/gi, f => read(f)));
+  for (const f of old) {
+    const s = read(f), slug = f.split('-tactics-board')[0], faq = [...s.matchAll(/<div class="faq-item">\s*<h3>([^<]*)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [m[1], m[2]].map(t => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/&#39;/g, "'").trim()));
+    if (slug !== '5-a-side') assert(s.includes(`dashed arrows for ${runs[slug] || 'runs'}`), `${f}: what a dashed arrow is`);
+    const told = JSON.parse(s.match(/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(g => g['@type'] === 'FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]);
+    assert(faq.length >= 3 && told.length === faq.length, `${f}: ${told.length} questions for a search engine, ${faq.length} on the page`); for (const [i, [q, a]] of faq.entries()) if (/free|offline|draw/i.test(q)) assert(told[i][1] === a, `${f}: two answers to "${q}"\n${told[i][1]}\n${a}`);
+  }
 });
 
 // ── (n) the right English for each sport ────────────────────────────────────
