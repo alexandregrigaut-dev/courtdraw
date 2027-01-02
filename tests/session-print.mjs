@@ -130,7 +130,7 @@ test('more blocks go on a second page, and none is cut in two', async () => {
 test('the picture is for a printer: light ground, and the teams and lines differ without colours', async () => {
   const { ctx, sheet } = await printed({ ...FOOTBALL, plays: [...FOOTBALL.plays, ...VOLLEYBALL.plays] });
   const got = await sheet.evaluate(async () => { const out = [];
-    for (const svg of document.querySelectorAll('main svg')) {
+    for (const svg of document.querySelectorAll('main figure svg')) {
       const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number), copy = svg.cloneNode(true); copy.setAttribute('width', w); copy.setAttribute('height', h);
       const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy)); await img.decode();
       const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0);
@@ -144,19 +144,50 @@ test('every court has a light picture that shows all of it, and the labels can b
   const { ctx, page } = await open('computer'); await list(page); await page.waitForFunction(() => window.printSession);
   const ids = await page.evaluate(() => { const plays = COURTS.map((c, i) => ({ id: 100 + i, name: c.id, courtId: c.id, positions: 2, objects: [], tokens: getDefaultTokensForCourt(c.id) })); state.savedTactics = plays; window.onPaper = { name: 'Courts', plays: plays.map(p => ({ tacticId: p.id, duration: 5 })) }; return plays.map(p => p.name); });
   const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(() => exportSessionPDF(onPaper))]); await sheet.locator('main li').first().waitFor(); await onPaper(sheet);
-  const bad = await sheet.evaluate(ids => [...document.querySelectorAll('main svg')].flatMap((svg, i) => {
+  const bad = await sheet.evaluate(ids => [...document.querySelectorAll('main figure svg')].flatMap((svg, i) => {
     const out = [], box = svg.getAttribute('viewBox').split(' ').map(Number), all = [...svg.querySelectorAll('rect,line,circle,ellipse,path,text')].filter(e => !e.closest('defs,clipPath') && !e.hasAttribute('clip-path'));
     for (const e of all) { const b = e.getBBox(); if (b.x < box[0] - 3 || b.y < box[1] - 3 || b.x + b.width > box[0] + box[2] + 3 || b.y + b.height > box[1] + box[3] + 3) { out.push(`${ids[i]}: ${e.tagName} is cut`); break; } }
     for (const e of all) for (const a of ['fill', 'stroke']) { const c = e.getAttribute(a); if (c && !['none', '#fff', '#9f1d1d', '#1e3a8a', '#0a1628', '#7f8da0', '#b6c0cd'].includes(c)) out.push(`${ids[i]}: ${a} ${c}`); }
     const px = svg.getScreenCTM().a, low = Math.min(...[...svg.querySelectorAll('circle + text')].map(t => Number(t.getAttribute('font-size')) * px * 0.75)); if (low < 4) out.push(`${ids[i]}: labels of ${low.toFixed(1)} pt`);
     return out; }), ids);
-  same(bad, [], 'courts'); same(await sheet.locator('main svg').count(), ids.length, 'pictures'); await ctx.close();
+  same(bad, [], 'courts'); same(await sheet.locator('main figure svg').count(), ids.length, 'pictures'); await ctx.close();
 });
 const walk = (id, n) => ({ ...own(id, `Play in ${n}`, 'basketball_half'), notes: 'Slowly first. Then at full speed.', phases: Array.from({ length: n }, (_, i) => ({ objects: i ? [] : [{ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[400, 200], [450, 320]] }], tokens: [{ team: 'blue', label: '1', pct: [0.35 + i * 0.08, 0.5] }, { team: 'red', label: '2', pct: [0.5, 0.3] }, { team: 'ball', label: '', pct: [0.37 + i * 0.08, 0.5] }] })) });
 test('a play in two steps shows both, a longer one is one picture with every way', async () => {
   const { ctx, sheet } = await printed({ id: 4, ts: 4, name: 'Steps', plays: [{ tacticId: 21, duration: 5 }, { tacticId: 22, duration: 5 }] }, { storage: { courtdraw_tactics_guest: JSON.stringify([walk(21, 2), walk(22, 4)]) } });
   const got = await sheet.evaluate(() => [...document.querySelectorAll('main li')].map(li => [li.querySelectorAll('svg').length, [...li.querySelectorAll('figcaption')].map(f => f.textContent), li.querySelectorAll('[marker-end]').length, li.querySelector('.say p').textContent]));
-  same(got, [[2, ['1', '2'], 1, 'Slowly first. Then at full speed.'], [1, [], 3, 'Slowly first. Then at full speed.']], 'steps'); await onPaper(sheet); await ctx.close();
+  same(got, [[2, ['Step 1', 'Step 2'], 1, 'Slowly first. Then at full speed.'], [1, [], 3, 'Slowly first. Then at full speed.']], 'steps'); await onPaper(sheet); await ctx.close();
+});
+test('passes and shots have small numbers in the order of the steps, one alone has none, and no number lies on a player', async () => {
+  const many = { id: 6, ts: 6, name: 'Numbers', plays: LIBRARY.map(p => ({ libraryId: p.id, duration: 5 })) }, { ctx, sheet } = await printed(many); await onPaper(sheet);
+  const got = await sheet.evaluate(() => [...document.querySelectorAll('main li')].map(li => { const all = [...li.querySelectorAll('.no')].map(g => { const c = g.querySelector('circle'), b = c.getBoundingClientRect(); return { n: Number(g.textContent), x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r'), pt: g.querySelector('text').getAttribute('font-size') * b.width / 2 / c.getAttribute('r') * 0.75 }; });
+    const men = [...li.querySelectorAll('figure svg > circle')].filter(c => c.nextElementSibling?.tagName === 'text').map(c => ['cx', 'cy', 'r'].map(a => +c.getAttribute(a))); return { all, men }; }));
+  const bad = []; LIBRARY.forEach((p, i) => { const ways = p.objects.filter(o => o.type === 'arrow'), { all, men } = got[i], want = ways.length > 1 ? ways.map((_, k) => k + 1) : []; if (JSON.stringify(all.map(a => a.n)) !== JSON.stringify(want)) bad.push(`${p.id}: ${all.map(a => a.n)}`);
+    all.forEach((a, k) => { const pts = ways[k].points, line = Math.min(...pts.slice(1).map((b, j) => { const q = pts[j], l = (b[0] - q[0]) ** 2 + (b[1] - q[1]) ** 2, t = Math.max(0, Math.min(1, ((a.x - q[0]) * (b[0] - q[0]) + (a.y - q[1]) * (b[1] - q[1])) / l)); return Math.hypot(q[0] + t * (b[0] - q[0]) - a.x, q[1] + t * (b[1] - q[1]) - a.y); })); if (line > a.r + 13) bad.push(`${p.id}: ${a.n} is not at its line`); if (a.pt < 3.6) bad.push(`${p.id}: ${a.n} has ${a.pt.toFixed(1)} pt`);
+      const d = Math.hypot(a.x - pts[0][0], a.y - pts[0][1]), e = Math.hypot(a.x - pts.at(-1)[0], a.y - pts.at(-1)[1]); if (d > e + 12) bad.push(`${p.id}: ${a.n} stands at the end`);
+      for (const [x, y, r] of men) if (Math.hypot(x - a.x, y - a.y) < (r + a.r) * 0.8) bad.push(`${p.id}: ${a.n} on a player`); for (const b of all.slice(k + 1)) if (Math.hypot(b.x - a.x, b.y - a.y) < (a.r + b.r) * 0.85) bad.push(`${p.id}: ${a.n} on ${b.n}`); }); });
+  same(bad, [], 'numbers'); await ctx.close();
+});
+test('a play in steps counts on from one step to the next', async () => {
+  const at = (x, y) => [{ team: 'blue', label: '1', pct: [x / 1000, y / 600] }, { team: 'red', label: '2', pct: [0.5, 0.3] }], pass = (a, b, more) => ({ type: 'arrow', color: '#fbbf24', lineWidth: 3, points: [a, b], ...more }), first = pass([300, 300], [500, 200]), second = pass([500, 200], [450, 420]), shot = pass([450, 420], [150, 300], { lineWidth: 6 });
+  const two = { ...own(31, 'Two', 'basketball_half'), phases: [{ objects: [first], tokens: at(300, 300) }, { objects: [second, shot], tokens: at(450, 420) }] }, three = { ...own(32, 'Three', 'basketball_half'), phases: [{ objects: [first], tokens: at(300, 300) }, { objects: [first, second], tokens: at(300, 300) }, { objects: [shot], tokens: at(300, 300) }] };
+  const { ctx, sheet } = await printed({ id: 7, ts: 7, name: 'Steps', plays: [{ tacticId: 31, duration: 5 }, { tacticId: 32, duration: 5 }, { tacticId: 33, duration: 5 }] }, { storage: { courtdraw_tactics_guest: JSON.stringify([two, three, { ...own(33, 'One pass', 'basketball_half') }]) } });
+  same(await sheet.evaluate(() => [...document.querySelectorAll('main li')].map(li => [...li.querySelectorAll('figure svg')].map(s => [...s.querySelectorAll('.no')].map(g => g.textContent).join()))), [['1', '2,3'], ['1,2,3'], ['']], 'numbers'); same(await sheet.evaluate(() => [...document.querySelectorAll('.k')].map(k => k.textContent)), ['Pass', 'Run', 'Shot', 'Your team', 'The others'], 'what it means'); await ctx.close();
+});
+test('one line says what the lines and the players mean, only what is on the page', async () => {
+  const words = async (s, o) => { const { ctx, sheet } = await printed(s, o); await onPaper(sheet); const got = await sheet.evaluate(() => ({ key: [...document.querySelectorAll('.k')].map(k => k.textContent), high: document.querySelector('footer')?.getBoundingClientRect().height || 0, wide: document.querySelector('footer')?.scrollWidth || 0, by: !!document.querySelector('.by'), strokes: [...document.querySelectorAll('figure [marker-end]')].map(p => [p.getAttribute('stroke-dasharray') ? 'run' : 'ball', p.getAttribute('stroke-width')].join(' ')) })); await ctx.close(); return got; };
+  const f = await words(FOOTBALL, { plan: null }); same([f.key, f.by, [...new Set(f.strokes)].sort()], [['Pass', 'Run', 'Shot', 'Your team', 'The others'], true, ['ball 4.5', 'ball 7.5', 'run 4.5']], 'football'); assert(f.high / MM <= 7 && f.wide <= 190 * MM + 1, `${f.high / MM} mm, more than one line`);
+  same((await words(VOLLEYBALL)).key.slice(0, 3), ['Ball', 'Run', 'Attack'], 'volleyball'); same((await words(TENNIS)).key.slice(0, 3), ['Ball', 'Run', 'Shot'], 'tennis');
+  const mix = await words({ ...FOOTBALL, plays: LIBRARY.filter((p, i, all) => all.findIndex(q => q.courtId.split('_')[0] === p.courtId.split('_')[0]) === i).map(p => ({ libraryId: p.id, duration: 5 })) }, { plan: null }); assert(mix.key[0] === 'Pass / Ball' || mix.key[0] === 'Ball / Pass', mix.key.join()); assert(mix.wide <= 190 * MM + 1, `${mix.wide}`);
+  same((await words({ ...FOOTBALL, plays: FOOTBALL.plays.filter(p => p.kind) })).key, [], 'without a drawing');
+});
+test('where a quarter of the last page is free there are two lines to write on, and it stays the same number of pages', async () => {
+  const lines = FOOTBALL.plays.filter(p => p.kind), plays = [...FOOTBALL.plays, ...VOLLEYBALL.plays, ...TENNIS.plays].filter(p => p.libraryId); let seen = 0;
+  for (const [n, some] of [[1, 3], [2, 1], [2, 3], [3, 0], [3, 2], [5, 2], [6, 0], [7, 1], [8, 1], [11, 1]]) { const what = `${n} plays, ${some} lines`, { ctx, sheet } = await printed({ ...FOOTBALL, plays: [...lines.slice(0, some), ...plays.slice(0, n)] }); await onPaper(sheet);
+    const got = await sheet.evaluate(() => ({ high: document.querySelector('main').getBoundingClientRect().height, write: [...document.querySelectorAll('.write p')].map(p => [p.textContent, p.querySelector('i').getBoundingClientRect().width > 400, p.getBoundingClientRect().height > 45]) })); if (got.write.length) seen++;
+    if (n <= 6) { const free = 259 - got.high / MM + (got.write.length ? 31 : 0); assert(got.high / MM <= 251, `${what}: ${got.high / MM} mm`); if (free > 75) assert(got.write.length, `${what}: ${free} mm are free`); if (free < 55) assert(!got.write.length, `${what}: only ${free} mm`); } if (got.write.length) same(got.write, [['Who was there', true, true], ['Next time', true, true]], what);
+    if (browser.browserType().name() === 'chromium') for (const f of ['A4', 'Letter']) { const all = await pagesOf(sheet, f); await sheet.addStyleTag({ content: '.write{display:none!important}' }); same(all, await pagesOf(sheet, f), `${what}, ${f}`); await sheet.evaluate(() => document.querySelector('style:last-of-type').remove()); if (n <= 6) same(all, 1, `${what}: pages on ${f}`); } await ctx.close(); }
+  assert(seen >= 3, `only ${seen} with lines`);
 });
 test('what a coach typed stays text, and a play that is gone keeps its line', async () => {
   const { ctx, sheet } = await printed({ id: 5, ts: 5, name: '<img src=x onerror=alert(1)>', plays: [{ kind: 'own', name: '<b>Bold</b>', duration: 5, note: '<script>1</script>' }, { tacticId: 999, duration: 5 }] });
@@ -164,7 +195,7 @@ test('what a coach typed stays text, and a play that is gone keeps its line', as
 });
 test('without Pro it prints the same page, with one small line of ours; with Pro there is none', async () => {
   for (const plan of [null, 'isPro', 'isClub']) { const { ctx, page } = await open('computer', { sessions: [TENNIS], plan }); await page.waitForFunction(() => window.sessionBuilder || withSessionScript(() => {}) || true); await page.waitForFunction(() => window.printSession);
-    const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(s => exportSessionPDF(s), TENNIS)]); await sheet.locator('main li').first().waitFor(); same([await sheet.locator('main li').count(), await sheet.locator('footer').count()], [6, plan ? 0 : 1], `${plan}`); await onPaper(sheet); const high = await sheet.evaluate(() => document.querySelector('main').getBoundingClientRect().height) / MM; assert(high <= 255, `${high} mm`); await ctx.close(); }
+    const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(s => exportSessionPDF(s), TENNIS)]); await sheet.locator('main li').first().waitFor(); same([await sheet.locator('main li').count(), await sheet.locator('.by').count()], [6, plan ? 0 : 1], `${plan}`); await onPaper(sheet); const high = await sheet.evaluate(() => document.querySelector('main').getBoundingClientRect().height) / MM; assert(high <= 255, `${high} mm`); await ctx.close(); }
 });
 for (const size of ['smallest phone', 'iPhone', 'iPad', 'Duo']) test(`the page before printing fits the screen: ${size}`, async () => {
   const { ctx, sheet } = await printed(VOLLEYBALL, { size }); const got = await sheet.evaluate(() => ({ wide: document.documentElement.scrollWidth, screen: innerWidth, low: Math.min(...[...document.querySelectorAll('.bar button, .bar input')].map(b => b.offsetHeight)), out: [...document.querySelectorAll('svg, h2, .say p, .bar *')].filter(e => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth + 1; }).length }));
