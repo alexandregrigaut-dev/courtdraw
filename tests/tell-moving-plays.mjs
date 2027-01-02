@@ -50,7 +50,7 @@ export const getAdditionalUserInfo = none, browserLocalPersistence = {}, browser
 export class GoogleAuthProvider { setCustomParameters() {} }
 `;
 const { pageOf } = require(path.join(ROOT, 'scripts/play-pages-data.js'));
-const { WATCH, WATCH_FREE: SAID, ANIMATE, OWN } = await import(pathToFileURL(path.join(ROOT, 'scripts/plan-words.mjs')));
+const { WATCH, WATCH_FREE: SAID, MOVE_FREE, ANIMATE, OWN } = await import(pathToFileURL(path.join(ROOT, 'scripts/plan-words.mjs')));
 const WATCH_FREE = SAID.replace(/\d+(?= sports)/, new Set(createRequire(import.meta.url)('../tactics-library.js').map(p => p.sport)).size);
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), NUMBER = String(require(path.join(ROOT, 'tactics-library.js')).length), SPORTS = new Set(require(path.join(ROOT, 'tactics-library.js')).map(p => p.sport)).size, watch = WATCH.replace(/\d+/, NUMBER);
 const same = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}`);
@@ -78,10 +78,10 @@ const upTo = async (page, what, ms) => page.waitForFunction(what, null, { timeou
 const TABLES = ['index.html', 'basketball-tactics-board/index.html', 'football-tactics-board/index.html', 'pe-teachers/index.html'];
 test('the Free list says watch, the Pro list says animate, with the same words in every table', () => {
   for (const f of TABLES) { const lists = [...read(f).matchAll(/<ul[^>]*>([\s\S]*?)<\/ul>/g)].map(m => m[1]), free = lists.find(l => /3 saved plays/.test(l)), pro = lists.find(l => /Unlimited save/.test(l));
-    assert(free.includes(`<li>${WATCH_FREE}</li>`) && !free.includes(ANIMATE) && !free.includes(watch), `${f}, Free: ${free}`); assert(pro.includes(`<li>${ANIMATE}</li>`) && pro.includes(`<li>${watch}</li>`), `${f}, Pro: ${pro}`); }
+    assert(free.includes(`<li>${WATCH_FREE}</li>`) && free.includes(`<li>${MOVE_FREE}</li>`) && !free.includes(ANIMATE) && !free.includes(watch), `${f}, Free: ${free}`); assert(pro.includes(`<li>${ANIMATE}</li>`) && pro.includes(`<li>${watch}</li>`), `${f}, Pro: ${pro}`); }
   const plans = read('index.html').match(/const PLAN_CONFIG = \{[\s\S]*?clubMember/)[0], [, free, pro] = plans.match(/free: \{[\s\S]*?features: \[(.*?)\][\s\S]*?pro: \{[\s\S]*?features: \[(.*?)\]/);
-  assert(free.includes(`'${WATCH_FREE}'`) && pro.includes(`'${watch}'`) && pro.includes(`'${ANIMATE}'`), 'the list for signed-in people');
-  const guide = read('guides/free-vs-pro-tactics-board-comparison/index.html'); assert(guide.includes(`<tr><td>Watch ready-made plays move, step by step</td><td>2 plays in each of ${SPORTS} sports</td><td>All ${NUMBER} plays</td></tr>`) && /<tr><td>Animate your own plays<\/td><td>—<\/td><td>Up to 5 steps<\/td><\/tr>/.test(guide), 'the table of the guide');
+  assert(free.includes(`'${WATCH_FREE}'`) && free.includes(`'${MOVE_FREE}'`) && pro.includes(`'${watch}'`) && pro.includes(`'${ANIMATE}'`), 'the list for signed-in people');
+  const guide = read('guides/free-vs-pro-tactics-board-comparison/index.html'); assert(guide.includes(`<tr><td>Watch ready-made plays move, step by step</td><td>2 plays in each of ${SPORTS} sports</td><td>All ${NUMBER} plays</td></tr>`) && /<tr><td>Your own plays move<\/td><td>One play, 2 steps<\/td><td>All your plays, up to 5 steps<\/td><\/tr>/.test(guide), 'the table of the guide');
 });
 test('the questions and their data say the same', () => {
   const html = read('index.html'), text = html.match(/<summary>What is free\?<\/summary><p>(.*?)<\/p>/)[1]; assert(text.includes(`${NUMBER} ready-made plays`) && text.includes(`2 plays in each of ${SPORTS} sports move, step by step`), text);
@@ -96,7 +96,7 @@ test('every page of a sport uses the short words', async () => {
   const { AD } = await import(pathToFileURL(path.join(ROOT, 'scripts/ad-pages.mjs'))), table = Object.values(AD).map(a => a.file);
   const pages = fs.readdirSync(ROOT).filter(d => /-tactics-board$/.test(d) && !/^(basketball|football|5-a-side)-/.test(d)); assert(pages.length > 28, `${pages.length} pages`);
   // The pages with a table of the plans have it there.
-  for (const p of pages) assert(read(`${p}/index.html`).includes(table.includes(`${p}/index.html`) ? `<li>${ANIMATE}</li>` : `With Pro you ${ANIMATE[0].toLowerCase()}${ANIMATE.slice(1)}.`), p);
+  for (const p of pages) assert(read(`${p}/index.html`).includes(table.includes(`${p}/index.html`) ? `<li>${ANIMATE}</li>` : 'One play of your own moves for free, in two steps. With Pro all your own plays move, in up to 5 steps.'), p);
 });
 test('the number in the new words is counted too', async () => {
   const { counted } = await import(pathToFileURL(path.join(ROOT, 'scripts/sync-plays.mjs'))), few = Array.from({ length: 7 }, (_, i) => ({ sport: `s${i % 3}` }));
@@ -146,12 +146,12 @@ test('"Play again" on the homepage is counted, and only by a press', async () =>
 });
 
 // ── The app ──
-const TITLE = 'Animate Your Own Plays', TEXT = 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.';
+const TITLE = 'Animate All Your Own Plays', TEXT = 'Draw your play in up to 5 steps and watch it run. Show it to your team on your phone, tablet or computer.';
 const own = page => page.evaluate(() => { const p = state.tokenPositions[1].pct; p[0] += .04; renderTokensFromState(); });
 // Up to 8 s: WebKit without a screen now and then draws a page about once a second.
 const moves = async (page, now, was) => { for (let k = 0; k < 80 && await now() === was; k++) await page.waitForTimeout(100); assert(await now() !== was, 'it does not move'); };
 const preview = page => page.evaluate(() => { const m = document.getElementById('modal-feature-preview'), s = m.querySelector('.fp-play svg'), g = s && [...s.querySelectorAll('[data-t]')].map(x => x.getAttribute('transform')); return { open: m.classList.contains('open'), title: document.getElementById('fp-title').textContent, text: document.getElementById('fp-desc').textContent, icon: !!document.getElementById('fp-icon').getClientRects().length, svg: !!s && s.getBoundingClientRect().width > 100, at: g }; });
-for (const [way, act, source] of [['the play button', () => toggleAnimation(), 'feature:animation'], ['"+ Phase"', () => addPhase(), 'phase_animation']]) test(`${way} of a free coach opens a play that moves, then the paywall about animation`, async () => {
+for (const [way, act, source] of [['the line under a shared play', () => showFeaturePreview('animation', '', 'shared_play'), 'shared_play']]) test(`${way} of a free coach opens a play that moves, then the paywall about animation`, async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await own(page); await page.evaluate(act); await page.waitForFunction(() => document.querySelector('.fp-play svg'));
   const a = await preview(page); same([a.open, a.title, a.text, a.icon, a.svg], [true, TITLE, TEXT, false, true], 'the preview'); await moves(page, async () => JSON.stringify((await preview(page)).at), JSON.stringify(a.at));
   await page.locator('#modal-feature-preview .fp-cta').tap(); await page.waitForFunction(() => document.getElementById('modal-paywall').classList.contains('open')); same((await events(page, 'paywall_shown')).map(e => e.source), [source], 'the source');
@@ -163,7 +163,7 @@ for (const theme of ['dark', 'light']) test(`the preview and its paywall fit eve
     await page.evaluate(() => skipFeaturePreview()); await page.waitForTimeout(250); const wide = await page.evaluate(() => [...document.querySelectorAll('#modal-paywall .modal-sheet, #modal-paywall .pw-cell, #paywall-hero-title')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + .5).map(e => e.className || e.id)); assert(!wide.length, `${size}: too wide: ${wide}`); await ctx.close(); }
 });
 test('a press on the moving play stops it, another one lets it go on; reduced motion starts still', async () => {
-  const at = async p => JSON.stringify((await preview(p)).at), go = async still => { const o = await open('computer', '/app?court=basketball_half', { still }); await o.page.evaluate(() => showFeaturePreview('phases')); await o.page.waitForFunction(() => document.querySelector('.fp-play svg')); return o; };
+  const at = async p => JSON.stringify((await preview(p)).at), go = async still => { const o = await open('computer', '/app?court=basketball_half', { still }); await o.page.evaluate(() => showFeaturePreview('animation')); await o.page.waitForFunction(() => document.querySelector('.fp-play svg')); return o; };
   let { ctx, page } = await go(false); const b = page.locator('#fp-play'); await page.waitForTimeout(900); same(await b.getAttribute('aria-label'), 'Pause', 'its name'); await b.click(); const a = await at(page); await page.waitForTimeout(500); same(await at(page), a, 'it goes on'); same(await b.getAttribute('aria-label'), 'Play', 'its name'); await b.click(); await moves(page, () => at(page), a); await ctx.close();
   ({ ctx, page } = await go(true)); const c = await at(page); await page.waitForTimeout(1200); same(await at(page), c, 'it moves by itself'); await ctx.close();
 });

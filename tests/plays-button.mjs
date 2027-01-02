@@ -134,18 +134,18 @@ test('the use of a button is counted with its name, after consent only', async (
 });
 
 // ── The paywall ──
-const COURTS_TILE = 'WIDE 🏟 All 38 courts', WATCH = `WIDE 👀 Watch all ${NUMBER} plays move`, ANIMATE = 'WIDE ▶️ Animate your own plays', SMALL = [`Change all ${NUMBER} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saves', 'Clean pictures and PDF'], PUBLISH = 'Publish to the library';
+const COURTS_TILE = 'WIDE 🏟 All 38 courts', WATCH = `WIDE 👀 Watch all ${NUMBER} plays move`, ANIMATE = 'WIDE ▶️ All your own plays move', SMALL = [`Change all ${NUMBER} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited trainings', 'All 20 ready-made PE lessons', 'Unlimited saves', 'Clean pictures and PDF'], PUBLISH = 'Publish to the library';
 const wall = page => page.evaluate(() => { const cells = [...document.querySelectorAll('#modal-paywall .pw-cell')].filter(c => c.getClientRects().length).map(c => { const b = c.getBoundingClientRect(); return { name: c.querySelector('.pw-feat').innerText.trim(), wide: b.width > c.parentNode.clientWidth * .8, t: b.top, l: b.left }; }), small = cells.filter(c => !c.wide).length;
   return { title: document.getElementById('paywall-hero-title').textContent, why: document.getElementById('paywall-reason').textContent, list: [...cells].sort((a, b) => a.t - b.t || a.l - b.l).map(c => (c.wide ? 'WIDE ' : '') + c.name), read: cells.map(c => (c.wide ? 'WIDE ' : '') + c.name), even: small % 2 === 0, also: !!document.getElementById('pw-also').getClientRects().length }; });
 const WALLS = {
   'the Upgrade button': [() => openPaywall(null, 'upgrade_badge'), 'Every Court, and Plays That Move', []],
-  'a locked court': [() => openCourtPaywall('Basketball', 'ice_hockey'), 'Unlock Ice Hockey', []],
-  'the play button': [() => { showFeaturePreview('animation'); skipFeaturePreview(); }, 'Animate Your Own Plays', 'animation'],
-  'the play window': [() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }, 'Animate Your Own Plays', 'animation'],
-  'a play in steps to share': [() => openPaywall('Sharing a play with more than one phase is a Pro feature.', 'share_phases'), 'Animate Your Own Plays', 'animation'],
+  'a locked court': [() => openCourtPaywall('Basketball', 'ice_hockey'), 'Draw on the Ice Hockey Court', []],
+  'the play button': [() => { showFeaturePreview('animation'); skipFeaturePreview(); }, 'Animate All Your Own Plays', 'animation'],
+  'the play window': [() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }, 'Animate All Your Own Plays', 'animation'],
+  'a third step': [() => askForSteps(3), 'Step 3 comes with Pro', 'animation'],
   'the saves': [() => openPaywall('You have used all 3 free saves.', 'save_cap'), 'Save as Many Plays as You Like', 'Unlimited saves'],
   'a video': [() => { showFeaturePreview('video', 'This is a Pro feature, with a sentence of its own.'); skipFeaturePreview(); }, 'Draw on Match Video and Photos', 'Draw on match video and photos'],
-  'a session': [() => { showFeaturePreview('session', 'This is a Pro feature, with a sentence of its own.'); skipFeaturePreview(); }, 'Plan the Whole Season', 'Unlimited training sessions'],
+  'a session': [() => showFeaturePreview('session'), 'Plan the Whole Season', 'Unlimited trainings'],
   'a clip': [() => { exportClip(); skipFeaturePreview(); }, 'Save Your Play as a Video', 'Save a play as a video clip'],
   'a print': [() => { exportPDF(); skipFeaturePreview(); }, 'Clean Pictures and PDF', 'Clean pictures and PDF'],
   'the notes': [() => { showFeaturePreview('tags', 'This is a Pro feature, with a sentence of its own.'); skipFeaturePreview(); }, 'Notes, Tags and Ratings', 'Notes, tags and ratings'],
@@ -156,10 +156,10 @@ for (const [from, [act, title, first]] of Object.entries(WALLS)) test(`the paywa
     same(w.list, want, 'the list'); same(w.read, want, 'the order for a screen reader'); assert(w.even, 'an empty place'); same(w.also, !w.list.includes(PUBLISH), 'the library is named once'); assert(!/undefined|null/.test(w.why) && w.why.length > 20, w.why);
     const wide = await page.evaluate(() => [...document.querySelectorAll('#modal-paywall .modal-sheet, #modal-paywall .pw-cell, #paywall-hero-title')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + .5).map(e => e.className || e.id)); assert(!wide.length, `${size}: too wide: ${wide}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
 });
-function around(first) { const icon = { 'Unlimited saves': '💾', 'Draw on match video and photos': '📹', 'Unlimited training sessions': '📅', 'Save a play as a video clip': '🎬', 'Clean pictures and PDF': '🖨', 'Notes, tags and ratings': '📝' }[first], rest = SMALL.filter(x => x !== first); return [`WIDE ${icon} ${first}`, COURTS_TILE, WATCH, ANIMATE, ...rest, ...(rest.length % 2 ? [PUBLISH] : [])]; }
+function around(first) { const icon = { 'Unlimited saves': '💾', 'Draw on match video and photos': '📹', 'Unlimited trainings': '📅', 'Save a play as a video clip': '🎬', 'Clean pictures and PDF': '🖨', 'Notes, tags and ratings': '📝' }[first], rest = SMALL.filter(x => x !== first); return [`WIDE ${icon} ${first}`, COURTS_TILE, WATCH, ANIMATE, ...rest, ...(rest.length % 2 ? [PUBLISH] : [])]; }
 test('a locked court is named, tapped in the list or drawn on', async () => {
-  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => { openCourtPicker(); }); await page.locator('.court-card', { hasText: 'Padel' }).first().tap(); let w = await wall(page); same(w.title, 'Unlock Padel', 'from the list'); assert(/Basketball/.test(w.why) && /Cancel before the trial ends and you pay nothing\./.test(w.why), w.why); same((await events(page, 'paywall_shown')).at(-1).attempted_court, 'padel', 'the event');
-  await page.evaluate(() => { closeModal('modal-paywall'); closeModal('modal-court-picker'); switchCourt('tennis_singles', false); }); await page.evaluate(() => { state.courtId = 'tennis_singles'; openCourtPaywall('Basketball'); }); same((await wall(page)).title, 'Unlock Tennis (Singles)', 'from the board'); await ctx.close();
+  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => { openCourtPicker(); }); await page.locator('.court-card', { hasText: 'Padel' }).first().tap(); let w = await wall(page); same(w.title, 'Draw on the Padel Court', 'from the list'); same(w.why, 'Basketball stays yours, free. Pro opens padel and all other courts.', 'the text'); same((await events(page, 'paywall_shown')).at(-1).attempted_court, 'padel', 'the event');
+  await page.evaluate(() => { closeModal('modal-paywall'); closeModal('modal-court-picker'); switchCourt('tennis_singles', false); }); await page.evaluate(() => { state.courtId = 'tennis_singles'; openCourtPaywall('Basketball'); }); same((await wall(page)).title, 'Draw on the Tennis Singles Court', 'from the board'); await ctx.close();
 });
 test('the large tile shows a small play that moves, a press stops it, and it ends with the window', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => openPaywall(null, 'upgrade_badge')); const box = page.locator('#modal-paywall .pw-play'), at = () => box.evaluate(e => [...e.querySelectorAll('[data-t]')].map(x => x.getAttribute('transform')).join()); await page.waitForFunction(() => document.querySelector('.pw-play svg')); const a = await at(); for (let k = 0; k < 80 && await at() === a; k++) await page.waitForTimeout(100); assert(await at() !== a, 'it does not move'); // up to 8 s: WebKit without a screen draws slowly now and then
@@ -170,7 +170,7 @@ test('Clip has a preview of its own, about the video', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => exportClip()); same(await page.textContent('#fp-title'), 'Save Your Play as a Video', 'the title'); assert(!/watermark|PNG/i.test(await page.textContent('#fp-desc')), 'the text'); await page.waitForFunction(() => document.querySelector('.fp-play svg')); await page.evaluate(() => skipFeaturePreview()); same((await events(page, 'paywall_shown')).at(-1).source, 'feature:clip', 'the source'); await ctx.close();
 });
 test('a click on a plan says which window it came from', async () => {
-  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }); await page.locator('#modal-paywall .pw-cta-primary').first().tap(); same((await events(page, 'upgrade_cta_click')).map(e => [e.plan, e.source]), [['proMonthly', 'play_window']], 'the event'); await ctx.close();
+  const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await page.evaluate(() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }); await page.locator('#modal-paywall .pw-cta-primary').first().tap(); same((await events(page, 'upgrade_cta_click')).map(e => [e.plan, e.source]), [['proYearly', 'play_window']], 'the event'); await ctx.close();
 });
 let passed = 0, failed = 0;
 const wanted = tests.filter(t => t.name.toLowerCase().includes((process.argv[2] || '').toLowerCase()));

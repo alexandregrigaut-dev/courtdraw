@@ -66,9 +66,9 @@ test('it promises only what the app does', () => {
   assert(!/every sport you teach|every sport|all sports|in a minute|60 seconds|free forever/i.test(s + page().match(/<head>[\s\S]*?<\/head>/)[0]), 'a promise that is too large');
   assert(/press Full screen/.test(s) && !/part of the Club plan/.test(s), 'the full screen is for everybody');
   const free = +app().match(/FREE_SAVES\s*=\s*(\d+)/)[1]; assert(free === 3 && /[Tt]hree plays are free/.test(s), 'the number of free plays');
-  assert(/opened it once on that device/.test(s), 'without internet: only after a first time'); assert(/play with one step/.test(s), 'which plays can be shared free');
+  assert(/opened it once on that device/.test(s), 'without internet: only after a first time'); assert(/share your plays by link, also the one that moves for free/.test(s), 'which plays can be shared free');
   assert(!/\b(teachers?|schools?) (say|love|trust)|[“”]|\d+ (teachers|schools)/i.test(s), 'a quote or a number');
-  assert(!/\b(practice|training|squad|center|centre|defen[cs]e)\b/i.test(s.replace(/<[^>]+>/g, '').replace(/Ready-Made Plays[\s\S]*?Teaching a Sport/, '')), 'a word that is only right in one country, or for a club');
+  assert(!/\b(practice|training|squad|center|centre|defen[cs]e)\b/i.test(s.replace(/<[^>]+>/g, '').replace(/Ready-Made Plays[\s\S]*?Teaching a Sport/, '').replace(/1 training: plan your lesson|Unlimited trainings/g, '')), 'a word that is only right in one country, or for a club');
 });
 
 test('six plays from at least five sports, each with its sport', () => {
@@ -76,15 +76,15 @@ test('six plays from at least five sports, each with its sport', () => {
   assert(six.length === 6 && new Set(six.map(p => p.sport)).size >= 5, six.map(p => p.sport).join()); assert(six.every(p => !(p.phases || []).length), 'a play with several steps');
 });
 
-test('the price block is the one of the homepage, apart from the list under Pro and the words for a session', () => {
+test('the price block is the one of the homepage, apart from the list under Pro and the words for a training', () => {
   // The list under Pro is shorter here: the page stays as it is while the ads run.
-  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace(' id="pro-plan"', '').replace('/app?courts=pe"', '/app?courts=1"').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '').replace(/<li>1 (training )?session[^<]*<\/li>/, '');
+  const block = s => s.match(/<div class="switch"[\s\S]*?Cancel anytime\.<\/p>/)[0].replace(/href="\/?login/g, 'href="/login').replace(' id="pro-plan"', '').replace('/app?courts=pe"', '/app?courts=1"').replace(/<li>All \d+ courts<\/li>[\s\S]*?<\/ul>/, '').replace(/<li>1 training[^<]*<\/li>/, '');
   assert(block(page()) === block(read('index.html')), 'they differ: run node scripts/sync-plays.mjs'); assert(!/["']login\.html/.test(page()), 'an address that is wrong in this folder');
   assert(page().match(/const PRICING = \{[\s\S]*?\};/)[0] === read('index.html').match(/const PRICING = \{[\s\S]*?\};/)[0], 'the amounts');
 });
 
-test('one session is free, Pro has no limit, in the words of a teacher', () => {
-  const pro = [...main().matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1]), at = pro.findIndex(l => /^All \d+ courts$/.test(l)); assert(at >= 0 && pro[at + 2] === 'Unlimited sessions' && pro[2] === '1 session: plan your lesson, start it on court, send it by link', pro.join(' | '));
+test('one training is free, Pro has no limit, in the words of a teacher', () => {
+  const pro = [...main().matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1]), at = pro.findIndex(l => /^All \d+ courts$/.test(l)); assert(at >= 0 && pro[at + 2] === 'Unlimited trainings' && pro[2] === '1 training: plan your lesson, start it on court, send it by link', pro.join(' | '));
 });
 
 test('the page is linked: sitemap, homepage, guide, and its address without a slash', () => {

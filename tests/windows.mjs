@@ -90,7 +90,7 @@ async function appReady(page) {
 }
 
 const WINDOWS = ['modal-court-picker', 'modal-save-quick', 'modal-library', 'modal-session', 'modal-free-tools', 'modal-follow', 'modal-share', 'modal-pro-upgrade', 'modal-paywall', 'modal-welcome',
-  'modal-confirm', 'modal-feature-preview', 'pwa-ios-modal', 'community-library-modal'];
+  'modal-confirm', 'modal-free-play', 'modal-feature-preview', 'pwa-ios-modal', 'community-library-modal'];
 const show = (page, id) => page.evaluate((id) => {
   const own = { 'modal-court-picker': () => openCourtPicker(), 'modal-library': () => openLibrary(), 'modal-paywall': () => openPaywall(), 'modal-free-tools': () => openFreeTools(), 'modal-session': () => openModal(id),
     'modal-feature-preview': () => showFeaturePreview('video', 'Video overlay is a Pro feature.'), 'community-library-modal': () => openCommunityLibrary() }[id];

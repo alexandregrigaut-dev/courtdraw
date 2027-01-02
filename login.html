@@ -243,21 +243,28 @@
       .card { padding-top: 24px; }
       .card-header, .tabs { margin-bottom: 20px; }
     }
-    /* A plan was chosen: no way around the account. On a phone Google, both fields
-       and the button are in view without scrolling. */
+    /* A plan was chosen: no way around the account, and Google and the form on the first screen of a phone. */
     .with-plan [data-no-account], .with-plan .or-no-account { display: none; }
-    .with-plan .divider { margin: 12px 0; }
+    .with-plan .btn-google, .with-plan .btn-submit { min-height: 44px; }
+    .with-plan .btn-google + .divider { margin: 16px 0 8px; }
     @media (max-width: 480px) {
-      .with-plan body { padding-top: 12px; justify-content: flex-start; }
-      .with-plan .logo-wrap { margin-bottom: 10px; font-size: 1.2rem; }
-      .with-plan .logo-mark, .with-plan .logo-mark svg { width: 28px; height: 28px; }
-      .with-plan .card { padding: 16px 20px 20px; }
-      .with-plan .card-header { margin-bottom: 8px; }
-      .with-plan .card-header h1 { font-size: 1.35rem; margin-bottom: 4px; }
-      .with-plan .tabs, .with-plan .form-group, .with-plan .terms-row, .with-plan .remember-row { margin-bottom: 12px; }
-      .with-plan .tab { padding-top: 8px; }
-      .with-plan label { margin-bottom: 4px; }
-      .with-plan .forgot-link { margin-top: -6px; margin-bottom: 8px; }
+      .with-plan body { padding: 10px 12px; justify-content: flex-start; }
+      .with-plan body > #pc-bar { margin-left: -12px !important; margin-right: -12px !important; }   /* it was measured before the plan was read */
+      .with-plan body .logo-wrap { margin-bottom: 8px; font-size: 1.15rem; }
+      .with-plan body .logo-mark, .with-plan body .logo-mark svg { width: 28px; height: 28px; }
+      .with-plan .card { padding: 14px 16px 20px; }
+      .with-plan .card-header { margin-bottom: 12px; }
+      .with-plan .card-header h1 { font-size: 1.25rem; margin-bottom: 2px; }
+      .with-plan .card-header p { font-size: 0.8rem; line-height: 1.4; }
+      .with-plan .btn-google { padding: 9px 12px; }
+      .with-plan .btn-google + .divider { margin: 8px 0 2px; }
+      .with-plan .tabs { margin-bottom: 12px; }
+      .with-plan .form-group, .with-plan .terms-row { margin-bottom: 10px; }
+      .with-plan input[type="email"], .with-plan input[type="password"], .with-plan input[type="text"] { height: 44px; padding-top: 8px; padding-bottom: 8px; }
+      .with-plan .btn-submit { padding: 10px; }
+    }
+    @media (max-width: 480px) and (max-height: 650px) {
+      .with-plan .form-group label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     }
   </style>
 </head>
@@ -295,6 +302,37 @@
       <h1>Sign in or create an account</h1>
       <p>Sign in to open your saved plays and your plan.</p>
     </div>
+    <script>
+    // Somebody who comes with a plan (?checkout=): what it costs, here and now, before
+    // anything is loaded, so that nothing moves under a finger later. 'pro' is what a
+    // homepage button sends.
+    (function () {
+      const PLANS = new Map([['pro', 'proMonthly'], ['proMonthly', 'proMonthly'], ['proYearly', 'proYearly'], ['club', 'club']]);
+      const plan = window.__plan = PLANS.get(new URLSearchParams(location.search).get('checkout')) || null;
+      if (!plan) return;
+      // The trial is 7 days, as set in create-checkout-session.js.
+      const firstPayment = new Date(Date.now() + 7 * 86400000)
+        .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      // prices: made by scripts/sync-plays.mjs from the homepage (scripts/app-prices.mjs)
+      const priceOf = (() => {
+        const euro = {"proMonthly":"€6","proYearly":"€49","club":"€99"}, about = {"US":{"proMonthly":"$7","proYearly":"$59","club":"$109"},"GB":{"proMonthly":"£5","proYearly":"£45","club":"£85"},"AU":{"proMonthly":"A$10","proYearly":"A$89","club":"A$169"},"CA":{"proMonthly":"C$9","proYearly":"C$79","club":"C$149"},"NZ":{"proMonthly":"A$10","proYearly":"A$89","club":"A$169"}};
+        let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* euro */ }
+        const country = [
+            ['GB', /^(GB|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/],
+            ['US', /^(US\/.+|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Louisville|Indianapolis|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/],
+            ['CA', /^(Canada\/.+|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Halifax|Moncton|St_Johns|Whitehorse|Yellowknife|Iqaluit|Thunder_Bay|Glace_Bay|Goose_Bay))$/],
+            ['AU', /^Australia\//], ['NZ', /^(NZ|Pacific\/(Auckland|Chatham))$/]].find(c => c[1].test(zone));
+        return plan => euro[plan] + (country ? ` (about ${about[country[0]][plan]})` : '');
+      })();
+      // /prices
+      const h1 = document.querySelector('.card-header h1'), sub = document.querySelector('.card-header p');
+      h1.textContent = plan === 'club' ? 'Start your Club trial' : 'Start your free Pro trial';
+      sub.innerHTML = `Create an account or sign in, then add a card on the next page. <strong>€0 today.</strong> First payment: ${priceOf(plan)} on ${firstPayment}, then every ${plan === 'proMonthly' ? 'month' : 'year'}, unless you cancel before. We e-mail you 3 days before.`;
+      // switchTab writes this heading anew, and its words for a new account say "no credit
+      // card required". For a trial that is not true, so it takes these instead.
+      window.__trialCopy = { h1: h1.textContent, sub: sub.innerHTML };
+    })();
+    </script>
 
     <div class="tabs">
       <button class="tab active" id="tab-signin" onclick="switchTab('signin')">Sign in</button>
@@ -417,22 +455,23 @@
     (function () {
       var btn = document.getElementById('google-btn');
 
-      // With a chosen plan Google stands above the form, as in the app.
-      if (document.documentElement.classList.contains('with-plan')) {
-        var form = document.getElementById('form-signin');
-        ['google-btn', 'inapp-note', 'google-divider'].forEach(function (id) { form.before(document.getElementById(id)); });
-      }
-
       // Google's popup cannot open inside the Facebook and Instagram browsers,
       // so the button is not offered there: it would only fail. The "or" line
       // above it goes too, since there is no longer a choice to make. The
       // second divider stays, because it separates the form from "Continue
       // without account", which still works.
-      if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent || '')) {
+      var ua = navigator.userAgent || '', or = document.getElementById('google-divider'), tabs = document.querySelector('.tabs');
+      if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(ua)) {
         btn.hidden = true;
-        document.getElementById('google-divider').hidden = true;
+        or.hidden = true;
         document.getElementById('inapp-note').hidden = false;
+      } else if (window.__plan && !/; wv\)|musical_ly|Bytedance|TikTok|LinkedInApp|Snapchat|Pinterest\/|MicroMessenger|\bLine\//i.test(ua)
+                 && (!/iPhone|iPad|iPod/.test(ua) || /Safari\//.test(ua) || navigator.standalone)) {
+        // Somebody who comes with a plan: Google is the shorter way, so it stands first.
+        // Not inside another app, where Google may refuse: there e-mail stays first.
+        tabs.before(btn, or);
       }
+      if (window.__plan) window.switchTab('signup');   // they almost never have an account yet
 
       var label = btn.innerHTML;
       btn.disabled = true;
@@ -505,9 +544,7 @@
     // ?checkout= link. A plan left in storage by a paywall someone closed is
     // not one: this page says "no credit card required", and used to open a
     // checkout after it. 'pro' is what a homepage button sends.
-    const PLANS = new Map([['pro', 'proMonthly'], ['proMonthly', 'proMonthly'],
-                           ['proYearly', 'proYearly'], ['club', 'club']]);
-    const pendingPlan = PLANS.get(params.get('checkout')) || null;
+    const pendingPlan = window.__plan;   // read beside the heading, see there
     function storePendingPlan() {
       localStorage.removeItem('courtdraw_pending_checkout_source');
       if (pendingPlan) {
@@ -521,27 +558,7 @@
     storePendingPlan();
 
     // Set when a plan is pending, so the tabs cannot overwrite the trial terms.
-    // Declared before the block that assigns it: `let` hoists into a temporal
-    // dead zone, so assigning it first throws and takes the whole script down.
-    let _trialCopy = null;
-
-    // Show trial-specific heading when arriving from a pricing CTA
-    if (pendingPlan) {
-      const isClub = pendingPlan === 'club';
-      const h1 = document.querySelector('.card-header h1');
-      const sub = document.querySelector('.card-header p');
-      if (h1) h1.textContent = isClub ? 'Start your Club trial' : 'Start your free Pro trial';
-      // The trial is 7 days, as set in create-checkout-session.js.
-      const firstPayment = new Date(Date.now() + 7 * 86400000)
-        .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-      const [price, every] = { proMonthly: ['€6', 'month'], proYearly: ['€49', 'year'], club: ['€99', 'year'] }[pendingPlan];
-      if (sub) sub.innerHTML = `Create an account or sign in, then add a card on the next page. <strong>€0 today.</strong> First payment: ${price} on ${firstPayment}, then every ${every}, unless you cancel before.`;
-      // switchTab rewrites this heading, and its sign-up copy says "Free to
-      // start — no credit card required". For someone starting a trial that is
-      // the wrong promise: a card IS needed, and it is charged on day 8 unless
-      // they cancel. Holding the trial copy here lets switchTab keep it.
-      _trialCopy = { h1: h1 ? h1.textContent : null, sub: sub ? sub.innerHTML : null };
-    }
+    const _trialCopy = window.__trialCopy || null;
 
     let handlingAuth = false;
     // Snapshot of Google button inner HTML so we can restore it after a cancelled popup
