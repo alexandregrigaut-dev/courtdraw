@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { GAMES, SPORTS, MOST, fresh, setFormation, setGame, setNote, setText, setTime } from '../match-day/teams.mjs';
 import { possibleChanges } from '../match-day/plan.mjs';
 import { schedule, swapInBlock } from '../match-day/schedule.mjs';
-import { PAPER, asSvg, drawSheet, pack, readSheet, relabel, sheetOf, unpack, withoutNames } from '../match-day/sheet.mjs';
+import { PAPER, asSvg, clubOf, drawSheet, pack, readSheet, relabel, sheetOf, unpack, withoutNames } from '../match-day/sheet.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -116,6 +116,24 @@ test('very many changes go on on a second page, never in small type; long names 
   same(drawn(sheetOf(team('11v11', 11, [2, 40, 1]))).join('').includes('Nobody changes.'), true, 'eleven players'); assert(drawn(sheetOf(team('9v9', 3, [2, 30, 1]))).length === 1, 'three players');
   const late = sheetOf(setNote(team('5v5', 9, [4, 8, 1]), 'Eli', { from: 12, to: 28 })); assert(drawn(late)[0].includes('from Q2 4:00, until Q4 4:00'), 'late and early');
 });
+// ── A club ── its name and logo in a band along the lower edge, on paper only
+const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAFCAIAAADzBuo/AAAAFElEQVR4nGOU9bvBgBsw4ZGjtTQAw/IBTUsfZvkAAAAASUVORK5CYII=', CLUB = { uid: 'u1', clubName: 'Riverside Sports Club', logoUrl: DOT };
+test('a club: the usual teams still have one page, and the band covers nothing', () => {
+  const club = clubOf(CLUB), edge = PAPER.height - 28;
+  for (const [game, { formations, time }] of Object.entries(GAMES)) for (const more of [2, 5]) for (const toFill of [false, true]) {
+    const count = Object.values(formations)[0].length + more, x = sheetOf(team(game, count, time)), pages = drawSheet(x, court(GAMES[game].sport), measure, { club, toFill }), what = `${game}, ${count} players`; same(pages.length, 1, what);
+    const [sheet, band] = pages[0].split('<g class="club">'); check([sheet], x, what); same(texts(band).map(t => t.text), ['Riverside Sports Club'], what); assert(band.includes(`href="${DOT}"`), 'the logo');
+    for (const t of texts(sheet)) assert(t.y <= edge, `${what}: "${t.text}" on ${t.y}`); for (const [, y] of sheet.matchAll(/<path d="M[-\d.]+ ([\d.]+)H/g)) assert(+y <= edge, `${what}: a line on ${y}`);
+  }
+  const long = drawSheet(sheetOf(team('11v11', 24, [4, 40, 3])), court('football'), measure, { club }); assert(long.length > 1 && long.every(p => p.split('<g class="club">').length === 2), 'on every page');
+  const name = texts(drawSheet(sheetOf(team('9v9', 12, [2, 30, 2])), court('football'), measure, { club: clubOf({ ...CLUB, clubName: 'The Very Long Name of a Sports Club '.repeat(4) }) })[0].split('<g class="club">')[1])[0].text; assert(name.endsWith('…') && measure(name, 12, true) < PAPER.width - 150, name);
+});
+test('a club: only what the board keeps for an account counts, nothing is fetched, and a name is never code', () => {
+  for (const look of [null, undefined, 7, {}, [], { ...CLUB, uid: '' }, { uid: 'u1' }, { uid: 'u1', clubName: '  ', logoUrl: null }, { uid: 'u1', clubName: 5, logoUrl: 'https://example.com/a.png' }]) same(clubOf(look), null, JSON.stringify(look));
+  for (const logoUrl of ['https://example.com/a.png', '//example.com/a.png', 'data:text/html;base64,AAAA', `${DOT}" onload="x`, 'javascript:x', 5]) same(clubOf({ ...CLUB, logoUrl }), { name: 'Riverside Sports Club', logo: '' }, String(logoUrl));
+  const x = sheetOf(team('9v9', 12, [2, 30, 2])), band = drawSheet(x, court('football'), measure, { club: clubOf({ uid: 'u1', clubName: '<img src=x onerror=1>' }) })[0].split('<g class="club">')[1]; assert(!/<img|<image/.test(band), band);
+  same(drawSheet(x, court('football'), measure, { club: null }), drawn(x), 'without a club');
+});
 function check(pages, x, what) {
   const { blocks } = readSheet(x), side = PAPER.width - 190, all = pages.map(texts);
   all.forEach((list, i) => { for (const t of list) { const wide = measure(t.text, t.size, t.bold); assert(t.y <= PAPER.height && t.y > 0 && t.x >= 0 && (t.end || t.x + (t.middle ? wide / 2 : wide) <= PAPER.width + 1), `${what}: "${t.text}" is outside: ${JSON.stringify(t)}`); } });
@@ -190,6 +208,16 @@ test('print: one page on A4 and on US Letter, and the page is as it was afterwar
   await p.setViewportSize({ width: 740, height: 1000 }); const wide = await p.$eval('#paper > svg', e => e.getBoundingClientRect().width); assert(Math.abs(wide * 0.75 - PAPER.width) < 1, `${wide * 0.75} points`); await p.evaluate(() => dispatchEvent(new Event('afterprint'))); await p.emulateMedia({ media: null });
   if (engine === 'chromium') for (const format of ['A4', 'Letter']) { const pdf = (await p.pdf({ format })).toString('latin1'); same((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1, `pages on ${format}`); }
   assert(await p.isVisible('#changes') && !p.errors.length, p.errors.join()); await ctx.close();
+}, 'browser');
+
+test('print for a club: name and logo on paper, and on nothing that goes out; without a club all is as before', async (b, engine) => {
+  const paper = p => p.evaluate(() => { dispatchEvent(new Event('beforeprint')); const g = document.querySelector('#paper .club'), i = g?.querySelector('image'), got = [document.querySelectorAll('#paper .club').length, g?.textContent ?? '', i ? [i.getAttribute('x'), i.getAttribute('width'), i.getAttribute('height')].join() : '']; dispatchEvent(new Event('afterprint')); return got; });
+  const { ctx, p } = await plan(b, { storage: { courtdraw_club_look: JSON.stringify({ ...CLUB, owner: false }) } }); await p.waitForTimeout(200); same(await paper(p), [1, 'Riverside Sports Club', '8.67,36.4,18.2'], 'the club, the logo twice as wide as high');
+  assert(!(await p.evaluate(() => document.body.innerText)).includes('Riverside'), 'on the page'); const url = await link(p, '#with-names'); assert(/#m=./.test(url) && !JSON.stringify(unpack(url.split('#m=')[1])).includes('Riverside') && !p.asked.some(a => /Riverside|u1"|club/i.test(a)), 'it went out');
+  if (engine === 'chromium') for (const format of ['A4', 'Letter']) { const pdf = (await p.pdf({ format })).toString('latin1'); same([(pdf.match(/\/Type\s*\/Page\b/g) || []).length, /\/Subtype\s*\/Image/.test(pdf)], [1, true], `a page with the logo on ${format}`); }
+  // The club is gone: the board takes the look away.
+  await p.evaluate(() => localStorage.removeItem('courtdraw_club_look')); same(await paper(p), [0, '', ''], 'no club any more'); assert(!p.errors.length, p.errors.join()); await ctx.close();
+  for (const look of ['', '{', 'null', '{"uid":"u1"}']) { const x = await plan(b, { storage: { courtdraw_club_look: look } }); same(await paper(x.p), [0, '', ''], `kept: ${look}`); assert(!x.p.errors.length, x.p.errors.join()); await x.ctx.close(); }
 }, 'browser');
 
 // An iPhone does not take the margins of the page: it has its own, with a line of

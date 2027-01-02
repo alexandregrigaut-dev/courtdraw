@@ -5,7 +5,7 @@ import { GAMES, MOST, MOST_MINUTES, MOST_PERIODS, SPORTS, asBefore, canChangeKee
 import { changePlaces, chooseCount, countOf, countWords, halfOf, lineUp, otherKeeper, possibleCounts, shareWords, skatersOf, suggested } from './lines.mjs';
 import { amount, backToFair, blocksOf, frontMissing, isReady, lengthOf, longTime, minutes, schedule, secondKeeper, settle, shortTime, sureOf, swapInBlock } from './schedule.mjs';
 import { marksOf, rotationsOf, setsOf } from './rotations.mjs';
-import { SERVE, asSvg, drawSheet, frontLine, liberoLine, lineWords, pack, pictureScale, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
+import { SERVE, asSvg, clubOf, drawSheet, frontLine, liberoLine, lineWords, pack, pictureScale, pictureSize, readSheet, relabel, setsWords, sheetOf, unpack, withoutNames } from './sheet.mjs';
 import { markOf, packTeam, unpackTeam } from './carry.mjs';
 import { PAST_LONGEST, agree, canShare, dayOf, dayWords, dropPast, farBehind, forgetPast, hasPast, isMatch, keepPast, newInStart, nextPast, nextStart, noPast, packPast, pastOf, pastTable, proposal, putPast, readPast, refuse, setPastAway, setPastMinutes, shareLast, unpackPast, wayBehind, whoGetsMore, withLast, writePast } from './past.mjs';
 import { APP, askToInstall, canInstall, closeOffer, countInstall, deviceOf, isHandheld, isInstalled, isOnThisPhone, offerIsClosed, watchInstall } from './install.mjs';
@@ -639,11 +639,23 @@ function draw(sheet, options) {
   return drawSheet(sheet, { box: svg.getAttribute('viewBox').split(' ').map(Number), inside: svg.innerHTML }, measure, options);
 }
 const theSheet = () => (isShared ? shared : state.names.length ? sheetOf(state) : null), called = sheet => `Match Day: ${readSheet(sheet).title}`;
+// On paper a coach of a club has its name and logo. The board keeps them on this device
+// (CLUB_LOOK_KEY in courtdraw-app.html) and takes them away with the club or the account.
+// Here they are only read. The app has an address of its own and does not see them.
+const logoReady = new Image();   // so that it is there when the print begins, and its shape is known
+function myClub() {
+  try {
+    const club = clubOf(JSON.parse(localStorage.getItem('courtdraw_club_look')));
+    if (club?.logo && logoReady.src !== club.logo) logoReady.src = club.logo;
+    return club && logoReady.naturalWidth ? { ...club, ratio: logoReady.naturalWidth / logoReady.naturalHeight } : club;
+  } catch { return null; }
+}
+myClub();
 // Also when somebody prints from the menu of the browser.
 const usualTitle = document.title;
 addEventListener('beforeprint', () => {
   const sheet = theSheet(); if (!sheet) return;
-  $('paper').innerHTML = draw(sheet, { toFill: true }).map(page => asSvg([page], called(sheet))).join('');      // names are escaped in sheet.mjs
+  $('paper').innerHTML = draw(sheet, { toFill: true, club: myClub() }).map(page => asSvg([page], called(sheet))).join('');      // names are escaped in sheet.mjs
   document.body.classList.add('on-paper'); document.title = 'Match Day';
 });
 addEventListener('afterprint', () => { document.body.classList.remove('on-paper'); document.title = usualTitle; $('paper').replaceChildren(); if (theSheet()) sheetIsOut(); });
