@@ -73,7 +73,8 @@ test('the manifest is one of its own, and the icons have new names; the first na
   for (const i of m.icons) { same(sizeOf(serve(APP + i.src).file.slice(ROOT.length + 1)).join('x'), i.sizes, i.src); assert(i.src.includes('-v2'), `${i.src} is a name that phones know already`); }
   same(m.icons.map(i => i.purpose), ['any', 'any', 'maskable'], 'purposes'); for (const [f, size] of SIZES) same(sizeOf(`${ICONS}/${f}`), [size, size], f);
   for (const f of ['icon-v2.svg', ...SIZES.map(s => s[0])]) assert(fs.readFileSync(path.join(ROOT, ICONS, f)).equals(fs.readFileSync(path.join(ROOT, ICONS, f.replace('-v2', '')))), `${f.replace('-v2', '')} shows another picture`);
-  for (const [f, text] of files(ROOT)) { const asked = text.match(/\/icons\/[\w.-]+/g); assert(asked.length > 3 && asked.every(x => x.includes('-v2')), `${f} asks for ${asked.filter(x => !x.includes('-v2'))}`); assert(!text.includes('/assets/icons/'), `${f} shows the icon of CourtDraw`); }
+  for (const [f, text] of files(ROOT)) { const asked = text.match(/\/icons\/[\w.-]+/g); assert(asked.length > 3 && asked.every(x => x.includes('-v2')), `${f} asks for ${asked.filter(x => !x.includes('-v2'))}`); assert(!text.includes('/assets/icons/'), `${f} shows the icon of CourtDraw`);
+    const shown = [...text.matchAll(/<img src="[^"]*\/icons\/([\w.-]+)" alt="" width="(\d+)"/g)].map(m => `${m[1]} ${m[2]}`); same(shown, ['small-v2.svg 34', ...(f.endsWith('install.html') ? ['icon-v2.svg 96'] : [])], `${f}: the small one beside the name, the large one on the help`); }
 });
 test('the logo is not the one of CourtDraw, and needs no font', () => {
   const ours = read('assets/icons/icon.svg'), blue = ours.match(/#[0-9a-f]{6}/g).filter(c => c !== '#ffffff'); assert(blue.length >= 2, blue.join());

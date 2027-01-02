@@ -1,6 +1,6 @@
 // Makes the icons of the Match Day app from its two drawings in match-day/app/icons:
 // icon-v2.svg with the name in it, and small-v2.svg without it, for the tab of a
-// browser. Phones and browsers keep an icon under its name, so another drawing gets
+// browser and beside the name of the tool. Phones and browsers keep an icon under its name, so another drawing gets
 // new names; the first names stay and give the same pictures.
 //
 //   node scripts/match-day-icons.mjs

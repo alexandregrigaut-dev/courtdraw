@@ -27,7 +27,7 @@ export const PICTURE = { width: 900, height: 1052 };
 
 export function files(root) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8'), drawings = createRequire(path.join(root, 'x.js'))('./src/court-svgs.js');
-  const logo = app => `<img src="${app ? '' : '/match-day/app'}/icons/icon-v2.svg" alt="" width="34" height="34">`;
+  const logo = app => `<img src="${app ? '' : '/match-day/app'}/icons/small-v2.svg" alt="" width="34" height="34">`;
   const court = ([sport, id, box, turn]) => `<svg data-sport="${sport}" viewBox="${box}" aria-hidden="true"><g transform="${turn}">${drawings[id].replace(/<text[\s\S]*?<\/text>/g, '').replace(/\n\s*/g, '')}</g></svg>`;
   // The files become one script: no import between them, and no comments.
   const scriptOf = (...names) => names.map(f => read(`match-day/${f}.mjs`).replace(/^import .*\n/gm, '').replace(/^export /gm, '').replace(/^\s*\/\/.*\n/gm, '')).join('\n').replace(/\n{2,}/g, '\n');
