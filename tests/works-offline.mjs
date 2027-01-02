@@ -83,9 +83,11 @@ const kept = page => page.evaluate(async () => {
   for (const n of await caches.keys()) for (const q of await (await caches.open(n)).keys()) out.push(q.url.replace(location.origin, ''));
   return out;
 });
+// The page and every script of the board: a count alone is reached before the page, the largest of them.
+const BOARD = ['/app', ...fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/BOARD_FILES = \[([\s\S]*?)\]/)[1].match(/\/[\w./-]+\.js/g)];
 /** The board is kept: page and scripts. */
 async function boardKept(page) {
-  for (let i = 0; i < 80; i++) { if ((await kept(page)).filter(k => k === '/app' || /\.js$/.test(k)).length > 5) return; await page.waitForTimeout(100); }
+  for (let i = 0; i < 80; i++) { const have = await kept(page); if (BOARD.every(f => have.includes(f))) return; await page.waitForTimeout(100); }
   throw new Error(`the board is not kept: ${await kept(page)}`);
 }
 
