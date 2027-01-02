@@ -48,7 +48,7 @@ test('title, description and headings, the same for Google and for a shared link
   assert(titles.length === 3 && titles.every(t => t === 'Tactics Board for PE Teachers | CourtDraw'), titles.join(' / '));
   assert(about.length === 3 && new Set(about).size === 1 && about[0].length <= 160 && about[0].includes(`${COURTS} courts and pitches for ${SPORTS} sports`), about.join(' / '));
   assert(s.includes('<link rel="canonical" href="https://courtdraw.app/pe-teachers/" />') && s.includes('og:url" content="https://courtdraw.app/pe-teachers/"'), 'the address');
-  assert(heads('h1').join() === (LIVE ? '20 PE Lessons, Ready to Teach' : 'The Sports You Teach in PE, on One Board'), heads('h1').join());
+  assert(heads('h1').join() === (LIVE ? '28 PE Lessons, Ready to Teach' : 'The Sports You Teach in PE, on One Board'), heads('h1').join());
   const want = ['Show It Before They Run It', 'Ready-Made Plays for Your Next Class', 'Teaching a Sport You Never Played?', 'Free for One Court. Pro for All of Them', 'Questions'];
   const at = want.map(h => heads('h2').indexOf(h)); assert(at.every((a, i) => a > (at[i - 1] ?? -1)), heads('h2').join(' / '));
 });
@@ -140,12 +140,12 @@ test('the prices follow the time zone, without asking another site, and each pla
 
 if (LIVE) test('the free lessons: first button, the block under the picture, each with its sport and its page', async b => {
   const s = text(main()), at = w => main().indexOf(w), order = ['hero-moves', 'id="lessons"', 'pe-courts">'].map(at); assert(order.every((a, i) => a > (order[i - 1] ?? 0)), order.join());
-  assert(s.includes('45 minutes, age 8 to 12 (UK Years 4 to 7, US Grades 3 to 6)'), 'the age'); assert(/See All 20 Lessons The other 15 come with Pro\./.test(s), 'what the others are'); assert((s.match(/Five lessons and one court are free\. No account, no card\./g) || []).length === 2, 'what is free');
+  assert(s.includes('45 minutes, age 8 to 12 (UK Years 4 to 7, US Grades 3 to 6)'), 'the age'); assert(/See All 28 Lessons The other 21 come with Pro\./.test(s), 'what the others are'); assert((s.match(/Seven lessons and one court are free\. No account, no card\./g) || []).length === 2, 'what is free');
   for (const size of [[360, 640], [390, 660], [1366, 768]]) {
     const { ctx, p } = await open(b, size), names = (await p.locator('.pe-lessons .sport > span').allTextContents()).map(t => t.replace(/\s+/g, ' ').trim());
-    assert(names.join(' | ') === 'Basketball: Pass and Move | Football (soccer): Stop, Look, Pass | Volleyball: Catch, Throw, Move | Tennis: Racket and Ball | Pickleball: Paddle and Kitchen', names.join(' | '));
+    assert(names.join(' | ') === 'Basketball: Pass and Move | Football (soccer): Stop, Look, Pass | Volleyball: Catch, Throw, Move | Handball: Catch and Throw on the Run | Badminton: Racket and Shuttle | Tennis: Racket and Ball | Pickleball: Paddle and Kitchen', names.join(' | '));
     const pictures = await p.$$eval('.pe-lessons .sport', all => all.map(a => [a.querySelectorAll('svg [data-t]').length, a.querySelectorAll('svg .way').length, a.querySelector('svg').getBoundingClientRect().height])); assert(pictures.every(([players, ways, high]) => players >= 2 && ways && high > 50), `the first drills: ${JSON.stringify(pictures)}`);
-    assert((await p.$$eval('.pe-go a', all => all.map(a => a.textContent + ' ' + a.getAttribute('href')))).join() === 'Open a free lesson /lessons/basketball/pass-and-move/,All 20 lessons /lessons/', 'the two buttons'); await p.click('.sp-hero .btn-primary'); await p.waitForURL(/pass-and-move/);
+    assert((await p.$$eval('.pe-go a', all => all.map(a => a.textContent + ' ' + a.getAttribute('href')))).join() === 'Open a free lesson /lessons/basketball/pass-and-move/,All 28 lessons /lessons/', 'the two buttons'); await p.click('.sp-hero .btn-primary'); await p.waitForURL(/pass-and-move/);
     for (const [href, name] of await p.$$eval('.pe-lessons .sport', all => all.map(a => [a.getAttribute('href'), a.lastElementChild.textContent.split(':')[1].trim()]))) { await p.goto(BASE + href); assert((await p.textContent('h1')).includes(name), href); }
     await ctx.close();
   }
@@ -177,7 +177,7 @@ test('with large text nothing leaves the screen, and the first button begins on 
 }, 'browser');
 
 test('the line under the headline names the lessons when they are open, and "Play again" covers no player', async b => {
-  const LINES = { true: 'Every drill moves. Watch a lesson in one minute, show it to your class, print it. Five are free.', false: 'Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.' };
+  const LINES = { true: 'Every drill moves. Watch a lesson in one minute, show it to your class, print it. Seven are free.', false: 'Pick the court, move the players, draw the arrows and show the class on your tablet or the big screen.' };
   assert(main().includes(`<p class="line">${LINES[LIVE]}</p>`) && !main().includes(LINES[!LIVE]), 'the line');
   for (const size of [[320, 568], [390, 560], [390, 844], [820, 1180], [1366, 768]]) {
     const { ctx, p } = await open(b, size, { more: { reducedMotion: 'reduce' } }), got = await p.evaluate(() => { const r = e => e.getBoundingClientRect(), g = r(document.getElementById('hero-again')), d = r(document.querySelector('.device.drill')); return { out: g.right > d.right || g.bottom > d.bottom, high: g.height, wide: d.width, over: [...document.querySelectorAll('.device.drill [data-t]')].filter(t => { const q = r(t); return g.left < q.right - 2 && g.right > q.left + 2 && g.top < q.bottom - 2 && g.bottom > q.top + 2; }).length }; });

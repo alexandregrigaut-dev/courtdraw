@@ -75,7 +75,7 @@ once('the paper has the groups, and what to do with five', () => {
   for (const [f, text] of LESSONS) { const d = data(f), sheet = text.split('<div class="sheet"')[1]; assert(sheet.includes(`<b>Groups:</b> ${d.groups}`), `${f}: groups`); same(sheet.split('<b>Group of five:</b>').length - 1, d.parts.filter(p => p.five && p.easier).length, `${f}: five`); assert(d.parts.every(p => !p.five || p.easier), `${f}: five without easier`); }
 });
 once('there are cones enough for every drill, and the pickleball has holes', () => {
-  for (const [f, text] of LESSONS) { const d = data(f), notes = build(d).notes; same(notes, [], f); const own = text.includes('fill="#F7E32C"'); same(own, d.sport === 'pickleball', `${f}: its ball`); }
+  for (const [f, text] of LESSONS) { const d = data(f), notes = build(d).notes; same(notes, [], f); for (const [sport, colour] of [['pickleball', '#F7E32C'], ['handball', '#FFC83D'], ['badminton', '#E4573D']]) same(text.includes(`fill="${colour}"`), d.sport === sport, `${f}: its ball`); }
 });
 once('a mistake in the data is named, and no page is made', () => {
   const part = l => l.parts[2];   // Give and Go
@@ -125,7 +125,12 @@ once('numbers on the arrows do not cover each other', () => {
 });
 
 once('a rally has a ball and no pass, and everybody reads how long a metre is', () => {
-  for (const [f, text] of LESSONS) { const rally = /lessons\/(tennis|pickleball|volleyball)/.test(f), words = [...text.matchAll(/class="l-pass">(\w+)</g)].map(m => m[1]); same([...new Set(words)], [rally ? 'ball' : 'pass'], f); same(text.match(/1 metre = one big step/g)?.length, 2, `${f}: page and sheet`); }
+  for (const [f, text] of LESSONS) { const word = /lessons\/badminton/.test(f) ? 'shuttle' : /lessons\/(tennis|pickleball|volleyball)/.test(f) ? 'ball' : 'pass', words = [...text.matchAll(/class="l-pass">(\w+)</g)].map(m => m[1]); same([...new Set(words)], [word], f); same(text.match(/1 metre = one big step/g)?.length, 2, `${f}: page and sheet`); }
+});
+once('a ball that comes back from a wall goes to the wall first', () => {
+  const l = JSON.parse(read('lessons/data/handball/three-steps-and-shoot.json')), p = build(l).parts.find(x => x.name === 'Step, Step, Step, Throw'), [px, py] = p.steps[1].moves[0].off, M = 50, way = p.moves.beats.flatMap(b => (b.ball || []).length === 3 ? [b.ball] : [])[0];
+  assert(way, 'the ball has three points'); assert(Math.hypot((way[1][0] + 28) / M - px, (way[1][1] + 17) / M - py) < 0.1, JSON.stringify(way));   // 28 and 17: the ball is drawn beside who has it
+  const wrong = structuredClone(l); wrong.parts.find(x => x.name === p.name).steps[1].moves[0].off = [px, -2]; let said = ''; try { build(wrong); } catch (e) { said = e.message; } assert(/off/.test(said), said || 'a place outside the picture is refused');
 });
 // Every arrow of a page: its way, and where its number stands.
 const nearTo = (p, [a, b], [c, d]) => { const [x, y] = [c - a, d - b], q = Math.max(0, Math.min(1, ((p[0] - a) * x + (p[1] - b) * y) / (x * x + y * y || 1))); return Math.hypot(a + x * q - p[0], b + y * q - p[1]); };
@@ -294,15 +299,15 @@ once('every card leads to a lesson, and the test page is not in the list', () =>
 // ── From one lesson to the next, and who the letters are ──
 once('every lesson says its number and leads to the next one, the last one to the list', () => {
   const at = f => `/${f.replace('index.html', '')}`, go = text => text.match(/<nav class="next"[^>]*><a class="btn" href="([^"]*)">([^<]*)/).slice(1);
-  const order = [...new Map(ALL_OPEN).get(LIST).matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`); same(order.length, 20, 'lessons');
+  const order = [...new Map(ALL_OPEN).get(LIST).matchAll(/class="card" href="\/(.*?)"/g)].map(m => `${m[1]}index.html`); same(order.length, LESSONS.length, 'lessons');
   for (const [i, f] of order.entries()) for (const [set, name] of [[new Map(ALL_OPEN), 'open'], [PRO_ON, 'Pro']]) {
     const text = set.get(f), d = data(f), to = order[i + 1]; assert(new RegExp(`class="kicker">[A-Z][a-z]+(?: .soccer.)?, lesson ${d.no} of 4<`).test(text), `${f}: its number`);
     const [href, words] = go(text); same(href, to ? at(to) : '/lessons/', `${f}, ${name}: the next one`); assert(to ? words.includes(`lesson ${data(to).no}, ${esc(data(to).name)}`) : words === 'All lessons', `${f}: ${words}`);
     same(/of every sport come with <a href="\/pe-teachers\/#pro-plan">Pro/.test(text), name === 'Pro' && d.no === 1, `${f}, ${name}: the line about Pro`);
     const nav = text.match(/<nav class="next"[\s\S]*?<\/nav>/)[0], free = order.filter(x => data(x).no === 1).length - 1; same(/<\/span><\/a>/.test(nav) && nav.includes('<span class="pro">Pro</span></a>'), name === 'Pro' && !!to && data(to).no > 1, `${f}, ${name}: the sign at the next one`);
-    same(nav.includes(`<a class="btn" href="/lessons/#free">${free} more free lessons</a>`), name === 'Pro' && d.no === 1, `${f}, ${name}: the other free ones`); same(free, 4, 'free ones');
+    same(nav.includes(`<a class="btn" href="/lessons/#free">${free} more free lessons</a>`), name === 'Pro' && d.no === 1, `${f}, ${name}: the other free ones`); same(free, LESSONS.length / 4 - 1, 'free ones');
   }
-  same(order.filter(f => data(f).no === 1).map(f => f.split('/')[2]), ['pass-and-move', 'stop-look-pass', 'catch-throw-move', 'racket-and-ball', 'paddle-and-kitchen'], 'the first ones');
+  same(order.filter(f => data(f).no === 1).map(f => f.split('/')[2]), ['pass-and-move', 'stop-look-pass', 'catch-throw-move', 'catch-and-throw-on-the-run', 'racket-and-shuttle', 'racket-and-ball', 'paddle-and-kitchen'], 'the first ones');
 });
 once('the letters are explained once on the page, under the first drawing, and once on the sheet', () => {
   const words = 'A, B, C, D = the players of one group. X = the other team or the defender. From drill 1 on, all six groups play at the same time.';
@@ -368,7 +373,7 @@ once('with the setting for Pro on, the first lesson of a sport is complete and t
     for (const p of lesson.parts) { assert(now.includes(esc(p.name)), `${f}: ${p.name} is not in the order`); for (const s of p.steps || []) { const there = esc(s.text); same(now.includes(there), p.kind === 'warmup', `${f}, ${p.name}: ${there}`); assert(rest.includes(there), `${f}: not in the rest: ${there}`); } }
     assert(/noindex/.test(rest) && rest.includes("location.replace('./')"), `${f}: the rest opens by itself`);
   }
-  same(PRO_ON.get(LIST).match(/free-tag/g).length, 5, 'free ones in the list');
+  same(PRO_ON.get(LIST).match(/free-tag/g).length, LESSONS.length / 4, 'free ones in the list');
 });
 for (const size of Object.keys(SCREENS)) test(`Pro, ${size}: who is not signed in sees the warm-up and what Pro gives, and nothing more is loaded`, async () => {
   const o = await locked(undefined, { size }), { page, ctx } = o; same(await drawings(page), 1, 'drawings'); same(await wide(page), 0, 'too wide');
@@ -387,8 +392,8 @@ test('Pro: what the lesson says about the price is what the price block says, in
     await page.goto(`${PRO_BASE}/pe-teachers/`); assert((await page.textContent('#price-lines')).startsWith(says), `${zone}: the price block says ${await page.textContent('#price-lines')}`); await close({ ctx, page });
   }
   for (const size of Object.keys(SCREENS)) {
-    const o = await open(size, { at: AT, base: PRO_BASE }), { page } = o; await page.click('.next a[href$="#free"]'); await page.waitForURL(/#free$/); same(await page.locator('.card:visible .what').allTextContents(), Array(5).fill('Lesson 1 Free'), size); same(await page.locator('.sports [aria-current]').textContent(), 'Free', size); same(await wide(page), 0, `${size}: too wide`);
-    await page.click('.sports a >> text=All'); same(await page.locator('.card:visible').count(), 20, 'all again'); await page.click('.sports a >> text=Tennis'); same(await page.locator('.card:visible').count(), 4, 'one sport'); await close(o);
+    const o = await open(size, { at: AT, base: PRO_BASE }), { page } = o; await page.click('.next a[href$="#free"]'); await page.waitForURL(/#free$/); same(await page.locator('.card:visible .what').allTextContents(), Array(LESSONS.length / 4).fill('Lesson 1 Free'), size); same(await page.locator('.sports [aria-current]').textContent(), 'Free', size); same(await wide(page), 0, `${size}: too wide`);
+    await page.click('.sports a >> text=All'); same(await page.locator('.card:visible').count(), LESSONS.length, 'all again'); await page.click('.sports a >> text=Tennis'); same(await page.locator('.card:visible').count(), 4, 'one sport'); await close(o);
   }
 });
 test('Pro: on every width of a phone the buttons stay on the page of a lesson, and its warm-up starts by itself', async () => {
@@ -442,7 +447,7 @@ test('the free lessons inside Facebook and Instagram: on the first screen the wo
     const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, before, more: { userAgent } }), { page } = o; await ready(page); const was = await A(page), at = `${size}, ${before ? 'answered' : 'asked'}`;
     const low = await page.evaluate(() => Math.max(...[...document.querySelectorAll('h1, .goal.for-free, .drill, .do.for-free a')].map(e => e.getBoundingClientRect().bottom))); assert(low <= size[1], `${at}: the last one ends at ${low}`); same(await wide(page), 0, `${at}: too wide`); same(await page.locator('.goal:visible').count(), 1, 'one line');
     await page.waitForFunction(was => document.querySelector('.drill [data-t="0"]').getAttribute('transform') !== was, was); same(await page.locator('.hero-say .now').count(), 1, 'sentences');
-    await page.click('text="All 20 lessons"'); same(await page.locator('.card:visible').count(), 20, 'all'); assert(!await page.locator('.drill').isVisible(), 'the drill belongs to the free ones'); await page.click('.sports >> text="Free"'); await page.click('text="Open a free lesson"'); await page.waitForURL(u => u.pathname === AT); await close(o);
+    await page.click(`text="All ${LESSONS.length} lessons"`); same(await page.locator('.card:visible').count(), LESSONS.length, 'all'); assert(!await page.locator('.drill').isVisible(), 'the drill belongs to the free ones'); await page.click('.sports >> text="Free"'); await page.click('text="Open a free lesson"'); await page.waitForURL(u => u.pathname === AT); await close(o);
   }
   const o = await open([390, 560], { at: '/lessons/#free', base: PRO_BASE, still: true }); await ready(o.page); const was = await A(o.page); await o.page.waitForTimeout(1200); same(await A(o.page), was, 'reduced motion'); await close(o);
   for (const size of Object.keys(SCREENS)) { const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, still: true }); same(await o.page.evaluate(() => { const r = e => e.getBoundingClientRect(), g = r(document.getElementById('hero-again')); return [...document.querySelectorAll('.drill [data-t]')].filter(t => { const q = r(t); return g.left < q.right - 2 && g.right > q.left + 2 && g.top < q.bottom - 2 && g.bottom > q.top + 2; }).length; }), 0, `${size}: players under the button`); same(await wide(o.page), 0, `${size}: too wide`); await close(o); }

@@ -14,6 +14,7 @@
  ],
  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
  "times": "Each time includes explaining and changing over.",
+ "tight": true,
  "parts": [
   {
    "kind": "warmup",
@@ -655,14 +656,14 @@
      {
       "at": [
        1.9,
-       3.6
+       3
       ],
       "text": "goal area"
      },
      {
       "at": [
        1.9,
-       12.6
+       12
       ],
       "text": "goal area"
      }
@@ -750,23 +751,9 @@
           6.9
          ],
          [
-          6.9,
+          7.2,
           5.4
          ]
-        ]
-       },
-       "shift": {
-        "X3": [
-         5.2,
-         5.1
-        ],
-        "X2": [
-         3.8,
-         5.2
-        ],
-        "X1": [
-         2.4,
-         5.5
         ]
        }
       },

@@ -1,0 +1,663 @@
+{
+ "name": "High and Long",
+ "sport": "badminton",
+ "no": 2,
+ "age": "8 to 12",
+ "group": "24 to 30 children",
+ "minutes": 45,
+ "goal": "I hit the shuttle above my head, high and far to the back.",
+ "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft), with a rope along the middle, 1.30 m high. Six small courts of 4 x 11 m side by side, half a metre apart. On each side a line 2 m before the end of the court: behind this line is the back zone.",
+ "equipment": [
+  "One racket for each child",
+  "30 plastic shuttles (12 are enough)",
+  "Rope of 28 m with ribbons, 1.30 m high (1.55 m for tall children), held up in the middle by a post",
+  "Tape or chalk for the back zones: two long lines across all six courts",
+  "24 cones for the corners"
+ ],
+ "groups": "Six groups of four or five, from drill 1 to the end, each on its own small court.",
+ "times": "Each time includes explaining and changing over.",
+ "tight": true,
+ "parts": [
+  {
+   "kind": "warmup",
+   "name": "Throw Like a Hit",
+   "minutes": 6,
+   "text": "No rackets yet. Two children share one shuttle, 4 metres apart. Hold it at the cork. Stand sideways, lift your elbow, touch your ear with your hand, and throw the shuttle high.",
+   "drawing": {
+    "size": [
+     9,
+     6.6
+    ],
+    "players": {
+     "A": [
+      1.5,
+      5.5
+     ],
+     "B": [
+      2.7,
+      1.6
+     ],
+     "C": [
+      7.5,
+      1.1
+     ],
+     "D": [
+      6.3,
+      5
+     ]
+    },
+    "ball": [
+     "A",
+     "C"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and C stand sideways and throw the shuttle high to the partner.",
+     "say": "Stand sideways. Throw it high.",
+     "moves": [
+      {
+       "pass": {
+        "A": "B",
+        "C": "D"
+       }
+      }
+     ]
+    },
+    {
+     "text": "B and D catch it above the head, and the pair walks to another place.",
+     "say": "Catch it high. Find a new place.",
+     "moves": [
+      {
+       "run": {
+        "B": [
+         [
+          3.4,
+          1.5
+         ],
+         [
+          4,
+          2.1
+         ]
+        ],
+        "D": [
+         [
+          5.6,
+          5.1
+         ],
+         [
+          5,
+          4.5
+         ]
+        ],
+        "A": [
+         0.9,
+         4.6
+        ],
+        "C": [
+         8.1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Now B and D throw.",
+     "moves": [
+      {
+       "pass": {
+        "B": "A",
+        "D": "C"
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Who throws with the right hand has the left foot in front. Left-handed children: right foot in front."
+   ],
+   "easier": "3 metres.",
+   "harder": "One step further apart after each catch.",
+   "fewerBalls": "Groups of four share one.",
+   "safety": "Hang the rope up only after the warm-up. Throw only when your partner looks at you.",
+   "class": "Sideways. Elbow up. Throw it high!"
+  },
+  {
+   "kind": "drill",
+   "name": "Point and Catch",
+   "minutes": 8,
+   "text": "Two children on each side of the rope. A plays with D, B plays with C. A and B have rackets. C and D learn to stand under the shuttle: turn sideways, point at it with the free hand, catch it above the head.",
+   "drawing": {
+    "size": [
+     6,
+     10.4
+    ],
+    "court": [
+     1,
+     -0.3,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     5.2,
+     5.4,
+     5.2
+    ],
+    "players": {
+     "A": [
+      1.8,
+      7.8
+     ],
+     "B": [
+      4.2,
+      7.8
+     ],
+     "C": [
+      4.2,
+      2.6
+     ],
+     "D": [
+      1.8,
+      2.6
+     ]
+    },
+    "ball": [
+     "A",
+     "B"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and B hit the shuttle high underarm (US: underhand) over the rope. D and C take two steps back.",
+     "say": "Hit it high. Two steps back.",
+     "moves": [
+      {
+       "pass": {
+        "A": "D",
+        "B": "C"
+       },
+       "run": {
+        "C": [
+         4.2,
+         1
+        ],
+        "D": [
+         1.8,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "D and C turn sideways, point at the shuttle and catch it above the head. Then they throw it back high.",
+     "say": "Point. Catch it high. Throw it back.",
+     "moves": [
+      {
+       "pass": {
+        "D": "A",
+        "C": "B"
+       },
+       "arrow": false
+      }
+     ]
+    },
+    {
+     "text": "They come forward again. After six shuttles change the jobs.",
+     "say": "Come forward again.",
+     "moves": [
+      {
+       "shift": {
+        "C": [
+         4.2,
+         2.6
+        ],
+        "D": [
+         1.8,
+         2.6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "words": "Turn. Point. Catch it over your head.",
+   "easier": "A and B throw the shuttle.",
+   "harder": "Catch it with the hand that holds the racket later.",
+   "five": "Three on the side that catches. They take turns.",
+   "safety": "Nobody runs or ducks under the rope: walk round the end. Look behind you before you start: is the way free? 2 metres from child to child.",
+   "sheet": "A and B hit high underarm over the rope. C and D take two steps back, turn sideways, point at the shuttle and catch it above the head. After six change the jobs."
+  },
+  {
+   "kind": "drill",
+   "name": "High to the Back",
+   "minutes": 9,
+   "text": "Now with the racket. A stands near the rope and hits high underarm. B waits in the middle, D stands well behind. C stands at the back on the other side and catches.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "zones": [
+     [
+      1,
+      1.7,
+      4,
+      2
+     ],
+     [
+      1,
+      10.7,
+      4,
+      2
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       5.6,
+       2.7
+      ],
+      "text": "back",
+      "along": true
+     },
+     {
+      "at": [
+       5.6,
+       11.7
+      ],
+      "text": "back",
+      "along": true
+     }
+    ],
+    "players": {
+     "A": [
+      1.8,
+      5.1
+     ],
+     "B": [
+      3.4,
+      10
+     ],
+     "C": [
+      3.9,
+      2.5
+     ],
+     "D": [
+      1.8,
+      13.2
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A hits the shuttle high to B.",
+     "moves": [
+      {
+       "pass": "B"
+      }
+     ]
+    },
+    {
+     "text": "B turns sideways and hits it above the head, high and long, to C.",
+     "say": "B hits it high and long to C.",
+     "moves": [
+      {
+       "pass": "C"
+      }
+     ]
+    },
+    {
+     "text": "C throws the shuttle to A. B goes to the back, and D comes forward.",
+     "say": "C throws it to A. D is next.",
+     "moves": [
+      {
+       "pass": "A",
+       "arrow": false,
+       "shift": {
+        "B": [
+         [
+          4.5,
+          11
+         ],
+         [
+          4.4,
+          12.9
+         ]
+        ]
+       }
+      },
+      {
+       "shift": {
+        "D": [
+         3.4,
+         10
+        ],
+        "B": [
+         1.8,
+         13.2
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "After eight shuttles A and C change with B and D."
+   ],
+   "words": "Racket up. Point at it. Hit it high!",
+   "easier": "B catches the shuttle and throws it overarm.",
+   "harder": "The shuttle must fall into the back zone.",
+   "five": "Two catch at the back.",
+   "safety": "Stay 2.5 metres away from the child who hits, also behind. D comes forward only when B has gone.",
+   "sheet": "A hits high underarm to B. B turns sideways and hits it above the head, high and long, to C. C throws it to A, D is next. Change after eight shuttles."
+  },
+  {
+   "kind": "drill",
+   "name": "The High Rally",
+   "minutes": 8,
+   "text": "Everybody has a racket. A plays with D, B plays with C, all the time high and long. After every hit take one step forward to the middle of your side.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "zones": [
+     [
+      1,
+      1.7,
+      4,
+      2
+     ],
+     [
+      1,
+      10.7,
+      4,
+      2
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       5.6,
+       2.7
+      ],
+      "text": "back",
+      "along": true
+     },
+     {
+      "at": [
+       5.6,
+       11.7
+      ],
+      "text": "back",
+      "along": true
+     }
+    ],
+    "players": {
+     "A": [
+      1.8,
+      10
+     ],
+     "B": [
+      4.2,
+      10
+     ],
+     "C": [
+      4.2,
+      4.4
+     ],
+     "D": [
+      1.8,
+      4.4
+     ]
+    },
+    "ball": [
+     "A",
+     "B"
+    ]
+   },
+   "steps": [
+    {
+     "text": "A and B start with a high hit underarm.",
+     "say": "Start high.",
+     "moves": [
+      {
+       "pass": {
+        "A": "D",
+        "B": "C"
+       },
+       "run": {
+        "D": [
+         1.8,
+         3
+        ],
+        "C": [
+         4.2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "D and C hit it back above the head. A and B step back.",
+     "say": "Hit it back above your head.",
+     "moves": [
+      {
+       "pass": {
+        "D": "A",
+        "C": "B"
+       },
+       "arrow": false,
+       "run": {
+        "A": [
+         1.8,
+         11.5
+        ],
+        "B": [
+         4.2,
+         11.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "All come back to the middle of their side and go on.",
+     "say": "Back to the middle. Go on.",
+     "moves": [
+      {
+       "shift": {
+        "A": [
+         1.8,
+         10
+        ],
+        "B": [
+         4.2,
+         10
+        ],
+        "C": [
+         4.2,
+         4.4
+        ],
+        "D": [
+         1.8,
+         4.4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "words": "Go back, hit, come forward.",
+   "easier": "Every second hit may be underarm.",
+   "harder": "Ten in a row without a mistake.",
+   "five": "The fifth child comes in when a shuttle falls.",
+   "safety": "2 metres from racket to racket, and one more step beside a left-handed child. Pick up shuttles at once.",
+   "sheet": "A plays with D, B with C. Start high underarm, then play high and long above the head. After every hit come back to the middle."
+  },
+  {
+   "kind": "game",
+   "name": "Back Zone",
+   "minutes": 11,
+   "text": "Two against two over the rope. The shuttle falls on the floor on the other side: one point. It falls in the back zone: two points.",
+   "drawing": {
+    "size": [
+     6,
+     14.4
+    ],
+    "court": [
+     1,
+     1.7,
+     4,
+     11
+    ],
+    "net": [
+     0.6,
+     7.2,
+     5.4,
+     7.2
+    ],
+    "zones": [
+     [
+      1,
+      1.7,
+      4,
+      2
+     ],
+     [
+      1,
+      10.7,
+      4,
+      2
+     ]
+    ],
+    "labels": [
+     {
+      "at": [
+       5.6,
+       2.7
+      ],
+      "text": "back",
+      "along": true
+     },
+     {
+      "at": [
+       5.6,
+       11.7
+      ],
+      "text": "back",
+      "along": true
+     }
+    ],
+    "players": {
+     "A": [
+      1.9,
+      10
+     ],
+     "B": [
+      4.1,
+      10
+     ],
+     "X1": [
+      4.1,
+      4.3
+     ],
+     "X2": [
+      1.9,
+      4.3
+     ]
+    },
+    "ball": "A"
+   },
+   "steps": [
+    {
+     "text": "A starts with a high hit underarm.",
+     "say": "A starts high.",
+     "moves": [
+      {
+       "pass": "X1"
+      }
+     ]
+    },
+    {
+     "text": "X hits it back to B, who steps back.",
+     "moves": [
+      {
+       "pass": "B",
+       "run": {
+        "B": [
+         4.1,
+         11.1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "B hits high and long into the back zone. X runs too late: two points.",
+     "say": "Into the back zone: two points.",
+     "moves": [
+      {
+       "pass": "X2",
+       "run": {
+        "X2": [
+         2.2,
+         2.6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "rules": [
+    "Start from the middle of your side, always with a high hit underarm.",
+    "Into the rope, under it or outside the court: one point for the other team.",
+    "One hit on each side. Who wins the point starts next. Take turns.",
+    "Play two rounds of 4 minutes. In between, everybody on one side of the rope moves one court on, and the last ones go to the first court."
+   ],
+   "easier": "You may catch the shuttle once and then hit it.",
+   "harder": "Only hits above the head can win two points.",
+   "five": "The fifth child counts and comes in after every third point.",
+   "safety": "Call “Mine!” Turn round when you run back, and stop before the wall.",
+   "class": "High and long! Back zone: two points.",
+   "sheet": "Two against two. The shuttle falls on the other side: one point. It falls in the back zone, the last 2 metres: two points. Start with a high hit underarm."
+  },
+  {
+   "kind": "finish",
+   "name": "Finish",
+   "minutes": 3,
+   "text": "Children sit in a circle, rackets on the floor. Two questions: “What does your free hand do?” and “When did the shuttle fly far?” Then shuttles and rackets away and tape off together.",
+   "class": "“What does your free hand do?” “When did the shuttle fly far?”",
+   "sheet": "In a circle: “What does your free hand do?” “When did the shuttle fly far?” Then shuttles and rackets away and tape off together."
+  }
+ ]
+}

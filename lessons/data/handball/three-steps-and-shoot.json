@@ -15,6 +15,7 @@
  ],
  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
  "times": "Each time includes explaining and changing over.",
+ "tight": true,
  "parts": [
   {
    "kind": "warmup",
@@ -149,8 +150,8 @@
     "labels": [
      {
       "at": [
-       2.6,
-       1.05
+       0.85,
+       0.4
       ],
       "text": "target"
      }
@@ -210,7 +211,11 @@
       {
        "pass": {
         "A": "C"
-       }
+       },
+       "off": [
+        2.6,
+        0.4
+       ]
       }
      ]
     },
@@ -466,8 +471,8 @@
     "labels": [
      {
       "at": [
-       3.3,
-       1.05
+       1.5,
+       0.4
       ],
       "text": "target"
      }
@@ -505,6 +510,7 @@
    "steps": [
     {
      "text": "A runs, and B passes in front of A.",
+     "say": "B passes in front of A.",
      "moves": [
       {
        "pass": "A",
@@ -530,7 +536,11 @@
        }
       },
       {
-       "pass": "D"
+       "pass": "D",
+       "off": [
+        3.3,
+        0.4
+       ]
       }
      ]
     },
@@ -629,14 +639,14 @@
      {
       "at": [
        5,
-       2.6
+       3
       ],
       "text": "goal area"
      },
      {
       "at": [
        5,
-       12.6
+       12
       ],
       "text": "goal area"
      }
