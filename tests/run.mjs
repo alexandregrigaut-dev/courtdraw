@@ -7,8 +7,8 @@
  * Usage:  node tests/run.mjs [folder]     node tests/run.mjs --list
  *
  * GitHub runs the files in parts, side by side (.github/workflows/smoke.yml):
- *   node tests/run.mjs --part=2/7 --report=2.json     one part
- *   node tests/run.mjs --check=<folder> --parts=7     did the parts run everything once?
+ *   node tests/run.mjs --part=2/8 --report=2.json     one part
+ *   node tests/run.mjs --check=<folder> --parts=8     did the parts run everything once?
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
