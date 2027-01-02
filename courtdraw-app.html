@@ -258,7 +258,7 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   border: solid transparent; border-width: 4px 0; margin: -4px 0;   /* looks 36px high, 44px for a finger */
   border-radius: 22px; padding: 8px 13px;
   font-size: 12px; font-weight: 500; color: var(--text2);
-  cursor: pointer; transition: var(--transition);
+  cursor: pointer; transition: var(--transition); transition-property: color, box-shadow;   /* not its width: fitCourtChip() measures it */
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   min-width: 0; min-height: 44px;
 }
@@ -271,14 +271,15 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
 #btn-sessions { gap: 5px; background: transparent; border-color: var(--border); color: var(--text); }
 #btn-pro-library::before, #btn-sessions::before { content: ''; position: absolute; inset: -4px 0; }   /* 44px for a finger */
 @media (max-width: 379px), (max-width: 600px) and (max-height: 500px) { #court-and-plays { gap: 6px; } #btn-pro-library, #btn-sessions { padding: 0 10px; } }
-@media (max-width: 379px) { #btn-sessions .icon { display: none; } }
+@media (max-width: 479px) and (min-height: 501px) { #btn-sessions .icon { display: none; } #court-and-plays { gap: 6px; } #btn-pro-library, #btn-sessions { padding: 0 10px; } }   /* the court name needs the room */
 @media (max-width: 799px) { .chip-more { display: none; } }
 @media (min-width: 600px) and (max-width: 719px) { #court-and-plays { gap: 6px; } #btn-sessions { width: 40px; padding: 0; justify-content: center; } #btn-sessions .icon { font-size: 17px; } #btn-sessions .icon + span { display: none; } #btn-pro-library { padding: 0 11px; } }
 @media (min-width: 600px) and (max-width: 767px) { .chip-sport { display: none; } #app-header { gap: 4px; } #app-header .header-right { gap: 0; } #court-and-plays { gap: 4px; } #court-name-chip { padding-left: 9px; padding-right: 9px; } #btn-pro-library { padding: 0 9px; } }
 @media (min-width: 600px) and (max-width: 639px) { #logo-wrap > svg { display: none; } #app-header { padding-left: 8px; padding-right: 8px; } #court-name-chip, #btn-pro-library { padding-left: 6px; padding-right: 6px; } }   /* the court name needs the room */
 @media (max-width: 600px) and (max-height: 500px) { #btn-sessions { width: 40px; justify-content: center; } #btn-sessions .icon { font-size: 17px; } #btn-sessions .icon + span { display: none; } #pro-badge { padding: 3px 7px !important; } }
 #btn-pro-library.is-new::after { content: 'New'; padding: 0 6px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 10px; line-height: 16px; }
-@media (max-width: 379px), (max-width: 600px) and (max-height: 500px), (min-width: 600px) and (max-width: 819px) { #btn-pro-library.is-new::after { content: ''; padding: 0; width: 8px; height: 8px; } }   /* the court name needs the room */
+@media (max-width: 479px), (max-width: 600px) and (max-height: 500px), (min-width: 600px) and (max-width: 819px) { #btn-pro-library.is-new::after { content: ''; padding: 0; width: 8px; height: 8px; } }   /* the court name needs the room */
+#court-name-chip.tight { padding-left: 9px; padding-right: 9px; } .tight .chip-sport { display: none; }   /* see fitCourtChip() */
 #court-name-chip:hover { --edge: var(--accent); color: var(--accent-text); }
 .header-right { display: flex; align-items: center; gap: 4px; }
 .hdr-btn {
@@ -3436,10 +3437,19 @@ const COURT_EMOJI = {
   fistball:'🏐', whiteboard:'📋',
 };
 
+// A long name on a narrow phone: the picture of the sport makes room, so that the name is whole.
+function fitCourtChip() {
+  const chip = document.getElementById('court-name-chip');
+  chip.classList.remove('tight');
+  chip.classList.toggle('tight', chip.scrollWidth > chip.clientWidth);
+}
+// When its place changes: a turned phone, "New" that goes, another button.
+new ResizeObserver(() => requestAnimationFrame(fitCourtChip)).observe(document.getElementById('court-name-chip'), { box: 'border-box' });
 function setCourtChip(court) {
   const emoji = COURT_EMOJI[court.id] || '🏟';
   const more = (/ \/ [^ (]+| Football$/.exec(court.id === 'australian_rules' || court.name.includes('/') ? court.name : '') || [''])[0];   // left out where the bar is narrow
   document.getElementById('court-name-chip').innerHTML = `<span class="chip-sport">${emoji} </span>${more ? court.name.replace(more, `<span class="chip-more">${more}</span>`) : court.name} ▾`;
+  fitCourtChip();
   document.title = `${emoji} ${court.name} — CourtDraw`;
   // Every path that sets a court runs through here — startup, the picker and
   // the share view — so this is the one place the card has to be decided.

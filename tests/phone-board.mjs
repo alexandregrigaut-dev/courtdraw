@@ -135,6 +135,22 @@ test('from 600 px on every court name is whole with room to spare, in a shorter 
   assert(!wrong.length, wrong.slice(0, 12).join(' | ') + ` (${wrong.length})`);
 });
 
+test('on a phone of 375 px and more every court name is whole, on one line, with and without "New", and after turning the phone', async () => {
+  const look = () => { const chip = document.getElementById('court-name-chip'), out = []; let pictures = 0;
+    for (const c of COURTS) { setCourtChip(c); const s = chip.querySelector('.chip-sport'), more = chip.querySelector('.chip-more')?.textContent ?? '', all = c.name.replace(more, ''), said = chip.innerText;
+      if (chip.scrollWidth > chip.clientWidth) out.push(`${c.id} is cut by ${chip.scrollWidth - chip.clientWidth}`); if (!said.includes(all)) out.push(`${c.id}: "${said}"`); if (chip.offsetHeight > 46) out.push(`${c.id}: ${chip.offsetHeight} high`);
+      if (!document.title.includes(c.name)) out.push(`${c.id}: the title`); pictures += !!s.offsetWidth; }
+    const P = document.getElementById('btn-pro-library'), T = document.getElementById('btn-sessions'); if (!/^Plays/.test(P.innerText.trim()) || !/Training/.test(T.innerText) || T.getBoundingClientRect().right > innerWidth) out.push('Plays or Training');
+    return { out, pictures }; };
+  await Promise.all([375, 390, 393, 402, 430, 479].flatMap(w => [true, false].map(async isNew => {
+    const { ctx, page } = await open([w, 844], { courtdraw_free_court: 'football_full', ...(isNew ? {} : { cd_community_opened: '1', cd_sessions_opened: '1' }) });
+    for (const turn of [false, true]) { if (turn) { await page.setViewportSize({ width: 844, height: w }); await page.waitForTimeout(150); await page.setViewportSize({ width: w, height: 844 }); await page.waitForFunction(() => document.body.classList.contains('portrait-mode')); await page.waitForTimeout(250); }
+      const kept = await page.evaluate(() => { const chip = document.getElementById('court-name-chip'); return [chip.classList.contains('tight'), chip.scrollWidth > chip.clientWidth]; }); assert(!kept.includes(true), `${w}${turn ? ', turned' : ''}: "Football (Full)" is ${kept}`);
+      const { out, pictures } = await page.evaluate(look); assert(!out.length, `${w}${isNew ? ', new' : ''}${turn ? ', turned' : ''}: ${out.slice(0, 6).join(' | ')} (${out.length})`); assert(pictures >= 15, `${w}: only ${pictures} names keep the picture of the sport`); }
+    await ctx.close();
+  })));
+});
+
 test('at every width the court name is whole or ends in dots, and Upgrade is on one line', async () => {
   const wrong = [];
   for (const [w, h] of [[320, 640], [480, 800], [500, 800], [560, 800], [599, 900], [600, 900], [680, 900], [767, 1000], [768, 1000], [568, 320], [667, 375], [844, 390]]) {
