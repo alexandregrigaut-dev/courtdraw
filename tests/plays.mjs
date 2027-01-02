@@ -496,7 +496,7 @@ test('the choice of the sport stays in reach on the way down, and leads back to 
       assert(s.hit && s.top >= s.nav - 1 && s.bottom < s.h * 0.4, `${size} at ${part}: ${JSON.stringify(s)}`);
     }
     await choose.selectOption('tennis'); await page.waitForTimeout(250);
-    const first = await page.evaluate(() => { const c = [...document.querySelectorAll('.play-card')].find(c => !c.hidden), bar = document.querySelector('.pl-pick').getBoundingClientRect(), r = c.getBoundingClientRect(); return { sport: c.dataset.sport, top: r.top, bar: bar.bottom, h: innerHeight }; });
+    const first = await page.evaluate(() => { const c = [...document.querySelectorAll('.pl-list .play-card')].find(c => !c.hidden), bar = document.querySelector('.pl-pick').getBoundingClientRect(), r = c.getBoundingClientRect(); return { sport: c.dataset.sport, top: r.top, bar: bar.bottom, h: innerHeight }; });
     assert(first.sport === 'tennis' && first.top >= first.bar - 1 && first.top < first.h * 0.75, `${size}: ${JSON.stringify(first)}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
   }
 });
