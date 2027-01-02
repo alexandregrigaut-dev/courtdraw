@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { ballBeside, NUMBERS, plain, read, slugOf, write } from '../scripts/new-plays.mjs';
+import { ballBeside, cutOf, NUMBERS, plain, read, slugOf, write } from '../scripts/new-plays.mjs';
 import { relatedOf } from '../scripts/play-pages.mjs';
 
 const ROOT = process.env.ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(import.meta.url);
@@ -76,6 +76,7 @@ test('the sport and the court can stand under the name of the play', () => {
   const t = FORM.replace('\n2. Kind', '\nSport: Floorball. Court: floorball\n2. Kind'), bare = s => s.slice(0, s.indexOf('For the builder: the plays as lines')), same1 = x => JSON.stringify(x.map(({ name, sport, court, kind, players }) => ({ name, sport, court, kind, players })));
   assert(same1(read(bare(t))) === same1(read(FORM)), 'without the line of the library'); assert(same1(read(t)) === same1(read(FORM)), 'with both');
   assert(same1(read(t.replace('the plays as lines', 'these five plays as lines'))) === same1(read(FORM)), 'the heading of the lines in other words');
+  assert(same1(read(bare(t.replace('Court: floorball', 'Court: floorball, attack to the goal at x = 145.')))) === same1(read(FORM)), 'with a word for people after it');
   fails(() => read(t.replace('Court: floorball', 'Court: ice_hockey')), /Far Wing and Back Again: .*ice_hockey/);
   fails(() => read(t.replace('Sport: Floorball. Court: floorball', 'Sport: Floorball')), /Far Wing and Back Again: .*Sport: Floorball/);
 });
@@ -126,6 +127,25 @@ test('where the players are drawn larger it keeps clear by as much more, and no 
     const red = [400 + dx, 300 + dy], play = { tokens: [{ team: 'blue', pct: [0.2, 0.5] }, { team: 'blue', pct: [0.6, 0.5] }, { team: 'red', pct: [red[0] / 1000, red[1] / 600] }, { team: 'blue', pct: [0.25, 0.5 + Math.sign(-dy) * 0.07] }] }, moves = { ball: [200, 300], beats: [{ run: [], ball: [[200, 300], [600, 300]], held: [1, 1] }] };
     const [x, y] = (ballBeside(play, moves, size) || [22, 22]).map(v => v * size), d = off(red, [200 + x, 300 + y], [600 + x, 300 + y]); assert(d >= 33 * size, `size ${size}, red at ${red}: ${d.toFixed(0)}, at ${[x, y]}`);
   }
+});
+test('a shot may go to the goalkeeper and a ball over the net to its receiver, and a narrow place is found too', () => {
+  const at = (team, label, x, y) => ({ team, label, pct: [x / 1000, y / 600] });
+  const shot = { tokens: [at('blue', 'S', 300, 300), at('red', 'GK', 600, 300), at('red', '4', 340, 360)] };   // the keeper rules out nothing, red 4 does
+  const [x, y] = ballBeside(shot, { ball: [300, 300], beats: [{ run: [], ball: [[300, 300], [600, 300]], held: [1, 0] }] }) || [22, 22]; assert(y < 0 && Math.hypot(300 + x - 340, 300 + y - 360) > 44, `shot: ${x},${y}`);
+  const over = { tokens: [at('blue', 'A', 300, 300), at('red', 'B', 700, 300)] }; same(ballBeside(over, { ball: [300, 300], beats: [{ run: [], ball: [[300, 300], [700, 300]], held: [1, 1] }] }), null, 'to the receiver');
+  // Between two who stand close to the line of the pass only a small place is left.
+  const close = { tokens: [at('blue', 'A', 200, 300), at('blue', 'B', 600, 300), at('red', '1', 400, 356), at('red', '2', 400, 268)] }, m = { ball: [200, 300], beats: [{ run: [], ball: [[200, 300], [600, 300]], held: [1, 1] }] }, [, dy] = ballBeside(close, m); assert(356 - 300 - dy >= 34 && 300 + dy - 268 >= 34, `between the two: ${dy}`);
+});
+test('the picture is cut closer only where the labels would be too small, and two who stand too close are named', () => {
+  const at = (team, label, x, y) => ({ team, label, pct: [x / 1000, y / 600] }), play = (...tokens) => ({ courtId: 'rugby_union', tokens, objects: [{ type: 'arrow', color: '#fbbf24', points: [tokens[0].pct, tokens.at(-1).pct].map(([x, y]) => [x * 1000, y * 600]) }] }), beats = [{ steps: [{ do: [0] }] }];
+  const far = [at('blue', '10', 300, 300), at('blue', '12', 300, 400), at('red', '15', 700, 300)]; same(cutOf(play(...far), { beats }).show, null, 'large players: the whole field');
+  const two = cutOf(play(...far, at('red', '8', 352, 300)), { beats }); assert(two.show && two.show[0] >= 200 && two.show[1] <= 800 && !two.small, JSON.stringify(two));
+  const wide = cutOf(play(at('blue', '10', 80, 300), at('red', '8', 124, 300), at('red', '15', 920, 300)), { beats }); assert(wide.small && /blue 10 and red 8 .*44/.test(wide.small), JSON.stringify(wide));
+  const shot = play(at('blue', '10', 80, 300), at('red', 'GK', 900, 300)); shot.objects = [{ type: 'arrow', color: '#22c55e', points: [[80, 300], [920, 300]] }]; assert(/the shot ends 20 from red GK, \d\d is enough/.test(cutOf(shot, { beats }).small), cutOf(shot, { beats }).small);
+  same(cutOf(play(...far.slice(0, 2), at('red', '8', 352, 300)), { beats }).show, [40, 500], 'the half where it happens');
+});
+test('the ball stays inside the picture', () => {
+  for (const [x, y] of [[960, 300], [40, 300], [500, 570], [500, 30], [965, 570], [500, 563.5]]) { const play = { tokens: [{ team: 'blue', pct: [x / 1000, y / 600] }] }, [dx, dy] = ballBeside(play, { ball: [x, y], beats: [] }, 1, [0, 0, 1000, 600]) || [22, 22]; assert(x + dx >= 13 && x + dx <= 987 && y + dy >= 13 && y + dy <= 587, `${x},${y}: the ball is at ${x + dx},${y + dy}`); }
 });
 test('the sitemap says when a play is new, and the scripts have the number of the plays', async () => {
   const map = file('sitemap.xml'), { PLAY_PAGES, UPDATED, addressOf } = dataOf(NOW.data), day = PLAY_PAGES.map(p => p.since || UPDATED).sort().at(-1), on = at => map.match(new RegExp(`<loc>https://courtdraw.app${at}</loc>\\s*<lastmod>([^<]*)`))[1];

@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { looksOf, movesOf } = await import('./play-pages.mjs');
-const KINDS = ['Offense', 'Defense', 'Set Piece', 'Drill'];
+const { closeSvg } = require('../netlify/functions/_play-render.js'), KINDS = ['Offense', 'Defense', 'Set Piece', 'Drill'];
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), xy = s => s.split(',').map(Number);
 
 // ── The document ──
@@ -58,7 +58,7 @@ export function read(text) {
       else if (key === 'soon') choice.soon = v.split(',').map(Number); else if (key === 'larger') choice.larger = Number(v); else if (key === 'pair') choice.pair = v; else if (key === 'sport' || key === 'court') choice[key] = v; else stop(`for the builder: I do not know "${key}"`);
     }
     if (/^Sport:/.test(part[1])) {   // Sport: Basketball. Court: basketball_half
-      const [, sport, court] = part[1].match(/^Sport: ([^.]+)\. Court: ([a-z0-9_]+)\.?$/) || stop(`the line looks like this, Sport: Basketball. Court: basketball_half, and not "${part[1]}"`), row = rows.find(r => r[2] === name);
+      const [, sport, court] = part[1].match(/^Sport: ([^.]+)\. Court: ([a-z0-9_]+)(?:[.,;] ?.*)?$/) || stop(`the line looks like this, Sport: Basketball. Court: basketball_half, and not "${part[1]}"`), row = rows.find(r => r[2] === name);
       if (row && (row[0] !== sport || row[1] !== court)) stop(`${sport}, ${court} under the name, and ${row[0]}, ${row[1]} in the line of the library`); choice.sport ||= sport; choice.court ||= court;
     }
     const used = new Set(), points = s => s.replace(/ /g, '').split('>').map(p => { if (!/^\d+(\.\d+)?,\d+(\.\d+)?$/.test(p)) stop(`this is no point of the drawing: "${p}"`); const m = moved.find(([a]) => a === p); if (m) used.add(m); return m ? m[1] : p; }).join('>');
@@ -106,25 +106,40 @@ const dataOf = text => { const m = { exports: {} }; new Function('module', 'expo
 // Where the ball lies beside its player: the usual place, or the first one where it lies
 // on nobody and passes by everybody who stands still.
 const aside = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0; return far(p, [a[0] + t * d[0], a[1] + t * d[1]]); };
-export function ballBeside(play, moves, size = 1) {
-  const at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), places = [[22, 22], [22, -22], [-22, 22], [-22, -22], [0, 31], [0, -31], [31, 0], [-31, 0], [12, 29], [12, -29], [-12, 29], [-12, -29], [29, 12], [29, -12], [-29, 12], [-29, -12]], room = places.map(() => [Infinity, Infinity]); let ball = moves.ball, held = 1;   // at rest, and on the way
+export function ballBeside(play, moves, size = 1, [x1, y1, x2, y2] = [-Infinity, -Infinity, Infinity, Infinity]) {
+  const at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), places = [[22, 22], [22, -22], [-22, 22], [-22, -22], [0, 31], [0, -31], [31, 0], [-31, 0], ...[31, 27, 24].flatMap(r => Array.from({ length: 24 }, (_, i) => [r * Math.cos(i * Math.PI / 12), r * Math.sin(i * Math.PI / 12)].map(Math.round)))], room = places.map(() => [Infinity, Infinity]); let ball = moves.ball, held = 1;   // at rest, and on the way
   const keep = (i, k, d) => { room[i][k] = Math.min(room[i][k], d / size); };
   for (const b of [{ run: [] }, ...moves.beats]) {
     const runs = new Set(b.run.map(([t]) => t)), from = b.ball && b.held[0] ? at.map((a, t) => [far(a, b.ball[0]), t]).sort((a, c) => a[0] - c[0])[0][1] : -1;
-    if (from >= 0 && !(runs.has(from))) places.forEach(([x, y], i) => { const way = b.ball.map(p => [p[0] + x * size, p[1] + y * size]); at.forEach((a, t) => { if (!runs.has(t) && play.tokens[t].team !== play.tokens[from].team) keep(i, 1, Math.min(...way.slice(1).map((q, k) => aside(a, way[k], q)))); }); });
+    const meant = t => b.held && ((!b.held[1] && /^GK?$/.test(play.tokens[t].label)) || (b.held[1] && far(at[t], b.ball.at(-1)) < 16));   // a shot at the keeper, a ball over the net to its receiver
+    if (from >= 0 && !(runs.has(from))) places.forEach(([x, y], i) => { const way = b.ball.map(p => [p[0] + x * size, p[1] + y * size]); at.forEach((a, t) => { if (!runs.has(t) && play.tokens[t].team !== play.tokens[from].team && !meant(t)) keep(i, 1, Math.min(...way.slice(1).map((q, k) => aside(a, way[k], q)))); }); });
     for (const [t, way] of b.run) at[t] = way.at(-1);
     if (b.ball) { ball = b.ball.at(-1); held = b.held[1]; } if (!held) continue;
     const owner = at.map((a, t) => [far(a, ball), t]).sort((a, b) => a[0] - b[0])[0][1];
-    places.forEach(([x, y], i) => { at.forEach((a, t) => { if (t !== owner) keep(i, 0, far(a, [ball[0] + x * size, ball[1] + y * size])); }); });
+    places.forEach(([x, y], i) => { const [bx, by] = [ball[0] + x * size, ball[1] + y * size]; const r = 13 * size; if (bx < x1 + r || bx > x2 - r || by < y1 + r || by > y2 - r) keep(i, 0, 0); at.forEach((a, t) => { if (t !== owner) keep(i, 0, far(a, [ball[0] + x * size, ball[1] + y * size])); }); });
   }
   // Much room at rest, or as much as the ball needs, or the best there is: nobody on the way comes first.
-  const good = rest => room.findIndex(([r, w]) => r > rest && w > 34), best = [44, 36].map(good).find(i => i >= 0) ?? room.map(([r, w], i) => [Math.min(r, w * 2 - 34), i]).sort((a, b) => b[0] - a[0])[0][1]; return best ? places[best] : null;
+  const good = rest => room.findIndex(([r, w]) => r > rest && w > 34), best = [44, 36].map(good).find(i => i >= 0) ?? room.map(([r, w], i) => [w > 34 ? 1000 + r : w, i]).sort((a, b) => b[0] - a[0])[0][1]; return best ? places[best] : null;
 }
 
 // The half where everything happens, or the whole court.
 function partOf(play) {
   const xs = [...play.tokens.map(t => t.pct[0] * 1000), ...play.objects.flatMap(o => o.points.map(p => p[0]))], [from, to] = [Math.min(...xs), Math.max(...xs)], ten = v => Math.round(v / 10) * 10;
   return to < 560 ? [40, Math.max(500, ten(to + 75))] : from > 440 ? [Math.min(500, ten(from - 75)), 960] : null;
+}
+
+// The same, or closer where the labels would be too small on a phone; and who stands too close if that is not enough.
+// Room for the board [width, height] and the smallest label, as in "nobody covers anybody" of tests/plays.mjs.
+const BOARDS = [[270, 329, 9, 1], [341, 385, 10.5, 1], [555, 420, 11, 0]];
+export function cutOf(play, page) {
+  const moves = movesOf(page, play), looks = looksOf(play, moves), at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), all = [...at, ...play.objects.flatMap(o => o.points)], ten = v => Math.round(v / 10) * 10;
+  const long = Math.max(...play.tokens.map(t => t.label.length)), least = show => { const [, , w, h] = closeSvg(play, { show }).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number); return Math.min(...BOARDS.map(([W, H, px, phone]) => (long > 2 ? 16 : 20) * (phone ? looks.upright : looks.lying) * (phone ? Math.min(W / h, H / w) : Math.min(W / w, H / h)) / px)); };
+  const [x, y] = [0, 1].map(k => [Math.max(k ? 30 : 40, ten(Math.min(...all.map(p => p[k])) - 75)), Math.min(k ? 570 : 960, ten(Math.max(...all.map(p => p[k])) + 75))]), cuts = [partOf(play), x, [...x, ...y]], show = page.show || [...cuts.filter(c => least(c) >= 1.03), ...cuts.sort((a, b) => least(b) - least(a))][0];
+  if (least(show) >= 1) return { show, small: '' };
+  const close = {}, who = t => `${play.tokens[t].team} ${play.tokens[t].label}`; for (const b of [{ run: [] }, ...moves.beats]) { for (const [t, way] of b.run) at[t] = way.at(-1); at.forEach((a, i) => at.forEach((c, j) => { if (i < j) close[`${who(i)} and ${who(j)}`] = Math.min(close[`${who(i)} and ${who(j)}`] ?? Infinity, far(a, c)); })); }
+  const need = Math.ceil(48 * looks.upright / least(show)), last = moves.beats.filter(b => b.ball).at(-1), end = last && !last.held[1] ? at.map((a, t) => [far(a, last.ball.at(-1)), who(t)]).sort((a, b) => a[0] - b[0])[0] : [99], room = Math.ceil(27 * looks.upright / least(show));   // looksOf keeps the ball of a shot off the label of whoever stands there
+  if (end[0] < room) close[`the shot ends ${Math.floor(end[0])} from ${end[1]}, ${room} is enough`] = 0;
+  return { show, small: `the labels are too small on a phone, ${need} apart is enough: ${Object.entries(close).filter(([, d]) => d < need).sort((a, b) => a[1] - b[1]).map(([w, d]) => d ? `${w} ${Math.floor(d)}` : w).join(', ') || 'use a shorter part of the court'}` };
 }
 
 export function write({ library, data }, plays, day) {
@@ -142,12 +157,13 @@ export function write({ library, data }, plays, day) {
   });
   for (const k of ['id', 'name']) { const seen = {}; for (const p of head) { const v = `${p.sport} ${p[k]}`; if (seen[v]) throw new Error(`${p.name}: it stands twice in the document`); seen[v] = 1; } }
 
-  const { build } = BUILD, made = head.map(p => {
+  const { build } = BUILD, notes = [], made = head.map(p => {
     const row = [p.id, p.sportName, p.court, p.name, p.kind, p.words, p.players.map(x => x.join(':')).join('; '), p.beats.flat().map(m => `${m.kind}:${m.team}:${m.way}`).join('; ')].join(' | '); rows.push(row);
     const play = JSON.parse(build(row, [], []).match(/^(\{.*\})$/m)[1]); let n = 0;
-    const beats = p.beats.map((b, i) => ({ ...(p.choice.soon?.includes(i + 1) && { soon: true }), steps: b.map(m => ({ do: [n++], say: m.say })) })), show = p.choice.show || partOf(play), page = { id: p.id, sport: p.sport, beats, ...(show && { show }) };
+    const beats = p.beats.map((b, i) => ({ ...(p.choice.soon?.includes(i + 1) && { soon: true }), steps: b.map(m => ({ do: [n++], say: m.say })) })), { show, small } = cutOf(play, { id: p.id, sport: p.sport, beats, show: p.choice.show, larger: p.choice.larger }), page = { id: p.id, sport: p.sport, beats, ...(show && { show }) }; if (small) notes.push(`${p.id}: ${small}`);
     const pair = p.choice.pair && ([...kept, ...head].find(x => x.sport === p.sport && x.slug === p.choice.pair && x.id !== p.id) || (() => { throw new Error(`${p.name}: there is no other play /plays/${p.sport}/${p.choice.pair}/`); })());
-    const beside = p.choice.beside || ballBeside(play, movesOf({ ...page, larger: p.choice.larger }, play), looksOf(play, movesOf({ ...page, larger: p.choice.larger }, play)).upright), mates = [...kept, ...head].filter(x => x.sport === p.sport && x.id !== p.id), from = head.indexOf(p) % mates.length, related = [...mates.slice(from), ...mates.slice(0, from)].slice(0, 3);
+    const moves = movesOf({ ...page, larger: p.choice.larger }, play), [x, y, w, h] = closeSvg(play, { show }).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number);
+    const beside = p.choice.beside || ballBeside(play, moves, looksOf(play, moves).upright, [x, y, x + w, y + h]), mates = [...kept, ...head].filter(x => x.sport === p.sport && x.id !== p.id), from = head.indexOf(p) % mates.length, related = [...mates.slice(from), ...mates.slice(0, from)].slice(0, 3);
     return `
   {
     id: '${p.id}', sport: '${p.sport}', slug: '${p.slug}', name: ${quoted(p.name)},
@@ -170,13 +186,13 @@ ${p.mistakes.map(([wrong, fix]) => `      { wrong: ${quoted(wrong)}, fix: ${quot
   },`;
   });
   const end = text.indexOf('\n];', text.indexOf('const PLAY_PAGES = [')); text = text.slice(0, end) + made.join('') + text.slice(end);
-  return { library: rows.join('\n') + '\n', data: text, ids: head.map(p => p.id), gone: old.filter(p => !head.some(x => x.id === p.id && x.slug === p.slug)) };
+  return { notes, library: rows.join('\n') + '\n', data: text, ids: head.map(p => p.id), gone: old.filter(p => !head.some(x => x.id === p.id && x.slug === p.slug)) };
 }
 const BUILD = await import('./build-library.mjs');
 
 // ── The picture sheets: every play whole, and every step for itself ──
 export async function sheets(ids, folder, name, size = 5) {
-  const fresh = f => { delete require.cache[require.resolve(f)]; return require(f); }, { PLAY_PAGES, SPORTS } = fresh('./play-pages-data.js'), library = fresh('../tactics-library.js'), { closeSvg, tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
+  const fresh = f => { delete require.cache[require.resolve(f)]; return require(f); }, { PLAY_PAGES, SPORTS } = fresh('./play-pages-data.js'), library = fresh('../tactics-library.js'), { tokenToSvg, esc } = require('../netlify/functions/_play-render.js');
   const own = (svg, k) => svg.replace(/(\bid="|url\(#)/g, `$1s${k}-`); let k = 0;
   const cell = (play, page, ball, words) => `<figure>${own(closeSvg(play, { show: page.show }), ++k).replace('</svg>', ball ? `<g transform="translate(${ball[0] + (page.beside || [22, 22])[0]} ${ball[1] + (page.beside || [22, 22])[1]})">${tokenToSvg({ team: 'ball', pct: [0, 0] }, play.courtId)}</g></svg>` : '</svg>')}<figcaption>${words}</figcaption></figure>`;
   const rows = ids.map(id => {
@@ -207,7 +223,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const plays = files.flatMap(f => { try { return read(plain(fs.readFileSync(f, 'utf8'))); } catch (e) { throw new Error(`${path.basename(f)}: ${e.message}`); } }), out = write({ library: fs.readFileSync(L, 'utf8'), data: fs.readFileSync(D, 'utf8') }, plays, day); ids = out.ids;
       fs.writeFileSync(L, out.library); fs.writeFileSync(D, out.data);
       for (const p of out.gone) { fs.rmSync(at(`plays/${p.sport}/${p.slug}`), { recursive: true, force: true }); fs.rmSync(at(`assets/plays/cards/${p.id}.svg`), { force: true }); }
-      console.log(`${ids.length} plays for ${day}:\n${ids.map(i => `  ${i}`).join('\n')}${out.gone.length ? `\nno longer there: ${out.gone.map(p => p.id).join(', ')}` : ''}`);
+      console.log(`${ids.length} plays for ${day}:\n${ids.map(i => `  ${i}`).join('\n')}${out.gone.length ? `\nno longer there: ${out.gone.map(p => p.id).join(', ')}` : ''}${out.notes.map(n => `\n  ! ${n}`).join('')}`);
       const { counted } = await import('./sync-plays.mjs'), { PLAY_PAGES, FREE_MOVES, SPORTS } = dataOf(out.data), all = PLAY_PAGES.map(p => ({ id: p.id, sport: SPORTS[p.sport] }));
       for (const f of NUMBERS) fs.writeFileSync(at(f), counted(fs.readFileSync(at(f), 'utf8'), all, FREE_MOVES));
       for (const [f, ...a] of [['build-library.mjs'], ['sync-plays.mjs'], ['play-pages.mjs', '--pictures'], ['guide-compare.mjs'], ['guides-design.mjs']]) execFileSync(process.execPath, [at(`scripts/${f}`), ...a], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
