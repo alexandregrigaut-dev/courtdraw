@@ -79,7 +79,7 @@
           "name": "Is there a free beach volleyball tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Beach Volleyball tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark."
           }
         },
         {
@@ -87,7 +87,7 @@
           "name": "How do I draw beach volleyball plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Beach Volleyball court, and use the drawing tools to drag the players, draw solid arrows for passes and attacks and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open CourtDraw, select the Beach Volleyball court, and use the drawing tools: drag the players, draw solid arrows for passes and attacks and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro."
           }
         },
         {
@@ -95,7 +95,7 @@
           "name": "Does the beach volleyball tactics board work on iPad and offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -159,6 +159,7 @@
     .sp-hero-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .sp-hero-fine { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
     .breadcrumb { padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
     .breadcrumb-nav { display: block; }
     .bc-list { list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }
     .bc-list li + li::before { content: '/'; color: var(--border2); }
@@ -187,6 +188,7 @@
     .how-step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
     .how-step p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
     .plays-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    @media (min-width: 900px) { .plays-grid.five { grid-template-columns: repeat(6, 1fr); } .five > * { grid-column: span 2; } .five > :nth-child(4) { grid-column: 2 / span 2; } }
     .play-card { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; transition: border-color .18s; }
     .play-card:hover { border-color: var(--accent); }
     .play-card-board { display: block; aspect-ratio: 5 / 3; overflow: hidden; margin: -24px -24px 18px; border-radius: var(--radius) var(--radius) 0 0; }
@@ -269,9 +271,77 @@
       <a href="/courtdraw-app.html?court=beach_volleyball" class="btn btn-primary btn-lg">Start Drawing Beach Volleyball Free →</a>
       <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
     </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <p class="sp-hero-fine">Free on one court. No download, no account, no card.</p>
   </div>
 </section>
+
+<section class="sp-section sp-plays">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
+        <h2 class="gradient-text">Ready-Made Beach Volleyball Plays</h2>
+        <p>Open every play free, and watch 2 of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.</p>
+      </div>
+      <div class="plays-grid five">
+        <div class="play-card">
+          <a href="/app?play=beachvolley_serve_receive" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Serve Receive and Attack, Beach Volleyball" width="100%"><title>Serve Receive and Attack, Beach Volleyball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH VOLLEYBALL</text><defs><marker id="p1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M957,246 L204,192" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m1)" stroke-linecap="round"/><defs><marker id="p1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M231,209 L204,192" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m2)" stroke-linecap="round"/><defs><marker id="p1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M204,192 L392,295" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m3)" stroke-linecap="round"/><defs><marker id="p1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M231,397 L392,295" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m4)" stroke-linecap="round"/><defs><marker id="p1-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M634,332 L543,241" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m5)" stroke-linecap="round"/><defs><marker id="p1-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M957,246 L769,300" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m6)" stroke-linecap="round"/><defs><marker id="p1-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M392,295 L425,187" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m7)" stroke-linecap="round"/><defs><marker id="p1-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M204,192 L301,160 L425,187" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m8)" stroke-linecap="round"/><defs><marker id="p1-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M543,241 L543,155" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m9)" stroke-linecap="round"/><defs><marker id="p1-m10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M425,187 L780,477" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p1-m10)" stroke-linecap="round"/><circle cx="231" cy="208.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="231" y="216.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="231" cy="397.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="231" y="405.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="957" cy="245.99999999999997" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="957" y="253.99999999999997" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="634" cy="331.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="634" y="339.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-volleyball/serve-receive/" style="color:inherit;text-decoration:none;">Serve Receive and Attack</a></div>
+          <p class="play-card-desc">The passer puts the ball near the middle of the net, the partner sets it back and the passer hits; use it as the first attack every new pair learns.</p>
+          <a href="/app?play=beachvolley_serve_receive" class="play-load-btn" aria-label="Open this play: Serve Receive and Attack">Open this play →</a>
+          <a href="/plays/beach-volleyball/serve-receive/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Serve Receive and Attack, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachvolley_block_line" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block Line, Dig Angle, Beach Volleyball" width="100%"><title>Block Line, Dig Angle, Beach Volleyball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH VOLLEYBALL</text><defs><marker id="p2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M586,311 L570,424" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m1)" stroke-linecap="round"/><defs><marker id="p2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M747,440 L570,424" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m2)" stroke-linecap="round"/><defs><marker id="p2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M457,300 L457,450" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m3)" stroke-linecap="round"/><defs><marker id="p2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M226,300 L199,209" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m4)" stroke-linecap="round"/><defs><marker id="p2-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M570,424 L199,209" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m5)" stroke-linecap="round"/><defs><marker id="p2-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M457,450 L403,354" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m6)" stroke-linecap="round"/><defs><marker id="p2-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M199,209 L403,354" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m7)" stroke-linecap="round"/><defs><marker id="p2-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M403,354 L419,203" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m8)" stroke-linecap="round"/><defs><marker id="p2-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M199,209 L419,203" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m9)" stroke-linecap="round"/><circle cx="457" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="457" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="226" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="226" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="586" cy="310.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="586" y="318.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text><circle cx="747" cy="439.97999999999996" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="747" y="447.97999999999996" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-volleyball/block-line-dig-angle/" style="color:inherit;text-decoration:none;">Block Line, Dig Angle</a></div>
+          <p class="play-card-desc">The blocker closes the line, the partner waits behind and runs to the angle at the last moment; use it as the first agreement of a new pair.</p>
+          <a href="/app?play=beachvolley_block_line" class="play-load-btn" aria-label="Open this play: Block Line, Dig Angle">Open this play →</a>
+          <a href="/plays/beach-volleyball/block-line-dig-angle/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Block Line, Dig Angle, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachvolley_high_line" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="High Line Shot, Beach Volleyball" width="100%"><title>High Line Shot, Beach Volleyball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH VOLLEYBALL</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M210,182 L392,289" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M274,332 L392,289" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M554,300 L543,241" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M392,289 L425,176" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m4)" stroke-linecap="round"/><defs><marker id="p3-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M210,182 L425,176" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m5)" stroke-linecap="round"/><defs><marker id="p3-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M758,311 L747,408" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m6)" stroke-linecap="round"/><defs><marker id="p3-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M425,176 L887,128" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p3-m7)" stroke-linecap="round"/><defs><marker id="p3-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M392,289 L350,241" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m8)" stroke-linecap="round"/><circle cx="210" cy="181.98000000000002" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="210" y="189.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="274" cy="331.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="274" y="339.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="554" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="554" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="758" cy="310.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="758" y="318.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-volleyball/high-line-shot/" style="color:inherit;text-decoration:none;">High Line Shot</a></div>
+          <p class="play-card-desc">The block takes the angle and the defender moves with it, so the hitter plays softly over the hands into the deep corner; use it when a hard hit keeps coming back.</p>
+          <a href="/app?play=beachvolley_high_line" class="play-load-btn" aria-label="Open this play: High Line Shot">Open this play →</a>
+          <a href="/plays/beach-volleyball/high-line-shot/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="High Line Shot, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachvolley_short_serve" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Short Serve Trap, Beach Volleyball" width="100%"><title>Short Serve Trap, Beach Volleyball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH VOLLEYBALL</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M43,354 L629,176" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M780,192 L629,176" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M629,176 L602,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M769,397 L602,300" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M43,354 L220,332" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m5)" stroke-linecap="round"/><defs><marker id="p4-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M602,300 L564,166" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m6)" stroke-linecap="round"/><defs><marker id="p4-m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M629,176 L564,166" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m7)" stroke-linecap="round"/><defs><marker id="p4-m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M446,300 L457,150" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m8)" stroke-linecap="round"/><defs><marker id="p4-m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M564,166 L264,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m9)" stroke-linecap="round"/><defs><marker id="p4-m10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M220,332 L264,300" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m10)" stroke-linecap="round"/><circle cx="43" cy="354" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="43" y="362" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A1</text><circle cx="446" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="446" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A2</text><circle cx="780" cy="192" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="780" y="200" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B1</text><circle cx="769" cy="397.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="769" y="405.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B2</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-volleyball/short-serve/" style="color:inherit;text-decoration:none;">Short Serve Trap</a></div>
+          <p class="play-card-desc">A short serve pulls the best hitter forward and takes the run-up away; use it against a strong attacker who likes to stand deep.</p>
+          <a href="/app?play=beachvolley_short_serve" class="play-load-btn" aria-label="Open this play: Short Serve Trap">Open this play →</a>
+          <a href="/plays/beach-volleyball/short-serve/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Short Serve Trap, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachvolley_three_drill" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-Player Pass and Set Drill, Beach Volleyball" width="100%"><title>Three-Player Pass and Set Drill, Beach Volleyball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
+      <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH VOLLEYBALL</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M634,300 L220,225" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M220,225 L403,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M317,386 L403,300" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M403,300 L414,187" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m4)" stroke-linecap="round"/><defs><marker id="p5-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M220,225 L414,187" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m5)" stroke-linecap="round"/><defs><marker id="p5-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M414,187 L634,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m6)" stroke-linecap="round"/><circle cx="634" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="634" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">T</text><circle cx="220" cy="225" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="220" y="233" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">P</text><circle cx="317" cy="385.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="317" y="393.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">S</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-volleyball/three-player-drill/" style="color:inherit;text-decoration:none;">Three-Player Pass and Set Drill</a></div>
+          <p class="play-card-desc">One player throws over the net, two play pass and set, and the ball goes back; use it with beginners when you are only three.</p>
+          <a href="/app?play=beachvolley_three_drill" class="play-load-btn" aria-label="Open this play: Three-Player Pass and Set Drill">Open this play →</a>
+          <a href="/plays/beach-volleyball/three-player-drill/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Three-Player Pass and Set Drill, step by step">Step by step →</a>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>
+    </div>
+  </section>
 
 <section class="sp-section sp-content">
   <div class="container">
@@ -305,13 +375,13 @@
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From the first drag to a shared play in 60 seconds</h2>
+      <h2>Draw It, Save It, Send It</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
         <h3>Choose Beach Volleyball</h3>
-        <p>Open CourtDraw and select the Beach Volleyball court. The board loads instantly in your browser — no install, no account required.</p>
+        <p>Open CourtDraw and select the Beach Volleyball court. It opens in your browser, with nothing to install and no account needed.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
@@ -321,7 +391,7 @@
       <div class="how-step">
         <div class="how-num">3</div>
         <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <p>Name your play and save it. Free keeps 3 plays, Pro has no limit.</p>
       </div>
       <div class="how-step">
         <div class="how-num">4</div>
@@ -341,15 +411,15 @@
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free beach volleyball tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Beach Volleyball board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw beach volleyball plays online?</h3>
-        <p>Open CourtDraw, select the Beach Volleyball court, and use the drawing tools: drag the players, draw solid arrows for passes and attacks and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the Beach Volleyball court, and use the drawing tools: drag the players, draw solid arrows for passes and attacks and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -367,7 +437,7 @@
       <a href="/padel-tactics-board/" class="related-link">Padel Tactics Board</a>
       <a href="/pickleball-tactics-board/" class="related-link">Pickleball Tactics Board</a>
       <a href="/" class="related-link">← CourtDraw Home</a>
-      <a href="/sports/" class="related-link">All 33 Sports →</a>
+      <a href="/sports/" class="related-link">All 34 Sports →</a>
     </div>
   </div>
 </section>
@@ -388,21 +458,12 @@
 </section>
 
 
-<section class="sp-section" style="background:linear-gradient(135deg,rgba(29,78,216,0.08),rgba(59,130,246,0.04));border-top:1px solid rgba(59,130,246,0.2);border-bottom:1px solid rgba(59,130,246,0.2);padding:56px 0;">
-  <div class="container" style="text-align:center;">
-    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
-    <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 106 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
-    <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
-  </div>
-</section>
-
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Start Drawing <span class="gradient-text">Beach Volleyball Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
+    <p>Free on one court. No download, no account, no card.</p>
     <a href="/courtdraw-app.html?court=beach_volleyball" class="btn btn-primary btn-lg">Open Beach Volleyball Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 
@@ -427,7 +488,7 @@
 </svg></div>
           CourtDraw
         </a>
-        <p>The tactics board for every coach. Draw plays for 33 sports in your browser — free, fast, and offline-ready.</p>
+        <p>The tactics board for every coach. Draw plays for 34 sports in your browser — free, fast, and offline-ready.</p>
       </div>
       <div class="footer-col">
         <h3>Sports</h3>

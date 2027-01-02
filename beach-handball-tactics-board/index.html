@@ -8,19 +8,19 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Beach Handball Tactics Board — Draw Plays | CourtDraw</title>
-  <meta name="description" content="Free online beach handball tactics board for coaches. Draw 2-1 defense setups, spin shot positions, and fast-break patterns on sand. Works on iPad." />
+  <meta name="description" content="Free online beach handball tactics board for coaches. Draw the 2-1 defence, spin shots, in-flight goals and fast breaks on sand." />
   <link rel="canonical" href="https://courtdraw.app/beach-handball-tactics-board/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/beach-handball-tactics-board/" />
   <meta property="og:title" content="Beach Handball Tactics Board — Draw Plays | CourtDraw" />
-  <meta property="og:description" content="Free online beach handball tactics board for coaches. Draw 2-1 defense setups, spin shot positions, and fast-break patterns on sand. Works on iPad." />
+  <meta property="og:description" content="Free online beach handball tactics board for coaches. Draw the 2-1 defence, spin shots, in-flight goals and fast breaks on sand." />
   <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Beach Handball Tactics Board — Draw Plays | CourtDraw" />
-  <meta name="twitter:description" content="Free online beach handball tactics board for coaches. Draw 2-1 defense setups, spin shot positions, and fast-break patterns on sand. Works on iPad." />
+  <meta name="twitter:description" content="Free online beach handball tactics board for coaches. Draw the 2-1 defence, spin shots, in-flight goals and fast breaks on sand." />
   <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
@@ -46,7 +46,7 @@
         "price": "0",
         "priceCurrency": "EUR"
       },
-      "description": "Free online beach handball tactics board for coaches. Draw 2-1 defense setups, spin shot positions, and fast-break patterns on sand. Works on iPad."
+      "description": "Free online beach handball tactics board for coaches. Draw the 2-1 defence, spin shots, in-flight goals and fast breaks on sand."
     },
     {
       "@type": "BreadcrumbList",
@@ -79,7 +79,7 @@
           "name": "Is there a free beach handball tactics board?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes \u2014 CourtDraw is completely free to start. Open the Beach Handball tactics board in your browser at courtdraw.app, no account or install required. The free plan gives you access to one court, three saved tactics, one training session and share links. Pro unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), exports without a watermark, and PDF."
+            "text": "Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark."
           }
         },
         {
@@ -87,7 +87,7 @@
           "name": "How do I draw beach handball plays online?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open CourtDraw, select the Beach Handball court, and use the drawing tools to drag player tokens, draw arrows for passes and runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience required."
+            "text": "Open CourtDraw, select the Beach Handball court, and use the drawing tools: drag the players, draw solid arrows for passes and shots and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro."
           }
         },
         {
@@ -95,7 +95,7 @@
           "name": "Does the beach handball tactics board work on iPad and offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded, it works fully offline \u2014 diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training."
+            "text": "Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one."
           }
         }
       ]
@@ -159,6 +159,7 @@
     .sp-hero-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .sp-hero-fine { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
     .breadcrumb { padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    .breadcrumb nav { position: static; background: none; border: 0; backdrop-filter: none; }
     .breadcrumb-nav { display: block; }
     .bc-list { list-style: none; display: flex; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--muted); }
     .bc-list li + li::before { content: '/'; color: var(--border2); }
@@ -187,6 +188,7 @@
     .how-step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
     .how-step p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
     .plays-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    @media (min-width: 900px) { .plays-grid.five { grid-template-columns: repeat(6, 1fr); } .five > * { grid-column: span 2; } .five > :nth-child(4) { grid-column: 2 / span 2; } }
     .play-card { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; transition: border-color .18s; }
     .play-card:hover { border-color: var(--accent); }
     .play-card-board { display: block; aspect-ratio: 5 / 3; overflow: hidden; margin: -24px -24px 18px; border-radius: var(--radius) var(--radius) 0 0; }
@@ -261,7 +263,7 @@
     </div>
     <h1>Beach Handball Tactics Board</h1>
     <div class="sp-hero-sub">
-      <p>Beach handball's smaller court and double-point scoring for spectacular plays — spin shots, 360s, inflight goals — creates a tactical environment very different from indoor handball. CourtDraw's beach handball board helps coaches design the fast, dynamic plays and set pieces that score double and plan the defensive rotations needed to shut down quick transitions on a compact sand court.</p>
+      <p>Beach handball's smaller court and double-point scoring for spectacular plays — spin shots, 360s, inflight goals — makes it a different game from indoor handball. CourtDraw's beach handball board helps coaches design the fast, dynamic plays and set pieces that score double and plan the defensive rotations needed to shut down quick transitions on a compact sand court.</p>
     </div>
     
     
@@ -269,33 +271,121 @@
       <a href="/courtdraw-app.html?court=beach_handball" class="btn btn-primary btn-lg">Start Drawing Beach Handball Free →</a>
       <a href="/sports/" class="btn btn-ghost btn-lg">Browse All Sports</a>
     </div>
-    <p class="sp-hero-fine">Free forever · No install · Works on iPad offline</p>
+    <p class="sp-hero-fine">Free on one court. No download, no account, no card.</p>
   </div>
 </section>
+
+<section class="sp-section sp-plays">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge"><span class="badge-dot"></span>Tactics Library</span>
+        <h2 class="gradient-text">Ready-Made Beach Handball Plays</h2>
+        <p>Open every play free, and watch 2 of them move, step by step. With Pro you watch them all, change plays in every sport and animate your own.</p>
+      </div>
+      <div class="plays-grid five">
+        <div class="play-card">
+          <a href="/app?play=beachhandball_in_flight" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="In-Flight Goal, Beach Handball" width="100%"><title>In-Flight Goal, Beach Handball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="176" y="85" width="648" height="430" fill="#a1824a"/>
+      <rect x="176" y="85" width="648" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="320" y1="85" x2="320" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="680" y1="85" x2="680" y2="515" stroke="white" stroke-width="2"/>
+      <rect x="152" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="824" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH HANDBALL</text><defs><marker id="p1-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M490,300 L585,130" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m1)" stroke-linecap="round"/><defs><marker id="p1-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M585,130 L662,122" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m2)" stroke-linecap="round"/><defs><marker id="p1-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M662,122 L735,410" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p1-m3)" stroke-linecap="round"/><defs><marker id="p1-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M600,470 L735,410" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p1-m4)" stroke-linecap="round"/><defs><marker id="p1-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M735,410 L838,320" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p1-m5)" stroke-linecap="round"/><circle cx="490" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="490" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SP</text><circle cx="585" cy="130.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="585" y="138.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="600" cy="469.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="600" y="477.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="655" cy="345" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="655" y="353" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="800" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="800" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="630" cy="205.02" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="630" y="213.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="630" cy="295.02000000000004" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="630" y="303.02000000000004" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="630" cy="394.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="630" y="402.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-handball/in-flight-goal/" style="color:inherit;text-decoration:none;">In-Flight Goal</a></div>
+          <p class="play-card-desc">The winger throws the ball high over the goal area, and the other winger jumps in, catches it in the air and throws before landing; use it when the defenders stand close to the line.</p>
+          <a href="/app?play=beachhandball_in_flight" class="play-load-btn" aria-label="Open this play: In-Flight Goal">Open this play →</a>
+          <a href="/plays/beach-handball/in-flight-goal/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="In-Flight Goal, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachhandball_two_against_one" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two Against One, Beach Handball" width="100%"><title>Two Against One, Beach Handball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="176" y="85" width="648" height="430" fill="#a1824a"/>
+      <rect x="176" y="85" width="648" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="320" y1="85" x2="320" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="680" y1="85" x2="680" y2="515" stroke="white" stroke-width="2"/>
+      <rect x="152" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="824" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH HANDBALL</text><defs><marker id="p2-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M440,210 L558,200" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m1)" stroke-linecap="round"/><defs><marker id="p2-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M440,400 L560,425" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m2)" stroke-linecap="round"/><defs><marker id="p2-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M652,290 L630,203" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m3)" stroke-linecap="round"/><defs><marker id="p2-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M558,200 L662,418" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p2-m4)" stroke-linecap="round"/><defs><marker id="p2-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M560,425 L662,418" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p2-m5)" stroke-linecap="round"/><defs><marker id="p2-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M662,418 L838,325" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p2-m6)" stroke-linecap="round"/><circle cx="440" cy="210" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="440" y="218" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text><circle cx="440" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="440" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">B</text><circle cx="652" cy="289.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="652" y="297.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">D</text><circle cx="800" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="800" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-handball/two-against-one-drill/" style="color:inherit;text-decoration:none;">Two Against One</a></div>
+          <p class="play-card-desc">Two attackers run at one defender, and the one with the ball passes as soon as the defender comes; use it with children to teach when to pass and when to shoot.</p>
+          <a href="/app?play=beachhandball_two_against_one" class="play-load-btn" aria-label="Open this play: Two Against One">Open this play →</a>
+          <a href="/plays/beach-handball/two-against-one-drill/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Two Against One, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachhandball_spin_shot" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spin Shot from the Free Wing, Beach Handball" width="100%"><title>Spin Shot from the Free Wing, Beach Handball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="176" y="85" width="648" height="430" fill="#a1824a"/>
+      <rect x="176" y="85" width="648" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="320" y1="85" x2="320" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="680" y1="85" x2="680" y2="515" stroke="white" stroke-width="2"/>
+      <rect x="152" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="824" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH HANDBALL</text><defs><marker id="p3-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M480,330 L560,335" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m1)" stroke-linecap="round"/><defs><marker id="p3-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker></defs><path d="M648,392 L630,341" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m2)" stroke-linecap="round"/><defs><marker id="p3-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M560,335 L660,465" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p3-m3)" stroke-linecap="round"/><defs><marker id="p3-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M570,478 L660,465" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p3-m4)" stroke-linecap="round"/><defs><marker id="p3-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M660,465 L838,325" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p3-m5)" stroke-linecap="round"/><circle cx="480" cy="330" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="480" y="338" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SP</text><circle cx="590" cy="124.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="590" y="132.98000000000002" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="570" cy="478.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="570" y="486.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="655" cy="238.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="655" y="246.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="800" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="800" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="630" cy="187.01999999999998" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="630" y="195.01999999999998" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="630" cy="288" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="630" y="296" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="648" cy="391.98" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="648" y="399.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-handball/spin-shot/" style="color:inherit;text-decoration:none;">Spin Shot from the Free Wing</a></div>
+          <p class="play-card-desc">The fourth attacker runs at the gap, a defender has to help, and the free winger turns in the air and shoots; use it every time you have four attackers against three.</p>
+          <a href="/app?play=beachhandball_spin_shot" class="play-load-btn" aria-label="Open this play: Spin Shot from the Free Wing">Open this play →</a>
+          <a href="/plays/beach-handball/spin-shot/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Spin Shot from the Free Wing, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachhandball_shift_defence" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-Player Defence Shift, Beach Handball" width="100%"><title>Three-Player Defence Shift, Beach Handball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="176" y="85" width="648" height="430" fill="#a1824a"/>
+      <rect x="176" y="85" width="648" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="320" y1="85" x2="320" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="680" y1="85" x2="680" y2="515" stroke="white" stroke-width="2"/>
+      <rect x="152" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="824" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH HANDBALL</text><defs><marker id="p4-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M520,300 L412,492" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p4-m1)" stroke-linecap="round"/><defs><marker id="p4-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M350,400 L390,428" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m2)" stroke-linecap="round"/><defs><marker id="p4-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M350,278 L395,330 L367,381" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m3)" stroke-linecap="round"/><defs><marker id="p4-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M350,180 L352,278" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m4)" stroke-linecap="round"/><defs><marker id="p4-m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M412,492 L200,338" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p4-m5)" stroke-linecap="round"/><defs><marker id="p4-m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M200,300 L200,338" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p4-m6)" stroke-linecap="round"/><circle cx="200" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="200" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="350" cy="180" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="350" y="188" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="350" cy="277.98" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="350" y="285.98" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text><circle cx="350" cy="400.02" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="350" y="408.02" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="520" cy="300" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="520" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">SP</text><circle cx="415" cy="120" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="415" y="128" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">RW</text><circle cx="412" cy="491.99999999999994" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="412" y="499.99999999999994" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">LW</text><circle cx="342" cy="333.00000000000006" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="342" y="341.00000000000006" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">PV</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-handball/three-player-defence/" style="color:inherit;text-decoration:none;">Three-Player Defence Shift</a></div>
+          <p class="play-card-desc">The three defenders move to the side of the ball together and leave only the shot from the corner to the goalkeeper; use it when the opponents attack with four.</p>
+          <a href="/app?play=beachhandball_shift_defence" class="play-load-btn" aria-label="Open this play: Three-Player Defence Shift">Open this play →</a>
+          <a href="/plays/beach-handball/three-player-defence/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Three-Player Defence Shift, step by step">Step by step →</a>
+        </div>
+        <div class="play-card">
+          <a href="/app?play=beachhandball_shoot_out" class="play-card-board" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shoot-Out Long Pass, Beach Handball" width="100%"><title>Shoot-Out Long Pass, Beach Handball</title><rect width="1000" height="600" fill="#644b26"/>
+      <rect x="176" y="85" width="648" height="430" fill="#a1824a"/>
+      <rect x="176" y="85" width="648" height="430" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="320" y1="85" x2="320" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="680" y1="85" x2="680" y2="515" stroke="white" stroke-width="2"/>
+      <rect x="152" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="824" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH HANDBALL</text><defs><marker id="p5-m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M335,105 L195,300" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m1)" stroke-linecap="round"/><defs><marker id="p5-m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#60a5fa"/></marker></defs><path d="M335,105 L645,220" stroke="#60a5fa" stroke-width="4" fill="none" stroke-dasharray="20,12" marker-end="url(#p5-m2)" stroke-linecap="round"/><defs><marker id="p5-m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/></marker></defs><path d="M195,300 L645,220" stroke="#fbbf24" stroke-width="4" fill="none" marker-end="url(#p5-m3)" stroke-linecap="round"/><defs><marker id="p5-m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#22c55e"/></marker></defs><path d="M645,220 L838,275" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#p5-m4)" stroke-linecap="round"/><circle cx="195" cy="300" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="195" y="308" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text><circle cx="335" cy="105" r="22" fill="#60a5fa" stroke="#fff" stroke-width="4"/><text x="335" y="113" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">A</text><circle cx="800" cy="315" r="22" fill="#dc2626" stroke="#fff" stroke-width="4"/><text x="800" y="323" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui">GK</text></svg></a>
+          <div class="play-card-name"><a href="/plays/beach-handball/shoot-out/" style="color:inherit;text-decoration:none;">Shoot-Out Long Pass</a></div>
+          <p class="play-card-desc">In the shoot-out the player passes back to the own goalkeeper, sprints and gets the long ball in front of the other goal; use it to train for a match that ends level.</p>
+          <a href="/app?play=beachhandball_shoot_out" class="play-load-btn" aria-label="Open this play: Shoot-Out Long Pass">Open this play →</a>
+          <a href="/plays/beach-handball/shoot-out/" class="play-load-btn" style="display:block;margin-top:10px;" aria-label="Shoot-Out Long Pass, step by step">Step by step →</a>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:24px;"><a href="/community" class="play-load-btn">All plays in the Community Library →</a></p>
+    </div>
+  </section>
 
 <section class="sp-section sp-content">
   <div class="container">
     <div class="sp-body">
       <h2>Beach Handball's Unique Rules</h2>
-<p>Before diagramming tactics, make sure your players understand the double-point scoring system: any goal scored with a spin shot, 360-degree movement, in-flight (caught and thrown before landing), or from the goalkeeper constitutes a spectacular goal worth two points. This completely changes the tactical calculus — attacking teams should actively seek double-point opportunities.</p>
+<p>Before diagramming tactics, make sure your players understand the double-point scoring system: a goal from a spin shot, an in-flight goal (caught and thrown before landing) and a goal by the goalkeeper are worth two points. So the attack looks for these first, and the defence has to know who is about to try one.</p>
 <p>Diagram the positioning and movement required for each spectacular goal type:</p>
 <ul>
 <li><strong>Spin shot setup</strong> — show the approach angle, the body rotation, and the release point that makes a spin shot legal and effective.</li>
 <li><strong>In-flight goal</strong> — map the pass-and-catch-in-the-air sequence; the timing of the jump and throw must be precisely rehearsed.</li>
-<li><strong>Goalkeeper goal</strong> — the goalkeeper's transition from defense to an attacking goalscoring position; show their movement path and the passing combination that sets them up.</li>
+<li><strong>Goalkeeper goal</strong> — the goalkeeper comes up as the fourth attacker, and three defenders face four. Show the run, the pass that finds the free player, and the way back.</li>
 </ul>
-<h2>Defense on a Compact Court</h2>
-<p>The beach handball court (27×12m) is roughly half the size of an indoor court, giving defenders much less time to react. The standard defensive alignment is a <strong>2-1 zone</strong> — two defenders flanking the goalkeeper area, one defender covering the front zone. Diagram the spacing responsibilities, the lateral slide triggers, and how the zone adjusts when the ball goes wide to the corner.</p>
-<p>Against teams that favor spin shots, the defending player must stay tight without fouling — a balance that requires specific positioning: arms up, body balanced, and one step closer to the thrower than the standard gap.</p>
+<h2>Defence on a Compact Court</h2>
+<p>The beach handball court (27 x 12 m) has less than half the area of an indoor court, and a team defends with three players and the goalkeeper. One shape is the <strong>2-1 zone</strong>: two defenders at the goal area line, one in front of them. Diagram the spacing responsibilities, the lateral slide triggers, and how the zone adjusts when the ball goes wide to the corner.</p>
+<p>Against teams that favour spin shots, the defending player must stay tight without fouling — a balance that requires specific positioning: arms up, body balanced, and one step closer to the thrower than the standard gap.</p>
 <h2>Fast Break and Counter-Attack</h2>
-<p>Given the court's small size, fast breaks in beach handball are even more explosive than in the indoor game. Diagram:</p>
+<p>Given the court's small size, a fast break is over in two or three passes. Diagram:</p>
 <ul>
 <li>The goalkeeper's outlet pass options (right wing vs left wing vs central forward)</li>
-<li>The forward's run line to receive without a step violation</li>
+<li>The line on which the first runner receives the ball</li>
 <li>The finishing shot type recommended based on the defensive positioning</li>
 </ul>
 <h2>Set Plays and Free Throws</h2>
-<p>Set plays from free throws are critical in beach handball because the compact court means even a marginal advantage in positioning creates a quality shot. Design a three-player combination: one player sets a screen for the thrower, one cuts behind the screen to receive the pass, and the third occupies the goalkeeper's angle. Draw all three players' movements simultaneously on CourtDraw so the coordination becomes clear before the players walk through it on court.</p>
+<p>A free throw gives you a moment to start together. Design a three-player combination: one player sets a screen for the thrower, one cuts behind the screen to receive the pass, and the third occupies the goalkeeper's angle. Draw all three players' movements simultaneously on CourtDraw so the coordination becomes clear before the players walk through it on court.</p>
     </div>
   </div>
 </section>
@@ -306,23 +396,23 @@
   <div class="container">
     <div class="section-header">
       <span class="badge"><span class="badge-dot"></span>How It Works</span>
-      <h2>From blank court to shared play in 60 seconds</h2>
+      <h2>Draw It, Save It, Send It</h2>
     </div>
     <div class="how-grid">
       <div class="how-step">
         <div class="how-num">1</div>
         <h3>Choose Beach Handball</h3>
-        <p>Open CourtDraw and select the Beach Handball court. The board loads instantly in your browser — no install, no account required.</p>
+        <p>Open CourtDraw and select the Beach Handball court. It opens in your browser, with nothing to install and no account needed.</p>
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
         <h3>Place &amp; Draw</h3>
-        <p>Drag player tokens into position. Draw arrows for passes and runs, zones for pressing areas, and add text annotations. With Pro you animate your own plays, up to 5 steps.</p>
+        <p>The players are on the court already: drag them where you need them. Draw solid arrows for passes and shots and dashed arrows for runs, and add zones and text. With Pro you animate your own plays, up to 5 steps.</p>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
         <h3>Save</h3>
-        <p>Name and save your tactic to your library. Saved plays are stored on device and available offline — perfect for sessions with no signal.</p>
+        <p>Name your play and save it. Free keeps 3 plays, Pro has no limit.</p>
       </div>
       <div class="how-step">
         <div class="how-num">4</div>
@@ -342,15 +432,15 @@
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is there a free beach handball tactics board?</h3>
-        <p>Yes — CourtDraw is completely free to start. Open the Beach Handball board in your browser at courtdraw.app, no account required. The free plan includes one court, three saved tactics, one training session and share links. The Pro plan (€6/month) unlocks all 33 sports, unlimited saves, animation for your own plays (up to 5 steps), clean exports, and PDF.</p>
+        <p>Yes. CourtDraw is free on one court of your choice, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start. Pro opens every court, has no limit for plays and training sessions, lets you animate your own plays in up to 5 steps, and makes PDFs and pictures without our mark.</p>
       </div>
       <div class="faq-item">
         <h3>How do I draw beach handball plays online?</h3>
-        <p>Open CourtDraw, select the Beach Handball court, and use the drawing tools: drag player tokens, draw solid arrows for passes and runs, dashed arrows for off-ball movement, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro. No drawing experience needed.</p>
+        <p>Open CourtDraw, select the Beach Handball court, and use the drawing tools: drag the players, draw solid arrows for passes and shots and dashed arrows for runs, and add circles and zones. Save your tactic, then share it by link or export it as a PNG. PDF export is part of Pro.</p>
       </div>
       <div class="faq-item">
         <h3>Does it work on iPad and offline?</h3>
-        <p>Yes. CourtDraw is a Progressive Web App (PWA) that works on any browser including iPad Safari and Chrome. Once loaded it works fully offline — diagrams and saved tactics are stored on the device. Add it to your home screen for one-tap access at training.</p>
+        <p>Yes. It runs in the browser on iPad, phone and laptop. Open it a couple of times with a connection first; after that, the board also opens without one.</p>
       </div>
     </div>
   </div>
@@ -368,7 +458,7 @@
       <a href="/korfball-tactics-board/" class="related-link">Korfball Tactics Board</a>
       <a href="/tennis-tactics-board/" class="related-link">Tennis Tactics Board</a>
       <a href="/" class="related-link">← CourtDraw Home</a>
-      <a href="/sports/" class="related-link">All 33 Sports →</a>
+      <a href="/sports/" class="related-link">All 34 Sports →</a>
     </div>
   </div>
 </section>
@@ -389,21 +479,12 @@
 </section>
 
 
-<section class="sp-section" style="background:linear-gradient(135deg,rgba(29,78,216,0.08),rgba(59,130,246,0.04));border-top:1px solid rgba(59,130,246,0.2);border-bottom:1px solid rgba(59,130,246,0.2);padding:56px 0;">
-  <div class="container" style="text-align:center;">
-    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(96,165,250,0.35);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-bottom:16px;">🌐 Community Library</div>
-    <h2 style="font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;margin-bottom:12px;">Browse ready-made plays</h2>
-    <p style="color:var(--muted);max-width:480px;margin:0 auto 24px;font-size:0.9rem;line-height:1.65;">The Community Library has 106 ready-made plays in 15 sports, free to open. Two in each of them move, step by step. With Pro you watch them all, change them in every sport, animate your own plays and publish them.</p>
-    <a href="/community" style="display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.2);border:1px solid rgba(96,165,250,0.4);color:#60a5fa;font-weight:700;font-size:14px;padding:10px 24px;border-radius:8px;text-decoration:none;">Open Community Library →</a>
-  </div>
-</section>
-
 <section class="sp-cta" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
   <div class="container">
     <h2>Start Drawing <span class="gradient-text">Beach Handball Plays</span> Free</h2>
-    <p>No install. No credit card. Works on every device, even offline.</p>
+    <p>Free on one court. No download, no account, no card.</p>
     <a href="/courtdraw-app.html?court=beach_handball" class="btn btn-primary btn-lg">Open Beach Handball Tactics Board →</a>
-    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free forever · Pro from €6/month · Club from €99/year</p>
+    <p style="margin-top:16px;font-size:0.82rem;color:var(--muted);">Free on one court · Pro from €6/month · Club from €99/year</p>
   </div>
 </section>
 
@@ -428,7 +509,7 @@
 </svg></div>
           CourtDraw
         </a>
-        <p>The tactics board for every coach. Draw plays for 33 sports in your browser — free, fast, and offline-ready.</p>
+        <p>The tactics board for every coach. Draw plays for 34 sports in your browser — free, fast, and offline-ready.</p>
       </div>
       <div class="footer-col">
         <h3>Sports</h3>

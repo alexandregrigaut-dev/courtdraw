@@ -1,0 +1,196 @@
+{
+  "name": "Two Against One",
+  "sport": "football",
+  "no": 3,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I dribble at the defender. When the defender comes, I pass.",
+  "space": "Half a football pitch, or a sports hall (gym) of about 15 x 28 m (50 x 92 ft). Outside, make every field 2 metres longer.",
+  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Side by Side",
+      "minutes": 6,
+      "text": "Two children share one ball and jog side by side, 2 to 3 metres apart, anywhere on the field. Always pass in front of your partner, never behind.",
+      "drawing": { "size": [9, 6.6], "players": { "A": [1.3, 5.6], "B": [3.6, 5.8], "C": [7.8, 1.1], "D": [5.5, 0.9] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "B and D run ahead, and the ball comes in front of them.",
+          "say": "Pass in front of your partner.",
+          "moves": [{ "pass": { "A": "B", "C": "D" }, "run": { "B": [3.7, 4], "D": [5.4, 2.7] } }]
+        },
+        {
+          "text": "A and C run past them.",
+          "moves": [{ "run": { "A": [[1, 4.2], [1.2, 2.4]], "C": [[8.1, 2.6], [7.9, 4.3]] } }]
+        },
+        {
+          "text": "They get the ball back in the run.",
+          "say": "The ball comes back in the run.",
+          "moves": [{ "pass": { "B": "A", "D": "C" }, "run": { "A": [1.6, 1.3], "C": [7.5, 5.4] } }]
+        }
+      ],
+      "easier": "Walk.",
+      "harder": "Two touches: stop, pass.",
+      "fewerBalls": "Groups of four share one.",
+      "safety": "Look up before you run. If another pair comes, turn away.",
+      "class": "Pass in front of your partner."
+    },
+    {
+      "kind": "drill",
+      "name": "Come to Me, Then Pass",
+      "minutes": 8,
+      "text": "A field 7 metres long and 5 metres wide. X stands still in the middle. A has the ball, B runs along. D waits behind the far line.",
+      "drawing": { "size": [6, 9.6], "court": [0.5, 1.8, 5, 7], "players": { "A": [1.5, 8.1], "B": [4.6, 8.1], "X": [2.7, 5], "D": [3, 0.9] }, "ball": "A" },
+      "steps": [
+        { "text": "A dribbles straight at X.", "moves": [{ "run": { "A": [2.1, 6.5] } }] },
+        {
+          "text": "Two steps before X, A passes to B.",
+          "say": "Two steps before X: pass.",
+          "moves": [{ "pass": "B", "run": { "B": [4.8, 5.7] } }]
+        },
+        {
+          "text": "B dribbles on and passes to D.",
+          "moves": [{ "run": { "B": [4.5, 3.3] } }, { "pass": "D" }]
+        },
+        {
+          "text": "Everybody moves on: A to B, B to X, X to D. D brings the ball back and is A.",
+          "say": "Everybody moves on one place.",
+          "moves": [{ "shift": { "A": [[3.3, 7.2], [4.6, 8.1]], "B": [3.2, 5], "X": [[1.9, 3.3], [3, 0.9]], "D": [[0.9, 2], [0.6, 5], [1.5, 8.1]] } }]
+        }
+      ],
+      "words": "Go at X. Wait. Now pass.",
+      "easier": "Walk. Say “Now!” when you pass.",
+      "harder": "X lifts one arm: pass to the other side of it.",
+      "five": "Two wait behind the far line.",
+      "safety": "Three fields along the hall, two across, 1.5 metres apart.",
+      "sheet": "A field of 7 x 5 metres, X stands still. A dribbles straight at X and passes to B two steps before. B passes to D. Then everybody moves on one place."
+    },
+    {
+      "kind": "drill",
+      "name": "There and Back",
+      "minutes": 8,
+      "text": "The same field. Now X moves and wants the ball. A and B must dribble over the far line. D waits beside the field and is the defender on the way back.",
+      "drawing": {
+        "size": [6.8, 8.6],
+        "court": [1.3, 0.8, 5, 7],
+        "players": { "A": [2.3, 7.1], "B": [5.5, 7.1], "X": [3.8, 4.1], "D": [0.6, 3.4] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A dribbles at X, and X comes.",
+          "moves": [{ "run": { "A": [2.8, 5.9] } }, { "run": { "X": [3.2, 4.7] } }]
+        },
+        {
+          "text": "A passes to B, who is free.",
+          "say": "X came. So B is free.",
+          "moves": [{ "pass": "B", "run": { "B": [5.5, 5.2] } }]
+        },
+        {
+          "text": "B dribbles over the far line: one point.",
+          "say": "B dribbles over the line: one point.",
+          "moves": [{ "run": { "B": [5.3, 1.2] }, "shift": { "A": [[2.1, 4.4], [2.3, 1.9]] } }]
+        },
+        {
+          "text": "D comes in, X goes out. Now A and B attack the other way.",
+          "say": "D comes in. Now the other way.",
+          "moves": [{ "shift": { "X": [[3, 6.3], [0.6, 6.1]], "D": [[1.9, 3.3], [3.8, 3.9]] } }]
+        }
+      ],
+      "rules": ["If X stays with B, A dribbles on alone.", "After four attacks A and B change with X and D."],
+      "words": "Look at X. X comes? Pass. X waits? Go.",
+      "easier": "X may only walk.",
+      "harder": "Only one pass in each attack.",
+      "five": "Two wait beside the field and take turns.",
+      "safety": "X stands up and plays the ball. No sliding tackles.",
+      "sheet": "The same field, now X wants the ball. X comes: pass. X waits: dribble on. Dribble over the far line for a point. Then the next defender comes in, and it goes back."
+    },
+    {
+      "kind": "drill",
+      "name": "Quick, Before the Second One!",
+      "minutes": 8,
+      "text": "A field 7 metres long and 5 metres wide with an end zone. A and B attack one X. The second X starts behind them and may run after the first pass.",
+      "drawing": {
+        "size": [6, 9],
+        "court": [0.5, 0.7, 5, 7],
+        "zones": [[0.5, 0.7, 5, 1.5]],
+        "labels": [{ "at": [4.5, 1.45], "text": "end zone" }],
+        "players": { "A": [1.5, 7], "B": [4.7, 6.9], "X1": [2.8, 4.1], "X2": [3, 8.3] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A dribbles at X.", "moves": [{ "run": { "A": [2, 5.6] } }] },
+        {
+          "text": "A passes to B. Now the second X starts.",
+          "say": "A passes. The second X starts.",
+          "moves": [{ "pass": "B", "run": { "B": [4.9, 5.1] } }, { "run": { "X2": [3.5, 6.8] }, "shift": { "X1": [3.6, 4] } }]
+        },
+        {
+          "text": "A runs past X into the end zone.",
+          "say": "A runs into the end zone.",
+          "moves": [{ "run": { "A": [[1.1, 4.6], [1.2, 2.9], [1.9, 1.5]] } }]
+        },
+        {
+          "text": "B passes, and A stops the ball: one point.",
+          "say": "B passes, A stops it: one point.",
+          "moves": [{ "shift": { "B": [4.6, 3.1], "X1": [3.7, 4.4] } }, { "pass": "A" }]
+        }
+      ],
+      "rules": ["Then A and B change with the two X."],
+      "words": "Go at once. Do not wait.",
+      "easier": "The second X starts one metre further back.",
+      "harder": "The second X starts with the first touch of A.",
+      "five": "The fifth child starts beside the second X; they take turns.",
+      "safety": "Only one attack at a time in each field. Nobody pushes from behind.",
+      "sheet": "Two attack one X. After the first pass a second X comes from behind, so be quick. Stop the ball in the end zone: one point. Then change."
+    },
+    {
+      "kind": "game",
+      "name": "Four Against Three",
+      "minutes": 12,
+      "text": "Three courts side by side, each about 8 by 12 metres, with a goal of two cones, 3 metres wide, at each end. The team without the ball leaves one child beside its own goal. So the attack always has one child more.",
+      "drawing": {
+        "size": [9, 13],
+        "court": [0.5, 0.5, 8, 12],
+        "cones": [[3.0, 1], [6.0, 1], [3.0, 12], [6.0, 12]],
+        "players": { "A": [2.72, 9], "B": [6.63, 8.4], "C": [1.57, 5.6], "D": [4.5, 10.7], "X1": [3.52, 6.7], "X2": [5.74, 5.4], "X3": [3.08, 3.8], "X4": [7.43, 1.2] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A dribbles at X, and X comes.",
+          "moves": [{ "run": { "A": [2.72, 7.9] }, "shift": { "X1": [3.52, 6.9] } }]
+        },
+        { "text": "A passes to B, who is free.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "B dribbles on, because nobody comes, and goes through the goal: one point.",
+          "say": "Nobody comes. B goes on: goal!",
+          "moves": [{ "run": { "B": [[6.9, 5.6], [6.37, 3.2], [4.59, 1]] }, "shift": { "X2": [4.94, 5.2], "X3": [3.08, 3] } }]
+        }
+      ],
+      "rules": [
+        "A goal counts when the ball goes through the cones on the floor, dribbled or passed.",
+        "You lose the ball: one of you runs beside your own goal and waits there. You win it: all play.",
+        "No goalkeeper, no heading, no sliding tackles.",
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+      ],
+      "easier": "Two children wait beside the goal.",
+      "harder": "A goal only after a pass.",
+      "safety": "Leave 1.5 metres behind each goal. The child beside the goal stands outside the cones.",
+      "class": "X comes? Pass. Nobody comes? Go on to the goal.",
+      "sheet": "Three courts of about 8 by 12 metres with a cone goal of 3 metres at each end. The team without the ball leaves one child beside its own goal. Ball through the cones on the floor: one point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “When was the right moment to pass?” and “What did you do when nobody came?” Then balls and cones away together.",
+      "class": "“When was the right moment to pass?” “What did you do when nobody came?”",
+      "sheet": "In a circle: “When was the right moment to pass?” “What did you do when nobody came?” Then balls and cones away together."
+    }
+  ]
+}

@@ -20,20 +20,20 @@ const NO_STORE = "You don't need one from a store. The board runs in the browser
 const FREE_BOARD = court => `Yes. CourtDraw opens in your browser and is free on one court of your choice, for example ${court}, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start.`;
 const { PLAY_PAGES, FREE_MOVES, addressOf } = createRequire(import.meta.url)('./play-pages-data.js');
 // On a phone the first visit has the question about cookies below: a good third of the drawing is what is left to see.
-const START = MOVING_SCRIPT.replace('{ threshold: 0.5 }).observe(picture)', "{ threshold: 0.35 }).observe(picture.querySelector('.device'))");
+const START = MOVING_SCRIPT.replace('{ threshold: 0.5 }).observe(picture)', "{ threshold: 0.28 }).observe(picture.querySelector('.device'))");
 if (START === MOVING_SCRIPT) throw new Error('ad-pages: the script of the moving play has changed');
 // On a small phone the question about cookies leaves less of it.
-const EARLY = START.replace('threshold: 0.35', 'threshold: 0.2');
+const EARLY = START.replace('threshold: 0.28', 'threshold: 0.2');
 const FREE = ['3 saved plays', SESSION_FREE, WATCH_FREE, 'Every ready-made play to open', 'Formations', 'Sharing a one-step play by link', 'Pictures with a small CourtDraw mark'];
 const PRO = ['All %%COURTS%% courts', WATCH, SESSIONS, 'Unlimited saves', ANIMATE, 'PDF', 'Pictures without the mark'];
 export const AD = {
   Basketball: {
-    file: 'basketball-tactics-board/index.html', board: '/app?court=basketball_half',
+    file: 'basketball-tactics-board/index.html', board: '/app?court=basketball_half', ads: true,
     title: 'Basketball Tactics Board | Free Online Coaching Board',
     about: 'Free online basketball coaching board and play designer. Drag players, draw cuts, passes and screens, and share the play by link. No download needed.',
     small: 'Free online basketball coaching board', h1: 'Basketball Tactics Board and Play Designer',
-    line: 'Drag your players, draw cuts, passes and screens, and send the play to your team by link.',
-    button: 'Start Drawing Free', play: ['basketball_pick_and_roll', 'Open the Pick and Roll'],
+    line: 'Watch a play move, then draw your own. Send it to your team by link.',
+    button: 'Start Drawing Free', play: ['basketball_pick_and_roll', 'Watch the Pick and Roll move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#basketball', alt: 'Pick and roll drawn on a half court in CourtDraw: the center screens, rolls to the hoop and gets the pass.' },
     benefits: [
@@ -44,7 +44,7 @@ export const AD = {
       ['Open the court', 'The players are already on it. Drag them where you want them.'],
       ['Draw the play', 'Use solid arrows for passes and dashed arrows for cuts, or open a ready-made play and change it.'],
       ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
-    plays: ['Six plays, free to open. All of them are on the half court.', ['basketball_pick_and_roll', 'basketball_give_and_go', 'basketball_horns', 'basketball_pass_and_cut', 'basketball_23_zone', 'basketball_baseline_box']],
+    plays: ['225 ready-made plays in 34 sports, at least five in each. Here are six for basketball, free to open, all on the half court.', ['basketball_pick_and_roll', 'basketball_give_and_go', 'basketball_horns', 'basketball_pass_and_cut', 'basketball_23_zone', 'basketball_baseline_box']],
     free: ['One court of your choice. Basketball: half and full court.', ...FREE],
     pro: PRO,
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
@@ -58,12 +58,12 @@ export const AD = {
     words: [[/touchline/g, 'sideline'], [/ustomise/g, 'ustomize'], [/separate phases(?! (?:with|\(part of) Pro)/g, 'separate phases with Pro']],
   },
   Football: {
-    file: 'football-tactics-board/index.html', board: '/app?court=football_full',
+    file: 'football-tactics-board/index.html', board: '/app?court=football_full', ads: true,
     title: 'Football Tactics Board & Formation Maker | Free Online',
     about: 'Free online football tactics board and formation maker. Pick 4-3-3, 4-4-2 or 3-5-2, drag your players, draw runs and passes, and share by link.',
     small: 'Free online football tactics board', h1: 'Football Tactics Board and Formation Maker',
-    line: 'Pick a formation, drag the players and send the line-up to your team by link.',
-    button: 'Set Up Your Team Free', play: ['football_overlap_left', 'Open the Overlapping Full-Back'],
+    line: 'Watch a play move, then draw your own. Send it to your team by link.',
+    button: 'Set Up Your Team Free', play: ['football_overlap_left', 'Watch the Overlapping Full-Back move, free'],
     under: 'Free on one pitch. No download, no account, no card.',
     formations: 'football_full', picture: { more: '/plays/#football', wide: '255 40 645 430', alt: 'An overlap drawn on a football pitch in CourtDraw: the left-back runs outside the winger, gets the pass and crosses.' },
     benefits: [
@@ -74,7 +74,7 @@ export const AD = {
       ['Pick a formation', 'Tap Formations and choose one. The players move into place.'],
       ['Make it yours', 'Drag players, and tap one to change its label to a shirt number or initials.'],
       ['Send it', 'Draw the runs and passes, then tap Share and send the link.']]],
-    plays: ['Six moves, free to open and to change on your free pitch. Watch two of them move, step by step; with Pro all of them do.', ['football_overlap_left', 'football_high_press', 'football_build_up', 'football_counter_3v2', 'football_give_and_go', 'football_corner_near_post']],
+    plays: ['225 ready-made plays in 34 sports, at least five in each. Here are six for football, free to open and to change on your free pitch. Watch two of them move, step by step; with Pro all of them do.', ['football_overlap_left', 'football_high_press', 'football_build_up', 'football_counter_3v2', 'football_give_and_go', 'football_corner_near_post']],
     free: ['One pitch of your choice. Football: half and full pitch.', ...FREE],
     pro: ['All %%COURTS%% courts and pitches', ...PRO.slice(1)],
     price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
@@ -94,7 +94,7 @@ export const AD = {
     about: 'Free futsal tactical board online. Drag the players, draw the play and send it to your team by link. Shapes like 1-2-1 and 3-1 are ready. No account.',
     small: 'Free futsal board online', h1: 'Futsal Tactical Board and Formation Maker',
     line: 'Drag the players, draw the play and send it to your team by link.',
-    button: 'Open the Board Free', shapes: {}, play: ['futsal_pivot_lay_off', 'Open the Pivot Lay-Off'],
+    button: 'Open the Board Free', shapes: {}, play: ['futsal_pivot_lay_off', 'Watch the Pivot Lay-Off move, free'],
     under: 'Free on one court. No download, no account, no card.',
     setPiece: 'Corner and Kick-In', formations: 'futsal', picture: { more: '/plays/#futsal', alt: 'A pivot play drawn on a futsal court in CourtDraw: the pivot holds the ball and lays it off to a winger, who runs inside and shoots.' },
     benefits: [
@@ -156,7 +156,7 @@ export const AD = {
     about: 'Free volleyball board online. Set up your six, draw rotations, serve receive and attacks, and send the play to your team by link. No account needed.',
     small: 'Free volleyball board online', h1: 'Volleyball Tactical Board and Play Designer',
     line: 'Set up your six, draw the play and send it to your team by link.',
-    button: 'Open the Board Free', shapes: { recv: 'W receive' }, play: ['volleyball_pass_set_hit', 'Open Pass, Set, Hit'],
+    button: 'Open the Board Free', shapes: { recv: 'W receive' }, play: ['volleyball_pass_set_hit', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     defence: 'Defense', half: { volleyball_51_rotation: [470, 960] }, formations: 'volleyball', picture: { more: '/plays/#volleyball', alt: 'Pass, set, hit drawn on a volleyball court in CourtDraw: the libero passes, the setter sets a high ball and the outside hitter attacks cross-court.' },
     benefits: [
@@ -229,7 +229,7 @@ export const AD = {
     about: 'Draw handball plays in your browser: 6-0 defence, fast break, pivot screen. The players are already on the court. Free on one court, no account.',
     small: 'Free online handball tactics board', h1: 'Handball Tactics Board and Formation Maker',
     line: 'Draw your defence, your fast break and your attack, and send them to your team by link.',
-    button: 'Start Drawing Free', play: ['handball_60_defence', 'Open the 6-0 Defence'],
+    button: 'Start Drawing Free', play: ['handball_60_defence', 'Watch the 6-0 Defence move, free'],
     under: 'Free on one court. No download, no account, no card.',
     formations: 'handball', picture: { more: '/plays/#handball', alt: 'A 6-0 defence drawn on a handball court in CourtDraw: one defender steps out to the player with the ball and the others move across to close the gap.' },
     benefits: [
@@ -267,7 +267,7 @@ export const AD = {
     about: 'Draw hockey plays on a rink in your browser. Open a breakout, a forecheck or a power play and change it. Free on one rink, no download, no account.',
     small: 'Free online hockey whiteboard', h1: 'Ice Hockey Tactics Board and Play Designer',
     line: 'Draw breakouts, forechecks and power plays, and send them to your team by link.',
-    button: 'Start Drawing Free', play: ['icehockey_umbrella', 'Open the Umbrella Power Play'],
+    button: 'Start Drawing Free', play: ['icehockey_umbrella', 'Watch the Umbrella Power Play move, free'],
     under: 'Free on one rink. No download, no account, no card.',
     formations: 'ice_hockey', picture: { more: '/plays/#ice-hockey', alt: 'An umbrella power play drawn on a rink in CourtDraw: the puck goes around the top from left to right, two players move to the net and the right winger shoots.' },
     benefits: [
@@ -313,7 +313,7 @@ export const AD = {
     about: 'Free netball board with all seven positions on the court. Draw a centre pass or a circle feed, or open a ready-made play. No download, no account.',
     small: 'Free online netball tactics board', h1: 'Netball Tactics Board and Play Designer',
     line: 'Draw centre passes and circle feeds, and send them to your team by link.',
-    button: 'Start Drawing Free', play: ['netball_circle_feed', 'Open Feed the Circle'],
+    button: 'Start Drawing Free', play: ['netball_circle_feed', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#netball', alt: 'A circle feed drawn on a netball court in CourtDraw: C passes wide to WA, who feeds GS inside the circle for the shot while GA moves in for the rebound.' },
     benefits: [
@@ -349,7 +349,7 @@ export const AD = {
     about: 'Free rugby board for coaches. Drag the players, draw lineouts, backs moves and defence, and send a drawing by link. No download, no account.',
     small: 'Free online rugby tactics board', h1: 'Rugby Union Tactics Board and Play Designer',
     line: 'Draw your defence, your lineouts and your backs moves, and send them to the team by link.',
-    button: 'Start Drawing Free', play: ['rugby_line_speed', 'Open the Blitz Defence'],
+    button: 'Start Drawing Free', play: ['rugby_line_speed', 'Watch the Blitz Defence move, free'],
     under: 'Free on one pitch. No download, no account, no card.',
     formations: 'rugby_union', picture: { more: '/plays/#rugby-union', alt: 'A blitz defence drawn on a rugby pitch in CourtDraw: the ball leaves the ruck, and the whole line comes forward together.' },
     benefits: [
@@ -385,7 +385,7 @@ export const AD = {
     about: 'Draw American football plays in your browser: routes, runs and blocks. Open a ready-made play or start from a formation. No download, no account.',
     small: 'Free online football play designer', h1: 'American Football Playbook and Play Designer',
     line: 'Draw routes, runs and blocks, and send the play to your team by link.',
-    button: 'Start Drawing Free', play: ['amfootball_double_slants', 'Open Double Slants'],
+    button: 'Start Drawing Free', play: ['amfootball_double_slants', 'Watch Double Slants move, free'],
     under: 'Free on one field. No download, no account, no card.',
     formations: 'american_football', picture: { more: '/plays/#american-football', alt: 'Double slants drawn on a football field in CourtDraw: both receivers run three steps and cut inside, and the quarterback throws to one of them.' },
     benefits: [
@@ -420,7 +420,7 @@ export const AD = {
     about: 'Free field hockey board for coaches. Draw penalty corners, your press and circle attacks, start from a formation, and send it by link. No account.',
     small: 'Free online field hockey tactics board', h1: 'Field Hockey Tactics Board and Formation Maker',
     line: 'Draw penalty corners, your press and your attack, and send them to your team by link.',
-    button: 'Start Drawing Free', play: ['fieldhockey_penalty_corner', 'Open the Penalty Corner'],
+    button: 'Start Drawing Free', play: ['fieldhockey_penalty_corner', 'Watch the Penalty Corner move, free'],
     under: 'Free on one pitch. No download, no account, no card.',
     formations: 'field_hockey', picture: { more: '/plays/#field-hockey', alt: 'A penalty corner drawn on a hockey pitch in CourtDraw: the ball is pushed out and stopped, one player shoots and another runs in for the rebound.' },
     benefits: [
@@ -461,7 +461,7 @@ export const AD = {
     about: 'Free padel board for coaches. Draw the lob, the bandeja, balls off the glass and the way to the net with all four players, and send it by link.',
     small: 'Free online padel tactics board', h1: 'Padel Tactics Board and Play Designer',
     line: 'Draw the lob, the bandeja and the way to the net, and send them to your players by link.',
-    button: 'Start Drawing Free', play: ['padel_lob_take_net', 'Open Lob and Take the Net'],
+    button: 'Start Drawing Free', play: ['padel_lob_take_net', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#padel', alt: 'Lob and take the net drawn on a padel court in CourtDraw: one player lobs diagonally, the net pair turns back and both partners move forward together.' },
     benefits: [
@@ -503,7 +503,7 @@ export const AD = {
     about: 'Free tennis board for singles and doubles. Draw serve patterns, rallies and net play, open a ready-made play, and send it by link. No account.',
     small: 'Free online tennis tactics board', h1: 'Tennis Tactics Board for Singles and Doubles',
     line: 'Draw serve patterns, rallies and net play, and send them to your players by link.',
-    button: 'Start Drawing Free', play: ['tennis_serve_wide', 'Open Wide Serve and Open Court'],
+    button: 'Start Drawing Free', play: ['tennis_serve_wide', 'Watch this play move, free'],
     under: 'Free on one court. No download, no account, no card.',
     picture: { more: '/plays/#tennis', alt: 'A wide serve drawn on a singles court in CourtDraw: the returner is pulled off the court, and the server plays the next ball into the open side.' },
     benefits: [
@@ -525,6 +525,7 @@ export const AD = {
     last: 'Start Drawing Tennis Plays Free',
     // What stood here was not right on a tennis court, or a claim nobody has measured.
     words: [
+      [/<p>Tennis coaching is pattern-based — but whiteboards erase[\s\S]*?<\/p>/, '<p>Tennis coaching is pattern-based, and a pattern is easier to see than to hear. Draw the serve, the rally and the way to the net on a singles or a doubles court, and send it to your player before the match or the next lesson.</p>'],
       [/Modern tennis is won by recognising patterns and executing the right response under pressure\. A player who understands/, 'Good players know the next ball before they hit this one. Take'],
       [/hitting a wide serve in the deuce court and following it up with an inside-out forehand to the open court — will consistently wrong-foot opponents who are trained only to react\. Diagramming that pattern on an accurate court helps the player visualise both the geometry and the footwork required\./, 'a wide serve on the deuce side, and then a forehand into the side the returner has left. Drawn on a court, the player sees why it works: where the other one has to run, and where to stand for the second ball.'],
       [/CourtDraw's tennis board covers everything a coach needs:/, 'What you can draw:'],
@@ -540,6 +541,150 @@ export const AD = {
       [/With Pro, CourtDraw's phase system lets you build a play step by step — serve landing, ball path, player movement, volley target — and then present each step sequentially on the board\. This is especially effective for teaching net approaches, where the timing of the split-step relative to the opponent's contact point is the hardest concept to convey in static diagrams\./, 'With Pro you build your own play in up to 5 steps: the serve, the return, the run, the volley. Then you press Play and it moves. That helps most with the approach to the net, where your player has to see that the split-step comes at the moment the other player hits.'],
     ],
   },
+  Pickleball: {
+    file: 'pickleball-tactics-board/index.html', board: '/app?court=pickleball', slim: true,
+    title: 'Pickleball Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free pickleball board for coaches. Draw the third-shot drop, stacking, dinks and the Erne with all four players, and send it by link. No account.',
+    small: 'Free online pickleball tactics board', h1: 'Pickleball Tactics Board and Play Designer',
+    line: 'Draw the third shot, stacking and the kitchen line, and send the play to your players by link.',
+    button: 'Start Drawing Free', play: ['pickleball_third_shot_drop', 'Watch the Third Shot Drop move, free'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#pickleball', alt: 'A third-shot drop drawn in CourtDraw: the ball lands softly in the kitchen, and both partners move up to the kitchen line.' },
+    benefits: [
+      ['Everybody sees where to stand', 'All four players are on the court already, and the kitchen is marked. Drag them and draw the ball.'],
+      ['Explain it once, before you play', 'Send the drawing by link. It opens in the browser on a phone, with nothing to install.'],
+      ['Start from a pickleball play', 'Open stacking, the cross-court dink drill or the Erne, then change it for your group.']],
+    how: ['How to Draw a Pickleball Play Online', [
+      ['Open the court', 'The four players are already on it. Drag them to where the rally is.'],
+      ['Draw the ball and the way', 'A solid arrow for each shot, a dashed arrow for each run. Or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your players, or save the play for later.']]],
+    free: ['One court of your choice, for example pickleball.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
+    faq: [
+      ['Is there a free pickleball tactics board?', "Yes. CourtDraw is free on one court of your choice, for example pickleball, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw pickleball plays online?', 'Open the pickleball court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the ball, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Can I show stacking on the board?', 'Yes. Put both partners on the same side and draw where each one slides after the serve. Stacking on the serve is also in the library, and it moves step by step for free.'],
+      ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Pickleball Plays Free',
+    // What stood here did not hold to the rules, or was a claim nobody has measured.
+    words: [
+      [/Now you can diagram the entire third-shot sequence, explain stacking geometry, and show exactly why the kitchen line wins rallies — all before practice starts\. CourtDraw's pickleball board gives you an accurate court with the non-volley zone highlighted so your players see, not just hear, every tactical principle you teach\./, 'On a board you can show it: where the third shot should land, how partners stack, and why everybody wants to be at the kitchen line. The court in CourtDraw has the non-volley zone marked, so your players see what you mean before practice starts.'],
+      [/<p>In pickleball, almost every tactical decision[\s\S]*?(?=<h2>Third-Shot)/, `<p>Most tactics in pickleball have to do with the <strong>non-volley zone — the kitchen</strong>. Nobody may volley while standing in it or on its line, so the best place is right behind that line: from there you can take the ball early and hit down on anything high. Third-shot drops, dinks and resets all serve the same purpose. They bring your pair to the line, or keep the other pair from attacking.</p>
+<p>The serving team starts with a disadvantage. The serve and the return both have to bounce, so the servers wait at the baseline while the returner already runs forward to a partner at the kitchen line. Draw that picture first: two players up, two players back. Then draw a soft third shot into the kitchen, and both servers moving up behind it.</p>
+`],
+      [/<p>The <strong>third shot<\/strong>[\s\S]*?<ul>/, `<p>The <strong>third shot</strong> is the serving team's first ball after the return. The other pair is usually at the kitchen line by then, so a high or short ball gets attacked. Coaches teach three answers:</p>
+<ul>`],
+      [/(<li><strong>Third-shot drop<\/strong>)[^<]*/, '$1 — a soft ball that is highest on your own side of the net and falls into the kitchen. The other pair has to hit it up, and you get time to move forward.'],
+      [/(<li><strong>Third-shot drive<\/strong>)[^<]*/, '$1 — a hard, low ball, best after a short return. Often the next ball is then the drop.'],
+      [/(<li><strong>Lob<\/strong>)[^<]*/, '$1 — over the heads of a pair that leans in at the line. It has to be deep: a short lob is an easy overhead.'],
+      [/<p>On CourtDraw, draw arrows showing the intended arc[\s\S]*?<\/p>/, '<p>Draw each of them on the same court: the ball, the place where it lands, and how far your pair can move up before the next ball comes. After a good drop both go to the line. After a high one both stay back.</p>'],
+      [/<p>Once both teams are at the kitchen line[\s\S]*?(?=<h2>Stacking)/, `<p>With all four players at the kitchen line, the <strong>dink rally</strong> begins. A dink is a soft ball that lands in the other kitchen, too low to be hit down. You seldom win the point with the dink itself. You use it to <strong>set up an attack</strong>: move the other pair from side to side until one ball comes up too high.</p>
+<p>Draw it as a pattern. Two dinks go cross-court, where the net is lower in the middle and the way is longer, and the pair on the other side moves over. The third one goes between the two players. Show who takes the ball in the middle, and how the partner moves along, so that no gap opens.</p>
+`],
+      [/<p>Stacking is a positioning strategy[\s\S]*?<\/p>/, '<p>When partners stack, both start on the same side of the court and slide to their places after the serve or the return. So each one plays on the side that suits them best, for example with both forehands in the middle. The score still decides who serves, who receives and from which side: stacking does not change that. Draw the places before the serve, the way each player slides, and the moment when one side is still empty. Our play <a href="/plays/pickleball/stacking/">Stacking</a> shows it step by step.</p>'],
+      [/<p>Knowing when to speed up a dink rally[\s\S]*?<\/p>/, '<p>A speed-up is a sudden fast ball out of a dink rally. It works with a ball that sits up, above the net. With a low ball you have to hit up, and the answer comes back down at you. A good target is the body, at the hip or the shoulder on the paddle side, because there the other player has little room to swing. Draw the ball and the two places it is likely to come back to, and get the paddle up: the next ball is fast too. If your pair is the one under attack, draw the other answer as well: a soft <strong>reset</strong> into the kitchen, and the rally starts again.</p>'],
+    ],
+  },
+  Badminton: {
+    file: 'badminton-tactics-board/index.html', board: '/app?court=badminton_singles', slim: true,
+    title: 'Badminton Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free badminton board for singles and doubles. Draw the four corners, smashes, attack and defence in doubles, and send it by link. No account.',
+    small: 'Free online badminton tactics board', h1: 'Badminton Tactics Board for Singles and Doubles',
+    line: 'Draw the shuttle and the footwork, and send it to your players by link.',
+    button: 'Start Drawing Free', play: ['badminton_clear_drop', 'Watch this play move, free'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#badminton', alt: 'Clear and drop drawn on a badminton singles court in CourtDraw: a deep clear sends the opponent back, and the drop goes to the opposite front corner.' },
+    benefits: [
+      ['A singles court and a doubles court', 'The players are on it already. Drag them, and draw the shuttle and the footwork.'],
+      ['Stop the rally and look at it', 'Show where the shuttle goes, who moves, and where both stand for the next stroke.'],
+      ['Start from a badminton play', 'Open smash and follow in, or attack and defence in doubles, then change it for your players.']],
+    how: ['How to Draw a Badminton Tactic Online', [
+      ['Open the court', 'Choose singles or doubles and drag the players to where the rally is.'],
+      ['Draw the rally', 'A solid arrow for each stroke, a dashed arrow for each run. Or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your players, or save the play for later.']]],
+    free: ['One court of your choice, for example badminton singles.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about £5 or £45). Cancel anytime.',
+    faq: [
+      ['Is there a free badminton tactics board?', "Yes. CourtDraw is free on one court of your choice, for example badminton singles, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw badminton plays online?', 'Open the singles or the doubles court, drag the players into place and draw arrows with your finger or mouse. Solid arrows show the shuttle, dashed arrows show runs. Then save the play or share it by link.'],
+      ['Is there a doubles court?', 'Yes, with four players on it, for doubles and mixed. Singles and doubles are two courts: Free covers one of your choice, Pro opens them all.'],
+      ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Badminton Plays Free',
+    // What stood here was not right on a badminton court, or a claim nobody has measured.
+    words: [
+      [/Badminton's explosive speed means tactical patterns get lost in the blur of a rally\. CourtDraw lets you freeze the action — show where the smash should land, where both players need to position after it, and why the net-kill trigger matters — so players build pattern recognition before they step on court\. Separate singles and doubles courts let you cover both formats without confusion\./, 'Badminton is fast, and a tactic is hard to see in the middle of a rally. On a board you can stop it: show where the smash should land, where everybody stands after it, and which reply you wait for. Singles and doubles have a court each.'],
+      [/<p>Singles badminton is fundamentally[\s\S]*?<\/p>/, '<p>In singles you move the other player around the <strong>four corners</strong> of the court until a short or late shuttle comes back. The longest way is the diagonal, from one back corner to the opposite front corner. But the diagonal is not always the right stroke: the shuttle is also longer on its way, and the other player has more time. So teach both, the diagonal and the straight one, and draw how far each player has to run.</p>'],
+      [/<p>Key singles patterns to diagram:<\/p>/, '<p>What you can draw:</p>'],
+      [/(<li><strong>Net lift to rear court<\/strong>)[^<]*/, '$1 — under pressure at the net, lift high and deep to a back corner. The height gives you the time to get back to the middle.'],
+      [/(<li><strong>Smash to body<\/strong>)[^<]*/, '$1 — a smash at the hip on the racket side leaves little room to swing. Draw where the block will probably land, and your way to it.'],
+      [/(<li><strong>Deceptive drop shot<\/strong>)[^<]*/, '$1 — the same swing as for a clear, slowed down only at the end. Draw both strokes from the same place: the other player has to wait for the shuttle before running.'],
+      [/<li><strong>T-position recovery<\/strong>[^<]*<\/li>/, '<li><strong>Base position</strong> — where you wait for the next stroke: near the middle of the court, and a little towards the side from which the straight reply will come. Show the small split-step just as the other player hits.</li>'],
+      [/<p>In doubles, the most important tactical concept[\s\S]*?(?=<h2>Serve and Return)/, `<p>A doubles pair changes between two shapes all the time. In <strong>attack</strong> the partners stand front and back, in <strong>defence</strong> side by side. Changing from one to the other is called <strong>rotation</strong>, and it is much easier to follow in a drawing than in a rally.</p>
+<p>Draw the two shapes, and what makes the pair change:</p>
+<ul>
+<li><strong>Attack formation</strong> — when the other pair has to lift. One player smashes from the back, the partner waits around the short service line for the weak reply.</li>
+<li><strong>Defence formation</strong> — when your own pair has lifted or cleared. Both partners go side by side, and each covers half of the court against the smash.</li>
+<li><strong>Rotation trigger</strong> — look at your own stroke. If the shuttle goes up, go side by side. If it goes down, go front and back.</li>
+</ul>
+<p>Two plays in the library show it: <a href="/plays/badminton/front-and-back-attack/">the front-and-back attack</a> and <a href="/plays/badminton/side-by-side-defence/">side-by-side defence</a>.</p>
+`],
+      [/<p>In doubles, the <strong>low serve to the T<\/strong>[\s\S]*?(?=<h2>Mixed Doubles)/, `<p>In doubles most serves are low: just over the net and close to the short service line. A serve near the <strong>T</strong>, where that line meets the centre line, leaves the receiver the smallest angle. Draw the server close to the front, the partner behind in the middle, and who takes what: the server follows the serve to the net, the partner takes everything that goes over the server.</p>
+<p>If the receiver leans forward and rushes the low serve, use the <strong>flick serve</strong>: the same start, and then a quick push high over the receiver. In doubles it has to land in front of the inner back line, the long service line for doubles. Draw where it lands, and how your pair goes side by side afterwards, because a smash may follow.</p>
+`],
+      [/<p>In mixed doubles, convention places[\s\S]*?<\/p>/, '<p>In mixed doubles the woman usually plays at the front and the man at the back when the pair attacks. Good pairs change that when the rally asks for it. Draw which shuttles belong to whom: the front player takes the net and the flat ones in the middle, the back player the lifts. Then draw the awkward case, when the other pair lifts over the front player or your pair has to defend, and decide who goes where.</p>'],
+    ],
+  },
+  Lacrosse: {
+    defence: 'Defense', file: 'lacrosse-tactics-board/index.html', board: '/app?court=lacrosse', matchDay: ['lacrosse', 'lineup sheet for lacrosse'],
+    title: 'Lacrosse Tactics Board — Draw & Share Plays | CourtDraw',
+    about: 'Free lacrosse board for coaches. Draw the 2-3-1, fast breaks, slides, clears and man-up plays on the full field, and send them by link. No account.',
+    small: 'Free online lacrosse tactics board', h1: 'Lacrosse Tactics Board and Play Designer',
+    line: 'Draw your offense, slides and clears, and send the play to your team by link.',
+    button: 'Start Drawing Free', play: ['lacrosse_give_and_go', 'Watch the Give and Go move, free'],
+    under: 'Free on one court. No download, no account, no card.',
+    picture: { more: '/plays/#lacrosse', alt: 'A give and go drawn on a lacrosse field in CourtDraw: the midfielder passes to the wing, cuts past the defender and gets the ball back for the shot.' },
+    benefits: [
+      ['Your team sees the play before practice', 'Send a link. It opens in the browser on their phone, with nothing to install.'],
+      ['Start from a play, not an empty field', 'Open the 4-on-3 fast break, the slide or the goalie clear, then change it for your team.'],
+      ['Both teams are on the field already', 'Ten players a side, each with a short label. Drag them and draw.']],
+    how: ['How to Draw a Lacrosse Play Online', [
+      ['Open the field', 'Attack, midfield, defense and goalies are already on it. Drag them where you want them.'],
+      ['Draw the play', 'A solid arrow for each pass, a dashed arrow for each cut. Or open a ready-made play and change it.'],
+      ['Send it', 'Tap Share and send the link to your team, or save the play for later.']]],
+    free: ['One court of your choice, for example lacrosse.', ...FREE], pro: PRO,
+    price: 'Try Pro free for 7 days with a card, then €6 a month or €49 a year (about $7 or $59). Cancel anytime.',
+    faq: [
+      ['Is there a free lacrosse tactics board?', "Yes. CourtDraw is free on one court of your choice, for example lacrosse, with 3 saved plays, 1 training session and sharing by link. You don't need an account or a card to start."],
+      ['How do I draw lacrosse plays online?', 'Open the lacrosse field, drag the players into place and draw arrows with your finger or mouse. Solid arrows show passes, dashed arrows show cuts. Then save the play or share it by link.'],
+      ['Can I use it for man-up and man-down?', 'Yes. Tap Players to take a defender off the field, and draw the set with six against five. The player comes back with one more tap.'],
+      ['Can my players open a play without the app?', 'Yes. They tap your link and see the play in their browser, without an account.'],
+      ['Does it work on iPad and offline?', OFFLINE]],
+    last: 'Start Drawing Lacrosse Plays Free',
+    // What stood here did not fit the game, or was a claim nobody has measured.
+    words: [
+      [/Lacrosse combines the field structure of football with the individual skill of hockey — fast breaks, man-up offenses, and clearing plays all require precise spatial understanding that verbal coaching can't easily convey\. CourtDraw's lacrosse board gives coaches an accurate field view for designing attack patterns, mapping defensive rotations, and diagramming the set plays that turn possession into goals\./, 'Lacrosse moves fast, and most of a play happens away from the ball. In a drawing your players see all of it: who cuts, who slides, and where the next pass goes. What follows is for the field game with ten players a side.'],
+      [/<p>The 2-3-1 is the standard lacrosse offensive formation[\s\S]*?(?=<h2>Pick-and-Roll)/, `<p>The 2-3-1 is one of the usual sets for the six players on offense. Counted from the top, two midfielders stand high, three players stand in a line across the crease and one attackman is behind the goal. Draw the set first, and then what keeps it open:</p>
+<ul>
+<li>The player behind the goal can pass or drive around either side. Draw both ways, and the defender who has to choose.</li>
+<li>The two players on the wings stay wide, so that a slide to the crease has a long way.</li>
+<li>The player in the middle moves with the ball, always outside the crease, and shows the stick where a pass can reach it.</li>
+</ul>
+`],
+      [/The key difference is that the pick is legal only if the picker is stationary at the point of contact\. Diagram the three types of picks commonly used:/, 'As there, the player who sets the pick has to stand still when the defender runs into it. Three picks to draw:'],
+      [/the ball carrier dodges off the screen; the picker rolls to the crease for a pass\./, 'the ball carrier dodges past it, and the picker rolls toward the goal for a pass.'],
+      [/diagram the screener's roll and the receiver's cut\./, 'draw the cut, and then the way the screener opens up.'],
+      [/<p>Lacrosse fast breaks are among[\s\S]*?<\/ul>/, `<p>A fast break starts with a save, a ground ball or a won face-off. For a few seconds the offense has one player more, so everybody has to know the first pass. Draw a 3-on-2 first, and then the 4-on-3:</p>
+<ul>
+<li>The ball carrier runs at the goal until a defender has to step out. Then the ball goes to the player that defender has left.</li>
+<li>If nobody steps out, the ball carrier keeps going and shoots from outside the crease.</li>
+<li>Draw both endings from the same start. Our play <a href="/plays/lacrosse/4-on-3-fast-break/">4-on-3 Fast Break</a> shows the pass across the top and the feed, step by step.</li>
+</ul>`],
+      [/<p>Clearing — moving the ball[\s\S]*?<\/p>/, '<p>Clearing means bringing the ball out of your own half after a save or a turnover. The goalie may hold it in the crease for only a few seconds, so the defenders run wide at once and give two targets. Draw where each of them goes, which midfielder comes back to the ball, and who stays behind: with too many players over the centerline you are offside. Then draw a second way out for the day the first one is covered. The <a href="/plays/lacrosse/goalie-clear/">goalie clear up the side</a> is a good start.</p>'],
+      [/<p>Like ice hockey, lacrosse's man-up situations[\s\S]*?<\/p>/, '<p>When the other team has a player in the penalty box, your six on offense play against five. The set is often a 3-3, with three players high and three low, or the 1-4-1. Draw how the ball goes around faster than five defenders can shift, which of them has two players to watch, and the skip pass to the far side when everybody has moved toward the ball. Turn the drawing around for your man-down: five defenders who stay close together in front of the goal.</p>'],
+    ],
+  },
 };
 
 const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
@@ -548,8 +693,9 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
     .ad-hero h1 { font-size: clamp(1.75rem, 4.4vw, 3rem); line-height: 1.12; margin-bottom: 12px; }
     .ad-hero .line { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; max-width: 520px; margin: 0 auto 18px; text-wrap: balance; }
     .ad-hero .btn-primary, .sp-cta .btn-primary { min-height: 52px; padding: 13px 28px; }
-    .ad-hero .play { display: inline-block; padding: 12px 8px; color: #93c5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-    .ad-hero .under { color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
+    .ad-hero .play { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; margin-top: 8px; padding: 6px 10px; font-size: 0.9rem; text-align: center; text-wrap: balance; border: 1px solid #60a5fa; border-radius: 10px; color: #bfdbfe; font-weight: 700; }
+    .ad-hero .play:hover { background: rgba(96,165,250,0.14); }
+    .ad-hero .under { margin-top: 10px; color: var(--muted); font-size: 0.85rem; text-wrap: balance; }
     .breadcrumb nav { background: none; border: 0; }
     .sp-benefits { padding-top: 16px; }
     .device { width: fit-content; margin: 20px auto 0; padding: 10px; background: #020617; border: 1px solid #334155; border-radius: 26px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
@@ -564,6 +710,8 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
     .says .under-play a { display: inline-block; padding: 12px 0; color: #93c5fd; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     .says #hero-again { padding: 0; }
     @media (max-width: 680px) {   /* the play as high as possible: the line about the free court under it, as on the homepage */
+      .breadcrumb, .ad-hero .small { display: none; }   /* on the screen only, they stay in the page */
+      .ad-hero { padding-top: 14px; }
       .ad-hero .container { display: flex; flex-direction: column; }
       .ad-hero .container > :first-child { display: contents; }
       .ad-hero .btn-primary { align-self: center; }
@@ -577,7 +725,6 @@ const STYLE = `    /* first screen, benefits and plans: scripts/ad-pages.mjs */
       .ad-hero { padding: 56px 0 64px; }
       .ad-hero .container { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px 48px; text-align: left; }
       .ad-hero .line { margin-left: 0; }
-      .ad-hero .play { display: block; padding-left: 0; }
       .device { margin-top: 0; }
       .ad-hero .container > :first-child { margin-bottom: 107px; }   /* beside the picture, not beside its sentence */
       .device .wide { height: 340px; }
@@ -648,9 +795,9 @@ const tiles = (list, ad, plays, esc, uprightSvg) => {
   let no = 0; const box = svg => svg.match(/viewBox="([^"]*)"/)[1].split(' ').map(Number);
   const all = groupsOf(ad, plays).map(([name, l]) => {
     const cards = l.map(p => tile(ad, p, ++no, esc, uprightSvg)), high = Math.max(...cards.map(c => { const [, , w, h] = box(c); return h / w; }));   // the same height in one group
-    return `        <div class="play-group${l.length > 2 ? ' many' : ''}" style="--high:${high.toFixed(3)}">\n          <h3>${name}</h3>\n          <div class="play-tiles">\n${cards.join('\n')}\n          </div>\n        </div>`;
+    return `        <div class="play-group${l.length > 2 ? ' many' : ''}${l.length === 5 ? ' of-five' : ''}" style="--high:${high.toFixed(3)}">\n          <h3>${name}</h3>\n          <div class="play-tiles">\n${cards.join('\n')}\n          </div>\n        </div>`;
   });
-  return list.replace(/<div class="plays-grid">[\s\S]*?\n {6}<\/div>/, () => `<div class="play-groups">\n${all.join('\n')}\n      </div>`);
+  return list.replace(/<div class="plays-grid(?: five)?">[\s\S]*?\n {6}<\/div>/, () => `<div class="play-groups">\n${all.join('\n')}\n      </div>`);
 };
 const TILE_STYLE = `    .play-groups { display: grid; gap: 28px 32px; }
     .play-group h3 { margin-bottom: 12px; font-size: 1.1rem; font-weight: 800; }
@@ -669,6 +816,7 @@ const TILE_STYLE = `    .play-groups { display: grid; gap: 28px 32px; }
       .play-tiles .play-card-board { aspect-ratio: auto; height: 290px; }
       .play-group.many { grid-column: 1 / -1; }
       .play-group.many .play-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .play-group.of-five .play-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } .of-five .play-card { grid-column: span 2; } .of-five .play-card:nth-child(4) { grid-column: 2 / span 2; }   /* three and two, the two in the middle */
       .play-tiles { gap: 16px; }
     }
 `;
@@ -676,7 +824,7 @@ const TILE_STYLE = `    .play-groups { display: grid; gap: 28px 32px; }
 const OPEN_STYLE = `    a.device { display: block; position: relative; color: inherit; text-decoration: none; }
     a.device:hover, a.device:focus-visible { border-color: #60a5fa; }
     .device .tap { position: absolute; right: 16px; top: -13px; padding: 0 12px; border: 1px solid #60a5fa; border-radius: 12px; background: #1e3a8a; color: #fff; font-size: 0.8rem; font-weight: 700; line-height: 22px; white-space: nowrap; }
-    @media (max-width: 680px) { .breadcrumb, .ad-hero .small { display: none; } }   /* on the screen only, they stay in the page */
+    @media (max-width: 680px) { .breadcrumb, .ad-hero .small { display: none; } .ad-hero a.device { margin-top: 20px; } }   /* on the screen only, they stay in the page */
 `;
 const SHAPE_STYLE = `    .shapes { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
     .shapes a { flex: 0 1 auto; min-width: 44px; padding: 11px 8px; border: 1px solid #3b82f6; border-radius: 10px; color: #dbeafe; font-size: 0.9rem; font-weight: 700; line-height: 20px; text-align: center; text-decoration: none; white-space: nowrap; }
@@ -703,6 +851,10 @@ export async function adPage(root, sport, page, plays, playList, { esc, uprightS
   // A long, slim court (`slim`) gets more height on a phone, and leaves room for the heading beside it on a computer.
   const flat = top.flat('', '', pic.wide).match(/viewBox="([^"]*)"/)[1].split(' ').map(Number), long = flat[2] / flat[3];
   const slim = ad.slim ? `    @media (max-width: 680px) { .device .upright { height: min(420px, 92vw); } }\n    @media (min-width: 1000px) { .device .wide { height: ${Math.round(540 / long)}px; } }\n` : '';
+  // The line about the free court stands right under the button, also on a phone.
+  // The link to the other plays stands in the middle under the picture, "Play again" below it. The pages
+  // the ads lead to (`ads`) keep both on one line, and the line about the court under the picture.
+  const middle = ad.ads ? '' : `    .ad-hero .under { order: 0; margin-top: 6px; }\n    @media (max-width: 680px) { .ad-hero { padding-top: 14px; } .ad-hero h1 { margin-bottom: 8px; } .ad-hero .line { margin-bottom: 12px; } .ad-hero .device { margin-top: 10px; } }   /* the play stays as high as it was */\n    .says .under-play { flex-direction: column; justify-content: center; }\n    @media (min-width: 1000px) { .ad-hero .container > :first-child { margin-bottom: 151px; } }\n`;
   // The formations of the app stand in the first box: under the picture they push the play down on a phone.
   const chipsOf = court => `\n      <ul class="chips">${getFormations(court).map(f => `<li class="chip">${esc(f.name)}</li>`).join('')}</ul>`;
   const item = ([h, p], tag) => `<${tag}>${heading(h)}</${tag}>\n        <p>${esc(p)}</p>`;
@@ -724,7 +876,7 @@ export async function adPage(root, sport, page, plays, playList, { esc, uprightS
   for (const [re, to] of ad.words) coaching = coaching.replace(re, to);
   // Below the other sports: the page of Match Day for this one, when there is one.
   const line = ad.matchDay && `\n    <p class="match-day-link" style="text-align:center;margin-top:24px;">Free with it: <a href="/match-day/${ad.matchDay[0]}/" style="display:inline-block;padding:12px 4px;color:var(--accent);text-decoration:underline;">${ad.matchDay[1]}</a></p>`;
-  let related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].replace(/<section class="sp-section sp-plays"[\s\S]*?<\/section>/g, '').trim().replace(/\n *<p class="match-day-link"[\s\S]*?<\/p>/, '');
+  let related = page.match(/<section class="sp-section sp-related"[\s\S]*(?=<section class="sp-cta")/)[0].replace(/<section class="sp-section sp-plays"[\s\S]*?<\/section>/g, '').replace(/<section class="sp-section" style="background:linear-gradient[^>]*>(?:(?!<\/section>)[\s\S])*Browse ready-made plays[\s\S]*?<\/section>/, '').trim().replace(/\n *<p class="match-day-link"[\s\S]*?<\/p>/, '');
   if (line) related = put(related, /(?=\n {2}<\/div>\n<\/section>)/, line);
 
   const shapes = !ad.shapes ? '' : `\n      <div class="shapes" role="group" aria-label="Open the board in a formation">${getFormations(ad.formations).map(f => `<a href="${ad.board}&amp;formation=${f.id}">${ad.shapes[f.id] || f.id}</a>`).join('')}</div>`;
@@ -744,6 +896,7 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
     </div>
   </div>
 </section>`;
+  const ready = `<div><a href="/app?play=${ad.play[0]}&amp;watch=1" class="play">${esc(ad.play[1])}</a></div>`, free = `<p class="under">${ad.ads ? esc(ad.under) : ad.under.split(/(?<=\.) /).map(t => `<span class="whole">${esc(t)}</span>`).join(' ')}</p>`;
   const parts = ad.plays ? [steps, playList(ad.plays[1].map(id => plays.find(p => p.id === id)), ad.plays[0])] : [TILES(sport) ? tiles(playList(plays.filter(p => p.sport === sport)), ad, plays.filter(p => p.sport === sport), esc, uprightSvg) : playList(plays.filter(p => p.sport === sport)), steps];
 
   const main = `<main>
@@ -753,9 +906,8 @@ ${ad.how[1].map((s, i) => `      <div class="how-step">\n        <div class="how
       <p class="small">${esc(ad.small)}</p>
       <h1>${esc(ad.h1)}</h1>
       <p class="line">${esc(ad.line)}</p>
-      ${link}${shapes}
-      <div><a href="/app?play=${ad.play[0]}" class="play">${esc(ad.play[1])}</a></div>
-      <p class="under">${esc(ad.under)}</p>
+      ${link}${ad.ads ? shapes : ''}
+      ${ad.ads ? `${ready}\n      ${free}` : `${free}${shapes}\n      ${ready}`}
     </div>
     ${movingDevice(top, { ...pic, alt: esc(pic.alt), open: TILES(sport) && { href: `/app?play=${ad.play[0]}&amp;watch=1`, name: esc(plays.find(p => p.id === ad.play[0]).name) } })}
   </div>
@@ -771,7 +923,7 @@ ${parts.join('\n\n')}
     <div class="three">
       <div class="box">
         <h3>Free</h3>
-        ${list(ad.free)}
+        ${list(ad.free.filter(l => l !== 'Formations' || (getFormations(ad.board.split('=')[1]) || []).length))}
       </div>
       <div class="box">
         <h3>Pro adds</h3>
@@ -827,7 +979,7 @@ ${related}
     return a + JSON.stringify(data, null, 2).replace(/</g, '\\u003c') + z;
   });
   page = page.replace(/ {4}\/\* first screen, benefits and plans[\s\S]*?\/\* end of first screen, benefits and plans \*\/\n/, '');
-  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim + (ad.shapes ? SHAPE_STYLE : '') + (TILES(sport) ? OPEN_STYLE + TILE_STYLE : '') + (ad.court?.[1].includes('class="places"') ? PLACES_STYLE : '')) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
+  page = put(page, /( *<\/style>)/, (_, a) => (ad.formations ? STYLE.replace(/(?=    \.whole )/, '    .box .chips { justify-content: flex-start; margin-top: 12px; padding: 0; }\n') : STYLE).replace(/(?= {4}\/\* end of first screen)/, broad + slim + (ad.shapes ? SHAPE_STYLE : '') + (TILES(sport) ? OPEN_STYLE + TILE_STYLE : '') + (ad.court?.[1].includes('class="places"') ? PLACES_STYLE : '') + middle) + a).replace(/&display=swap/g, '&display=optional');   // the text does not jump when the font comes
   page = put(page.replace(/\n*<!-- moving -->[\s\S]*?<!-- \/moving -->\n*/, '\n\n'), /\n<\/body>/, `\n<!-- moving -->\n${TILES(sport) ? EARLY : START}\n<!-- /moving -->\n\n</body>`);
   return page.replace(/href="\/courtdraw-app\.html\?court=/g, 'href="/app?court=');
 }

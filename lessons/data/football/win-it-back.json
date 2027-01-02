@@ -1,0 +1,211 @@
+{
+  "name": "Win It Back",
+  "sport": "football",
+  "no": 4,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I get close, slow down, and take the ball without a foul.",
+  "space": "Half a football pitch, or a sports hall (gym) of about 15 x 28 m (50 x 92 ft). Outside, make every field 2 metres longer.",
+  "equipment": ["15 footballs, size 4, soft ones in the hall (12 are enough)", "36 cones (24 are enough if the hall has lines)", "Bibs (pinnies) for three groups"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Shadow Steps",
+      "minutes": 6,
+      "text": "Two children share one ball. One dribbles slowly, the partner stays in front, one big step away, and moves along: knees bent, one foot in front. Nobody takes the ball yet.",
+      "drawing": { "size": [9, 6.6], "players": { "A": [2.3, 5.2], "B": [2.3, 3.7], "C": [6.7, 1.4], "D": [6.7, 2.9] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C dribble slowly to one side. B and D go along.",
+          "say": "Dribble slowly. Stay in front.",
+          "moves": [{ "run": { "A": [1.1, 4.9], "C": [7.9, 1.7] }, "shift": { "B": [1.1, 3.4], "D": [7.9, 3.2] } }]
+        },
+        {
+          "text": "They change direction. The partner stays in front.",
+          "say": "Change direction.",
+          "moves": [{ "run": { "A": [[2.3, 6], [3.7, 4.8]], "C": [[6.7, 0.7], [5.3, 1.8]] }, "shift": { "B": [3.7, 3.1], "D": [5.3, 3.5] } }]
+        },
+        {
+          "text": "On “Change!” the partner gets the ball.",
+          "say": "“Change!”",
+          "moves": [{ "pass": { "A": "B", "C": "D" }, "arrow": false }]
+        }
+      ],
+      "easier": "Walk.",
+      "harder": "The child with the ball may go faster for three steps.",
+      "fewerBalls": "Without a ball: one runs, one is the shadow.",
+      "safety": "Look around before you go backwards. Stay one big step away.",
+      "class": "Stay in front. Knees bent. One big step away."
+    },
+    {
+      "kind": "drill",
+      "name": "Fast, Slow, Stop",
+      "minutes": 8,
+      "text": "Two pairs, one ball for each pair. Each pair has a lane 5 metres long and 3 metres wide. X passes to the partner and runs after the ball.",
+      "drawing": { "size": [7.4, 6.8], "players": { "A": [1.9, 5.7], "X1": [1.9, 1], "B": [5.5, 5.7], "X2": [5.5, 1] }, "ball": ["X1", "X2"] },
+      "steps": [
+        {
+          "text": "X passes to A.",
+          "say": "X passes.",
+          "moves": [{ "pass": { "X1": "A", "X2": "B" } }]
+        },
+        {
+          "text": "X runs fast, then takes small steps and stops one big step away, a little sideways.",
+          "say": "Run fast. Small steps. Stop.",
+          "moves": [{ "run": { "X1": [2.2, 4.3], "X2": [5.8, 4.3] } }]
+        },
+        {
+          "text": "A tries to dribble past. X goes back with A and stays in front.",
+          "say": "A dribbles. X stays in front.",
+          "moves": [
+            {
+              "run": { "A": [[1.1, 5], [0.9, 3.9]], "B": [[4.7, 5], [4.5, 3.9]] },
+              "shift": { "X1": [[1.8, 3.4], [1.1, 2.5]], "X2": [[5.4, 3.4], [4.7, 2.5]] }
+            }
+          ]
+        }
+      ],
+      "rules": ["X does not take the ball yet. After four times change the jobs."],
+      "words": "Fast. Small steps. Sideways. Low.",
+      "easier": "The child with the ball stands still.",
+      "harder": "X may take the ball when it is too far from the foot.",
+      "five": "Three in one lane: two attack in turn.",
+      "safety": "1.5 metres between the lanes. Everybody runs up and down, never across.",
+      "sheet": "Pairs in a lane of 5 x 3 metres. X passes, runs after the ball, slows down with small steps and stops one big step away, a little sideways. Then X stays in front."
+    },
+    {
+      "kind": "drill",
+      "name": "One Against One",
+      "minutes": 8,
+      "text": "The same lanes, now it counts. A wants to dribble over the line behind X. X wants to win the ball and dribble over the line behind A.",
+      "drawing": {
+        "size": [7.4, 6.8],
+        "zones": [[0.4, 0.7, 3, 5.4], [4, 0.7, 3, 5.4]],
+        "players": { "A": [1.9, 5.4], "X1": [1.9, 2.5], "B": [5.5, 5.4], "X2": [5.5, 2.5] },
+        "ball": ["A", "B"]
+      },
+      "steps": [
+        {
+          "text": "A dribbles, and X waits in front.",
+          "say": "X waits. Do not jump in.",
+          "moves": [{ "run": { "A": [1.5, 4.3], "B": [5.1, 4.3] }, "shift": { "X1": [1.9, 2.9], "X2": [5.5, 2.9] } }]
+        },
+        {
+          "text": "The ball is a little too far from A's foot: now X takes it.",
+          "say": "The ball is far from the foot: now!",
+          "moves": [{ "pass": { "A": "X1", "B": "X2" }, "arrow": false }]
+        },
+        {
+          "text": "X dribbles over the other line: one point.",
+          "say": "X dribbles over the line: one point.",
+          "moves": [{ "run": { "X1": [[2.9, 3.9], [2.8, 5.7]], "X2": [[6.5, 3.9], [6.4, 5.7]] } }]
+        }
+      ],
+      "rules": ["Start again from the lines. The other child has the ball now.", "New opponents after 2 minutes: change inside the group."],
+      "words": "Wait. Wait. Now!",
+      "easier": "The child with the ball uses only one foot.",
+      "harder": "You have 10 seconds for each attack.",
+      "five": "Three in one lane: the winner stays, the third one comes in.",
+      "safety": "Stand up and play the ball with the inside of the foot. No pulling, no pushing, no sliding.",
+      "sheet": "The same lanes. A wants to dribble over the line behind X. X waits until the ball is far from the foot, takes it and dribbles over the other line."
+    },
+    {
+      "kind": "drill",
+      "name": "One Goes, One Helps",
+      "minutes": 9,
+      "text": "A field 7 metres long and 5 metres wide. A and B want to dribble over the far line. One X goes to the ball, the other X helps behind.",
+      "drawing": {
+        "size": [6, 8.6],
+        "court": [0.5, 0.8, 5, 7],
+        "players": { "A": [1.6, 7.2], "B": [4.7, 7.2], "X1": [1.8, 4.4], "X2": [4.1, 3.6] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "One X goes to the ball. The other X helps behind, a little to the side.",
+          "say": "One X goes, one X helps.",
+          "moves": [{ "run": { "X1": [1.8, 5.8], "X2": [3, 4.3] } }]
+        },
+        {
+          "text": "A passes to B. Now the X change their jobs.",
+          "say": "Pass to B: the X change jobs.",
+          "moves": [{ "pass": "B" }, { "run": { "X2": [4.5, 5.9], "X1": [3.1, 4.6] } }]
+        },
+        {
+          "text": "X wins the ball and passes to the partner.",
+          "say": "X wins it and passes.",
+          "moves": [{ "pass": "X2", "arrow": false }, { "pass": "X1" }]
+        },
+        {
+          "text": "The partner dribbles over the other line: one point.",
+          "say": "Over the other line: one point.",
+          "moves": [{ "run": { "X1": [[2.9, 6], [3, 7.5]] } }]
+        }
+      ],
+      "rules": ["The child who helps calls “I am here!”", "After two minutes the two X attack."],
+      "words": "Who goes? Who helps? Talk!",
+      "easier": "A and B may only walk.",
+      "harder": "The two X have 15 seconds to win the ball.",
+      "five": "The fifth child stands behind a line and always plays with the team that has the ball.",
+      "safety": "Three fields along the hall, two across, 1.5 metres apart. Never both X to the ball.",
+      "sheet": "A field of 7 x 5 metres, two against two. One X goes to the ball, the other helps behind. After a pass they change jobs. Win the ball and dribble over the other line."
+    },
+    {
+      "kind": "game",
+      "name": "Five Seconds",
+      "minutes": 11,
+      "text": "Three courts side by side, each about 8 by 12 metres, with a goal of two cones, 3 metres wide, at each end. Group plays against group. If you lose the ball, count to five and try to win it back.",
+      "drawing": {
+        "size": [9, 13],
+        "court": [0.5, 0.5, 8, 12],
+        "cones": [[3.0, 1], [6.0, 1], [3.0, 12], [6.0, 12]],
+        "players": { "A": [2.72, 8.8], "B": [6.81, 7.2], "C": [1.57, 6], "D": [4.68, 10.2], "X1": [4.68, 6.9], "X2": [7.26, 4.8], "X3": [2.9, 4.3], "X4": [4.5, 2.8] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A passes, but X wins the ball.",
+          "say": "X wins the ball.",
+          "moves": [{ "pass": "X1" }]
+        },
+        {
+          "text": "“Five, four, three ...” A and B run to the ball at once.",
+          "say": "“Five, four, three ...” Go!",
+          "moves": [{ "run": { "B": [5.74, 7.1] }, "shift": { "A": [3.61, 7.5] } }]
+        },
+        {
+          "text": "B takes the ball: one extra point.",
+          "say": "B has it back: one extra point.",
+          "moves": [{ "pass": "B", "arrow": false }]
+        },
+        {
+          "text": "B dribbles through the goal: one more point.",
+          "say": "And B goes on to the goal.",
+          "moves": [{ "run": { "B": [[6.19, 5.6], [6.01, 3.2], [4.94, 1]] }, "shift": { "X4": [3.97, 2.5] } }]
+        }
+      ],
+      "rules": [
+        "A goal counts when the ball goes through the cones on the floor: one point.",
+        "Win the ball back within five seconds: one extra point.",
+        "No goalkeeper, no heading, no sliding tackles. After a foul the other team gets the ball.",
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+      ],
+      "easier": "Eight seconds.",
+      "harder": "Three seconds.",
+      "safety": "Two children at most go to the ball. Leave 1.5 metres behind each goal.",
+      "class": "Lost the ball? Five seconds to win it back!",
+      "sheet": "Three courts of about 8 by 12 metres with a cone goal of 3 metres at each end, group against group. A goal is one point. Win a lost ball back within five seconds: one extra point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “When was the right moment to take the ball?” and “How did your partner help you?” Then balls and cones away together.",
+      "class": "“When was the right moment to take the ball?” “How did your partner help you?”",
+      "sheet": "In a circle: “When was the right moment to take the ball?” “How did your partner help you?” Then balls and cones away together."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "Three Courts",
+  "sport": "test",
+  "age": "8 to 12",
+  "group": "4 to 6 children",
+  "minutes": 15,
+  "goal": "Only a test of the lines and nets. This is not a lesson.",
+  "space": "A court with a net.",
+  "equipment": ["1 ball"],
+  "parts": [
+    {
+      "kind": "drill",
+      "sport": "volleyball",
+      "name": "Volleyball",
+      "minutes": 5,
+      "text": "The whole court, 18 by 9 metres, with the lines 3 metres from the net.",
+      "drawing": {
+        "size": [11, 21.5],
+        "lines": { "of": "volleyball", "at": [1, 2.5] },
+        "players": { "A": [4, 17.5], "B": [7.2, 13.4], "C": [2.4, 16.3], "X1": [7.6, 1.2], "X2": [3.4, 6.9], "X3": [8.3, 7.6] },
+        "ball": "X1"
+      },
+      "steps": [
+        { "text": "X serves over the net to A.", "moves": [{ "pass": "A" }] },
+        { "text": "A plays the ball up to B at the net.", "moves": [{ "pass": "B" }] },
+        { "text": "C runs to the net, and B plays to C.", "moves": [{ "run": { "C": [2.6, 13.5] } }, { "pass": "C" }] },
+        { "text": "C plays over the net, and X runs to the ball.", "moves": [{ "pass": "X2", "run": { "X2": [5, 5.2] } }] }
+      ],
+      "class": "Three touches, then over the net."
+    },
+    {
+      "kind": "drill",
+      "sport": "tennis",
+      "name": "Tennis",
+      "minutes": 5,
+      "text": "The whole court, 23.77 by 10.97 metres, with the lines for singles and doubles.",
+      "drawing": {
+        "size": [14, 27],
+        "lines": { "of": "tennis", "at": [1.515, 1.615] },
+        "players": { "A": [10, 25.2], "X": [4, 2.2] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A plays across the court to X.", "moves": [{ "pass": "X" }] },
+        { "text": "A runs back to the middle.", "moves": [{ "run": { "A": [7, 25.6] } }] },
+        { "text": "X plays to the other side, and A runs there.", "moves": [{ "pass": "A", "run": { "A": [2.8, 24.4] } }] },
+        { "text": "A plays straight back to X.", "moves": [{ "pass": "X" }] }
+      ],
+      "class": "Back to the middle after every ball."
+    },
+    {
+      "kind": "drill",
+      "sport": "pickleball",
+      "name": "Pickleball",
+      "minutes": 5,
+      "text": "The whole court, 13.41 by 6.10 metres, with the lines 2.13 metres from the net.",
+      "drawing": {
+        "size": [8.6, 16],
+        "lines": { "of": "pickleball", "at": [1.25, 1.295] },
+        "players": { "A": [2.8, 14.2], "B": [5.8, 14.2], "X1": [2.8, 1.9], "X2": [5.8, 5] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A plays the ball to X at the back.", "moves": [{ "pass": "X1" }] },
+        { "text": "A and B go forward together.", "moves": [{ "run": { "A": [2.8, 11], "B": [5.8, 11] } }] },
+        { "text": "X plays to B.", "moves": [{ "pass": "B" }] },
+        { "text": "B plays a short ball to X at the net.", "moves": [{ "pass": "X2" }] }
+      ],
+      "class": "Go forward together."
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "name": "The Overhead Pass",
+  "sport": "volleyball",
+  "no": 3,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "I stand under the ball and play it with my fingertips.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). A net or a rope along the whole hall, 2 metres high.",
+  "equipment": ["15 light volleyballs or soft balls (12 are enough)", "24 cones", "Net or rope, with ribbons so that everybody sees it"],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Look Through the Window",
+      "minutes": 6,
+      "text": "Two children share one ball. One bounces it hard on the floor so that it flies high. The partner runs under it and catches it in a window: both hands open above the forehead.",
+      "drawing": { "size": [9, 6.6], "players": { "A": [1.3, 5.3], "B": [3.9, 5.3], "C": [7.7, 1.3], "D": [5.1, 1.3] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C bounce the ball hard. B and D run under it.",
+          "say": "Bounce it hard. Run under it.",
+          "moves": [{ "pass": { "A": "B", "C": "D" }, "run": { "B": [[3.3, 4.3], [2.3, 3.5]], "D": [[5.7, 2.3], [6.7, 3.1]] } }]
+        },
+        {
+          "text": "They catch it in the window and look through it.",
+          "say": "Look through your window.",
+          "moves": [{ "shift": { "A": [1, 4.6], "C": [8, 2] } }]
+        },
+        {
+          "text": "They bounce it into a space. Now A and C run.",
+          "say": "Now A and C run.",
+          "moves": [{ "pass": { "B": "A", "D": "C" }, "run": { "A": [[0.8, 3.2], [1.4, 1.6]], "C": [[8.2, 3.4], [7.6, 5]] } }]
+        }
+      ],
+      "easier": "The partner throws the ball up softly.",
+      "harder": "Turn around once before you catch.",
+      "fewerBalls": "Groups of four share one.",
+      "safety": "Look around before you run. A ball near another pair: let it go.",
+      "class": "Run under it. Catch it in your window."
+    },
+    {
+      "kind": "drill",
+      "name": "Window Pass",
+      "minutes": 8,
+      "text": "Two pairs, one ball for each pair, 3 metres apart. One throws a high ball. The partner makes the window, bends the knees and plays the ball away with the fingertips.",
+      "drawing": { "size": [7, 5.6], "players": { "A": [1.7, 4.5], "B": [1.7, 1.1], "C": [5.3, 4.5], "D": [5.3, 1.1] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C throw a high ball.",
+          "say": "Throw a high ball.",
+          "moves": [{ "pass": { "A": "B", "C": "D" } }]
+        },
+        {
+          "text": "B and D play it back high with the fingertips. A and C catch it.",
+          "say": "Play it with the fingertips.",
+          "moves": [{ "pass": { "B": "A", "D": "C" }, "arrow": false }]
+        },
+        {
+          "text": "After five balls the partner throws.",
+          "say": "After five balls change.",
+          "moves": [{ "pass": { "A": "B", "C": "D" }, "arrow": false }]
+        }
+      ],
+      "rules": ["First five times: catch in the window, then push. After that without catching."],
+      "words": "Window. Bend. Push up like a spring.",
+      "easier": "Always catch first, then push.",
+      "harder": "Both play with the fingertips. How many in a row?",
+      "five": "Three in a triangle with one ball.",
+      "safety": "2 metres between the pairs. Light balls only: they are kind to small fingers.",
+      "sheet": "Partners 3 metres apart. One throws high, the other makes a window above the forehead and plays the ball back with the fingertips. Knees and arms push together."
+    },
+    {
+      "kind": "drill",
+      "name": "Play and Follow",
+      "minutes": 8,
+      "text": "Three cones in a triangle, 3.5 metres apart. Four children: two at cone 1, one each at cones 2 and 3. Play high with the fingertips and run after the ball. If you need to, catch first.",
+      "drawing": {
+        "size": [7.4, 6.8],
+        "cones": [[2.75, 4.9, "cone 1"], [6.5, 1.25, "cone 2"], [0.9, 1.25, "cone 3"]],
+        "players": { "A": [3.7, 4.9], "B": [5.7, 1.35], "C": [1.7, 1.35], "D": [3.7, 6.1] },
+        "ball": "A"
+      },
+      "steps": [
+        {
+          "text": "A plays high to B at cone 2 and runs after the ball.",
+          "say": "A plays to B and runs after it.",
+          "moves": [{ "pass": "B" }, { "run": { "A": [[5.6, 3.9], [6.3, 2.5]] } }]
+        },
+        {
+          "text": "B plays to C at cone 3 and runs there.",
+          "say": "B plays to C and runs after it.",
+          "moves": [{ "pass": "C" }, { "run": { "B": [[3.7, 2.2], [1.5, 2.6]] }, "shift": { "A": [5.7, 1.35], "D": [3.7, 4.9] } }]
+        },
+        {
+          "text": "C plays to D at cone 1 and runs there.",
+          "say": "C plays to D and runs after it.",
+          "moves": [{ "pass": "D" }, { "run": { "C": [[0.7, 2.4], [1.2, 4.6], [3.7, 6.1]] }, "shift": { "B": [1.7, 1.35] } }]
+        }
+      ],
+      "words": "Turn to your partner. Play high. Run.",
+      "easier": "Catch, turn, then push.",
+      "harder": "Change direction on your call.",
+      "five": "Two children also start at cone 2.",
+      "safety": "1.5 metres between the triangles. If the ball rolls away, only one child gets it.",
+      "sheet": "Three cones in a triangle, 3.5 metres apart, two children at cone 1. Play high with the fingertips to the next cone and run after the ball."
+    },
+    {
+      "kind": "drill",
+      "name": "Low, High, Catch",
+      "minutes": 9,
+      "text": "A lane 4 metres wide and 10 metres long across the net. A throws over the net. B stands at the back, C and D stand at the net.",
+      "drawing": {
+        "size": [5, 11],
+        "court": [0.5, 0.5, 4, 10],
+        "net": [0.2, 5.5, 4.8, 5.5],
+        "players": { "A": [2.5, 2.2], "B": [2.3, 9], "C": [3.8, 6.9], "D": [1.2, 6.8] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A throws over the net to B.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "B plays with the forearms to C at the net.",
+          "say": "B: forearms, to C.",
+          "moves": [{ "pass": "C" }]
+        },
+        {
+          "text": "C plays high with the fingertips to D, who catches it.",
+          "say": "C: fingertips, high to D.",
+          "moves": [{ "pass": "D" }]
+        },
+        {
+          "text": "D throws back to A. B, C and D move one place on.",
+          "say": "D throws back. Move one place on.",
+          "moves": [
+            { "pass": "A", "arrow": false },
+            { "shift": { "D": [[0.9, 8], [1.2, 9.4]], "C": [2.5, 6.8], "B": [[3.5, 8.9], [3.8, 8]] } },
+            { "shift": { "D": [2.3, 9], "C": [1.2, 6.8], "B": [3.8, 6.9] } }
+          ]
+        }
+      ],
+      "rules": ["After six balls another child throws."],
+      "words": "Low ball: table. High ball: window.",
+      "easier": "C catches first, then plays.",
+      "harder": "D plays the ball over the net with the fingertips.",
+      "five": "Two children throw in turn.",
+      "safety": "Six lanes side by side along the net, 4 metres wide. One arm's length from the net.",
+      "sheet": "A lane of 4 x 10 metres. A throws over the net. B plays with the forearms to C, and C plays high with the fingertips to D. Then move one place on."
+    },
+    {
+      "kind": "game",
+      "name": "One Catch",
+      "minutes": 11,
+      "text": "Three courts side by side, each 7 metres wide and 12 metres long, with the net in the middle. Group plays against group. Play the ball with forearms and fingertips. Once on each side you may catch it.",
+      "drawing": {
+        "size": [8.4, 13],
+        "court": [0.7, 0.5, 7, 12],
+        "net": [0.3, 6.5, 8.1, 6.5],
+        "players": { "A": [2.3, 10.8], "B": [6, 10.8], "C": [1.8, 7.9], "D": [6, 7.9], "X1": [4.1, 2], "X2": [6.3, 2.6], "X3": [2.3, 4.8], "X4": [6, 5] },
+        "ball": "X1"
+      },
+      "steps": [
+        {
+          "text": "X throws over the net to A, who plays with the forearms.",
+          "say": "X throws over to A.",
+          "moves": [{ "pass": "A", "run": { "A": [2.6, 10.2] } }]
+        },
+        {
+          "text": "A plays high to D at the net.",
+          "say": "A: forearms, high to D.",
+          "moves": [{ "pass": "D" }]
+        },
+        {
+          "text": "D plays high with the fingertips to C: one extra point.",
+          "say": "D: fingertips, high to C.",
+          "moves": [{ "pass": "C" }]
+        },
+        {
+          "text": "C catches it and throws over into a space.",
+          "say": "C catches and throws over.",
+          "moves": [{ "pass": "X3", "run": { "X3": [4.1, 4.5] } }]
+        }
+      ],
+      "rules": [
+        "Three touches on each side at most. One of them may be a catch.",
+        "Ball on the floor on the other side: one point. A fingertip pass to a partner before that: one extra point.",
+        "The winners throw first. Then the team moves one place on, like a clock.",
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+      ],
+      "easier": "Two catches on each side.",
+      "harder": "No catch at all.",
+      "safety": "Call “Mine!” Nobody touches the net or runs under it.",
+      "class": "Forearms, fingertips, over. One catch is allowed.",
+      "sheet": "Three courts of 7 x 12 metres, group against group. Three touches on each side at most, one of them may be a catch. A fingertip pass to a partner gives one extra point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “When do you use the table, and when the window?” and “What makes the ball fly high?” Then balls and cones away together.",
+      "class": "“When do you use the table, and when the window?” “What makes the ball fly high?”",
+      "sheet": "In a circle: “When do you use the table, and when the window?” “What makes the ball fly high?” Then balls and cones away together."
+    }
+  ]
+}

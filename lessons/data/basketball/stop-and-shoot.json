@@ -1,0 +1,207 @@
+{
+  "name": "Stop and Shoot",
+  "sport": "basketball",
+  "no": 3,
+  "age": "8 to 12",
+  "group": "24 to 30 children",
+  "minutes": 45,
+  "goal": "First I stop on two feet. Then I shoot high.",
+  "space": "One sports hall (gym), about 15 x 28 m (50 x 92 ft). Two baskets and free walls. Without baskets it works too.",
+  "equipment": [
+    "15 balls, size 5 (12 are enough)",
+    "24 cones",
+    "Six wall targets: a hoop or a square of tape, 2.5 m high",
+    "Tape for six marks on the floor",
+    "Bibs (pinnies) for three groups"
+  ],
+  "groups": "Six groups of four or five, from drill 1 to the end. In the small game group plays against group.",
+  "times": "Each time includes explaining and changing over.",
+  "parts": [
+    {
+      "kind": "warmup",
+      "name": "Two Feet, Stop!",
+      "minutes": 6,
+      "text": "Two children share one ball. One dribbles anywhere in the hall, the other jogs. On “Stop!” the child with the ball lands on both feet at the same time, knees bent, ball in both hands.",
+      "drawing": { "size": [9, 6.6], "players": { "A": [1.3, 5.3], "B": [2.1, 1.5], "C": [7.7, 1.3], "D": [6.9, 5.1] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C dribble. On “Stop!” they land on two feet.",
+          "say": "“Stop!” Land on two feet.",
+          "moves": [{ "run": { "A": [[2.2, 4.5], [3.7, 4]], "C": [[6.8, 2.1], [5.3, 2.6]] } }]
+        },
+        {
+          "text": "They stand still like a statue and pass to the partner.",
+          "say": "Stand still, then pass.",
+          "moves": [{ "pass": { "A": "B", "C": "D" } }]
+        },
+        {
+          "text": "Now B and D dribble, and A and C run into a space.",
+          "say": "Now B and D dribble.",
+          "moves": [{ "run": { "B": [[3.1, 1.2], [3.9, 1.1]], "D": [[6.1, 5.6], [5.2, 5.7]], "A": [[2.3, 3.8], [1.3, 3.9]], "C": [[6.6, 2.9], [7.7, 2.7]] } }]
+        }
+      ],
+      "rules": ["After “Stop!” no foot moves. Wobble? Bend the knees more."],
+      "easier": "Walk.",
+      "harder": "Stop without a call, when you choose.",
+      "fewerBalls": "Groups of four share one.",
+      "safety": "Look up before you run. Nobody stops right in front of somebody.",
+      "class": "“Stop!” Land on two feet. Bend your knees."
+    },
+    {
+      "kind": "drill",
+      "name": "High Ball",
+      "minutes": 8,
+      "text": "Two pairs, one ball for each pair. The partners stand 3.5 metres apart. One hand pushes the ball up, the other hand only helps.",
+      "drawing": { "size": [7, 6.4], "players": { "A": [1.7, 5], "B": [1.7, 1.4], "C": [5.3, 5], "D": [5.3, 1.4] }, "ball": ["A", "C"] },
+      "steps": [
+        {
+          "text": "A and C bend their knees and shoot a high ball to the partner.",
+          "say": "Bend, push, shoot high.",
+          "moves": [{ "pass": { "A": "B", "C": "D" } }]
+        },
+        {
+          "text": "B and D catch it above the head and shoot back.",
+          "say": "Catch above the head, shoot back.",
+          "moves": [{ "pass": { "B": "A", "D": "C" }, "arrow": false }]
+        },
+        {
+          "text": "Three good catches in a row: both take one step back.",
+          "say": "Three good ones: one step back.",
+          "moves": [{ "shift": { "A": [1.7, 5.8], "B": [1.7, 0.6], "C": [5.3, 5.8], "D": [5.3, 0.6] } }]
+        }
+      ],
+      "rules": ["A good shot comes down from above, and the partner does not have to move."],
+      "words": "Bend. Push up. Wave goodbye with your hand.",
+      "easier": "2.5 metres, or a lighter ball.",
+      "harder": "Shoot with one hand only.",
+      "five": "Three stand in a triangle with one ball.",
+      "safety": "2 metres between the pairs. Shoot only when your partner looks at you.",
+      "sheet": "Partners 3.5 metres apart, one ball for two. Bend the knees and shoot a high ball. The partner catches it above the head and shoots back. Three good catches: one step back."
+    },
+    {
+      "kind": "drill",
+      "name": "Dribble, Stop, Shoot",
+      "minutes": 9,
+      "text": "A target on the wall, 2.5 metres high. A mark of tape on the floor, 2.5 metres from the wall. A and B each have a ball, D stands behind B. C catches at the wall.",
+      "drawing": {
+        "size": [5.2, 9.5],
+        "court": [2.05, 2.7, 0.9, 0.9],
+        "zones": [[1.4, 0.2, 2.2, 0.4]],
+        "labels": [{ "at": [2.5, 1.25], "text": "target" }],
+        "players": { "A": [2.5, 6.2], "B": [2.5, 7.5], "C": [4, 1.4], "D": [3.6, 8.6] },
+        "ball": ["A", "B"]
+      },
+      "steps": [
+        {
+          "text": "A dribbles to the mark and stops on two feet.",
+          "moves": [{ "run": { "A": [2.5, 3.3] } }]
+        },
+        {
+          "text": "A shoots at the target. C catches the ball from the wall.",
+          "say": "A shoots. C catches.",
+          "moves": [{ "pass": { "A": "C" } }]
+        },
+        {
+          "text": "C passes to D and goes to the end of the line. A is the new catcher.",
+          "say": "C passes to D. A catches next.",
+          "moves": [{ "pass": { "C": "D" } }, { "shift": { "C": [[4.7, 4], [4.7, 6.2], [4.7, 7.4]], "A": [4, 1.4] } }]
+        },
+        {
+          "text": "B dribbles to the mark as soon as it is free.",
+          "say": "B is next.",
+          "moves": [{ "shift": { "B": [2.5, 3.3], "D": [2.5, 7.5] } }]
+        }
+      ],
+      "words": "Dribble. Stop. Look. Shoot.",
+      "easier": "No dribble: start on the mark.",
+      "harder": "One step further back after each hit.",
+      "five": "One more child waits behind D.",
+      "safety": "Three targets on each long wall, and never two opposite each other. Use tape for the mark: a hoop on the floor slips.",
+      "sheet": "A target on the wall, a mark of tape 2.5 metres in front. Dribble to the mark, stop on two feet, shoot. Then catch for the next child. Two balls for each group."
+    },
+    {
+      "kind": "drill",
+      "name": "Catch, Stop, Shoot",
+      "minutes": 8,
+      "text": "The same target and the same mark. B stands at the side with the ball. A runs without a ball, C waits behind A. D catches at the wall.",
+      "drawing": {
+        "size": [6.6, 7.4],
+        "court": [2.65, 2.7, 0.9, 0.9],
+        "zones": [[2, 0.2, 2.2, 0.4]],
+        "labels": [{ "at": [3.1, 1.25], "text": "target" }],
+        "players": { "A": [2, 5.6], "B": [5.6, 4.5], "C": [2, 6.8], "D": [4.5, 1.5] },
+        "ball": "B"
+      },
+      "steps": [
+        {
+          "text": "A runs to the mark, and B passes.",
+          "moves": [{ "pass": "A", "run": { "A": [3.1, 3.3] } }]
+        },
+        {
+          "text": "A lands on two feet and shoots at the target.",
+          "say": "A lands on two feet and shoots.",
+          "moves": [{ "pass": "D" }]
+        },
+        {
+          "text": "D passes to B and goes to the end of the line. A is the new catcher, and C is next.",
+          "say": "D passes to B. C is next.",
+          "moves": [{ "pass": "B" }, { "shift": { "D": [[2.2, 1.9], [0.8, 3.8], [0.8, 6], [2, 6.8]], "A": [4.5, 1.5], "C": [2, 5.6] } }]
+        }
+      ],
+      "rules": ["Every 2 minutes two other groups go to the real baskets, so everybody is there once.", "After 2 minutes another child passes."],
+      "words": "Hands ready. Land. Shoot.",
+      "easier": "A stands on the mark and waits for the ball.",
+      "harder": "B passes from the other side.",
+      "five": "One more child waits behind C.",
+      "safety": "Only the catcher stands at the wall. Two groups at the baskets, two at each long wall in between.",
+      "class": "Run, catch, land on two feet, shoot.",
+      "sheet": "B passes from the side. A runs to the mark, catches, lands on two feet and shoots. Two groups use the real baskets and change every 2 minutes."
+    },
+    {
+      "kind": "game",
+      "name": "Captain Shot",
+      "minutes": 11,
+      "text": "Three courts side by side, each about 8 by 12 metres, with an end zone 2 metres deep on both sides. Each team has one captain, who stands in the far end zone and catches the shots.",
+      "drawing": {
+        "size": [9, 13],
+        "court": [0.5, 0.5, 8, 12],
+        "zones": [[0.5, 0.5, 8, 2], [0.5, 10.5, 8, 2]],
+        "labels": [{ "at": [1.92, 1.5], "text": "end zone" }, { "at": [1.92, 11.5], "text": "end zone" }],
+        "players": { "A": [2.72, 9.3], "B": [6.54, 7.4], "C": [1.57, 5.5], "D": [4.5, 1.4], "X1": [3.43, 7.3], "X2": [5.66, 5.3], "X3": [2.81, 4.4], "X4": [4.5, 11.5] },
+        "ball": "A"
+      },
+      "steps": [
+        { "text": "A passes to B.", "moves": [{ "pass": "B" }] },
+        {
+          "text": "B dribbles into a space and stops on two feet.",
+          "say": "B dribbles and stops on two feet.",
+          "moves": [{ "run": { "B": [[7.43, 6.3], [7.17, 4.5]] }, "shift": { "X1": [3.79, 6.6] } }]
+        },
+        {
+          "text": "B shoots high. Captain D catches it above the head: one point.",
+          "say": "D catches the high ball: one point.",
+          "moves": [{ "pass": "D" }]
+        }
+      ],
+      "rules": [
+        "A point counts only when the shooter stands on two feet and the captain catches the ball above the head.",
+        "Only the captains may stand in the end zones. After a point the shooter is the new captain.",
+        "Dribble with one hand. Ball in both hands: pass or shoot.",
+        "Play two rounds of 4 minutes. After round one, one group from each court moves to the next court."
+      ],
+      "easier": "The captain may catch the ball anywhere in the end zone, any way.",
+      "harder": "Two passes before the shot.",
+      "safety": "Leave 1.5 metres behind each end zone. Nobody touches a child who is shooting.",
+      "class": "Stop, shoot high to your captain: one point.",
+      "sheet": "Three courts of about 8 by 12 metres, group against group. Each captain stands in the far end zone. A shot from two feet that the captain catches above the head is one point."
+    },
+    {
+      "kind": "finish",
+      "name": "Finish",
+      "minutes": 3,
+      "text": "Children sit in a circle. Two questions: “What helps you to stand still before the shot?” and “When did the ball fly high?” Then balls away and tape off together.",
+      "class": "“What helps you to stand still before the shot?” “When did the ball fly high?”",
+      "sheet": "In a circle: “What helps you to stand still before the shot?” “When did the ball fly high?” Then balls away and tape off together."
+    }
+  ]
+}

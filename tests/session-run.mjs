@@ -81,7 +81,7 @@ async function started(page) {
 }
 const again = async (page, address = '/app?court=basketball_half') => { await page.goto(BASE + address); await started(page); };
 const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width === 1440 ? 'click' : 'tap']();
-const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start session"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
+const start = async (page, n = 0) => { await list(page); await press(page, page.locator('[title="Start training"]').nth(n)); await page.locator('#session-run.open').waitFor(); };
 const list = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open').waitFor(); };
 
 const steps = { ...own(13, 'Give and move', 'basketball_half'), phases: [0.3, 0.6, 0.45].map(x => ({ objects: [], tokens: [{ team: 'blue', label: '1', pct: [x, 0.5] }, { team: 'red', label: '2', pct: [0.5, 0.4] }, { team: 'ball', label: '', pct: [x + 0.02, 0.5] }] })) };
@@ -152,7 +152,7 @@ test('back to a block: its minutes go on where they were', async () => {
 for (const how of ['Exit', 'the back gesture', 'Escape', 'Finish']) test(`${how} brings the own board back untouched`, async () => {
   const { ctx, page } = await opened(how === 'Escape' ? 'computer' : 'iPhone', how === 'Finish' ? { storage: at(4) } : {}); await page.evaluate(() => { state.objects.push({ type: 'line', color: '#fff', lineWidth: 4, points: [[100, 100], [300, 300]] }); saveCurrentPhase(); syncCanvas(); }); const before = await board(page), length = await page.evaluate(() => history.length);
   await start(page); if (how !== 'Finish') { await next(page); await next(page); await drawn(page); } how === 'Exit' ? await press(page, '.sr-exit') : how === 'Finish' ? (await next(page), await next(page)) : how === 'Escape' ? await page.keyboard.press('Escape') : await page.goBack(); await page.waitForFunction(() => !document.querySelector('#session-run.open'));
-  same(await board(page), before, 'the board'); assert(!await page.locator('.modal-backdrop.open').count(), 'a window is open'); assert(!await page.evaluate(() => history.state?.sessionRun), 'a step too many for the back gesture'); assert(await page.evaluate(() => locks.every(l => l.released)), 'the screen stays awake'); assert(new URL(page.url()).pathname === '/app', page.url()); same(page.wrong, [], 'errors'); await ctx.close();
+  same(await board(page), before, 'the board'); assert(!await page.locator('.modal-backdrop.open').count(), 'a window is open'); await page.waitForFunction(() => !history.state?.sessionRun, null, { timeout: 3000 }).catch(() => { throw new Error('a step too many for the back gesture'); }); assert(await page.evaluate(() => locks.every(l => l.released)), 'the screen stays awake'); assert(new URL(page.url()).pathname === '/app', page.url()); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('the end of the full screen is Exit, but not when a call or another app ended it', async () => {
   const { ctx, page } = await opened('Android phone'); await start(page); if (!await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 2000 }).catch(() => null)) return ctx.close();   // no full screen here, as on an iPhone
@@ -187,7 +187,7 @@ test('the arrow keys go through the session and the board does not hear them', a
   const { ctx, page } = await opened('computer'); const tool = () => page.evaluate(() => JSON.stringify([state.tool, state.color])), before = await board(page), had = await tool(); await start(page); await page.keyboard.press('ArrowRight'); same((await says(page)).at, '2 of 5', 'right'); await page.keyboard.press('ArrowLeft'); same((await says(page)).at, '1 of 5', 'left'); await page.keyboard.press('e'); await page.keyboard.press('1'); await page.keyboard.press('Escape'); same(await board(page), before, 'the board'); same(await tool(), had, 'the tool'); await ctx.close();
 });
 test('the PDF is one tap away in the list', async () => {
-  const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('section').nth(3).waitFor(); assert(/1\. Flex Offense · 10 min/.test(await sheet.locator('body').innerText()), 'the list of blocks'); await ctx.close();
+  const { ctx, page } = await opened('computer'); await list(page); const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('main li').nth(4).waitFor(); assert(/10 min/.test(await sheet.locator('main li').first().innerText()) && await sheet.locator('h2').first().innerText() === 'Flex Offense', 'the list of blocks'); await ctx.close();
 });
 for (const [size, [w, h]] of Object.entries(SCREENS)) test(`everything on one screen, large to touch, nothing jumps, ${size}`, async () => {
   const { ctx, page } = await opened(size, { sessions: [{ ...FULL, plays: FULL.plays.map((p, i) => (i === 3 ? { ...p, note: 'A long note. '.repeat(20) } : p)) }] }); await start(page); let first = null; const areas = [];

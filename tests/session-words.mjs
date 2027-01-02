@@ -82,7 +82,7 @@ test('the guide says the same to people and to Google, and what the app does', (
   const html = read(GUIDE), data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])['@graph']).find(g => g['@type'] === 'FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]);
   const seen = [...html.matchAll(/<div class="faq-item">\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [plain(m[1]), plain(m[2])]);
   same(seen, data, 'the questions'); same(data.length, 4, 'how many');
-  const say = Object.fromEntries(data); assert(say['How many drills can I put in one session?'].includes(`${MOST} blocks`), 'the number of blocks'); assert(/^No\./.test(say['Do I need to save each drill separately before building a session?']), 'saving first'); assert(/link/.test(say['Can I hand the session plan to someone else to run?']) && /PDF/.test(say['Can I hand the session plan to someone else to run?']), 'handing it on'); assert(/^Yes, one\./.test(say['Are Training Sessions part of the free plan?']), 'the plan');
+  const say = Object.fromEntries(data); assert(say['How many drills can I put in one session?'].includes(`${MOST} blocks`), 'the number of blocks'); assert(/^No\./.test(say['Do I need to save each drill separately before building a session?']), 'saving first'); assert(/link/.test(say['Can I hand the session plan to someone else to run?']) && /PDF/.test(say['Can I hand the session plan to someone else to run?']), 'handing it on'); assert(/^Yes, one\./.test(say['Are training sessions part of the free plan?']), 'the plan');
   for (const [m, name, most] of [[html.match(/<title>(.*?)<\/title>/), 'title', 60], [html.match(/<meta name="description" content="(.*?)"/), 'description', 155]]) assert(m && plain(m[1]).length < most, `${name}: ${m && m[1].length}`);
   assert(html.includes('rel="canonical" href="https://courtdraw.app/guides/how-to-build-a-training-session-plan/"'), 'the address');
   // The print of a session carries no name or logo of a club.
@@ -105,7 +105,7 @@ const ask = async page => { await page.evaluate(() => showFeaturePreview('sessio
 test('the window before a second session shows one on court: the play moves and the minutes run', async () => {
   const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await ask(page); const a = await view(page);
   assert(a.open && /^\d of \d$/.test(a.no) && /^(10:00|9:5\d)$/.test(a.clock) && a.name && /^Next: /.test(a.next), JSON.stringify(a));
-  same(await page.textContent('#fp-title'), 'Plan the Whole Season', 'the title'); const say = await page.textContent('#fp-desc'); for (const w of ['You have your free training. With Pro you plan the whole season', 'as many sessions as you like', 'all your devices', 'every ready-made play moves']) assert(say.includes(w), `${w}: ${say}`);
+  same(await page.textContent('#fp-title'), 'Plan the Whole Season', 'the title'); const say = await page.textContent('#fp-desc'); for (const w of ['You have your free training. With Pro you plan the whole season', 'as many trainings as you like', 'all your devices', 'every ready-made play moves']) assert(say.includes(w), `${w}: ${say}`);
   await until(page, v => v.at !== a.at, 'the play stands still'); await until(page, v => v.clock !== a.clock, 'the clock stands still');
   await page.locator('#fp-cta').tap(); await page.waitForFunction(() => document.getElementById('modal-paywall').classList.contains('open')); same((await events(page, 'paywall_shown')).map(e => e.source), ['feature:session'], 'the source');
   same(await page.evaluate(() => [...document.querySelectorAll('.fp-play svg, .fp-clock')].filter(e => e.closest('#modal-feature-preview')).length), 0, 'it runs on behind the paywall'); same((await page.textContent('#paywall-reason')).replace(/\s/g, ' '), 'You have your free training. With Pro you plan the whole season. €0 today.', 'what the paywall says'); assert(/Unlimited training sessions/.test(await page.textContent('#modal-paywall [data-feature="session"] .pw-feat')), 'its row'); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
@@ -130,17 +130,17 @@ test('the other previews have no clock', async () => {
 const SESSION = JSON.stringify([{ id: 1, ts: 1, name: 'Tuesday', plays: [{ kind: 'warmup', name: 'Warm-up', duration: 10 }] }]);
 const marks = page => page.evaluate(() => { const c = (e, p) => { const s = getComputedStyle(e, p); return s.content === 'none' || s.display === 'none' ? '' : s.content.replace(/"/g, ''); }; const b = document.getElementById('btn-sessions'); return [c(b, '::after'), c(document.getElementById('library-to-session'), '::after'), b.getAttribute('aria-label')]; });
 const start = (page, plan) => page.evaluate(p => window.__updatePro(p !== '', p === 'club'), plan);
-test('"New" stands on Sessions for Pro and Club until it has been opened once', async () => {
+test('"New" stands on Training for Pro and Club until it has been opened once', async () => {
   for (const plan of ['pro', 'club']) for (const way of ['#btn-sessions', '#library-to-session']) {
-    const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await start(page, plan); same(await marks(page), ['New', 'New', 'Sessions, new'], `${plan} before`);
+    const { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await start(page, plan); same(await marks(page), ['New', 'New', 'Training, new'], `${plan} before`);
     assert(!await page.evaluate(() => document.querySelector('.modal-backdrop.open')), 'something opened by itself');
-    await page.evaluate(q => document.querySelector(q).click(), way); await page.locator('#modal-session.open').waitFor(); same(await marks(page), ['', '', 'Sessions'], `${plan} after ${way}`);
-    await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await start(page, plan); same(await marks(page), ['', '', 'Sessions'], 'the next visit'); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
+    await page.evaluate(q => document.querySelector(q).click(), way); await page.locator('#modal-session.open').waitFor(); same(await marks(page), ['', '', 'Training'], `${plan} after ${way}`);
+    await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await start(page, plan); same(await marks(page), ['', '', 'Training'], 'the next visit'); assert(!page.wrong.length, page.wrong.join()); await ctx.close(); }
 });
 test('nobody else sees it: without Pro, with a session already, on a shared play', async () => {
-  let { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await start(page, ''); same(await marks(page), ['', '', 'Sessions'], 'without Pro'); await start(page, 'pro'); same((await marks(page))[0], 'New', 'they took Pro');
+  let { ctx, page } = await open('iPhone', '/app?court=basketball_half'); await start(page, ''); same(await marks(page), ['', '', 'Training'], 'without Pro'); await start(page, 'pro'); same((await marks(page))[0], 'New', 'they took Pro');
   await page.evaluate(() => { document.body.classList.add('share-view'); markSessions(); }); same((await marks(page))[0], '', 'on a shared play'); await ctx.close();
-  ({ ctx, page } = await open('iPhone', '/app?court=basketball_half', { storage: { courtdraw_sessions_guest: SESSION } })); await start(page, 'pro'); same(await marks(page), ['', '', 'Sessions'], 'has a session'); await ctx.close();
+  ({ ctx, page } = await open('iPhone', '/app?court=basketball_half', { storage: { courtdraw_sessions_guest: SESSION } })); await start(page, 'pro'); same(await marks(page), ['', '', 'Training'], 'has a session'); await ctx.close();
 });
 test('the mark is readable, lies on no word and moves no button, on every screen', async () => {
   for (const theme of ['dark', 'light']) for (const size of ['smallest phone', 'iPhone', 'Duo', 'iPad', 'computer', 'phone on its side']) {
