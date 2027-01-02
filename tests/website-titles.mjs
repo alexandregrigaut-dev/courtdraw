@@ -17,6 +17,8 @@ const test = (name, fn) => tests.push({ name, fn });
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
 const PAGES = {
+  'guides/how-to-design-a-basketball-play': ['Free Basketball Play Designer: How to Design a Play', 'Design your own basketball play in 7 steps: spacing, first move, second option, what to write on it and how to teach it. With a free play designer.'],
+  'guides/how-to-design-a-football-play': ['How to Design a Football Play, with a Free Play Designer', "Design a football play for tackle or flag in 7 steps: formation, routes, the quarterback's first and second look, what to write on it and how to teach it."],
   'field-hockey-tactics-board': ['Field Hockey Tactics Board — Draw & Share Plays | CourtDraw', 'Free field hockey board for coaches. Draw penalty corners, your press and circle attacks, start from a formation, and send it by link. No account.'],
   'padel-tactics-board': ['Padel Tactics Board — Draw & Share Plays | CourtDraw', 'Free padel board for coaches. Draw the lob, the bandeja, balls off the glass and the way to the net with all four players, and send it by link.'],
   'tennis-tactics-board': ['Tennis Tactics Board — Draw & Share Plays | CourtDraw', 'Free tennis board for singles and doubles. Draw serve patterns, rallies and net play, open a ready-made play, and send it by link. No account.'],
@@ -86,7 +88,7 @@ const FACTS = {
   'american-football': [[/corner route from the outside receiver/, 'hitch route from the outside receiver with a corner route from the inside receiver'], [/seam/, 'the deep middle between the two safeties'], [/where field goal opportunities end/, 'the defense has less field to cover']],
   squash: [[/T-line/, 'where the short line meets the half-court line'], [/be hit from the T/, 'move the opponent off the T'], [/geometrically true/, 'the same length after each of them'], [/8–10 metres/, 'has to leave the T'], [/aimed at the side wall near the service box/, 'off the front wall, then high onto the side wall']],
   'beach-volleyball': [[/no teammate/, 'only one partner'], [/signals to the setter/, 'signals to the partner behind them']],
-  'roller-hockey': [[/smaller (?:surface|boards|competitive)/, 'a hard floor instead of ice'], [/(?:goalkeeper|goalie) carries/, 'a defender carries the puck']],
+  'roller-hockey': [[/smaller (?:surface|boards|competitive)/, 'a hard floor instead of ice'], [/(?:goalkeeper|goalie) carries/, 'a defender carries the ball']],
   'table-tennis': [[/40%|off guard|table edge/, "The spin pulls the return towards the server's backhand"], [/Short push/, 'Short backspin serve']],
   racquetball: [[/across the ceiling/, 'hit high onto one side wall first'], [/effective as passing shots/, 'Both are defensive shots'], [/specific height/, 'add the height as a text']],
   'beach-tennis': [[/beyond the sideline/, 'close to the sideline'], [/body, and T/, 'between the two receivers']],

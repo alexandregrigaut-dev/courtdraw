@@ -85,6 +85,9 @@ const sheet = page => page.locator('#players-sheet');
 const openSheet = async page => { await page.click('#btn-players'); await page.waitForTimeout(250); };
 const who = (page, i) => sheet(page).locator('[data-who]').nth(i);
 const quick = (page, name) => sheet(page).getByRole('button', { name, exact: true });
+// The shapes of a court stand above the quick choices: "4-3-3", "Def 6-0", "Horns".
+const { FORMATIONS } = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(ROOT, 'src/sports-config.js')).toString('base64'));
+const SHAPES = Object.fromEntries(Object.entries(FORMATIONS).map(([id, all]) => [id, all.map(f => f.name.replace(/^(\d(?:-\d)+) .*/, '$1'))]));
 const pressed = page => sheet(page).locator('.ps-chip[aria-pressed="true"]').allInnerTexts();
 const undo = page => page.evaluate(() => undo()), redo = page => page.evaluate(() => redo());
 
@@ -106,7 +109,7 @@ test('all 38 courts: everybody is there as a button of at least 34 px with a nam
     const r = await page.evaluate(() => { const s = document.getElementById('players-sheet'), b = [...s.querySelectorAll('[data-who]')], box = e => e.getBoundingClientRect(), S = box(s);
       return { n: b.length, want: state.tokenPositions.length, small: b.filter(e => box(e).width < 34 || box(e).height < 34).length, names: new Set(b.map(e => e.getAttribute('aria-label'))).size, on: b.filter(e => e.getAttribute('aria-pressed') === 'true').length,
         wide: [s, document.getElementById('ps-body')].some(e => e.scrollWidth > e.clientWidth) || [...s.querySelectorAll('button')].some(e => box(e).left < S.left || box(e).right > S.right + .5), cut: b.filter(e => e.scrollWidth > e.clientWidth + 1).length, chips: [...s.querySelectorAll('.ps-chip:not(.ps-plus)')].map(e => e.innerText.trim()).join() }; });
-    const parts = /^rugby/.test(id) ? ',Forwards,Backs' : '', chips = id === 'whiteboard' ? '' : 'Everyone,Team A,Team B,Only the ball' + parts;
+    const parts = /^rugby/.test(id) ? ',Forwards,Backs' : '', chips = id === 'whiteboard' ? '' : [...(SHAPES[id] || []), 'Everyone,Team A,Team B,Only the ball' + parts].join();
     if (r.n !== r.want || r.small || r.names !== r.n || r.on !== r.n || r.wide || r.cut || r.chips !== chips) wrong.push(`${id}: ${JSON.stringify(r)}`);
   }
   assert(!wrong.length, wrong.join('; ')); same(page.wrong, []); await ctx.close();
@@ -127,7 +130,7 @@ test('the sheet leaves the whole court in view, and the court is as it was when 
 // upright), and so can the line of the home screen: neither may hide a player.
 const look = (page, over) => page.evaluate(over => { const $ = id => document.getElementById(id), box = e => e.getBoundingClientRect(), edge = innerHeight - over, body = $('ps-body'), more = $('ps-more'), b = more?.querySelector('button'), r = b && box(b), last = body && box(body.lastElementChild).bottom;
   const on = !!more && getComputedStyle(b).visibility === 'visible';
-  return { on, hidden: last > edge + 1, share: box($('players-sheet')).height / innerHeight, small: [...body.querySelectorAll('.ps-player')].filter(e => box(e).width < 34 || box(e).height < 34).length,
+  return { on, hidden: last > edge + 1, share: box($('players-sheet')).height / innerHeight, unseen: [...body.querySelectorAll('.ps-player:not([aria-label="Ball"])')].filter(e => box(e).bottom > edge + 1).length, small: [...body.querySelectorAll('.ps-player')].filter(e => box(e).width < 34 || box(e).height < 34).length,
     arrow: !on || (r.width >= 32 && r.height >= 32 && r.bottom <= edge && r.top >= box(body).top && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) && !!b.getAttribute('aria-label')) }; }, over);
 // The browser reports a scroll with the next picture it draws.
 const drawnTwice = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -146,14 +149,14 @@ for (const size of [[360, 640], [390, 664], [402, 682], [440, 764]]) test(`${siz
       while (r.on && taps++ < 8) { await page.locator('#ps-more button').click(); await drawnTwice(page); r = await look(page, over); if (r.on !== r.hidden || !r.arrow) wrong.push(`${at}, ${id}, tap ${taps}: ${JSON.stringify(r)}`); }
       if (r.on || r.hidden) wrong.push(`${at}, ${id}, at the end: ${JSON.stringify(r)}`);
       if (first.on) { await page.evaluate(() => { document.getElementById('ps-body').scrollTop = 0; }); await drawnTwice(page); if (!(await look(page, over)).on) wrong.push(`${at}, ${id}: no arrow back at the top`); }
-      if (id === 'rugby_union' && !over && size[0] === 390 && first.on) wrong.push('rugby union does not fit');
+      if (/^rugby/.test(id) && !over && size[0] === 390 && first.unseen) wrong.push(`${id}: ${first.unseen} players are out of sight`);
     }
     same(page.wrong, []); await ctx.close();
   }));
   assert(!wrong.length, `${wrong.length}: ${wrong.slice(0, 3).join('; ')}`);
 });
 test('a bar that comes or goes while the sheet is open counts at once; a keyboard does not', async () => {
-  const { ctx, page } = await open([390, 664], { court: 'rugby_union' }); await page.evaluate(() => { state.isPro = true; window.__bar = px => { Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => innerHeight - px }); visualViewport.dispatchEvent(new Event('resize')); }; });
+  const { ctx, page } = await open([390, 664], { court: 'rugby_league' }); await page.evaluate(() => { state.isPro = true; window.__bar = px => { Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => innerHeight - px }); visualViewport.dispatchEvent(new Event('resize')); }; });
   await openSheet(page); const high = () => page.evaluate(() => Math.round(document.getElementById('players-sheet').getBoundingClientRect().height)), was = await high();
   for (const [px, on] of [[0, false], [80, true], [0, false], [300, false]]) { await page.evaluate(px => __bar(px), px); await page.waitForTimeout(120); same((await look(page, px > 200 ? 0 : px)).on, on, `${px} px:`); if (px !== 80) same(await high(), was, `${px} px, height:`); }
   same(page.wrong, []); await ctx.close();
@@ -200,7 +203,7 @@ test('Undo and Redo, in the phase where it happened and in every other', async (
 test('an older step, a new phase, a formation and "Reset" never bring somebody back by halves', async () => {
   const { ctx, page } = await open([390, 844], { court: 'football_full' }); await page.evaluate(() => { state.isPro = true; updatePhaseUI(); addPhase(); loadPhase(0); }); page.on('dialog', d => d.accept());
   await openSheet(page); await quick(page, 'Team A').click(); await page.evaluate(() => { loadPhase(1); addPhase(); }); for (const t of await all(page)) same([t.length, t.some(p => p.team === 'red')], [12, false], 'a new phase:');
-  await page.evaluate(() => applyFormation(window.__getFormations('football_full')[2].id)); same(await pressed(page), ['Team A'], 'after a formation:'); await page.evaluate(() => confirmResetPositions()); same(await pressed(page), ['Team A'], 'after Reset:');
+  await page.evaluate(() => applyFormation(window.__getFormations('football_full')[2].id)); same(await pressed(page), ['4-2-3-1', 'Team A'], 'after a formation:'); await page.evaluate(() => confirmResetPositions()); same(await pressed(page), ['Team A'], 'after Reset:');
   for (const t of await all(page)) assert(!t.some(p => p.team === 'red'), 'the other team is back'); await quick(page, 'Everyone').click(); same((await all(page)).map(t => t.length), [23, 23, 23]);
   await quick(page, 'Only the ball').click(); await page.evaluate(() => { for (let i = 0; i < 5; i++) undo(); }); same((await all(page)).map(t => t.length), [23, 23, 23], 'all taken back:'); await page.evaluate(() => clearBoard()); same(await pressed(page), ['Everyone']); same(page.wrong, []); await ctx.close();
 });

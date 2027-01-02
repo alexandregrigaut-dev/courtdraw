@@ -15,7 +15,7 @@
   <!-- A phone or an upright tablet whose bars were closed starts without them: see phoneBars(). -->
   <script>try{if((Math.min(screen.width,screen.height)<600||matchMedia('(pointer: coarse) and (max-aspect-ratio: 10/11)').matches)&&localStorage.getItem('toolbar_pinned')==='0'&&!window.sharedPlay)document.documentElement.classList.add('bars-closed');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CourtDraw — Tactics Board for Coaches | 33 Sports</title>
+<title>CourtDraw — Tactics Board for Coaches | 34 Sports</title>
 <meta name="robots" content="noindex">
 <!-- noindex: the app itself is not a search result — someone arriving cold
      should land on the marketing page, which explains what this is, not on a
@@ -25,15 +25,15 @@
      description, and the app is linked from every page on the site. A noindex
      on a crawlable page is the mechanism that actually removes it, so the
      matching Disallow lines have been dropped from robots.txt. -->
-<meta name="description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation including handball, football, basketball, hockey and more. Works on any device.">
+<meta name="description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 34 sports and animation including handball, football, basketball, hockey and more. Works on any device.">
 <meta name="robots" content="index, follow">
 <meta name="keywords" content="tactics board, coaching app, sports tactics, handball tactics, football tactics, basketball tactics, hockey tactics, coach tools, play drawing">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://courtdraw.app/">
-<meta property="og:title" content="CourtDraw — Tactics Board for Coaches | 33 Sports">
-<meta property="og:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation. Works on any device, no download needed.">
+<meta property="og:title" content="CourtDraw — Tactics Board for Coaches | 34 Sports">
+<meta property="og:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 34 sports and animation. Works on any device, no download needed.">
 <meta property="og:image" content="https://courtdraw.app/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -43,8 +43,8 @@
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://courtdraw.app/">
-<meta name="twitter:title" content="CourtDraw — Tactics Board for Coaches | 33 Sports">
-<meta name="twitter:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 33 sports and animation. Works on any device, no download needed.">
+<meta name="twitter:title" content="CourtDraw — Tactics Board for Coaches | 34 Sports">
+<meta name="twitter:description" content="Free tactics board for coaches. Draw and share plays on the court of your choice; Pro has 34 sports and animation. Works on any device, no download needed.">
 <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png">
 
 <!-- Canonical -->
@@ -341,7 +341,7 @@ body.toolbar-pinned #mc-card.follow { padding-right: 12px; }
   padding: 7px 14px; border-radius: 100px; background: rgba(15,23,42,0.88); color: #fff; font-size: 13px; font-weight: 600;
 }
 body:has(.modal-backdrop.open) #board-hint, body.presentation-mode :is(#board-hint, #zoom-hint, #players-hint) { display: none; }
-/* One line in the row under the court, over "Phase 1 / 1" and beside "Hide": it
+/* One line in the row under the court, over "Step 1 / 1" and beside "Hide": it
    covers no court, and nothing moves for it. See sayInRow(). */
 #board-strip {
   position: absolute; z-index: 2; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -447,6 +447,10 @@ body.portrait-mode .bs-words { flex: 1; }
 .tb-btn .icon { font-size: 18px; line-height: 1; }
 /* The Duo, a small tablet on its side: all of the short bar has to fit. */
 @media (min-width: 901px) and (max-width: 1100px) { #toolbar { gap: 1px; } #toolbar .tb-btn { padding: 0 4px; } #toolbar .tool-sep { margin: 0 2px; } #toolbar :is(#color-dots, #team-colors) { gap: 3px !important; padding: 0 !important; } #toolbar #save-counter { padding: 4px 5px; margin: 0; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
+/* A phone: Arrow, Dash and Erase stay in sight after Players and Formations, on a narrow one
+   Arrow and Erase, on the narrowest at least Arrow. Save and Share lie over the rest. */
+@media (max-width: 411px) { #toolbar [data-tool="dashed-arrow"], #toolbar [data-tool="eraser"] ~ * { order: 1; } #toolbar#toolbar { padding-left: 4px; gap: 0; } }
+@media (max-width: 459px) { #toolbar { gap: 1px; } #toolbar .tb-btn:not(#btn-save, #btn-share) { padding: 0 3px; } #toolbar #btn-formations + .tool-sep { width: 0; min-width: 0; margin: 0; } #toolbar .myplays-count { left: calc(50% + 1px); padding: 0 2px; } }
 .tb-btn:hover { background: var(--surface2); color: var(--text); }
 .tb-btn.active { background: var(--accent-dim); color: var(--accent-text); border: 1px solid var(--accent); }
 .tb-btn.pro-lock .icon { opacity: 0.6; }
@@ -547,7 +551,8 @@ body.portrait-mode .bs-words { flex: 1; }
 #court-search:focus { border-color: var(--accent); }
 .ft-tool { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; padding: 12px; margin-bottom: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; }
 .ft-tool img { width: 100%; height: auto; border-radius: 8px; }
-.ft-tool strong { font-size: 16px; }
+.ft-tool strong { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.ft-tool strong img { flex: none; width: 32px; border-radius: 0; }
 .ft-tool p { margin: 2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--text2); }
 .ft-tool a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; text-decoration: none; }
 #follow-list p { margin-bottom: 12px; font-size: 14px; color: var(--text2); }
@@ -861,9 +866,10 @@ body.portrait-mode .bs-words { flex: 1; }
 @media (max-height: 500px) { .pw-back > svg { height: 112px; } .pw-step { margin: 4px 0 6px; } }
 .pw-free-box { padding: 0 16px 12px; text-align: center; }
 .pw-free-box p { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #f1f5f9; }
-#pw-drawing { display: block; margin: -6px auto 4px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
+#pw-drawing:not([hidden]) { display: block; margin: -6px auto 4px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
 #pw-free { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #pw-free > * { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 10px; border: 1px solid #22c55e; border-radius: 10px; background: rgba(34,197,94,0.12); color: #dcfce7; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; text-decoration: none; cursor: pointer; }
+#pw-free > :only-child { grid-column: 1 / -1; }
 #pw-free > *::before { content: ''; flex: none; border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent currentColor; }
 .pw-hero-icon {
   width: 54px; height: 54px; border-radius: 16px;
@@ -1180,6 +1186,7 @@ body.shared-steps:not(.may-animate) #share-footer-pro { display: block; }
 .confirm-body { text-align: center; padding: 8px 0 16px; }
 .confirm-body p { color: var(--text2); font-size: 14px; line-height: 1.5; margin-top: 8px; }
 .confirm-actions { display: flex; gap: 10px; }
+#modal-free-play .confirm-actions button { min-height: 44px; }
 .btn-danger { flex: 1; padding: 12px; border-radius: 10px; background: rgba(239,68,68,0.15); color: var(--danger-text); border: 1px solid rgba(239,68,68,0.6); font-weight: 700; font-size: 14px; cursor: pointer; }
 .btn-cancel { flex: 1; padding: 12px; border-radius: 10px; background: var(--surface2); color: var(--text); border: 1px solid var(--border); font-weight: 600; font-size: 14px; cursor: pointer; }
 /* ── PWA Install Banner ─────────────────────────────────────────────────── */
@@ -1965,7 +1972,7 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
   }
   body.ls-chrome-visible #phase-bar { padding-right: 128px; }
 }
-/* Phones and tablets: previous, 2 / 7, next, Play, the menu and + Phase, whole and
+/* Phones and tablets: previous, 2 / 7, next, Play, the menu and + Step, whole and
    40px high beside "Hide" however many phases there are. */
 @media (max-width: 900px) {
   #phase-bar > button { min-width: 40px; height: 40px; flex-shrink: 0; }
@@ -1999,7 +2006,7 @@ body.portrait-mode.pt-chrome-visible.toolbar-pinned #toolbar-pin-btn {
 /* ── A shared play in steps: the bar with the steps and Play stays ─────────────
    On phones and upright tablets the bars of a shared play hide themselves. This
    one stays above "Draw your own", on the side in the same row, where the height
-   is needed for the court. "+ Phase" keeps its place, so that Play never moves
+   is needed for the court. "+ Step" keeps its place, so that Play never moves
    sideways under a finger. */
 body.steps-stay { --rest: var(--sf-h, env(safe-area-inset-bottom)); }
 body.steps-stay #phase-bar > button { min-width: 40px; height: 40px; flex-shrink: 0; }
@@ -2014,7 +2021,7 @@ body.portrait-mode.steps-stay.is-signed-in:not(.pt-chrome-visible) #phase-bar { 
 body.portrait-mode.steps-stay:not(.pt-chrome-visible) #btn-add-phase { visibility: hidden; }
 body.portrait-mode.steps-stay #pt-bottom-hint { bottom: var(--rest); height: var(--phase-bar-h); padding: 0 18px; color: var(--text); text-shadow: none; }
 @media (max-width: 480px) { body.portrait-mode.steps-stay #phase-bar { padding-right: 78px; } }
-@media (max-width: 350px) { body.portrait-mode.steps-stay #phase-bar { padding-right: 64px; } body.steps-stay #phase-bar > button { min-width: 34px; } body.steps-stay #phase-bar > #btn-play-anim { padding: 0 5px; } }
+@media (max-width: 350px) { body.portrait-mode.steps-stay #phase-bar { padding-right: 64px; } body.steps-stay #phase-bar > button { min-width: 34px; } body.steps-stay #phase-bar > #btn-play-anim { padding: 0 4px; font-size: 12px; } }
 @media (max-width: 900px) and (orientation: landscape) {
   body.steps-stay { --steps-w: calc(290px + env(safe-area-inset-left)); }
   body.steps-stay.is-signed-in { --sf-h: calc(48px + env(safe-area-inset-bottom)); }
@@ -2634,12 +2641,12 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
 
 <!-- Phase bar -->
 <div id="phase-bar">
-  <button class="phase-nav" id="btn-phase-prev" title="Previous phase" aria-label="Previous phase" onclick="prevPhase()" disabled>◀</button>
-  <div class="phase-dots" id="phase-dots" role="tablist" aria-label="Phases"></div>
-  <span id="phase-label" aria-live="polite"><span>Phase </span>1 / 1</span>
-  <button class="phase-nav" id="btn-phase-next" title="Next phase" aria-label="Next phase" onclick="nextPhase()" disabled>▶</button>
+  <button class="phase-nav" id="btn-phase-prev" title="Previous step" aria-label="Previous step" onclick="prevPhase()" disabled>◀</button>
+  <div class="phase-dots" id="phase-dots" role="tablist" aria-label="Steps"></div>
+  <span id="phase-label" aria-live="polite"><span>Step </span>1 / 1</span>
+  <button class="phase-nav" id="btn-phase-next" title="Next step" aria-label="Next step" onclick="nextPhase()" disabled>▶</button>
   <button id="btn-play-anim" title="Play animation" aria-label="Play animation" onclick="toggleAnimation()">▶</button>
-  <button id="btn-phase-more" title="Speed, all phases, loop" aria-label="Speed, all phases, loop" aria-expanded="false" aria-controls="phase-options" onclick="togglePhaseMenu()">⋯</button>
+  <button id="btn-phase-more" title="Speed, all steps, loop" aria-label="Speed, all steps, loop" aria-expanded="false" aria-controls="phase-options" onclick="togglePhaseMenu()">⋯</button>
   <div id="phase-options">
   <select id="anim-speed-select" title="Auto-play speed" aria-label="Auto-play speed" onchange="setAnimSpeed(this.value)">
     <option value="1000">1s</option>
@@ -2647,10 +2654,10 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
     <option value="3000">3s</option>
     <option value="5000">5s</option>
   </select>
-  <button id="btn-cumulative" title="Toggle cumulative phase display" aria-label="Toggle cumulative phase display" onclick="toggleCumulative()">👁 All</button>
+  <button id="btn-cumulative" title="Show all steps together" aria-label="Show all steps together" onclick="toggleCumulative()">👁 All</button>
   <button id="btn-loop" title="Loop animation" aria-label="Loop animation" onclick="toggleLoop()">↺ Loop</button>
   </div>
-  <button id="btn-add-phase" title="Add new phase" aria-label="Add new phase" onclick="addPhase()">+ Phase</button>
+  <button id="btn-add-phase" title="Add a step" aria-label="Add a step" onclick="addPhase()">+ Step</button>
   <div id="board-strip" role="status" hidden></div>
 </div>
 
@@ -2662,6 +2669,9 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
   </button>
   <button class="tb-btn" id="btn-players" title="Who is on the court" aria-haspopup="dialog" aria-expanded="false" onclick="togglePlayersSheet()">
     <span class="icon" aria-hidden="true">👥</span><span>Players</span>
+  </button>
+  <button class="tb-btn" id="btn-formations" title="Formation presets" onclick="toggleFormationsPanel()" aria-label="Formations" style="display:none">
+    <span class="icon">⬡</span><span>Formations</span>
   </button>
   <div class="tool-sep"></div>
   <button class="tb-btn active" data-tool="arrow" title="Arrow" onclick="setTool('arrow')">
@@ -2708,9 +2718,6 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       onchange="setTeamColor('red', this.value)">
   </div>
   <div class="tool-sep"></div>
-  <button class="tb-btn" id="btn-formations" title="Formation presets" onclick="toggleFormationsPanel()" aria-label="Formations" style="display:none">
-    <span class="icon">⬡</span><span>Formations</span>
-  </button>
   <button class="tb-btn" id="btn-my-plays" title="My saved tactics" onclick="openLibrary()">
     <span class="icon">💼</span><span>My Plays</span><span id="myplays-badge" class="myplays-count"></span>
   </button>
@@ -2935,15 +2942,15 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="ft-tool" id="ft-match-day">
         <img src="/assets/tools/match-day.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <strong>Match Day</strong>
-          <p>Set the line-up, get a fair substitution plan, print or share it. Football / soccer and basketball.</p>
+          <strong><img src="/match-day/app/icons/small-v2.svg" width="32" height="32" alt="" loading="lazy">Match Day</strong>
+          <p>Set the line-up, get a fair substitution plan, print or share it. For 12 team sports.</p>
           <a class="btn-accent" id="ft-match-day-link" href="/match-day/" target="_blank" rel="noopener" onclick="openedTool('match_day', 'board')">Open Match Day</a>
         </div>
       </div>
       <div class="ft-tool" id="ft-match-chart">
         <img src="/assets/tools/match-chart.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <strong>Match Chart</strong>
+          <strong><img src="/assets/tools/match-chart-small.svg" width="32" height="32" alt="" loading="lazy">Match Chart</strong>
           <p>Chart a tennis match point by point and send the numbers to the coach.</p>
           <a class="btn-accent" href="/match-chart" target="_blank" rel="noopener noreferrer" onclick="openedTool('match_chart', 'board')">Open Match Chart</a>
         </div>
@@ -3110,7 +3117,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="watch">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">👀 </span>Watch all 122 plays move</div><div class="pw-feat-sub">step by step, new plays added regularly</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">👀 </span>Watch all 225 plays move</div><div class="pw-feat-sub">at least five in every sport, new ones added regularly</div></div>
         </div>
         <div class="pw-cell" data-feature="animation">
           <span class="pw-check">✓</span>
@@ -3119,7 +3126,7 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
         </div>
         <div class="pw-cell" data-feature="plays">
           <span class="pw-check">✓</span>
-          <div><div class="pw-feat"><span class="pw-icon">📋 </span>Change all 122 ready-made plays</div><div class="pw-feat-sub">make each one your own</div></div>
+          <div><div class="pw-feat"><span class="pw-icon">📋 </span>Change all 225 ready-made plays</div><div class="pw-feat-sub">make each one your own</div></div>
         </div>
         <div class="pw-cell" data-feature="clip">
           <span class="pw-check">✓</span>
@@ -3273,6 +3280,23 @@ a.comm-author:hover { color: #93c5fd; text-decoration: underline; }
       <div class="confirm-actions">
         <button class="btn-cancel" onclick="closeModal('modal-confirm')">Cancel</button>
         <button class="btn-danger" onclick="clearBoard(); closeModal('modal-confirm')">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: the free moving play is about to be deleted -->
+<div class="modal-backdrop" id="modal-free-play">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title">Delete this play?</span>
+      <button class="modal-close" aria-label="Close" onclick="closeModal('modal-free-play')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-body"><p>This is your free moving play. If you delete it, the next one needs Pro.</p></div>
+      <div class="confirm-actions">
+        <button class="btn-cancel" onclick="closeModal('modal-free-play')">Keep it</button>
+        <button class="btn-danger" id="free-play-delete">Delete</button>
       </div>
     </div>
   </div>
@@ -3573,19 +3597,26 @@ const COURTS = [
       <line x1="393" y1="74" x2="393" y2="526" stroke="white" stroke-width="2.5"/>
       <line x1="500" y1="74" x2="500" y2="526" stroke="white" stroke-width="2.5"/>
       <line x1="608" y1="74" x2="608" y2="526" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="70" y1="74" x2="70" y2="526" stroke="#ef4444" stroke-width="8"/>
+      <line x1="393" y1="108" x2="500" y2="108" stroke="white" stroke-width="1.5"/>
+      <line x1="393" y1="142" x2="500" y2="142" stroke="white" stroke-width="1.5"/>
+      <line x1="393" y1="458" x2="500" y2="458" stroke="white" stroke-width="1.5"/>
+      <line x1="393" y1="492" x2="500" y2="492" stroke="white" stroke-width="1.5"/>
       <text x="446" y="545" text-anchor="middle" font-family="system-ui" font-size="11" fill="rgba(255,255,255,0.7)">SERVICE ZONE</text>
       <text x="500" y="58" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">RACQUETBALL</text>`}
   },
   {
     id:'beach_tennis', name:'Beach Tennis', category:'racket', free:false,
-    icon:`<svg viewBox="0 0 48 30"><rect x="2" y="2" width="44" height="26" fill="#c2a05a" rx="1"/><rect x="2" y="2" width="44" height="26" fill="none" stroke="white" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="28" stroke="white" stroke-width="1.5"/></svg>`,
+    icon:`<svg viewBox="0 0 48 30"><rect x="2" y="2" width="44" height="26" fill="#a1824a" rx="1"/><rect x="2" y="2" width="44" height="26" fill="none" stroke="white" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="28" stroke="white" stroke-width="1.5"/></svg>`,
     svg(){return `
-      <rect width="1000" height="600" fill="#7a5c2e"/>
-      <rect x="70" y="85" width="860" height="430" fill="#c2a05a"/>
+      <rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
-      <circle cx="490" cy="300" r="5" fill="white"/>
-      <circle cx="510" cy="300" r="5" fill="white"/>
+      <line x1="339" y1="71" x2="339" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="339" y1="515" x2="339" y2="529" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="71" x2="661" y2="85" stroke="white" stroke-width="3"/>
+      <line x1="661" y1="515" x2="661" y2="529" stroke="white" stroke-width="3"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH TENNIS</text>`}
   },
 
@@ -3617,7 +3648,7 @@ const COURTS = [
       <rect x="70" y="85" width="860" height="430" fill="#4a2e1e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="43" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="64.5" fill="none" stroke="white" stroke-width="2"/>
       <path d="M70,139 A129,129 0 0,1 199,268 L199,332 A129,129 0 0,1 70,461" fill="none" stroke="white" stroke-width="2"/>
       <path d="M930,139 A129,129 0 0,0 801,268 L801,332 A129,129 0 0,0 930,461" fill="none" stroke="white" stroke-width="2"/>
       <rect x="70" y="268" width="20" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
@@ -3685,11 +3716,19 @@ const COURTS = [
       <rect x="70" y="85" width="860" height="430" fill="#1e2a3e" rx="20"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3" rx="20"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="45" fill="none" stroke="white" stroke-width="2"/>
       <rect x="131" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/>
       <rect x="783" y="246" width="86" height="108" fill="none" stroke="white" stroke-width="2"/>
       <rect x="131" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
       <rect x="855" y="283" width="14" height="34" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="145" y="273" width="22" height="54" fill="none" stroke="white" stroke-width="1.5"/>
+      <rect x="833" y="273" width="22" height="54" fill="none" stroke="white" stroke-width="1.5"/>
+      <circle cx="500" cy="300" r="4" fill="white"/>
+      <circle cx="145" cy="117" r="4" fill="white"/>
+      <circle cx="145" cy="483" r="4" fill="white"/>
+      <circle cx="500" cy="117" r="4" fill="white"/>
+      <circle cx="500" cy="483" r="4" fill="white"/>
+      <circle cx="855" cy="117" r="4" fill="white"/>
+      <circle cx="855" cy="483" r="4" fill="white"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FLOORBALL</text>`}
   },
   {
@@ -3700,10 +3739,14 @@ const COURTS = [
       <rect x="70" y="85" width="860" height="430" fill="#2d5a3e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2.5"/>
-      <circle cx="285" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
-      <line x1="285" y1="265" x2="285" y2="225" stroke="white" stroke-width="4"/>
-      <circle cx="715" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
-      <line x1="715" y1="265" x2="715" y2="225" stroke="white" stroke-width="4"/>
+      <circle cx="213" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="213" cy="300" r="5" fill="white"/>
+      <circle cx="267" cy="300" r="54" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="267" cy="300" r="4" fill="white"/>
+      <circle cx="787" cy="300" r="18" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="787" cy="300" r="5" fill="white"/>
+      <circle cx="733" cy="300" r="54" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="733" cy="300" r="4" fill="white"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">KORFBALL</text>`}
   },
   {
@@ -3728,11 +3771,13 @@ const COURTS = [
       <rect x="140" y="110" width="720" height="380" fill="#4a2e1e"/>
       <rect x="140" y="110" width="720" height="380" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="110" x2="500" y2="490" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="38" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M140,233 A67,67 0 0,1 207,300 A67,67 0 0,1 140,367" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M860,233 A67,67 0 0,0 793,300 A67,67 0 0,0 860,367" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="60" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M140,180 A120,120 0 0,1 140,420" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M860,180 A120,120 0 0,0 860,420" fill="none" stroke="white" stroke-width="2"/>
       <rect x="140" y="272" width="20" height="56" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <rect x="840" y="272" width="20" height="56" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <circle cx="260" cy="300" r="3" fill="white"/>
+      <circle cx="740" cy="300" r="3" fill="white"/>
       <text x="500" y="555" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">FUTSAL MINI / 5-A-SIDE</text>`}
   },
 
@@ -3804,10 +3849,17 @@ const COURTS = [
       <line x1="130" y1="76" x2="130" y2="524" stroke="white" stroke-width="2.5"/>
       <line x1="870" y1="76" x2="870" y2="524" stroke="white" stroke-width="2.5"/>
       <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2"/>
+      <line x1="204" y1="76" x2="204" y2="524" stroke="white" stroke-width="1.5"/>
       <line x1="278" y1="76" x2="278" y2="524" stroke="white" stroke-width="1.5"/>
+      <line x1="352" y1="76" x2="352" y2="524" stroke="white" stroke-width="1.5"/>
+      <line x1="426" y1="76" x2="426" y2="524" stroke="white" stroke-width="1.5"/>
+      <line x1="574" y1="76" x2="574" y2="524" stroke="white" stroke-width="1.5"/>
+      <line x1="648" y1="76" x2="648" y2="524" stroke="white" stroke-width="1.5"/>
       <line x1="722" y1="76" x2="722" y2="524" stroke="white" stroke-width="1.5"/>
-      <line x1="426" y1="76" x2="426" y2="524" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <line x1="574" y1="76" x2="574" y2="524" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="796" y1="76" x2="796" y2="524" stroke="white" stroke-width="1.5"/>
+      <path d="M198,142h12 M198,208h12 M198,392h12 M198,458h12 M272,142h12 M272,208h12 M272,392h12 M272,458h12 M346,142h12 M346,208h12 M346,392h12 M346,458h12 M420,142h12 M420,208h12 M420,392h12 M420,458h12 M494,142h12 M494,208h12 M494,392h12 M494,458h12 M568,142h12 M568,208h12 M568,392h12 M568,458h12 M642,142h12 M642,208h12 M642,392h12 M642,458h12 M716,142h12 M716,208h12 M716,392h12 M716,458h12 M790,142h12 M790,208h12 M790,392h12 M790,458h12" fill="none" stroke="white" stroke-width="1.5"/>
+      <line x1="130" y1="282" x2="130" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="870" y1="282" x2="870" y2="318" stroke="white" stroke-width="8"/>
       <text x="500" y="572" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">RUGBY LEAGUE</text>`}
   },
   {
@@ -3840,21 +3892,27 @@ const COURTS = [
       <rect width="1000" height="600" fill="#1a3a2a"/>
       <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
       <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
-      <line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/>
-      <rect x="105" y="195" width="85" height="210" fill="none" stroke="white" stroke-width="2"/>
-      <rect x="810" y="195" width="85" height="210" fill="none" stroke="white" stroke-width="2"/>
-      <rect x="105" y="231" width="40" height="138" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="1.5"/>
-      <rect x="855" y="231" width="40" height="138" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="1.5"/>
-      <line x1="105" y1="60" x2="145" y2="60" stroke="white" stroke-width="3"/>
-      <line x1="145" y1="60" x2="145" y2="105" stroke="white" stroke-width="3"/>
-      <line x1="855" y1="60" x2="895" y2="60" stroke="white" stroke-width="3"/>
-      <line x1="855" y1="60" x2="855" y2="105" stroke="white" stroke-width="3"/>
-      <line x1="105" y1="540" x2="145" y2="540" stroke="white" stroke-width="3"/>
-      <line x1="145" y1="540" x2="145" y2="495" stroke="white" stroke-width="3"/>
-      <line x1="855" y1="540" x2="895" y2="540" stroke="white" stroke-width="3"/>
-      <line x1="855" y1="540" x2="855" y2="495" stroke="white" stroke-width="3"/>
-      <line x1="222" y1="60" x2="222" y2="540" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <line x1="778" y1="60" x2="778" y2="540" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="350" y1="60" x2="350" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="650" y1="60" x2="650" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M214,111 A218,218 0 0,1 214,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <path d="M786,111 A218,218 0 0,0 786,489" fill="none" stroke="white" stroke-width="2.5"/>
+      <circle cx="165" cy="300" r="3" fill="white"/>
+      <circle cx="835" cy="300" r="3" fill="white"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="500" y1="245" x2="500" y2="60" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="500" y1="355" x2="500" y2="540" stroke="white" stroke-width="2" stroke-dasharray="27 27"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
       <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">GAELIC FOOTBALL</text>`}
   },
   {
@@ -3864,21 +3922,21 @@ const COURTS = [
       <rect width="1000" height="600" fill="#1a3a2a"/>
       <rect x="105" y="60" width="790" height="480" fill="#2d6a4f"/>
       <rect x="105" y="60" width="790" height="480" fill="none" stroke="white" stroke-width="3"/>
-      <line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/>
-      <rect x="105" y="195" width="85" height="210" fill="none" stroke="white" stroke-width="2"/>
-      <rect x="810" y="195" width="85" height="210" fill="none" stroke="white" stroke-width="2"/>
-      <rect x="105" y="231" width="40" height="138" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="1.5"/>
-      <rect x="855" y="231" width="40" height="138" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="1.5"/>
-      <line x1="105" y1="60" x2="145" y2="60" stroke="white" stroke-width="3"/>
-      <line x1="145" y1="60" x2="145" y2="100" stroke="white" stroke-width="3"/>
-      <line x1="855" y1="60" x2="895" y2="60" stroke="white" stroke-width="3"/>
-      <line x1="855" y1="60" x2="855" y2="100" stroke="white" stroke-width="3"/>
-      <line x1="105" y1="540" x2="145" y2="540" stroke="white" stroke-width="3"/>
-      <line x1="145" y1="540" x2="145" y2="500" stroke="white" stroke-width="3"/>
-      <line x1="855" y1="540" x2="895" y2="540" stroke="white" stroke-width="3"/>
-      <line x1="855" y1="540" x2="855" y2="500" stroke="white" stroke-width="3"/>
-      <line x1="222" y1="60" x2="222" y2="540" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <line x1="778" y1="60" x2="778" y2="540" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="176" y1="60" x2="176" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="824" y1="60" x2="824" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="214" y1="60" x2="214" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="786" y1="60" x2="786" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="459" y1="60" x2="459" y2="540" stroke="white" stroke-width="1.5"/>
+      <line x1="541" y1="60" x2="541" y2="540" stroke="white" stroke-width="1.5"/>
+      <rect x="105" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="824" y="248" width="71" height="104" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="105" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <rect x="870" y="262" width="25" height="76" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M214,229 A71,71 0 0,1 214,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M786,229 A71,71 0 0,0 786,371" fill="none" stroke="white" stroke-width="1.5"/>
+      <line x1="500" y1="273" x2="500" y2="327" stroke="white" stroke-width="2.5"/>
+      <line x1="105" y1="282" x2="105" y2="318" stroke="white" stroke-width="8"/>
+      <line x1="895" y1="282" x2="895" y2="318" stroke="white" stroke-width="8"/>
       <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">HURLING / CAMOGIE</text>`}
   },
   {
@@ -3906,17 +3964,21 @@ const COURTS = [
       <ellipse cx="500" cy="300" rx="430" ry="240" fill="#2d6a4f"/>
       <ellipse cx="500" cy="300" rx="430" ry="240" fill="none" stroke="white" stroke-width="3"/>
       <rect x="370" y="170" width="260" height="260" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M194,132 A260,260 0 0,1 194,468" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M806,132 A260,260 0 0,0 806,468" fill="none" stroke="white" stroke-width="2"/>
-      <line x1="70" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/>
-      <line x1="500" y1="60" x2="500" y2="540" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="25" fill="none" stroke="white" stroke-width="2"/>
       <rect x="72" y="283" width="46" height="34" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="2"/>
       <rect x="882" y="283" width="46" height="34" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="2"/>
-      <line x1="72" y1="283" x2="50" y2="283" stroke="white" stroke-width="2"/>
-      <line x1="72" y1="317" x2="50" y2="317" stroke="white" stroke-width="2"/>
-      <line x1="928" y1="283" x2="950" y2="283" stroke="white" stroke-width="2"/>
-      <line x1="928" y1="317" x2="950" y2="317" stroke="white" stroke-width="2"/>
+      <path d="M244,107 A260,260 0 0,1 244,493" fill="none" stroke="white" stroke-width="2"/>
+      <path d="M756,107 A260,260 0 0,0 756,493" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="26" fill="none" stroke="white" stroke-width="2"/>
+      <circle cx="500" cy="300" r="8" fill="none" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="274" x2="500" y2="326" stroke="white" stroke-width="2"/>
+      <line x1="70" y1="283" x2="46" y2="283" stroke="white" stroke-width="3"/>
+      <line x1="930" y1="283" x2="954" y2="283" stroke="white" stroke-width="3"/>
+      <line x1="70" y1="317" x2="46" y2="317" stroke="white" stroke-width="3"/>
+      <line x1="930" y1="317" x2="954" y2="317" stroke="white" stroke-width="3"/>
+      <line x1="79" y1="250" x2="62" y2="250" stroke="white" stroke-width="3"/>
+      <line x1="921" y1="250" x2="938" y2="250" stroke="white" stroke-width="3"/>
+      <line x1="79" y1="350" x2="62" y2="350" stroke="white" stroke-width="3"/>
+      <line x1="921" y1="350" x2="938" y2="350" stroke="white" stroke-width="3"/>
       <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">AUSTRALIAN RULES FOOTBALL</text>`}
   },
 
@@ -3959,57 +4021,60 @@ const COURTS = [
       <rect width="1000" height="600" fill="#0a1525"/>
       <rect x="70" y="85" width="860" height="430" fill="#d8eeff" rx="50"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#1a4a6e" stroke-width="3" rx="50"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="#ef4444" stroke-width="3"/>
-      <circle cx="500" cy="300" r="45" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <path d="M70,217 A83,83 0 0,1 153,300 A83,83 0 0,1 70,383" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <path d="M930,217 A83,83 0 0,0 847,300 A83,83 0 0,0 930,383" fill="none" stroke="#1a4a6e" stroke-width="2"/>
-      <rect x="70" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
-      <rect x="890" y="262" width="40" height="76" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="#1a4a6e" stroke-width="3"/>
+      <circle cx="500" cy="300" r="64.5" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <rect x="134.5" y="203.25" width="116" height="193.5" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <rect x="749.5" y="203.25" width="116" height="193.5" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <path d="M134.5,281.75 A18.25,18.25 0 0,1 134.5,318.25" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <path d="M865.5,281.75 A18.25,18.25 0 0,0 865.5,318.25" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+      <rect x="114.5" y="281.75" width="20" height="36.5" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
+      <rect x="865.5" y="281.75" width="20" height="36.5" fill="rgba(26,74,110,0.1)" stroke="#1a4a6e" stroke-width="1.5"/>
+      <circle cx="250.5" cy="300" r="4" fill="#1a4a6e"/>
+      <circle cx="293.5" cy="300" r="4" fill="#1a4a6e"/>
+      <circle cx="706.5" cy="300" r="4" fill="#1a4a6e"/>
+      <circle cx="749.5" cy="300" r="4" fill="#1a4a6e"/>
       <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">ROLLER HOCKEY</text>`}
   },
 
   // ── BEACH SPORTS ──
   {
     id:'beach_volleyball', name:'Beach Volleyball', category:'beach', free:false,
-    icon:`<svg viewBox="0 0 48 30"><rect x="2" y="2" width="44" height="26" fill="#c2a05a" rx="1"/><rect x="2" y="2" width="44" height="26" fill="none" stroke="white" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="28" stroke="white" stroke-width="1.5"/></svg>`,
+    icon:`<svg viewBox="0 0 48 30"><rect x="2" y="2" width="44" height="26" fill="#a1824a" rx="1"/><rect x="2" y="2" width="44" height="26" fill="none" stroke="white" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="28" stroke="white" stroke-width="1.5"/></svg>`,
     svg(){return `
-      <rect width="1000" height="600" fill="#7a5c2e"/>
-      <rect x="70" y="85" width="860" height="430" fill="#c2a05a"/>
+      <rect width="1000" height="600" fill="#644b26"/>
+      <rect x="70" y="85" width="860" height="430" fill="#a1824a"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="white" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="4"/>
-      <circle cx="488" cy="300" r="6" fill="white" opacity="0.6"/>
-      <circle cx="512" cy="300" r="6" fill="white" opacity="0.6"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH VOLLEYBALL</text>`}
   },
   {
     id:'beach_handball', name:'Beach Handball', category:'beach', free:false,
-    icon:`<svg viewBox="0 0 48 30"><rect x="4" y="2" width="40" height="26" fill="#c2a05a" rx="1"/><rect x="4" y="2" width="40" height="26" fill="none" stroke="white" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="28" stroke="white" stroke-width="1"/><path d="M4,10 A8,8 0 0,1 4,20" fill="none" stroke="white" stroke-width="1"/><path d="M44,10 A8,8 0 0,0 44,20" fill="none" stroke="white" stroke-width="1"/></svg>`,
+    icon:`<svg viewBox="0 0 48 30"><rect x="4" y="2" width="40" height="26" fill="#a1824a" rx="1"/><rect x="4" y="2" width="40" height="26" fill="none" stroke="white" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="28" stroke="white" stroke-width="1"/><path d="M4,10 A8,8 0 0,1 4,20" fill="none" stroke="white" stroke-width="1"/><path d="M44,10 A8,8 0 0,0 44,20" fill="none" stroke="white" stroke-width="1"/></svg>`,
     svg(){return `
-      <rect width="1000" height="600" fill="#7a5c2e"/>
-      <rect x="176" y="85" width="648" height="430" fill="#c2a05a"/>
+      <rect width="1000" height="600" fill="#644b26"/>
+      <rect x="176" y="85" width="648" height="430" fill="#a1824a"/>
       <rect x="176" y="85" width="648" height="430" fill="none" stroke="white" stroke-width="3"/>
-      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2"/>
-      <path d="M176,156 A144,144 0 0,1 176,444" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,4"/>
-      <path d="M824,156 A144,144 0 0,0 824,444" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,4"/>
-      <rect x="176" y="246" width="20" height="108" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
-      <rect x="804" y="246" width="20" height="108" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="320" y1="85" x2="320" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="680" y1="85" x2="680" y2="515" stroke="white" stroke-width="2"/>
+      <rect x="152" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+      <rect x="824" y="264" width="24" height="72" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH HANDBALL</text>`}
   },
   {
     id:'beach_soccer', name:'Beach Soccer', category:'beach', free:false,
-    icon:`<svg viewBox="0 0 48 30"><rect x="2" y="2" width="44" height="26" fill="#c2a05a" rx="1"/><rect x="2" y="2" width="44" height="26" fill="none" stroke="white" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="28" stroke="white" stroke-width="1"/><circle cx="24" cy="15" r="4" fill="none" stroke="white" stroke-width="1"/></svg>`,
+    icon:`<svg viewBox="0 0 48 30"><rect x="2" y="2" width="44" height="26" fill="#a1824a" rx="1"/><rect x="2" y="2" width="44" height="26" fill="none" stroke="white" stroke-width="1.5"/><line x1="24" y1="2" x2="24" y2="28" stroke="white" stroke-width="1"/><circle cx="24" cy="15" r="4" fill="none" stroke="white" stroke-width="1"/></svg>`,
     svg(){return `
-      <rect width="1000" height="600" fill="#7a5c2e"/>
-      <rect x="130" y="76" width="740" height="448" fill="#c2a05a"/>
+      <rect width="1000" height="600" fill="#644b26"/>
+      <rect x="130" y="76" width="740" height="448" fill="#a1824a"/>
       <rect x="130" y="76" width="740" height="448" fill="none" stroke="white" stroke-width="3"/>
-      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2"/>
-      <circle cx="500" cy="300" r="63" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M130,110 A190,190 0 0,1 130,490" fill="none" stroke="white" stroke-width="2"/>
-      <path d="M870,110 A190,190 0 0,0 870,490" fill="none" stroke="white" stroke-width="2"/>
-      <rect x="130" y="253" width="35" height="94" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <rect x="835" y="253" width="35" height="94" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <circle cx="320" cy="300" r="4" fill="white"/>
-      <circle cx="550" cy="300" r="4" fill="white"/>
+      <line x1="500" y1="76" x2="500" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="315" y1="76" x2="315" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <line x1="685" y1="76" x2="685" y2="524" stroke="white" stroke-width="2" stroke-dasharray="10,7"/>
+      <circle cx="315" cy="300" r="4" fill="white"/>
+      <circle cx="685" cy="300" r="4" fill="white"/>
+      <rect x="99" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
+      <rect x="870" y="254" width="31" height="92" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <text x="500" y="566" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.8)" font-weight="600">BEACH SOCCER</text>`}
   },
 
@@ -4021,13 +4086,12 @@ const COURTS = [
       <rect width="1000" height="600" fill="#0d2233"/>
       <rect x="70" y="85" width="860" height="430" fill="#1a4a6e"/>
       <rect x="70" y="85" width="860" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+      <rect x="414" y="85" width="172" height="430" fill="rgba(239,68,68,0.28)"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="3"/>
-      <line x1="371" y1="85" x2="371" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="629" y1="85" x2="629" y2="515" stroke="white" stroke-width="2"/>
-      <line x1="70" y1="300" x2="371" y2="300" stroke="white" stroke-width="2"/>
-      <line x1="629" y1="300" x2="930" y2="300" stroke="white" stroke-width="2"/>
-      <circle cx="212" cy="300" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
-      <circle cx="788" cy="300" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="220.5" y1="85" x2="220.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="779.5" y1="85" x2="779.5" y2="515" stroke="white" stroke-width="2"/>
+      <line x1="220.5" y1="300" x2="500" y2="300" stroke="white" stroke-width="2"/>
+      <line x1="500" y1="300" x2="779.5" y2="300" stroke="white" stroke-width="2"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">PADBOL</text>`}
   },
   {
@@ -4043,8 +4107,8 @@ const COURTS = [
       <path d="M930,74 A194,194 0 0,0 736,268 L736,333 A194,194 0 0,0 930,527" fill="none" stroke="white" stroke-width="2" clip-path="url(#ih_clip)"/>
       <rect x="70" y="268" width="20" height="65" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
       <rect x="910" y="268" width="20" height="65" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="1.5"/>
-      <circle cx="208" cy="300" r="4" fill="white"/>
-      <circle cx="792" cy="300" r="4" fill="white"/>
+      <circle cx="220.5" cy="300" r="4" fill="white"/>
+      <circle cx="779.5" cy="300" r="4" fill="white"/>
       <text x="500" y="558" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">INDOOR HOCKEY</text>`}
   },
   {
@@ -4071,14 +4135,22 @@ const COURTS = [
       <rect x="140" y="85" width="720" height="430" fill="#1a4a6e"/>
       <rect x="140" y="85" width="720" height="430" fill="none" stroke="#7dd3fc" stroke-width="3"/>
       <line x1="500" y1="85" x2="500" y2="515" stroke="white" stroke-width="2.5"/>
-      <line x1="260" y1="85" x2="260" y2="515" stroke="white" stroke-width="1.5" stroke-dasharray="6,4"/>
-      <line x1="740" y1="85" x2="740" y2="515" stroke="white" stroke-width="1.5" stroke-dasharray="6,4"/>
-      <line x1="188" y1="85" x2="188" y2="515" stroke="#ef4444" stroke-width="2"/>
-      <line x1="812" y1="85" x2="812" y2="515" stroke="#ef4444" stroke-width="2"/>
-      <rect x="140" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/>
-      <rect x="805" y="268" width="55" height="64" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/>
-      <text x="188" y="572" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">2m</text>
-      <text x="260" y="572" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">5m</text>
+      <line x1="198" y1="85" x2="198" y2="515" stroke="#ef4444" stroke-width="2"/>
+      <line x1="802" y1="85" x2="802" y2="515" stroke="#ef4444" stroke-width="2"/>
+      <line x1="313" y1="85" x2="313" y2="515" stroke="#facc15" stroke-width="2" stroke-dasharray="10,6"/>
+      <line x1="687" y1="85" x2="687" y2="515" stroke="#facc15" stroke-width="2" stroke-dasharray="10,6"/>
+      <line x1="284" y1="85" x2="284" y2="103" stroke="#ef4444" stroke-width="4"/>
+      <line x1="284" y1="497" x2="284" y2="515" stroke="#ef4444" stroke-width="4"/>
+      <line x1="716" y1="85" x2="716" y2="103" stroke="#ef4444" stroke-width="4"/>
+      <line x1="716" y1="497" x2="716" y2="515" stroke="#ef4444" stroke-width="4"/>
+      <rect x="118" y="257" width="22" height="86" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="2.5"/>
+      <rect x="860" y="257" width="22" height="86" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="2.5"/>
+      <text x="198" y="535" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.75)">2 m</text>
+      <text x="802" y="535" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.75)">2 m</text>
+      <text x="280" y="535" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.75)">5 m</text>
+      <text x="720" y="535" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.75)">5 m</text>
+      <text x="317" y="535" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.75)">6 m</text>
+      <text x="683" y="535" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.75)">6 m</text>
       <text x="500" y="574" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.55)" font-weight="600">WATER POLO</text>`}
   },
 
@@ -4095,6 +4167,8 @@ const COURTS = [
       <circle cx="500" cy="476" r="5" fill="white"/>
       <line x1="500" y1="112" x2="500" y2="124" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
       <line x1="500" y1="476" x2="500" y2="488" stroke="white" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="448.5" y1="124" x2="448.5" y2="476" stroke="white" stroke-width="2"/>
+      <line x1="551.5" y1="124" x2="551.5" y2="476" stroke="white" stroke-width="2"/>
       <text x="500" y="578" text-anchor="middle" font-family="system-ui" font-size="13" fill="rgba(255,255,255,0.6)" font-weight="600">FISTBALL</text>
       <text x="260" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>
       <text x="740" y="578" text-anchor="middle" font-family="system-ui" font-size="10" fill="rgba(255,255,255,0.6)">25m</text>`}
@@ -4218,6 +4292,7 @@ const state = {
   savedTactics: [],
   readyPlay: null,  // { name, phases } of the ready-made play that was opened
   openPlay: null,   // { id, name } of the saved play that is on the board
+  freeBoard: null,  // the free moving play, shared but not saved yet: see freeOne()
   keptAs: null,     // the board as it was when it was last saved or opened: see boardIsUnsaved()
   credit: null,     // the coach whose play is on the board
   playsKey: null,   // the list on the device that savedTactics was read from
@@ -4312,9 +4387,6 @@ window.__updatePro = function(isPro, isClub, clubId, clubName, isClubOwner, club
     else if (isPro && !isClub) badge.onclick = () => openProUpgradeModal();
     else badge.onclick = () => openBillingPortal();
   }
-  // Phase button: show lock hint for non-Pro users
-  const phaseBtn = document.getElementById('btn-add-phase');
-  if (phaseBtn) phaseBtn.textContent = isPro ? '+ Phase' : '+ Phase 🔒';
   // Apply/remove pro-lock visual cue on gated toolbar buttons
   markLocks();
   // Update header logo (club logo replaces CourtDraw logo for club users)
@@ -5629,15 +5701,15 @@ function forgetSteps() {
   deselectObject(false);   // what was chosen is not on this board
   state.steps = [];
   state.beforeGesture = null;
-  state.openPlay = state.readyPlay = null;
+  state.openPlay = state.readyPlay = state.freeBoard = null;
   updateUndoButtons();
 }
 // `all` is for what takes every phase: clearing the board, and another play or
 // another court in its place.
 function wholeBoard() {
   saveCurrentPhase();
-  const { courtId, courtChosen, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs } = state;
-  return { courtId, courtChosen, phases, currentPhase, steps, openPlay, readyPlay, credit, keptAs };
+  const { courtId, courtChosen, phases, currentPhase, steps, openPlay, freeBoard, readyPlay, credit, keptAs } = state;
+  return { courtId, courtChosen, phases, currentPhase, steps, openPlay, freeBoard, readyPlay, credit, keptAs };
 }
 // A drawing that is saved nowhere does not disappear without a word. Take it
 // before something else comes on the board, and offer it when that is there.
@@ -5734,7 +5806,7 @@ function confirmClear() {
       msgEl.textContent = `Clear this play? You'll be returned to your free ${freeCourtName} court.`;
     } else {
       const phases = (state.phases || []).length;
-      msgEl.textContent = phases > 1 ? `Clear all ${phases} phases? The players stay where they are now. Undo brings everything back.`
+      msgEl.textContent = phases > 1 ? `Clear all ${phases} steps? The players stay where they are now. Undo brings everything back.`
         : 'Clear all drawings? The players stay in place.';
     }
   }
@@ -5749,7 +5821,7 @@ function clearBoard() {
   state.phases = [phaseNow([])];
   state.currentPhase = 0;
   state.steps = [];
-  state.openPlay = state.readyPlay = null;
+  state.openPlay = state.readyPlay = state.freeBoard = null;
   if ((all.phases || []).length > 1 || before !== boardNow()) remember(before, all);
   clearAuthorCredit();
   updatePhaseUI();
@@ -5828,11 +5900,11 @@ const SPORT_BALL_TYPE = {
   korfball:'basketball', netball:'netball',
   volleyball:'volleyball', beach_volleyball:'volleyball',
   water_polo:'volleyball', fistball:'volleyball',
-  rugby_union:'rugby', rugby_league:'rugby', hurling:'rugby', australian_rules:'rugby',
+  rugby_union:'rugby', rugby_league:'rugby', hurling:'hockey_ball', australian_rules:'rugby',
   american_football:'american_football',
   field_hockey:'hockey_ball', indoor_hockey:'hockey_ball',
   floorball:'hockey_ball', lacrosse:'hockey_ball',
-  ice_hockey:'puck', roller_hockey:'puck',
+  ice_hockey:'puck', roller_hockey:'hockey_ball',
 };
 
 function getBallSvg(courtId) {
@@ -6017,7 +6089,7 @@ const FIRST_WORDS = '<b>Pull a player</b> to move it. <span style="display:inlin
 function hintWasSeen() { try { localStorage.setItem('cd_board_hint', '1'); } catch { /* shown again then */ } }
 
 // ── The row under the court ──
-// Says one thing over "Phase 1 / 1", the first of `words` that fits, with a button
+// Says one thing over "Step 1 / 1", the first of `words` that fits, with a button
 // for each of `buttons` ([word, what it does]). Only on a board with one step, where
 // Play has nothing to play. `ms` 0: until the first touch of the board. False: no
 // room for it there now.
@@ -6538,7 +6610,7 @@ function renderCourtGrid(filter) {
   if (choosing) {
     const banner = document.createElement('div');
     banner.style.cssText = 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--accent-text);line-height:1.45;';
-    banner.innerHTML = `<strong>${school ? 'What do you teach?' : 'What sport do you coach?'}</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 33 sports with Pro. The Whiteboard is always free for everyone.`;
+    banner.innerHTML = `<strong>${school ? 'What do you teach?' : 'What sport do you coach?'}</strong> The first court you use is yours, free. Basketball and football: half and full court. Unlock all 34 sports with Pro. The Whiteboard is always free for everyone.`;
     container.appendChild(banner);
   }
   const q = filter.toLowerCase().trim();
@@ -7026,6 +7098,7 @@ function saveTactic(update = false) {
     // Always later than the version before, also when this device's clock is slow.
     ts: Math.max(Date.now(), (old ? playTime(old) : 0) + 1)
   };
+  const free = freeOne(), isFreeOne = markFreePlay(tactic, old, free);
   if (old) state.savedTactics[state.savedTactics.indexOf(old)] = tactic; else state.savedTactics.push(tactic);
   const kept = saveToStorage(), _saveUid = window.__currentUser && window.__currentUser.uid;
   const inAccount = _saveUid ? sendToAccount(_saveUid, String(tactic.id)) : Promise.resolve(false);
@@ -7036,11 +7109,16 @@ function saveTactic(update = false) {
     showToast(`"${name}" is not saved: this device has no room left, or your browser blocks storage. Free some space and save again.`, 9000);
     return;
   }
+  noteFreePlay(tactic, free);
   state.openPlay = { id: tactic.id, name };
+  state.freeBoard = null;
   boardIsKept();
   claimFreeCourt();
   const nonTutorialCount = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
   const guestNote = !old && !_saveUid && firstTime('cd_guest_note');
+  // What is said about the free moving play has to be read: nothing else writes over it.
+  const first = free && playOf(free), aboutFree = isPaid() ? '' : isFreeOne && !free ? `"${name}" is saved. It is your free moving play.`
+    : !isFreeOne && free && tactic.phases.length === FREE_STEPS ? `"${name}" is saved, with both steps. ${first ? `"${first.name}" is your free moving play` : 'You have used your free moving play'}, this one moves with Pro.` : '';
   if (!old) gtag('event', 'play_saved', {
     event_category: 'engagement',
     save_number: nonTutorialCount,
@@ -7049,9 +7127,9 @@ function saveTactic(update = false) {
   });
   if (guestNote) setTimeout(() => showUpgradeToast('Saved on this device. A free account keeps your plays on every device.', 'Sign in', () => {
     window.location.href = signInPage();
-  }, 12000), 1200);
+  }, 12000), aboutFree ? 7000 : 1200);
   // Progressive save countdown for free users — makes the limit visible and upgrade intent gradual
-  if (!old && !guestNote && !state.isPro && !state.isClub && !planUnknown()) {
+  if (!old && !guestNote && !aboutFree && !state.isPro && !state.isClub && !planUnknown()) {
     const remaining = FREE_SAVES - nonTutorialCount;
     if (nonTutorialCount === 1) {
       setTimeout(() => showToast(`1 / ${FREE_SAVES} free saves used · ${remaining} remaining`, 3500), 1200);
@@ -7101,6 +7179,8 @@ function saveTactic(update = false) {
     Promise.race([inAccount, new Promise(done => setTimeout(done, 8000, false))]).then(ok => showToast(ok
       ? `"${name}" is saved in your account. This device has no room left, so it is not kept here.`
       : `"${name}" is not saved yet: this device has no room left and your account cannot be reached. Keep this page open.`, 9000));
+  } else if (aboutFree) {
+    showToast(aboutFree, 7000);
   } else if (old) {
     showToast(`"${name}" updated!`);
   } else if (state.isClub) {
@@ -7154,14 +7234,23 @@ function renderTokensFromState() {
   drawPlayersSheet();
 }
 
-function deleteTactic(i) {
-  if (!confirm('Delete this play? This cannot be undone.')) return;
-  const _deleted = state.savedTactics[i]; // capture before splice
-  state.savedTactics.splice(i, 1);
-  if (_deleted) _deletedPlays.add(playKey(_deleted));
+async function deleteTactic(i) {
+  const play = state.savedTactics[i];
+  if (!isPaid() && isTheFreePlay(play) && planUnknown()) await planKnown();
+  if (!isPaid() && isTheFreePlay(play)) {   // the next one is not free: asked in our own words
+    document.getElementById('free-play-delete').onclick = () => { closeModal('modal-free-play'); removePlay(play); };
+    return openModal('modal-free-play');
+  }
+  if (confirm('Delete this play? This cannot be undone.')) removePlay(play);
+}
+function removePlay(play) {
+  const free = freeOne();
+  state.savedTactics = state.savedTactics.filter(t => t !== play && (!play || playKey(t) !== playKey(play)));
+  if (play) _deletedPlays.add(playKey(play));
+  if (play && free && String(free.id) === String(play.id)) writeNote(freeKey(), isPaid() ? null : { ...free, gone: true });
   saveToStorage();
   const _delUid = window.__currentUser && window.__currentUser.uid;
-  if (_delUid && _deleted) sendToAccount(_delUid, String(_deleted.id), true);
+  if (_delUid && play) sendToAccount(_delUid, String(play.id), true);
   renderLibrary();
   updateSaveCounter(); // Point 1
   showToast('Play deleted.');
@@ -7194,6 +7283,8 @@ window.addEventListener('hashchange', () => { if (/^#session=/.test(location.has
 const blockPlay = p => (p.play ? asOwnerSawIt(p.play) : p.libraryId ? _libraryPlays().find(t => t.id === p.libraryId)
   : p.tacticId ? asOwnerSawIt(state.savedTactics.find(t => t.id === p.tacticId)) : null);
 const blockName = p => blockPlay(p)?.name || p.name || (p.kind ? 'Block' : '(deleted play)');
+// What is said about it: the note of the coach, else the own sentence of a ready-made play.
+const blockWords = p => p.note || (p.libraryId && blockPlay(p)?.description) || '';
 
 // Storage helpers
 function sessionsKey() {
@@ -7599,6 +7690,7 @@ function exportSessionPDF(session = _presentSession) {
 // POINT 1 — Save counter
 // ══════════════════════════════════════════════
 function updateSaveCounter() {
+  updatePhaseUI();   // which own play moves for free is worked out from the plays
   markSessions();   // the plan or the account's sessions may have come
   // Tutorial saves are free — exclude them from counts
   const used = state.savedTactics.filter(function(t) { return !t._tutorial; }).length;
@@ -7716,8 +7808,6 @@ const FEATURE_PREVIEWS = {
 let _fpPaywallReason = '';
 let _fpPaywallSource = '';
 
-FEATURE_PREVIEWS.phases = FEATURE_PREVIEWS.animation;   // one feature, two ways to it
-
 function showFeaturePreview(featureKey, paywallReason, source) {
   const preview = FEATURE_PREVIEWS[featureKey];
   if (!preview) { openPaywall(paywallReason, 'feature:' + featureKey); return; }
@@ -7734,14 +7824,15 @@ function showFeaturePreview(featureKey, paywallReason, source) {
 }
 
 // A whole training to run once, on the screen that a session by link has. Nothing of it
-// is kept, and at its end it leads back to the empty session.
+// is kept, and at its end it leads to a copy of it, as the start of an own one.
 async function tryExample() {
   for (let i = 0; i < 60 && !window.sessionExample; i++) await new Promise(r => setTimeout(r, 100));   // its second file
   if (!document.querySelector('#modal-session.open.building')) return;   // closed since, or pressed twice
   if (!window.sessionExample) return showToast('The example did not load. Check your connection.', 4000);
   try { gtag('event', 'button_use', { button: 'session_example', event_category: 'engagement' }); } catch {}
   closeSessionModal();
-  sessionRun.start(sessionExample(), true, { act: () => openSessionBuilder('plan') });
+  const example = sessionExample();
+  sessionRun.start(example, true, { act: () => sessionBuilder.openCopy(example) });
 }
 
 // A box with a ready-made play that moves, over and over until it is pressed:
@@ -7852,7 +7943,7 @@ const PAYWALL_ABOUT = {
   notes:     ['📝', 'Notes, Tags and Ratings'],
   watch:     ['👀', 'Watch Every Play Move'],
 };
-const PAYWALL_FEATURE = { session_second: 'session', phases: 'animation', phase_animation: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', share_phases: 'animation', library_play: 'watch',
+const PAYWALL_FEATURE = { session_second: 'session', step_3: 'animation', second_moving_play: 'animation', play_window: 'animation', shared_play: 'animation', share: 'animation', library_play: 'watch',
   save_cap: 'saves', save_cap_counter: 'saves', tags: 'notes', rating: 'notes', notes_label: 'notes' };
 
 function showPaywall([icon, title], reason, first) {
@@ -7909,7 +8000,7 @@ function openCourtPaywall(freeName, wanted = state.courtId) {
     saves_so_far: state.savedTactics.filter(t => !t._tutorial).length,
   });
   showPaywall(['🏟', `Unlock ${COURTS.find(c => c.id === wanted)?.name || 'All 38 Courts'}`],
-    `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}. Want all 33 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.`, 'courts');
+    `You're on your free ${sport} ${freeCourtPair() ? 'courts' : 'court'}. Want all 34 sports? Try 7 days free. Cancel before the trial ends and you pay nothing.`, 'courts');
   moveIn(document.querySelector('#modal-paywall .pw-play'), wanted);
 }
 
@@ -9072,7 +9163,7 @@ async function printPlays(title, plays) {
     for (let i = 0; i < p.pictures.length; i += 4) {
       const head = i ? '' : (p.name ? `<h1>${e(p.name)}</h1>` : '') + (p.notes ? `<p>${e(p.notes)}</p>` : '');
       list.push(`<section class="${many ? 'many' : 'one'}">${head}<div>${p.pictures.slice(i, i + 4).map((src, j) =>
-        `<figure>${many ? `<figcaption>Phase ${i + j + 1}</figcaption>` : ''}<img src="${src}" alt="${e(p.name || title)}${many ? `, phase ${i + j + 1}` : ''}"></figure>`).join('')}</div></section>`);
+        `<figure>${many ? `<figcaption>Step ${i + j + 1}</figcaption>` : ''}<img src="${src}" alt="${e(p.name || title)}${many ? `, step ${i + j + 1}` : ''}"></figure>`).join('')}</div></section>`);
     }
     return list;
   });
@@ -9193,21 +9284,20 @@ function exportPDF() {
 // ══════════════════════════════════════════════
 // SHARE BOARD
 // ══════════════════════════════════════════════
-// Free for a play with one phase, on the court they may use. On a phone the link
-// goes to the phone's own share sheet, elsewhere to the clipboard.
+// Free for a play with one phase and for the own play that moves for free, on the
+// court they may use. On a phone the link goes to the phone's own share sheet,
+// elsewhere to the clipboard.
+const maySendLink = () => isPaid() || !(state.phases?.length > 1) || (state.phases.length === FREE_STEPS && mayAnimate());
 function shareBoard() {
   if (notTheirs()) return;
   if (!(state.phases?.length > 1)) { shareLink(); return; }
   // A play in steps can go out as a video as well.
-  document.getElementById('modal-share').classList.toggle('has-pro', state.isPro || state.isClub);
+  document.getElementById('modal-share').classList.toggle('has-pro', isPaid());
+  document.querySelector('#share-as-link .pro-mark').hidden = maySendLink();
   openModal('modal-share');
 }
 function shareLink() {
-  const paid = state.isPro || state.isClub;
-  if (!paid && state.phases && state.phases.length > 1) {
-    openPaywall('Sharing a play with more than one phase is a Pro feature. A play with one phase is free to share.', 'share_phases');
-    return;
-  }
+  if (!maySendLink()) { askForSteps(state.phases.length); return; }
   saveCurrentPhase();
   const payload = {
     courtId: state.courtId,
@@ -9262,6 +9352,7 @@ async function sendShareLink(url, encoded) {
   const told = (method) => {
     gtag('event', 'share_play', { event_category: 'engagement', court_id: state.courtId,
       plan: state.isClub ? 'club' : state.isPro ? 'pro' : 'free', method });
+    sharedFreePlay();
     if (typeof window.__trackActivation === 'function') window.__trackActivation('sharedPlay');
     claimFreeCourt();
     followLineSoon('after_share');
@@ -9291,12 +9382,13 @@ async function sendShareLink(url, encoded) {
 
 // One line about the next plan up, once per session.
 function afterShare(copied) {
-  const free = !state.isPro && !state.isClub, key = free ? 'cd_free_share_line' : 'cd_share_upsell_shown';
+  const free = !isPaid(), key = free ? 'cd_free_share_line' : 'cd_share_upsell_shown';
+  if (free && state.phases?.length > 1) { showToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} Your play moves for everybody who opens it.`, 6000); return; }
   if (!state.isClub && !sessionStorage.getItem(key)) {
     sessionStorage.setItem(key, '1');
     if (free) {
-      showUpgradeToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} With Pro your play moves, phase by phase.`, 'See Pro →',
-        () => openPaywall('With Pro your play moves, phase by phase.', 'share'), 7000);
+      showUpgradeToast(`${copied ? 'Link copied, paste it anywhere.' : 'Link ready.'} With Pro all your plays move, in up to 5 steps.`, 'See Pro →',
+        () => openPaywall('With Pro all your plays move, in up to 5 steps.', 'share'), 7000);
     } else {
       showUpgradeToast(
         `Link ${copied ? 'copied' : 'shared'}! With Club, your whole coaching staff gets their own editor + shared library ✦`,
@@ -9328,7 +9420,7 @@ function loadFromHash() {
     if (payload.tokens) state.tokenPositions = payload.tokens;
     if (payload.phases) { state.phases = payload.phases; state.currentPhase = payload.currentPhase || 0; }
     readOff(payload.phases ? payload.phases[state.currentPhase] : payload);
-    if (payload.unchanged === false) state.keptAs = '';   // this visitor drew on it before a reload
+    if (payload.unchanged === false) { state.keptAs = ''; state.freeBoard = payload.freeBoard || null; }   // this visitor drew on it before a reload
     return true;
   } catch { return false; }
 }
@@ -9852,24 +9944,106 @@ function showPhase(idx) {
   updateUndoButtons();
 }
 
-function addPhase() {
-  if (!state.isPro && !state.isClub) { showFeaturePreview('phases', '', 'phase_animation'); return; }
+// ── The own play that moves for free ──
+// Without Pro or Club one own play with two steps moves, once for each coach. Trying is
+// free as long as it is only on the board. Saved or shared it is the one: it may be
+// changed for ever, and deleted it does not make room for another.
+//
+// Which one it is stands on the device, { id, at }, and in the play itself (`free`), so
+// that it comes along with the plays of an account. After Pro it is the one that was
+// saved last (`pro`); `free: false` is another play with two steps.
+const FREE_STEPS = 2;
+const isPaid = () => state.isPro || state.isClub;
+const freeKey = (who = (state.playsKey || tacticsKey()).slice('courtdraw_tactics_'.length)) => 'courtdraw_free_play_' + who;
+const allPlays = () => withPlays(state.savedTactics, state.playsKey ? storedPlays(state.playsKey) : []);
+const playOf = (note, plays = allPlays()) => (note && !note.gone && plays.find(t => t && String(t.id) === String(note.id))) || null;
+function freeOne() {
+  const plays = allPlays(), steps = t => t.phases?.length || 1, note = readNote(freeKey(), null), its = playOf(note, plays);
+  const all = plays.filter(t => t && !t._tutorial && steps(t) <= FREE_STEPS && (t.free || (t.free === undefined && steps(t) === FREE_STEPS)))
+    .map(t => ({ id: t.id, ...(t.free || { at: playTime(t), pro: true }) }));
+  // A note from the time with Pro whose play has more steps by now, or is not there any more, says nothing.
+  if (note && !(its && steps(its) > FREE_STEPS) && !(note.pro && !its && !note.gone)) all.push(note);
+  const pro = all.filter(n => n.pro);
+  return (pro.length ? pro : all).reduce((a, b) => (!a || (pro.length ? b.at > a.at : b.at < a.at) ? b : a), null);
+}
+const isTheFreePlay = t => { const play = playOf(freeOne()); return !!play && !!t && String(play.id) === String(t.id); };
+const movesForFree = id => isTheFreePlay({ id });
+function boardIsTheFreeOne() {
+  const free = freeOne();
+  return !free || (!!state.freeBoard && state.freeBoard === free.id) || (!!state.openPlay && movesForFree(state.openPlay.id));
+}
+const ownPlayMoves = () => state.phases?.length === FREE_STEPS && boardIsTheFreeOne();
+const mayAddStep = () => isPaid() || ((state.phases?.length || 1) < FREE_STEPS && boardIsTheFreeOne());
+// Somebody else's play, exactly as it came, is not his own.
+const isNotHis = () => asItCame() || (!!state.readyPlay && !boardIsUnsaved());
+// A play that is being saved: says in it if it is the free one. True when it is.
+function markFreePlay(tactic, old, free) {
+  const two = tactic.phases?.length === FREE_STEPS;
+  delete tactic.free;
+  if (isPaid()) { if (two) tactic.free = { at: tactic.ts, pro: true }; return false; }
+  const his = free ? (old ? isTheFreePlay(old) : !!state.freeBoard && state.freeBoard === free.id) : two && !isNotHis();
+  if (his) tactic.free = { at: free?.at ?? tactic.ts, ...(free?.pro && { pro: true }) }; else if (two) tactic.free = false;
+  return his;
+}
+function noteFreePlay(tactic, free) {
+  if (tactic.free) writeNote(freeKey(), { id: tactic.id, ...tactic.free });
+  else if (isPaid() && free && String(free.id) === String(tactic.id)) writeNote(freeKey(), null);
+}
+// The link went out: now it is used, also when the play is not saved yet.
+function sharedFreePlay() {
+  if (isPaid() || state.phases?.length !== FREE_STEPS || isNotHis() || freeOne()) return;
+  const at = Date.now(), id = openPlay()?.id ?? (state.freeBoard = 'board-' + at);
+  writeNote(freeKey(), { id, at }); keepBoardSoon();
+}
+// A guest who signs in takes it along. Who signs in later on this device does not.
+function carryFreePlay(uid) {
+  const { of, ...note } = readNote(freeKey('guest'), null) || {};
+  if (!note.id || (of && of !== uid)) return;
+  writeNote(freeKey('guest'), { ...note, of: uid });
+  if (!readNote(freeKey(uid), null)) writeNote(freeKey(uid), note);
+}
+// The Pro window, for a play of `steps` steps: too many, or a second one that moves.
+function askForSteps(steps) {
+  const third = steps > FREE_STEPS, first = third ? null : playOf(freeOne()), ALL = 'With Pro all your plays move, in up to 5 steps.';
+  openPaywall(third ? `Your free play has two steps. ${ALL}` : ALL, third ? 'step_3' : 'second_moving_play');
+  document.getElementById('paywall-hero-title').textContent = third ? 'Step 3 comes with Pro' : first ? `${first.name} is your free moving play` : 'You have used your free moving play';
+  if (!first) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = `Open ${first.name}`;
+  b.onclick = () => {
+    closeModal('modal-paywall');
+    state.savedTactics = withPlays(state.savedTactics, storedPlays(state.playsKey));   // it may be from another tab
+    const i = state.savedTactics.findIndex(t => String(t.id) === String(first.id));
+    if (i >= 0) loadTactic(i);
+  };
+  document.getElementById('pw-free').replaceChildren(b);
+  sayFree('Or change your first play: that stays free.');
+}
+// Two steps are one movement: from where they start to where they finish.
+const MOVE_THEM = 'Now draw where they finish, then press Play.';
+
+async function addPhase() {
+  if (!isPaid() && notTheirs()) return;
+  // Somebody who pays is not asked to pay because the answer is still on its way.
+  if (!mayAddStep() && planUnknown()) await planKnown();
+  if (!mayAddStep()) { askForSteps((state.phases?.length || 1) + 1); return; }
   saveCurrentPhase();
   state.phases.push(phaseNow([]));
   loadPhase(state.phases.length - 1);
   keepBoardSoon();
   gtag('event', 'phase_added', { event_category: 'engagement', phase_count: state.phases.length, court_id: state.courtId });
   if (state.phases.length >= 2 && typeof window.__trackActivation === 'function') window.__trackActivation('builtPhase2');
-  showToast(`Phase ${state.phases.length} added.`);
+  if (state.phases.length === 2) showToast(MOVE_THEM, 6000); else showToast(`Step ${state.phases.length} added.`);
 }
 
 function prevPhase() { if (state.currentPhase > 0) loadPhase(state.currentPhase - 1); }
 function nextPhase() { if (state.phases && state.currentPhase < state.phases.length - 1) loadPhase(state.currentPhase + 1); }
 
-// A shared play in steps keeps its bar with Play. An own board starts on another
-// page or without steps, and there it goes with the others.
+// A shared play in steps keeps its bar with Play, and so does the own play that moves
+// for free: Play stays under the thumb while the players are moved. With Pro the bar
+// of an own board goes with the others.
 function markStepsStay() {
-  const has = document.body.classList, stays = has.contains('share-view') && state.phases?.length > 1;
+  const has = document.body.classList, stays = state.phases?.length > 1 && (has.contains('share-view') || (!isPaid() && ownPlayMoves()));
   if (has.contains('steps-stay') === stays) return;
   has.toggle('steps-stay', stays);
   scheduleSyncCanvas();
@@ -9878,7 +10052,7 @@ function updatePhaseUI() {
   if (!state.phases) return;
   const total = state.phases.length;
   const cur = state.currentPhase;
-  document.getElementById('phase-label').innerHTML = `<span>Phase </span>${cur + 1} / ${total}`;
+  document.getElementById('phase-label').innerHTML = `<span>Step </span>${cur + 1} / ${total}`;
   document.getElementById('btn-phase-prev').disabled = cur === 0;
   document.getElementById('btn-phase-next').disabled = cur === total - 1;
   const dotsEl = document.getElementById('phase-dots');
@@ -9886,9 +10060,9 @@ function updatePhaseUI() {
   for (let i = 0; i < total; i++) {
     const d = document.createElement('div');
     d.className = 'phase-dot' + (i === cur ? ' active' : '');
-    d.title = `Phase ${i + 1}`;
+    d.title = `Step ${i + 1}`;
     d.setAttribute('role', 'tab');
-    d.setAttribute('aria-label', `Phase ${i + 1}`);
+    d.setAttribute('aria-label', `Step ${i + 1}`);
     d.setAttribute('aria-selected', String(i === cur));
     d.setAttribute('tabindex', i === cur ? '0' : '-1');
     d.onclick = () => loadPhase(i);
@@ -9896,14 +10070,15 @@ function updatePhaseUI() {
   }
   markStepsStay();
   if (total > 1) closeRow();
-  // Show speed selector + cumulative/loop toggles only when multi-phase (Pro/Club)
-  const hasMulti = total > 1 && (state.isPro || state.isClub);
+  document.getElementById('btn-add-phase').textContent = mayAddStep() ? '+ Step' : '+ Step 🔒';
+  // Show speed selector + cumulative/loop toggles only when multi-phase, for an own play that moves
+  const hasMulti = total > 1 && (isPaid() || (!document.body.classList.contains('share-view') && ownPlayMoves()));
   document.getElementById('phase-bar').classList.toggle('has-phases', hasMulti);
   const cumBtn   = document.getElementById('btn-cumulative');
   const loopBtn  = document.getElementById('btn-loop');
   if (cumBtn) {
     cumBtn.classList.toggle('active', !!state.cumulativePhases);
-    cumBtn.title = state.cumulativePhases ? 'Show current phase only' : 'Show all phases (cumulative)';
+    cumBtn.title = state.cumulativePhases ? 'Show this step only' : 'Show all steps together';
     cumBtn.textContent = state.cumulativePhases ? '👁 Layers' : '👁 All';
   }
   if (loopBtn) {
@@ -9912,7 +10087,7 @@ function updatePhaseUI() {
   // Keep presentation overlay in sync
   document.getElementById('pres-bottom-bar').style.display = total > 1 ? '' : 'none';
   const presLabel = document.getElementById('pres-phase-label');
-  if (presLabel) presLabel.textContent = `Phase ${cur + 1} / ${total}`;
+  if (presLabel) presLabel.textContent = `Step ${cur + 1} / ${total}`;
   const presPlayBtn = document.getElementById('pres-play-btn');
   if (presPlayBtn) presPlayBtn.textContent = animInterval ? '⏹ Stop' : '▶ Play';
 }
@@ -9968,26 +10143,43 @@ function setAnimSpeed(val) {
   if (animInterval) { stopAnimation(); startAnimation(); }
 }
 
-// Own plays move with Pro. A play in steps that a coach sent by link plays for
-// everybody, as long as it is exactly the one that came: compared by what is on
-// the board, so that no way of changing it can be forgotten here.
+// Own plays move with Pro, and one with two steps for free. A play in steps that a
+// coach sent by link plays for everybody, as long as it is exactly the one that came:
+// compared by what is on the board, so that no way of changing it can be forgotten here.
 let _sharedAs = null;
 function mayAnimate() {
-  return state.isPro || state.isClub || (state.phases?.length > 1 && document.body.classList.contains('share-view') && boardContent() === _sharedAs);
+  return isPaid() || ownPlayMoves() || asItCame();
 }
-function toggleAnimation() {
+const asItCame = () => state.phases?.length > 1 && document.body.classList.contains('share-view') && boardContent() === _sharedAs;
+async function toggleAnimation() {
+  if (animInterval) return stopAnimation();
   // A ready-made play as it came: watchPlay() knows who may see it move.
-  const ready = !animInterval && _stepsOnBoard();
+  const ready = _stepsOnBoard();
   if (ready) return watchPlay(ready.id, 'board');
-  if (!animInterval && !mayAnimate()) {
-    showFeaturePreview('animation');
-    return;
-  }
+  if (!isPaid() && (state.phases?.length || 1) < 2) return addPhase();   // it has nowhere to go yet: step 2, and what to do there
+  if (!mayAnimate() && planUnknown()) await planKnown();
+  if (!mayAnimate()) return askForSteps(state.phases.length);
   if (!state.phases || state.phases.length < 2) {
-    showToast('Add at least 2 phases to animate (tap + Phase).');
+    showToast('Add a second step to see it move: tap + Step.');
     return;
   }
-  if (animInterval) { stopAnimation(); } else { startAnimation(); }
+  if (!isPaid() && standsStill()) { if (state.currentPhase === 0) showPhase(1); showToast(MOVE_THEM, 6000); return; }
+  const said = document.getElementById('toast');
+  if (said.textContent === MOVE_THEM) said.classList.remove('show');   // done
+  startAnimation();
+}
+// Step 2 as it was made: nobody has moved, and nothing is drawn in it.
+function standsStill() {
+  saveCurrentPhase();
+  const [one, two] = state.phases;
+  return state.phases.length === 2 && !two.objects.length && JSON.stringify(one.tokens) === JSON.stringify(two.tokens);
+}
+// The first time the free play has run to its end: one line, once.
+let _ranOnWholeScreen = false;
+function ownPlayRan() {
+  if (isPaid() || planUnknown() || !ownPlayMoves() || asItCame()) return;
+  if (onWholeScreen()) { _ranOnWholeScreen = true; return; }   // said when they come back from there
+  if (firstTime('cd_own_play_ran')) showUpgradeToast("That's your play. Send it to your team.", 'Share', () => { if (!notTheirs()) shareLink(); }, 15000);
 }
 
 function startAnimation() {
@@ -10003,10 +10195,10 @@ function startAnimation() {
   const step = () => {
     const now = performance.now();
     let time = (now - began) / animSpeedMs;
-    if (state.loopAnimation && time >= last + 1) { began = now; time = 0; }
+    if (state.loopAnimation && time >= last + 1) { began = now; time = 0; ownPlayRan(); }
     const frame = frameAt(state.phases, time, glide);
     if (frame.phase !== state.currentPhase) showPhase(frame.phase);
-    if (time >= last && !state.loopAnimation) { stopAnimation(); return; }
+    if (time >= last && !state.loopAnimation) { stopAnimation(); ownPlayRan(); return; }
     showFrame(frame);
     animInterval = requestAnimationFrame(step);
   };
@@ -10222,7 +10414,7 @@ async function exportClip() {
     return;
   }
   if (!state.phases || state.phases.length < 2) {
-    showToast('Add at least 2 phases to export a clip — use + Phase to add phases.');
+    showToast('A video needs at least two steps: tap + Step.');
     return;
   }
 
@@ -10319,6 +10511,7 @@ function exitPresentation() {
   if (screenOf()) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
   if (history.state?.fullScreen) history.back();
   setTimeout(syncCanvas, 80);
+  if (_ranOnWholeScreen) { _ranOnWholeScreen = false; setTimeout(ownPlayRan, 400); }
 }
 
 window.addEventListener('popstate', () => { if (!history.state?.fullScreen) exitPresentation(); });
@@ -10507,9 +10700,36 @@ function toggleFormationsPanel() {
   openFormationsPanel();
 }
 
+// "3-1 With Pivot" is "3-1" where there is little room.
+const shapeName = f => f.name.match(/^\d(-\d)+(?= |$)/)?.[0] || f.name;
+
+// From a link, /app?court=futsal&formation=3-1: the players stand in this shape from
+// the start. Looking is free, so this is no use of the court and no step to undo, and a
+// board on which nothing else was done is still untouched. An unknown name does nothing.
+let _linkShape = null;
+function openInShape(name) {
+  const shape = (_getFormationsForCourt(state.courtId) || []).find(f => f.id === name);
+  if (!shape) return false;
+  standLike([...shape.tokens, ...roster().filter(t => t.team === 'ball')]);
+  state.phases = [phaseNow()];
+  _linkShape = JSON.stringify(state.tokenPositions);
+  renderTokensFromState();
+  _activeFormationId = shape.id;
+  boardIsKept();
+  gtag('event', 'open_formation', { event_category: 'engagement', formation_id: shape.id, court_id: state.courtId });
+  return true;
+}
+// Once there is a drawing to keep, a reload has to bring that back, not the shape.
+function forgetLinkShape() {
+  if (!_linkShape) return;
+  const to = new URL(location.href); to.searchParams.delete('formation');
+  history.replaceState(history.state, '', to.pathname + to.search + to.hash);
+}
+
 function openFormationsPanel() {
   const panel = document.getElementById('formations-panel');
   if (!panel) return;
+  if (playersSheetOpen()) closePlayersSheet();
   _renderFormationChips();
   panel.classList.add('open');
   _formationsPanelOpen = true;
@@ -10937,6 +11157,7 @@ function firstTime(key) {
 function loadAccountPlays() {
   const carried = migrateGuestTactics();   // first: it writes into the list read below
   migrateGuestSessions();
+  if (window.__currentUser?.uid) carryFreePlay(window.__currentUser.uid);
   const key = tacticsKey();
   const stored = storedPlays(key);
   state.savedTactics = state.playsKey === key ? withPlays(state.savedTactics, stored) : stored;
@@ -11011,7 +11232,7 @@ function boardIsUntouched() {
   const defaults = JSON.stringify(getDefaultTokensForCourt(state.courtId) || []);
   const asFound = (toks) => {
     const list = toks || [];
-    return list.length === 0 || JSON.stringify(list) === defaults;
+    return list.length === 0 || JSON.stringify(list) === defaults || JSON.stringify(list) === _linkShape;
   };
   if ((state.objects || []).length) return false;
   if (!asFound(state.tokenPositions)) return false;
@@ -11052,6 +11273,7 @@ function boardDraftPayload() {
     phases: state.phases,
     currentPhase: state.currentPhase,
     openPlay: state.openPlay,
+    freeBoard: state.freeBoard,
     courtChosen: state.courtChosen,
     unchanged: !boardIsUnsaved(),   // a play that was only looked at
     ts: Date.now(),
@@ -11082,6 +11304,7 @@ function saveBoardDraft() {
       return false;
     }
     localStorage.setItem(OWN_DRAFT_KEY, JSON.stringify(boardDraftPayload()));
+    forgetLinkShape();
     return true;
   } catch {
     // Storage full or blocked. Losing the draft is bad; throwing on the way
@@ -11143,6 +11366,7 @@ function applyBoardDraft(found, toastMsg, offerOther) {
       name: 'your board',
     }, toastMsg || (troubleIsShown() ? '' : 'Your board is back — nothing was lost.'));
     state.openPlay = d.openPlay || null;
+    state.freeBoard = d.freeBoard || null;
     state.courtChosen = named || !!d.courtChosen;
   } catch (e) {
     clearBoardDraft(found.key);
@@ -11301,6 +11525,9 @@ function init() {
   const _namedCourt = COURTS.some(c => c.id === _query.get('court'));
   const _invited = _namedCourt && _query.get('utm_source') === 'shared_board';
   _fromSharedPlay = sharedBoard ? 'shared' : _invited ? 'own' : null;
+  // ?training=<name>: one of our own trainings (src/example-trainings.json), from the pages about planning.
+  const _ours = /^[a-z-]{1,40}$/.exec(_query.get('training') || '');
+  if (_ours && !sharedBoard && !window.sharedSession) window.sharedSession = 'training=' + _ours[0];
   if (window.sharedSession) withSessionScript(() => {});   // src/session-share.js shows it
   startBars();
   buildColors();
@@ -11406,6 +11633,14 @@ function init() {
       const found = onThisCourt || drafts[0];
       if (!found) return;
 
+      // The link asked for a shape, and that is on the court now: a drawing is
+      // offered, also one for this court.
+      if (_linkShape) {
+        const real = [onThisCourt, ...drafts].find(e => e && !e.draft.unchanged);
+        if (real && boardIsUntouched()) offerBoardDraft(real.key);
+        return;
+      }
+
       if (onThisCourt) {
         restoreBoardDraft(undefined, found);
         return;
@@ -11505,6 +11740,7 @@ function init() {
       document.body.classList.toggle('shared-steps', !!_sharedAs && state.phases.length > 1);
     } else {
       buildTokens();
+      if (_namedCourt && !_wantsQueuedPlay) openInShape(_query.get('formation'));
     }
     // A drawing is about to come back, or already has: nothing may cover it.
     const _drawingWaiting = state.objects.length > 0 || readBoardDrafts().length > 0;
@@ -11691,8 +11927,9 @@ atStart(markPlays);
 
 // The list opens on the sport of the court, when there are plays for it.
 function sportOfCourt() {
-  const court = COURTS.find(c => c.id === state.courtId)?.name || '';
-  return _getCommCurrentPlays().find(p => p.sport && court.startsWith(p.sport))?.sport || 'All';
+  const court = COURTS.find(c => c.id === state.courtId)?.name || '', plays = _getCommCurrentPlays().filter(p => p.sport);
+  // By the court first: Rugby League is not Rugby, and 5-a-side is not Futsal. Then by the name, for the other court of a sport.
+  return (plays.find(p => p.courtId === state.courtId) || plays.find(p => court.startsWith(p.sport)))?.sport || 'All';
 }
 function openCommunityLibrary() {
   const modal = document.getElementById('community-library-modal');
@@ -12047,6 +12284,14 @@ async function watchPlay(id, place) {
   if (_askedFor === id) return openWatch(id, place);   // no other one since
 }
 
+// What the paywall offers for free, over the buttons in #pw-free. Only a play has a drawing to open.
+function sayFree(words, play) {
+  const box = document.querySelector('.pw-free-box'), drawing = document.getElementById('pw-drawing');
+  drawing.hidden = !play;
+  drawing.onclick = () => openDrawing(play);
+  box.querySelector('p').textContent = words;
+  box.hidden = false;
+}
 // The paywall with the name of the play under its drawing, where the first step moves, the
 // way to that drawing, and the way to the two free ones of the sport.
 function askToWatch(id, place) {
@@ -12066,8 +12311,7 @@ function askToWatch(id, place) {
     else { b.href = steps.href; b.target = '_blank'; b.rel = 'noopener'; b.onclick = () => openedSteps(t.id, place); }
     return b;
   }));
-  document.getElementById('pw-drawing').onclick = () => openDrawing(play);
-  document.querySelector('.pw-free-box').hidden = false;
+  sayFree('Free to watch now', play);
   _backToList = place === 'community';
 }
 
@@ -12252,7 +12496,7 @@ async function openPlayById(id) {
 function loadOwnPlays() {
   return new Promise(done => {
     const s = document.createElement('script');
-    s.src = document.querySelector('script[src*="tactics-library.js"]').src;
+    s.src = document.querySelector('script[src*="tactics-library.js"]').src + '&again=' + Date.now();   // WebKit does not ask again for an address that failed once
     s.onload = s.onerror = done;
     document.head.appendChild(s);
   });
@@ -13026,8 +13270,11 @@ function fillPlayersSheet() {
   };
   const place = all.map((t, n) => (t.own ? 1000 : numberOf(t, n, all) || 999));
   const group = which => all.map((_, n) => n).filter(n => all[n].team === which).sort((a, b) => place[a] - place[b]).map(n => one(all[n], n)).join('');
-  const at = document.activeElement, kept = body.contains(at) && ['who', 'choice', 'plus', 'gone'].map(k => k in at.dataset && [k, at.dataset[k]]).find(Boolean);
-  body.innerHTML = (all.length ? `<div class="ps-row" role="group" aria-label="Quick choices">${chip('all', 'Everyone', now.team === 'all' && !now.part)}${chip('blue', team.blue, now.team === 'blue', 'blue')}${chip('red', team.red, now.team === 'red', 'red')}${all.some(t => t.team === 'ball') ? chip('none', 'Only the ball', now.team === 'none') : ''}`
+  const at = document.activeElement, kept = body.contains(at) && ['who', 'choice', 'shape', 'plus', 'gone'].map(k => k in at.dataset && [k, at.dataset[k]]).find(Boolean);
+  // The shapes of this court, by the short name: "3-1", "Horns".
+  const shapes = (_getFormationsForCourt(state.courtId) || []).map(f => `<button type="button" class="ps-chip" data-shape="${f.id}" aria-pressed="${_activeFormationId === f.id}" title="${escHtml(f.desc)}">${escHtml(shapeName(f))}</button>`).join('');
+  body.innerHTML = (shapes && `<div class="ps-row ps-shapes" role="group" aria-label="Formations">${shapes}</div>`)
+    + (all.length ? `<div class="ps-row" role="group" aria-label="Quick choices">${chip('all', 'Everyone', now.team === 'all' && !now.part)}${chip('blue', team.blue, now.team === 'blue', 'blue')}${chip('red', team.red, now.team === 'red', 'red')}${all.some(t => t.team === 'ball') ? chip('none', 'Only the ball', now.team === 'none') : ''}`
       + (RUGBY_FORWARDS[state.courtId] ? chip('forwards', 'Forwards', now.part === 'forwards') + chip('backs', 'Backs', now.part === 'backs') : '') + '</div>' : '')
     + ['blue', 'red'].map(t => (group(t) ? `<div class="ps-row" role="group" aria-label="${team[t]}">${group(t)}</div>` : '')).join('')
     + `<div class="ps-row">${group('ball')}<span class="ps-add">Add a player:</span>${['blue', 'red'].map(t => `<button type="button" class="ps-chip ps-plus" data-plus="${t}" aria-label="Add a player to ${team[t]}"><i class="team-${t}" aria-hidden="true"></i>${team[t]}</button>`).join('')}</div>`;
@@ -13056,7 +13303,7 @@ function scrollPlayers() {
 document.getElementById('ps-body').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset;
   if (!d) return;
-  if (d.who) switchPlayer(+d.who); else if (d.gone) deletePlayer(+d.gone); else if (d.plus) addPlayer(d.plus); else if (d.choice) choosePlayers(d.choice);
+  if (d.who) switchPlayer(+d.who); else if (d.gone) deletePlayer(+d.gone); else if (d.plus) addPlayer(d.plus); else if (d.choice) choosePlayers(d.choice); else if (d.shape) applyFormation(d.shape);
 });
 function playersSheetOpen() { return document.getElementById('players-sheet').classList.contains('open'); }
 function togglePlayersSheet() { if (playersSheetOpen()) closePlayersSheet(); else openPlayersSheet(); }
@@ -13119,10 +13366,10 @@ atStart(init);
   <button class="pres-btn pres-exit" title="Exit full screen" aria-label="Exit full screen" onclick="exitPresentation()">✕</button>
   <div id="pres-club" hidden><img id="pres-logo" alt="" hidden onload="syncCanvas()" onerror="this.hidden = true; this.parentElement.hidden = !this.nextElementSibling.textContent; syncCanvas()"><span id="pres-club-name"></span></div>
   <div id="pres-bottom-bar">
-    <button class="pres-btn" id="pres-prev" aria-label="Previous phase" onclick="prevPhase()">◀</button>
+    <button class="pres-btn" id="pres-prev" aria-label="Previous step" onclick="prevPhase()">◀</button>
     <button class="pres-btn" id="pres-play-btn" onclick="toggleAnimation()">▶ Play</button>
-    <span id="pres-phase-label">Phase 1 / 1</span>
-    <button class="pres-btn" id="pres-next" aria-label="Next phase" onclick="nextPhase()">▶</button>
+    <span id="pres-phase-label">Step 1 / 1</span>
+    <button class="pres-btn" id="pres-next" aria-label="Next step" onclick="nextPhase()">▶</button>
   </div>
 </div>
 

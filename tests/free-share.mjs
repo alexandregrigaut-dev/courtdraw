@@ -92,6 +92,11 @@ async function appReady(page) {
   await page.waitForFunction(() => window._showPtChrome && (document.querySelector('.player-token') || state.courtId === 'whiteboard'));
   await page.waitForTimeout(300);
 }
+// "Draw your own" on a shared board: in WebKit the old page can still be there after the tap.
+async function drawYourOwn(page) {
+  await page.evaluate(() => { window.pageBefore = true; }); await page.click('#share-footer-cta');
+  await page.waitForFunction(() => !window.pageBefore); await appReady(page);
+}
 const plan = (page, p) => page.evaluate((p) => __updatePro(p !== 'free', p === 'club'), p);
 // The button is pressed by a script, because the bars may be hidden; tapping is
 // true only while the press lasts, which is as long as Safari allows a share.
@@ -114,7 +119,7 @@ const encode = play => Buffer.from(encodeURIComponent(JSON.stringify(play)), 'la
 const TOKENS = [{ team: 'blue', label: '7', pct: [0.3, 0.4] }, { team: 'red', label: '9', pct: [0.98, 0.5] }, { team: 'red', label: '4', pct: [0.5, 0.98] }];
 const PLAY = { courtId: 'padel', objects: [{ type: 'arrow', color: '#ffffff', lineWidth: 3, points: [[120, 90], [640, 420]] }], tokens: TOKENS };
 const LINK = '/s?p=' + encodeURIComponent(encode(PLAY));
-const LINE = 'Link ready. With Pro your play moves, phase by phase.', COPIED = 'Link copied, paste it anywhere. With Pro your play moves, phase by phase.';
+const LINE = 'Link ready. With Pro all your plays move, in up to 5 steps.', COPIED = 'Link copied, paste it anywhere. With Pro all your plays move, in up to 5 steps.';
 
 // ── Who may share what ───────────────────────────────────────────────────────
 test('a play on the free court is shared without an account or a plan', async () => {
@@ -147,18 +152,18 @@ test('a court they may not use is not shared', async () => {
   await ctx.close();
 });
 
-test('a play with more than one phase stays Pro, and so does the animation', async () => {
+test('a play with more than two steps stays Pro, and so does its animation', async () => {
   const { ctx, page } = await open(PHONE);
-  await page.evaluate(() => { state.phases.push(JSON.parse(JSON.stringify(state.phases[0]))); updatePhaseUI(); });
+  await page.evaluate(() => { for (let i = 0; i < 2; i++) state.phases.push(JSON.parse(JSON.stringify(state.phases[0]))); updatePhaseUI(); });
   await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
   assert(await isOpen(page, 'modal-paywall') && !(await read(page, 'shared')).length && !(await read(page, 'copied')).length, 'shared for free');
-  assert(/more than one phase/i.test(await page.textContent('#paywall-reason')), 'it does not say why');
-  assert((await events(page, 'paywall_shown'))[0].source === 'share_phases');
+  assert(/^Your free play has two steps\. With Pro all your plays move, in up to 5 steps\.$/.test(await page.textContent('#paywall-reason')), 'it does not say why');
+  assert((await events(page, 'paywall_shown'))[0].source === 'step_3');
   await page.evaluate(() => { closeModal('modal-paywall'); toggleAnimation(); });
-  assert(await isOpen(page, 'modal-feature-preview'), 'the animation is free');
-  await page.evaluate(() => { closeModal('modal-feature-preview'); addPhase(); });
-  assert(await isOpen(page, 'modal-feature-preview') && await page.evaluate(() => state.phases.length) === 2, 'adding a phase is free');
-  await page.evaluate(() => closeModal('modal-feature-preview')); await plan(page, 'club'); await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
+  assert(await isOpen(page, 'modal-paywall'), 'the animation is free');
+  await page.evaluate(() => { closeModal('modal-paywall'); addPhase(); });
+  assert(await isOpen(page, 'modal-paywall') && await page.evaluate(() => state.phases.length) === 3, 'adding a phase is free');
+  await page.evaluate(() => closeModal('modal-paywall')); await plan(page, 'club'); await tapShare(page); await page.locator('.share-way', { hasText: 'Send a link' }).click();
   assert((await read(page, 'shared')).length === 1, 'Club cannot share it');
   await ctx.close();
 });
@@ -260,7 +265,7 @@ for (const size of [PHONE, [844, 390], COMPUTER]) test(`the shared board at ${si
   });
   assert(!under && !over, `${under} players under it, off the screen: ${over}`);
   if (size[1] < 800) assert(await page.evaluate(() => document.getElementById('pt-bottom-hint').getBoundingClientRect().bottom <= document.getElementById('share-footer').getBoundingClientRect().top || innerWidth > 900), 'the three dots lie on it');
-  await page.click('#share-footer-cta'); await appReady(page); await page.waitForTimeout(700);
+  await drawYourOwn(page); await page.waitForTimeout(700);
   assert(new URL(page.url()).search === '?court=padel&utm_source=shared_board&utm_medium=viewer_footer&utm_campaign=viral_loop', page.url());
   assert(await page.evaluate(() => state.courtId === 'padel' && !state.objects.length && !document.body.classList.contains('share-view') && !document.querySelector('.modal-backdrop.open')), 'not an empty padel board');
   await draw(page);
@@ -300,7 +305,7 @@ test('opening a shared play and starting to draw are told once each', async () =
   await say('shared_play_opened');
   assert(!(await events(page, 'shared_play_draw')).length, 'before anything was drawn');
   await draw(page); await draw(page); await say('shared_play_draw', { board: 'shared' });
-  await page.click('#share-footer-cta'); await appReady(page);
+  await drawYourOwn(page);
   assert(!(await events(page, 'shared_play_opened')).length, 'an empty board is not a shared play');
   await draw(page); await draw(page); await say('shared_play_draw', { board: 'own' });
   await ctx.close();

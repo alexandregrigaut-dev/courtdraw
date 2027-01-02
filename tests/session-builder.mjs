@@ -62,7 +62,7 @@ const own = (id, name, courtId) => ({ id, name, courtId, tags: '', notes: '', po
 const PLAYS = [own(11, 'Thumbs up', 'basketball_half'), own(12, 'Serve and stay', 'tennis_singles')];
 const OLD = { id: 5, name: 'Monday', plays: [{ tacticId: 11, duration: 10 }, { tacticId: 12, duration: 0 }], ts: 1000 };
 async function open(size = 'computer', { address = '/app?court=basketball_half', plan = 'isPro', theme = 'dark', sessions = [], storage = {}, before = () => {} } = {}) {
-  const [width, height] = SCREENS[size], touch = size !== 'computer';
+  const [width, height] = SCREENS[size] || size, touch = width < 1300;
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); },
     { courtdraw_privacy_choice: JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() }), cd_welcomed: '1', pwa_banner_dismissed: '1', cd_board_hint: '1', courtdraw_theme: theme,
@@ -79,7 +79,7 @@ async function started(page) {
   await page.evaluate(p => { if (p) state[p] = true; }, page.plan);
 }
 const again = async (page, address = '/app?court=basketball_half') => { await page.goto(BASE + address); await started(page); };
-const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width === 1440 ? 'click' : 'tap']();
+const press = (page, q) => (typeof q === 'string' ? page.locator(q) : q)[page.viewportSize().width > 1300 ? 'click' : 'tap']();
 const list = async page => { await page.evaluate(() => openSessionBuilder()); await page.locator('#modal-session.open').waitFor(); };
 const fresh = async page => { await list(page); await press(page, '#session-list-view .btn-accent'); await page.locator('#session-build-view').waitFor(); };
 const adding = page => page.evaluate(() => !!document.querySelector('.sb-add').getClientRects().length);
@@ -99,6 +99,11 @@ test('every coach with Pro gets the new window, without anything in the address,
 });
 test('a first session on a device that knows nothing, and two quick taps', async () => {
   const { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half' }); await page.evaluate(() => { openSessionBuilder(); openSessionBuilder(); }); await page.locator('#modal-session.open').waitFor(); assert(/warm-up/.test(await page.locator('#session-list-body').innerText()), 'words'); await fresh(page); same(await page.locator('.sb-save').count(), 1, 'windows'); await ctx.close();
+});
+test('the small buttons of a session say what they do and to which one', async () => {
+  const { ctx, page } = await open('iPhone', { sessions: [OLD, { ...OLD, id: 6, name: 'Cup "A" & <B>' }] }); await list(page); await page.locator('[title="Print or PDF"]').first().waitFor();
+  for (const n of ['Monday', 'Cup "A" & <B>']) for (const say of [`Share ${n} by link`, `Print ${n} or save it as a PDF`, `Edit ${n}`, `Delete ${n}`]) same(await page.getByRole('button', { name: say, exact: true }).count(), 1, say);
+  await press(page, page.getByRole('button', { name: 'Edit Monday', exact: true })); await page.locator('#session-build-view').waitFor(); same(await page.locator('.sb-title').inputValue(), 'Monday', 'the right one'); same(page.wrong, [], 'errors'); await ctx.close();
 });
 test('a session made with the new blocks opens with everything', async () => {
   const s = { id: 9, name: 'New', target: 45, plays: [{ kind: 'water', name: 'Water break', duration: 2 }], ts: 9 }, { ctx, page } = await open('iPhone', { address: '/app?court=basketball_half', sessions: [OLD, s] }); await list(page);
@@ -131,8 +136,8 @@ test('ready-made plays come in with one tap: the sport of the court first, then 
   await add(page, 'Flex Offense'); await add(page, 'Serve and stay'); await toPlan(page); same(await names(page), ['Flex Offense', 'Serve and stay'], 'in the session'); await save(page);
   const [s] = await kept(page); same(s.plays, [{ libraryId: 'basketball_flex', duration: 10 }, { tacticId: 12, duration: 10 }], 'kept'); same(s.target, 60, 'target'); same(page.wrong, [], 'errors'); await ctx.close();
 });
-test('a sport that has no plays shows all of them', async () => {
-  const { ctx, page } = await open('iPhone', { address: '/app?court=squash' }); await fresh(page); await toAdd(page); same(await page.locator('.sb-sport').inputValue(), '', 'sport'); await ctx.close();
+test('the whiteboard, the one court without plays of its own, shows all of them', async () => {
+  const { ctx, page } = await open('iPhone'); await page.evaluate(() => { state.courtId = 'whiteboard'; }); await fresh(page); await toAdd(page); same([await page.evaluate(() => state.courtId), await page.locator('.sb-sport').inputValue()], ['whiteboard', ''], 'court and sport'); await ctx.close();
 });
 test('blocks without a drawing: five, and one with a name of its own', async () => {
   const { ctx, page } = await open('iPhone'); await fresh(page); for (const n of ['Warm-up', 'Water break', 'Game', 'Talk', 'Cool-down']) await add(page, n); await add(page, 'Own block'); await toPlan(page);
@@ -206,7 +211,7 @@ test('Back asks before it throws a change away, and not without one', async () =
 test('printing a session knows the new blocks', async () => {
   const s = { id: 9, name: 'New', target: 45, plays: [{ libraryId: 'basketball_flex', duration: 10, note: 'Slowly first' }, { kind: 'water', name: 'Water break', duration: 2 }, { tacticId: 11, duration: 8 }], ts: 9 }, { ctx, page } = await open('computer', { sessions: [s] }); await list(page);
   const [sheet] = await Promise.all([ctx.waitForEvent('page'), page.click('[title="Print or PDF"]')]); await sheet.locator('main li').first().waitFor(); await sheet.evaluate(() => document.querySelectorAll('figure, header').forEach(f => f.remove()));
-  const text = (await sheet.locator('main').innerText()).replace(/\s+/g, ' ').trim(); same(text, '0′ 10 min Flex Offense Slowly first 10′ 2 min Water break 12′ 8 min Thumbs up', 'the page'); await ctx.close();
+  const text = (await sheet.locator('main').innerText()).replace(/\s+/g, ' ').trim(); same(text, '0′ 10 min Flex Offense Slowly first 10′ 2 min Water break 12′ 8 min Thumbs up Who was there Next time Pass Run Shot Your team The others', 'the page'); await ctx.close();
 });
 test('the plays did not load: it says so, and tries again', async () => {
   let down = true; const { ctx, page } = await open('iPhone', { before: c => c.route(/tactics-library\.js/, r => (down ? r.abort() : r.continue())) }); await fresh(page); await toAdd(page); same(await found(page), ['Thumbs up'], 'own plays'); down = false; await press(page, page.getByRole('button', { name: 'Try again' })); await page.waitForFunction(() => document.querySelectorAll('.sb-play').length > 5); await ctx.close();
@@ -227,6 +232,17 @@ for (const [size, [w, h]] of Object.entries(SCREENS)) test(`nothing cut off, eve
     same(await flaws(), [], `the list, ${theme}`); await press(page, '[title="Edit training"]'); await page.locator('.sb-block').first().waitFor(); same(await flaws(), [], `the session, ${theme}`);
     const room = await page.evaluate(() => document.querySelector('.sb-plan').clientHeight); assert(room >= (h < 400 ? 130 : 240), `${room} px for the blocks`); await toAdd(page); same(await flaws(), [], `adding, ${theme}`);
     assert(await page.locator('.sb-total').isVisible(), 'the total is away while adding'); await ctx.close();
+  }
+});
+// The question about cookies stands above the window on a first visit, until it is answered.
+test('on a first visit the window ends on the screen, below the question about cookies: Back, Add and Save can be pressed', async () => {
+  for (const size of [[320, 568], [390, 664], [600, 900], [768, 1024], [820, 1180], [844, 390], [1366, 768], [1440, 900]]) {
+    const { ctx, page } = await open(size, { plan: null, storage: { courtdraw_privacy_choice: '' } }); await page.evaluate(() => openSessionBuilder());
+    await page.locator('#modal-session.open').waitFor(); if (!await page.locator('#session-build-view').isVisible()) await press(page, '#session-list-view .btn-accent'); await page.locator('#session-build-view').waitFor();
+    const bad = () => page.evaluate(() => [...document.querySelectorAll('.sb-foot button')].filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) ? '' : `${b.textContent} from ${Math.round(r.top)} to ${Math.round(r.bottom)}`; }).filter(Boolean));
+    assert(await page.evaluate(() => document.body.classList.contains('pc-on')), `${size}: no question`); same(await bad(), [], `${size}, the plan`);
+    await add(page, 'Warm-up'); same(await bad(), [], `${size}, adding`); await toPlan(page); await press(page, '.sb-save'); await page.locator('#session-list-view').waitFor(); same((await kept(page)).length, 1, `${size}: saved`);
+    same(page.wrong, [], `${size}: errors`); await ctx.close();
   }
 });
 let passed = 0, failed = 0;

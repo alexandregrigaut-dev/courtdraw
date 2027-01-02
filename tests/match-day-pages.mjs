@@ -50,7 +50,7 @@ test('each page is itself for Google: own title, description, heading and addres
 test('the words: 100 to 200 of them, free and no account, and no sentence twice', () => {
   const said = new Map();
   for (const [sport, { slug }] of ALL) {
-    const text = words(about(slug).replace(/<p class="to-draw">[\s\S]*?<\/p>/, '')), n = text.split(' ').length; assert(n >= 100 && n <= 200, `${slug}: ${n} words`); assert(/free/i.test(text) && /no account/i.test(text), `${slug}: free, no account`);
+    const text = words(about(slug).replace(/<p class="to-draw">[\s\S]*?<\/p>/g, '')), n = text.split(' ').length; assert(n >= 100 && n <= 200, `${slug}: ${n} words`); assert(/free/i.test(text) && /no account/i.test(text), `${slug}: free, no account`);
     assert(!/kids|guarantee|best |#1|officially|&nbsp;/i.test(text.replace(/best of/gi, '')), `${slug}: ${text}`);
     for (const s of [...sentences(about(slug)), SPORT_PAGES[sport].caption]) { assert(!said.has(s), `${slug} and ${said.get(s)}: ${s}`); said.set(s, slug); }
   }

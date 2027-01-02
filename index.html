@@ -19,21 +19,21 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CourtDraw | Free Online Tactics Board for Every Coach</title>
-  <meta name="description" content="Free online tactics board and coaching board for 33 sports. Drag your players, draw the play and send it to your team by link. No download needed." />
+  <meta name="description" content="Free online tactics board and coaching board for 34 sports. Drag your players, draw the play and send it to your team by link. No download needed." />
   <link rel="canonical" href="https://courtdraw.app/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://courtdraw.app/" />
   <meta property="og:title" content="CourtDraw | Free Online Tactics Board for Every Coach" />
-  <meta property="og:description" content="Free online tactics board and coaching board for 33 sports. Drag your players, draw the play and send it to your team by link. No download needed." />
+  <meta property="og:description" content="Free online tactics board and coaching board for 34 sports. Drag your players, draw the play and send it to your team by link. No download needed." />
   <meta property="og:image" content="https://courtdraw.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="CourtDraw" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CourtDraw | Free Online Tactics Board for Every Coach" />
-  <meta name="twitter:description" content="Free online tactics board and coaching board for 33 sports. Drag your players, draw the play and send it to your team by link. No download needed." />
+  <meta name="twitter:description" content="Free online tactics board and coaching board for 34 sports. Drag your players, draw the play and send it to your team by link. No download needed." />
   <meta name="twitter:image" content="https://courtdraw.app/assets/og-image.png" />
 
   <!-- PWA -->
@@ -61,7 +61,7 @@
       "url": "https://courtdraw.app",
       "logo": "https://courtdraw.app/assets/icons/icon-512.png",
       "sameAs": ["https://www.instagram.com/courtdraw.app/", "https://www.facebook.com/1169087319612529", "https://x.com/CourtDraw"],
-      "description": "CourtDraw is a browser-based sports coaching tactics board covering 33 sports. Coaches draw plays, position players, and share tactics with no install and no account required."
+      "description": "CourtDraw is a browser-based sports coaching tactics board covering 34 sports. Coaches draw plays, position players, and share tactics with no install and no account required."
     },
     {
       "@type": "SoftwareApplication",
@@ -90,7 +90,7 @@
           "billingIncrement": "P1Y"
         }
       ],
-      "description": "Online tactics board for coaches. Draw plays and share strategy for 33 sports.",
+      "description": "Online tactics board for coaches. Draw plays and share strategy for 34 sports.",
       "url": "https://courtdraw.app",
       "screenshot": "https://courtdraw.app/assets/og-image.png",
       "featureList": "38 courts, drawing tools, sport-specific player tokens, PNG export, PDF export, tactic library, offline PWA, pinch-to-zoom, landscape immersive mode"
@@ -111,7 +111,7 @@
           "name": "What is free?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "One court of your choice, 3 saved plays, 1 training session, and sharing one-step plays by link. You can open all 122 ready-made plays and watch 2 plays in each of 15 sports move, step by step. 5 ready-made PE lessons are free too. Basketball and football: half and full court. The free plan has no end date."
+            "text": "One court of your choice, 3 saved plays, 1 training session, and sharing one-step plays by link. You can open all 225 ready-made plays and watch 2 plays in each of 34 sports move, step by step. 5 ready-made PE lessons are free too. Basketball and football: half and full court. The free plan has no end date."
           }
         },
         {
@@ -229,7 +229,7 @@
     .nav-hamburger svg { display: block; }
     .nav-mobile-menu {
       display: none; flex-direction: column;
-      background: rgba(10,22,40,0.97); backdrop-filter: blur(16px);
+      background: #0a1628;
       border-bottom: 1px solid var(--border);
       padding: 16px 20px 24px;
       position: absolute; top: 64px; left: 0; right: 0; z-index: 99;
@@ -403,7 +403,7 @@
     .acct-btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
     /* ── The page ── */
-    section[id] { scroll-margin-top: 76px; }
+    section[id], #features { scroll-margin-top: 76px; }
     h1, h2 { line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
     h2 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); }
     .part { padding: 25px 0; border-top: 1px solid var(--border); }
@@ -412,6 +412,7 @@
     .part > .container > p { color: #cbd5e1; margin-top: 10px; text-wrap: balance; }
     .part a:not(.btn, .sport, .play) { color: #93c5fd; text-decoration: underline; text-underline-offset: 3px; }
     .middle { margin-top: 24px; text-align: center; }
+    @media (max-width: 379px) { #plays .middle .btn { padding-left: 12px; padding-right: 12px; } }
     .btn { justify-content: center; min-height: 48px; padding: 12px 26px; font-size: 1rem; }
     a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 
@@ -510,7 +511,8 @@
     .tools { display: grid; gap: 14px; margin-top: 24px; }
     .tool { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); }
     .tool img { width: 100%; height: auto; border-radius: 10px; }
-    .tool h3 { font-size: 1.1rem; margin-bottom: 4px; }
+    .tool h3 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; margin-bottom: 4px; }
+    .tool h3 img { flex: none; width: 32px; margin: -2px 0; border-radius: 0; }
     .tool p { color: #cbd5e1; font-size: 0.97rem; line-height: 1.45; margin-bottom: 12px; }
     .tool .btn { padding: 11px 12px; text-align: center; }
     /* One link. On a phone it is a low card: the page stays short. */
@@ -553,6 +555,8 @@
     .footer-col ul { gap: 2px; }
     .footer-col a { display: inline-block; padding: 5px 0; }
     @media (max-width: 780px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; } .footer-brand { grid-column: 1 / -1; } }
+    /* Under the short list stands the long one of the others, and the other way round: no empty space. */
+    @media (max-width: 780px) { .footer-col:nth-child(2) { grid-area: 2 / 1; } .footer-col:nth-child(3) { grid-area: 2 / 2 / span 2; } .footer-col:nth-child(4) { grid-area: 4 / 2; } .footer-col:nth-child(5) { grid-area: 3 / 1 / span 2; } }
   </style>
 </head>
 <body>
@@ -767,15 +771,15 @@
       <a href="/app?court=american_football">American Football</a>
       <a href="/app?court=tennis_singles">Tennis</a>
       <a href="/app?court=padel">Padel</a>
-      <a href="#sports">All 33 sports</a>
+      <a href="#sports">All 34 sports</a>
     </div>
   </div>
 </section>
 
 <section class="part dark" id="plays" data-marketing>
   <div class="container">
-    <h2>Watch Plays Move, Step by Step</h2>
-    <p>2 plays in each of 15 sports move for free. With Pro, all 122 plays move.</p>
+    <h2>225 Plays, Step by Step</h2>
+    <p>Ready-made plays for every sport, at least five in each. 2 in each move for free, with Pro all 225 plays move.</p>
     <div class="plays">
       <!-- plays -->
         <a class="play" href="/plays/basketball/pick-and-roll/"><img src="/assets/plays/basketball_pick_and_roll.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Pick and Roll</strong><span>Basketball</span></a>
@@ -786,7 +790,7 @@
         <a class="play" href="/plays/american-football/double-slants/"><img src="/assets/plays/amfootball_double_slants.svg" width="300" height="180" alt="" loading="lazy"><i class="go" aria-hidden="true"></i><strong>Double Slants</strong><span>American Football</span></a>
       <!-- /plays -->
     </div>
-    <div class="middle"><a href="/plays/" class="btn btn-ghost">See All Plays</a></div>
+    <div class="middle"><a href="/plays/" class="btn btn-ghost">See All Plays</a> <a style="display:inline-block;padding:12px 0 12px 12px;white-space:nowrap" href="/what-would-you-play/">Take the Quiz</a></div>
     <a class="tool lessons" href="/lessons/">
       <img src="/assets/tools/lessons.webp" width="480" height="640" alt="" loading="lazy">
       <div>
@@ -810,6 +814,7 @@
 </section>
 
 <!-- The pictures are taken by scripts/app-pictures.mjs. On a phone the cards are a row to swipe. -->
+<div id="features"></div><!-- the other pages link to /#features -->
 <section class="part dark" id="can" data-marketing>
   <div class="container">
     <h2>What You Can Do With CourtDraw</h2>
@@ -818,7 +823,7 @@
       <div class="thing"><img src="/assets/can/link.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Send a Play by Link</h3><p>One step is free. It opens without an account.</p><span class="mark free">Free</span></div></div>
       <div class="thing"><img src="/assets/can/clip.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Save It as a Video Clip</h3><p>Your steps as a short video, to send or post.</p><span class="mark">Pro</span></div></div>
       <div class="thing"><img src="/assets/can/media.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Draw on Match Video and Photos</h3><p>Open your own video or photo and draw on it.</p><span class="mark">Pro</span></div></div>
-      <div class="thing"><img src="/assets/can/session.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Plan a Training Session</h3><p>Plays, warm-up, breaks. Start it on court. <a class="thing-go" href="/app?sessions=1">Plan one, free</a></p><span class="mark free">Free</span></div></div>
+      <div class="thing"><img src="/assets/can/session.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Plan a Training Session</h3><p>Plays, warm-up, breaks. Start it on court. <a class="thing-go" href="/training-session-planner/">Plan a training, free</a></p><span class="mark free">Free</span></div></div>
       <div class="thing"><img src="/assets/can/print.webp" width="540" height="360" alt="" loading="lazy"><div><h3>Print or PDF</h3><p>On paper for your team, without our mark.</p><span class="mark">Pro</span></div></div>
     </div>
   </div>
@@ -826,7 +831,7 @@
 
 <section class="part" id="sports" data-marketing>
   <div class="container">
-    <h2>A Tactics Board for 33 Sports</h2>
+    <h2>A Tactics Board for 34 Sports</h2>
     <p>38 courts, pitches, fields, rinks and pools. Your first one is free. Pro opens them all.</p>
       <!-- sports -->
       <div class="sports">
@@ -844,8 +849,9 @@
         <a class="sport" href="/badminton-tactics-board/"><img src="/assets/courts/badminton_singles.svg" width="150" height="90" alt="" loading="lazy"><span>Badminton</span></a>
       </div>
       <details>
-        <summary><span class="more">Show all 33 sports</span><span class="less">Show fewer</span></summary>
+        <summary><span class="more">Show all 34 sports</span><span class="less">Show fewer</span></summary>
         <div class="sports">
+        <a class="sport" href="/5-a-side-tactics-board/"><img src="/assets/courts/futsal_mini.svg" width="150" height="90" alt="" loading="lazy"><span>5-a-side</span></a>
         <a class="sport" href="/australian-rules-tactics-board/"><img src="/assets/courts/australian_rules.svg" width="150" height="90" alt="" loading="lazy"><span>Australian Rules Football</span></a>
         <a class="sport" href="/beach-handball-tactics-board/"><img src="/assets/courts/beach_handball.svg" width="150" height="90" alt="" loading="lazy"><span>Beach Handball</span></a>
         <a class="sport" href="/beach-soccer-tactics-board/"><img src="/assets/courts/beach_soccer.svg" width="150" height="90" alt="" loading="lazy"><span>Beach Soccer</span></a>
@@ -883,7 +889,7 @@
       <div class="tool">
         <img src="/assets/tools/match-day.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <h3>Match Day</h3>
+          <h3><img src="/match-day/app/icons/small-v2.svg" width="32" height="32" alt="" loading="lazy">Match Day</h3>
           <p>Set the line-up, get a fair substitution plan, print or share it. For 12 team sports.</p>
           <a class="btn btn-ghost" href="/match-day/" onclick="openedTool('match_day', 'homepage')">Open Match Day</a>
         </div>
@@ -891,7 +897,7 @@
       <div class="tool">
         <img src="/assets/tools/match-chart.webp" width="480" height="640" alt="" loading="lazy">
         <div>
-          <h3>Match Chart</h3>
+          <h3><img src="/assets/tools/match-chart-small.svg" width="32" height="32" alt="" loading="lazy">Match Chart</h3>
           <p>Chart a tennis match point by point and send the numbers to the coach.</p>
           <a class="btn btn-ghost" href="/match-chart" rel="noreferrer" onclick="openedTool('match_chart', 'homepage')">Open Match Chart</a>
         </div>
@@ -917,7 +923,7 @@
           <li>One court of your choice. Basketball and football: half and full court.</li>
           <li>3 saved plays</li>
           <li>1 training session</li>
-          <li>Watch 2 plays in each of 15 sports move, step by step</li>
+          <li>Watch 2 plays in each of 34 sports move, step by step</li>
           <li>Every ready-made play to open</li>
           <li>Share a one-step play by link</li>
           <li>Pictures with a small CourtDraw mark</li>
@@ -931,9 +937,9 @@
         <a href="login.html?checkout=proMonthly" class="btn btn-primary" id="btn-pro-plan">Start 7-Day Free Trial</a>
         <ul>
           <li>All 38 courts</li>
-          <li>Watch all 122 plays move, step by step</li>
+          <li>Watch all 225 plays move, step by step</li>
           <li>Animate your own plays, up to 5 steps</li>
-          <li>Change all 122 ready-made plays</li>
+          <li>Change all 225 ready-made plays, at least five in every sport</li>
           <li>Save a play as a video clip</li>
           <li>Draw on match video and photos</li>
           <li>Unlimited training sessions</li>
@@ -971,7 +977,7 @@
     <h2>Questions</h2>
     <div class="list">
       <details><summary>Do I need an account?</summary><p>No. You can draw, save and share without one. Your plays are then saved on this device only. A free account keeps them for your other devices too.</p></details>
-      <details><summary>What is free?</summary><p>One court of your choice, 3 saved plays, 1 training session, and sharing one-step plays by link. You can open all 122 ready-made plays and watch 2 plays in each of 15 sports move, step by step. 5 ready-made PE lessons are free too. Basketball and football: half and full court. The free plan has no end date.</p></details>
+      <details><summary>What is free?</summary><p>One court of your choice, 3 saved plays, 1 training session, and sharing one-step plays by link. You can open all 225 ready-made plays and watch 2 plays in each of 34 sports move, step by step. 5 ready-made PE lessons are free too. Basketball and football: half and full court. The free plan has no end date.</p></details>
       <details><summary>Can my players open a play without the app?</summary><p>Yes. They tap your link and see the play in their browser.</p></details>
       <details><summary>Does it work on a phone, a tablet and a laptop?</summary><p>Yes, in the browser. You can also add it to your home screen.</p></details>
       <details><summary>Does it work without internet?</summary><p>Yes. Open it a couple of times with a connection first. After that, the board opens without one.</p></details>
@@ -1012,12 +1018,12 @@
           </div>
           CourtDraw
         </a>
-        <p>CourtDraw is a free online tactics board, coaching board and drawing board for 33 sports.</p>
+        <p>CourtDraw is a free online tactics board, coaching board and drawing board for 34 sports.</p>
       </div>
       <div class="footer-col">
         <h3>Sports</h3>
         <ul>
-          <li><a href="/sports/">All 33 sports</a></li>
+          <li><a href="/sports/">All 34 sports</a></li>
           <li><a href="/football-tactics-board/">Football</a></li>
           <li><a href="/basketball-tactics-board/">Basketball</a></li>
           <li><a href="/volleyball-tactics-board/">Volleyball</a></li>
@@ -1029,6 +1035,7 @@
         <ul>
           <li><a href="courtdraw-app.html">Open the board</a></li>
           <li><a href="/plays/">Plays, step by step</a></li>
+          <li><a href="/training-session-planner/">Training planner</a></li>
           <li><a href="/community">Community</a></li>
           <li><a href="/guides/">Guides</a></li>
           <li><a href="/compare/">Compare</a></li>
@@ -1184,7 +1191,7 @@ addEventListener('load', function () {
       label: 'Free Plan',
       pillClass: 'plan-free',
       cardClass: 'plan-free',
-      features: ['1 court of your choice (free forever). Basketball and football: half and full court.', 'Watch 2 plays in each of 15 sports move, step by step', 'All 9 drawing tools', 'Player tokens + jersey numbers', '3 saved plays', '1 training session', 'Share a play by link', 'PNG export (watermark)', '5 ready-made PE lessons', 'Offline mode'],
+      features: ['1 court of your choice (free forever). Basketball and football: half and full court.', 'Watch 2 plays in each of 34 sports move, step by step', 'All 9 drawing tools', 'Player tokens + jersey numbers', '3 saved plays', '1 training session', 'Share a play by link', 'PNG export (watermark)', '5 ready-made PE lessons', 'Offline mode'],
       cta: `<a href="login.html?checkout=proYearly" class="acct-btn-primary">Upgrade to Pro ✦</a>
             <button class="acct-btn-ghost" onclick="landingUpgradeToClub()">Try Club Free — 7 days</button>
             <a href="/join-club.html" class="acct-btn-ghost">🔑 Join a Club</a>`
@@ -1193,7 +1200,7 @@ addEventListener('load', function () {
       label: 'Pro Plan',
       pillClass: 'plan-pro',
       cardClass: 'plan-pro',
-      features: ['Unlimited saved plays', 'All 38 courts + Whiteboard', 'Watch all 122 plays move, step by step', 'Animate your own plays, up to 5 steps', 'Clean PNG & PDF export — no watermark', 'Video &amp; Photo overlay — draw on footage or screenshots', 'Change all 122 ready-made plays, in every sport', 'Unlimited training sessions — plan them, then start them on court', 'All 20 ready-made PE lessons', 'Personal Playbook — notes, tags & search', 'Weekly prep reminder — personalised recap of your plays and upcoming sport nudges'],
+      features: ['Unlimited saved plays', 'All 38 courts + Whiteboard', 'Watch all 225 plays move, step by step', 'Animate your own plays, up to 5 steps', 'Clean PNG & PDF export — no watermark', 'Video &amp; Photo overlay — draw on footage or screenshots', 'Change all 225 ready-made plays, at least five in every sport', 'Unlimited training sessions — plan them, then start them on court', 'All 20 ready-made PE lessons', 'Personal Playbook — notes, tags & search', 'Weekly prep reminder — personalised recap of your plays and upcoming sport nudges'],
       cta: `<button class="acct-btn-primary amber" onclick="landingOpenBilling()">Manage billing</button>
             <button class="acct-btn-ghost" onclick="landingUpgradeToClub()">Try Club Free — 7 days</button>`
     },

@@ -449,15 +449,16 @@ test('"Print" gives one page, on A4 and on Letter, with every drawing', async ()
 // The browsers inside Facebook and Instagram, as large as our visitors see them.
 const IN_APP = ['[FBAN/FBIOS;FBAV/490.0.0.0]', 'Instagram 360.0.0.0'].map(app => `Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 ${app}`);
 test('the free lessons inside Facebook and Instagram: on the first screen the words, a drill that moves and the way in', async () => {
+  const ready = page => page.waitForSelector('.picture.ready');   // its script comes after the page
   const A = page => page.locator('.drill [data-t="0"]').getAttribute('transform'), answered = ctx => ctx.addInitScript(() => localStorage.setItem('courtdraw_privacy_choice', JSON.stringify({ v: 1, choice: 'no', at: new Date().toISOString() })));
   for (const userAgent of IN_APP) for (const size of [[390, 560], [320, 568]]) for (const before of [undefined, answered]) {
     if (size[0] === 320 && !before) continue;   // the question takes five lines there
-    const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, before, more: { userAgent } }), { page } = o, was = await A(page), at = `${size}, ${before ? 'answered' : 'asked'}`;
+    const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, before, more: { userAgent } }), { page } = o; await ready(page); const was = await A(page), at = `${size}, ${before ? 'answered' : 'asked'}`;
     const low = await page.evaluate(() => Math.max(...[...document.querySelectorAll('h1, .goal.for-free, .drill, .do.for-free a')].map(e => e.getBoundingClientRect().bottom))); assert(low <= size[1], `${at}: the last one ends at ${low}`); same(await wide(page), 0, `${at}: too wide`); same(await page.locator('.goal:visible').count(), 1, 'one line');
     await page.waitForFunction(was => document.querySelector('.drill [data-t="0"]').getAttribute('transform') !== was, was); same(await page.locator('.hero-say .now').count(), 1, 'sentences');
     await page.click('text="All 20 lessons"'); same(await page.locator('.card:visible').count(), 20, 'all'); assert(!await page.locator('.drill').isVisible(), 'the drill belongs to the free ones'); await page.click('.sports >> text="Free"'); await page.click('text="Open a free lesson"'); await page.waitForURL(u => u.pathname === AT); await close(o);
   }
-  const o = await open([390, 560], { at: '/lessons/#free', base: PRO_BASE, still: true }), was = await A(o.page); await o.page.waitForTimeout(1200); same(await A(o.page), was, 'reduced motion'); await close(o);
+  const o = await open([390, 560], { at: '/lessons/#free', base: PRO_BASE, still: true }); await ready(o.page); const was = await A(o.page); await o.page.waitForTimeout(1200); same(await A(o.page), was, 'reduced motion'); await close(o);
   for (const size of Object.keys(SCREENS)) { const o = await open(size, { at: '/lessons/#free', base: PRO_BASE, still: true }); same(await o.page.evaluate(() => { const r = e => e.getBoundingClientRect(), g = r(document.getElementById('hero-again')); return [...document.querySelectorAll('.drill [data-t]')].filter(t => { const q = r(t); return g.left < q.right - 2 && g.right > q.left + 2 && g.top < q.bottom - 2 && g.bottom > q.top + 2; }).length; }), 0, `${size}: players under the button`); same(await wide(o.page), 0, `${size}: too wide`); await close(o); }
 });
 test('inside Facebook and Instagram "Print" sends the lesson to the computer: the share window, else the link is copied', async () => {

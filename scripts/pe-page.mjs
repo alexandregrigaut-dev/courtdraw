@@ -30,7 +30,7 @@ const lettered = play => { let n = 0; return { ...play, tokens: play.tokens.map(
 // A teacher plans a lesson, not a training.
 const SESSION = '1 session: plan your lesson, start it on court, send it by link';
 // What Pro adds, for a teacher.
-const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play', ANIMATE, 'Pictures without the mark, and PDF'];
+const PRO = ['All %%COURTS%% courts', WATCH, 'Unlimited sessions', 'Unlimited saved plays', 'Change every ready-made play, at least five per sport', ANIMATE, 'Pictures without the mark, and PDF'];
 const LESSONS_LINE = 'All 20 ready-made PE lessons';
 const STEPS = [
   ['Before class', 'Open a ready-made play or draw your own.'],
@@ -210,13 +210,14 @@ ${STEPS.map(([h, p], i) => `        <li><div class="how-num">${i + 1}</div><div>
   </div>
 </section>
 
-${list('Ready-Made Plays for Your Next Class', PLAYS.map(id => plays.find(p => p.id === id)), 'Watch six plays move, step by step, free. You can change the ones on your free court.')}
+${list('Ready-Made Plays for Your Next Class', PLAYS.map(id => plays.find(p => p.id === id)), '225 ready-made plays in 34 sports, at least five in each. Watch these six plays move, step by step, free. You can change the ones on your free court.')}
 
 <section class="sp-section">
   <div class="container pe-two">
     <div>
       <h2>Teaching a Sport You Never Played?</h2>
       <p>You do not need to know every rule to teach a good first lesson. <a href="${GUIDE}">Read our guide</a>: three things to find out before you start, and a first lesson in four parts.</p>
+      <p><a class="to-plan" style="display:inline-block;padding:12px 0;font-weight:700;" href="/training-session-planner/">Plan your own lesson</a></p>
     </div>
     ${device('netball_centre_pass', 'A netball court in CourtDraw with every position marked, from GK to GS.', 'c')}
   </div>

@@ -22,7 +22,7 @@ const page = read(GUIDE_FILE), main = page.match(/<main[\s\S]*<\/main>/)[0], t =
 test('the page is what the script writes, with the numbers of today', () => {
   assert(guidePage(ROOT) === page, `${GUIDE_FILE} is old: run node scripts/guide-compare.mjs`);
   const library = require(path.join(ROOT, 'tactics-library.js')), sports = new Set(library.map(p => p.sport)).size;
-  assert(words.includes(`${library.length} ready-made plays in ${sports} of them`) && words.includes(`Open all ${library.length} ready-made plays, and watch two in each of ${sports} sports move.`), 'the numbers of plays');
+  assert(words.includes(`${library.length} ready-made plays, at least five in every sport,`) && words.includes(`Open all ${library.length} ready-made plays, and watch two in each of ${sports} sports move.`), 'the numbers of plays');
   const now = JSON.parse(read('index.html').match(/EUR: \{ symbol: '€', proMonthly: (\d+), proYearly: (\d+), club: (\d+)/).slice(1).join().replace(/^.*$/, '[$&]'));
   for (const s of [`€${now[0]} a month or €${now[1]} a year`, `With Pro, for €${now[1]} a year, all plays move and so do your own.`, `Club costs €${now[2]} a year`]) assert(words.includes(s), s);
   assert(TITLE.length < 60 && DESCRIPTION.length < 155, `${TITLE.length}, ${DESCRIPTION.length}`);

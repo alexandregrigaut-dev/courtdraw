@@ -183,8 +183,12 @@ function roomFor(play, show, size = UPRIGHT_PLAYER) {
   for (const t of tokens) if (t && Array.isArray(t.pct)) reach(num(t.pct[0]) * 1000, num(t.pct[1]) * 600, 24 * size - ROOM + 4);
   return [Math.max(-40, x1 - ROOM), Math.max(-40, y1 - ROOM), Math.min(1040, x2 + ROOM), Math.min(640, y2 + ROOM)];
 }
-// The name of the court stands beside the lines; the page says it already.
-const withoutName = (court) => court.replace(/<text\b[^>]*font-size="1[23]"[^>]*>[^<]*<\/text>/g, (t) => (/transform=/.test(t) ? t : ''));
+// The name of the court stands beside the lines; the page says it already. The same
+// for a word outside the lines (service zone, 25m): the close cut would go through it.
+const withoutName = (court) => {
+  const [x1, y1, x2, y2] = courtBox(court), at = (t, k) => Number((t.match(new RegExp(`\\s${k}="([-\\d.]+)"`)) || [])[1] || 0);
+  return court.replace(/<text\b[^>]*>[^<]*<\/text>/g, (t) => (/transform=/.test(t) || (!/font-size="1[23]"/.test(t) && at(t, 'x') >= x1 && at(t, 'x') <= x2 && at(t, 'y') >= y1 && at(t, 'y') <= y2) ? t : ''));
+};
 const groundOf = (court) => (court.match(/<rect width="1000"[^>]*fill="(#[0-9a-fA-F]{3,8})"/) || [])[1] || '#0b1120';
 
 function uprightSvg(play, { title = '', className = 'upright', show = null, size = UPRIGHT_PLAYER, order = null, wrap = asIs } = {}) {

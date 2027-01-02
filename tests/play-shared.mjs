@@ -84,7 +84,7 @@ const link = (n, court = 'basketball_half') => '/app#s=' + Buffer.from(encodeURI
   ...(n > 1 ? { phases: Array.from({ length: n }, (_, i) => ({ objects: i ? [] : LINE, tokens: [{ team: 'blue', label: 'A', pct: [.3 + i * .1, .3] }, { team: 'red', label: 'B', pct: [.6, .3 + i * .1] }, { team: 'ball', label: '', pct: [.34 + i * .1, .3] }] })) } : {}) }))).toString('base64');
 const runs = page => page.evaluate(() => !!animInterval);
 const play = async page => { await page.evaluate(() => { stopAnimation(); if (state.phases) loadPhase(0); }); await page.click('#btn-play-anim'); await page.waitForTimeout(120); return runs(page); };
-const asked = page => isOpen(page, 'modal-feature-preview');
+const asked = async page => await isOpen(page, 'modal-feature-preview') || await isOpen(page, 'modal-paywall');
 const opens = (page, id = 'modal-feature-preview') => page.locator(`#${id}.open`).waitFor();   // the answer to a tap may come a moment later
 const NEW = { courtdraw_free_court: 'tennis_singles' };
 // Open for as long as the test needs them: a slow engine takes longer for its taps than a coach.
@@ -124,23 +124,24 @@ const WAYS = {
   'another court': p => p.evaluate(() => { state.courtId = 'whiteboard'; syncCanvas(); }),
   'their own play from My Plays': p => p.evaluate(() => { state.savedTactics = [{ id: 1, name: 'mine', courtId: 'basketball_half', objects: [], tokens: structuredClone(state.tokenPositions), phases: [{ objects: [], tokens: structuredClone(state.tokenPositions) }, { objects: [], tokens: structuredClone(state.tokenPositions) }] }]; loadTactic(0); }),
 };
-for (const [name, change] of Object.entries(WAYS)) test(`no free animation of an own play: ${name}`, async () => {
+// Of an own play one with two steps moves for free (tests/free-moving-play.mjs): these have three, or nothing that moves yet.
+for (const [name, change] of Object.entries(WAYS)) test(`no free animation of an own play in three steps: ${name}`, async () => {
   for (const [plan, may] of [['', false], ['isPro', true]]) { const { ctx, page } = await open('computer', link(3), { plan }); same(await play(page), true, 'as it came'); await page.evaluate(() => { stopAnimation(); loadPhase(0); }); await change(page); await page.waitForTimeout(80);
     const n = await page.evaluate(() => state.phases.length); same(n > 1, !/formation|Clear/.test(name), 'the steps');   // these two begin an empty board
-    await page.click('#btn-play-anim'); await page.waitForTimeout(120); same([await runs(page), await asked(page)], [may && n > 1, !may], `${plan || 'free'}: after the change`); await ctx.close(); }
+    await page.click('#btn-play-anim'); await page.waitForTimeout(120); same([await runs(page), await asked(page)], [may && n > 1, !may && n === 3], `${plan || 'free'}: after the change`); await ctx.close(); }
 });
 test('their changes are still their own after a reload, and Undo gives the play of the sender back', async () => {
-  const { ctx, page } = await open('computer', link(3)); await WAYS['a line drawn'](page); await page.waitForTimeout(450); assert(!await play(page), 'changed'); await page.evaluate(() => closeModal('modal-feature-preview')); await page.evaluate(() => undo()); same(await play(page), true, 'after Undo'); await page.evaluate(() => { stopAnimation(); loadPhase(0); redo(); }); await page.waitForTimeout(450);
+  const { ctx, page } = await open('computer', link(3)); await WAYS['a line drawn'](page); await page.waitForTimeout(450); assert(!await play(page), 'changed'); await page.evaluate(() => closeModal('modal-paywall')); await page.evaluate(() => undo()); same(await play(page), true, 'after Undo'); await page.evaluate(() => { stopAnimation(); loadPhase(0); redo(); }); await page.waitForTimeout(450);
   await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token') && state.phases?.length === 3); await page.waitForTimeout(100); same([await play(page), await asked(page)], [false, true], 'after a reload'); await ctx.close();
 });
 test('adding a step, saving a video and sending an own play in steps stay Pro', async () => {
-  for (const [f, id] of [['addPhase', 'modal-feature-preview'], ['exportClip', 'modal-feature-preview'], ['shareLink', 'modal-paywall']]) { const { ctx, page } = await open('computer', link(3)); await page.evaluate(f => window[f](), f); await page.waitForTimeout(150); same([await isOpen(page, id), await page.evaluate(() => state.phases.length)], [true, 3], f); await ctx.close(); }
+  for (const [f, id] of [['addPhase', 'modal-paywall'], ['exportClip', 'modal-feature-preview'], ['shareLink', 'modal-paywall']]) { const { ctx, page } = await open('computer', link(3)); await page.evaluate(f => window[f](), f); await page.waitForTimeout(150); same([await isOpen(page, id), await page.evaluate(() => state.phases.length)], [true, 3], f); await ctx.close(); }
 });
-test('an own board in steps plays for nobody without Pro, also when a link was open before', async () => {
-  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await steps(page, 3); await page.click('#btn-play-anim'); await opens(page); same(await runs(page), false, 'no link'); await ctx.close();
+test('an own board in three steps plays for nobody without Pro, also when a link was open before', async () => {
+  const { ctx, page } = await open('computer', '/app?court=basketball_half'); await steps(page, 3); await page.click('#btn-play-anim'); await opens(page, 'modal-paywall'); same(await runs(page), false, 'no link'); await ctx.close();
 });
-test('with one step the button asks as before', async () => {
-  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); await opens(page); same(await runs(page), false, 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
+test('with one step the button makes the second, and says what to do', async () => {
+  const { ctx, page } = await open('computer', link(1)); await page.click('#btn-play-anim'); await page.waitForFunction(() => state.phases.length === 2); same([await runs(page), await asked(page), await page.textContent('#toast')], [false, false, 'Now draw where they finish, then press Play.'], 'one step'); assert(!await page.locator('#share-footer-pro').isVisible(), 'the line'); await ctx.close();
 });
 
 // ── The quiet line ──
@@ -222,7 +223,7 @@ test('the bar goes with the others on a drawing without steps, and on an own boa
 });
 test('a player moved on the shared play moves neither the court nor the bar; Clear ends it', async () => {
   const { ctx, page } = await open('iPhone', link(3), { storage: { courtdraw_free_court: 'basketball_half' } }); await hidden(page); const first = await lines(page); await WAYS['a player moved'](page); await page.waitForTimeout(300); same([await bar(page), await lines(page)], [[], first], 'moved');
-  await page.locator('#btn-play-anim').tap(); await opens(page); same(await runs(page), false, 'own play'); await page.evaluate(() => { closeModal('modal-feature-preview'); state.phases = null; resetTokensToDefaults(); state.phases = [phaseNow()]; state.currentPhase = 0; updatePhaseUI(); }); await page.waitForTimeout(400);
+  await page.locator('#btn-play-anim').tap(); await opens(page, 'modal-paywall'); same(await runs(page), false, 'own play'); await page.evaluate(() => { closeModal('modal-paywall'); state.phases = null; resetTokensToDefaults(); state.phases = [phaseNow()]; state.currentPhase = 0; updatePhaseUI(); }); await page.waitForTimeout(400);
   same(await page.evaluate(() => document.getElementById('phase-bar').getBoundingClientRect().top >= innerHeight), true, 'an empty board'); await ctx.close();
 });
 

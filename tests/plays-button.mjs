@@ -101,7 +101,7 @@ test('it opens the plays of the sport of the court, ours before those of the coa
   const cards = []; // page by page, as many as there are
   for (let k = 0, before = ''; k < 20; k++) { await page.evaluate(n => { commLibState.page = n; renderCommunityGrid(); }, k); const now = await page.locator('.comm-card .comm-card-name').allTextContents(); if (now.join() === before) break; cards.push(...now); before = now.join(); }
   same(new Set(cards).size, cards.length, 'a play twice'); assert(cards.length > 3 && cards.at(-1).trim() === 'A Coach Play', cards.join());
-  for (const [court, sport] of [['padel', 'Padel'], ['football_full', 'Football'], ['rugby_union', 'Rugby'], ['ice_hockey', 'Ice Hockey'], ['futsal', 'Futsal'], ['squash', 'All'], ['whiteboard', 'All']]) for (const plan of [false, true]) same(await page.evaluate(([c, p]) => { closeCommunityLibrary(); state.isPro = p; state.courtId = c; openCommunityLibrary(); return commLibState.sport; }, [court, plan]), sport, court);
+  for (const [court, sport] of [['padel', 'Padel'], ['football_full', 'Football'], ['rugby_union', 'Rugby'], ['ice_hockey', 'Ice Hockey'], ['futsal', 'Futsal'], ['squash', 'Squash'], ['whiteboard', 'All']]) for (const plan of [false, true]) same(await page.evaluate(([c, p]) => { closeCommunityLibrary(); state.isPro = p; state.courtId = c; openCommunityLibrary(); return commLibState.sport; }, [court, plan]), sport, court);
   assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 test('"New" stands on it until it has been opened once', async () => {
@@ -113,12 +113,14 @@ test('nothing in the app speaks of a Community button or library any more', () =
   const app = read('courtdraw-app.html').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''); same(app.match(/[^\n]{0,40}(Community (button|Library|Tactic)|Publish(ed)? to Community|🌐 Community)[^\n]{0,40}/g) || [], [], 'found');
 });
 
-const ORDER = ['Select', 'Players', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', 'Line', 'Curve L', 'Curve R', 'Circle', 'Zone', 'Text', '|', 'colours', '|', 'Formations', 'My Plays', '|', 'Reset', 'Clear', '|', 'Media', 'Print', 'PNG', '|', 'Free tools', 'Follow us', 'Cookies'];
+const ORDER = ['Select', 'Players', 'Formations', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', 'Line', 'Curve L', 'Curve R', 'Circle', 'Zone', 'Text', '|', 'colours', '|', 'My Plays', '|', 'Reset', 'Clear', '|', 'Media', 'Print', 'PNG', '|', 'Free tools', 'Follow us', 'Cookies'];
 const order = page => page.evaluate(() => { const at = [...document.querySelectorAll('#toolbar > *')].filter(e => e.getClientRects().length && e.offsetWidth).sort((a, b) => a.offsetLeft - b.offsetLeft || 0).map(e => e.matches('.tool-sep') ? '|' : e.querySelector('input[type=color], .color-dot') ? 'colours' : e.id === 'save-counter' ? '' : e.children[1]?.textContent).filter(Boolean); return at.filter((x, i) => x !== at[i - 1]); });
 const plain = all => { const out = []; for (const x of all.filter(x => !['Save', 'Share', 'More', 'Less'].includes(x))) if (out.at(-1) !== x && !(x === 'colours' && out.includes('colours'))) out.push(x); return out.filter((x, i) => !(x === '|' && (out[i + 1] === '|' || i === out.length - 1))); };
 for (const size of ['iPhone', 'iPad', 'computer']) test(`${size}: the tools stand in the new order, and none is gone`, async () => {
-  const { ctx, page } = await open(size, '/app?court=football_full', { storage: { courtdraw_free_court: 'football_full' } }); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); t.scrollLeft = 0; }); 
-  same(plain(await order(page)), ORDER, 'open'); await page.evaluate(() => toggleToolbarExpanded()); const short = plain(await order(page)); same(short, ['Select', 'Players', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', '|', 'colours', '|', 'Formations', 'My Plays'], 'closed'); await ctx.close();
+  const { ctx, page } = await open(size, '/app?court=football_full', { storage: { courtdraw_free_court: 'football_full' } }); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); t.scrollLeft = 0; });
+  // A narrow phone has no room for the first line, and there Erase comes before Dash.
+  const here = all => size === 'iPhone' ? all.filter((x, i) => !(x === '|' && all[i - 1] === 'Formations')).map(x => ({ Dash: 'Erase', Erase: 'Dash' })[x] || x) : all;
+  same(plain(await order(page)), here(ORDER), 'open'); await page.evaluate(() => toggleToolbarExpanded()); const short = plain(await order(page)); same(short, here(['Select', 'Players', 'Formations', '|', 'Arrow', 'Dash', 'Erase', 'Full screen', '|', 'colours', '|', 'My Plays']), 'closed'); await ctx.close();
 });
 test('Save and Share stay at the right edge while the tools scroll', async () => {
   for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) { const { ctx, page } = await open(size, '/app?court=basketball_half'); await bars(page); await page.evaluate(() => { const t = document.getElementById('toolbar'); if (!t.classList.contains('tb-expanded')) toggleToolbarExpanded(); });
@@ -140,7 +142,7 @@ const WALLS = {
   'a locked court': [() => openCourtPaywall('Basketball', 'ice_hockey'), 'Unlock Ice Hockey', []],
   'the play button': [() => { showFeaturePreview('animation'); skipFeaturePreview(); }, 'Animate Your Own Plays', 'animation'],
   'the play window': [() => { showFeaturePreview('animation', '', 'play_window'); skipFeaturePreview(); }, 'Animate Your Own Plays', 'animation'],
-  'a play in steps to share': [() => openPaywall('Sharing a play with more than one phase is a Pro feature.', 'share_phases'), 'Animate Your Own Plays', 'animation'],
+  'a third step': [() => askForSteps(3), 'Step 3 comes with Pro', 'animation'],
   'the saves': [() => openPaywall('You have used all 3 free saves.', 'save_cap'), 'Save as Many Plays as You Like', 'Unlimited saves'],
   'a video': [() => { showFeaturePreview('video', 'This is a Pro feature, with a sentence of its own.'); skipFeaturePreview(); }, 'Draw on Match Video and Photos', 'Draw on match video and photos'],
   'a session': [() => { showFeaturePreview('session', 'This is a Pro feature, with a sentence of its own.'); skipFeaturePreview(); }, 'Plan the Whole Season', 'Unlimited training sessions'],

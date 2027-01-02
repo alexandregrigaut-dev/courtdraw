@@ -73,8 +73,17 @@ const events = (page, name) => page.evaluate(n => (window.dataLayer || []).map(a
 
 test('the parts of the homepage stand in the order of use, light and dark in turn', async () => {
   const { ctx, page } = await open('computer', '/');
-  same(await page.evaluate(() => [...document.querySelectorAll('section.part')].map(s => s.querySelector('h2').textContent)), ['Watch Plays Move, Step by Step', 'How It Works', 'What You Can Do With CourtDraw', 'A Tactics Board for 33 Sports', 'Two Free Tools for the Match', 'Free for One Court. Pro for All of Them.', 'One Plan for Your Whole Staff', 'Questions', 'Draw Your First Play'], 'the parts');
+  same(await page.evaluate(() => [...document.querySelectorAll('section.part')].map(s => s.querySelector('h2').textContent)), [`${PLAYS.length} Plays, Step by Step`, 'How It Works', 'What You Can Do With CourtDraw', 'A Tactics Board for 34 Sports', 'Two Free Tools for the Match', 'Free for One Court. Pro for All of Them.', 'One Plan for Your Whole Staff', 'Questions', 'Draw Your First Play'], 'the parts');
   assert(await page.evaluate(() => [...document.querySelectorAll('section.part')].every((s, i, all) => !i || s.classList.contains('dark') !== all[i - 1].classList.contains('dark'))), 'two alike beside each other'); assert(await page.evaluate(() => document.querySelector('.pick').getBoundingClientRect().top < document.getElementById('plays').getBoundingClientRect().top), 'what do you coach'); await ctx.close();
+});
+test('on a computer five plays of a sport stand three and two, the two in the middle', async () => {
+  const count = {}; for (const p of PLAYS) count[p.sport] = (count[p.sport] || 0) + 1;
+  const { SPORTS } = require(path.join(ROOT, 'scripts/play-pages-data.js')), tiled = s => /class="play-groups"/.test(read(`${s}-tactics-board/index.html`)), five = Object.keys(SPORTS).filter(s => (tiled(s) ? /class="play-group many of-five"/.test(read(`${s}-tactics-board/index.html`)) : count[SPORTS[s]] === 5)); assert(five.some(tiled) && five.some(s => !tiled(s)), 'no sport with five plays');
+  const { ctx, page } = await open('computer', '/'), wrong = [];
+  for (const s of five) for (const width of [1440, 1000]) { await page.setViewportSize({ width, height: 900 }); await page.goto(`${BASE}/${s}-tactics-board/`, { waitUntil: 'domcontentloaded' });
+    const { all, mid } = await page.evaluate(() => { const grid = document.querySelector('.plays-grid, .of-five .play-tiles'), g = grid.getBoundingClientRect(); return { mid: g.left + g.width / 2, all: [...grid.children].map(c => { const b = c.getBoundingClientRect(); return [Math.round(b.top), b.left, b.right]; }) }; }), rows = [...new Set(all.map(c => c[0]))].map(t => all.filter(c => c[0] === t));
+    if (rows.map(r => r.length).join() !== '3,2' || rows.some(r => Math.abs((r[0][1] + r.at(-1)[2]) / 2 - mid) > 1)) wrong.push(`${s} ${width}: ${rows.map(r => r.length)}`); }
+  same(wrong, [], 'the cards'); await ctx.close();
 });
 for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${size}: six things to do, each with a picture of the app and "Free" or "Pro"`, async () => {
   const { ctx, page } = await open(size, '/');  await page.locator('#can').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
@@ -86,8 +95,25 @@ for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${siz
   if (/phone|Phone/.test(size)) { same(new Set(got.map(c => Math.round(c.t))).size, 1, 'one row to swipe'); assert(got[1].l < SCREENS[size][0] - 20, 'nothing says that there are more'); assert(await page.evaluate(() => document.getElementById('can').offsetHeight) < 480, 'too high'); await row.evaluate(e => { e.scrollLeft = 9999; }); await page.waitForTimeout(300); assert(await row.evaluate(e => e.lastElementChild.getBoundingClientRect().right <= innerWidth), 'the last one'); same([await row.getAttribute('tabindex'), await row.getAttribute('role'), !!await row.getAttribute('aria-label')], ['0', 'group', true], 'with the keyboard'); }
   await ctx.close();
 });
+test('the address /#features, which our other pages link to, leads to what you can do, and for who is signed in to what follows', async () => {
+  for (const size of ['iPhone', 'computer']) {
+    const { ctx, page } = await open(size, '/#features', { still: true }); await page.waitForFunction(() => scrollY > 300); await page.waitForTimeout(300);
+    const top = q => page.evaluate(q => Math.round(document.querySelector(q).getBoundingClientRect().top), q), at = await top('#can'); assert(at >= 60 && at < 110, `${size}: it starts at ${at}`);
+    await page.evaluate(() => { document.querySelectorAll('[data-marketing]').forEach(e => { e.style.display = 'none'; }); location.hash = ''; }); await page.evaluate(() => { location.hash = 'features'; }); assert(await page.evaluate(() => document.getElementById('features').getClientRects().length > 0), `${size}: the place is gone with the sections`); await ctx.close();
+  }
+});
+for (const size of ['smallest phone', 'iPhone', 'phone on its side', 'iPad']) test(`${size}: nothing shines through the open menu`, async () => {
+  const { ctx, page } = await open(size, '/', { still: true }); await page.tap('#nav-hamburger'); await page.locator('#nav-mobile-menu').waitFor(); await page.waitForTimeout(400);
+  const menu = () => page.locator('#nav-mobile-menu').screenshot(), before = await menu(); assert(before.equals(await menu()), 'two pictures of the same menu are not the same');
+  await page.evaluate(() => { document.querySelector('.hero').style.visibility = 'hidden'; document.body.style.background = '#fff'; }); await page.waitForTimeout(200); assert(before.equals(await menu()), 'the page behind it can be seen'); await ctx.close();
+});
+for (const size of ['smallest phone', 'iPhone', 'iPad', 'computer']) test(`${size}: beside "See All Plays" a link leads to the quiz, and the page gets no longer`, async () => {
+  const { ctx, page } = await open(size, '/'), quiz = page.locator('main a[href="/what-would-you-play/"]'); same(await quiz.count(), 1, 'links'); assert(fs.existsSync(path.join(ROOT, 'what-would-you-play/index.html')), 'the quiz');
+  const is = await quiz.evaluate(a => { const l = a.getBoundingClientRect(), all = document.querySelector('#plays .btn').getBoundingClientRect(), high = document.documentElement.scrollHeight; a.style.display = 'none'; return { tap: l.height >= 44, beside: l.left >= all.right && l.top >= all.top - 4 && l.bottom <= all.bottom + 4, longer: high - document.documentElement.scrollHeight, first: l.top + scrollY > innerHeight, wide: document.documentElement.scrollWidth - innerWidth }; });
+  same(is, { tap: true, beside: true, longer: 0, first: true, wide: 0 }, 'the link'); await ctx.close();
+});
 test('the Pro list has the order of the paywall and the same things', async () => {
-  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
+  const { ctx, page } = await open('computer', '/'); same(await page.evaluate(() => [...document.querySelectorAll('#pricing .plan.pro li')].map(l => l.textContent)), ['All 38 courts', `Watch all ${PLAYS.length} plays move, step by step`, 'Animate your own plays, up to 5 steps', `Change all ${PLAYS.length} ready-made plays, at least five in every sport`, 'Save a play as a video clip', 'Draw on match video and photos', 'Unlimited training sessions', 'All 20 ready-made PE lessons', 'Unlimited saved plays', 'Pictures without the mark, and PDF'], 'the list'); await ctx.close();
 });
 for (const [at, [id, more]] of Object.entries(ADS)) {
   test(`${at} begins with a play that moves, with the sentence of the step and the way to more plays`, async () => {

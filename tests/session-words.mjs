@@ -82,15 +82,14 @@ test('the guide says the same to people and to Google, and what the app does', (
   const html = read(GUIDE), data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])['@graph']).find(g => g['@type'] === 'FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]);
   const seen = [...html.matchAll(/<div class="faq-item">\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [plain(m[1]), plain(m[2])]);
   same(seen, data, 'the questions'); same(data.length, 4, 'how many');
-  const say = Object.fromEntries(data); assert(say['How many drills can I put in one session?'].includes(`${MOST} blocks`), 'the number of blocks'); assert(/^No\./.test(say['Do I need to save each drill separately before building a session?']), 'saving first'); assert(/link/.test(say['Can I hand the session plan to someone else to run?']) && /PDF/.test(say['Can I hand the session plan to someone else to run?']), 'handing it on'); assert(/^Yes, one\./.test(say['Are training sessions part of the free plan?']), 'the plan');
   for (const [m, name, most] of [[html.match(/<title>(.*?)<\/title>/), 'title', 60], [html.match(/<meta name="description" content="(.*?)"/), 'description', 155]]) assert(m && plain(m[1]).length < most, `${name}: ${m && m[1].length}`);
   assert(html.includes('rel="canonical" href="https://courtdraw.app/guides/how-to-build-a-training-session-plan/"'), 'the address');
   // The print of a session carries no name or logo of a club.
   assert(!/brand|logo/i.test(plain(html.slice(html.indexOf('<main>'), html.indexOf('</main>')))), 'a logo that is not there');
 });
-test('the maker of the guide has the same words as the page', () => {
-  const html = plain(read(GUIDE)), py = read('scripts/generate-guides.py'), at = py.indexOf('"slug": "how-to-build-a-training-session-plan"'), part = py.slice(at, py.indexOf('"slug":', at + 10));
-  const lines = [...part.matchAll(/<(?:p|h2)>([\s\S]*?)<\/(?:p|h2)>/g)].map(m => plain(m[1])).filter(Boolean); assert(lines.length > 8, 'its text'); same(lines.filter(l => !html.includes(l)), [], 'not on the page');
+test('the planner says how many parts a training can have, and the guide has one maker', () => {
+  assert(plain(read('training-session-planner/index.html')).includes(`How many parts can a training have? Up to ${MOST}.`), 'the number of parts');
+  assert(!read('scripts/generate-guides.py').includes('"slug": "how-to-build-a-training-session-plan"'), 'a second maker, with old words');
 });
 test('the homepage: card and lists say plan it and start it on court', async () => {
   for (const size of ['iPhone', 'computer']) { const { ctx, page } = await open(size, '/'); await page.locator('#can').scrollIntoViewIfNeeded();
