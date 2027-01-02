@@ -18,7 +18,8 @@
 //     ball     where it lies beside its player                          soon    steps that start during the one before
 //     larger   players drawn larger, by this factor                     move    a point, everywhere in this play
 //     pair     the address of a play it answers: the two pages link to each other first
-//     sport, court   where the document has no line of library-plays.txt for the play
+//     sport, court   where neither "Sport: Basketball. Court: basketball_half" stands under the name
+//                    nor a line of library-plays.txt at the end
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -26,7 +27,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { movesOf } = await import('./play-pages.mjs');
+const { looksOf, movesOf } = await import('./play-pages.mjs');
 const KINDS = ['Offense', 'Defense', 'Set Piece', 'Drill'];
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), xy = s => s.split(',').map(Number);
 
@@ -41,7 +42,7 @@ export function plain(text) {
 
 // What is said in the document, without looking at the library.
 export function read(text) {
-  const lines = text.replace(/[‘’]/g, "'").replace(/\u00a0/g, ' ').split('\n').map(l => l.trim()).filter(Boolean), starts = lines.flatMap((l, i) => (/^\d+\. /.test(l) && /^2\. Kind:/.test(lines[i + 1] || '') ? [i] : []));
+  const lines = text.replace(/[‘’]/g, "'").replace(/\u00a0/g, ' ').split('\n').map(l => l.trim()).filter(Boolean), starts = lines.flatMap((l, i) => (/^\d+\. /.test(l) && /^2\. Kind:/.test(lines[i + (/^Sport:/.test(lines[i + 1]) ? 2 : 1)] || '') ? [i] : []));
   if (!starts.length) throw new Error('no play found: a play begins with its number and name, and the next line is "2. Kind:"');
   const rows = lines.filter(l => (l.match(/ \| /g) || []).length >= 6).map(l => l.split(' | ')).map(r => (r.length > 7 ? r.slice(1) : r));
   return starts.map((from, n) => {
@@ -50,11 +51,15 @@ export function read(text) {
     const say = label => { const i = where(label); if (i < 0) stop(`"${label}" is missing`); const s = part[i].replace(/^\d+\. /, '').slice(label.length).replace(/^:/, '').trim(); return s || stop(`"${label}" is empty`); };
     const between = (a, b) => { const [i, j] = [where(a), where(b)]; if (i < 0 || j < i) stop(`"${i < 0 ? a : b}" is missing`); return part.slice(i + 1, j); };
 
-    const choice = {}, moved = [], at = where('For the builder:'), said = at > 0 && !/^For the builder: the .*lines/.test(part[at]) ? say('For the builder:').replace(/\.$/, '').split(';').map(s => s.trim()).filter(Boolean) : [];
+    const choice = {}, moved = [], at = where('For the builder:'), said = at > 0 && !/^For the builder: .*lines of library-plays/.test(part[at]) ? say('For the builder:').replace(/\.$/, '').split(';').map(s => s.trim()).filter(Boolean) : [];
     for (const s of said) {
       const [, key, v] = s.match(/^(\w+) (.+)$/) || stop(`for the builder: "${s}"`);
       if (key === 'move') moved.push(v.replace(/ /g, '').split('>')); else if (key === 'address') choice.slug = v; else if (key === 'show') choice.show = v.split(/[-,]/).map(Number); else if (key === 'ball') choice.beside = xy(v);
       else if (key === 'soon') choice.soon = v.split(',').map(Number); else if (key === 'larger') choice.larger = Number(v); else if (key === 'pair') choice.pair = v; else if (key === 'sport' || key === 'court') choice[key] = v; else stop(`for the builder: I do not know "${key}"`);
+    }
+    if (/^Sport:/.test(part[1])) {   // Sport: Basketball. Court: basketball_half
+      const [, sport, court] = part[1].match(/^Sport: ([^.]+)\. Court: ([a-z0-9_]+)\.?$/) || stop(`the line looks like this, Sport: Basketball. Court: basketball_half, and not "${part[1]}"`), row = rows.find(r => r[2] === name);
+      if (row && (row[0] !== sport || row[1] !== court)) stop(`${sport}, ${court} under the name, and ${row[0]}, ${row[1]} in the line of the library`); choice.sport ||= sport; choice.court ||= court;
     }
     const used = new Set(), points = s => s.replace(/ /g, '').split('>').map(p => { if (!/^\d+(\.\d+)?,\d+(\.\d+)?$/.test(p)) stop(`this is no point of the drawing: "${p}"`); const m = moved.find(([a]) => a === p); if (m) used.add(m); return m ? m[1] : p; }).join('>');
 
@@ -101,17 +106,19 @@ const dataOf = text => { const m = { exports: {} }; new Function('module', 'expo
 // Where the ball lies beside its player: the usual place, or the first one where it lies
 // on nobody and passes by everybody who stands still.
 const aside = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0; return far(p, [a[0] + t * d[0], a[1] + t * d[1]]); };
-export function ballBeside(play, moves) {
-  const at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), places = [[22, 22], [22, -22], [-22, 22], [-22, -22], [0, 31], [0, -31], [31, 0], [-31, 0]], room = places.map(() => Infinity); let ball = moves.ball, held = 1;
+export function ballBeside(play, moves, size = 1) {
+  const at = play.tokens.map(t => [t.pct[0] * 1000, t.pct[1] * 600]), places = [[22, 22], [22, -22], [-22, 22], [-22, -22], [0, 31], [0, -31], [31, 0], [-31, 0], [12, 29], [12, -29], [-12, 29], [-12, -29], [29, 12], [29, -12], [-29, 12], [-29, -12]], room = places.map(() => [Infinity, Infinity]); let ball = moves.ball, held = 1;   // at rest, and on the way
+  const keep = (i, k, d) => { room[i][k] = Math.min(room[i][k], d / size); };
   for (const b of [{ run: [] }, ...moves.beats]) {
     const runs = new Set(b.run.map(([t]) => t)), from = b.ball && b.held[0] ? at.map((a, t) => [far(a, b.ball[0]), t]).sort((a, c) => a[0] - c[0])[0][1] : -1;
-    if (from >= 0 && !(runs.has(from))) places.forEach(([x, y], i) => { const way = b.ball.map(p => [p[0] + x, p[1] + y]); at.forEach((a, t) => { if (!runs.has(t) && play.tokens[t].team !== play.tokens[from].team) room[i] = Math.min(room[i], 10 + Math.min(...way.slice(1).map((q, k) => aside(a, way[k], q)))); }); });
+    if (from >= 0 && !(runs.has(from))) places.forEach(([x, y], i) => { const way = b.ball.map(p => [p[0] + x * size, p[1] + y * size]); at.forEach((a, t) => { if (!runs.has(t) && play.tokens[t].team !== play.tokens[from].team) keep(i, 1, Math.min(...way.slice(1).map((q, k) => aside(a, way[k], q)))); }); });
     for (const [t, way] of b.run) at[t] = way.at(-1);
     if (b.ball) { ball = b.ball.at(-1); held = b.held[1]; } if (!held) continue;
     const owner = at.map((a, t) => [far(a, ball), t]).sort((a, b) => a[0] - b[0])[0][1];
-    places.forEach(([x, y], i) => { at.forEach((a, t) => { if (t !== owner) room[i] = Math.min(room[i], far(a, [ball[0] + x, ball[1] + y])); }); });
+    places.forEach(([x, y], i) => { at.forEach((a, t) => { if (t !== owner) keep(i, 0, far(a, [ball[0] + x * size, ball[1] + y * size])); }); });
   }
-  const best = room.findIndex(r => r > 44), i = best >= 0 ? best : room.indexOf(Math.max(...room)); return i ? places[i] : null;
+  // Much room at rest, or as much as the ball needs, or the best there is: nobody on the way comes first.
+  const good = rest => room.findIndex(([r, w]) => r > rest && w > 34), best = [44, 36].map(good).find(i => i >= 0) ?? room.map(([r, w], i) => [Math.min(r, w * 2 - 34), i]).sort((a, b) => b[0] - a[0])[0][1]; return best ? places[best] : null;
 }
 
 // The half where everything happens, or the whole court.
@@ -140,7 +147,7 @@ export function write({ library, data }, plays, day) {
     const play = JSON.parse(build(row, [], []).match(/^(\{.*\})$/m)[1]); let n = 0;
     const beats = p.beats.map((b, i) => ({ ...(p.choice.soon?.includes(i + 1) && { soon: true }), steps: b.map(m => ({ do: [n++], say: m.say })) })), show = p.choice.show || partOf(play), page = { id: p.id, sport: p.sport, beats, ...(show && { show }) };
     const pair = p.choice.pair && ([...kept, ...head].find(x => x.sport === p.sport && x.slug === p.choice.pair && x.id !== p.id) || (() => { throw new Error(`${p.name}: there is no other play /plays/${p.sport}/${p.choice.pair}/`); })());
-    const beside = p.choice.beside || ballBeside(play, movesOf(page, play)), mates = [...kept, ...head].filter(x => x.sport === p.sport && x.id !== p.id), from = head.indexOf(p) % mates.length, related = [...mates.slice(from), ...mates.slice(0, from)].slice(0, 3);
+    const beside = p.choice.beside || ballBeside(play, movesOf({ ...page, larger: p.choice.larger }, play), looksOf(play, movesOf({ ...page, larger: p.choice.larger }, play)).upright), mates = [...kept, ...head].filter(x => x.sport === p.sport && x.id !== p.id), from = head.indexOf(p) % mates.length, related = [...mates.slice(from), ...mates.slice(0, from)].slice(0, 3);
     return `
   {
     id: '${p.id}', sport: '${p.sport}', slug: '${p.slug}', name: ${quoted(p.name)},
