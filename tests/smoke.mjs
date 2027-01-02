@@ -1614,8 +1614,13 @@ test('match chart: the card appears on the racket courts', async (page) => {
 });
 
 test('match chart: the card stays away from every other sport', async (page) => {
-  // A handball coach has no use for a tennis match charter.
-  for (const court of ['volleyball', 'futsal_mini', 'handball']) {
+  // A handball coach has no use for a tennis match charter. Team sports have Match Day.
+  for (const court of ['volleyball', 'handball']) {
+    await openCourt(page, court);
+    const said = await page.locator('#mc-card.show').innerText();
+    assert(/Match Day/.test(said) && !/Match Chart/.test(said), `on ${court}: ${said}`);
+  }
+  for (const court of ['korfball', 'futsal_mini', 'badminton_singles']) {
     await openCourt(page, court);
     assert(await page.locator('#mc-card.show').count() === 0,
       `the card must not show on ${court}`);

@@ -113,7 +113,7 @@ test('homepage: one line in the free plan, and no price has changed', () => {
 }, true);
 
 test('board: "Free tools" opens the two cards, the one for this court on top', async () => {
-  for (const [court, first, day] of [['football_full', 'Match Day', '/match-day/?sport=football'], ['basketball_half', 'Match Day', '/match-day/?sport=basketball'], ['tennis_singles', 'Match Chart', '/match-day/'], ['padel', 'Match Chart', '/match-day/'], ['squash', 'Match Chart', '/match-day/'], ['volleyball', 'Match Day', '/match-day/']]) {
+  for (const [court, first, day] of [['football_full', 'Match Day', '/match-day/?sport=football'], ['basketball_half', 'Match Day', '/match-day/?sport=basketball'], ['tennis_singles', 'Match Chart', '/match-day/'], ['padel', 'Match Chart', '/match-day/'], ['squash', 'Match Chart', '/match-day/'], ['volleyball', 'Match Day', '/match-day/?sport=volleyball'], ['ice_hockey', 'Match Day', '/match-day/?sport=ice_hockey'], ['korfball', 'Match Day', '/match-day/']]) {
     const { ctx, page } = await board(court, court === 'football_full' ? COMPUTER : PHONE);
     assert(!await page.locator('#modal-free-tools').isVisible(), 'it opened by itself');
     await page.evaluate(() => { if (!document.getElementById('toolbar').classList.contains('tb-expanded')) toggleToolbarExpanded(); }); const button = page.locator('#btn-free-tools'); assert(await button.isVisible(), `${court}: no button`);
@@ -132,13 +132,25 @@ test('board: a tool opens beside the drawing, which stays', async () => {
   await other.waitForLoadState('domcontentloaded'); assert(new URL(other.url()).pathname === '/match-day/', other.url());
   assert(new URL(page.url()).pathname === '/app' && before === await page.evaluate(() => JSON.stringify(state.tokenPositions)), 'the board'); await ctx.close();
 });
-test('board: football and basketball have a card for Match Day on a later visit, no other sport has', async () => {
-  for (const [court, want, sport] of [['football_full', 'Match Day', 'football'], ['football_half', 'Match Day', 'football'], ['basketball_full', 'Match Day', 'basketball'], ['basketball_half', 'Match Day', 'basketball'], ['tennis_singles', 'Match Chart'], ['futsal', ''], ['volleyball', ''], ['badminton_singles', ''], ['whiteboard', '']]) {
+const SPORTS_COURT = Object.fromEntries(Object.entries(SPORTS).map(([sport, { court }]) => [court, sport]));
+// Every court on which a sport of Match Day is played. A new sport there needs its card here.
+const PLAYED = Object.entries(SPORTS).flatMap(([sport, { court }]) => (/_(full|half)$/.test(court) ? ['full', 'half'].map(part => [court.replace(/_(full|half)$/, `_${part}`), sport]) : [[court, sport]]));
+test('board: every sport of Match Day has its card on a later visit, and no other sport has', async () => {
+  const one = await board('whiteboard'); const got = await one.page.evaluate(() => COURTS.filter(c => cardFor(c.id) === 'match_day').map(c => [c.id, matchDayAddress(c.id)])); await one.ctx.close();
+  const list = all => all.map(a => a.join(' ')).sort().join(', ');
+  assert(PLAYED.length === Object.keys(SPORTS).length + 2 && list(got) === list(PLAYED.map(([court, sport]) => [court, `/match-day/?sport=${sport}`])), list(got));
+  await Promise.all([...PLAYED.map(([court, sport]) => [court, 'Match Day', sport]), ['tennis_singles', 'Match Chart'], ['futsal_mini', ''], ['roller_hockey', ''], ['rugby_league', ''], ['beach_volleyball', ''], ['badminton_singles', ''], ['whiteboard', '']].map(async ([court, want, sport]) => {
     const { ctx, page } = await board(court); assert(await card(page) === want, `${court}: "${await card(page)}"`);
     if (want) { const a = await page.evaluate(() => { const l = document.getElementById('mc-link'); return [l.getAttribute('href'), l.target, l.rel].join(); }); assert(a === (sport ? `/match-day/?sport=${sport},_blank,noopener` : '/match-chart,_blank,noopener noreferrer'), a); }
     await ctx.close();
-  }
+  }));
   const first = await open(PHONE, { at: '/app?court=football_full' }); assert(await card(first.page) === '', 'on the first visit'); await first.ctx.close();
+});
+test('board: the card opens Match Day with the sport of this court', async () => {
+  await Promise.all(['volleyball', 'ice_hockey', 'field_hockey', 'rugby_union', 'netball', 'futsal', 'handball', 'lacrosse', 'water_polo', 'floorball'].map(async court => {
+    const { ctx, page } = await board(court), [other] = await Promise.all([ctx.waitForEvent('page'), page.click('#mc-link')]); await other.waitForFunction(() => document.querySelector('#names') && !location.search);
+    const seen = await other.$eval('[name="sport"]:checked', e => e.value); assert(seen === SPORTS_COURT[court], `${court}: ${seen}`); await ctx.close();
+  }));
 });
 test('board: closing the card of one tool is for good, and leaves the other', async () => {
   const { ctx, page } = await board('football_full'); await page.click('#mc-card .mc-x'); assert(await card(page) === '', 'X');

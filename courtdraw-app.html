@@ -154,8 +154,8 @@ body.portrait-mode #trial-banner {
   #trial-banner { font-size: 12.5px; gap: 8px; padding: 7px 10px; }
   #trial-banner .tb-btn { padding: 5px 10px; font-size: 12px; }
 }
-/* The card for Match Chart (racket courts) or Match Day (football and
-   basketball), see TOOL_CARDS. Deliberately a
+/* The card for Match Chart (racket courts) or Match Day (its team
+   sports), see TOOL_CARDS. Deliberately a
    quieter sibling of #trial-banner: that one is about money the customer is
    about to be charged, this one is a suggestion. Lower z-index,
    so the trial banner always wins if both would show. */
@@ -8733,13 +8733,19 @@ const TOOL_CARDS = {
     text: document.getElementById('mc-text').innerHTML,   // the card as it stands in the page
   },
   match_day: {
-    courts: new Set(['football_full', 'football_half', 'basketball_full', 'basketball_half']),
+    // court: the sport as Match Day calls it (SPORTS in match-day/teams.mjs)
+    courts: new Map(Object.entries({
+      football_full: 'football', football_half: 'football', basketball_full: 'basketball', basketball_half: 'basketball',
+      volleyball: 'volleyball', ice_hockey: 'ice_hockey', field_hockey: 'field_hockey', rugby_union: 'rugby_union',
+      netball: 'netball', futsal: 'futsal', handball: 'handball', lacrosse: 'lacrosse',
+      water_polo: 'water_polo', floorball: 'floorball',
+    })),
     dismissed: 'courtdraw_matchday_dismissed', rel: 'noopener',
     text: '<strong>Match Day</strong> — our new free tool. Set the line-up and get a fair substitution plan.',
   },
 };
 const cardFor = courtId => Object.keys(TOOL_CARDS).find(tool => TOOL_CARDS[tool].courts.has(courtId));
-const matchDayAddress = courtId => '/match-day/' + (TOOL_CARDS.match_day.courts.has(courtId) ? '?sport=' + courtId.split('_')[0] : '');
+const matchDayAddress = courtId => '/match-day/' + (TOOL_CARDS.match_day.courts.has(courtId) ? '?sport=' + TOOL_CARDS.match_day.courts.get(courtId) : '');
 function openedTool(tool, place) {
   try { gtag('event', 'free_tool_open', { tool, place }); } catch {}
 }
