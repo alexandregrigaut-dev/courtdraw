@@ -320,11 +320,13 @@ ${page.mistakes.map(m => `      <p><strong>${esc(m.wrong)}</strong> ${esc(m.fix)
     </div>
   </div>
 </section>`;
+// A play that answers another one (pair) stands first on its page, and the other one on this.
+export const relatedOf = (page, pages = PLAY_PAGES) => [...new Set([...(page.pair ? [page.pair] : []), ...pages.filter(p => p.pair === page.id).map(p => p.id), ...page.related])].slice(0, page.related.length);
 const nextOf = (page, byId) => `<section class="pl-next">
   <div class="container">
     <h2>${page.related.length > 1 ? `More ${esc(SPORTS[page.sport])} Plays` : `Another ${esc(SPORTS[page.sport])} Play`}</h2>
     <div class="plays-grid">
-${page.related.map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description); }).join('\n')}
+${relatedOf(page).map(id => { const other = PLAY_PAGES.find(p => p.id === id), p = byId(id); return card(pageOf(id) || `/play/${id}`, p, other ? other.name : p.name, other ? other.when : p.description); }).join('\n')}
     </div>
     <p class="pl-links"><a href="/${page.sport}-tactics-board/">${esc(SPORTS[page.sport])} tactics board</a> · <a href="/plays/">All plays, step by step</a></p>
   </div>

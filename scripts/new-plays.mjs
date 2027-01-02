@@ -17,6 +17,7 @@
 //     address  the end of the address, if not the words of the name      show    the part of the court
 //     ball     where it lies beside its player                          soon    steps that start during the one before
 //     larger   players drawn larger, by this factor                     move    a point, everywhere in this play
+//     pair     the address of a play it answers: the two pages link to each other first
 //     sport, court   where the document has no line of library-plays.txt for the play
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +54,7 @@ export function read(text) {
     for (const s of said) {
       const [, key, v] = s.match(/^(\w+) (.+)$/) || stop(`for the builder: "${s}"`);
       if (key === 'move') moved.push(v.replace(/ /g, '').split('>')); else if (key === 'address') choice.slug = v; else if (key === 'show') choice.show = v.split(/[-,]/).map(Number); else if (key === 'ball') choice.beside = xy(v);
-      else if (key === 'soon') choice.soon = v.split(',').map(Number); else if (key === 'larger') choice.larger = Number(v); else if (key === 'sport' || key === 'court') choice[key] = v; else stop(`for the builder: I do not know "${key}"`);
+      else if (key === 'soon') choice.soon = v.split(',').map(Number); else if (key === 'larger') choice.larger = Number(v); else if (key === 'pair') choice.pair = v; else if (key === 'sport' || key === 'court') choice[key] = v; else stop(`for the builder: I do not know "${key}"`);
     }
     const used = new Set(), points = s => s.replace(/ /g, '').split('>').map(p => { if (!/^\d+(\.\d+)?,\d+(\.\d+)?$/.test(p)) stop(`this is no point of the drawing: "${p}"`); const m = moved.find(([a]) => a === p); if (m) used.add(m); return m ? m[1] : p; }).join('>');
 
@@ -138,12 +139,14 @@ export function write({ library, data }, plays, day) {
     const row = [p.id, p.sportName, p.court, p.name, p.kind, p.words, p.players.map(x => x.join(':')).join('; '), p.beats.flat().map(m => `${m.kind}:${m.team}:${m.way}`).join('; ')].join(' | '); rows.push(row);
     const play = JSON.parse(build(row, [], []).match(/^(\{.*\})$/m)[1]); let n = 0;
     const beats = p.beats.map((b, i) => ({ ...(p.choice.soon?.includes(i + 1) && { soon: true }), steps: b.map(m => ({ do: [n++], say: m.say })) })), show = p.choice.show || partOf(play), page = { id: p.id, sport: p.sport, beats, ...(show && { show }) };
+    const pair = p.choice.pair && ([...kept, ...head].find(x => x.sport === p.sport && x.slug === p.choice.pair && x.id !== p.id) || (() => { throw new Error(`${p.name}: there is no other play /plays/${p.sport}/${p.choice.pair}/`); })());
     const beside = p.choice.beside || ballBeside(play, movesOf(page, play)), mates = [...kept, ...head].filter(x => x.sport === p.sport && x.id !== p.id), from = head.indexOf(p) % mates.length, related = [...mates.slice(from), ...mates.slice(0, from)].slice(0, 3);
     return `
   {
     id: '${p.id}', sport: '${p.sport}', slug: '${p.slug}', name: ${quoted(p.name)},
     since: '${day}',
-${show ? `    show: [${show.join(', ')}],\n` : ''}${beside ? `    beside: [${beside.join(', ')}],\n` : ''}${p.choice.larger ? `    larger: ${p.choice.larger},\n` : ''}    title: ${quoted(`${p.title} | CourtDraw`)},
+${pair ? `    pair: '${pair.id}',
+` : ''}${show ? `    show: [${show.join(', ')}],\n` : ''}${beside ? `    beside: [${beside.join(', ')}],\n` : ''}${p.choice.larger ? `    larger: ${p.choice.larger},\n` : ''}    title: ${quoted(`${p.title} | CourtDraw`)},
     description: ${quoted(p.about)},
     h1: ${quoted(p.h1)},
     when: ${quoted(p.when)},
