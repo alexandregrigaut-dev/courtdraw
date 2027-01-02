@@ -275,16 +275,16 @@ test('the card of the rotations keeps its link to the page', async () => {
 // ── From the play button of the board ──
 const asked = page => page.evaluate(() => ({ window: !!document.querySelector('#watch-window.open'), pro: !!document.querySelector('#modal-feature-preview.open, #modal-paywall.open'), toast: document.getElementById('toast').classList.contains('show') ? document.getElementById('toast').textContent : '' }));
 for (const plan of ['', 'isPro', 'isClub']) test(`${plan || 'free'}: the play button shows an unchanged play of ours, and works as before once it is changed`, async () => {
-  const id = 'basketball_pick_and_roll', { ctx, page } = await open('iPhone', { plan }); await onBoard(page, id); await page.tap('#btn-play-anim'); await ready(page); const before = await page.evaluate(() => JSON.stringify([state.phases, state.objects]));
+  const id = 'basketball_pick_and_roll', { ctx, page } = await open('iPhone', { plan, storage: { courtdraw_free_court: 'basketball_half' } }); await onBoard(page, id); await page.tap('#btn-play-anim'); await ready(page); const before = await page.evaluate(() => JSON.stringify([state.phases, state.objects]));
   await page.tap('.ww-use'); await shut(page); assert(await page.evaluate(() => JSON.stringify([state.phases, state.objects])) === before && await page.evaluate(() => document.activeElement.id) === 'btn-play-anim', 'the board has changed, or the focus is lost');
   const changes = { 'a player moved': () => { state.tokenPositions[0].pct = [0.3, 0.3]; renderTokensFromState(); }, 'a line more': () => { state.objects.push({ type: 'arrow', color: '#fbbf24', lineWidth: 4, points: [[300, 200], [500, 260]] }); }, 'another name': () => { state.tokenPositions[0].label = 'X'; }, 'a line less': () => { state.objects.pop(); }, 'changed and saved': () => { state.objects.pop(); boardIsKept(); } };
   for (const [what, change] of Object.entries(changes)) {
     await onBoard(page, id); await page.evaluate(change); await page.waitForTimeout(50); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
-    assert(!a.window && (plan ? !a.pro && /at least 2 phases/.test(a.toast) : a.pro), `${what}: ${JSON.stringify(a)}`); await page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
+    assert(!a.window && !a.pro && (plan ? /^Add a second step to see it move: tap \+ Step\.$/ : /^Now pull the players to where they finish, then press Play\.$/).test(a.toast), `${what}: ${JSON.stringify(a)}`); await page.evaluate(() => { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
   }
-  // A second phase: Pro plays it, free is asked.
-  await onBoard(page, id); await page.evaluate(() => { saveCurrentPhase(); state.phases.push(phaseNow()); updatePhaseUI(); }); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
-  assert(!a.window && (plan ? await page.evaluate(() => !!animInterval) : a.pro), `a phase more: ${JSON.stringify(a)}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
+  // A second phase: it plays, with Pro and as the one free moving play.
+  await onBoard(page, id); await page.evaluate(() => { saveCurrentPhase(); const two = phaseNow(); two.tokens[0].pct = [0.3, 0.3]; state.phases.push(two); updatePhaseUI(); }); await page.tap('#btn-play-anim'); await page.waitForTimeout(150); const a = await asked(page);
+  assert(!a.window && !a.pro && await page.evaluate(() => !!animInterval), `a phase more: ${JSON.stringify(a)}`); assert(!page.wrong.length, page.wrong.join()); await ctx.close();
 });
 test('opened from the board, its button leads back to the board and says so', async () => {
   const { ctx, page } = await open('iPhone'), says = () => page.locator('.ww-use').innerText(); await onBoard(page, 'basketball_give_and_go'); await page.tap('#btn-play-anim'); await ready(page); assert(await says() === 'Back to my board', await says());
@@ -295,9 +295,9 @@ test('an undone change, a reload and a saved copy are unchanged plays', async ()
   await page.evaluate(() => { const b = boardNow(); state.tokenPositions[1].pct = [0.3, 0.3]; remember(b); renderTokensFromState(); undo(); }); await page.click('#btn-play-anim'); await ready(page); await page.keyboard.press('Escape'); await shut(page);
   await page.waitForTimeout(900); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); if (!await page.evaluate(() => !!_stepsOnBoard())) await onBoard(page, id); await page.click('#btn-play-anim'); await ready(page); await ctx.close();
 });
-test('an empty board, and a play without steps, ask as before', async () => {
-  const { ctx, page } = await open('computer'); await page.locator('#board-area').click({ position: { x: 200, y: 200 } }); await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); await page.click('#btn-play-anim'); assert((await asked(page)).pro, 'an empty board');
-  await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); await onBoard(page, 'volleyball_51_rotation'); await page.click('#btn-play-anim'); const a = await asked(page); assert(a.pro && !a.window, JSON.stringify(a)); await ctx.close();
+test('an empty board, and a play without steps, go on with step 2', async () => {
+  const { ctx, page } = await open('computer'); await page.locator('#board-area').click({ position: { x: 200, y: 200 } }); await page.evaluate(() => document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))); const two = a => !a.pro && !a.window && a.toast === 'Now pull the players to where they finish, then press Play.'; await page.click('#btn-play-anim'); assert(two(await asked(page)), 'an empty board');
+  await page.evaluate(() => { document.getElementById('toast').classList.remove('show'); }); await onBoard(page, 'volleyball_51_rotation'); await page.evaluate(() => { state.freeCourt = state.courtId; }); await page.click('#btn-play-anim'); const a = await asked(page); assert(two(a), JSON.stringify(a)); await ctx.close();
 });
 
 // ── When something is missing ──

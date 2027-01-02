@@ -115,7 +115,7 @@ const fine = page => { const w = page.wrong; assert(!w.length, w.join(' | ')); }
 
 test('the first board says what to do in the row under the court, on every phone and tablet, also on a crowded court', async () => {
   for (const size of HAND) for (const c of ['basketball_full', 'futsal', 'rugby_union', 'football_full']) {
-    const { ctx, page } = await open(size, { court: c }); await rowSays(page, /^Pull a player to move it\. Start beside one to draw\.$/, `${size}, ${c}`);
+    const { ctx, page } = await open(size, { court: c }); await rowSays(page, ['narrowest phone', 'small phone'].includes(size) ? /^Pull a player( to move it\. Start beside one to draw|\. Draw beside one)\.$/ : /^Pull a player to move it\. Start beside one to draw\.$/, `${size}, ${c}`);
     if (c === 'futsal') { await page.evaluate(() => document.getElementById('board-area').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await settle(page); assert(!await row(page), `${size}: still there after the first touch`); await page.reload(); await page.waitForFunction(() => document.querySelector('.player-token')); await page.waitForTimeout(600); assert(!await row(page), 'again on the second visit'); }
     fine(page); await ctx.close();
   }
@@ -128,20 +128,20 @@ test('what it says is true: a pull moves the player, a line that starts beside h
   const q = await page.locator('.player-token').first().boundingBox(); await go(q.x + q.width + 14, q.y + q.height / 2, 30, 40); assert((await at()).endsWith('1'), await at()); fine(page); await ctx.close();
 });
 
-test('after the first arrow Share and Save stand beside the message; nothing is covered and the court does not move', async () => {
+test('after the first arrow "+ Step", Share and Save stand beside the message; nothing is covered and the court does not move', async () => {
   for (const size of [...HAND, 'computer']) for (const c of ['basketball_full', 'handball']) {
     const { ctx, page } = await open(size, { court: c }), was = await court(page); await draw(page); const r = await rowSays(page, /free\./, `${size}, ${c}`);
-    assert(r.buttons.join() === 'Share,Save', r.buttons.join()); assert(await court(page) === was, `${size}: the court moved`); assert(!await page.evaluate(() => document.getElementById('toast').classList.contains('show')), 'also at the top');
+    assert(r.buttons.join() === '+ Step,Share,Save', r.buttons.join()); assert(await court(page) === was, `${size}: the court moved`); assert(!await page.evaluate(() => document.getElementById('toast').classList.contains('show')), 'also at the top');
     await draw(page, [320, 300], [520, 380]); assert(await row(page), `${size}: the second arrow closes it`); fine(page); await ctx.close();
   }
 });
 
 test('it goes away by itself after about eight seconds, and comes only once', async () => {
-  const { ctx, page } = await open('phone', { court: 'handball' }); await page.clock.install(); await draw(page); await page.clock.runFor(1500); assert((await row(page))?.buttons.length === 2, 'it did not come'); await page.clock.runFor(6000); assert(await row(page), 'gone too early'); await page.clock.runFor(2500); assert(!await row(page), 'it stays');
+  const { ctx, page } = await open('phone', { court: 'handball' }); await page.clock.install(); await draw(page); await page.clock.runFor(1500); assert((await row(page))?.buttons.length === 3, 'it did not come'); await page.clock.runFor(6000); assert(await row(page), 'gone too early'); await page.clock.runFor(2500); assert(!await row(page), 'it stays');
   await draw(page, [320, 300], [520, 380]); await page.clock.runFor(3000); assert(!await row(page), 'a second time'); await ctx.close();
 });
 
-test('its two buttons do what they say', async () => {
+test('Share and Save do what they say', async () => {
   let o = await open('phone', { court: 'handball' }); await sent(o.page); await draw(o.page); await rowSays(o.page, /free/, 'share'); await o.page.evaluate(() => { window.asked = 0; shareBoard = () => { asked++; }; }); await o.page.locator('#board-strip button', { hasText: 'Share' }).click(); assert(await o.page.evaluate(() => asked) === 1 && !await row(o.page), 'Share'); await o.ctx.close();
   o = await open('narrowest phone', { court: 'handball' }); await sent(o.page); await draw(o.page); await rowSays(o.page, /free/, 'save'); await o.page.locator('#board-strip button', { hasText: 'Save' }).click(); await o.page.locator('#modal-save-quick').waitFor(); assert(!await row(o.page), 'Save'); assert((await events(o.page, 'save_dialog_opened'))[0]?.source === 'message', JSON.stringify(await events(o.page, 'save_dialog_opened'))); await o.ctx.close();
 });
@@ -153,7 +153,7 @@ const AGAIN = /^(Half and full court are |This court is )?[Yy]ours, free\./;
 test('after the third arrow the line with Share and Save comes once more when the hand has rested for ten seconds', async () => {
   for (const size of [...HAND, 'computer']) for (const c of ['basketball_half', 'tennis_singles']) {
     const { ctx, page } = await open(size, { court: c }); await page.clock.install(); await sent(page); const box = await court(page); await three(page); await gone(page); assert(!await row(page), `${size}: the first one stays`);
-    await draw(page, [320, 320], [500, 420]); await page.clock.runFor(8500); assert(!await row(page), `${size}: too early`); await page.clock.runFor(3000); const r = await row(page); assert(r && AGAIN.test(r.words) && r.buttons.join() === 'Share,Save' && !r.bad, `${size}, ${c}: ${JSON.stringify(r)}`); assert(await court(page) === box, `${size}: the court moved`);
+    await draw(page, [320, 320], [500, 420]); await page.clock.runFor(8500); assert(!await row(page), `${size}: too early`); await page.clock.runFor(3000); const r = await row(page); assert(r && AGAIN.test(r.words) && r.buttons.join() === '+ Step,Share,Save' && !r.bad, `${size}, ${c}: ${JSON.stringify(r)}`); assert(await court(page) === box, `${size}: the court moved`);
     await page.clock.runFor(8500); assert(!await row(page), `${size}: it stays`); await draw(page, [320, 260], [500, 300]); await page.clock.runFor(30000); assert(!await row(page), `${size}: a third time`);
     const e = await events(page, 'share_line_again'); assert(e.length === 1 && e[0].objects_count === 4, JSON.stringify(e)); fine(page); await ctx.close();
   }
